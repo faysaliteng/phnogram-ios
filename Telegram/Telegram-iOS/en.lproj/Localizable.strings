@@ -12458,6 +12458,25 @@ Sorry for the inconvenience.";
 
 "PhnoPurchase.NotCredited" = "Apple took the payment, but it is not credited yet. The app tries again the next time you open it. You do not need to pay again.";
 
+"PhnoAnonymous.Start" = "Message anonymously";
+"PhnoAnonymous.StartText" = "Write to %@ without showing who you are.";
+"PhnoAnonymous.StartButton" = "Start chat";
+"PhnoAnonymous.Name" = "Name they see (empty = random)";
+"PhnoAnonymous.Picture" = "Picture";
+"PhnoAnonymous.Notice" = "The other person can't see who you are. Phnogram can identify you if a crime or abuse report requires it.\n\nThey may still guess from what you write, from the photos and files you send, and from when you are online.";
+"PhnoAnonymous.Reveal" = "Reveal myself";
+"PhnoAnonymous.RevealText" = "They will get a message with your name and a link to your profile. You can't take this back.";
+"PhnoAnonymous.End" = "End anonymous chat";
+"PhnoAnonymous.EndText" = "Neither of you will be able to write in this chat any more. The messages stay.";
+"PhnoAnonymous.Ended" = "This anonymous chat has ended";
+"PhnoAnonymous.ErrorRefused" = "This person can't get anonymous messages from you.";
+"PhnoAnonymous.ErrorTooNew" = "Your account is too new to start anonymous chats. Try again in a few days.";
+"PhnoAnonymous.ErrorRestricted" = "Your account is restricted, so you can't start anonymous chats.";
+"PhnoAnonymous.ErrorName" = "Choose another name. It can't be your own name, or look like staff or a verified account.";
+"PhnoAnonymous.ErrorTooMany" = "You started too many new chats. Try again tomorrow.";
+"PhnoAnonymous.ErrorNotAccepted" = "They have to accept the chat first.";
+"PhnoAnonymous.ErrorMedia" = "This file can't be sent anonymously: it may hold a place or details of your device that can't be removed. Send it as a photo or a compressed video instead.";
+
 "PhnoVerified.Title" = "Phnogram Verified";
 "PhnoVerified.About" = "The verified mark and the business auto-responder: greeting, away message, quick replies and opening hours. Every other feature is free for everyone.";
 "PhnoVerified.ActiveUntil" = "Active until";

@@ -2400,7 +2400,13 @@ messages.botWidgetQueryAnswer#95b73023 flags:# result:flags.0?string = messages.
 messages.widgetPublicDataNotModified#b9196e57 period:int = messages.WidgetPublicData;
 messages.widgetPublicData#4493bff hash:long data:string period:int = messages.WidgetPublicData;
 
+phno.anonymousChat#acec00c0 flags:# sender:flags.0?true accepted:flags.1?true ended:flags.2?true revealed:flags.3?true peer:Peer name:string emoji:string date:int = phno.AnonymousChat;
+phno.anonymousChats#5376c604 chats:Vector<phno.AnonymousChat> users:Vector<User> = phno.AnonymousChats;
 ---functions---
+phno.startAnonymousChat#077dd7ce user_id:InputUser name:string emoji:string = phno.AnonymousChats;
+phno.getAnonymousChats#8f2d9cb9 = phno.AnonymousChats;
+phno.endAnonymousChat#f5edcfd9 peer:InputPeer = Updates;
+phno.revealMyself#f3c64c3e peer:InputPeer = Updates;
 
 invokeAfterMsg#cb9f372d {X:Type} msg_id:long query:!X = X;
 invokeAfterMsgs#3dc4b4f0 {X:Type} msg_ids:Vector<long> query:!X = X;

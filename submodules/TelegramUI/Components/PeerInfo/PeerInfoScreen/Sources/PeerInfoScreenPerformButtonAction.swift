@@ -551,7 +551,11 @@ extension PeerInfoScreenNode {
                         }
                     }
                     
-                    if strongSelf.peerId.namespace == Namespaces.Peer.CloudUser && user.botInfo == nil && !user.flags.contains(.isSupport) {
+                    if let item = strongSelf.phnoStartAnonymousChatItem(user: user) {
+                        items.append(item)
+                    }
+                    
+                    if strongSelf.peerId.namespace == Namespaces.Peer.CloudUser && !strongSelf.peerId.isPhnoAnonymousAlias && user.botInfo == nil && !user.flags.contains(.isSupport) {
                         if let cachedUserData = strongSelf.data?.cachedData as? CachedUserData, let _ = cachedUserData.sendPaidMessageStars {
                             
                         } else {
@@ -1278,7 +1282,7 @@ extension PeerInfoScreenNode {
                     }
                 }
                 
-                return .single(items)
+                return strongSelf.phnoWithAnonymousChatItems(items)
             }
             
             self.view.endEditing(true)

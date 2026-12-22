@@ -420,20 +420,25 @@ public final class SharedAccountContextImpl: SharedAccountContext {
             self.mainWindow?.present(alertController, on: .root)
         }
         if let mainWindow {
-            PhnoUploadConsent.showWarning = { [weak self, weak mainWindow] answer in
+            PhnoUploadConsent.showWarning = { [weak self, weak mainWindow] canSendAnyway, answer in
                 guard let self, let mainWindow else {
                     answer(false)
                     return
                 }
                 let strings = self.currentPresentationData.with { $0 }.strings
-                let alertController = textAlertController(sharedContext: self, title: nil, text: strings.Conversation_MetadataNotRemoved, actions: [
+                let actions: [TextAlertAction] = canSendAnyway ? [
                     TextAlertAction(type: .genericAction, title: strings.Common_Cancel, action: {
                         answer(false)
                     }),
                     TextAlertAction(type: .defaultAction, title: strings.Chat_ScheduledForceSendProcessingVideo_Action, action: {
                         answer(true)
                     })
-                ], dismissOnOutsideTap: false)
+                ] : [
+                    TextAlertAction(type: .defaultAction, title: strings.Common_OK, action: {
+                        answer(false)
+                    })
+                ]
+                let alertController = textAlertController(sharedContext: self, title: nil, text: canSendAnyway ? strings.Conversation_MetadataNotRemoved : strings.PhnoAnonymous_ErrorMedia, actions: actions, dismissOnOutsideTap: false)
                 mainWindow.present(alertController, on: .root)
             }
         }

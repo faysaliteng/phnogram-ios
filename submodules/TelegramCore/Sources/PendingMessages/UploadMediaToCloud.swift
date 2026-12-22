@@ -91,7 +91,8 @@ private func uploadImageToCloud(
             tag: TelegramMediaResourceFetchTag(statsCategory: .image, userContentType: .image),
             hintFileSize: nil,
             hintFileIsLarge: false,
-            forceNoBigParts: false
+            forceNoBigParts: false,
+            refuseMetadata: peerId.isPhnoAnonymousAlias
         )
         |> mapError { _ -> PendingMessageUploadError in
             return .generic
@@ -186,7 +187,8 @@ func uploadFileToCloud(
         tag: TelegramMediaResourceFetchTag(statsCategory: .video, userContentType: .video),
         hintFileSize: hintSize,
         hintFileIsLarge: hintFileIsLarge,
-        forceNoBigParts: false
+        forceNoBigParts: false,
+        refuseMetadata: peerId.isPhnoAnonymousAlias
     )
     |> mapError { _ -> PendingMessageUploadError in
         return .generic

@@ -897,20 +897,25 @@ public class ShareRootControllerImpl {
                 }))
             }
             
-            PhnoUploadConsent.showWarning = { [weak mainWindow] answer in
+            PhnoUploadConsent.showWarning = { [weak mainWindow] canSendAnyway, answer in
                 guard let mainWindow else {
                     answer(false)
                     return
                 }
                 let strings = presentationData.strings
-                let controller = standardTextAlertController(theme: AlertControllerTheme(presentationData: presentationData), title: nil, text: strings.Conversation_MetadataNotRemoved, actions: [
+                let actions: [TextAlertAction] = canSendAnyway ? [
                     TextAlertAction(type: .genericAction, title: strings.Common_Cancel, action: {
                         answer(false)
                     }),
                     TextAlertAction(type: .defaultAction, title: strings.Chat_ScheduledForceSendProcessingVideo_Action, action: {
                         answer(true)
                     })
-                ], dismissOnOutsideTap: false)
+                ] : [
+                    TextAlertAction(type: .defaultAction, title: strings.Common_OK, action: {
+                        answer(false)
+                    })
+                ]
+                let controller = standardTextAlertController(theme: AlertControllerTheme(presentationData: presentationData), title: nil, text: canSendAnyway ? strings.Conversation_MetadataNotRemoved : strings.PhnoAnonymous_ErrorMedia, actions: actions, dismissOnOutsideTap: false)
                 mainWindow.present(controller, on: .root)
             }
             

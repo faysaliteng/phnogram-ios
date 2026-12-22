@@ -3,23 +3,24 @@ import Postbox
 import SwiftSignalKit
 import ManagedFile
 
-/// Asks before a picture or video leaves the device with its metadata. Without an explicit yes it does not.
+/// Asks before a picture or video leaves the device with its metadata. Without an explicit yes it does not. In an anonymous
+/// chat it never does, and the user is only told why.
 ///
 /// shortcut: one question for each file; ask once for a whole album if sending many raw photos becomes common.
 public enum PhnoUploadConsent {
     /// Shows the warning and answers exactly once. Set by the app and by the share extension; without it nothing is sent.
-    public static var showWarning: ((_ answer: @escaping (Bool) -> Void) -> Void)?
+    public static var showWarning: ((_ canSendAnyway: Bool, _ answer: @escaping (Bool) -> Void) -> Void)?
     
     // Used on the main queue only.
-    private static var waiting: [(Bool) -> Void] = []
+    private static var waiting: [(canSendAnyway: Bool, answer: (Bool) -> Void)] = []
     
-    static func ask(_ answer: @escaping (Bool) -> Void) {
+    static func ask(canSendAnyway: Bool, _ answer: @escaping (Bool) -> Void) {
         Queue.mainQueue().async {
             guard self.showWarning != nil else {
                 answer(false)
                 return
             }
-            self.waiting.append(answer)
+            self.waiting.append((canSendAnyway, answer))
             if self.waiting.count == 1 {
                 self.showNext()
             }
@@ -27,12 +28,12 @@ public enum PhnoUploadConsent {
     }
     
     private static func showNext() {
-        guard let answer = self.waiting.first else {
+        guard let (canSendAnyway, answer) = self.waiting.first else {
             return
         }
-        self.showWarning?({ isAllowed in
+        self.showWarning?(canSendAnyway, { isAllowed in
             Queue.mainQueue().async {
-                answer(isAllowed)
+                answer(canSendAnyway && isAllowed)
                 self.waiting.removeFirst()
                 self.showNext()
             }
@@ -45,7 +46,7 @@ public enum PhnoUploadConsent {
 ///
 /// shortcut: a video is sent once it is converted completely, not while that goes on; clean it piece by piece if waiting
 /// for long videos becomes a problem.
-func phnoUploadDataWithoutMetadata(_ signal: Signal<MultipartUploadData, NoError>, failed: @escaping () -> Void) -> Signal<MultipartUploadData, NoError> {
+func phnoUploadDataWithoutMetadata(_ signal: Signal<MultipartUploadData, NoError>, refuseMetadata: Bool, failed: @escaping () -> Void) -> Signal<MultipartUploadData, NoError> {
     return Signal { subscriber in
         // Used on this queue only.
         let queue = Queue()
@@ -72,7 +73,7 @@ func phnoUploadDataWithoutMetadata(_ signal: Signal<MultipartUploadData, NoError
             do {
                 subscriber.putNext(try data.withoutMetadata(output: file.path))
             } catch is PhnoMediaScrub.Unreadable {
-                PhnoUploadConsent.ask { isAllowed in
+                PhnoUploadConsent.ask(canSendAnyway: !refuseMetadata) { isAllowed in
                     if isAllowed {
                         subscriber.putNext(data)
                     } else {
