@@ -27,7 +27,8 @@ private struct EncryptedSecureIdFile {
 }
 
 private func encryptedSecureIdFile(context: SecureIdAccessContext, data: Data) -> EncryptedSecureIdFile? {
-    guard let fileSecret = generateSecureSecretData() else {
+    // Encrypted here, so the check in multipartUpload cannot see the picture.
+    guard let fileSecret = generateSecureSecretData(), let data = try? PhnoMediaScrub.clean(data) else {
         return nil
     }
     

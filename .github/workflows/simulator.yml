@@ -27,6 +27,20 @@ env:
   BUNDLE_ID: com.phnogram.messenger
 
 jobs:
+  metadata:
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check that pictures and videos lose their metadata
+        run: |
+          swiftc -parse-as-library phnogram/media_scrub_test.swift \
+            submodules/TelegramCore/Sources/Network/Phno{Media,Video}Scrub.swift -o "$RUNNER_TEMP/scrub"
+          "$RUNNER_TEMP/scrub"
+
   simulator:
     runs-on: xcode-27
     timeout-minutes: 355
