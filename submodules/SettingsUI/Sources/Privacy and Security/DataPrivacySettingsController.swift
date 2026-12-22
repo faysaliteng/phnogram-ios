@@ -26,8 +26,9 @@ private final class DataPrivacyControllerArguments {
     let deleteCloudDrafts: () -> Void
     let openBotListSettings: () -> Void
     let requestData: () -> Void
+    let updateLinkSettings: (PhnoLinkSettings) -> Void
     
-    init(account: Account, clearPaymentInfo: @escaping () -> Void, updateSecretChatLinkPreviews: @escaping (Bool) -> Void, deleteContacts: @escaping () -> Void, updateSyncContacts: @escaping (Bool) -> Void, updateSuggestFrequentContacts: @escaping (Bool) -> Void, deleteCloudDrafts: @escaping () -> Void, openBotListSettings: @escaping () -> Void, requestData: @escaping () -> Void) {
+    init(account: Account, clearPaymentInfo: @escaping () -> Void, updateSecretChatLinkPreviews: @escaping (Bool) -> Void, deleteContacts: @escaping () -> Void, updateSyncContacts: @escaping (Bool) -> Void, updateSuggestFrequentContacts: @escaping (Bool) -> Void, deleteCloudDrafts: @escaping () -> Void, openBotListSettings: @escaping () -> Void, requestData: @escaping () -> Void, updateLinkSettings: @escaping (PhnoLinkSettings) -> Void) {
         self.account = account
         self.clearPaymentInfo = clearPaymentInfo
         self.updateSecretChatLinkPreviews = updateSecretChatLinkPreviews
@@ -37,6 +38,7 @@ private final class DataPrivacyControllerArguments {
         self.deleteCloudDrafts = deleteCloudDrafts
         self.openBotListSettings = openBotListSettings
         self.requestData = requestData
+        self.updateLinkSettings = updateLinkSettings
     }
 }
 
@@ -47,6 +49,7 @@ private enum DataPrivacySection: Int32 {
     case payments
     case secretChats
     case bots
+    case phnoLinks
     case phnoData
 }
 
@@ -89,6 +92,11 @@ private enum DataPrivacyEntry: ItemListNodeEntry {
     
     case botList
     
+    case phnoLinksHeader(String)
+    case phnoLinkPreviewsOff(String, PhnoLinkSettings)
+    case phnoPersonalSuggestions(String, PhnoLinkSettings)
+    case phnoLinksInfo(String)
+    
     case phnoDataHeader(String)
     case phnoData(String, Bool)
     case phnoDataInfo(String)
@@ -107,6 +115,8 @@ private enum DataPrivacyEntry: ItemListNodeEntry {
             return DataPrivacySection.secretChats.rawValue
         case .botList:
             return DataPrivacySection.bots.rawValue
+        case .phnoLinksHeader, .phnoLinkPreviewsOff, .phnoPersonalSuggestions, .phnoLinksInfo:
+            return DataPrivacySection.phnoLinks.rawValue
         case .phnoDataHeader, .phnoData, .phnoDataInfo:
             return DataPrivacySection.phnoData.rawValue
         }
@@ -150,12 +160,21 @@ private enum DataPrivacyEntry: ItemListNodeEntry {
         case .botList:
             return 14
             
-        case .phnoDataHeader:
+        case .phnoLinksHeader:
             return 15
-        case .phnoData:
+        case .phnoLinkPreviewsOff:
             return 16
-        case .phnoDataInfo:
+        case .phnoPersonalSuggestions:
             return 17
+        case .phnoLinksInfo:
+            return 18
+            
+        case .phnoDataHeader:
+            return 19
+        case .phnoData:
+            return 20
+        case .phnoDataInfo:
+            return 21
         }
     }
     
@@ -251,6 +270,30 @@ private enum DataPrivacyEntry: ItemListNodeEntry {
             } else {
                 return false
             }
+        case let .phnoLinksHeader(text):
+            if case .phnoLinksHeader(text) = rhs {
+                return true
+            } else {
+                return false
+            }
+        case let .phnoLinkPreviewsOff(text, settings):
+            if case .phnoLinkPreviewsOff(text, settings) = rhs {
+                return true
+            } else {
+                return false
+            }
+        case let .phnoPersonalSuggestions(text, settings):
+            if case .phnoPersonalSuggestions(text, settings) = rhs {
+                return true
+            } else {
+                return false
+            }
+        case let .phnoLinksInfo(text):
+            if case .phnoLinksInfo(text) = rhs {
+                return true
+            } else {
+                return false
+            }
         case let .phnoDataHeader(text):
             if case .phnoDataHeader(text) = rhs {
                 return true
@@ -331,6 +374,22 @@ private enum DataPrivacyEntry: ItemListNodeEntry {
                     arguments.openBotListSettings()
                 }
             )
+        case let .phnoLinksHeader(text):
+            return ItemListSectionHeaderItem(presentationData: presentationData, text: text, sectionId: self.section)
+        case let .phnoLinkPreviewsOff(text, settings):
+            return ItemListSwitchItem(presentationData: presentationData, systemStyle: .glass, title: text, value: settings.arePreviewsOff, sectionId: self.section, style: .blocks, updated: { value in
+                var settings = settings
+                settings.arePreviewsOff = value
+                arguments.updateLinkSettings(settings)
+            })
+        case let .phnoPersonalSuggestions(text, settings):
+            return ItemListSwitchItem(presentationData: presentationData, systemStyle: .glass, title: text, value: settings.areSuggestionsPersonal, sectionId: self.section, style: .blocks, updated: { value in
+                var settings = settings
+                settings.areSuggestionsPersonal = value
+                arguments.updateLinkSettings(settings)
+            })
+        case let .phnoLinksInfo(text):
+            return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: self.section)
         case let .phnoDataHeader(text):
             return ItemListSectionHeaderItem(presentationData: presentationData, text: text, sectionId: self.section)
         case let .phnoData(text, enabled):
@@ -349,6 +408,8 @@ private struct DataPrivacyControllerState: Equatable {
     var updatedSuggestFrequentContacts: Bool? = nil
     var deletingCloudDrafts: Bool = false
     var requestingData: Bool = false
+    /// nil, and hidden, until the server says it.
+    var linkSettings: PhnoLinkSettings? = nil
 }
 
 private func dataPrivacyControllerEntries(presentationData: PresentationData, state: DataPrivacyControllerState, secretChatLinkPreviews: Bool?, synchronizeDeviceContacts: Bool, frequentContacts: Bool, hasBotSettings: Bool, hasDataExport: Bool) -> [DataPrivacyEntry] {
@@ -374,6 +435,13 @@ private func dataPrivacyControllerEntries(presentationData: PresentationData, st
     
     if hasBotSettings {
         entries.append(.botList)
+    }
+    
+    if let linkSettings = state.linkSettings {
+        entries.append(.phnoLinksHeader(presentationData.strings.PhnoLinks_Title))
+        entries.append(.phnoLinkPreviewsOff(presentationData.strings.PhnoLinks_PreviewsOff, linkSettings))
+        entries.append(.phnoPersonalSuggestions(presentationData.strings.PhnoLinks_PersonalSuggestions, linkSettings))
+        entries.append(.phnoLinksInfo(presentationData.strings.PhnoLinks_Info))
     }
     
     if hasDataExport {
@@ -402,6 +470,14 @@ public func dataPrivacyController(context: AccountContext, focusOnItemTag: DataP
     
     let clearPaymentInfoDisposable = MetaDisposable()
     actionsDisposable.add(clearPaymentInfoDisposable)
+    
+    let setLinkSettings: (PhnoLinkSettings?) -> Void = { settings in
+        updateState { state in
+            var state = state
+            state.linkSettings = settings
+            return state
+        }
+    }
     
     let arguments = DataPrivacyControllerArguments(account: context.account, clearPaymentInfo: {
         let presentationData = context.sharedContext.currentPresentationData.with { $0 }
@@ -588,33 +664,61 @@ public func dataPrivacyController(context: AccountContext, focusOnItemTag: DataP
     }, openBotListSettings: {
         pushControllerImpl?(context.sharedContext.makeBotSettingsScreen(context: context, peerId: nil))
     }, requestData: {
-        updateState { state in
-            var state = state
-            state.requestingData = true
-            return state
-        }
-        let finished: (String) -> Void = { text in
+        let setIsRequesting: (Bool) -> Void = { value in
             updateState { state in
                 var state = state
-                state.requestingData = false
+                state.requestingData = value
                 return state
             }
+        }
+        setIsRequesting(true)
+        let finished: (String) -> Void = { text in
+            setIsRequesting(false)
             let presentationData = context.sharedContext.currentPresentationData.with { $0 }
             presentControllerImpl?(textAlertController(context: context, title: nil, text: text, actions: [TextAlertAction(type: .defaultAction, title: presentationData.strings.Common_OK, action: {})]))
         }
         let strings = context.sharedContext.currentPresentationData.with { $0 }.strings
-        actionsDisposable.add((context.engine.privacy.phnoRequestDataExport()
+        actionsDisposable.add((context.engine.privacy.phnoOrderDataExport(password: nil)
         |> deliverOnMainQueue).start(error: { error in
             switch error {
             case .tooSoon:
                 finished(strings.PhnoData_TooSoon)
+            case .invalidPassword:
+                setIsRequesting(false)
+                presentControllerImpl?(phnoDataPasswordController(context: context, failed: { error in
+                    finished(error == .tooSoon ? strings.PhnoData_TooSoon : strings.Login_UnknownError)
+                }, completed: {
+                    finished(strings.PhnoData_Requested)
+                }))
             case .generic:
                 finished(strings.Login_UnknownError)
             }
         }, completed: {
             finished(strings.PhnoData_Requested)
         }))
+    }, updateLinkSettings: { settings in
+        guard let previous = stateValue.with({ $0 }).linkSettings else {
+            return
+        }
+        setLinkSettings(settings)
+        let request: Signal<Never, PhnoSettingError>
+        if settings.arePreviewsOff != previous.arePreviewsOff {
+            request = context.engine.privacy.phnoSetLinkPreviewsOff(settings.arePreviewsOff)
+        } else {
+            request = context.engine.privacy.phnoSetPersonalSuggestions(settings.areSuggestionsPersonal)
+        }
+        actionsDisposable.add((request
+        |> deliverOnMainQueue).start(error: { _ in
+            setLinkSettings(previous)
+            let strings = context.sharedContext.currentPresentationData.with { $0 }.strings
+            presentControllerImpl?(textAlertController(context: context, title: nil, text: strings.Login_UnknownError, actions: [TextAlertAction(type: .defaultAction, title: strings.Common_OK, action: {})]))
+        }))
     })
+    
+    actionsDisposable.add((context.engine.privacy.phnoLinkSettings()
+    |> deliverOnMainQueue).start(next: { settings in
+        setLinkSettings(settings)
+    }))
     
     actionsDisposable.add(context.engine.peers.managedUpdatedRecentPeers().start())
     

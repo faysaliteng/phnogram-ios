@@ -12467,9 +12467,14 @@ Sorry for the inconvenience.";
 "PhnoContacts.Text" = "Phnogram sends the phone numbers and names in your contacts to our server, and again when they change. People who have an account appear in your contact list.\n\nOther numbers are kept in scrambled form, with the name you gave them, for at most a year, so that we can tell you when they join. We do not use them for ads, and nobody gets an invitation unless you send one.\n\nYou can turn this off and delete your contacts from our server at any time in Settings > Privacy and Security > Data Settings.";
 "PhnoData.Title" = "YOUR DATA";
 "PhnoData.Request" = "Request My Data";
-"PhnoData.Info" = "We put a copy of your account's data together and send you a message when you can download it. You can ask once a day.";
+"PhnoData.Info" = "We put a copy of your account's data together and send you a message when you can download it. You can ask once a week.";
+"PhnoData.PasswordText" = "Enter your 2-Step Verification password.";
+"PhnoLinks.Title" = "LINKS AND SUGGESTIONS";
+"PhnoLinks.PreviewsOff" = "Turn Off Link Previews";
+"PhnoLinks.PersonalSuggestions" = "Personal Channel Suggestions";
+"PhnoLinks.Info" = "With previews off, no preview is fetched for links you send. With personal suggestions off, suggested channels are simply the largest public ones.";
 "PhnoData.Requested" = "We are preparing your copy and will send you a message when it is ready.";
-"PhnoData.TooSoon" = "You already asked for a copy today. Please try again tomorrow.";
+"PhnoData.TooSoon" = "You already asked for a copy this week. Please try again later.";
 "PhnoContent.Hidden" = "This media may contain sexual content. That is not allowed on Phnogram, so it stays hidden.";
 
 "PhnoAnonymous.Start" = "Message anonymously";

@@ -17,8 +17,20 @@ public extension PhnogramEngine {
             return _internal_requestUpdatePeerIsBlockedFromStories(account: self.account, peerId: peerId, isBlocked: isBlocked)
         }
 
-        public func phnoRequestDataExport() -> Signal<Never, PhnoDataExportError> {
-            return _internal_phnoRequestDataExport(account: self.account)
+        public func phnoOrderDataExport(password: String?) -> Signal<Never, PhnoDataExportError> {
+            return _internal_phnoOrderDataExport(account: self.account, password: password)
+        }
+        
+        public func phnoLinkSettings() -> Signal<PhnoLinkSettings?, NoError> {
+            return _internal_phnoLinkSettings(account: self.account)
+        }
+        
+        public func phnoSetLinkPreviewsOff(_ isOff: Bool) -> Signal<Never, PhnoSettingError> {
+            return _internal_phnoSetLinkPreviewsOff(account: self.account, isOff: isOff)
+        }
+        
+        public func phnoSetPersonalSuggestions(_ isOn: Bool) -> Signal<Never, PhnoSettingError> {
+            return _internal_phnoSetPersonalSuggestions(account: self.account, isOn: isOn)
         }
 
         public func activeSessions() -> ActiveSessionsContext {
