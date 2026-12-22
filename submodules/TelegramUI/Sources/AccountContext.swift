@@ -414,7 +414,7 @@ public final class AccountContextImpl: AccountContext {
         
         let updatedAppConfiguration = getAppConfiguration(engine: self.engine)
         self.currentAppConfiguration = Atomic(value: appConfiguration)
-        PhnoStorePolicy.current = PhnoStorePolicy(appConfiguration: appConfiguration.data)
+        PhnoStorePolicy.current = PhnoStorePolicy(settings: appConfiguration.data?["store_policy"])
         self._appConfiguration.set(.single(appConfiguration) |> then(updatedAppConfiguration))
         MessageWidgetKillSwitch.isEngaged = appConfiguration.data?[MessageWidgetKillSwitch.appConfigurationKey] != nil
                 
@@ -422,7 +422,7 @@ public final class AccountContextImpl: AccountContext {
         self.appConfigurationDisposable = (self._appConfiguration.get()
         |> deliverOnMainQueue).start(next: { value in
             let _ = currentAppConfiguration.swap(value)
-            PhnoStorePolicy.current = PhnoStorePolicy(appConfiguration: value.data)
+            PhnoStorePolicy.current = PhnoStorePolicy(settings: value.data?["store_policy"])
             
             // Switches off the on-disk archive of compiled Metal pipelines (now, and on later launches until the key
             // is removed); pipelines are then compiled on first use as before.

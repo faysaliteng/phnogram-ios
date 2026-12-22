@@ -9,14 +9,14 @@ public struct PhnoStorePolicy: Equatable {
     /// Stars and gifts can be seen and spent in the app.
     public let starsSpend: Bool
     
-    public init(appConfiguration data: [String: Any]?) {
-        let policy = data?["store_policy"] as? [String: Any]
+    public init(settings: Any?) {
+        let policy = settings as? [String: Any]
         self.starsBuy = policy?["stars_buy"] as? String == "apple"
         self.starsSpend = policy?["stars_spend"] as? Bool ?? false
     }
     
     /// The policy of the account in use. Main thread only.
-    public static var current = PhnoStorePolicy(appConfiguration: nil)
+    public static var current = PhnoStorePolicy(settings: nil)
     
     /// Shows the neutral "not available" notice. Set once at launch; it must name no other place to buy.
     public static var showNotAvailable: (() -> Void)?

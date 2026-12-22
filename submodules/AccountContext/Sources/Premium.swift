@@ -282,7 +282,7 @@ public struct PremiumConfiguration {
         let defaultValue = self.defaultValue
         if let data = appConfiguration.data {
             // Premium is never sold; Stars and gifts follow the shop's rules, not upstream's own keys.
-            let policy = PhnoStorePolicy(appConfiguration: data)
+            let policy = PhnoStorePolicy(settings: data["store_policy"])
             func get(_ value: Any?) -> Int32? {
                 return (value as? Double).flatMap(Int32.init)
             }
