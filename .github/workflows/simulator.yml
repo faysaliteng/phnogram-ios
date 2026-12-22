@@ -51,8 +51,8 @@ jobs:
           current="$(cd "$(xcode-select -p)/../.." && pwd -P)"
           echo "keeping $current"
           for app in /Applications/Xcode*.app; do
-            real="$(cd "$app" && pwd -P)"
-            if [ "$real" != "$current" ] && [ ! -L "$app" ]; then
+            # Some names are links to another Xcode, dead once that one is removed.
+            if [ ! -L "$app" ] && [ "$app" != "$current" ]; then
               sudo rm -rf "$app"
             fi
           done
