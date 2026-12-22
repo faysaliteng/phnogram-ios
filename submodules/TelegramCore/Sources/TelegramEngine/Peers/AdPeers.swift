@@ -38,7 +38,12 @@ public class AdPeer: Equatable {
     }
 }
 
+let phnoAdsDisabled = true
+
 func _internal_searchAdPeers(account: Account, query: String) -> Signal<[AdPeer], NoError> {
+    if phnoAdsDisabled {
+        return .single([])
+    }
     return account.network.request(Api.functions.contacts.getSponsoredPeers(q: query))
     |> map(Optional.init)
     |> `catch` { _ in

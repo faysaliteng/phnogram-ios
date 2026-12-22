@@ -597,7 +597,7 @@ private final class SheetContent: CombinedComponent {
                     action: { [weak state, weak controller] in
                         state?.buy(requestTopUp: { [weak controller, starsContext] completion in
                             let premiumConfiguration = PremiumConfiguration.with(appConfiguration: accountContext.currentAppConfiguration.with { $0 })
-                            if !premiumConfiguration.isPremiumDisabled {
+                            if !premiumConfiguration.areStarsDisabled {
                                 let purpose: StarsPurchasePurpose
                                 if isMedia {
                                     purpose = .unlockMedia(requiredStars: invoice.totalAmount)

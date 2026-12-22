@@ -1768,6 +1768,14 @@ open class NavigationController: UINavigationController, ContainableController, 
             }
         }
         
+        let allowedViewControllers = viewControllers.filter { controller in
+            return self.viewControllers.contains(where: { $0 === controller }) || PhnoStorePolicy.current.allows(controller)
+        }
+        if allowedViewControllers.count != viewControllers.count {
+            viewControllers = allowedViewControllers
+            PhnoStorePolicy.showNotAvailable?()
+        }
+        
         for i in 0 ..< viewControllers.count {
             guard let controller = viewControllers[i] as? ViewController else {
                 continue
@@ -1866,6 +1874,10 @@ open class NavigationController: UINavigationController, ContainableController, 
     public var _keepModalDismissProgress = false
     public var keepsRootInPlaceUnderModals = false
     public func presentOverlay(controller: ViewController, inGlobal: Bool = false, blockInteraction: Bool = false) {
+        guard PhnoStorePolicy.current.allows(controller) else {
+            PhnoStorePolicy.showNotAvailable?()
+            return
+        }
         let container = NavigationOverlayContainer(controller: controller, blocksInteractionUntilReady: blockInteraction, controllerRemoved: { [weak self] controller in
             guard let strongSelf = self else {
                 return

@@ -411,6 +411,15 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         
         self.mediaManager = MediaManagerImpl(accountManager: accountManager, inForeground: applicationBindings.applicationInForeground, presentationData: presentationData)
         
+        PhnoStorePolicy.showNotAvailable = { [weak self] in
+            guard let self else {
+                return
+            }
+            let strings = self.currentPresentationData.with { $0 }.strings
+            let alertController = textAlertController(sharedContext: self, title: nil, text: strings.Stars_Transfer_Unavailable, actions: [TextAlertAction(type: .defaultAction, title: strings.Common_OK, action: {})])
+            self.mainWindow?.present(alertController, on: .root)
+        }
+        
         self.mediaManager.overlayMediaManager.updatePossibleEmbeddingItem = { [weak self] item in
             guard let strongSelf = self else {
                 return

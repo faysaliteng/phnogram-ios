@@ -477,7 +477,8 @@ private class AdMessagesHistoryContextImpl {
     }
     
     func activate() {
-        if self.isActivated {
+        // Phnogram shows no ads: the state stays at its empty start value.
+        if phnoAdsDisabled || self.isActivated {
             return
         }
         self.isActivated = true

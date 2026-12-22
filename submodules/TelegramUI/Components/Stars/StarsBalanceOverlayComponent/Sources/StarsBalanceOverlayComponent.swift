@@ -202,7 +202,7 @@ public final class StarsBalanceOverlayComponent: Component {
             
             let size: CGSize
             
-            let hasAction = component.currency == .stars && component.peerId == component.context.account.peerId
+            let hasAction = PhnoStorePolicy.current.starsBuy && component.currency == .stars && component.peerId == component.context.account.peerId
             if hasAction {
                 if self.cachedChevronImage == nil || self.cachedChevronImage?.1 !== component.theme {
                     self.cachedChevronImage = (generateTintedImage(image: UIImage(bundleImageName: "Item List/InlineTextRightArrow"), color: component.theme.rootController.navigationBar.accentTextColor)!, component.theme)

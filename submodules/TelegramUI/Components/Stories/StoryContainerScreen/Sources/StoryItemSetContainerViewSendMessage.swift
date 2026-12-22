@@ -1861,7 +1861,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
 
             let premiumConfiguration = PremiumConfiguration.with(appConfiguration: component.context.currentAppConfiguration.with { $0 })
             let premiumGiftOptions: [CachedPremiumGiftOption]
-            if !premiumConfiguration.isPremiumDisabled && premiumConfiguration.showPremiumGiftInAttachMenu, case let .user(user) = peer, !user.isPremium && !user.isDeleted && user.botInfo == nil && !user.flags.contains(.isSupport) {
+            if !premiumConfiguration.areGiftsDisabled && premiumConfiguration.showPremiumGiftInAttachMenu, case let .user(user) = peer, !user.isPremium && !user.isDeleted && user.botInfo == nil && !user.flags.contains(.isSupport) {
                 premiumGiftOptions = []//self.presentationInterfaceState.premiumGiftOptions
                 //TODO:premium gift options
             } else {

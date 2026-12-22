@@ -4449,7 +4449,15 @@ func settingsSearchableItems(
         let languageItems = languageSearchableItems(context: context, localizations: localizations)
         allItems.append(contentsOf: languageItems)
         
-        let premiumItems = premiumSearchableItems(context: context)
+        // Premium and Business are not sold here; Stars and gifts follow the shop's rules.
+        let storePolicy = PhnoStorePolicy.current
+        let premiumItems = premiumSearchableItems(context: context).filter { item in
+            let id = "\(item.id)"
+            if id == "stars/top-up" || id == "stars/gift" {
+                return storePolicy.starsBuy
+            }
+            return storePolicy.starsSpend && (id.hasPrefix("stars") || id.hasPrefix("send-gift"))
+        }
         allItems.append(contentsOf: premiumItems)
         
         let storiesItems = myProfileSearchableItems(context: context)

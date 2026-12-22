@@ -662,6 +662,10 @@ public protocol CustomViewControllerNavigationDataSummary: AnyObject {
     }
     
     open func present(_ controller: ViewController, in context: PresentationContextType, with arguments: Any? = nil, blockInteraction: Bool = false, completion: @escaping () -> Void = {}) {
+        guard PhnoStorePolicy.current.allows(controller) else {
+            PhnoStorePolicy.showNotAvailable?()
+            return
+        }
         if !(controller is StandalonePresentableController), case .window = context, let arguments = arguments as? ViewControllerPresentationArguments, case .modalSheet = arguments.presentationAnimation, self.navigationController != nil {
             controller.navigationPresentation = .modal
             self.push(controller)

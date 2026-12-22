@@ -12454,7 +12454,7 @@ Sorry for the inconvenience.";
 
 "Stars.Transfer.Balance" = "Balance";
 
-"Stars.Transfer.Unavailable" = "Sorry, no star purchases are available from your country.";
+"Stars.Transfer.Unavailable" = "This purchase is not available in this app.";
 
 "Stars.Transfer.Photos_1" = "%@ photo";
 "Stars.Transfer.Photos_any" = "%@ photos";

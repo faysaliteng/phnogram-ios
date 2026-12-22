@@ -1,5 +1,6 @@
 import Foundation
 import TelegramCore
+import Display
 
 public enum PremiumIntroSource {
     case settings
@@ -157,8 +158,9 @@ public enum StarsPurchasePurpose: Equatable {
 public struct PremiumConfiguration {
     public static var defaultValue: PremiumConfiguration {
         return PremiumConfiguration(
-            isPremiumDisabled: false,
+            isPremiumDisabled: true,
             areStarsDisabled: true,
+            areGiftsDisabled: true,
             subscriptionManagementUrl: "",
             showPremiumGiftInAttachMenu: false,
             showPremiumGiftInTextField: false,
@@ -189,6 +191,7 @@ public struct PremiumConfiguration {
     
     public let isPremiumDisabled: Bool
     public let areStarsDisabled: Bool
+    public let areGiftsDisabled: Bool
     public let subscriptionManagementUrl: String
     public let showPremiumGiftInAttachMenu: Bool
     public let showPremiumGiftInTextField: Bool
@@ -218,6 +221,7 @@ public struct PremiumConfiguration {
     fileprivate init(
         isPremiumDisabled: Bool,
         areStarsDisabled: Bool,
+        areGiftsDisabled: Bool,
         subscriptionManagementUrl: String,
         showPremiumGiftInAttachMenu: Bool,
         showPremiumGiftInTextField: Bool,
@@ -246,6 +250,7 @@ public struct PremiumConfiguration {
     ) {
         self.isPremiumDisabled = isPremiumDisabled
         self.areStarsDisabled = areStarsDisabled
+        self.areGiftsDisabled = areGiftsDisabled
         self.subscriptionManagementUrl = subscriptionManagementUrl
         self.showPremiumGiftInAttachMenu = showPremiumGiftInAttachMenu
         self.showPremiumGiftInTextField = showPremiumGiftInTextField
@@ -276,18 +281,21 @@ public struct PremiumConfiguration {
     public static func with(appConfiguration: AppConfiguration) -> PremiumConfiguration {
         let defaultValue = self.defaultValue
         if let data = appConfiguration.data {
+            // Premium is never sold; Stars and gifts follow the shop's rules, not upstream's own keys.
+            let policy = PhnoStorePolicy(appConfiguration: data)
             func get(_ value: Any?) -> Int32? {
                 return (value as? Double).flatMap(Int32.init)
             }
             return PremiumConfiguration(
-                isPremiumDisabled: data["premium_purchase_blocked"] as? Bool ?? defaultValue.isPremiumDisabled,
-                areStarsDisabled: data["stars_purchase_blocked"] as? Bool ?? defaultValue.areStarsDisabled,
-                subscriptionManagementUrl: data["premium_manage_subscription_url"] as? String ?? "",
-                showPremiumGiftInAttachMenu: data["premium_gift_attach_menu_icon"] as? Bool ?? defaultValue.showPremiumGiftInAttachMenu,
-                showPremiumGiftInTextField: data["premium_gift_text_field_icon"] as? Bool ?? defaultValue.showPremiumGiftInTextField,
-                giveawayGiftsPurchaseAvailable: data["giveaway_gifts_purchase_available"] as? Bool ?? defaultValue.giveawayGiftsPurchaseAvailable,
-                starsGiftsPurchaseAvailable: data["stars_gifts_enabled"] as? Bool ?? defaultValue.starsGiftsPurchaseAvailable,
-                starGiftsPurchaseBlocked: data["stargifts_blocked"] as? Bool ?? defaultValue.starGiftsPurchaseBlocked,
+                isPremiumDisabled: true,
+                areStarsDisabled: !policy.starsBuy,
+                areGiftsDisabled: !policy.starsSpend,
+                subscriptionManagementUrl: "",
+                showPremiumGiftInAttachMenu: policy.starsSpend,
+                showPremiumGiftInTextField: policy.starsSpend,
+                giveawayGiftsPurchaseAvailable: false,
+                starsGiftsPurchaseAvailable: policy.starsBuy,
+                starGiftsPurchaseBlocked: !policy.starsSpend,
                 boostsPerGiftCount: get(data["boosts_per_sent_gift"]) ?? defaultValue.boostsPerGiftCount,
                 audioTransciptionTrialMaxDuration: get(data["transcribe_audio_trial_duration_max"]) ?? defaultValue.audioTransciptionTrialMaxDuration,
                 audioTransciptionTrialCount: get(data["transcribe_audio_trial_weekly_number"]) ?? defaultValue.audioTransciptionTrialCount,
