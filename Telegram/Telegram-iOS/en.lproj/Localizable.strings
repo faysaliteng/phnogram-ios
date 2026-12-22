@@ -1759,7 +1759,7 @@
 
 "ReportPeer.ReasonSpam" = "Spam";
 "ReportPeer.ReasonViolence" = "Violence";
-"ReportPeer.ReasonPornography" = "Pornography";
+"ReportPeer.ReasonPornography" = "Pornography or sexual content";
 "ReportPeer.ReasonChildAbuse" = "Child Abuse";
 "ReportPeer.ReasonOther" = "Other";
 
@@ -8454,7 +8454,7 @@ Sorry for the inconvenience.";
 "Conversation.CantPhoneCallAnonymousNumberError" = "You can't call this phone number.";
 
 "UserInfo.AnonymousNumberLabel" = "anonymous number";
-"UserInfo.AnonymousNumberInfo" = "This number is not tied to a SIM card and was acquired on [Fragment]().";
+"UserInfo.AnonymousNumberInfo" = "This number is not tied to a SIM card.";
 
 "Login.NewNumber" = "New Number";
 
@@ -9253,7 +9253,7 @@ Sorry for the inconvenience.";
 "Premium.MaxChannelsFinalText" = "Sorry, you can only join **%1$@** groups and channels";
 
 "Username.BotLinkHint" = "This username cannot be edited.";
-"Username.BotLinkHintExtended" = "This username cannot be edited. You can acquire additional usernames on [Fragment]().";
+"Username.BotLinkHintExtended" = "This username cannot be edited.";
 
 "Username.BotActivateAlertText" = "Do you want to show this link on the bot's info page?";
 "Username.BotDeactivateAlertText" = "Do you want to hide this link from the bot's info page?";
@@ -11720,7 +11720,7 @@ Sorry for the inconvenience.";
 "Chat.QuickReplyMediaMessageLimitReachedText_1" = "There can be at most %d message in this chat.";
 "Chat.QuickReplyMediaMessageLimitReachedText_any" = "There can be at most %d messages in this chat.";
 
-"CollectibleItemInfo.StoreName" = "Fragment";
+"CollectibleItemInfo.StoreName" = "Phnogram";
 "CollectibleItemInfo.UsernameTitle" = "%@ is a collectible username that belongs to";
 "CollectibleItemInfo.UsernameText" = "The username %1$@ was acquired on %2$@ on %3$@ for %4$@ (%5$@).";
 "CollectibleItemInfo.PhoneTitle" = "%@ is a collectible phone number that belongs to";
@@ -11796,12 +11796,12 @@ Sorry for the inconvenience.";
 "Monetization.AdRevenueTitle" = "AD REVENUE";
 "Monetization.OverviewTitle" = "PROCEEDS OVERVIEW";
 "Monetization.BalanceTitle" = "AVAILABLE BALANCE";
-"Monetization.Balance.ZeroInfo" = "You will be able to collect rewards using Fragment, a third-party platform used by advertisers to pay for ads. [Learn More >]()";
-"Monetization.Balance.AvailableInfo" = "You can collect your reward using Fragment, a third-party platform used by advertisers to pay for ads. [Learn More >]()";
-"Monetization.Balance.ComingLaterInfo" = "In the coming weeks, you will be able to collect rewards using Fragment, a third-party platform used by advertisers to pay for ads. [Learn More >]()";
+"Monetization.Balance.ZeroInfo" = "You will be able to collect rewards. [Learn More >]()";
+"Monetization.Balance.AvailableInfo" = "You can collect your reward. [Learn More >]()";
+"Monetization.Balance.ComingLaterInfo" = "In the coming weeks, you will be able to collect rewards. [Learn More >]()";
 
 "Monetization.BalanceInfo_URL" = "https://phnogram.com";
-"Monetization.BalanceWithdraw" = "Withdraw via Fragment";
+"Monetization.BalanceWithdraw" = "Withdraw";
 "Monetization.TransactionsTitle" = "TRANSACTION HISTORY";
 
 "Monetization.Overview.Available" = "Balance Available to Withdraw";
@@ -12371,11 +12371,11 @@ Sorry for the inconvenience.";
 "Stars.Intro.Transaction.GoogleTopUp.Title" = "Stars Top-Up";
 "Stars.Intro.Transaction.GoogleTopUp.Subtitle" = "via Play Market";
 "Stars.Intro.Transaction.PremiumBotTopUp.Title" = "Stars Top-Up";
-"Stars.Intro.Transaction.PremiumBotTopUp.Subtitle" = "via Premium Bot";
+"Stars.Intro.Transaction.PremiumBotTopUp.Subtitle" = "Phnogram";
 "Stars.Intro.Transaction.FragmentTopUp.Title" = "Stars Top-Up";
-"Stars.Intro.Transaction.FragmentTopUp.Subtitle" = "via Fragment";
+"Stars.Intro.Transaction.FragmentTopUp.Subtitle" = "Phnogram";
 "Stars.Intro.Transaction.FragmentWithdrawal.Title" = "Withdrawal";
-"Stars.Intro.Transaction.FragmentWithdrawal.Subtitle" = "via Fragment";
+"Stars.Intro.Transaction.FragmentWithdrawal.Subtitle" = "Phnogram";
 "Stars.Intro.Transaction.TelegramAds.Title" = "Withdrawal";
 "Stars.Intro.Transaction.TelegramAds.Subtitle" = "via Phnogram Ads";
 "Stars.Intro.Transaction.Gift" = "Gift";
@@ -12421,11 +12421,11 @@ Sorry for the inconvenience.";
 "Stars.Transaction.GoogleTopUp.Title" = "Stars Top-Up";
 "Stars.Transaction.GoogleTopUp.Subtitle" = "Play Market";
 "Stars.Transaction.PremiumBotTopUp.Title" = "Stars Top-Up";
-"Stars.Transaction.PremiumBotTopUp.Subtitle" = "Premium Bot";
+"Stars.Transaction.PremiumBotTopUp.Subtitle" = "Phnogram";
 "Stars.Transaction.FragmentTopUp.Title" = "Stars Top-Up";
-"Stars.Transaction.FragmentTopUp.Subtitle" = "Fragment";
+"Stars.Transaction.FragmentTopUp.Subtitle" = "Phnogram";
 "Stars.Transaction.FragmentWithdrawal.Title" = "Stars Withdrawal";
-"Stars.Transaction.FragmentWithdrawal.Subtitle" = "Fragment";
+"Stars.Transaction.FragmentWithdrawal.Subtitle" = "Phnogram";
 "Stars.Transaction.TelegramAds.Title" = "Stars Withdrawal";
 "Stars.Transaction.TelegramAds.Subtitle" = "Phnogram Ads";
 "Stars.Transaction.Unsupported.Title" = "Unsupported";
@@ -12457,6 +12457,8 @@ Sorry for the inconvenience.";
 "Stars.Transfer.Unavailable" = "This purchase is not available in this app.";
 
 "PhnoPurchase.NotCredited" = "Apple took the payment, but it is not credited yet. The app tries again the next time you open it. You do not need to pay again.";
+
+"PhnoContent.Hidden" = "This media may contain sexual content. That is not allowed on Phnogram, so it stays hidden.";
 
 "PhnoAnonymous.Start" = "Message anonymously";
 "PhnoAnonymous.StartText" = "Write to %@ without showing who you are.";
@@ -12537,10 +12539,10 @@ Sorry for the inconvenience.";
 "Stars.BotRevenue.Proceeds.Info" = "Stars from your total balance can be used for ads or withdrawn as rewards 21 days after they are earned.";
 
 "Stars.BotRevenue.Withdraw.Balance" = "Available Balance";
-"Stars.BotRevenue.Withdraw.Withdraw" = "Withdraw via Fragment";
+"Stars.BotRevenue.Withdraw.Withdraw" = "Withdraw";
 "Stars.BotRevenue.Withdraw.WithdrawShort" = "Withdraw";
 "Stars.BotRevenue.Withdraw.BuyAds" = "Buy Ads";
-"Stars.BotRevenue.Withdraw.Info" = "You can collect rewards for Stars using Fragment, or use Stars to advertise your bot. [Learn More >]()";
+"Stars.BotRevenue.Withdraw.Info" = "Stars earned by your bot. [Learn More >]()";
 "Stars.BotRevenue.Withdraw.Info_URL" = "https://phnogram.com/tos/bot-developers#6-2-2-tpa-balance";
 
 "Stars.BotRevenue.Transactions.Title" = "Transaction History";
@@ -12595,10 +12597,10 @@ Sorry for the inconvenience.";
 "Monetization.TonTransactions" = "GRAM Transactions";
 "Monetization.StarsTransactions" = "Stars Transactions";
 
-"Monetization.BalanceStarsWithdraw" = "Withdraw via Fragment";
+"Monetization.BalanceStarsWithdraw" = "Withdraw";
 "Monetization.BalanceStarsWithdrawShort" = "Withdraw";
 "Monetization.BalanceStarsBuyAds" = "Buy Ads";
-"Monetization.Balance.StarsInfo" = "You can collect rewards for Stars using Fragment, or use Stars to advertise your channel. [Learn More >]()";
+"Monetization.Balance.StarsInfo" = "Stars earned by your channel. [Learn More >]()";
 "Monetization.Balance.StarsInfo_URL" = "https://phnogram.com";
 
 "Monetization.StarsProceeds.Title" = "Rewards Overview";
@@ -12892,7 +12894,7 @@ Sorry for the inconvenience.";
 
 "Gallery.Ad" = "Ad";
 
-"Chat.SensitiveContent" = "18+ Content";
+"Chat.SensitiveContent" = "Hidden";
 
 "Settings.SensitiveContent" = "Show 18+ Content";
 "Settings.SensitiveContentInfo" = "Do not hide media that contain content suitable only for adults.";
@@ -14059,7 +14061,7 @@ Sorry for the inconvenience.";
 
 "Group.Info.Settings" = "Group Settings";
 
-"Monetization.Balance.StarsInfoGroup" = "You can collect rewards for Stars using Fragment. You cannot withdraw less than 1000 stars. [Learn More >]()";
+"Monetization.Balance.StarsInfoGroup" = "Stars earned by your group. [Learn More >]()";
 
 "PeerInfo.Gifts.ToastPinLimit.Text_1" = "You can't pin more than %@ gift.";
 "PeerInfo.Gifts.ToastPinLimit.Text_any" = "You can't pin more than %@ gifts.";
@@ -14145,7 +14147,7 @@ Sorry for the inconvenience.";
 "Premium.MaxExpiringStoriesFinalTextFormat" = "You have reached the limit of %@ stories per **24** hours.";
 
 "Stars.AccountRevenue.Proceeds.Info" = "Stars from your total balance can be withdrawn as rewards 21 days after they are earned.";
-"Stars.AccountRevenue.Withdraw.Info" = "You can collect rewards for Stars using Fragment. You cannot withdraw less than 1000 stars. [Learn More >]()";
+"Stars.AccountRevenue.Withdraw.Info" = "Stars you earned. [Learn More >]()";
 
 "Privacy.Gifts.PremiumToast.Text" = "Subscribe to **Phnogram Premium** to use this setting.";
 "Privacy.Gifts.PremiumToast.Action" = "Open";
@@ -14805,7 +14807,7 @@ Sorry for the inconvenience.";
 
 "Premium.PricePer2Years" = "%@/2 years";
 
-"Chat.SensitiveContentShort" = "18+";
+"Chat.SensitiveContentShort" = "Hidden";
 
 "AccessDenied.AgeVerificationCamera" = "Phnogram needs access to your camera for age verification.\n\nOpen your device's Settings > Privacy > Camera and set Phnogram to ON.";
 
@@ -15086,13 +15088,13 @@ Sorry for the inconvenience.";
 "Gift.Upgrade.Skip" = "Skip";
 "Gift.Upgrade.UpgradeNext" = "Upgrade Next Gift";
 
-"Gift.Value.DescriptionAveragePrice" = "This is the average sale price of **%@** on Phnogram and Fragment over the past month.";
-"Gift.Value.DescriptionLastPriceFragment" = "This is the last price at which **%@** was last sold on Fragment.";
+"Gift.Value.DescriptionAveragePrice" = "This is the average sale price of **%@** on Phnogram over the past month.";
+"Gift.Value.DescriptionLastPriceFragment" = "This is the price at which **%@** was last sold.";
 "Gift.Value.DescriptionLastPriceTelegram" = "This is the last price at which **%@** was last sold on Phnogram.";
 
-"Gift.Value.LastPriceInfo" = "**%1$@** is the last price for %2$@ gifts listed on Phnogram and Fragment.";
-"Gift.Value.MinimumPriceInfo" = "**%1$@** is the floor price for %2$@ gifts listed on Phnogram and Fragment.";
-"Gift.Value.AveragePriceInfo" = "**%1$@** is the average sale price for %2$@ gifts listed on Phnogram and Fragment over the past month.";
+"Gift.Value.LastPriceInfo" = "**%1$@** is the last price for %2$@ gifts listed on Phnogram.";
+"Gift.Value.MinimumPriceInfo" = "**%1$@** is the floor price for %2$@ gifts listed on Phnogram.";
+"Gift.Value.AveragePriceInfo" = "**%1$@** is the average sale price for %2$@ gifts listed on Phnogram over the past month.";
 
 "Gift.Value.InitialSale" = "Initial Sale";
 "Gift.Value.InitialPrice" = "Initial Price";
@@ -15101,7 +15103,7 @@ Sorry for the inconvenience.";
 "Gift.Value.MinimumPrice" = "Minimum Price";
 "Gift.Value.AveragePrice" = "Average Price";
 "Gift.Value.ForSaleOnTelegram" = "for sale on Phnogram";
-"Gift.Value.ForSaleOnFragment" = "for sale on Fragment";
+"Gift.Value.ForSaleOnFragment" = "for sale";
 
 "Gift.View.Context.SetAsTheme" = "Set as Theme in...";
 
@@ -15227,8 +15229,8 @@ Error: %8$@";
 "MESSAGE_SUGGEST_BIRTHDAY" = "%@ suggested you your birthday";
 
 "Gift.UnavailableAction.Title" = "Action Locked";
-"Gift.UnavailableAction.Text" = "Transfer this gift to your Phnogram account on Fragment to unlock this action.";
-"Gift.UnavailableAction.OpenFragment" = "Open Fragment";
+"Gift.UnavailableAction.Text" = "This action is not available for this gift.";
+"Gift.UnavailableAction.OpenFragment" = "Open";
 
 "Gift.Unique.Telegram" = "Phnogram";
 
@@ -15322,7 +15324,7 @@ Error: %8$@";
 "Gift.Auction.ItemsBought_1" = "item bought";
 "Gift.Auction.ItemsBought_any" = "items bought";
 "Gift.Auction.ForSaleOnTelegram" = "for sale on Phnogram";
-"Gift.Auction.ForSaleOnFragment" = "for sale on Fragment";
+"Gift.Auction.ForSaleOnFragment" = "for sale";
 "Gift.Auction.AveragePriceInfo" = "**%1$@** is the average sale price for %2$@ gifts.";
 "Gift.Auction.Stars_1" = "%@ Star";
 "Gift.Auction.Stars_any" = "%@ Stars";

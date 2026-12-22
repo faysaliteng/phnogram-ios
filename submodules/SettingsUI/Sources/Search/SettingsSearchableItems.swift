@@ -3625,17 +3625,6 @@ private func dataSearchableItems(context: AccountContext) -> [SettingsSearchable
             }
         ),
         SettingsSearchableItem(
-            id: "data/show-18-content",
-            title: strings.Settings_SensitiveContent,
-            alternate: [],
-            icon: icon,
-            breadcrumbs: [strings.Settings_ChatSettings],
-            isVisible: false,
-            present: { context, _, present in
-                presentDataSettings(context, present, .sensitiveContent)
-            }
-        ),
-        SettingsSearchableItem(
             id: "data/share-sheet",
             title: strings.ChatSettings_IntentsSettings,
             alternate: synonyms(strings.SettingsSearch_Synonyms_ChatSettings_IntentsSettings),

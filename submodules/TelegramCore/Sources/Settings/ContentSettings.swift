@@ -63,7 +63,8 @@ public func contentSettingsConfiguration(network: Network) -> Signal<ContentSett
         switch result {
         case let .contentSettings(contentSettingsData):
             let flags = contentSettingsData.flags
-            return ContentSettingsConfiguration(sensitiveContentEnabled: (flags & (1 << 0)) != 0, canAdjustSensitiveContent: (flags & (1 << 1)) != 0)
+            // Phnogram allows no 18+ content, so the setting that shows it is never offered.
+            return ContentSettingsConfiguration(sensitiveContentEnabled: (flags & (1 << 0)) != 0, canAdjustSensitiveContent: false)
         }
     }
     |> `catch` { _ -> Signal<ContentSettingsConfiguration, NoError> in

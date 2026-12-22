@@ -5611,24 +5611,12 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                 return
             }
             self.openStickerEditor()
-        }, openAgeRestrictedMessageMedia: { [weak self] message, reveal in
+        }, openAgeRestrictedMessageMedia: { [weak self] _, _ in
             guard let self else {
                 return
             }
-            if requireAgeVerification(context: context) {
-                presentAgeVerification(context: context, parentController: self, completion: {
-                    let _ = updateRemoteContentSettingsConfiguration(postbox: context.account.postbox, network: context.account.network, sensitiveContentEnabled: true).start()
-                    reveal()
-                })
-            } else {
-                let controller = chatAgeRestrictionAlertController(context: self.context, updatedPresentationData: self.updatedPresentationData, parentController: self, completion: { alwaysShow in
-                    if alwaysShow {
-                        let _ = updateRemoteContentSettingsConfiguration(postbox: context.account.postbox, network: context.account.network, sensitiveContentEnabled: true).start()
-                    }
-                    reveal()
-                })
-                self.present(controller, in: .window(.root))
-            }
+            let strings = self.presentationData.strings
+            self.present(textAlertController(context: self.context, updatedPresentationData: self.updatedPresentationData, title: nil, text: strings.PhnoContent_Hidden, actions: [TextAlertAction(type: .defaultAction, title: strings.Common_OK, action: {})]), in: .window(.root))
         }, playMessageEffect: { [weak self] message in
             guard let self else {
                 return

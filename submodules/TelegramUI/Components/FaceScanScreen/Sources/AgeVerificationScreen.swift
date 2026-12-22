@@ -20,10 +20,8 @@ import TelegramUIPreferences
 import UndoUI
 import DeviceAccess
 
+/// Phnogram has no 18+ content, so nothing to check an age for.
 public func requireAgeVerification(context: AccountContext) -> Bool {
-    if let value = context.currentAppConfiguration.with({ $0 }).data?["need_age_video_verification"] as? Bool, value {
-        return true
-    }
     return false
 }
 

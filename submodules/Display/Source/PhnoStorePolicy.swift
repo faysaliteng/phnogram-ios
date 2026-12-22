@@ -68,6 +68,8 @@ public struct PhnoStorePolicy: Equatable {
         "WalletTransactionScreen": .never,
         "WalletTransferScreen": .never,
         "WalletWordsScreen": .never,
+        // Sells upstream's coin through its exchange site.
+        "BalanceNeededScreen": .never,
         // Stars
         "StarsPurchaseScreen": .starsBuy,
         "ChatSendStarsScreen": .starsSpend,

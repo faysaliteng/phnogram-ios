@@ -3628,7 +3628,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
                 isChannelGift = true
             }
             var subtitle: String?
-            if let canExportDate {
+            if let canExportDate, WalletConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 }).isAvailable {
                 let currentTime = Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970)
                 if currentTime > canExportDate {
                     subtitle = nil
