@@ -864,12 +864,12 @@ NSData *MTRsaEncryptPKCS1OAEP(id<EncryptionProvider> provider, NSString *key, NS
 
 static NSData *decrypt_TL_data(id<EncryptionProvider> provider, unsigned char buffer[256]) {
     NSString *keyString = @"-----BEGIN RSA PUBLIC KEY-----\n"
-"MIIBCgKCAQEAyr+18Rex2ohtVy8sroGPBwXD3DOoKCSpjDqYoXgCqB7ioln4eDCF\n"
-"fOBUlfXUEvM/fnKCpF46VkAftlb4VuPDeQSS/ZxZYEGqHaywlroVnXHIjgqoxiAd\n"
-"192xRGreuXIaUKmkwlM9JID9WS2jUsTpzQ91L8MEPLJ/4zrBwZua8W5fECwCCh2c\n"
-"9G5IzzBm+otMS/YKwmR1olzRCyEkyAEjXWqBI9Ftv5eG8m0VkBzOG655WIYdyV0H\n"
-"fDK/NWcvGqa0w/nriMD6mDjKOryamw0OP9QuYgMN0C9xMW9y8SmP4h92OAWodTYg\n"
-"Y1hZCxdv6cs5UnW9+PWvS+WIbkh+GaWYxwIDAQAB\n"
+"MIIBCgKCAQEApua2q6IrdBI8nxxwtM8kv6e9HbdchRO63lw96UEFR2ABytUAtN7v\n"
+"6nwPPoikfuZMhVC0r+PD27vc50eurmlYziuvMW57ycMPE9+PIiyvKuc5DN7+iA7n\n"
+"q/bml3Va1rS1kD9NMWGzw0Cfp6/eWhdgLua0V0UXd6eMYmn/m64iBsK0pJG06XWq\n"
+"ljrPAwtf2ZNWDnQAXjaa4fFe0pVlV82pMR/iK258rffxYMU/8ViZhEGD4i/PwRHd\n"
+"b/tgjxqGAO0HDwWxd1s4v7/4onzdxHlx0rQ+KuIB/Gaeof/U4cxxjJliOkAxu3wf\n"
+"kEe7Uc8yDmKI2VWZDU/KlCHXNTOgunFnowIDAQAB\n"
 "-----END RSA PUBLIC KEY-----";
     
     id<MTRsaPublicKey> rsaKey = [provider parseRSAPublicKey:keyString];

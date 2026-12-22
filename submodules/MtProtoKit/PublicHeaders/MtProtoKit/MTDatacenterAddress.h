@@ -15,6 +15,10 @@
 
 - (instancetype _Nonnull)initWithIp:(NSString * _Nonnull)ip port:(uint16_t)port preferForMedia:(bool)preferForMedia restrictToTcp:(bool)restrictToTcp cdn:(bool)cdn preferForProxy:(bool)preferForProxy secret:(NSData * _Nullable)secret;
 
+// The Phnogram server this build talks to (phnogram/configure.py sets it). Every address is rewritten to it.
++ (NSString * _Nonnull)phnoServerHost;
++ (uint16_t)phnoServerPort;
+
 - (BOOL)isEqualToAddress:(MTDatacenterAddress * _Nonnull)other;
 - (BOOL)isIpv6;
 

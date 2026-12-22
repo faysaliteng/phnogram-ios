@@ -3,20 +3,38 @@
 #import <netinet/in.h>
 #import <arpa/inet.h>
 
+// Set by phnogram/configure.py; keep one value per line.
+#define PHNO_SERVER_HOST @"127.0.0.1"
+#define PHNO_SERVER_PORT 2443
+
 @implementation MTDatacenterAddress
 
-- (instancetype)initWithIp:(NSString *)ip port:(uint16_t)port preferForMedia:(bool)preferForMedia restrictToTcp:(bool)restrictToTcp cdn:(bool)cdn preferForProxy:(bool)preferForProxy secret:(NSData *)secret
++ (NSString *)phnoServerHost {
+    return PHNO_SERVER_HOST;
+}
+
++ (uint16_t)phnoServerPort {
+    return PHNO_SERVER_PORT;
+}
+
+// Every datacenter is the one Phnogram server, whatever a config, a push or an old keychain entry says.
+- (void)useServerAddress {
+    _ip = PHNO_SERVER_HOST;
+    _host = nil;
+    _port = PHNO_SERVER_PORT;
+    _secret = nil;
+}
+
+- (instancetype)initWithIp:(__unused NSString *)ip port:(__unused uint16_t)port preferForMedia:(bool)preferForMedia restrictToTcp:(bool)restrictToTcp cdn:(bool)cdn preferForProxy:(bool)preferForProxy secret:(__unused NSData *)secret
 {
     self = [super init];
     if (self != nil)
     {
-        _ip = ip;
-        _port = port;
         _preferForMedia = preferForMedia;
         _restrictToTcp = restrictToTcp;
         _cdn = cdn;
         _preferForProxy = preferForProxy;
-        _secret = secret;
+        [self useServerAddress];
     }
     return self;
 }
@@ -26,14 +44,11 @@
     self = [super init];
     if (self != nil)
     {
-        _ip = [aDecoder decodeObjectForKey:@"ip"];
-        _host = [aDecoder decodeObjectForKey:@"host"];
-        _port = (uint16_t)[aDecoder decodeIntForKey:@"port"];
         _preferForMedia = [aDecoder decodeBoolForKey:@"preferForMedia"];
         _restrictToTcp = [aDecoder decodeBoolForKey:@"restrictToTcp"];
         _cdn = [aDecoder decodeBoolForKey:@"cdn"];
         _preferForProxy = [aDecoder decodeBoolForKey:@"preferForProxy"];
-        _secret = [aDecoder decodeObjectForKey:@"secret"];
+        [self useServerAddress];
     }
     return self;
 }
