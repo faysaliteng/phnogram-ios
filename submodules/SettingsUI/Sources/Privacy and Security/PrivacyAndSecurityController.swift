@@ -41,6 +41,7 @@ private final class PrivacyAndSecurityControllerArguments {
     let openActiveSessions: () -> Void
     let toggleArchiveAndMuteNonContacts: (Bool) -> Void
     let setupAccountAutoremove: () -> Void
+    let deleteAccount: () -> Void
     let setupMessageAutoremove: () -> Void
     let openDataSettings: () -> Void
     let openBrowserSelection: () -> Void
@@ -49,7 +50,7 @@ private final class PrivacyAndSecurityControllerArguments {
     let updateAnonymousPrivacy: (Bool) -> Void
     let openGiftsPrivacy: () -> Void
     
-    init(account: Account, openBlockedUsers: @escaping () -> Void, openLastSeenPrivacy: @escaping () -> Void, openGroupsPrivacy: @escaping () -> Void, openVoiceCallPrivacy: @escaping () -> Void, openProfilePhotoPrivacy: @escaping () -> Void, openForwardPrivacy: @escaping () -> Void, openPhoneNumberPrivacy: @escaping () -> Void, openVoiceMessagePrivacy: @escaping () -> Void, openBioPrivacy: @escaping () -> Void, openBirthdayPrivacy: @escaping () -> Void, openSavedMusicPrivacy: @escaping () -> Void, openPasscode: @escaping () -> Void, openTwoStepVerification: @escaping (TwoStepVerificationAccessConfiguration?) -> Void, openPasskeys: @escaping () -> Void, openActiveSessions: @escaping () -> Void, toggleArchiveAndMuteNonContacts: @escaping (Bool) -> Void, setupAccountAutoremove: @escaping () -> Void, setupMessageAutoremove: @escaping () -> Void, openDataSettings: @escaping () -> Void, openBrowserSelection: @escaping () -> Void, openEmailSettings: @escaping (String?) -> Void, openMessagePrivacy: @escaping () -> Void, openGiftsPrivacy: @escaping () -> Void, updateAnonymousPrivacy: @escaping (Bool) -> Void) {
+    init(account: Account, openBlockedUsers: @escaping () -> Void, openLastSeenPrivacy: @escaping () -> Void, openGroupsPrivacy: @escaping () -> Void, openVoiceCallPrivacy: @escaping () -> Void, openProfilePhotoPrivacy: @escaping () -> Void, openForwardPrivacy: @escaping () -> Void, openPhoneNumberPrivacy: @escaping () -> Void, openVoiceMessagePrivacy: @escaping () -> Void, openBioPrivacy: @escaping () -> Void, openBirthdayPrivacy: @escaping () -> Void, openSavedMusicPrivacy: @escaping () -> Void, openPasscode: @escaping () -> Void, openTwoStepVerification: @escaping (TwoStepVerificationAccessConfiguration?) -> Void, openPasskeys: @escaping () -> Void, openActiveSessions: @escaping () -> Void, toggleArchiveAndMuteNonContacts: @escaping (Bool) -> Void, setupAccountAutoremove: @escaping () -> Void, deleteAccount: @escaping () -> Void, setupMessageAutoremove: @escaping () -> Void, openDataSettings: @escaping () -> Void, openBrowserSelection: @escaping () -> Void, openEmailSettings: @escaping (String?) -> Void, openMessagePrivacy: @escaping () -> Void, openGiftsPrivacy: @escaping () -> Void, updateAnonymousPrivacy: @escaping (Bool) -> Void) {
         self.account = account
         self.openBlockedUsers = openBlockedUsers
         self.openLastSeenPrivacy = openLastSeenPrivacy
@@ -68,6 +69,7 @@ private final class PrivacyAndSecurityControllerArguments {
         self.openActiveSessions = openActiveSessions
         self.toggleArchiveAndMuteNonContacts = toggleArchiveAndMuteNonContacts
         self.setupAccountAutoremove = setupAccountAutoremove
+        self.deleteAccount = deleteAccount
         self.setupMessageAutoremove = setupMessageAutoremove
         self.openDataSettings = openDataSettings
         self.openBrowserSelection = openBrowserSelection
@@ -134,6 +136,7 @@ private enum PrivacyAndSecurityEntry: ItemListNodeEntry {
     case autoArchiveInfo(String)
     case accountHeader(PresentationTheme, String)
     case accountTimeout(PresentationTheme, String, String)
+    case phnoDeleteAccount(String)
     case accountInfo(PresentationTheme, String)
     case messageAutoremoveTimeout(PresentationTheme, String, String)
     case messageAutoremoveInfo(PresentationTheme, String)
@@ -153,7 +156,7 @@ private enum PrivacyAndSecurityEntry: ItemListNodeEntry {
             return PrivacyAndSecuritySection.phnoAnonymous.rawValue
         case .autoArchiveHeader, .autoArchive, .autoArchiveInfo:
             return PrivacyAndSecuritySection.autoArchive.rawValue
-        case .accountHeader, .accountTimeout, .accountInfo:
+        case .accountHeader, .accountTimeout, .phnoDeleteAccount, .accountInfo:
             return PrivacyAndSecuritySection.account.rawValue
         case .dataSettings, .dataSettingsInfo:
             return PrivacyAndSecuritySection.dataSettings.rawValue
@@ -226,14 +229,16 @@ private enum PrivacyAndSecurityEntry: ItemListNodeEntry {
                 return 30
             case .accountTimeout:
                 return 31
-            case .accountInfo:
+            case .phnoDeleteAccount:
                 return 32
-            case .dataSettings:
+            case .accountInfo:
                 return 33
-            case .dataSettingsInfo:
+            case .dataSettings:
                 return 34
-            case .openLinksIn:
+            case .dataSettingsInfo:
                 return 35
+            case .openLinksIn:
+                return 36
         }
     }
     
@@ -413,6 +418,12 @@ private enum PrivacyAndSecurityEntry: ItemListNodeEntry {
                 } else {
                     return false
                 }
+            case let .phnoDeleteAccount(text):
+                if case .phnoDeleteAccount(text) = rhs {
+                    return true
+                } else {
+                    return false
+                }
             case let .accountInfo(lhsTheme, lhsText):
                 if case let .accountInfo(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
                     return true
@@ -566,6 +577,10 @@ private enum PrivacyAndSecurityEntry: ItemListNodeEntry {
                 return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, title: text, label: value, sectionId: self.section, style: .blocks, action: {
                     arguments.setupAccountAutoremove()
                 }, tag: PrivacyAndSecurityEntryTag.accountTimeout)
+            case let .phnoDeleteAccount(text):
+                return ItemListActionItem(presentationData: presentationData, systemStyle: .glass, title: text, kind: .destructive, alignment: .natural, sectionId: self.section, style: .blocks, action: {
+                    arguments.deleteAccount()
+                })
             case let .accountInfo(_, text):
                 return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: self.section)
             case let .dataSettings(_, text):
@@ -852,6 +867,8 @@ private func privacyAndSecurityControllerEntries(
     } else {
         entries.append(.accountTimeout(presentationData.theme, presentationData.strings.PrivacySettings_DeleteAccountIfAwayFor, presentationData.strings.Channel_NotificationLoading))
     }
+    // Phnogram: a row of its own, not hidden in the menu above; Apple asks that people find it easily.
+    entries.append(.phnoDeleteAccount(presentationData.strings.PrivacySettings_DeleteAccountNow))
     entries.append(.accountInfo(presentationData.theme, presentationData.strings.PrivacySettings_DeleteAccountHelp))
     
     entries.append(.dataSettings(presentationData.theme, presentationData.strings.PrivacySettings_DataSettings))
@@ -1433,7 +1450,7 @@ public func privacyAndSecurityController(
                     548 * 24 * 60 * 60,
                     730 * 24 * 60 * 60
                 ]
-                var timeoutItems: [ContextMenuItem] = timeoutValues.map { value in
+                let timeoutItems: [ContextMenuItem] = timeoutValues.map { value in
                     return .action(ContextMenuActionItem(text: presentationData.strings.MessageTimer_Months(max(1, value / (60 * 60 * 24 * 30))), icon: { theme in
                         if privacySettingsValue.accountRemovalTimeout == value {
                             return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Check"), color: theme.contextMenu.primaryColor)
@@ -1445,24 +1462,6 @@ public func privacyAndSecurityController(
                         timeoutAction(value)
                     }, accessibilityIsSelected: privacySettingsValue.accountRemovalTimeout == value))
                 }
-                timeoutItems.append(.separator)
-                timeoutItems.append(.action(ContextMenuActionItem(text: presentationData.strings.PrivacySettings_DeleteAccountNow, textColor: .destructive, icon: { _ in
-                    return nil
-                }, action: { _, f in
-                    f(.default)
-
-                    guard let navigationController = getNavigationControllerImpl?() else {
-                        return
-                    }
-                    
-                    let _ = (combineLatest(twoStepAuth.get(), twoStepAuthDataValue.get())
-                    |> take(1)
-                    |> deliverOnMainQueue).start(next: { hasTwoStepAuth, twoStepAuthData in
-                        let optionsController = deleteAccountOptionsController(context: context, navigationController: navigationController, hasTwoStepAuth: hasTwoStepAuth ?? false, twoStepAuthData: twoStepAuthData)
-                        pushControllerImpl?(optionsController, true)
-                    })
-                })))
-
                 guard let sourceNode = findAccountTimeoutReferenceNode?() else {
                     return
                 }
@@ -1479,6 +1478,16 @@ public func privacyAndSecurityController(
                 presentInGlobalOverlayImpl?(contextController)
             }
         }))
+    }, deleteAccount: {
+        guard let navigationController = getNavigationControllerImpl?() else {
+            return
+        }
+        let _ = (combineLatest(twoStepAuth.get(), twoStepAuthDataValue.get())
+        |> take(1)
+        |> deliverOnMainQueue).start(next: { hasTwoStepAuth, twoStepAuthData in
+            let optionsController = deleteAccountOptionsController(context: context, navigationController: navigationController, hasTwoStepAuth: hasTwoStepAuth ?? false, twoStepAuthData: twoStepAuthData)
+            pushControllerImpl?(optionsController, true)
+        })
     }, setupMessageAutoremove: {
         let signal = privacySettingsPromise.get()
         |> take(1)
