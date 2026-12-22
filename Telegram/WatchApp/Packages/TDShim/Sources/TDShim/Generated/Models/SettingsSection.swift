@@ -19,7 +19,7 @@ public indirect enum SettingsSection: Codable, Equatable, Hashable {
     /// The "Ask a question" section
     case settingsSectionAskQuestion
 
-    /// The "Phnogram Business" section
+    /// The "Telegram Business" section
     case settingsSectionBusiness(SettingsSectionBusiness)
 
     /// The chat folder settings section
@@ -37,7 +37,7 @@ public indirect enum SettingsSection: Codable, Equatable, Hashable {
     /// The FAQ section
     case settingsSectionFaq
 
-    /// The "Phnogram Features" section
+    /// The "Telegram Features" section
     case settingsSectionFeatures
 
     /// The in-app browser settings section
@@ -46,7 +46,7 @@ public indirect enum SettingsSection: Codable, Equatable, Hashable {
     /// The application language section
     case settingsSectionLanguage(SettingsSectionLanguage)
 
-    /// The Phnogram Star balance and transaction section
+    /// The Telegram Star balance and transaction section
     case settingsSectionMyStars(SettingsSectionMyStars)
 
     /// The Toncoin balance and transaction section
@@ -58,7 +58,7 @@ public indirect enum SettingsSection: Codable, Equatable, Hashable {
     /// The power saving settings section
     case settingsSectionPowerSaving(SettingsSectionPowerSaving)
 
-    /// The "Phnogram Premium" section
+    /// The "Telegram Premium" section
     case settingsSectionPremium
 
     /// The privacy and security section
@@ -247,7 +247,7 @@ public struct SettingsSectionAppearance: Codable, Equatable, Hashable {
     }
 }
 
-/// The "Phnogram Business" section
+/// The "Telegram Business" section
 public struct SettingsSectionBusiness: Codable, Equatable, Hashable {
 
     /// Subsection of the section; may be one of "", "do-not-hide-ads"
@@ -331,7 +331,7 @@ public struct SettingsSectionLanguage: Codable, Equatable, Hashable {
     }
 }
 
-/// The Phnogram Star balance and transaction section
+/// The Telegram Star balance and transaction section
 public struct SettingsSectionMyStars: Codable, Equatable, Hashable {
 
     /// Subsection of the section; may be one of "", "top-up", "stats", "gift", "earn"

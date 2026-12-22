@@ -23,13 +23,13 @@ public indirect enum InternalLinkType: Codable, Equatable, Hashable {
     /// The link is a link to a background. Call searchBackground with the given background name to process the link. If background is found and the user wants to apply it, then call setDefaultBackground
     case internalLinkTypeBackground(InternalLinkTypeBackground)
 
-    /// The link is a link to a Phnogram bot, which is expected to be added to a channel chat as an administrator. Call searchPublicChat with the given bot username and check that the user is a bot, ask the current user to select a channel chat to add the bot to as an administrator. Then, call getChatMember to receive the current bot rights in the chat and if the bot already is an administrator, check that the current user can edit its administrator rights and combine received rights with the requested administrator rights. Then, show confirmation box to the user, and call setChatMemberStatus with the chosen chat and confirmed rights
+    /// The link is a link to a Telegram bot, which is expected to be added to a channel chat as an administrator. Call searchPublicChat with the given bot username and check that the user is a bot, ask the current user to select a channel chat to add the bot to as an administrator. Then, call getChatMember to receive the current bot rights in the chat and if the bot already is an administrator, check that the current user can edit its administrator rights and combine received rights with the requested administrator rights. Then, show confirmation box to the user, and call setChatMemberStatus with the chosen chat and confirmed rights
     case internalLinkTypeBotAddToChannel(InternalLinkTypeBotAddToChannel)
 
-    /// The link is a link to a chat with a Phnogram bot. Call searchPublicChat with the given bot username, check that the user is a bot, show START button in the chat with the bot, and then call sendBotStartMessage with the given start parameter after the button is pressed
+    /// The link is a link to a chat with a Telegram bot. Call searchPublicChat with the given bot username, check that the user is a bot, show START button in the chat with the bot, and then call sendBotStartMessage with the given start parameter after the button is pressed
     case internalLinkTypeBotStart(InternalLinkTypeBotStart)
 
-    /// The link is a link to a Phnogram bot, which is expected to be added to a group chat. Call searchPublicChat with the given bot username, check that the user is a bot and can be added to groups, ask the current user to select a basic group or a supergroup chat to add the bot to, taking into account that bots can be added to a public supergroup only by administrators of the supergroup. If administrator rights are provided by the link, call getChatMember to receive the current bot rights in the chat and if the bot already is an administrator, check that the current user can edit its administrator rights, combine received rights with the requested administrator rights, show confirmation box to the user, and call setChatMemberStatus with the chosen chat and confirmed administrator rights. Before call to setChatMemberStatus it may be required to upgrade the chosen basic group chat to a supergroup chat. Then, if start_parameter isn't empty, call sendBotStartMessage with the given start parameter and the chosen chat; otherwise, just send /start message with bot's username added to the chat
+    /// The link is a link to a Telegram bot, which is expected to be added to a group chat. Call searchPublicChat with the given bot username, check that the user is a bot and can be added to groups, ask the current user to select a basic group or a supergroup chat to add the bot to, taking into account that bots can be added to a public supergroup only by administrators of the supergroup. If administrator rights are provided by the link, call getChatMember to receive the current bot rights in the chat and if the bot already is an administrator, check that the current user can edit its administrator rights, combine received rights with the requested administrator rights, show confirmation box to the user, and call setChatMemberStatus with the chosen chat and confirmed administrator rights. Before call to setChatMemberStatus it may be required to upgrade the chosen basic group chat to a supergroup chat. Then, if start_parameter isn't empty, call sendBotStartMessage with the given start parameter and the chosen chat; otherwise, just send /start message with bot's username added to the chat
     case internalLinkTypeBotStartInGroup(InternalLinkTypeBotStartInGroup)
 
     /// The link is a link to a business chat. Use getBusinessChatLinkInfo with the provided link name to get information about the link, then open received private chat and replace chat draft with the provided text
@@ -41,7 +41,7 @@ public indirect enum InternalLinkType: Codable, Equatable, Hashable {
     /// The link is an affiliate program link. Call searchChatAffiliateProgram with the given username and referrer to process the link
     case internalLinkTypeChatAffiliateProgram(InternalLinkTypeChatAffiliateProgram)
 
-    /// The link is a link to boost a Phnogram chat. Call getChatBoostLinkInfo with the given URL to process the link. If the chat is found, then call getChatBoostStatus and getAvailableChatBoostSlots to get the current boost status and check whether the chat can be boosted. If the user wants to boost the chat and the chat can be boosted, then call boostChat
+    /// The link is a link to boost a Telegram chat. Call getChatBoostLinkInfo with the given URL to process the link. If the chat is found, then call getChatBoostStatus and getAvailableChatBoostSlots to get the current boost status and check whether the chat can be boosted. If the user wants to boost the chat and the chat can be boosted, then call boostChat
     case internalLinkTypeChatBoost(InternalLinkTypeChatBoost)
 
     /// The link is an invite link to a chat folder. Call checkChatFolderInviteLink with the given invite link to process the link. If the link is valid and the user wants to join the chat folder, then call addChatFolderByInviteLink
@@ -86,7 +86,7 @@ public indirect enum InternalLinkType: Codable, Equatable, Hashable {
     /// The link is a link to the main Web App of a bot. Call searchPublicChat with the given bot username, check that the user is a bot and has the main Web App. If the bot can be added to attachment menu, then use getAttachmentMenuBot to receive information about the bot, then if the bot isn't added to side menu, show a disclaimer about Mini Apps being third-party applications, ask the user to accept their Terms of service and confirm adding the bot to side and attachment menu, then if the user accepts the terms and confirms adding, use toggleBotIsAddedToAttachmentMenu to add the bot. Then, use getMainWebApp with the given start parameter and mode and open the returned URL as a Web App
     case internalLinkTypeMainWebApp(InternalLinkTypeMainWebApp)
 
-    /// The link is a link to a Phnogram message or a forum topic. Call getMessageLinkInfo with the given URL to process the link, and then open received forum topic or chat and show the message there
+    /// The link is a link to a Telegram message or a forum topic. Call getMessageLinkInfo with the given URL to process the link, and then open received forum topic or chat and show the message there
     case internalLinkTypeMessage(InternalLinkTypeMessage)
 
     /// The link contains a message draft text. A share screen needs to be shown to the user, then the chosen chat must be opened and the text is added to the input field
@@ -110,19 +110,19 @@ public indirect enum InternalLinkType: Codable, Equatable, Hashable {
     /// The link is an OAuth link. Call getOauthLinkInfo with the given URL to process the link if the link was received from outside of the application; otherwise, ignore it. After getOauthLinkInfo, show the user confirmation dialog and process it with checkOauthRequestMatchCode, acceptOauthRequest or declineOauthRequest
     case internalLinkTypeOauth(InternalLinkTypeOauth)
 
-    /// The link contains a request of Phnogram passport data. Call getPassportAuthorizationForm with the given parameters to process the link if the link was received from outside of the application; otherwise, ignore it
+    /// The link contains a request of Telegram passport data. Call getPassportAuthorizationForm with the given parameters to process the link if the link was received from outside of the application; otherwise, ignore it
     case internalLinkTypePassportDataRequest(InternalLinkTypePassportDataRequest)
 
     /// The link can be used to confirm ownership of a phone number to prevent account deletion. Call sendPhoneNumberCode with the given phone number and with phoneNumberCodeTypeConfirmOwnership with the given hash to process the link. If succeeded, call checkPhoneNumberCode to check entered by the user code, or resendPhoneNumberCode to resend it
     case internalLinkTypePhoneNumberConfirmation(InternalLinkTypePhoneNumberConfirmation)
 
-    /// The link is a link to the Premium features screen of the application from which the user can subscribe to Phnogram Premium. Call getPremiumFeatures with the given referrer to process the link
+    /// The link is a link to the Premium features screen of the application from which the user can subscribe to Telegram Premium. Call getPremiumFeatures with the given referrer to process the link
     case internalLinkTypePremiumFeaturesPage(InternalLinkTypePremiumFeaturesPage)
 
-    /// The link is a link with a Phnogram Premium gift code. Call checkPremiumGiftCode with the given code to process the link. If the code is valid and the user wants to apply it, then call applyPremiumGiftCode
+    /// The link is a link with a Telegram Premium gift code. Call checkPremiumGiftCode with the given code to process the link. If the code is valid and the user wants to apply it, then call applyPremiumGiftCode
     case internalLinkTypePremiumGiftCode(InternalLinkTypePremiumGiftCode)
 
-    /// The link is a link to the screen for gifting Phnogram Premium subscriptions to friends via inputInvoicePhnogram with phnogramPaymentPurposePremiumGift payments or in-store purchases
+    /// The link is a link to the screen for gifting Telegram Premium subscriptions to friends via inputInvoiceTelegram with telegramPaymentPurposePremiumGift payments or in-store purchases
     case internalLinkTypePremiumGiftPurchase(InternalLinkTypePremiumGiftPurchase)
 
     /// The link is a link to a proxy. Call addProxy with the given parameters to process the link and add the proxy
@@ -131,7 +131,7 @@ public indirect enum InternalLinkType: Codable, Equatable, Hashable {
     /// The link is a link to a chat by its username. Call searchPublicChat with the given chat username to process the link. If the chat is found, open its profile information screen or the chat itself. If draft text isn't empty and the chat is a private chat with a regular user, then put the draft text in the input field
     case internalLinkTypePublicChat(InternalLinkTypePublicChat)
 
-    /// The link can be used to login the current user on another device, but it must be scanned from QR-code using in-app camera. An alert similar to "This code can be used to allow someone to log in to your Phnogram account. To confirm Phnogram login, please go to Settings > Devices > Scan QR and scan the code" needs to be shown
+    /// The link can be used to login the current user on another device, but it must be scanned from QR-code using in-app camera. An alert similar to "This code can be used to allow someone to log in to your Telegram account. To confirm Telegram login, please go to Settings > Devices > Scan QR and scan the code" needs to be shown
     case internalLinkTypeQrCodeAuthentication
 
     /// The link is a link to a dialog for creating of a managed bot. Call searchPublicChat with the given manager bot username. If the chat is found, the chat is a chat with a bot and the bot has can_manage_bots == true, then show bot creation confirmation dialog with the given suggested_bot_username and suggested_bot_name. If user agrees, call createBot with via_link == true to create the bot
@@ -149,7 +149,7 @@ public indirect enum InternalLinkType: Codable, Equatable, Hashable {
     /// The link is a link to application settings
     case internalLinkTypeSettings(InternalLinkTypeSettings)
 
-    /// The link is a link to the Phnogram Star purchase section of the application
+    /// The link is a link to the Telegram Star purchase section of the application
     case internalLinkTypeStarPurchase(InternalLinkTypeStarPurchase)
 
     /// The link is a link to a sticker set. Call searchStickerSet with the given sticker set name to process the link and show the sticker set. If the sticker set is found and the user wants to add it, then call changeStickerSet
@@ -642,7 +642,7 @@ public struct InternalLinkTypeBackground: Codable, Equatable, Hashable {
     }
 }
 
-/// The link is a link to a Phnogram bot, which is expected to be added to a channel chat as an administrator. Call searchPublicChat with the given bot username and check that the user is a bot, ask the current user to select a channel chat to add the bot to as an administrator. Then, call getChatMember to receive the current bot rights in the chat and if the bot already is an administrator, check that the current user can edit its administrator rights and combine received rights with the requested administrator rights. Then, show confirmation box to the user, and call setChatMemberStatus with the chosen chat and confirmed rights
+/// The link is a link to a Telegram bot, which is expected to be added to a channel chat as an administrator. Call searchPublicChat with the given bot username and check that the user is a bot, ask the current user to select a channel chat to add the bot to as an administrator. Then, call getChatMember to receive the current bot rights in the chat and if the bot already is an administrator, check that the current user can edit its administrator rights and combine received rights with the requested administrator rights. Then, show confirmation box to the user, and call setChatMemberStatus with the chosen chat and confirmed rights
 public struct InternalLinkTypeBotAddToChannel: Codable, Equatable, Hashable {
 
     /// Expected administrator rights for the bot
@@ -661,7 +661,7 @@ public struct InternalLinkTypeBotAddToChannel: Codable, Equatable, Hashable {
     }
 }
 
-/// The link is a link to a chat with a Phnogram bot. Call searchPublicChat with the given bot username, check that the user is a bot, show START button in the chat with the bot, and then call sendBotStartMessage with the given start parameter after the button is pressed
+/// The link is a link to a chat with a Telegram bot. Call searchPublicChat with the given bot username, check that the user is a bot, show START button in the chat with the bot, and then call sendBotStartMessage with the given start parameter after the button is pressed
 public struct InternalLinkTypeBotStart: Codable, Equatable, Hashable {
 
     /// True, if sendBotStartMessage must be called automatically without showing the START button
@@ -685,7 +685,7 @@ public struct InternalLinkTypeBotStart: Codable, Equatable, Hashable {
     }
 }
 
-/// The link is a link to a Phnogram bot, which is expected to be added to a group chat. Call searchPublicChat with the given bot username, check that the user is a bot and can be added to groups, ask the current user to select a basic group or a supergroup chat to add the bot to, taking into account that bots can be added to a public supergroup only by administrators of the supergroup. If administrator rights are provided by the link, call getChatMember to receive the current bot rights in the chat and if the bot already is an administrator, check that the current user can edit its administrator rights, combine received rights with the requested administrator rights, show confirmation box to the user, and call setChatMemberStatus with the chosen chat and confirmed administrator rights. Before call to setChatMemberStatus it may be required to upgrade the chosen basic group chat to a supergroup chat. Then, if start_parameter isn't empty, call sendBotStartMessage with the given start parameter and the chosen chat; otherwise, just send /start message with bot's username added to the chat
+/// The link is a link to a Telegram bot, which is expected to be added to a group chat. Call searchPublicChat with the given bot username, check that the user is a bot and can be added to groups, ask the current user to select a basic group or a supergroup chat to add the bot to, taking into account that bots can be added to a public supergroup only by administrators of the supergroup. If administrator rights are provided by the link, call getChatMember to receive the current bot rights in the chat and if the bot already is an administrator, check that the current user can edit its administrator rights, combine received rights with the requested administrator rights, show confirmation box to the user, and call setChatMemberStatus with the chosen chat and confirmed administrator rights. Before call to setChatMemberStatus it may be required to upgrade the chosen basic group chat to a supergroup chat. Then, if start_parameter isn't empty, call sendBotStartMessage with the given start parameter and the chosen chat; otherwise, just send /start message with bot's username added to the chat
 public struct InternalLinkTypeBotStartInGroup: Codable, Equatable, Hashable {
 
     /// Expected administrator rights for the bot; may be null
@@ -752,7 +752,7 @@ public struct InternalLinkTypeChatAffiliateProgram: Codable, Equatable, Hashable
     }
 }
 
-/// The link is a link to boost a Phnogram chat. Call getChatBoostLinkInfo with the given URL to process the link. If the chat is found, then call getChatBoostStatus and getAvailableChatBoostSlots to get the current boost status and check whether the chat can be boosted. If the user wants to boost the chat and the chat can be boosted, then call boostChat
+/// The link is a link to boost a Telegram chat. Call getChatBoostLinkInfo with the given URL to process the link. If the chat is found, then call getChatBoostStatus and getAvailableChatBoostSlots to get the current boost status and check whether the chat can be boosted. If the user wants to boost the chat and the chat can be boosted, then call boostChat
 public struct InternalLinkTypeChatBoost: Codable, Equatable, Hashable {
 
     /// URL to be passed to getChatBoostLinkInfo
@@ -953,7 +953,7 @@ public struct InternalLinkTypeMainWebApp: Codable, Equatable, Hashable {
     }
 }
 
-/// The link is a link to a Phnogram message or a forum topic. Call getMessageLinkInfo with the given URL to process the link, and then open received forum topic or chat and show the message there
+/// The link is a link to a Telegram message or a forum topic. Call getMessageLinkInfo with the given URL to process the link, and then open received forum topic or chat and show the message there
 public struct InternalLinkTypeMessage: Codable, Equatable, Hashable {
 
     /// URL to be passed to getMessageLinkInfo
@@ -1020,7 +1020,7 @@ public struct InternalLinkTypeOauth: Codable, Equatable, Hashable {
     }
 }
 
-/// The link contains a request of Phnogram passport data. Call getPassportAuthorizationForm with the given parameters to process the link if the link was received from outside of the application; otherwise, ignore it
+/// The link contains a request of Telegram passport data. Call getPassportAuthorizationForm with the given parameters to process the link if the link was received from outside of the application; otherwise, ignore it
 public struct InternalLinkTypePassportDataRequest: Codable, Equatable, Hashable {
 
     /// User identifier of the service's bot; the corresponding user may be unknown yet
@@ -1035,7 +1035,7 @@ public struct InternalLinkTypePassportDataRequest: Codable, Equatable, Hashable 
     /// Service's public key
     public let publicKey: String
 
-    /// Phnogram Passport element types requested by the service
+    /// Telegram Passport element types requested by the service
     public let scope: String
 
 
@@ -1073,7 +1073,7 @@ public struct InternalLinkTypePhoneNumberConfirmation: Codable, Equatable, Hasha
     }
 }
 
-/// The link is a link to the Premium features screen of the application from which the user can subscribe to Phnogram Premium. Call getPremiumFeatures with the given referrer to process the link
+/// The link is a link to the Premium features screen of the application from which the user can subscribe to Telegram Premium. Call getPremiumFeatures with the given referrer to process the link
 public struct InternalLinkTypePremiumFeaturesPage: Codable, Equatable, Hashable {
 
     /// Referrer specified in the link
@@ -1085,10 +1085,10 @@ public struct InternalLinkTypePremiumFeaturesPage: Codable, Equatable, Hashable 
     }
 }
 
-/// The link is a link with a Phnogram Premium gift code. Call checkPremiumGiftCode with the given code to process the link. If the code is valid and the user wants to apply it, then call applyPremiumGiftCode
+/// The link is a link with a Telegram Premium gift code. Call checkPremiumGiftCode with the given code to process the link. If the code is valid and the user wants to apply it, then call applyPremiumGiftCode
 public struct InternalLinkTypePremiumGiftCode: Codable, Equatable, Hashable {
 
-    /// The Phnogram Premium gift code
+    /// The Telegram Premium gift code
     public let code: String
 
 
@@ -1097,7 +1097,7 @@ public struct InternalLinkTypePremiumGiftCode: Codable, Equatable, Hashable {
     }
 }
 
-/// The link is a link to the screen for gifting Phnogram Premium subscriptions to friends via inputInvoicePhnogram with phnogramPaymentPurposePremiumGift payments or in-store purchases
+/// The link is a link to the screen for gifting Telegram Premium subscriptions to friends via inputInvoiceTelegram with telegramPaymentPurposePremiumGift payments or in-store purchases
 public struct InternalLinkTypePremiumGiftPurchase: Codable, Equatable, Hashable {
 
     /// Referrer specified in the link
@@ -1181,13 +1181,13 @@ public struct InternalLinkTypeSettings: Codable, Equatable, Hashable {
     }
 }
 
-/// The link is a link to the Phnogram Star purchase section of the application
+/// The link is a link to the Telegram Star purchase section of the application
 public struct InternalLinkTypeStarPurchase: Codable, Equatable, Hashable {
 
-    /// Purpose of Phnogram Star purchase. Arbitrary string specified by the server, for example, "subs" if the Phnogram Stars are required to extend channel subscriptions
+    /// Purpose of Telegram Star purchase. Arbitrary string specified by the server, for example, "subs" if the Telegram Stars are required to extend channel subscriptions
     public let purpose: String
 
-    /// The number of Phnogram Stars that must be owned by the user
+    /// The number of Telegram Stars that must be owned by the user
     public let starCount: Int64
 
 

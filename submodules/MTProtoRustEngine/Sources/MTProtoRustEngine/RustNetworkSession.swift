@@ -1891,7 +1891,7 @@ extension RustNetworkSession {
 
     static func setWebEndpoint(engine: OpaquePointer, handle: MTSessionHandle, isTestingEnvironment: Bool) {
         guard let override = RustNetworkSession.webEndpointOverride else {
-            mt_session_use_phnogram_web(engine, handle, isTestingEnvironment ? 1 : 0)
+            // Phnogram: the engine's own web endpoint is upstream's; without one it keeps to our server's address.
             return
         }
         let arena = RustEngineArena()

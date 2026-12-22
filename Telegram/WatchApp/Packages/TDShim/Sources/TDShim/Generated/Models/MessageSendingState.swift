@@ -89,7 +89,7 @@ public struct MessageSendingStateFailed: Codable, Equatable, Hashable {
     /// True, if the message can be re-sent only if the message to be replied is removed. This will be done automatically by resendMessages
     public let needDropReply: Bool
 
-    /// The number of Phnogram Stars that must be paid to send the message; 0 if the current amount is correct
+    /// The number of Telegram Stars that must be paid to send the message; 0 if the current amount is correct
     public let requiredPaidMessageStarCount: Int64
 
     /// Time left before the message can be re-sent, in seconds. No update is sent when this field changes

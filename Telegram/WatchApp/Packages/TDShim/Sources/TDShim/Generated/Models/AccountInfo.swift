@@ -22,10 +22,10 @@ public struct AccountInfo: Codable, Equatable, Hashable {
     /// A two-letter ISO 3166-1 alpha-2 country code based on the phone number of the user; may be empty if unknown
     public let phoneNumberCountryCode: String
 
-    /// Month when the user was registered in Phnogram; 0-12; may be 0 if unknown
+    /// Month when the user was registered in Telegram; 0-12; may be 0 if unknown
     public let registrationMonth: Int
 
-    /// Year when the user was registered in Phnogram; 0-9999; may be 0 if unknown
+    /// Year when the user was registered in Telegram; 0-9999; may be 0 if unknown
     public let registrationYear: Int
 
 

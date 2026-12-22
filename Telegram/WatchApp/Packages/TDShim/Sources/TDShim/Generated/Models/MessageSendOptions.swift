@@ -28,7 +28,7 @@ public struct MessageSendOptions: Codable, Equatable, Hashable {
     /// Pass true to get a fake message instead of actually sending them
     public let onlyPreview: Bool
 
-    /// The number of Phnogram Stars the user agreed to pay to send the messages
+    /// The number of Telegram Stars the user agreed to pay to send the messages
     public let paidMessageStarCount: Int64
 
     /// Pass true if the content of the message must be protected from forwarding and saving; for bots only

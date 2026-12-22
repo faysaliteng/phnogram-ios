@@ -46,7 +46,7 @@ private func codeInfo(from info: AuthenticationCodeInfo) -> CodeInfo {
 private func codeLength(from type: AuthenticationCodeType) -> Int? {
     switch type {
     case .authenticationCodeTypeSms(let p): return p.length
-    case .authenticationCodeTypePhnogramMessage(let p): return p.length
+    case .authenticationCodeTypeTelegramMessage(let p): return p.length
     case .authenticationCodeTypeCall(let p): return p.length
     case .authenticationCodeTypeMissedCall(let p): return p.length
     default: return nil
@@ -56,7 +56,7 @@ private func codeLength(from type: AuthenticationCodeType) -> Int? {
 private func typeDescription(from type: AuthenticationCodeType) -> String {
     switch type {
     case .authenticationCodeTypeSms: return "SMS"
-    case .authenticationCodeTypePhnogramMessage: return "Phnogram message"
+    case .authenticationCodeTypeTelegramMessage: return "Phnogram message"
     case .authenticationCodeTypeCall: return "Phone call"
     case .authenticationCodeTypeMissedCall: return "Missed call"
     case .authenticationCodeTypeFlashCall: return "Flash call"

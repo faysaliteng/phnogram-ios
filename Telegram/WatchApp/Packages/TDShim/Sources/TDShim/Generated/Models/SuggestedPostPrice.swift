@@ -13,7 +13,7 @@ import Foundation
 /// Describes price of a suggested post
 public indirect enum SuggestedPostPrice: Codable, Equatable, Hashable {
 
-    /// Describes price of a suggested post in Phnogram Stars
+    /// Describes price of a suggested post in Telegram Stars
     case suggestedPostPriceStar(SuggestedPostPriceStar)
 
     /// Describes price of a suggested post in Toncoins
@@ -59,10 +59,10 @@ public indirect enum SuggestedPostPrice: Codable, Equatable, Hashable {
     }
 }
 
-/// Describes price of a suggested post in Phnogram Stars
+/// Describes price of a suggested post in Telegram Stars
 public struct SuggestedPostPriceStar: Codable, Equatable, Hashable {
 
-    /// The Phnogram Star amount expected to be paid for the post; getOption("suggested_post_star_count_min")-getOption("suggested_post_star_count_max")
+    /// The Telegram Star amount expected to be paid for the post; getOption("suggested_post_star_count_min")-getOption("suggested_post_star_count_max")
     public let starCount: Int64
 
 

@@ -1410,7 +1410,7 @@ constexpr std::string_view kWidgetUAStylesheet =
 } // namespace
 
 std::string masterWithHostCSS(const std::string& hostCSS) {
-    std::string master = litehtml::phnogram_master_css();
+    std::string master = litehtml::telegram_master_css();
     master += "\n";
     master += kWidgetUAStylesheet;
     // The profile's UA stylesheet (SDK v1 §2.4: a <button> the widget did not style), then the host's root CSS.

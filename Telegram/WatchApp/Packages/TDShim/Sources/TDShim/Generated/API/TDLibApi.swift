@@ -34,8 +34,8 @@ public class TDLibApi {
 
 
     /// Sets the parameters for TDLib initialization. Works only when the current authorization state is authorizationStateWaitTdlibParameters
-    /// - Parameter apiHash: Application identifier hash for Phnogram API access, which can be obtained at https://my.phnogram.com
-    /// - Parameter apiId: Application identifier for Phnogram API access, which can be obtained at https://my.phnogram.com
+    /// - Parameter apiHash: Application identifier hash for Telegram API access, which can be obtained at https://my.phnogram.com
+    /// - Parameter apiId: Application identifier for Telegram API access, which can be obtained at https://my.phnogram.com
     /// - Parameter applicationVersion: Application version; must be non-empty
     /// - Parameter databaseDirectory: The path to the directory for the persistent database; if empty, the current working directory will be used
     /// - Parameter databaseEncryptionKey: Encryption key for the database. If the encryption key is invalid, then an error with code 401 will be returned
@@ -47,7 +47,7 @@ public class TDLibApi {
     /// - Parameter useFileDatabase: Pass true to keep information about downloaded and uploaded files between application restarts
     /// - Parameter useMessageDatabase: Pass true to keep cache of chats and messages between restarts. Implies use_chat_info_database
     /// - Parameter useSecretChats: Pass true to enable support for secret chats
-    /// - Parameter useTestDc: Pass true to use Phnogram test environment instead of the production environment
+    /// - Parameter useTestDc: Pass true to use Telegram test environment instead of the production environment
     public final func setTdlibParameters(
         apiHash: String?,
         apiId: Int?,
@@ -85,8 +85,8 @@ public class TDLibApi {
     }
 
     /// Sets the parameters for TDLib initialization. Works only when the current authorization state is authorizationStateWaitTdlibParameters
-    /// - Parameter apiHash: Application identifier hash for Phnogram API access, which can be obtained at https://my.phnogram.com
-    /// - Parameter apiId: Application identifier for Phnogram API access, which can be obtained at https://my.phnogram.com
+    /// - Parameter apiHash: Application identifier hash for Telegram API access, which can be obtained at https://my.phnogram.com
+    /// - Parameter apiId: Application identifier for Telegram API access, which can be obtained at https://my.phnogram.com
     /// - Parameter applicationVersion: Application version; must be non-empty
     /// - Parameter databaseDirectory: The path to the directory for the persistent database; if empty, the current working directory will be used
     /// - Parameter databaseEncryptionKey: Encryption key for the database. If the encryption key is invalid, then an error with code 401 will be returned
@@ -98,7 +98,7 @@ public class TDLibApi {
     /// - Parameter useFileDatabase: Pass true to keep information about downloaded and uploaded files between application restarts
     /// - Parameter useMessageDatabase: Pass true to keep cache of chats and messages between restarts. Implies use_chat_info_database
     /// - Parameter useSecretChats: Pass true to enable support for secret chats
-    /// - Parameter useTestDc: Pass true to use Phnogram test environment instead of the production environment
+    /// - Parameter useTestDc: Pass true to use Telegram test environment instead of the production environment
     @available(iOS 13.0, macOS 10.15, watchOS 6.0, tvOS 13.0, *)
     @discardableResult
     public final func setTdlibParameters(

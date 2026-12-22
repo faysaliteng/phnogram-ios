@@ -49,7 +49,7 @@ public struct Invoice: Codable, Equatable, Hashable {
     /// True, if the user's phone number will be sent to the provider
     public let sendPhoneNumberToProvider: Bool
 
-    /// The number of seconds between consecutive Phnogram Star debiting for subscription invoices; 0 if the invoice doesn't create subscription
+    /// The number of seconds between consecutive Telegram Star debiting for subscription invoices; 0 if the invoice doesn't create subscription
     public let subscriptionPeriod: Int
 
     /// Suggested amounts of tip in the smallest units of the currency

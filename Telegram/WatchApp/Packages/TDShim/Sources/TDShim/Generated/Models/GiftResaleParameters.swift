@@ -13,7 +13,7 @@ import Foundation
 /// Describes parameters of a unique gift available for resale
 public struct GiftResaleParameters: Codable, Equatable, Hashable {
 
-    /// Resale price of the gift in Phnogram Stars
+    /// Resale price of the gift in Telegram Stars
     public let starCount: Int64
 
     /// Resale price of the gift in 1/100 of Toncoin

@@ -19,7 +19,7 @@ public indirect enum StickerFullType: Codable, Equatable, Hashable {
     /// The sticker is a mask in WEBP format to be placed on photos or videos
     case stickerFullTypeMask(StickerFullTypeMask)
 
-    /// The sticker is a custom emoji to be used inside message text and caption. Currently, only Phnogram Premium users can use custom emoji
+    /// The sticker is a custom emoji to be used inside message text and caption. Currently, only Telegram Premium users can use custom emoji
     case stickerFullTypeCustomEmoji(StickerFullTypeCustomEmoji)
 
     /// Decoded when the @type is not one of the known cases (forward-compatible).
@@ -72,7 +72,7 @@ public indirect enum StickerFullType: Codable, Equatable, Hashable {
 /// The sticker is a regular sticker
 public struct StickerFullTypeRegular: Codable, Equatable, Hashable {
 
-    /// Premium animation of the sticker; may be null. If present, only Phnogram Premium users can use the sticker
+    /// Premium animation of the sticker; may be null. If present, only Telegram Premium users can use the sticker
     public let premiumAnimation: File?
 
 
@@ -93,13 +93,13 @@ public struct StickerFullTypeMask: Codable, Equatable, Hashable {
     }
 }
 
-/// The sticker is a custom emoji to be used inside message text and caption. Currently, only Phnogram Premium users can use custom emoji
+/// The sticker is a custom emoji to be used inside message text and caption. Currently, only Telegram Premium users can use custom emoji
 public struct StickerFullTypeCustomEmoji: Codable, Equatable, Hashable {
 
     /// Identifier of the custom emoji
     public let customEmojiId: TdInt64
 
-    /// True, if the sticker must be repainted to a text color in messages, the color of the Phnogram Premium badge in emoji status, white color on chat photos, or another appropriate color in other places
+    /// True, if the sticker must be repainted to a text color in messages, the color of the Telegram Premium badge in emoji status, white color on chat photos, or another appropriate color in other places
     public let needsRepainting: Bool
 
 

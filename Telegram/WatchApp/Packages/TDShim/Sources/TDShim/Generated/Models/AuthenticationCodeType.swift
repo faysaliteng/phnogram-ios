@@ -13,8 +13,8 @@ import Foundation
 /// Provides information about the method by which an authentication code is delivered to the user
 public indirect enum AuthenticationCodeType: Codable, Equatable, Hashable {
 
-    /// A digit-only authentication code is delivered via a private Phnogram message, which can be viewed from another active session
-    case authenticationCodeTypePhnogramMessage(AuthenticationCodeTypePhnogramMessage)
+    /// A digit-only authentication code is delivered via a private Telegram message, which can be viewed from another active session
+    case authenticationCodeTypeTelegramMessage(AuthenticationCodeTypeTelegramMessage)
 
     /// A digit-only authentication code is delivered via an SMS message to the specified phone number; non-official applications may not receive this type of code
     case authenticationCodeTypeSms(AuthenticationCodeTypeSms)
@@ -47,7 +47,7 @@ public indirect enum AuthenticationCodeType: Codable, Equatable, Hashable {
     case unsupported
 
     private enum Kind: String, Codable {
-        case authenticationCodeTypePhnogramMessage
+        case authenticationCodeTypeTelegramMessage
         case authenticationCodeTypeSms
         case authenticationCodeTypeSmsWord
         case authenticationCodeTypeSmsPhrase
@@ -67,9 +67,9 @@ public indirect enum AuthenticationCodeType: Codable, Equatable, Hashable {
             return
         }
         switch type {
-        case .authenticationCodeTypePhnogramMessage:
-            let value = try AuthenticationCodeTypePhnogramMessage(from: decoder)
-            self = .authenticationCodeTypePhnogramMessage(value)
+        case .authenticationCodeTypeTelegramMessage:
+            let value = try AuthenticationCodeTypeTelegramMessage(from: decoder)
+            self = .authenticationCodeTypeTelegramMessage(value)
         case .authenticationCodeTypeSms:
             let value = try AuthenticationCodeTypeSms(from: decoder)
             self = .authenticationCodeTypeSms(value)
@@ -103,8 +103,8 @@ public indirect enum AuthenticationCodeType: Codable, Equatable, Hashable {
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: DtoCodingKeys.self)
         switch self {
-        case .authenticationCodeTypePhnogramMessage(let value):
-            try container.encode(Kind.authenticationCodeTypePhnogramMessage, forKey: .type)
+        case .authenticationCodeTypeTelegramMessage(let value):
+            try container.encode(Kind.authenticationCodeTypeTelegramMessage, forKey: .type)
             try value.encode(to: encoder)
         case .authenticationCodeTypeSms(let value):
             try container.encode(Kind.authenticationCodeTypeSms, forKey: .type)
@@ -139,8 +139,8 @@ public indirect enum AuthenticationCodeType: Codable, Equatable, Hashable {
     }
 }
 
-/// A digit-only authentication code is delivered via a private Phnogram message, which can be viewed from another active session
-public struct AuthenticationCodeTypePhnogramMessage: Codable, Equatable, Hashable {
+/// A digit-only authentication code is delivered via a private Telegram message, which can be viewed from another active session
+public struct AuthenticationCodeTypeTelegramMessage: Codable, Equatable, Hashable {
 
     /// Length of the code
     public let length: Int

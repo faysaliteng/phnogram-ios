@@ -19,7 +19,7 @@ public indirect enum Update: Codable, Equatable, Hashable {
     /// A new message was received; can also be an outgoing message
     case updateNewMessage(UpdateNewMessage)
 
-    /// A request to send a message has reached the Phnogram server. This doesn't mean that the message will be sent successfully. This update is sent only if the option "use_quick_ack" is set to true. This update may be sent multiple times for the same message
+    /// A request to send a message has reached the Telegram server. This doesn't mean that the message will be sent successfully. This update is sent only if the option "use_quick_ack" is set to true. This update may be sent multiple times for the same message
     case updateMessageSendAcknowledged(UpdateMessageSendAcknowledged)
 
     /// A message has been successfully sent
@@ -293,7 +293,7 @@ public struct UpdateNewMessage: Codable, Equatable, Hashable {
     }
 }
 
-/// A request to send a message has reached the Phnogram server. This doesn't mean that the message will be sent successfully. This update is sent only if the option "use_quick_ack" is set to true. This update may be sent multiple times for the same message
+/// A request to send a message has reached the Telegram server. This doesn't mean that the message will be sent successfully. This update is sent only if the option "use_quick_ack" is set to true. This update may be sent multiple times for the same message
 public struct UpdateMessageSendAcknowledged: Codable, Equatable, Hashable {
 
     /// The chat identifier of the sent message

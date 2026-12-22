@@ -19,7 +19,7 @@ public indirect enum AuthorizationState: Codable, Equatable, Hashable {
     /// TDLib needs the user's phone number to authorize. Call setAuthenticationPhoneNumber to provide the phone number, or use requestQrCodeAuthentication, getAuthenticationPasskeyParameters, or checkAuthenticationBotToken for other authentication options
     case authorizationStateWaitPhoneNumber
 
-    /// The user must buy Phnogram Premium as an in-store purchase to log in. Call checkAuthenticationPremiumPurchase and then setAuthenticationPremiumPurchaseTransaction
+    /// The user must buy Telegram Premium as an in-store purchase to log in. Call checkAuthenticationPremiumPurchase and then setAuthenticationPremiumPurchaseTransaction
     case authorizationStateWaitPremiumPurchase(AuthorizationStateWaitPremiumPurchase)
 
     /// TDLib needs the user's email address to authorize. Call setAuthenticationEmailAddress to provide the email address, or directly call checkAuthenticationEmailCode with Apple ID/Google ID token if allowed
@@ -157,16 +157,16 @@ public indirect enum AuthorizationState: Codable, Equatable, Hashable {
     }
 }
 
-/// The user must buy Phnogram Premium as an in-store purchase to log in. Call checkAuthenticationPremiumPurchase and then setAuthenticationPremiumPurchaseTransaction
+/// The user must buy Telegram Premium as an in-store purchase to log in. Call checkAuthenticationPremiumPurchase and then setAuthenticationPremiumPurchaseTransaction
 public struct AuthorizationStateWaitPremiumPurchase: Codable, Equatable, Hashable {
 
-    /// Duration of the Phnogram Premium subscription after the purchase; may be 0 if Phnogram Premium subscription will not be granted
+    /// Duration of the Telegram Premium subscription after the purchase; may be 0 if Telegram Premium subscription will not be granted
     public let premiumDayCount: Int
 
     /// Identifier of the store product that must be bought
     public let storeProductId: String
 
-    /// Email address to use for support if the user has issues with Phnogram Premium purchase
+    /// Email address to use for support if the user has issues with Telegram Premium purchase
     public let supportEmailAddress: String
 
     /// Subject for the email sent to the support email address
@@ -261,7 +261,7 @@ public struct AuthorizationStateWaitOtherDeviceConfirmation: Codable, Equatable,
 /// The user is unregistered and needs to accept terms of service and enter their first name and last name to finish registration. Call registerUser to accept the terms of service and provide the data
 public struct AuthorizationStateWaitRegistration: Codable, Equatable, Hashable {
 
-    /// Phnogram terms of service
+    /// Telegram terms of service
     public let termsOfService: TermsOfService
 
 
@@ -273,7 +273,7 @@ public struct AuthorizationStateWaitRegistration: Codable, Equatable, Hashable {
 /// The user has been authorized, but needs to enter a 2-step verification password to start using the application. Call checkAuthenticationPassword to provide the password, or requestAuthenticationPasswordRecovery to recover the password, or deleteAccount to delete the account after a week
 public struct AuthorizationStateWaitPassword: Codable, Equatable, Hashable {
 
-    /// True, if some Phnogram Passport elements were saved
+    /// True, if some Telegram Passport elements were saved
     public let hasPassportData: Bool
 
     /// True, if a recovery email address has been set up

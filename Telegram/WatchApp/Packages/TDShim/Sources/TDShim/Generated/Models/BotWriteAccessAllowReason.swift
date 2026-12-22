@@ -13,7 +13,7 @@ import Foundation
 /// Describes a reason why a bot was allowed to write messages to the current user
 public indirect enum BotWriteAccessAllowReason: Codable, Equatable, Hashable {
 
-    /// The user connected a website by logging in using Phnogram Login Widget on it
+    /// The user connected a website by logging in using Telegram Login Widget on it
     case botWriteAccessAllowReasonConnectedWebsite(BotWriteAccessAllowReasonConnectedWebsite)
 
     /// The user added the bot to attachment or side menu using toggleBotIsAddedToAttachmentMenu
@@ -75,7 +75,7 @@ public indirect enum BotWriteAccessAllowReason: Codable, Equatable, Hashable {
     }
 }
 
-/// The user connected a website by logging in using Phnogram Login Widget on it
+/// The user connected a website by logging in using Telegram Login Widget on it
 public struct BotWriteAccessAllowReasonConnectedWebsite: Codable, Equatable, Hashable {
 
     /// Domain name of the connected website

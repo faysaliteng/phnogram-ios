@@ -13,10 +13,10 @@ import Foundation
 /// Describes a checklist
 public struct Checklist: Codable, Equatable, Hashable {
 
-    /// True, if the current user can add tasks to the list if they have Phnogram Premium subscription
+    /// True, if the current user can add tasks to the list if they have Telegram Premium subscription
     public let canAddTasks: Bool
 
-    /// True, if the current user can mark tasks as done or not done if they have Phnogram Premium subscription
+    /// True, if the current user can mark tasks as done or not done if they have Telegram Premium subscription
     public let canMarkTasksAsDone: Bool
 
     /// True, if users other than creator of the list can add tasks to the list
