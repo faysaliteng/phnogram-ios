@@ -185,6 +185,7 @@ enum PeerInfoSettingsSection {
     case support
     case faq
     case tips
+    case licences
     case phoneNumber
     case username
     case addAccount

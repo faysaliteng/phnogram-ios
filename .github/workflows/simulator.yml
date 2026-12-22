@@ -45,6 +45,7 @@ jobs:
           SERVER_PORT: ${{ inputs.server_port || '2443' }}
         run: |
           python3 phnogram/check_paid_screens.py
+          python3 phnogram/make_licences.py --check
           python3 phnogram/configure.py "$SERVER_HOST" "$SERVER_PORT"
           python3 phnogram/patch_libraries.py
 

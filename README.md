@@ -12,6 +12,8 @@ of the upstream release show every change.
 Upstream publishes its iOS app under the GNU General Public License, version 2 or later. This version stays under it; the
 text is in [LICENSE](LICENSE). Copyright of the original code stays with its authors, and parts under `third-party`,
 `submodules` and the git submodules carry their own licences in their folders.
+[THIRD_PARTY_NOTICES.txt](THIRD_PARTY_NOTICES.txt) holds all of them, and the app shows the same text in Settings, Open Source
+Licenses. After a change of a library run `python3 phnogram/make_licences.py`.
 
 ## Build in GitHub Actions, no Apple account needed
 
