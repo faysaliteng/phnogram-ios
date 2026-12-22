@@ -403,22 +403,22 @@
 
 // Tour
 "Tour.Title1" = "Phnogram";
-"Tour.Text1" = "The world's **fastest** messaging app.\nIt is **free** and **secure**.";
+"Tour.Text1" = "Fast, free and secure messaging\nfor people, groups and shops.";
 
 "Tour.Title2" = "Fast";
-"Tour.Text2" = "**Phnogram** delivers messages\nfaster than any other application.";
+"Tour.Text2" = "**Phnogram** delivers your messages\nquickly, on Wi-Fi and mobile data.";
 
 "Tour.Title3" = "Powerful";
-"Tour.Text3" = "**Phnogram** has no limits on\nthe size of your media and chats.";
+"Tour.Text3" = "**Phnogram** has groups, channels, calls\nand room for your photos and files.";
 
 "Tour.Title4" = "Secure";
-"Tour.Text4" = "**Phnogram** keeps your messages\nsafe from hacker attacks.";
+"Tour.Text4" = "Messages are **encrypted** on their way,\nsecret chats **end-to-end**.";
 
 "Tour.Title5" = "Cloud-Based";
 "Tour.Text5" = "**Phnogram** lets you access your\nmessages from multiple devices.";
 
 "Tour.Title6" = "Free";
-"Tour.Text6" = "**Phnogram** provides free unlimited\ncloud storage for chats and media.";
+"Tour.Text6" = "**Phnogram** is free to use\nand keeps your chats in the cloud.";
 
 "Tour.StartButton" = "Start Messaging";
 

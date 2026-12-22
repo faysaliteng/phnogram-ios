@@ -1,13 +1,14 @@
 """Puts our name and links into a built simulator app and refuses one that is still branded as upstream.
 
 Usage: python3 phnogram/brand_app.py <path to the .app>
-The app must be signed again afterwards, because its Info.plist changes.
+The app must be signed again afterwards, because its Info.plist and the name of its executable change.
 """
 import copy
 import pathlib
 import plistlib
 import re
 import sys
+import tempfile
 
 NAME = "Phnogram"
 BUNDLE_ID = "com.phnogram.messenger"
@@ -30,7 +31,7 @@ def branded(info: dict) -> dict:
     result = copy.deepcopy(info)
     if result.get("CFBundleIdentifier") != BUNDLE_ID:
         raise ValueError(f"the bundle id is {result.get('CFBundleIdentifier')!r}, expected {BUNDLE_ID!r}")
-    result["CFBundleName"] = result["CFBundleDisplayName"] = NAME
+    result["CFBundleName"] = result["CFBundleDisplayName"] = result["CFBundleExecutable"] = NAME
     result["CFBundleURLTypes"] = [
         {"CFBundleTypeRole": "Editor", "CFBundleURLName": BUNDLE_ID, "CFBundleURLSchemes": [SCHEME]}
     ]
@@ -38,6 +39,16 @@ def branded(info: dict) -> dict:
         if key.endswith("UsageDescription"):
             result[key] = renamed(result[key])
     return result
+
+
+def rename_executable(app: pathlib.Path, info: dict) -> None:
+    """The process, crash reports and the device's lists carry the executable's name. Extensions and frameworks have their own."""
+    old, new = app / info["CFBundleExecutable"], app / NAME
+    if old == new:
+        return
+    if new.exists() or not old.is_file():
+        raise ValueError(f"cannot rename the executable {old.name!r} to {NAME!r}")
+    old.rename(new)
 
 
 def upstream_names(app: pathlib.Path) -> list:
@@ -61,7 +72,19 @@ def self_test() -> None:
     result = branded(info)
     assert result["CFBundleDisplayName"] == result["CFBundleName"] == NAME
     assert result["NSCameraUsageDescription"] == "Lets Phnogram take photos"
-    assert result["CFBundleExecutable"] == info["CFBundleExecutable"], "the executable keeps its file name"
+    assert result["CFBundleExecutable"] == NAME
+    with tempfile.TemporaryDirectory() as folder:
+        app = pathlib.Path(folder)
+        (app / info["CFBundleExecutable"]).write_bytes(b"code")
+        rename_executable(app, info)
+        assert [path.name for path in app.iterdir()] == [NAME]
+        rename_executable(app, result)
+        try:
+            rename_executable(app, info)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("a missing executable was accepted")
     assert result["CFBundleURLTypes"][0]["CFBundleURLSchemes"] == [SCHEME]
     try:
         branded({"CFBundleIdentifier": "org.example"})
@@ -91,11 +114,19 @@ def main() -> int:
     if "CFBundleIcons" not in info and "CFBundleIconName" not in info:
         print("error: the app has no icon")
         return 1
+    try:
+        rename_executable(app, info)
+    except ValueError as error:
+        print(f"error: {error}")
+        return 1
     with path.open("wb") as file:
         plistlib.dump(result, file, fmt=plistlib.FMT_BINARY)
     print(f"{NAME} {result.get('CFBundleShortVersionString')} ({result.get('CFBundleVersion')}), {BUNDLE_ID}")
-    for key in ("CFBundleName", "CFBundleDisplayName", "CFBundleURLTypes"):
+    for key in ("CFBundleName", "CFBundleDisplayName", "CFBundleExecutable", "CFBundleURLTypes"):
         print(f"  {key}: built as {info.get(key)!r}, now {result[key]!r}")
+    # Not an error: the build files name the modules, and the code loads these files by name.
+    left = sorted(str(file.relative_to(app)) for file in app.rglob("*") if UPSTREAM.search(file.name))
+    print(f"  {len(left)} files inside still carry upstream's name: {', '.join(left[:40])}")
     return 0
 
 

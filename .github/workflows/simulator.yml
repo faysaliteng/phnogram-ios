@@ -148,7 +148,7 @@ jobs:
           sleep 45
           xcrun simctl io "$device" screenshot out/screens/3-one-minute.png
           xcrun simctl spawn "$device" log show --last 3m --style compact \
-            --predicate 'process == "Telegram"' > out/screens/app.log || true
+            --predicate 'process == "Phnogram"' > out/screens/app.log || true
           cp ~/Library/Logs/DiagnosticReports/*.ips out/screens/ 2>/dev/null || true
           xcrun simctl spawn "$device" launchctl list | grep "$BUNDLE_ID" \
             || { echo "::error::Phnogram stopped after launch"; exit 1; }

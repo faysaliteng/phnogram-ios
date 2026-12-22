@@ -318,17 +318,31 @@ typedef enum {
     } completion:nil];
 }
 
+// The logo without its animation.
+- (UIImage *)stillLogoWithSize:(CGFloat)size
+{
+    UIImage *circle = [UIImage imageNamed:@"telegram_sphere.png"];
+    UIImage *mark = [UIImage imageNamed:@"telegram_plane1.png"];
+    // The animation draws on 200 points and shows both pictures at their own size.
+    CGFloat scale = size / 200.0;
+    UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(size, size)];
+    return [renderer imageWithActions:^(__unused UIGraphicsImageRendererContext *context) {
+        for (UIImage *image in @[circle, mark]) {
+            CGSize imageSize = CGSizeMake(image.size.width * scale, image.size.height * scale);
+            [image drawInRect:CGRectMake((size - imageSize.width) / 2.0, (size - imageSize.height) / 2.0, imageSize.width, imageSize.height)];
+        }
+    }];
+}
+
 - (void)loadGL
 {
-#if TARGET_OS_SIMULATOR && defined(__aarch64__)
-    return;
-#endif
-    
-    if (/*[[UIApplication sharedApplication] applicationState] != UIApplicationStateBackground*/true && !_isOpenGLLoaded)
+    if (_glkView == nil)
     {
+#if !(TARGET_OS_SIMULATOR && defined(__aarch64__))
         _context = [[EAGLContext alloc] initWithAPI:kEAGLRenderingAPIOpenGLES2];
         if (!_context)
             NSLog(@"Failed to create ES context");
+#endif
         
         bool isIpad = ([UIDevice currentDevice].userInterfaceIdiom == UIUserInterfaceIdiomPad);
         
@@ -340,14 +354,26 @@ typedef enum {
         if (isIpad)
             height += 138 / 2;
         
-        _glkView = [[GLKView alloc] initWithFrame:CGRectMake(self.view.bounds.size.width / 2 - size / 2, height, size, size) context:_context];
-        _glkView.backgroundColor = _backgroundColor;
-        _glkView.autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleRightMargin;
-        _glkView.drawableDepthFormat = GLKViewDrawableDepthFormat24;
-        _glkView.drawableMultisample = GLKViewDrawableMultisample4X;
-        _glkView.enableSetNeedsDisplay = false;
-        _glkView.userInteractionEnabled = false;
-        _glkView.delegate = self;
+        CGRect frame = CGRectMake(self.view.bounds.size.width / 2 - size / 2, height, size, size);
+        UIViewAutoresizing autoresizingMask = UIViewAutoresizingFlexibleLeftMargin | UIViewAutoresizingFlexibleRightMargin;
+        
+        if (_context == nil) {
+            _glkView = [[UIImageView alloc] initWithImage:[self stillLogoWithSize:size]];
+            _glkView.frame = frame;
+            _glkView.autoresizingMask = autoresizingMask;
+            [self.view addSubview:_glkView];
+            return;
+        }
+        
+        GLKView *glkView = [[GLKView alloc] initWithFrame:frame context:_context];
+        glkView.backgroundColor = _backgroundColor;
+        glkView.autoresizingMask = autoresizingMask;
+        glkView.drawableDepthFormat = GLKViewDrawableDepthFormat24;
+        glkView.drawableMultisample = GLKViewDrawableMultisample4X;
+        glkView.enableSetNeedsDisplay = false;
+        glkView.userInteractionEnabled = false;
+        glkView.delegate = self;
+        _glkView = glkView;
         
         [self setupGL];
         [self.view addSubview:_glkView];
@@ -364,7 +390,7 @@ typedef enum {
 
     [self stopTimer];
     
-    if ([EAGLContext currentContext] == _glkView.context)
+    if ([EAGLContext currentContext] == _context)
         [EAGLContext setCurrentContext:nil];
 
     _context = nil;
@@ -446,7 +472,7 @@ typedef enum {
 }
 
 - (UIView *)createAnimationSnapshot {
-    UIImage *image = _glkView.snapshot;
+    UIImage *image = _isOpenGLLoaded ? ((GLKView *)_glkView).snapshot : ((UIImageView *)_glkView).image;
     UIImageView *imageView = [[UIImageView alloc] initWithFrame:_glkView.frame];
     imageView.image = image;
     return imageView;
@@ -651,7 +677,9 @@ typedef enum {
 
 - (void)updateAndRender
 {
-    [_glkView display];
+    if (_isOpenGLLoaded) {
+        [(GLKView *)_glkView display];
+    }
 }
 
 - (void)dealloc
@@ -666,7 +694,7 @@ typedef enum {
 
 - (void)setupGL
 {
-    [EAGLContext setCurrentContext:_glkView.context];
+    [EAGLContext setCurrentContext:_context];
     
     UIColor *color = _backgroundColor;
     

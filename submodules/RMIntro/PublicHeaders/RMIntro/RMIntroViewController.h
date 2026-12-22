@@ -43,7 +43,8 @@
 {
     EAGLContext *_context;
     
-    GLKView *_glkView;
+    // A GLKView, or a still logo where OpenGL cannot draw (see loadGL).
+    UIView *_glkView;
     
     NSArray *_headlines;
     NSArray *_descriptions;
