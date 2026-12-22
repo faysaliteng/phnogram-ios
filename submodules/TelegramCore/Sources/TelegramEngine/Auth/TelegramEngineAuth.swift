@@ -20,6 +20,10 @@ public extension TelegramEngineUnauthorized {
             return _internal_exportAuthTransferToken(accountManager: accountManager, account: self.account, otherAccountUserIds: otherAccountUserIds, syncContacts: syncContacts)
         }
 
+        public func phnoSetAgeRange(_ range: PhnoAgeRange) -> Signal<Void, NoError> {
+            return _internal_phnoSetAgeRange(network: self.account.network, range: range)
+        }
+
         public func twoStepAuthData() -> Signal<TwoStepAuthData, MTRpcError> {
             return _internal_twoStepAuthData(self.account.network)
         }

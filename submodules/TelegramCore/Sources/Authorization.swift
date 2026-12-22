@@ -1487,6 +1487,7 @@ public enum SignUpError {
     case codeExpired
     case invalidFirstName
     case invalidLastName
+    case ageRestricted
 }
 
 public func signUpWithName(accountManager: AccountManager<TelegramAccountManagerTypes>, account: UnauthorizedAccount, firstName: String, lastName: String, avatarData: Data?, avatarVideo: Signal<UploadedPeerPhotoData?, NoError>?, videoStartTimestamp: Double?, disableJoinNotifications: Bool = false, forcedPasswordSetupNotice: @escaping (Int32) -> (NoticeEntryKey, CodableEntry)?) -> Signal<Void, SignUpError> {
@@ -1506,6 +1507,8 @@ public func signUpWithName(accountManager: AccountManager<TelegramAccountManager
                     return .invalidFirstName
                 } else if error.errorDescription == "LASTNAME_INVALID" {
                     return .invalidLastName
+                } else if error.errorDescription == "AGE_RESTRICTED" {
+                    return .ageRestricted
                 } else {
                     return .generic
                 }

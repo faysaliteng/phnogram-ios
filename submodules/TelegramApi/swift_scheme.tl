@@ -2409,6 +2409,10 @@ phno.endAnonymousChat#f5edcfd9 peer:InputPeer = Updates;
 phno.revealMyself#f3c64c3e peer:InputPeer = Updates;
 phno.getAnonymousPrivacy#2650f565 = Bool;
 phno.setAnonymousPrivacy#3bdbb1bd allow:Bool = Bool;
+phno.setAgeRange#ae98c198 flags:# parental_consent:flags.0?true range:string = Bool;
+phno.requestDataExport#60db8847 = Bool;
+phno.askVerifiedReview#26ec8e6d peer:InputPeer = Bool;
+phno.withdrawVerifiedReview#89a2f05d peer:InputPeer = Bool;
 
 invokeAfterMsg#cb9f372d {X:Type} msg_id:long query:!X = X;
 invokeAfterMsgs#3dc4b4f0 {X:Type} msg_ids:Vector<long> query:!X = X;

@@ -17,6 +17,10 @@ public extension TelegramEngine {
             return _internal_requestUpdatePeerIsBlockedFromStories(account: self.account, peerId: peerId, isBlocked: isBlocked)
         }
 
+        public func phnoRequestDataExport() -> Signal<Never, PhnoDataExportError> {
+            return _internal_phnoRequestDataExport(account: self.account)
+        }
+
         public func activeSessions() -> ActiveSessionsContext {
             return ActiveSessionsContext(account: self.account)
         }

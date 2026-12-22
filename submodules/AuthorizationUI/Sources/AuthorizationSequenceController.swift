@@ -1206,12 +1206,25 @@ public final class AuthorizationSequenceController: NavigationController, ASAuth
                         avatarVideo = nil
                     }
                     
-                    strongSelf.actionDisposable.set((signUpWithName(accountManager: strongSelf.sharedContext.accountManager, account: strongSelf.account, firstName: firstName, lastName: lastName, avatarData: avatarData, avatarVideo: avatarVideo, videoStartTimestamp: videoStartTimestamp, disableJoinNotifications: !announceSignUp, forcedPasswordSetupNotice: { value in
+                    let auth = strongSelf.engine.auth
+                    let sendAgeRange = phnoDeclaredAgeRange(in: strongSelf.view.window?.rootViewController ?? strongSelf)
+                    |> mapToSignal { range -> Signal<Void, NoError> in
+                        guard let range else {
+                            return .single(Void())
+                        }
+                        return auth.phnoSetAgeRange(range)
+                    }
+                    |> castError(SignUpError.self)
+                    let signUp = signUpWithName(accountManager: strongSelf.sharedContext.accountManager, account: strongSelf.account, firstName: firstName, lastName: lastName, avatarData: avatarData, avatarVideo: avatarVideo, videoStartTimestamp: videoStartTimestamp, disableJoinNotifications: !announceSignUp, forcedPasswordSetupNotice: { value in
                         guard let entry = EngineCodableEntry(ApplicationSpecificCounterNotice(value: value)) else {
                             return nil
                         }
                         return (ApplicationSpecificNotice.forcedPasswordSetupKey(), entry)
                     })
+                    strongSelf.actionDisposable.set((sendAgeRange
+                    |> mapToSignal { _ -> Signal<Void, SignUpError> in
+                        return signUp
+                    }
                     |> deliverOnMainQueue).startStrict(error: { error in
                         Queue.mainQueue().async {
                             if let strongSelf = self, let controller = controller {
@@ -1223,6 +1236,8 @@ public final class AuthorizationSequenceController: NavigationController, ASAuth
                                         text = strongSelf.presentationData.strings.Login_CodeFloodError
                                     case .codeExpired:
                                         text = strongSelf.presentationData.strings.Login_CodeExpiredError
+                                    case .ageRestricted:
+                                        text = strongSelf.presentationData.strings.PhnoLogin_AgeRestricted
                                     case .invalidFirstName:
                                         text = strongSelf.presentationData.strings.Login_InvalidFirstNameError
                                     case .invalidLastName:

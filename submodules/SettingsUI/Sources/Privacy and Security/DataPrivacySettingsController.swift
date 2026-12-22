@@ -25,8 +25,9 @@ private final class DataPrivacyControllerArguments {
     let updateSuggestFrequentContacts: (Bool) -> Void
     let deleteCloudDrafts: () -> Void
     let openBotListSettings: () -> Void
+    let requestData: () -> Void
     
-    init(account: Account, clearPaymentInfo: @escaping () -> Void, updateSecretChatLinkPreviews: @escaping (Bool) -> Void, deleteContacts: @escaping () -> Void, updateSyncContacts: @escaping (Bool) -> Void, updateSuggestFrequentContacts: @escaping (Bool) -> Void, deleteCloudDrafts: @escaping () -> Void, openBotListSettings: @escaping () -> Void) {
+    init(account: Account, clearPaymentInfo: @escaping () -> Void, updateSecretChatLinkPreviews: @escaping (Bool) -> Void, deleteContacts: @escaping () -> Void, updateSyncContacts: @escaping (Bool) -> Void, updateSuggestFrequentContacts: @escaping (Bool) -> Void, deleteCloudDrafts: @escaping () -> Void, openBotListSettings: @escaping () -> Void, requestData: @escaping () -> Void) {
         self.account = account
         self.clearPaymentInfo = clearPaymentInfo
         self.updateSecretChatLinkPreviews = updateSecretChatLinkPreviews
@@ -35,6 +36,7 @@ private final class DataPrivacyControllerArguments {
         self.updateSuggestFrequentContacts = updateSuggestFrequentContacts
         self.deleteCloudDrafts = deleteCloudDrafts
         self.openBotListSettings = openBotListSettings
+        self.requestData = requestData
     }
 }
 
@@ -45,6 +47,7 @@ private enum DataPrivacySection: Int32 {
     case payments
     case secretChats
     case bots
+    case phnoData
 }
 
 public enum DataPrivacyEntryTag: ItemListItemTag, Equatable {
@@ -86,6 +89,10 @@ private enum DataPrivacyEntry: ItemListNodeEntry {
     
     case botList
     
+    case phnoDataHeader(String)
+    case phnoData(String, Bool)
+    case phnoDataInfo(String)
+    
     var section: ItemListSectionId {
         switch self {
         case .contactsHeader, .deleteContacts, .syncContacts, .syncContactsInfo:
@@ -100,6 +107,8 @@ private enum DataPrivacyEntry: ItemListNodeEntry {
             return DataPrivacySection.secretChats.rawValue
         case .botList:
             return DataPrivacySection.bots.rawValue
+        case .phnoDataHeader, .phnoData, .phnoDataInfo:
+            return DataPrivacySection.phnoData.rawValue
         }
     }
     
@@ -140,6 +149,13 @@ private enum DataPrivacyEntry: ItemListNodeEntry {
             
         case .botList:
             return 14
+            
+        case .phnoDataHeader:
+            return 15
+        case .phnoData:
+            return 16
+        case .phnoDataInfo:
+            return 17
         }
     }
     
@@ -235,6 +251,24 @@ private enum DataPrivacyEntry: ItemListNodeEntry {
             } else {
                 return false
             }
+        case let .phnoDataHeader(text):
+            if case .phnoDataHeader(text) = rhs {
+                return true
+            } else {
+                return false
+            }
+        case let .phnoData(text, enabled):
+            if case .phnoData(text, enabled) = rhs {
+                return true
+            } else {
+                return false
+            }
+        case let .phnoDataInfo(text):
+            if case .phnoDataInfo(text) = rhs {
+                return true
+            } else {
+                return false
+            }
         }
     }
     
@@ -297,6 +331,14 @@ private enum DataPrivacyEntry: ItemListNodeEntry {
                     arguments.openBotListSettings()
                 }
             )
+        case let .phnoDataHeader(text):
+            return ItemListSectionHeaderItem(presentationData: presentationData, text: text, sectionId: self.section)
+        case let .phnoData(text, enabled):
+            return ItemListActionItem(presentationData: presentationData, systemStyle: .glass, title: text, kind: enabled ? .generic : .disabled, alignment: .natural, sectionId: self.section, style: .blocks, action: {
+                arguments.requestData()
+            })
+        case let .phnoDataInfo(text):
+            return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: self.section)
         }
     }
 }
@@ -306,9 +348,10 @@ private struct DataPrivacyControllerState: Equatable {
     var deletingContacts: Bool = false
     var updatedSuggestFrequentContacts: Bool? = nil
     var deletingCloudDrafts: Bool = false
+    var requestingData: Bool = false
 }
 
-private func dataPrivacyControllerEntries(presentationData: PresentationData, state: DataPrivacyControllerState, secretChatLinkPreviews: Bool?, synchronizeDeviceContacts: Bool, frequentContacts: Bool, hasBotSettings: Bool) -> [DataPrivacyEntry] {
+private func dataPrivacyControllerEntries(presentationData: PresentationData, state: DataPrivacyControllerState, secretChatLinkPreviews: Bool?, synchronizeDeviceContacts: Bool, frequentContacts: Bool, hasBotSettings: Bool, hasDataExport: Bool) -> [DataPrivacyEntry] {
     var entries: [DataPrivacyEntry] = []
     
     entries.append(.contactsHeader(presentationData.theme, presentationData.strings.Privacy_ContactsTitle))
@@ -331,6 +374,12 @@ private func dataPrivacyControllerEntries(presentationData: PresentationData, st
     
     if hasBotSettings {
         entries.append(.botList)
+    }
+    
+    if hasDataExport {
+        entries.append(.phnoDataHeader(presentationData.strings.PhnoData_Title))
+        entries.append(.phnoData(presentationData.strings.PhnoData_Request, !state.requestingData))
+        entries.append(.phnoDataInfo(presentationData.strings.PhnoData_Info))
     }
     
     return entries
@@ -538,9 +587,38 @@ public func dataPrivacyController(context: AccountContext, focusOnItemTag: DataP
         presentControllerImpl?(controller)
     }, openBotListSettings: {
         pushControllerImpl?(context.sharedContext.makeBotSettingsScreen(context: context, peerId: nil))
+    }, requestData: {
+        updateState { state in
+            var state = state
+            state.requestingData = true
+            return state
+        }
+        let finished: (String) -> Void = { text in
+            updateState { state in
+                var state = state
+                state.requestingData = false
+                return state
+            }
+            let presentationData = context.sharedContext.currentPresentationData.with { $0 }
+            presentControllerImpl?(textAlertController(context: context, title: nil, text: text, actions: [TextAlertAction(type: .defaultAction, title: presentationData.strings.Common_OK, action: {})]))
+        }
+        let strings = context.sharedContext.currentPresentationData.with { $0 }.strings
+        actionsDisposable.add((context.engine.privacy.phnoRequestDataExport()
+        |> deliverOnMainQueue).start(error: { error in
+            switch error {
+            case .tooSoon:
+                finished(strings.PhnoData_TooSoon)
+            case .generic:
+                finished(strings.Login_UnknownError)
+            }
+        }, completed: {
+            finished(strings.PhnoData_Requested)
+        }))
     })
     
     actionsDisposable.add(context.engine.peers.managedUpdatedRecentPeers().start())
+    
+    let hasDataExport = (context.currentAppConfiguration.with { $0 }.data?["phno_api_layer"] as? Double ?? 0) >= phnoDataExportApiLayer
     
     let hasBotSettings = context.engine.peers.botsWithBiometricState()
     |> map { peerIds -> Bool in
@@ -574,7 +652,7 @@ public func dataPrivacyController(context: AccountContext, focusOnItemTag: DataP
         
         let animateChanges = false
         
-        let listState = ItemListNodeState(presentationData: ItemListPresentationData(presentationData), entries: dataPrivacyControllerEntries(presentationData: presentationData, state: state, secretChatLinkPreviews: secretChatLinkPreviews, synchronizeDeviceContacts: synchronizeDeviceContacts, frequentContacts: suggestRecentPeers, hasBotSettings: hasBotSettings), style: .blocks, ensureVisibleItemTag: focusOnItemTag, animateChanges: animateChanges)
+        let listState = ItemListNodeState(presentationData: ItemListPresentationData(presentationData), entries: dataPrivacyControllerEntries(presentationData: presentationData, state: state, secretChatLinkPreviews: secretChatLinkPreviews, synchronizeDeviceContacts: synchronizeDeviceContacts, frequentContacts: suggestRecentPeers, hasBotSettings: hasBotSettings, hasDataExport: hasDataExport), style: .blocks, ensureVisibleItemTag: focusOnItemTag, animateChanges: animateChanges)
         
         return (controllerState, (listState, arguments))
     }
