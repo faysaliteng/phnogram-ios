@@ -1,24 +1,33 @@
-"""Fails when a built app contains the Watch app, or an address or key of upstream's servers in any of its files.
+"""Fails when a built app contains the Watch app, or an address, key or bundle id of upstream in any of its files.
 
 Usage: python3 phnogram/check_connections.py <path to the .app>
-Also prints every host name found inside, as annotations for GitHub.
+Also prints every host name found inside, as annotations for GitHub. The bundle ids in OWNER_IDS come from files that only the owner
+may change: they are listed as warnings, and every other one is an error.
 shortcut: Swift keeps texts of up to 15 letters inside the machine code, where this does not see them; the source check
 before publishing covers those.
 """
 import base64
 import pathlib
+import plistlib
 import re
 import sys
 import tempfile
 
 T = "tele" + "gram"
 HOSTS = re.compile(
-    rf"{T}\.(?:org|me|dog|com)|(?:^|[^a-z0-9.-])t\.me(?:[^a-z]|$)|telegra\.ph|legra\.ph|(?:^|[^a-z])graph\.org"
+    rf"{T}\.(?:org|me|dog|com)(?![a-z])|(?:^|[^a-z0-9.-])t\.me(?:[^a-z]|$)|telegra\.ph|legra\.ph|(?:^|[^a-z])graph\.org"
     rf"|tdesktop\.com|telesco\.pe|fragment\.com|stel\.com|cdn-{T}|tg\.dev"
     r"|149\.154\.1[67][0-9]\.|91\.108\.[0-9]+\.[0-9]|95\.161\.[67][0-9]\.|91\.105\.192\.|2001:0?67c:0?4e8|2001:0?b28:0?f2", re.I)
 # The beginnings of upstream's public server keys.
 KEYS = ["MIIBCgKCAQEAyr+18Rex2ohtVy8sroGPBwXD3DOoKCSpjDqYoXgCqB7ioln4eDCF", "MIIBCgKCAQEA6LszBcC1LGzyr992NzE0ieY+BSaOW622Aa9Bd4ZHLl+TuFQ4lo4g"]
 DER_HEADER = 9
+UPSTREAM_ID = re.compile(rf"(?:org|ph)\.{T}(?:\.[a-z0-9_-]+)*", re.I)
+UI = "Frameworks/TelegramUIFramework.framework/"
+OWNER_IDS = {
+    UI + "CompanionResources.bundle/Info.plist": f"org.{T}.CompanionResources",
+    UI + "MediaEditorBundle.bundle/Info.plist": f"org.{T}.MediaEditor",
+    UI + "MetalEngineMetalSourcesBundle.bundle/Info.plist": f"org.{T}.MetalEngineMetalSources",
+}
 # A run of eight letters or more: shorter ones are mostly machine code that happens to look like text.
 TEXT = re.compile(rb"[\x20-\x7e]{8,}")
 URL = re.compile(r"\b(?:https?|wss?|stuns?|turns?):(?://)?([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,24})", re.I)
@@ -35,33 +44,47 @@ def key_forms() -> list:
 
 
 def look(data: bytes) -> tuple:
-    """(upstream's addresses and keys, all host names) in one file."""
+    """(upstream's addresses, keys and bundle ids; all host names) in one file."""
     bad, hosts = {"a server key" for form in key_forms() if form in data}, set()
     for run in TEXT.finditer(data):
         text = run.group().decode("ascii")
         match = HOSTS.search(text)
         if match:
             bad.add(text[max(0, match.start() - 40):match.end() + 40])
+        bad.update(UPSTREAM_ID.findall(text))
         hosts.update(host.lower() for host in URL.findall(text))
         if BARE.fullmatch(text):
             hosts.add(text.lower())
     return bad, hosts
 
 
+def owner_id(name: str, data: bytes) -> str:
+    """The bundle id in this file, when it is the one that only the owner may change."""
+    if name not in OWNER_IDS:
+        return ""
+    found = plistlib.loads(data).get("CFBundleIdentifier")
+    return found if found == OWNER_IDS[name] else ""
+
+
 def check(app: pathlib.Path) -> tuple:
-    errors, hosts = [], {}
+    errors, owner, hosts = [], {}, {}
     if not app.is_dir():
         raise ValueError(f"no app at {app}")
     for path in sorted(app.rglob("*")):
-        name = str(path.relative_to(app))
+        name = path.relative_to(app).as_posix()
         if path.is_dir() and path.name.lower() == "watch":
             errors.append(f"{name}: the Watch app is inside, and it connects to a foreign server")
         if path.is_file():
-            bad, found = look(path.read_bytes())
+            data = path.read_bytes()
+            known = owner_id(name, data)
+            if known:
+                owner[known] = name
+                data = data.replace(known.encode(), b"\x00")
+            bad, found = look(data)
             errors += [f"{name}: {text}" for text in sorted(bad)]
             for host in found:
                 hosts.setdefault(host, name)
-    return errors, hosts
+    return errors, owner, hosts
 
 
 def self_test() -> None:
@@ -69,13 +92,23 @@ def self_test() -> None:
         app = pathlib.Path(folder) / "Made up.app"
         app.mkdir()
         (app / "code").write_bytes(b"\x00\x01https://phnogram.com/terms\x00wss://phog.live\x00maps.apple.com\x00com.apple.UIKit\x00at.mean.time\x00")
-        assert check(app) == ([], {"phnogram.com": "code", "phog.live": "code", "maps.apple.com": "code"}), check(app)
+        assert check(app) == ([], {}, {"phnogram.com": "code", "phog.live": "code", "maps.apple.com": "code"}), check(app)
         number = base64.b64decode(KEYS[0])[DER_HEADER:]
-        for content in (f"see https://{T}.org/x", "https://t.me/name", "149.154.167.50:443", KEYS[1], number.hex()):
+        for content in (f"see https://{T}.org/x", "https://t.me/name", "149.154.167.50:443", KEYS[1], number.hex(), f"org.{T}.NobodyKnowsThis"):
             (app / "library").write_bytes(b"\xff\xfe" + content.encode() + b"\x00")
             assert len(check(app)[0]) == 1, content
         (app / "library").write_bytes(b"\x07" * 5 + number + b"\x07")
         assert check(app)[0] == ["library: a server key"]
+        file, known = next(iter(OWNER_IDS.items()))
+        (app / file).parent.mkdir(parents=True)
+        (app / file).write_bytes(plistlib.dumps({"CFBundleIdentifier": known}, fmt=plistlib.FMT_BINARY))
+        (app / "library").write_bytes(b"clean")
+        assert check(app)[:2] == ([], {known: file}), check(app)
+        (app / file).write_bytes(plistlib.dumps({"CFBundleIdentifier": known + "New"}, fmt=plistlib.FMT_BINARY))
+        assert len(check(app)[0]) == 1 and not check(app)[1]
+        (app / file).unlink()
+        (app / "library").write_bytes(known.encode())
+        assert len(check(app)[0]) == 1, "a known id in another file"
         (app / "library").unlink()
         (app / "Watch").mkdir()
         assert len(check(app)[0]) == 1
@@ -85,25 +118,31 @@ def annotate(level: str, text: str) -> None:
     print(f"::{level}::" + text.replace("%", "%25").replace("\n", "%0A"))
 
 
+def annotate_list(level: str, title: str, items: list) -> None:
+    """As many items in one annotation as fit: GitHub shows ten for each step and level."""
+    line = ""
+    for item in items:
+        if line and len(line) + len(item) > ANNOTATION_SIZE:
+            annotate(level, title + line)
+            line = ""
+        line += ("; " if line else "") + item
+    if line:
+        annotate(level, title + line)
+
+
+def with_files(places: dict) -> list:
+    return [f"{name} ({where.rsplit('/', 1)[-1]})" for name, where in sorted(places.items())]
+
+
 def main() -> int:
     self_test()
     if len(sys.argv) != 2:
         print(__doc__)
         return 2
-    errors, hosts = check(pathlib.Path(sys.argv[1]))
-    line = ""
-    for item in [f"{host} ({where.rsplit('/', 1)[-1]})" for host, where in sorted(hosts.items())] or ["none"]:
-        if len(line) + len(item) > ANNOTATION_SIZE:
-            annotate("notice", "Host names in the app: " + line)
-            line = ""
-        line += ("; " if line else "") + item
-    annotate("notice", "Host names in the app: " + line)
-    # GitHub shows ten errors for each step.
-    for error in errors[:9]:
-        annotate("error", error)
-    if len(errors) > 9:
-        annotate("error", f"and {len(errors) - 9} more, see the log")
-        print("\n".join(errors[9:]))
+    errors, owner, hosts = check(pathlib.Path(sys.argv[1]))
+    annotate_list("notice", "Host names in the app: ", with_files(hosts))
+    annotate_list("warning", "Needs the owner, bundle ids from the build files: ", [f"{name} ({where})" for name, where in sorted(owner.items())])
+    annotate_list("error", f"{len(errors)} finding(s): ", errors)
     return 1 if errors else 0
 
 
