@@ -1,0 +1,103 @@
+"""Puts our name and links into a built simulator app and refuses one that is still branded as upstream.
+
+Usage: python3 phnogram/brand_app.py <path to the .app>
+The app must be signed again afterwards, because its Info.plist changes.
+"""
+import copy
+import pathlib
+import plistlib
+import re
+import sys
+
+NAME = "Phnogram"
+BUNDLE_ID = "com.phnogram.messenger"
+SCHEME = "phnogram"
+UPSTREAM = re.compile("tele" + "gram", re.I)
+
+
+def renamed(value):
+    """The value with upstream's name replaced in every text. Keys stay: iOS and the app read them."""
+    if isinstance(value, str):
+        return UPSTREAM.sub(NAME, value)
+    if isinstance(value, list):
+        return [renamed(item) for item in value]
+    if isinstance(value, dict):
+        return {key: renamed(item) for key, item in value.items()}
+    return value
+
+
+def branded(info: dict) -> dict:
+    result = copy.deepcopy(info)
+    if result.get("CFBundleIdentifier") != BUNDLE_ID:
+        raise ValueError(f"the bundle id is {result.get('CFBundleIdentifier')!r}, expected {BUNDLE_ID!r}")
+    result["CFBundleName"] = result["CFBundleDisplayName"] = NAME
+    result["CFBundleURLTypes"] = [
+        {"CFBundleTypeRole": "Editor", "CFBundleURLName": BUNDLE_ID, "CFBundleURLSchemes": [SCHEME]}
+    ]
+    for key in result:
+        if key.endswith("UsageDescription"):
+            result[key] = renamed(result[key])
+    return result
+
+
+def upstream_names(app: pathlib.Path) -> list:
+    """Localised home screen names and permission texts that still carry upstream's name."""
+    found = []
+    for path in sorted(app.glob("*.lproj/InfoPlist.strings")):
+        data = path.read_bytes()
+        try:
+            texts = plistlib.loads(data)
+        except plistlib.InvalidFileException:
+            # Not compiled to a property list: "key" = "value"; lines.
+            text = data.decode("utf-16" if data[:2] in (b"\xff\xfe", b"\xfe\xff") else "utf-8")
+            texts = dict(re.findall(r'"?(\w+)"? *= *"((?:[^"\\]|\\.)*)";', text))
+        found += [f"{path.parent.name}: {key}" for key, text in texts.items() if UPSTREAM.search(str(text))]
+    return found
+
+
+def self_test() -> None:
+    info = {"CFBundleIdentifier": BUNDLE_ID, "CFBundleDisplayName": "x", "CFBundleURLTypes": [{"CFBundleURLSchemes": ["ton"]}],
+            "NSCameraUsageDescription": "Lets " + "Tele" + "gram take photos", "CFBundleExecutable": "Tele" + "gram"}
+    result = branded(info)
+    assert result["CFBundleDisplayName"] == result["CFBundleName"] == NAME
+    assert result["NSCameraUsageDescription"] == "Lets Phnogram take photos"
+    assert result["CFBundleExecutable"] == info["CFBundleExecutable"], "the executable keeps its file name"
+    assert result["CFBundleURLTypes"][0]["CFBundleURLSchemes"] == [SCHEME]
+    try:
+        branded({"CFBundleIdentifier": "org.example"})
+    except ValueError:
+        return
+    raise AssertionError("a foreign bundle id was accepted")
+
+
+def main() -> int:
+    self_test()
+    if len(sys.argv) != 2:
+        print(__doc__)
+        return 2
+    app = pathlib.Path(sys.argv[1])
+    path = app / "Info.plist"
+    with path.open("rb") as file:
+        info = plistlib.load(file)
+    try:
+        result = branded(info)
+    except ValueError as error:
+        print(f"error: {error}")
+        return 1
+    names = upstream_names(app)
+    if names:
+        print("error: upstream's name is still in " + ", ".join(names))
+        return 1
+    if "CFBundleIcons" not in info and "CFBundleIconName" not in info:
+        print("error: the app has no icon")
+        return 1
+    with path.open("wb") as file:
+        plistlib.dump(result, file, fmt=plistlib.FMT_BINARY)
+    print(f"{NAME} {result.get('CFBundleShortVersionString')} ({result.get('CFBundleVersion')}), {BUNDLE_ID}")
+    for key in ("CFBundleName", "CFBundleDisplayName", "CFBundleURLTypes"):
+        print(f"  {key}: built as {info.get(key)!r}, now {result[key]!r}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

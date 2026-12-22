@@ -1,0 +1,148 @@
+name: Simulator app
+
+# Builds Phnogram for the iPhone simulator, starts it and takes screenshots.
+# Needs no Apple account, no certificates and no secrets.
+# A run that hits the time limit still saves its cache: start it again and it goes on from there.
+on:
+  workflow_dispatch:
+    inputs:
+      server_host:
+        description: IP address of the Phnogram server
+        default: 127.0.0.1
+        required: true
+      server_port:
+        description: Port of the Phnogram server
+        default: "2443"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: simulator
+  cancel-in-progress: false
+
+env:
+  CACHE_DIR: /Users/runner/phnogram-bazel-cache
+  BUNDLE_ID: com.phnogram.messenger
+
+jobs:
+  simulator:
+    runs-on: xcode-27
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Check the source
+        env:
+          SERVER_HOST: ${{ inputs.server_host }}
+          SERVER_PORT: ${{ inputs.server_port }}
+        run: |
+          python3 phnogram/check_paid_screens.py
+          python3 phnogram/configure.py "$SERVER_HOST" "$SERVER_PORT"
+
+      - name: Show the machine and free disk space
+        run: |
+          sw_vers; xcodebuild -version; sysctl hw.ncpu hw.memsize; df -h /
+          current="$(cd "$(xcode-select -p)/../.." && pwd -P)"
+          echo "keeping $current"
+          for app in /Applications/Xcode*.app; do
+            real="$(cd "$app" && pwd -P)"
+            if [ "$real" != "$current" ] && [ ! -L "$app" ]; then
+              sudo rm -rf "$app"
+            fi
+          done
+          sudo rm -rf /Users/runner/Library/Android /usr/local/share/dotnet /Users/runner/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Get the cache of the last run
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ env.CACHE_DIR }}
+          key: bazel-simulator-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: bazel-simulator-
+
+      - name: Build
+        id: build
+        timeout-minutes: 300
+        run: |
+          mkdir -p "$CACHE_DIR"
+          cp phnogram/ci.bazelrc phnogram/local.bazelrc
+          (while true; do sleep 300; echo "[$(date +%H:%M)] $(df -h / | awk 'END {print $4}') disk free, $(memory_pressure -Q | tail -1)"; done) &
+          trap 'kill %1' EXIT
+          python3 -u build-system/Make/Make.py \
+            --overrideXcodeVersion \
+            --cacheDir "$CACHE_DIR" \
+            build \
+            --configurationPath phnogram/configuration.json \
+            --xcodeManagedCodesigning \
+            --buildNumber "${{ github.run_number }}" \
+            --configuration debug_sim_arm64
+
+      - name: Stop Bazel and show sizes
+        if: always()
+        run: |
+          pkill -f 'A-server.jar' || true
+          sleep 5
+          df -h /; du -sh "$CACHE_DIR" || true
+
+      - name: Keep the cache for the next run
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ env.CACHE_DIR }}
+          key: bazel-simulator-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Unpack, check the brand and sign for the simulator
+        run: |
+          mkdir -p out/app out/screens
+          unzip -q bazel-bin/Telegram/Telegram.ipa -d out/ipa
+          mv out/ipa/Payload/*.app out/app/Phnogram.app
+          python3 phnogram/brand_app.py out/app/Phnogram.app
+          codesign --force --sign - --preserve-metadata=entitlements,identifier out/app/Phnogram.app
+          codesign --verify --strict out/app/Phnogram.app
+          ditto -c -k --keepParent out/app/Phnogram.app out/Phnogram-simulator.zip
+          ls -lh out/Phnogram-simulator.zip
+
+      - name: Upload the app
+        uses: actions/upload-artifact@v4
+        with:
+          name: Phnogram-simulator
+          path: out/Phnogram-simulator.zip
+          compression-level: 0
+
+      - name: Start it in the simulator
+        timeout-minutes: 25
+        run: |
+          device="$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          phones = [(runtime, d["name"], d["udid"]) for runtime, devices in json.load(sys.stdin)["devices"].items()
+                    if "iOS" in runtime for d in devices if d["name"].startswith("iPhone")]
+          print(max(phones, key=lambda p: ([int(n) for n in p[0].rsplit("iOS-", 1)[1].split("-")], p[1]))[2])')"
+          xcrun simctl boot "$device"
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" out/app/Phnogram.app
+          sleep 10
+          xcrun simctl io "$device" screenshot out/screens/1-home-screen.png
+          xcrun simctl launch "$device" "$BUNDLE_ID"
+          sleep 15
+          xcrun simctl io "$device" screenshot out/screens/2-start.png
+          sleep 45
+          xcrun simctl io "$device" screenshot out/screens/3-one-minute.png
+          xcrun simctl spawn "$device" log show --last 3m --style compact \
+            --predicate 'process == "Telegram"' > out/screens/app.log || true
+          cp ~/Library/Logs/DiagnosticReports/*.ips out/screens/ 2>/dev/null || true
+          xcrun simctl spawn "$device" launchctl list | grep "$BUNDLE_ID" \
+            || { echo "::error::Phnogram stopped after launch"; exit 1; }
+
+      - name: Upload the screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Phnogram-screenshots
+          path: out/screens
+          if-no-files-found: ignore

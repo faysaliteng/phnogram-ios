@@ -27,3 +27,6 @@ build:macos --strategy=SwiftCompile=worker
 
 common:macos --features=swift.use_global_module_cache
 common:macos --features=oso_prefix_is_pwd
+
+# Settings of one machine, not in git. The CI copies phnogram/ci.bazelrc there.
+try-import %workspace%/phnogram/local.bazelrc

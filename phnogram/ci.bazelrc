@@ -1,0 +1,20 @@
+# Copied to phnogram/local.bazelrc by the CI workflow. Settings for a 3-core, 7 GB Mac without an Apple account.
+startup --host_jvm_args=-Xmx1800m
+
+# One compiler at a time next to the linker: two large Swift modules do not fit in memory together.
+build --jobs=3
+build --local_resources=memory=4500
+build --worker_max_instances=SwiftCompile=1
+build --discard_analysis_cache
+build --notrack_incremental_state
+
+# No debug information, it doubles the disk use.
+build --copt=-g0
+build --@build_bazel_rules_swift//swift:copt=-gnone
+
+build --experimental_disk_cache_gc_max_size=8G
+build --experimental_disk_cache_gc_idle_delay=1s
+
+# The simulator needs no provisioning profiles; the extensions come back with the first signed build.
+build --//Telegram:disableProvisioningProfiles
+build --//Telegram:disableExtensions

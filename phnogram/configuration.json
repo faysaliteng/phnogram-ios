@@ -1,0 +1,13 @@
+{
+    "bundle_id": "com.phnogram.messenger",
+    "api_id": "3",
+    "api_hash": "451759326d8fa8115b47129f928604a6",
+    "team_id": "0000000000",
+    "is_internal_build": "false",
+    "is_appstore_build": "true",
+    "appstore_id": "0",
+    "app_specific_url_scheme": "phnogram",
+    "premium_iap_product_id": "",
+    "enable_siri": false,
+    "enable_icloud": false
+}
