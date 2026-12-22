@@ -4580,13 +4580,13 @@ Sorry for the inconvenience.";
 
 "Appearance.AppIcon" = "App Icon";
 "Appearance.AppIconDefault" = "Default";
-"Appearance.AppIconDefaultX" = "Default X";
+"Appearance.AppIconDefaultX" = "Graphite";
 "Appearance.AppIconClassic" = "Classic";
 "Appearance.AppIconClassicX" = "Classic X";
 "Appearance.AppIconFilled" = "Filled";
 "Appearance.AppIconFilledX" = "Filled X";
 "Appearance.AppIconNew1" = "Sunset";
-"Appearance.AppIconNew2" = "Aqua";
+"Appearance.AppIconNew2" = "Amber";
 
 "Appearance.ThemeCarouselClassic" = "Classic";
 "Appearance.ThemeCarouselDay" = "Day";
@@ -7889,9 +7889,9 @@ Sorry for the inconvenience.";
 
 "Stickers.TrendingPremiumStickers" = "Trending Premium Stickers";
 
-"Appearance.AppIconPremium" = "Premium";
+"Appearance.AppIconPremium" = "Orchid";
 "Appearance.AppIconBlack" = "Black";
-"Appearance.AppIconTurbo" = "Turbo";
+"Appearance.AppIconTurbo" = "Gold";
 
 "PrivacySettings.DeleteAccountNow" = "Delete Account Now";
 
