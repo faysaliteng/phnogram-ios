@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import StoreKit
 import Display
 import SwiftSignalKit
 import TelegramCore
@@ -14,12 +15,31 @@ import InAppPurchaseManager
 private struct PhnoVerifiedPlan: Equatable {
     let months: [Int32]
     let activeUntil: Int32
+    /// "none", "pending", "approved", "renamed", "rejected" (correct something and ask again) or "refused" (final).
+    let review: String
+    let reason: String
+    /// Paid months that start on the day of approval.
+    let waitingMonths: Int32
+    let canAskAgain: Bool
+    /// Waiting payments that only Apple can return, by transaction id.
+    let appleOrders: [String]
+    /// The server returns the other waiting payments itself.
+    let hasOtherWaiting: Bool
+    let canChangeReview: Bool
     
     init(appConfiguration: AppConfiguration) {
         let plan = appConfiguration.data?["phno_plan"] as? [String: Any]
         let prices = plan?["prices"] as? [[String: Any]] ?? []
         self.months = prices.compactMap { ($0["months"] as? Double).flatMap { Int32(exactly: $0) } }
         self.activeUntil = (plan?["active_until"] as? Double).flatMap { Int32(exactly: $0) } ?? 0
+        self.review = plan?["review"] as? String ?? "none"
+        self.reason = plan?["reason"] as? String ?? ""
+        self.waitingMonths = (plan?["waiting_months"] as? Double).flatMap { Int32(exactly: $0) } ?? 0
+        self.canAskAgain = plan?["can_ask_again"] as? Bool ?? false
+        let waiting = plan?["waiting"] as? [[String: Any]] ?? []
+        self.appleOrders = waiting.filter { $0["from"] as? String == "apple" }.compactMap { $0["order"] as? String }
+        self.hasOtherWaiting = waiting.contains { $0["from"] as? String != "apple" }
+        self.canChangeReview = (appConfiguration.data?["phno_api_layer"] as? Double ?? 0) >= phnoVerifiedReviewApiLayer
     }
     
     static func productId(months: Int32) -> String {
@@ -29,21 +49,32 @@ private struct PhnoVerifiedPlan: Equatable {
 
 private final class PhnoVerifiedControllerArguments {
     let buy: (InAppPurchaseManager.Product) -> Void
+    let askAgain: () -> Void
+    let withdraw: () -> Void
+    let askAppleForRefund: (String) -> Void
     
-    init(buy: @escaping (InAppPurchaseManager.Product) -> Void) {
+    init(buy: @escaping (InAppPurchaseManager.Product) -> Void, askAgain: @escaping () -> Void, withdraw: @escaping () -> Void, askAppleForRefund: @escaping (String) -> Void) {
         self.buy = buy
+        self.askAgain = askAgain
+        self.withdraw = withdraw
+        self.askAppleForRefund = askAppleForRefund
     }
 }
 
 private enum PhnoVerifiedEntry: ItemListNodeEntry {
     case status(String, String)
+    case review(String, String)
+    case reason(String)
+    case askAgain(String)
+    case withdraw(String)
+    case refund(Int32, String, String)
     case about(String)
     case product(Int32, String, InAppPurchaseManager.Product, Bool)
     case info(String)
     
     var section: ItemListSectionId {
         switch self {
-        case .status, .about:
+        case .status, .review, .reason, .askAgain, .withdraw, .refund, .about:
             return 0
         case .product, .info:
             return 1
@@ -54,8 +85,18 @@ private enum PhnoVerifiedEntry: ItemListNodeEntry {
         switch self {
         case .status:
             return 0
-        case .about:
+        case .review:
             return 1
+        case .reason:
+            return 2
+        case .askAgain:
+            return 3
+        case .withdraw:
+            return 4
+        case let .refund(index, _, _):
+            return 5 + index
+        case .about:
+            return 99
         case let .product(months, _, _, _):
             return 100 + months
         case .info:
@@ -70,10 +111,22 @@ private enum PhnoVerifiedEntry: ItemListNodeEntry {
     func item(presentationData: ItemListPresentationData, arguments: Any) -> ListViewItem {
         let arguments = arguments as! PhnoVerifiedControllerArguments
         switch self {
-        case let .status(title, value):
+        case let .status(title, value), let .review(title, value):
             return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, title: title, label: value, sectionId: self.section, style: .blocks, disclosureStyle: .none, action: nil)
-        case let .about(text), let .info(text):
+        case let .about(text), let .info(text), let .reason(text):
             return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: self.section)
+        case let .askAgain(title):
+            return ItemListActionItem(presentationData: presentationData, systemStyle: .glass, title: title, kind: .generic, alignment: .natural, sectionId: self.section, style: .blocks, action: {
+                arguments.askAgain()
+            })
+        case let .withdraw(title):
+            return ItemListActionItem(presentationData: presentationData, systemStyle: .glass, title: title, kind: .destructive, alignment: .natural, sectionId: self.section, style: .blocks, action: {
+                arguments.withdraw()
+            })
+        case let .refund(_, title, order):
+            return ItemListActionItem(presentationData: presentationData, systemStyle: .glass, title: title, kind: .destructive, alignment: .natural, sectionId: self.section, style: .blocks, action: {
+                arguments.askAppleForRefund(order)
+            })
         case let .product(_, title, product, isEnabled):
             return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, title: title, enabled: isEnabled, label: product.price, sectionId: self.section, style: .blocks, disclosureStyle: .none, action: {
                 arguments.buy(product)
@@ -86,11 +139,35 @@ private enum PhnoVerifiedEntry: ItemListNodeEntry {
 public func phnoVerifiedController(context: AccountContext) -> ViewController {
     let isBuying = ValuePromise(false, ignoreRepeated: true)
     let buyDisposable = MetaDisposable()
+    let reviewDisposable = MetaDisposable()
+    let reloadDisposable = MetaDisposable()
     var presentImpl: ((ViewController) -> Void)?
+    var windowSceneImpl: (() -> UIWindowScene?)?
+    
+    let reload: () -> Void = {
+        reloadDisposable.set(context.engine.payments.phnoReloadAppConfiguration().start())
+    }
     
     let showText: (String) -> Void = { text in
         let strings = context.sharedContext.currentPresentationData.with { $0 }.strings
         presentImpl?(textAlertController(context: context, title: nil, text: text, actions: [TextAlertAction(type: .defaultAction, title: strings.Common_OK, action: {})]))
+    }
+    
+    let changeReview: (Signal<Never, PhnoVerifiedReviewError>, String) -> Void = { request, doneText in
+        reviewDisposable.set((request
+        |> deliverOnMainQueue).start(error: { error in
+            reload()
+            let strings = context.sharedContext.currentPresentationData.with { $0 }.strings
+            switch error {
+            case .notPossible:
+                showText(strings.PhnoVerified_ReviewChanged)
+            case .generic:
+                showText(strings.Login_UnknownError)
+            }
+        }, completed: {
+            reload()
+            showText(doneText)
+        }))
     }
     
     let arguments = PhnoVerifiedControllerArguments(buy: { product in
@@ -119,6 +196,7 @@ public func phnoVerifiedController(context: AccountContext) -> ViewController {
                 isBuying.set(false)
             case .purchased:
                 isBuying.set(false)
+                reload()
                 showText(context.sharedContext.currentPresentationData.with { $0 }.strings.PhnoVerified_Paid)
             }
         }, error: { error in
@@ -139,6 +217,32 @@ public func phnoVerifiedController(context: AccountContext) -> ViewController {
                 showText(strings.Premium_Purchase_ErrorUnknown)
             }
         }))
+    }, askAgain: {
+        changeReview(context.engine.payments.phnoAskVerifiedReview(), context.sharedContext.currentPresentationData.with { $0 }.strings.PhnoVerified_AskedAgain)
+    }, withdraw: {
+        let strings = context.sharedContext.currentPresentationData.with { $0 }.strings
+        presentImpl?(textAlertController(context: context, title: strings.PhnoVerified_Withdraw, text: strings.PhnoVerified_WithdrawText, actions: [
+            TextAlertAction(type: .genericAction, title: strings.Common_Cancel, action: {}),
+            TextAlertAction(type: .destructiveAction, title: strings.PhnoVerified_Withdraw, action: {
+                changeReview(context.engine.payments.phnoWithdrawVerifiedReview(), strings.PhnoVerified_Withdrawn)
+            })
+        ]))
+    }, askAppleForRefund: { order in
+        let strings = context.sharedContext.currentPresentationData.with { $0 }.strings
+        guard #available(iOS 15.0, *), let transactionId = UInt64(order), let windowScene = windowSceneImpl?() else {
+            showText(strings.PhnoVerified_RefundElsewhere)
+            return
+        }
+        Task { @MainActor in
+            do {
+                let status = try await StoreKit.Transaction.beginRefundRequest(for: transactionId, in: windowScene)
+                if case .success = status {
+                    showText(strings.PhnoVerified_RefundAsked)
+                }
+            } catch {
+                showText(strings.PhnoVerified_RefundElsewhere)
+            }
+        }
     })
     
     let plan = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.App())
@@ -155,6 +259,27 @@ public func phnoVerifiedController(context: AccountContext) -> ViewController {
         var entries: [PhnoVerifiedEntry] = []
         if Double(plan.activeUntil) > Date().timeIntervalSince1970 {
             entries.append(.status(strings.PhnoVerified_ActiveUntil, stringForMediumDate(timestamp: plan.activeUntil, strings: strings, dateTimeFormat: presentationData.dateTimeFormat, withTime: false)))
+        }
+        if plan.waitingMonths > 0 {
+            let months = strings.MessageTimer_Months(plan.waitingMonths)
+            // Paid is not active: the months start on the day of approval.
+            entries.append(.review(plan.review == "rejected" ? strings.PhnoVerified_ChangesNeeded : strings.PhnoVerified_Waiting, months))
+        } else if plan.review == "refused" {
+            entries.append(.review(strings.PhnoVerified_Review, strings.PhnoVerified_Refused))
+        }
+        if ["rejected", "refused"].contains(plan.review) && !plan.reason.isEmpty {
+            entries.append(.reason(plan.reason))
+        }
+        if plan.canChangeReview && plan.canAskAgain {
+            entries.append(.askAgain(strings.PhnoVerified_AskAgain))
+        }
+        if plan.canChangeReview && plan.waitingMonths > 0 {
+            if plan.hasOtherWaiting {
+                entries.append(.withdraw(strings.PhnoVerified_Withdraw))
+            }
+            for (index, order) in plan.appleOrders.enumerated().prefix(20) {
+                entries.append(.refund(Int32(index), strings.PhnoVerified_AppleRefund, order))
+            }
         }
         entries.append(.about(strings.PhnoVerified_About))
         for months in plan.months {
@@ -174,5 +299,9 @@ public func phnoVerifiedController(context: AccountContext) -> ViewController {
     presentImpl = { [weak controller] alert in
         controller?.present(alert, in: .window(.root))
     }
+    windowSceneImpl = { [weak controller] in
+        return controller?.view.window?.windowScene
+    }
+    reload()
     return controller
 }

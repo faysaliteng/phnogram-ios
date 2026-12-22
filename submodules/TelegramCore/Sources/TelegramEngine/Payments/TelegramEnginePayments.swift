@@ -93,6 +93,18 @@ public extension TelegramEngine {
             return _internal_sendAppStoreReceipt(postbox: self.account.postbox, network: self.account.network, stateManager: self.account.stateManager, receipt: receipt, purpose: purpose)
         }
         
+        public func phnoReloadAppConfiguration() -> Signal<Never, NoError> {
+            return _internal_phnoReloadAppConfiguration(account: self.account)
+        }
+
+        public func phnoAskVerifiedReview() -> Signal<Never, PhnoVerifiedReviewError> {
+            return _internal_phnoAskVerifiedReview(account: self.account)
+        }
+
+        public func phnoWithdrawVerifiedReview() -> Signal<Never, PhnoVerifiedReviewError> {
+            return _internal_phnoWithdrawVerifiedReview(account: self.account)
+        }
+
         public func canPurchasePremium(purpose: AppStoreTransactionPurpose) -> Signal<Bool, NoError> {
             return _internal_canPurchasePremium(postbox: self.account.postbox, network: self.account.network, purpose: purpose)
         }

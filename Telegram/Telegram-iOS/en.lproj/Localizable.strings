@@ -12495,8 +12495,21 @@ Sorry for the inconvenience.";
 "PhnoVerified.Title" = "Phnogram Verified";
 "PhnoVerified.About" = "The verified mark and the business auto-responder: greeting, away message, quick replies and opening hours. Every other feature is free for everyone.";
 "PhnoVerified.ActiveUntil" = "Active until";
-"PhnoVerified.Info" = "One payment through Apple for the chosen time. It does not renew by itself; buying again adds time.";
-"PhnoVerified.Paid" = "Payment received: Phnogram Verified is active. The verified mark appears once a reviewer approves the profile.";
+"PhnoVerified.Info" = "One payment through Apple for the chosen time. It does not renew by itself; buying again adds time. The time starts on the day a reviewer approves the profile.";
+"PhnoVerified.Paid" = "Payment received. A reviewer now looks at the profile; your time starts on the day of approval.";
+"PhnoVerified.Waiting" = "Waiting for review";
+"PhnoVerified.ChangesNeeded" = "Changes needed";
+"PhnoVerified.Review" = "Review";
+"PhnoVerified.Refused" = "Not approved";
+"PhnoVerified.AskAgain" = "Ask for a New Review";
+"PhnoVerified.AskedAgain" = "A reviewer will look at the profile again.";
+"PhnoVerified.Withdraw" = "Withdraw the Request";
+"PhnoVerified.WithdrawText" = "The review ends and the months that have not started are paid back to you.";
+"PhnoVerified.Withdrawn" = "The request was withdrawn. You get a message about what was paid back.";
+"PhnoVerified.AppleRefund" = "Ask Apple for a Refund";
+"PhnoVerified.RefundAsked" = "Apple decides about the refund. Once Apple pays you back, the waiting months end.";
+"PhnoVerified.RefundElsewhere" = "Please ask for the refund at reportaproblem.apple.com. Apple decides about it.";
+"PhnoVerified.ReviewChanged" = "The review was decided in the meantime. This page now shows the result.";
 
 "Conversation.MetadataNotRemoved" = "Location and camera details could not be removed from this file.";
 
