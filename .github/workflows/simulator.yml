@@ -148,6 +148,9 @@ jobs:
           # Every picture starts from an empty app. The screens after the first are opened by launch arguments that only
           # simulator versions know; the signed-in person is made up and no server is asked.
           fresh() {
+            # Closed first: a running app loses its folders under its feet when it is removed.
+            xcrun simctl terminate "$device" "$BUNDLE_ID" || true
+            sleep 3
             xcrun simctl uninstall "$device" "$BUNDLE_ID"
             xcrun simctl install "$device" out/app/Phnogram.app
             for access in contacts siri; do xcrun simctl privacy "$device" grant $access "$BUNDLE_ID" || true; done
