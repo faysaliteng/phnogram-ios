@@ -27,7 +27,7 @@ private func availableGradients(dark: Bool) -> [[UInt32]] {
         ]
     } else {
         return [
-            [0xdbddbb, 0x6ba587, 0xd5d88d, 0x88b884] as [UInt32],
+            [0xfbe9d5, 0xf3c9a0, 0xf8dcb8, 0xefb98a] as [UInt32],
             [0x8dc0eb, 0xb9d1ea, 0xc6b1ef, 0xebd7ef] as [UInt32],
             [0x97beeb, 0xb1e9ea, 0xc6b1ef, 0xefb7dc] as [UInt32],
             [0x8adbf2, 0x888dec, 0xe39fea, 0x679ced] as [UInt32],

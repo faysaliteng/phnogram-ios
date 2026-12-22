@@ -311,7 +311,7 @@ private final class BusinessListComponent: CombinedComponent {
                 UIColor(rgb: 0x9b4fed),
                 UIColor(rgb: 0x8958ff),
                 UIColor(rgb: 0x676bff),
-                UIColor(rgb: 0x0088ff)
+                UIColor(rgb: 0xe35c0f)
             ]
             
             let titleColor = theme.list.itemPrimaryTextColor

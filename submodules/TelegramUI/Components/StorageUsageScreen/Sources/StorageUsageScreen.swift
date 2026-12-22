@@ -284,7 +284,7 @@ final class StorageUsageScreenComponent: Component {
             case .photos:
                 return UIColor(rgb: 0x5AC8FA)
             case .videos:
-                return UIColor(rgb: 0x3478F6)
+                return UIColor(rgb: 0xe35c0f)
             case .files:
                 return UIColor(rgb: 0x34C759)
             case .music:

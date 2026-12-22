@@ -734,7 +734,7 @@ private final class DemoSheetContent: CombinedComponent {
                                 
             let background = background.update(
                 component: PremiumGradientBackgroundComponent(colors: [
-                    UIColor(rgb: 0x0077ff),
+                    UIColor(rgb: 0xe35c0f),
                     UIColor(rgb: 0x6b93ff),
                     UIColor(rgb: 0x8878ff),
                     UIColor(rgb: 0xe46ace)
@@ -1401,7 +1401,7 @@ private final class DemoSheetContent: CombinedComponent {
             
             let bottomInsets = ContainerViewLayout.concentricInsets(bottomInset: environment.safeInsets.bottom, innerDiameter: 52.0, sideInset: 30.0)
             let premiumGradientColors = [
-                UIColor(rgb: 0x0077ff),
+                UIColor(rgb: 0xe35c0f),
                 UIColor(rgb: 0x6b93ff),
                 UIColor(rgb: 0x8878ff),
                 UIColor(rgb: 0xe46ace)

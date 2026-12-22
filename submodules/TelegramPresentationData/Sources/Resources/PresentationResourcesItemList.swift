@@ -345,8 +345,8 @@ public struct PresentationResourcesItemList {
                 context.clip(to: bounds, mask: image.cgImage!)
                 
                 let colorsArray: [CGColor] = [
-                    UIColor(rgb: 0x6b93ff).cgColor,
-                    UIColor(rgb: 0x6b93ff).cgColor,
+                    UIColor(rgb: 0xf88b4f).cgColor,
+                    UIColor(rgb: 0xf88b4f).cgColor,
                     UIColor(rgb: 0x8d77ff).cgColor,
                     UIColor(rgb: 0xb56eec).cgColor,
                     UIColor(rgb: 0xb56eec).cgColor

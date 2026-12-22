@@ -10,7 +10,7 @@ import SolidRoundedButtonNode
 import PresentationDataUtils
 import VoiceChatActionButton
 
-private let accentColor: UIColor = UIColor(rgb: 0x0088ff)
+private let accentColor: UIColor = UIColor(rgb: 0xe35c0f)
 
 final class VoiceChatRecordingSetupController: ViewController {
     private var controllerNode: VoiceChatRecordingSetupControllerNode {

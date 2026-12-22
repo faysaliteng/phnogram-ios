@@ -71,7 +71,7 @@ private final class AgentComposerEffortSliderNode: ASDisplayNode, ContextMenuCus
 
         self.fillLayer.startPoint = CGPoint(x: 0.0, y: 0.5)
         self.fillLayer.endPoint = CGPoint(x: 1.0, y: 0.5)
-        self.fillLayer.colors = [UIColor(rgb: 0x5cadff).cgColor, UIColor(rgb: 0x007aff).cgColor]
+        self.fillLayer.colors = [UIColor(rgb: 0x5cadff).cgColor, UIColor(rgb: 0xe35c0f).cgColor]
         self.fillLayer.cornerRadius = Self.trackHeight * 0.5
         self.trackView.layer.cornerRadius = Self.trackHeight * 0.5
         self.trackView.layer.addSublayer(self.fillLayer)

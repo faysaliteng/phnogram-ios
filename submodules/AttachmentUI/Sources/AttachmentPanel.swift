@@ -906,7 +906,7 @@ private final class MainButtonNode: HighlightTrackingButtonNode {
             case .premium:
                 if self.backgroundAnimationNode.image == nil {
                     let backgroundColors = [
-                        UIColor(rgb: 0x0077ff),
+                        UIColor(rgb: 0xe35c0f),
                         UIColor(rgb: 0x6b93ff),
                         UIColor(rgb: 0x8878ff),
                         UIColor(rgb: 0xe46ace)
@@ -940,7 +940,7 @@ private final class MainButtonNode: HighlightTrackingButtonNode {
                 case let .color(backgroundColor):
                     textColor = backgroundColor
                 case .premium:
-                    textColor = UIColor(rgb: 0x0077ff)
+                    textColor = UIColor(rgb: 0xe35c0f)
                 }
                 badgeNode = BadgeNode(fillColor: state.textColor, strokeColor: .clear, textColor: textColor)
                 self.badgeNode = badgeNode

@@ -85,7 +85,7 @@ final class IncreaseLimitFooterItemNode: ItemListControllerFooterItemNode {
         if self.item.colorful {
             textColor = .white
             backgroundColors = [
-                UIColor(rgb: 0x0077ff),
+                UIColor(rgb: 0xe35c0f),
                 UIColor(rgb: 0x6b93ff),
                 UIColor(rgb: 0x8878ff),
                 UIColor(rgb: 0xe46ace)

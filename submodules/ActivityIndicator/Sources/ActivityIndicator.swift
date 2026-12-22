@@ -16,9 +16,9 @@ private func generateIndefiniteActivityIndicatorImage(color: UIColor, diameter: 
 }
 
 private func convertIndicatorColor(_ color: UIColor) -> UIColor {
-    if color.isEqual(UIColor(rgb: 0x007aff)) || color.isEqual(UIColor(rgb: 0x0088ff)) {
+    if color.isEqual(UIColor(rgb: 0xe35c0f)) || color.isEqual(UIColor(rgb: 0xe35c0f)) {
         return .gray
-    } else if color.isEqual(UIColor(rgb: 0x2ea6ff)) {
+    } else if color.isEqual(UIColor(rgb: 0xe06f2d)) {
         return .white
     } else if color.isEqual(UIColor(rgb: 0x000000)) || color.isEqual(UIColor.black) {
         return .gray

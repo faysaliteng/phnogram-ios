@@ -528,7 +528,7 @@ private final class MediaToolsScreenComponent: Component {
                 component: AnyComponent(
                     GlassBarButtonComponent(
                         size: CGSize(width: 44.0, height: 44.0),
-                        backgroundColor: UIColor(rgb: 0x0088ff),
+                        backgroundColor: UIColor(rgb: 0xe35c0f),
                         isDark: true,
                         state: .tintedGlass,
                         component: AnyComponentWithIdentity(

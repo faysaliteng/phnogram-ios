@@ -2428,9 +2428,9 @@ final class MediaEditorScreenComponent: Component {
                         component: AnyComponent(ButtonComponent(
                             background: ButtonComponent.Background(
                                 style: .glass,
-                                color: UIColor(rgb: 0x0088ff),
+                                color: UIColor(rgb: 0xe35c0f),
                                 foreground: .white,
-                                pressedColor: UIColor(rgb: 0x0088ff).withMultipliedAlpha(0.9)
+                                pressedColor: UIColor(rgb: 0xe35c0f).withMultipliedAlpha(0.9)
                             ),
                             content: AnyComponentWithIdentity(
                                 id: AnyHashable(0),
@@ -2544,7 +2544,7 @@ final class MediaEditorScreenComponent: Component {
                 transition: transition,
                 component: AnyComponent(GlassBarButtonComponent(
                     size: CGSize(width: 44.0, height: 44.0),
-                    backgroundColor: UIColor(rgb: 0x0088ff),
+                    backgroundColor: UIColor(rgb: 0xe35c0f),
                     isDark: true,
                     state: .tintedGlass,
                     component: AnyComponentWithIdentity(
@@ -9377,7 +9377,7 @@ func mediaEditorStoryActiveTools(values: MediaEditorValues) -> Set<MediaEditorSt
     return result
 }
 
-private let mediaEditorStoryAccentColor = UIColor(rgb: 0x0088ff)
+private let mediaEditorStoryAccentColor = UIColor(rgb: 0xe35c0f)
 private let mediaEditorStoryPaintTextInset: CGFloat = 23.0
 private let mediaEditorStoryPaintSpacing: CGFloat = 30.0 - mediaEditorStoryPaintTextInset * 2.0
 

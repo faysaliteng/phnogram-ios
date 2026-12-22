@@ -385,7 +385,7 @@ final class ChatMessageNotificationItemNode: NotificationItemNode {
         if let amountRanges = gramTransferAmountRanges {
             let text = NSMutableAttributedString(string: messageText, font: textFont, textColor: textColor)
             let amountFont = Font.medium(textFont.pointSize)
-            let amountColor = UIColor(rgb: presentationData.theme.overallDarkAppearance ? 0x00b9ff : 0x007aff)
+            let amountColor = UIColor(rgb: presentationData.theme.overallDarkAppearance ? 0x00b9ff : 0xe35c0f)
             let diamondLength = ("💎" as NSString).length
             let diamond = ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .animation(name: "GramDiamond"))
             for range in amountRanges {

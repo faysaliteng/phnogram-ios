@@ -13,7 +13,7 @@ import MediaResources
 import WallpaperGalleryScreen
 import GenerateThemeName
 
-private let randomBackgroundColors: [Int32] = [0x0088ff, 0x00c2ed, 0x29b327, 0xeb6ca4, 0xf08200, 0x9472ee, 0xd33213, 0xedb400, 0x6d839e]
+private let randomBackgroundColors: [Int32] = [0xe35c0f, 0x00c2ed, 0x29b327, 0xeb6ca4, 0xf08200, 0x9472ee, 0xd33213, 0xedb400, 0x6d839e]
 
 public extension TelegramThemeSettings {
     convenience init(baseTheme: TelegramBaseTheme, accentColor: UIColor, outgoingAccentColor: UIColor?, messageColors: [UInt32], animateMessageColors: Bool, wallpaper: TelegramWallpaper?) {
@@ -538,7 +538,7 @@ public final class ThemeAccentColorController: ViewController {
                         messageColors = bubbleColors
                     } else {
                         if let themeReference = strongSelf.mode.themeReference, themeReference == .builtin(.dayClassic), settings.themeSpecificAccentColors[themeReference.index] == nil {
-                            messageColors = [UIColor(rgb: 0xe1ffc7).rgb]
+                            messageColors = [UIColor(rgb: 0xffe1c7).rgb]
                         } else if let referenceTheme = referenceTheme {
                             messageColors = referenceTheme.chat.message.outgoing.bubble.withoutWallpaper.fill.map(\.rgb)
                         } else {
@@ -597,7 +597,7 @@ public final class ThemeAccentColorController: ViewController {
                             messageColors = bubbleColors
                          } else {
                              if let themeReference = strongSelf.mode.themeReference, themeReference == .builtin(.dayClassic), settings.themeSpecificAccentColors[themeReference.index] == nil {
-                                messageColors = [UIColor(rgb: 0xe1ffc7).rgb]
+                                messageColors = [UIColor(rgb: 0xffe1c7).rgb]
                              } else {
                                  messageColors = []
                              }

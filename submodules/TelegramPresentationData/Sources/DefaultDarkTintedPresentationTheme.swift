@@ -3,16 +3,16 @@ import UIKit
 import TelegramCore
 import TelegramUIPreferences
 
-private let defaultDarkTintedAccentColor = UIColor(rgb: 0x2ea6ff)
+private let defaultDarkTintedAccentColor = UIColor(rgb: 0xe06f2d)
 public let defaultDarkTintedPresentationTheme = makeDefaultDarkTintedPresentationTheme(preview: false)
 
 private extension PresentationThemeBaseColor {
     var colorWallpaper: (BuiltinWallpaperData, Int32, [UInt32])? {
         switch self {
         case .blue:
-            return (.variant7, 40, [0x1e3557, 0x182036, 0x1c4352, 0x16263a])
+            return (.variant7, 40, [0x423933, 0x2c2622, 0x3e3530, 0x2d2723])
         case .cyan:
-            return (.variant3, 40, [0x1e3557, 0x151a36, 0x1c4352, 0x2a4541])
+            return (.variant3, 40, [0x423933, 0x2a2421, 0x3e3530, 0x2a4541])
         case .green:
             return (.variant3, 40, [0x2d4836, 0x172b19, 0x364331, 0x103231])
         case .pink:
@@ -26,7 +26,7 @@ private extension PresentationThemeBaseColor {
         case .yellow:
             return (.variant2, 40, [0x2c2512, 0x45360b, 0x221d08, 0x3b2f13])
         case .gray:
-            return (.variant6, 40, [0x1c2731, 0x1a1c25, 0x27303b, 0x1b1b21])
+            return (.variant6, 40, [0x2b2522, 0x1a1c25, 0x372f2b, 0x1b1b21])
         case .black:
             return nil
         case .white:
@@ -718,10 +718,10 @@ public func makeDefaultDarkTintedPresentationTheme(extendingThemeReference: Pres
         verifiedIconFillColor: accentColor,
         verifiedIconForegroundColor: .white,
         secretIconColor: UIColor(rgb: 0x89df9e),
-        pinnedArchiveAvatarColor: PresentationThemeArchiveAvatarColors(backgroundColors: PresentationThemeGradientColors(topColor: UIColor(rgb: 0x72d5fd), bottomColor: UIColor(rgb: 0x2a9ef1)), foregroundColor: .white),
+        pinnedArchiveAvatarColor: PresentationThemeArchiveAvatarColors(backgroundColors: PresentationThemeGradientColors(topColor: UIColor(rgb: 0xf2b492), bottomColor: UIColor(rgb: 0xe88147)), foregroundColor: .white),
         unpinnedArchiveAvatarColor: PresentationThemeArchiveAvatarColors(backgroundColors: PresentationThemeGradientColors(topColor: accentColor.withMultiplied(hue: 0.985, saturation: 0.268, brightness: 0.47), bottomColor: accentColor.withMultiplied(hue: 0.98, saturation: 0.268, brightness: 0.39)), foregroundColor: additionalBackgroundColor),
         onlineDotColor: UIColor(rgb: 0x4cc91f),
-        storyUnseenColors: PresentationThemeGradientColors(topColor: UIColor(rgb: 0x34C76F), bottomColor: UIColor(rgb: 0x3DA1FD)),
+        storyUnseenColors: PresentationThemeGradientColors(topColor: UIColor(rgb: 0x34C76F), bottomColor: UIColor(rgb: 0xec9463)),
         storyUnseenPrivateColors: PresentationThemeGradientColors(topColor: UIColor(rgb: 0x7CD636), bottomColor: UIColor(rgb: 0x26B470)),
         storySeenColors: PresentationThemeGradientColors(topColor: mainForegroundColor, bottomColor: mainForegroundColor)
     )
@@ -766,7 +766,7 @@ public func makeDefaultDarkTintedPresentationTheme(extendingThemeReference: Pres
                     reactionInactiveMediaPlaceholder: UIColor(rgb: 0x000000, alpha: 0.1),
                     reactionActiveMediaPlaceholder: UIColor(rgb: 0x000000, alpha: 0.1)
                 )
-            ), primaryTextColor: .white, secondaryTextColor: mainSecondaryTextColor.withAlphaComponent(0.5), linkTextColor: accentColor, linkHighlightColor: accentColor.withAlphaComponent(0.5), scamColor: UIColor(rgb: 0xff6767), textHighlightColor: UIColor(rgb: 0xf5c038), accentTextColor: accentColor, accentControlColor: accentColor, accentControlDisabledColor: mainSecondaryTextColor.withAlphaComponent(0.5), mediaActiveControlColor: accentColor, mediaInactiveControlColor: accentColor.withAlphaComponent(0.5), mediaControlInnerBackgroundColor: mainBackgroundColor, pendingActivityColor: mainSecondaryTextColor.withAlphaComponent(0.5), fileTitleColor: accentColor, fileDescriptionColor: mainSecondaryTextColor.withAlphaComponent(0.5), fileDurationColor: mainSecondaryTextColor.withAlphaComponent(0.5), mediaPlaceholderColor: accentColor.withMultiplied(hue: 1.019, saturation: 0.585, brightness: 0.23), polls: PresentationThemeChatBubblePolls(radioButton: accentColor.withMultiplied(hue: 0.995, saturation: 0.317, brightness: 0.51), radioProgress: accentColor, highlight: accentColor.withAlphaComponent(0.12), separator: mainSeparatorColor, bar: accentColor, barIconForeground: .white, barPositive: UIColor(rgb: 0x00A700), barNegative: UIColor(rgb: 0xFE3824)), actionButtonsFillColor: PresentationThemeVariableColor(withWallpaper: additionalBackgroundColor.withAlphaComponent(0.5), withoutWallpaper: additionalBackgroundColor.withAlphaComponent(0.5)), actionButtonsStrokeColor: PresentationThemeVariableColor(color: buttonStrokeColor), actionButtonsTextColor: PresentationThemeVariableColor(color: .white), textSelectionColor: accentColor.withAlphaComponent(0.2), textSelectionKnobColor: accentColor
+            ), primaryTextColor: .white, secondaryTextColor: mainSecondaryTextColor.withAlphaComponent(0.5), linkTextColor: accentColor, linkHighlightColor: accentColor.withAlphaComponent(0.5), scamColor: UIColor(rgb: 0xff6767), textHighlightColor: UIColor(rgb: 0xf5c038), accentTextColor: accentColor, accentControlColor: accentColor, accentControlDisabledColor: mainSecondaryTextColor.withAlphaComponent(0.5), mediaActiveControlColor: accentColor, mediaInactiveControlColor: accentColor.withAlphaComponent(0.5), mediaControlInnerBackgroundColor: mainBackgroundColor, pendingActivityColor: mainSecondaryTextColor.withAlphaComponent(0.5), fileTitleColor: accentColor, fileDescriptionColor: mainSecondaryTextColor.withAlphaComponent(0.5), fileDurationColor: mainSecondaryTextColor.withAlphaComponent(0.5), mediaPlaceholderColor: accentColor.withMultiplied(hue: 1.019, saturation: 0.585, brightness: 0.23), polls: PresentationThemeChatBubblePolls(radioButton: accentColor.withMultiplied(hue: 0.995, saturation: 0.317, brightness: 0.51), radioProgress: accentColor, highlight: accentColor.withAlphaComponent(0.12), separator: mainSeparatorColor, bar: accentColor, barIconForeground: .white, barPositive: UIColor(rgb: 0xb84a0a), barNegative: UIColor(rgb: 0xFE3824)), actionButtonsFillColor: PresentationThemeVariableColor(withWallpaper: additionalBackgroundColor.withAlphaComponent(0.5), withoutWallpaper: additionalBackgroundColor.withAlphaComponent(0.5)), actionButtonsStrokeColor: PresentationThemeVariableColor(color: buttonStrokeColor), actionButtonsTextColor: PresentationThemeVariableColor(color: .white), textSelectionColor: accentColor.withAlphaComponent(0.2), textSelectionKnobColor: accentColor
         ),
         outgoing: PresentationThemePartedColors(
             bubble: PresentationThemeBubbleColor(
@@ -936,7 +936,7 @@ public func makeDefaultDarkTintedPresentationTheme(extendingThemeReference: Pres
     )
 
     let chat = PresentationThemeChat(
-        defaultWallpaper: defaultBuiltinWallpaper(data: .default, colors: [0x1b2836, 0x121a22, 0x1b2836, 0x121a22]),
+        defaultWallpaper: defaultBuiltinWallpaper(data: .default, colors: [0x2d2724, 0x1d1917, 0x2d2724, 0x1d1917]),
         animateMessageColors: false,
         message: message,
         serviceMessage: serviceMessage,
@@ -1001,14 +1001,14 @@ public func makeDefaultDarkTintedPresentationTheme(extendingThemeReference: Pres
     )
         
     let chart = PresentationThemeChart(
-        labelsColor: UIColor(rgb: 0xbacce1, alpha: 0.6),
-        helperLinesColor: UIColor(rgb: 0xbacce1, alpha: 0.35),
-        strongLinesColor: UIColor(rgb: 0xbacce1, alpha: 0.35),
-        barStrongLinesColor: UIColor(rgb: 0xbacce1, alpha: 0.45),
+        labelsColor: UIColor(rgb: 0xead3c6, alpha: 0.6),
+        helperLinesColor: UIColor(rgb: 0xead3c6, alpha: 0.35),
+        strongLinesColor: UIColor(rgb: 0xead3c6, alpha: 0.35),
+        barStrongLinesColor: UIColor(rgb: 0xead3c6, alpha: 0.45),
         detailsTextColor: UIColor(rgb: 0xffffff),
         detailsArrowColor: UIColor(rgb: 0xffffff),
-        detailsViewColor: UIColor(rgb: 0x19232f),
-        rangeViewFrameColor: UIColor(rgb: 0x354659),
+        detailsViewColor: UIColor(rgb: 0x282320),
+        rangeViewFrameColor: UIColor(rgb: 0x50453e),
         rangeViewMarkerColor: UIColor(rgb: 0xffffff)
     )
 

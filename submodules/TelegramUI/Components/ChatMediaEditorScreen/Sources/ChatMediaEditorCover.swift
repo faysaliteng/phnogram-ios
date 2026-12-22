@@ -257,7 +257,7 @@ final class ChatMediaEditorCoverEditView: UIView {
         self.saveButton = UIButton(type: .system)
         self.saveButton.clipsToBounds = true
         self.saveButton.layer.cornerRadius = 10.0
-        self.saveButton.backgroundColor = UIColor(rgb: 0x0088ff)
+        self.saveButton.backgroundColor = UIColor(rgb: 0xe35c0f)
         self.saveButton.titleLabel?.font = Font.bold(17.0)
         self.saveButton.setTitle(saveTitle, for: .normal)
         self.saveButton.setTitleColor(.white, for: .normal)

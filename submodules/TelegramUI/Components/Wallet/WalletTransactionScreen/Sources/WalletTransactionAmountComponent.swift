@@ -150,7 +150,7 @@ final class WalletTransactionAmountComponent: Component {
                         text: .plain(NSAttributedString(
                             string: "GRAM",
                             font: fractionalFont,
-                            textColor: UIColor(rgb: component.theme.overallDarkAppearance ? 0x30A1F5 : 0x0088ff)
+                            textColor: UIColor(rgb: component.theme.overallDarkAppearance ? 0x30A1F5 : 0xe35c0f)
                         )),
                         maximumNumberOfLines: 1
                     )),

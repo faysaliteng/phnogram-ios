@@ -561,7 +561,7 @@ class WalletSendAmountField: UIView, UITextFieldDelegate {
             self.amountTextColor = theme.list.itemPrimaryTextColor
             self.textField.textColor = theme.list.itemPrimaryTextColor
         }
-        let currencyColor = UIColor(rgb: mode == .gram ? (theme.overallDarkAppearance ? 0x30A1F5 : 0x0088FF) : 0x219949)
+        let currencyColor = UIColor(rgb: mode == .gram ? (theme.overallDarkAppearance ? 0x30A1F5 : 0xe35c0f) : 0x219949)
         self.textField.caretColor = currencyColor
         
         self.textField.attributedPlaceholder = self.amountTextLayout("0").attributedText

@@ -27,8 +27,8 @@ private func generateIcon(style: DrawingLinkEntity.Style) -> UIImage? {
                 green = UIColor(rgb: 0x64d2ff)
                 blue = UIColor(rgb: 0x64d2ff)
             } else {
-                green = UIColor(rgb: 0x0a84ff)
-                blue = UIColor(rgb: 0x0a84ff)
+                green = UIColor(rgb: 0xe06f2d)
+                blue = UIColor(rgb: 0xe06f2d)
             }
             
             var locations: [CGFloat] = [0.0, 1.0]
@@ -229,7 +229,7 @@ public final class DrawingLinkEntityView: DrawingEntityView, UITextViewDelegate 
         let textColor: UIColor
         switch self.linkEntity.style {
         case .white:
-            textColor = UIColor(rgb: 0x0a84ff)
+            textColor = UIColor(rgb: 0xe06f2d)
         case .black, .blur:
             textColor = UIColor(rgb: 0x64d2ff)
         case .transparent:
@@ -270,7 +270,7 @@ public final class DrawingLinkEntityView: DrawingEntityView, UITextViewDelegate 
             self.textView.frameInsets = UIEdgeInsets(top: 0.15, left: 0.0, bottom: 0.15, right: 0.0)
             switch self.linkEntity.style {
             case .white:
-                self.textView.textColor = UIColor(rgb: 0x0a84ff)
+                self.textView.textColor = UIColor(rgb: 0xe06f2d)
                 self.backgroundView.backgroundColor = .white
                 self.backgroundView.isHidden = false
                 self.blurredBackgroundView.isHidden = true

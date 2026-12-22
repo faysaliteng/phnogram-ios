@@ -2348,7 +2348,7 @@ private final class PremiumIntroScreenContentComponent: CombinedComponent {
                     UIColor(rgb: 0x9b4fed),
                     UIColor(rgb: 0x8958ff),
                     UIColor(rgb: 0x676bff),
-                    UIColor(rgb: 0x0088ff)
+                    UIColor(rgb: 0xe35c0f)
                 ]
                 
                 var i = 0
@@ -3930,7 +3930,7 @@ private final class PremiumIntroScreenComponent: CombinedComponent {
                 let buttonBottomInsets = environment.bottomEdgeSideInsets()
                 let buttonCenterX = buttonBottomInsets.left + (context.availableSize.width - buttonBottomInsets.left - buttonBottomInsets.right) / 2.0
                 let buttonGradientColors = [
-                    UIColor(rgb: 0x0077ff),
+                    UIColor(rgb: 0xe35c0f),
                     UIColor(rgb: 0x6b93ff),
                     UIColor(rgb: 0x8878ff),
                     UIColor(rgb: 0xe46ace)

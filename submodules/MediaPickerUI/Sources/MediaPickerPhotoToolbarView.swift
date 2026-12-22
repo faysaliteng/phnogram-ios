@@ -512,7 +512,7 @@ public final class MediaPickerPhotoToolbarComponent: Component {
             )
 
             let doneIconName: String
-            let doneBackgroundColor: UIColor? = UIColor(rgb: 0x0088ff)
+            let doneBackgroundColor: UIColor? = UIColor(rgb: 0xe35c0f)
             var doneWidth: CGFloat = toolbarButtonSide
             switch component.doneButtonType {
             case TGPhotoEditorDoneButtonSend:

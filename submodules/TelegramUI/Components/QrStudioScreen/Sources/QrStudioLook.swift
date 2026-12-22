@@ -75,7 +75,7 @@ struct QrStudioTheme: Equatable {
 
     var ink: QrStudioColor {
         guard let first = self.colors.first, let last = self.colors.last else {
-            return QrStudioColor(rgb: 0x3E88F7).ink
+            return QrStudioColor(rgb: 0xe06f2d).ink
         }
         return QrStudioColor.ink(center: first, edge: last)
     }

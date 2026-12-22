@@ -44,7 +44,7 @@ public func bubblelessOutgoingBubbleColors(_ colors: [UIColor], dark: Bool) -> [
 
 // Bubble mode off: outgoing bubbles are light green until the theme gets accent or bubble colors of its own.
 public func bubblelessDefaultOutgoingBubbleColors(dark: Bool) -> [UInt32] {
-    return dark ? [0x2b5435] : [0xe1ffc7]
+    return dark ? [0xa35533] : [0xffe1c7]
 }
 
 // Bubble mode off: date plates, service messages, sticker timestamps and inline buttons sit on the plain page,

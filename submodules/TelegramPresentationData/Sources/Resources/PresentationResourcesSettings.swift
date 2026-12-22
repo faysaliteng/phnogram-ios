@@ -108,8 +108,8 @@ public func renderAttachAppIcon(iconImage: UIImage?) -> UIImage? {
 
 let colorRed = UIColor(rgb: 0xFF453A)
 let colorGreen = UIColor(rgb: 0x34C759)
-let colorBlue = UIColor(rgb: 0x0a84ff)
-let colorLightBlue = UIColor(rgb: 0x32ADE6)
+let colorBlue = UIColor(rgb: 0xe06f2d)
+let colorLightBlue = UIColor(rgb: 0xe15d13)
 let colorTeal = UIColor(rgb: 0x00c7be)
 let colorOrange = UIColor(rgb: 0xFF9F0A)
 let colorPurple = UIColor(rgb: 0xAF52DE)
@@ -177,8 +177,8 @@ public struct PresentationResourcesSettings {
         context.clear(bounds)
                 
         let colorsArray: [CGColor] = [
-            UIColor(rgb: 0x6b93ff).cgColor,
-            UIColor(rgb: 0x6b93ff).cgColor,
+            UIColor(rgb: 0xf88b4f).cgColor,
+            UIColor(rgb: 0xf88b4f).cgColor,
             UIColor(rgb: 0x8d77ff).cgColor,
             UIColor(rgb: 0xb56eec).cgColor,
             UIColor(rgb: 0xb56eec).cgColor
@@ -270,8 +270,8 @@ public struct PresentationResourcesSettings {
         context.clear(bounds)
         
         let colorsArray: [CGColor] = [
-            UIColor(rgb: 0x3ba1f2).cgColor,
-            UIColor(rgb: 0x3ba1f2).cgColor,
+            UIColor(rgb: 0xf56514).cgColor,
+            UIColor(rgb: 0xf56514).cgColor,
             UIColor(rgb: 0x39b3b4).cgColor,
             UIColor(rgb: 0x34c27d).cgColor,
             UIColor(rgb: 0x34c27d).cgColor

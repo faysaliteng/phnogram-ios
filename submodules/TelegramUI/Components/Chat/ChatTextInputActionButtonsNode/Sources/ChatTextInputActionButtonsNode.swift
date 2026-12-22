@@ -735,7 +735,7 @@ public func bubblelessSendButtonGlassFrame(backgroundFrame: CGRect, hasSlowmodeT
 public func bubblelessSendButtonGlassColor(accentColor: UIColor, dark: Bool) -> UIColor {
     var saturation: CGFloat = 0.0
     accentColor.getHue(nil, saturation: &saturation, brightness: nil, alpha: nil)
-    let builtInBlues: [UInt32] = [0x0088ff, 0x3e88f7, 0x2ea6ff]
+    let builtInBlues: [UInt32] = [0xe35c0f, 0xe06f2d, 0xe06f2d]
     if saturation < 0.2 || builtInBlues.contains(accentColor.rgb) {
         return UIColor.systemBlue.resolvedColor(with: UITraitCollection(userInterfaceStyle: dark ? .dark : .light))
     }
