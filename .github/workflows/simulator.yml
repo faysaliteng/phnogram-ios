@@ -139,19 +139,44 @@ jobs:
           xcrun simctl list devices | grep "$device"
           xcrun simctl boot "$device"
           xcrun simctl bootstatus "$device" -b
-          xcrun simctl install "$device" out/app/Phnogram.app
+          stopped=0
+          running() {
+            xcrun simctl spawn "$device" launchctl list | grep "$BUNDLE_ID" || { echo "Phnogram stopped on the screen $1"; stopped=1; }
+          }
+          # Every picture starts from an empty app. The screens after the first are opened by launch arguments that only
+          # simulator versions know; the signed-in person is made up and no server is asked.
+          fresh() {
+            xcrun simctl uninstall "$device" "$BUNDLE_ID"
+            xcrun simctl install "$device" out/app/Phnogram.app
+            for access in contacts siri; do xcrun simctl privacy "$device" grant $access "$BUNDLE_ID" || true; done
+          }
+          picture() {
+            name="$1"; shift
+            xcrun simctl launch --terminate-running-process "$device" "$BUNDLE_ID" "$@"
+            sleep 15
+            xcrun simctl io "$device" screenshot "out/screens/$name.png"
+            running "$name"
+          }
+          fresh
           sleep 10
-          xcrun simctl io "$device" screenshot out/screens/1-home-screen.png
-          xcrun simctl launch "$device" "$BUNDLE_ID"
-          sleep 15
-          xcrun simctl io "$device" screenshot out/screens/2-start.png
+          xcrun simctl io "$device" screenshot out/screens/home-screen.png
+          picture intro
           sleep 45
-          xcrun simctl io "$device" screenshot out/screens/3-one-minute.png
-          xcrun simctl spawn "$device" log show --last 3m --style compact \
+          xcrun simctl io "$device" screenshot out/screens/intro-after-a-minute.png
+          running intro
+          fresh; picture phone -phnoScreen phone
+          fresh; picture countries -phnoScreen countries
+          fresh; picture settings -phnoScreen settings
+          # A language is used from the next start.
+          fresh; picture phone-english-first -phnoScreen phone -phnoLanguage ar
+          rm out/screens/phone-english-first.png
+          picture phone-arabic -phnoScreen phone -AppleLanguages "(ar)" -AppleLocale ar
+          xcrun simctl ui "$device" appearance dark
+          fresh; picture intro-dark
+          xcrun simctl spawn "$device" log show --last 10m --style compact \
             --predicate 'process == "Phnogram"' > out/screens/app.log || true
           cp ~/Library/Logs/DiagnosticReports/*.ips out/screens/ 2>/dev/null || true
-          xcrun simctl spawn "$device" launchctl list | grep "$BUNDLE_ID" \
-            || { echo "::error::Phnogram stopped after launch"; exit 1; }
+          exit $stopped
 
       - name: Upload the screenshots
         if: always()

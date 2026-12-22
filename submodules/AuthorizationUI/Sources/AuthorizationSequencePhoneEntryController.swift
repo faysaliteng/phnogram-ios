@@ -349,6 +349,11 @@ public final class AuthorizationSequencePhoneEntryController: ViewController, MF
         if !self.animatingIn {
             self.controllerNode.activateInput()
         }
+        #if targetEnvironment(simulator)
+        if UserDefaults.standard.string(forKey: "phnoScreen") == "countries" {
+            self.controllerNode.selectCountryCode?()
+        }
+        #endif
     }
     
     override public func viewWillDisappear(_ animated: Bool) {

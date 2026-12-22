@@ -8,6 +8,8 @@ import Postbox
 import PushKit
 import AsyncDisplayKit
 import TelegramUIPreferences
+import TelegramNotices
+import TelegramPermissions
 import TelegramPresentationData
 import TelegramCallsUI
 import TelegramVoip
@@ -1425,6 +1427,11 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
                         self.runCommentsCacheResetLaunchArguments(context: context.context)
                     }
                     #endif
+                    #if targetEnvironment(simulator)
+                    if UserDefaults.standard.string(forKey: "phnoScreen") == "settings" {
+                        context.rootController.openSettings(edit: false)
+                    }
+                    #endif
                     
                     if firstTime {
                         let layer = context.rootController.view.layer
@@ -1516,6 +1523,9 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
                 |> deliverOnMainQueue).start(next: { _ in
                     progressDisposable.dispose()
                     self.mainWindow.present(context.rootController, on: .root)
+                    #if targetEnvironment(simulator)
+                    self.showPhnoScreen(context: context)
+                    #endif
                 }))
             } else {
                 authContextReadyDisposable.set(nil)
@@ -2580,6 +2590,29 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
         let presentationData = context.context.sharedContext.currentPresentationData.with { $0 }
         context.context.sharedContext.presentGlobalController(UndoOverlayController(presentationData: presentationData, content: .info(title: nil, text: presentationData.strings.Wallet_Unavailable, timeout: nil, customUndoText: nil), action: { _ in return false }), nil)
     }
+
+    #if targetEnvironment(simulator)
+    /// `-phnoScreen phone|countries|settings` opens that screen without a server, for screenshots.
+    /// `-phnoLanguage ar` stores the Arabic phone number screen for the next start.
+    private func showPhnoScreen(context: UnauthorizedApplicationContext) {
+        let accountManager = context.sharedContext.accountManager
+        if UserDefaults.standard.string(forKey: "phnoLanguage") == "ar" {
+            let _ = phnoUseArabicPhoneScreen(accountManager: accountManager).startStandalone()
+        }
+        switch UserDefaults.standard.string(forKey: "phnoScreen") {
+        case "phone", "countries":
+            let state = UnauthorizedAccountState(isTestingEnvironment: context.account.testingEnvironment, masterDatacenterId: context.account.masterDatacenterId, contents: .phoneEntry(countryCode: 1, number: ""))
+            let _ = TelegramEngineUnauthorized(account: context.account).auth.setState(state: state).startStandalone()
+        case "settings":
+            // Marked as asked before, so that no system question covers the picture.
+            ApplicationSpecificNotice.setPermissionWarning(accountManager: accountManager, permission: .contacts, value: 0)
+            ApplicationSpecificNotice.setPermissionWarning(accountManager: accountManager, permission: .notifications, value: 0)
+            let _ = phnoSignInMadeUpAccount(accountManager: accountManager, account: context.account).startStandalone()
+        default:
+            break
+        }
+    }
+    #endif
 
     #if DEBUG
     /// `-resetCommentsCache designmdk/6860,contest/462` forgets those posts' stored comments before anything
