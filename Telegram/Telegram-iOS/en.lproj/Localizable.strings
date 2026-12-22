@@ -12458,6 +12458,8 @@ Sorry for the inconvenience.";
 
 "PhnoPurchase.NotCredited" = "Apple took the payment, but it is not credited yet. The app tries again by itself. You do not need to pay again.";
 
+"PhnoPurchase.TestVersion" = "Purchases do not work in the test version.";
+"PhnoStars.ClosedInCountry" = "Paying this in Stars is not available in this country yet. Nothing was charged.";
 "PhnoLogin.LegalLinks" = "Read before you sign up: [Terms of Service](https://phnogram.com/terms.html) and [Privacy Policy](https://phnogram.com/privacy.html).";
 "PhnoContent.Hidden" = "This media may contain sexual content. That is not allowed on Phnogram, so it stays hidden.";
 

@@ -3274,7 +3274,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                     entities = arguments.entities
                     limitRemains = gift.availability?.remains
                     limitTotal = gift.availability?.total
-                    convertStars = arguments.convertStars
+                    convertStars = arguments.refunded ? nil : arguments.convertStars
                     converted = arguments.converted
                     giftId = gift.id
                     date = arguments.date
@@ -6937,7 +6937,7 @@ public class GiftViewScreen: ViewControllerComponentContainer {
                 let fromPeerId = gift.nameHidden ? nil : gift.fromPeer?.id
                 let fromPeerName = gift.nameHidden ? nil : gift.fromPeer?.debugDisplayTitle
                 let fromPeerCompactName = gift.nameHidden ? nil : gift.fromPeer?.compactDisplayTitle
-                return (peerId, fromPeerId, fromPeerName, fromPeerCompactName, messageId, gift.reference, false, gift.gift, gift.date, gift.convertStars, gift.text, gift.entities, gift.nameHidden, gift.savedToProfile, gift.pinnedToTop, false, false, false, gift.canUpgrade, gift.upgradeStars, gift.transferStars, resellAmounts, gift.canExportDate, nil, gift.canTransferDate, gift.canResaleDate, gift.prepaidUpgradeHash, gift.upgradeSeparate, gift.dropOriginalDetailsStars, nil, number, gift.canCraftAt)
+                return (peerId, fromPeerId, fromPeerName, fromPeerCompactName, messageId, gift.reference, false, gift.gift, gift.date, gift.convertStars, gift.text, gift.entities, gift.nameHidden, gift.savedToProfile, gift.pinnedToTop, false, false, gift.isRefunded, gift.canUpgrade, gift.upgradeStars, gift.transferStars, resellAmounts, gift.canExportDate, nil, gift.canTransferDate, gift.canResaleDate, gift.prepaidUpgradeHash, gift.upgradeSeparate, gift.dropOriginalDetailsStars, nil, number, gift.canCraftAt)
             case .soldOutGift:
                 return nil
             case .upgradePreview:

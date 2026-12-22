@@ -255,13 +255,14 @@ final class PostSuggestionsSettingsScreenComponent: Component {
                 self.isUpdating = false
             }
             
+            let isPriceAvailable = StarsSubscriptionConfiguration.with(appConfiguration: component.context.currentAppConfiguration.with({ $0 })).paidMessagesAvailable
             if self.component == nil {
                 if let initialPrice = component.initialPrice {
                     self.starCount = Int(initialPrice.value)
                     self.areSuggestionsEnabled = true
                 } else {
-                    self.starCount = 20
-                    if let data = component.context.currentAppConfiguration.with({ $0 }).data, let value = data["stars_paid_messages_channel_amount_default"] as? Double {
+                    self.starCount = isPriceAvailable ? 20 : 0
+                    if isPriceAvailable, let data = component.context.currentAppConfiguration.with({ $0 }).data, let value = data["stars_paid_messages_channel_amount_default"] as? Double {
                         self.starCount = Int(value)
                     }
                     self.areSuggestionsEnabled = false
@@ -513,10 +514,10 @@ final class PostSuggestionsSettingsScreenComponent: Component {
                     self.scrollView.addSubview(contentSectionView)
                 }
                 transition.setFrame(view: contentSectionView, frame: contentSectionFrame)
-                alphaTransition.setAlpha(view: contentSectionView, alpha: self.areSuggestionsEnabled ? 1.0 : 0.0)
+                alphaTransition.setAlpha(view: contentSectionView, alpha: self.areSuggestionsEnabled && isPriceAvailable ? 1.0 : 0.0)
             }
             
-            if self.areSuggestionsEnabled {
+            if self.areSuggestionsEnabled && isPriceAvailable {
                 contentHeight += contentSectionSize.height
                 contentHeight += sectionSpacing
             }

@@ -3016,6 +3016,10 @@ public class ChatSendStarsScreen: ViewControllerComponentContainer {
         if let data = context.currentAppConfiguration.with({ $0 }).data, let value = data["stars_paid_reaction_amount_max"] as? Double {
             maxAmount = Int(value)
         }
+        if maxAmount < 1 {
+            PhnoNotice.starsClosedInCountry.post()
+            return .single(nil)
+        }
         
         var minAmount = 1
         if case let .liveStream(_, _, minAmountValue, _, _, _) = reactSubject {

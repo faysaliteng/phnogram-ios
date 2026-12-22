@@ -230,8 +230,15 @@ public func incomingMessagePrivacyScreen(context: AccountContext, value: GlobalP
     if case let .enableContacts(value, _, _, _) = exceptions {
         disableFor = value
     }
+    let configuration = StarsSubscriptionConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 })
+    
+    // Where Stars to people are closed a price asks nothing: strangers can write.
+    var shownValue = value
+    if !configuration.paidMessagesAvailable, case .paidMessages = value {
+        shownValue = .everybody
+    }
     let initialState = IncomingMessagePrivacyScreenState(
-        updatedValue: value,
+        updatedValue: shownValue,
         disableFor: disableFor
     )
     let statePromise = ValuePromise(initialState, ignoreRepeated: true)
@@ -239,8 +246,6 @@ public func incomingMessagePrivacyScreen(context: AccountContext, value: GlobalP
     let updateState: ((IncomingMessagePrivacyScreenState) -> IncomingMessagePrivacyScreenState) -> Void = { f in
         statePromise.set(stateValue.modify { f($0) })
     }
-    
-    let configuration = StarsSubscriptionConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 })
     
     var presentControllerImpl: ((ViewController, ViewControllerPresentationArguments?) -> Void)?
     var presentInCurrentControllerImpl: ((ViewController) -> Void)?
@@ -473,7 +478,7 @@ public func incomingMessagePrivacyScreen(context: AccountContext, value: GlobalP
         let updatedValue = stateValue.with({ $0 }).updatedValue
         if !context.isPremium, case .paidMessages = updatedValue {
             
-        } else {
+        } else if updatedValue != shownValue {
             update(updatedValue)
         }
         return true

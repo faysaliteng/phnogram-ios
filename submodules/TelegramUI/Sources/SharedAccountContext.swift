@@ -411,6 +411,21 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         
         self.mediaManager = MediaManagerImpl(accountManager: accountManager, inForeground: applicationBindings.applicationInForeground, presentationData: presentationData)
         
+        PhnoNotice.show = { [weak self] notice in
+            guard let self else {
+                return
+            }
+            let strings = self.currentPresentationData.with { $0 }.strings
+            let text: String
+            switch notice {
+            case .testVersion:
+                text = strings.PhnoPurchase_TestVersion
+            case .starsClosedInCountry:
+                text = strings.PhnoStars_ClosedInCountry
+            }
+            let alertController = textAlertController(sharedContext: self, title: nil, text: text, actions: [TextAlertAction(type: .defaultAction, title: strings.Common_OK, action: {})])
+            self.mainWindow?.present(alertController, on: .root)
+        }
         PhnoStorePolicy.showNotAvailable = { [weak self] in
             guard let self else {
                 return

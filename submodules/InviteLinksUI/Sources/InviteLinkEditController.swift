@@ -488,7 +488,8 @@ private func inviteLinkEditControllerEntries(invite: ExportedInvitation?, state:
     
     let isEditingEnabled = invite?.pricing == nil
     let isSubscription = state.subscriptionEnabled
-    if !isGroup {
+    // No fee can be set where Stars to channels are closed; a link that has one still shows it.
+    if !isGroup && (configuration.maxFee > 0 || !isEditingEnabled) {
         entries.append(.subscriptionFeeToggle(presentationData.theme, presentationData.strings.InviteLink_Create_Fee, state.subscriptionEnabled, isEditingEnabled))
         if state.subscriptionEnabled {
             var label: String = ""

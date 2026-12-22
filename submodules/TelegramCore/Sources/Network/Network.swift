@@ -1391,6 +1391,7 @@ public final class Network: NSObject {
                             subscriber.putError(MTRpcError(errorCode: 500, errorDescription: "TL_VERIFICATION_ERROR"))
                         }
                     case let .failure(failure):
+                        PhnoNotice.post(for: failure.error)
                         subscriber.putError(failure.error)
                     }
                 }
@@ -1429,6 +1430,7 @@ public final class Network: NSObject {
                             subscriber.putError(MTRpcError(errorCode: 500, errorDescription: "TL_VERIFICATION_ERROR"))
                         }
                     case let .failure(failure):
+                        PhnoNotice.post(for: failure.error)
                         subscriber.putError(failure.error)
                     }
                 }

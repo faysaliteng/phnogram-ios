@@ -8,6 +8,8 @@ public enum AssignAppStoreTransactionError {
     case generic
     case timeout
     case serverProvided
+    /// A purchase of the test version. It is never credited.
+    case testVersion
 }
 
 public enum AppStoreTransactionPurpose {
@@ -173,6 +175,8 @@ func _internal_sendAppStoreReceipt(postbox: Postbox, network: Network, stateMana
         |> mapError { error -> AssignAppStoreTransactionError in
             if error.errorCode == 406 {
                 return .serverProvided
+            } else if error.errorDescription == "PURCHASE_TEST_VERSION" {
+                return .testVersion
             } else {
                 return .generic
             }
@@ -192,6 +196,8 @@ func _internal_sendAppStoreReceipt(postbox: Postbox, network: Network, stateMana
         |> mapError { error -> AssignAppStoreTransactionError in
             if error.errorCode == 406 {
                 return .serverProvided
+            } else if error.errorDescription == "PURCHASE_TEST_VERSION" {
+                return .testVersion
             } else {
                 return .generic
             }

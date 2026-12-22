@@ -349,6 +349,23 @@ public final class InAppPurchaseManager: NSObject {
     }
     
     public func buyProduct(_ product: Product, quantity: Int32 = 1, purpose: AppStoreTransactionPurpose, reportPending: Bool = false) -> Signal<PurchaseState, PurchaseError> {
+        return combineLatest(isTestVersion(), mayMakeTestPurchases(engine: self.engine))
+        |> take(1)
+        |> castError(PurchaseError.self)
+        |> mapToSignal { [weak self] isTestVersion, mayMakeTestPurchases -> Signal<PurchaseState, PurchaseError> in
+            guard let self else {
+                return .fail(.generic)
+            }
+            if isTestVersion && !mayMakeTestPurchases {
+                // The notice says why; `cancelled` keeps the caller from adding a second text.
+                PhnoNotice.testVersion.post()
+                return .fail(.cancelled)
+            }
+            return self.startPurchase(product, quantity: quantity, purpose: purpose, reportPending: reportPending)
+        }
+    }
+    
+    private func startPurchase(_ product: Product, quantity: Int32, purpose: AppStoreTransactionPurpose, reportPending: Bool) -> Signal<PurchaseState, PurchaseError> {
         let accountPeerId: String
         switch self.engine {
         case let .authorized(engine):
@@ -622,6 +639,41 @@ extension InAppPurchaseManager: SKProductsRequestDelegate {
     }
 }
 
+/// TestFlight, App Review and Xcode, where Apple takes no money.
+private func isTestVersion() -> Signal<Bool, NoError> {
+    return Signal { subscriber in
+        let hasTestReceipt = Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+        guard #available(iOS 16.0, *) else {
+            subscriber.putNext(hasTestReceipt)
+            subscriber.putCompletion()
+            return EmptyDisposable
+        }
+        let task = Task {
+            var result = hasTestReceipt
+            if let transaction = try? await StoreKit.AppTransaction.shared {
+                result = transaction.unsafePayloadValue.environment != .production
+            }
+            subscriber.putNext(result)
+            subscriber.putCompletion()
+        }
+        return ActionDisposable {
+            task.cancel()
+        }
+    }
+}
+
+/// True for a reviewer account, whose test purchases the server credits.
+private func mayMakeTestPurchases(engine: SomeTelegramEngine) -> Signal<Bool, NoError> {
+    guard case let .authorized(engine) = engine else {
+        return .single(false)
+    }
+    return engine.data.get(TelegramEngine.EngineData.Item.Configuration.App())
+    |> map { configuration -> Bool in
+        let policy = configuration.data?["store_policy"] as? [String: Any]
+        return policy?["test_purchases"] as? Bool ?? false
+    }
+}
+
 /// Ties a purchase to the account that made it: a UUID whose last 12 digits are the account id in hexadecimal. Apple signs
 /// it with the transaction (appAccountToken), and the server credits no other account.
 private func appAccountToken(engine: SomeTelegramEngine) -> String {
@@ -807,8 +859,22 @@ extension InAppPurchaseManager: SKPaymentTransactionObserver {
                 return engine.payments.sendAppStoreReceipt(receipt: Data(receipt.utf8), purpose: appStorePurpose)
             }
         }
-        |> deliverOn(self.stateQueue)).start(error: { [weak self] _ in
+        |> deliverOn(self.stateQueue)).start(error: { [weak self] error in
             Logger.shared.log("InAppPurchaseManager", "Account \(accountPeerId), transaction \(transactionIdentifier) failed to assign")
+            if case .testVersion = error {
+                queue.finishTransaction(transaction)
+                PhnoNotice.testVersion.post()
+                guard let self else {
+                    return
+                }
+                let currentContext = self.paymentContexts[productIdentifier]
+                if currentContext == nil || currentContext === context {
+                    self.paymentContexts.removeValue(forKey: productIdentifier)
+                    context?.updateState(.failed(error: SKError(.paymentCancelled)))
+                    let _ = updatePendingInAppPurchaseState(engine: self.engine, productId: productIdentifier, content: nil).start()
+                }
+                return
+            }
             self?.stateQueue.after(assignRetryDelay, { [weak self] in
                 self?.assign(transaction, context: context, accountPeerId: accountPeerId, queue: queue)
             })
