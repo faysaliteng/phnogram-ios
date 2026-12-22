@@ -4,7 +4,7 @@ The iPhone app of the Phnogram messenger. It talks only to the Phnogram server.
 
 This is a modified version of [Telegram for iOS](https://github.com/TelegramMessenger/Telegram-iOS), release 13.2, by the
 Telegram developers. Phnogram is an independent project and is not affiliated with them. Main changes: name, icons and
-colours, server address and keys, links; no wallet, no ads, no Premium sale, no card forms. The commits after the import
+colours, server address and keys, links; no wallet, no ads, no Premium sale, no card forms (Stars and Verified are sold by Apple in-app purchase only). The commits after the import
 of the upstream release show every change.
 
 ## Licence

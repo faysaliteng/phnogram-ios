@@ -197,6 +197,7 @@ enum PeerInfoSettingsSection {
     case profile
     case premiumManagement
     case stars
+    case phnoVerified
     case ton
     case wallet
 }

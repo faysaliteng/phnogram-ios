@@ -12456,6 +12456,14 @@ Sorry for the inconvenience.";
 
 "Stars.Transfer.Unavailable" = "This purchase is not available in this app.";
 
+"PhnoPurchase.NotCredited" = "Apple took the payment, but it is not credited yet. The app tries again the next time you open it. You do not need to pay again.";
+
+"PhnoVerified.Title" = "Phnogram Verified";
+"PhnoVerified.About" = "The verified mark and the business auto-responder: greeting, away message, quick replies and opening hours. Every other feature is free for everyone.";
+"PhnoVerified.ActiveUntil" = "Active until";
+"PhnoVerified.Info" = "One payment through Apple for the chosen time. It does not renew by itself; buying again adds time.";
+"PhnoVerified.Paid" = "Payment received: Phnogram Verified is active. The verified mark appears once a reviewer approves the profile.";
+
 "Conversation.MetadataNotRemoved" = "Location and camera details could not be removed from this file.";
 
 "Stars.Transfer.Photos_1" = "%@ photo";

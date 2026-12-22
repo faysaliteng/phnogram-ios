@@ -623,7 +623,9 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
                 } else {
                     options = .single([]) |> then(context.engine.payments.starsGiftOptions(peerId: nil))
                 }
-                products = combineLatest(availableProducts, options)
+                products = combineLatest(availableProducts, options |> beforeNext { options in
+                    context.inAppPurchaseManager?.offer(productIds: options.compactMap { $0.storeProductId })
+                })
                 |> map { availableProducts, options in
                     var products: [StarsProduct] = []
                     for option in options {
@@ -640,7 +642,9 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
                 } else {
                     options = .single([]) |> then(context.engine.payments.starsTopUpOptions())
                 }
-                products = combineLatest(availableProducts, options)
+                products = combineLatest(availableProducts, options |> beforeNext { options in
+                    context.inAppPurchaseManager?.offer(productIds: options.compactMap { $0.storeProductId })
+                })
                 |> map { availableProducts, options in
                     var products: [StarsProduct] = []
                     for option in options {
@@ -730,7 +734,7 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
                                     case .cantMakePayments:
                                         errorText = presentationData.strings.Premium_Purchase_ErrorCantMakePayments
                                     case .assignFailed:
-                                        errorText = presentationData.strings.Premium_Purchase_ErrorUnknown
+                                        errorText = presentationData.strings.PhnoPurchase_NotCredited
                                     case .tryLater:
                                         errorText = presentationData.strings.Premium_Purchase_ErrorTryLater
                                     case .cancelled:

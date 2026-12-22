@@ -300,6 +300,8 @@ extension PeerInfoScreenNode {
             if let starsContext = self.controller?.starsContext {
                 push(self.context.sharedContext.makeStarsTransactionsScreen(context: self.context, starsContext: starsContext))
             }
+        case .phnoVerified:
+            push(phnoVerifiedController(context: self.context))
         case .ton:
             if let tonContext = self.controller?.tonContext {
                 push(self.context.sharedContext.makeStarsTransactionsScreen(context: self.context, starsContext: tonContext))

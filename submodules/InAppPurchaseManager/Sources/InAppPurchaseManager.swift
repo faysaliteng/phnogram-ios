@@ -7,9 +7,11 @@ import TelegramStringFormatting
 import TelegramUIPreferences
 import PersistentStringHash
 
-// Phnogram sells nothing through the App Store; an empty list also keeps the payment queue unobserved.
+// Phnogram sells no subscriptions.
 private let subscriptionProductIdentifiers: [String] = []
-private let productIdentifiers: [String] = []
+
+// The server lists what is on sale; only products of ours are ever asked for.
+private let ownProductPrefix = "phnogram."
 
 private extension NSDecimalNumber {
     func round(_ decimals: Int) -> NSDecimalNumber {
@@ -206,6 +208,10 @@ public final class InAppPurchaseManager: NSObject {
     
     private let engine: SomeTelegramEngine
     
+    // Main thread only.
+    private var productIdentifiers = Set<String>()
+    private var isObservingPaymentQueue = false
+    
     private var products: [Product] = []
     private var productsPromise = Promise<[Product]>([])
     private var productRequest: SKProductsRequest?
@@ -225,11 +231,41 @@ public final class InAppPurchaseManager: NSObject {
         self.engine = engine
                 
         super.init()
-        
-        if !productIdentifiers.isEmpty {
-            SKPaymentQueue.default().add(self)
+    }
+    
+    /// To be called on the main thread when the server allows Apple in-app purchase. The payment queue then also delivers
+    /// purchases that were paid for but not credited yet.
+    public func startSelling() {
+        if self.isObservingPaymentQueue {
+            return
         }
-        self.requestProducts()
+        self.isObservingPaymentQueue = true
+        SKPaymentQueue.default().add(self)
+    }
+    
+    /// Asks Apple for the prices of these products; they arrive in `availableProducts`.
+    public func offer(productIds: [String]) {
+        Queue.mainQueue().async { [weak self] in
+            guard let self else {
+                return
+            }
+            let ownIds = productIds.filter { id in
+                return id.hasPrefix(ownProductPrefix)
+            }
+            let updatedIdentifiers = self.productIdentifiers.union(ownIds)
+            if updatedIdentifiers == self.productIdentifiers {
+                return
+            }
+            self.productIdentifiers = updatedIdentifiers
+            self.productRequest?.cancel()
+            self.productRequest = nil
+            self.productRequestTimeoutTimer?.invalidate()
+            self.productRequestTimeoutTimer = nil
+            self.productRequestRetryTimer?.invalidate()
+            self.productRequestRetryTimer = nil
+            self.products = []
+            self.requestProducts()
+        }
     }
     
     deinit {
@@ -245,11 +281,11 @@ public final class InAppPurchaseManager: NSObject {
     
     private func requestProducts() {
         Queue.mainQueue().async { [weak self] in
-            guard let self, !productIdentifiers.isEmpty, self.products.isEmpty, self.productRequest == nil, self.productRequestRetryTimer == nil else {
+            guard let self, !self.productIdentifiers.isEmpty, self.products.isEmpty, self.productRequest == nil, self.productRequestRetryTimer == nil else {
                 return
             }
             Logger.shared.log("InAppPurchaseManager", "Requesting products")
-            let productRequest = SKProductsRequest(productIdentifiers: Set(productIdentifiers))
+            let productRequest = SKProductsRequest(productIdentifiers: self.productIdentifiers)
             productRequest.delegate = self
             self.productRequest = productRequest
 
@@ -316,6 +352,7 @@ public final class InAppPurchaseManager: NSObject {
         case let .unauthorized(engine):
             accountPeerId = "\(engine.account.id.int64)"
         }
+        let accountToken = appAccountToken(engine: self.engine)
         let purpose = PendingInAppPurchaseState.Purpose(appStorePurpose: purpose)
 
         return Signal { subscriber in
@@ -475,7 +512,7 @@ public final class InAppPurchaseManager: NSObject {
                         }
                         Queue.mainQueue().async {
                             let payment = SKMutablePayment(product: product.skProduct)
-                            payment.applicationUsername = accountPeerId
+                            payment.applicationUsername = accountToken
                             payment.quantity = Int(quantity)
                             Logger.shared.log("InAppPurchaseManager", "Buying: account \(accountPeerId), product \(productIdentifier), price \(product.price)")
                             SKPaymentQueue.default().add(payment)
@@ -494,7 +531,7 @@ public final class InAppPurchaseManager: NSObject {
                     }
                     let transactions = SKPaymentQueue.default().transactions.filter { transaction in
                         guard subscriptionProductIdentifiers.contains(transaction.payment.productIdentifier),
-                              transaction.payment.applicationUsername == nil || transaction.payment.applicationUsername == accountPeerId else {
+                              transaction.payment.applicationUsername == nil || transaction.payment.applicationUsername == accountToken else {
                             return false
                         }
                         switch transaction.transactionState {
@@ -520,7 +557,7 @@ public final class InAppPurchaseManager: NSObject {
                     |> take(1)
                     |> deliverOn(self.stateQueue)).start(next: { states in
                         let existing = states.first(where: { transaction, state in
-                            return transaction.payment.applicationUsername == accountPeerId || state?.purpose.isSubscription == true
+                            return transaction.payment.applicationUsername == accountToken || state?.purpose.isSubscription == true
                         })
                         begin(existing?.0, existing?.1?.purpose)
                     }))
@@ -581,6 +618,45 @@ extension InAppPurchaseManager: SKProductsRequestDelegate {
     }
 }
 
+/// Ties a purchase to the account that made it: a UUID whose last 12 digits are the account id in hexadecimal. Apple signs
+/// it with the transaction (appAccountToken), and the server credits no other account.
+private func appAccountToken(engine: SomeTelegramEngine) -> String {
+    let id: Int64
+    switch engine {
+    case let .authorized(engine):
+        id = engine.account.peerId.id._internalGetInt64Value()
+    case let .unauthorized(engine):
+        id = engine.account.id.int64
+    }
+    let digits = String(UInt64(bitPattern: id) & 0xffffffffffff, radix: 16, uppercase: true)
+    return "00000000-0000-4000-8000-" + String(repeating: "0", count: 12 - digits.count) + digits
+}
+
+/// The transaction as Apple signed it (JWS). Without that the server can still look the bare id up with Apple.
+private func signedTransaction(id: String) -> Signal<String, NoError> {
+    return Signal { subscriber in
+        guard #available(iOS 15.0, *) else {
+            subscriber.putNext(id)
+            subscriber.putCompletion()
+            return EmptyDisposable
+        }
+        let task = Task {
+            var result = id
+            for await transaction in StoreKit.Transaction.unfinished {
+                if "\(transaction.unsafePayloadValue.id)" == id {
+                    result = transaction.jwsRepresentation
+                    break
+                }
+            }
+            subscriber.putNext(result)
+            subscriber.putCompletion()
+        }
+        return ActionDisposable {
+            task.cancel()
+        }
+    }
+}
+
 private func getReceiptData() -> Data? {
     var receiptData: Data?
     if let appStoreReceiptURL = Bundle.main.appStoreReceiptURL, FileManager.default.fileExists(atPath: appStoreReceiptURL.path) {
@@ -603,12 +679,13 @@ extension InAppPurchaseManager: SKPaymentTransactionObserver {
             case let .unauthorized(engine):
                 accountPeerId = "\(engine.account.id.int64)"
             }
+            let accountToken = appAccountToken(engine: self.engine)
             
             let paymentContexts = self.paymentContexts
             
             var transactionsToAssign: [SKPaymentTransaction] = []
             for transaction in transactions {
-                if let applicationUsername = transaction.payment.applicationUsername, applicationUsername != accountPeerId {
+                if let applicationUsername = transaction.payment.applicationUsername, applicationUsername != accountToken {
                     continue
                 }
                 
@@ -616,7 +693,7 @@ extension InAppPurchaseManager: SKPaymentTransactionObserver {
                 let transactionState: TransactionState?
                 switch transaction.transactionState {
                     case .purchased:
-                        if transaction.payment.productIdentifier.contains(".topup."), let transactionIdentifier = transaction.transactionIdentifier, self.finishedSuccessfulTransactions.contains(transactionIdentifier) {
+                        if let transactionIdentifier = transaction.transactionIdentifier, self.finishedSuccessfulTransactions.contains(transactionIdentifier) {
                             Logger.shared.log("InAppPurchaseManager", "Account \(accountPeerId), transaction \(transaction.transactionIdentifier ?? ""), original transaction \(transaction.original?.transactionIdentifier ?? "none") seems to be already reported, ask to try later")
                             transactionState = .failed(error: SKError(SKError.Code.unknown, userInfo: ["tryLater": true]))
                             queue.finishTransaction(transaction)
@@ -654,7 +731,13 @@ extension InAppPurchaseManager: SKPaymentTransactionObserver {
                 }
                 if let transactionState = transactionState {
                     if let context = self.paymentContexts[productIdentifier] {
-                        context.updateState(transactionState)
+                        switch transactionState {
+                        case .purchased:
+                            // The buyer hears of it when the server has credited it: see `assign`.
+                            break
+                        default:
+                            context.updateState(transactionState)
+                        }
                         switch transactionState {
                         case .failed:
                             self.paymentContexts.removeValue(forKey: productIdentifier)
@@ -664,130 +747,82 @@ extension InAppPurchaseManager: SKPaymentTransactionObserver {
                         default:
                             break
                         }
-                    } else if case .failed = transactionState, transaction.payment.applicationUsername == accountPeerId {
+                    } else if case .failed = transactionState, transaction.payment.applicationUsername == accountToken {
                         let _ = updatePendingInAppPurchaseState(engine: self.engine, productId: productIdentifier, content: nil).start()
                     }
                 }
             }
             
-            if !transactionsToAssign.isEmpty {
-                let transactionIds = transactionsToAssign.compactMap({ $0.transactionIdentifier }).joined(separator: ", ")
-                Logger.shared.log("InAppPurchaseManager", "Account \(accountPeerId), sending receipt for transactions [\(transactionIds)]")
-                
-                guard let transaction = transactionsToAssign.first else {
-                    return
-                }
-                let productIdentifier = transaction.payment.productIdentifier
-                
-                let products = self.availableProducts
-                |> filter { products in
-                    return !products.isEmpty
-                }
-                |> take(1)
-                
-                let product: Signal<InAppPurchaseManager.Product?, NoError> = products
-                |> map { products in
-                    if let product = products.first(where: { $0.id == productIdentifier }) {
-                        return product
-                    } else {
-                        return nil
-                    }
-                }
-                
-                let purpose: Signal<AppStoreTransactionPurpose, NoError>
-                if let paymentContext = paymentContexts[productIdentifier] {
-                    purpose = product
-                    |> map { product in
-                        return paymentContext.purpose.appStorePurpose(product: product)
-                    }
-                } else {
-                    purpose = combineLatest(
-                        product,
-                        pendingInAppPurchaseState(engine: self.engine, productId: productIdentifier)
-                    )
-                    |> mapToSignal { product, state -> Signal<AppStoreTransactionPurpose, NoError> in
-                        if let state {
-                            return .single(state.purpose.appStorePurpose(product: product))
-                        } else {
-                            return .complete()
-                        }
-                    }
-                }
-                
-                let receiptData = getReceiptData() ?? Data()
-#if DEBUG
-                self.debugSaveReceipt(receiptData: receiptData)
-#endif
-                
-                for transaction in transactionsToAssign {
-                    if let transactionIdentifier = transaction.transactionIdentifier {
-                        self.finishedSuccessfulTransactions.insert(transactionIdentifier)
-                    }
-                }
-                
-                // Captured by value: this subscription is stored on self and only ends once the
-                // products arrive, so reading `self.engine` here would keep the manager alive.
-                let engine = self.engine
-                self.disposableSet.set(
-                    (purpose
-                    |> castError(AssignAppStoreTransactionError.self)
-                    |> mapToSignal { purpose -> Signal<Never, AssignAppStoreTransactionError> in
-                        switch engine {
-                        case let .authorized(engine):
-                            return engine.payments.sendAppStoreReceipt(receipt: receiptData, purpose: purpose)
-                        case let .unauthorized(engine):
-                            return engine.payments.sendAppStoreReceipt(receipt: receiptData, purpose: purpose)
-                        }
-                    }).start(error: { [weak self] _ in
-                        Logger.shared.log("InAppPurchaseManager", "Account \(accountPeerId), transactions [\(transactionIds)] failed to assign")
-                        self?.stateQueue.async {
-                            guard let self else {
-                                return
-                            }
-                            for transaction in transactionsToAssign {
-                                let productIdentifier = transaction.payment.productIdentifier
-                                if let context = paymentContexts[productIdentifier] {
-                                    guard self.paymentContexts[productIdentifier] === context else {
-                                        continue
-                                    }
-                                    context.updateState(.assignFailed)
-                                    self.paymentContexts.removeValue(forKey: productIdentifier)
-                                } else if self.paymentContexts[productIdentifier] != nil {
-                                    continue
-                                }
-                                let _ = updatePendingInAppPurchaseState(engine: self.engine, productId: productIdentifier, content: nil).start()
-                            }
-                        }
-                        for transaction in transactionsToAssign {
-                            queue.finishTransaction(transaction)
-                        }
-                    }, completed: { [weak self] in
-                        Logger.shared.log("InAppPurchaseManager", "Account \(accountPeerId), transactions [\(transactionIds)] successfully assigned")
-                        for transaction in transactionsToAssign {
-                            queue.finishTransaction(transaction)
-                        }
-                        self?.stateQueue.async {
-                            guard let self else {
-                                return
-                            }
-                            for transaction in transactionsToAssign {
-                                let productIdentifier = transaction.payment.productIdentifier
-                                if let context = paymentContexts[productIdentifier] {
-                                    guard self.paymentContexts[productIdentifier] === context else {
-                                        continue
-                                    }
-                                    self.paymentContexts.removeValue(forKey: productIdentifier)
-                                } else if self.paymentContexts[productIdentifier] != nil {
-                                    continue
-                                }
-                                let _ = updatePendingInAppPurchaseState(engine: self.engine, productId: productIdentifier, content: nil).start()
-                            }
-                        }
-                    }),
-                    forKey: transactionIds
-                )
+            for transaction in transactionsToAssign {
+                self.assign(transaction, context: paymentContexts[transaction.payment.productIdentifier], accountPeerId: accountPeerId, queue: queue)
             }
         }
+    }
+    
+    /// Hands a paid transaction to the server, which credits it once. Only then is it finished: until that, Apple delivers it
+    /// again at every start, so nothing paid for is lost.
+    private func assign(_ transaction: SKPaymentTransaction, context: PaymentTransactionContext?, accountPeerId: String, queue: SKPaymentQueue) {
+        guard let transactionIdentifier = transaction.transactionIdentifier else {
+            return
+        }
+        let productIdentifier = transaction.payment.productIdentifier
+        Logger.shared.log("InAppPurchaseManager", "Account \(accountPeerId), sending transaction \(transactionIdentifier)")
+        
+        // The price only goes into the history; the server credits what the signed product id stands for.
+        self.offer(productIds: [productIdentifier])
+        let product: Signal<Product?, NoError> = self.availableProducts
+        |> map { products -> Product? in
+            return products.first(where: { $0.id == productIdentifier })
+        }
+        |> filter { $0 != nil }
+        |> take(1)
+        |> timeout(10.0, queue: self.stateQueue, alternate: .single(nil))
+        
+        let purpose: Signal<PendingInAppPurchaseState.Purpose, NoError>
+        if let context {
+            purpose = .single(context.purpose)
+        } else {
+            purpose = pendingInAppPurchaseState(engine: self.engine, productId: productIdentifier)
+            |> take(1)
+            |> map { state -> PendingInAppPurchaseState.Purpose in
+                return state?.purpose ?? .stars(count: 0, peerId: nil)
+            }
+        }
+        
+        // Captured by value: this subscription is stored on self, so reading `self.engine` here would keep the manager alive.
+        let engine = self.engine
+        self.disposableSet.set((combineLatest(product, purpose, signedTransaction(id: transactionIdentifier))
+        |> take(1)
+        |> castError(AssignAppStoreTransactionError.self)
+        |> mapToSignal { product, purpose, receipt -> Signal<Never, AssignAppStoreTransactionError> in
+            let appStorePurpose = purpose.appStorePurpose(product: product)
+            switch engine {
+            case let .authorized(engine):
+                return engine.payments.sendAppStoreReceipt(receipt: Data(receipt.utf8), purpose: appStorePurpose)
+            case let .unauthorized(engine):
+                return engine.payments.sendAppStoreReceipt(receipt: Data(receipt.utf8), purpose: appStorePurpose)
+            }
+        }
+        |> deliverOn(self.stateQueue)).start(error: { [weak self] _ in
+            Logger.shared.log("InAppPurchaseManager", "Account \(accountPeerId), transaction \(transactionIdentifier) failed to assign")
+            guard let self, let context, self.paymentContexts[productIdentifier] === context else {
+                return
+            }
+            context.updateState(.assignFailed)
+            self.paymentContexts.removeValue(forKey: productIdentifier)
+        }, completed: { [weak self] in
+            Logger.shared.log("InAppPurchaseManager", "Account \(accountPeerId), transaction \(transactionIdentifier) successfully assigned")
+            queue.finishTransaction(transaction)
+            guard let self else {
+                return
+            }
+            self.finishedSuccessfulTransactions.insert(transactionIdentifier)
+            if self.paymentContexts[productIdentifier] === context {
+                self.paymentContexts.removeValue(forKey: productIdentifier)
+                context?.updateState(.purchased(transactionId: transactionIdentifier))
+                let _ = updatePendingInAppPurchaseState(engine: self.engine, productId: productIdentifier, content: nil).start()
+            }
+        }), forKey: transactionIdentifier)
     }
     
     public func paymentQueueRestoreCompletedTransactionsFinished(_ queue: SKPaymentQueue) {
@@ -836,20 +871,6 @@ extension InAppPurchaseManager: SKPaymentTransactionObserver {
                 self.onRestoreCompletion = nil
             }
         }
-    }
-    
-    private func debugSaveReceipt(receiptData: Data) {
-        guard case let .authorized(engine) = self.engine else {
-            return
-        }
-        let id = Int64.random(in: Int64.min ... Int64.max)
-        let fileResource = LocalFileMediaResource(fileId: id, size: Int64(receiptData.count), isSecretRelated: false)
-        engine.resources.storeResourceData(id: EngineMediaResource.Id(fileResource.id), data: receiptData)
-
-        let file = TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: id), partialReference: nil, resource: fileResource, previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "application/text", size: Int64(receiptData.count), attributes: [.FileName(fileName: "Receipt.dat")], alternativeRepresentations: [])
-        let message: EnqueueMessage = .message(text: "", attributes: [], inlineStickers: [:], mediaReference: .standalone(media: file), threadId: nil, replyToMessageId: nil, replyToStoryId: nil, localGroupingKey: nil, correlationId: nil, bubbleUpEmojiOrStickersets: [])
-
-        let _ = enqueueMessages(account: engine.account, peerId: engine.account.peerId, messages: [message]).start()
     }
 }
 

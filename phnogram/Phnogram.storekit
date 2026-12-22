@@ -1,0 +1,102 @@
+{
+  "identifier": "504E0000",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "1.99",
+      "familyShareable": false,
+      "internalID": "504E0001",
+      "localizations": [
+        {
+          "description": "Stars for gifts and mini apps",
+          "displayName": "100 Stars",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "phnogram.stars.100",
+      "referenceName": "100 Stars",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "504E0002",
+      "localizations": [
+        {
+          "description": "Stars for gifts and mini apps",
+          "displayName": "500 Stars",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "phnogram.stars.500",
+      "referenceName": "500 Stars",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "19.99",
+      "familyShareable": false,
+      "internalID": "504E0003",
+      "localizations": [
+        {
+          "description": "Stars for gifts and mini apps",
+          "displayName": "1000 Stars",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "phnogram.stars.1000",
+      "referenceName": "1000 Stars",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "9.99",
+      "familyShareable": false,
+      "internalID": "504E000B",
+      "localizations": [
+        {
+          "description": "Verified mark and auto-responder",
+          "displayName": "Verified, 3 months",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "phnogram.verified.3m",
+      "referenceName": "Verified, 3 months",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "17.99",
+      "familyShareable": false,
+      "internalID": "504E000C",
+      "localizations": [
+        {
+          "description": "Verified mark and auto-responder",
+          "displayName": "Verified, 6 months",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "phnogram.verified.6m",
+      "referenceName": "Verified, 6 months",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "29.99",
+      "familyShareable": false,
+      "internalID": "504E000D",
+      "localizations": [
+        {
+          "description": "Verified mark and auto-responder",
+          "displayName": "Verified, 12 months",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "phnogram.verified.12m",
+      "referenceName": "Verified, 12 months",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {},
+  "subscriptionGroups": [],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

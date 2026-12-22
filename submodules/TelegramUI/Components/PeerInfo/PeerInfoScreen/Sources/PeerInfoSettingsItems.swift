@@ -304,6 +304,11 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
             }))
         }
     }
+    if !premiumConfiguration.areStarsDisabled {
+        items[.payment]!.append(PeerInfoScreenDisclosureItem(id: 103, label: .text(""), text: presentationData.strings.PhnoVerified_Title, icon: PresentationResourcesSettings.business, action: {
+            interaction.openSettings(.phnoVerified)
+        }))
+    }
     if !isPremiumDisabled {
         items[.payment]!.append(PeerInfoScreenDisclosureItem(id: 104, label: .text(""), additionalBadgeLabel: nil, text: presentationData.strings.Settings_Business, icon: PresentationResourcesSettings.business, action: {
             interaction.openSettings(.businessSetup)
