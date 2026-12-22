@@ -1874,26 +1874,7 @@ private final class TextProcessingSheetComponent: Component {
                             }
                         )
                     ),
-                    rightItem: displayInfoButton ? AnyComponent(
-                        GlassBarButtonComponent(
-                            size: CGSize(width: 44.0, height: 44.0),
-                            backgroundColor: nil,
-                            isDark: theme.overallDarkAppearance,
-                            state: .glass,
-                            component: AnyComponentWithIdentity(id: "info", component: AnyComponent(
-                                BundleIconComponent(
-                                    name: "Navigation/Info",
-                                    tintColor: theme.chat.inputPanel.panelControlColor
-                                )
-                            )),
-                            action: { [weak self] _ in
-                                guard let self, let component = self.component, let environment = self.environment else {
-                                    return
-                                }
-                                environment.controller()?.push(component.context.sharedContext.makeCocoonInfoScreen(context: component.context))
-                            }
-                        )
-                    ) : nil,
+                    rightItem: nil,
                     hasTopEdgeEffect: displayInfoButton,
                     bottomItem: AnyComponent(
                         ActionButtonsComponent(

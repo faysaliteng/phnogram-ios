@@ -276,8 +276,6 @@ private final class CocoonInfoSheetContent: CombinedComponent {
                             switch link {
                             case "phnogram":
                                 component.context.sharedContext.handleTextLinkAction(context: component.context, peerId: nil, navigateDisposable: navigateDisposable, controller: controller, action: .tap, itemLink: .url(url: "https://phog.live/cocoon", concealed: false))
-                            case "web":
-                                component.context.sharedContext.openExternalUrl(context: component.context, urlContext: .generic, url: "https://cocoon.org", forceExternal: true, presentationData: component.context.sharedContext.currentPresentationData.with { $0 }, navigationController: nil, dismissInput: {})
                             default:
                                 break
                             }

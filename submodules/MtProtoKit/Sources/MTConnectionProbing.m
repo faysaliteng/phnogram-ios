@@ -59,14 +59,8 @@
     if (self != nil) {
         _success = [success copy];
         
-        NSArray *hosts = @[
-            @"google.com",
-            @"8.8.8.8"
-        ];
-        
-        NSString *host = hosts[(int)(arc4random_uniform((uint32_t)hosts.count))];
-        
-        _ping = [[PingFoundation alloc] initWithHostName:host];
+        // Phnogram: asks our own site, not Google, whether the network works.
+        _ping = [[PingFoundation alloc] initWithHostName:@"phnogram.com"];
         _ping.delegate = self;
         [_ping start];
     }

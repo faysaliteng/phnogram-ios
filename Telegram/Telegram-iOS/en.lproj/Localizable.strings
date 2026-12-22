@@ -15792,7 +15792,7 @@ Error: %8$@";
 "CocoonInfo.Efficient.Title" = "Efficient";
 "CocoonInfo.Efficient.Text" = "Cocoon has allowed Phnogram to reduce translation costs by 6x.";
 "CocoonInfo.ForEveryone.Title" = "For Everyone";
-"CocoonInfo.ForEveryone.Text" = "Any developer can use Cocoon for AI features. Learn more at [@cocoon](phnogram) or [cocoon.org](web).";
+"CocoonInfo.ForEveryone.Text" = "Any developer can use Cocoon for AI features. Learn more at [@cocoon](phnogram).";
 "CocoonInfo.IntergrateInfo" = "Want to integrate Cocoon into your projects?\nReach out at [phog.live/cocoon?direct]()";
 "CocoonInfo.Understood" = "Understood";
 
