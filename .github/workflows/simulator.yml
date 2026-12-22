@@ -185,3 +185,8 @@ jobs:
           name: Phnogram-screenshots
           path: out/screens
           if-no-files-found: ignore
+
+      # Last, so that the pictures and the app are there to look at when it fails.
+      - name: Check that the app knows no foreign server
+        if: always() && steps.build.outcome == 'success'
+        run: python3 phnogram/check_connections.py out/app/Phnogram.app

@@ -1390,6 +1390,10 @@ if __name__ == '__main__':
 
     args = parser.parse_args()
 
+    # Phnogram: the Watch app signs in through a library with other servers' addresses and keys built in.
+    if getattr(args, 'embedWatchApp', False):
+        sys.exit('error: --embedWatchApp is locked: the Watch app still connects to a foreign server')
+
     if args.verbose:
         print(args)
 
