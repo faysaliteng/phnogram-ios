@@ -1,7 +1,8 @@
 """Puts our name and links into a built simulator app and refuses one that is still branded as upstream.
 
 Usage: python3 phnogram/brand_app.py <path to the .app>
-The app must be signed again afterwards, because its Info.plist and the name of its executable change.
+The app must be signed again afterwards, its frameworks and extensions first: they get a privacy manifest, and the app's
+Info.plist and the name of its executable change.
 """
 import copy
 import pathlib
@@ -15,6 +16,7 @@ NAME = "Phnogram"
 BUNDLE_ID = "com.phnogram.messenger"
 SCHEME = "phnogram"
 PRIVACY_MANIFEST = pathlib.Path(__file__).resolve().parent.parent / "Telegram/Telegram-iOS/PrivacyInfo.xcprivacy"
+APP_DELEGATE = pathlib.Path(__file__).resolve().parent.parent / "submodules/TelegramUI/Sources/AppDelegate.swift"
 UPSTREAM = re.compile("tele" + "gram", re.I)
 
 
@@ -68,6 +70,28 @@ def upstream_names(app: pathlib.Path) -> list:
     return found
 
 
+def add_privacy_manifests(app: pathlib.Path) -> int:
+    """Apple wants the system calls with a reason in the bundle whose code makes them; what is collected stands in the app's.
+
+    shortcut: every bundle lists all of the app's reasons; split them once Apple asks why one lists a call it does not make.
+    """
+    manifest = plistlib.loads(PRIVACY_MANIFEST.read_bytes())
+    shutil.copyfile(PRIVACY_MANIFEST, app / PRIVACY_MANIFEST.name)
+    calls = {**manifest, "NSPrivacyCollectedDataTypes": []}
+    bundles = [path for pattern in ("Frameworks/*.framework", "PlugIns/*.appex", "Extensions/*.appex") for path in app.glob(pattern)]
+    # A framework of somebody else brings its own.
+    bundles = [path for path in bundles if not (path / PRIVACY_MANIFEST.name).exists()]
+    for path in bundles:
+        (path / PRIVACY_MANIFEST.name).write_bytes(plistlib.dumps(calls))
+    return len(bundles)
+
+
+def missing_icons(info: dict) -> list:
+    """Icons that the settings offer and the app does not have."""
+    offered = re.findall(r'PresentationAppIcon\(name: "(\w+)"', APP_DELEGATE.read_text(encoding="utf-8"))
+    return sorted(set(offered[1:]) - set(info.get("CFBundleIcons", {}).get("CFBundleAlternateIcons", {})))
+
+
 def self_test() -> None:
     info = {"CFBundleIdentifier": BUNDLE_ID, "CFBundleDisplayName": "x", "CFBundleURLTypes": [{"CFBundleURLSchemes": ["ton"]}],
             "NSCameraUsageDescription": "Lets " + "Tele" + "gram take photos", "CFBundleExecutable": "Tele" + "gram"}
@@ -78,6 +102,14 @@ def self_test() -> None:
     with tempfile.TemporaryDirectory() as folder:
         app = pathlib.Path(folder)
         (app / info["CFBundleExecutable"]).write_bytes(b"code")
+        (app / "Frameworks/Own.framework").mkdir(parents=True)
+        (app / "Frameworks/Other.framework").mkdir()
+        (app / "Frameworks/Other.framework" / PRIVACY_MANIFEST.name).write_bytes(b"theirs")
+        assert add_privacy_manifests(app) == 1
+        own = plistlib.loads((app / "Frameworks/Own.framework" / PRIVACY_MANIFEST.name).read_bytes())
+        assert own["NSPrivacyAccessedAPITypes"] and not own["NSPrivacyCollectedDataTypes"]
+        shutil.rmtree(app / "Frameworks")
+        (app / PRIVACY_MANIFEST.name).unlink()
         rename_executable(app, info)
         assert [path.name for path in app.iterdir()] == [NAME]
         rename_executable(app, result)
@@ -121,8 +153,10 @@ def main() -> int:
     except ValueError as error:
         print(f"error: {error}")
         return 1
-    plistlib.loads(PRIVACY_MANIFEST.read_bytes())
-    shutil.copyfile(PRIVACY_MANIFEST, app / PRIVACY_MANIFEST.name)
+    print(f"{add_privacy_manifests(app)} frameworks and extensions got a privacy manifest")
+    icons = missing_icons(info)
+    if icons:
+        print("::warning::icons in the settings that the app does not have: " + ", ".join(icons))
     with path.open("wb") as file:
         plistlib.dump(result, file, fmt=plistlib.FMT_BINARY)
     print(f"{NAME} {result.get('CFBundleShortVersionString')} ({result.get('CFBundleVersion')}), {BUNDLE_ID}")

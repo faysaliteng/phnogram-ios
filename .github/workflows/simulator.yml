@@ -113,7 +113,9 @@ jobs:
           unzip -q bazel-bin/Telegram/Telegram.ipa -d out/ipa
           mv out/ipa/Payload/*.app out/app/Phnogram.app
           python3 phnogram/brand_app.py out/app/Phnogram.app
-          codesign --force --sign - --preserve-metadata=entitlements,identifier out/app/Phnogram.app
+          for part in out/app/Phnogram.app/Frameworks/*.framework out/app/Phnogram.app/PlugIns/*.appex out/app/Phnogram.app/Extensions/*.appex out/app/Phnogram.app; do
+            if [ -e "$part" ]; then codesign --force --sign - --preserve-metadata=entitlements,identifier "$part"; fi
+          done
           codesign --verify --strict out/app/Phnogram.app
           ditto -c -k --keepParent out/app/Phnogram.app out/Phnogram-simulator.zip
           ls -lh out/Phnogram-simulator.zip
