@@ -81,7 +81,7 @@ public final class MediaGridThumbnailStore {
     private var failingEncodes = Set<Int>()
     private var retryMaximum: Double = 30.0
 
-    private let queue = DispatchQueue(label: "org.telegram.MediaGridThumbnailStore")
+    private let queue = DispatchQueue(label: "com.phnogram.MediaGridThumbnailStore")
     private var contexts: [Int: CGContext] = [:]
     private var contextUses: [Int: Int] = [:]
     private var contextTick = 0
@@ -105,7 +105,7 @@ public final class MediaGridThumbnailStore {
     private var lastFlushTime: Double = -1.0
     private let minimumPublishInterval: Double = 1.0 / 60.0
 
-    private let ioQueue = DispatchQueue(label: "org.telegram.MediaGridThumbnailStore.io", qos: .utility)
+    private let ioQueue = DispatchQueue(label: "com.phnogram.MediaGridThumbnailStore.io", qos: .utility)
     private var nextStamp: UInt64 = 1
     private var supersededFiles: [URL] = []
     private var failedPages = Set<Int>()
@@ -113,7 +113,7 @@ public final class MediaGridThumbnailStore {
     private var writtenIndexVersion = 0
     private var pageFilesChangedSinceIndex = false
 
-    private let decodeQueue = DispatchQueue(label: "org.telegram.MediaGridThumbnailStore.decode", qos: .userInitiated, attributes: .concurrent)
+    private let decodeQueue = DispatchQueue(label: "com.phnogram.MediaGridThumbnailStore.decode", qos: .userInitiated, attributes: .concurrent)
 
     private var placements: [String: Placement] = [:]
     private var slotOwners: [Int: String] = [:]

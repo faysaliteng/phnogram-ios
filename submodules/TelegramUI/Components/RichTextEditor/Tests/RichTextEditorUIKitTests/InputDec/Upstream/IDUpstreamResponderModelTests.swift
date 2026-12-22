@@ -440,7 +440,7 @@ final class IDUpstreamResponderModelTests: XCTestCase {
                                  "e=true s=false": false,
                                  "e=false s=false": false,
                                  "userInteractionEnabled=false": false],
-                       "this is the ENGINE's gate; a Telegram-side `true` (which is what Legacy's "
+                       "this is the ENGINE's gate; a Phnogram-side `true` (which is what Legacy's "
                        + "identical member is) would have answered true five times")
     }
 

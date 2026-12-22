@@ -321,10 +321,10 @@ final class RustEngineMappingTests: XCTestCase {
     }
 
     private static let bridgeQueueLabels: Set<String> = [
-        "org.telegram.MTProtoRust.streams",
-        "org.telegram.MTProtoRust.carrier",
-        "org.telegram.MTProtoRust.session",
-        "org.telegram.MTProtoRust.network",
+        "com.phnogram.MTProtoRust.streams",
+        "com.phnogram.MTProtoRust.carrier",
+        "com.phnogram.MTProtoRust.session",
+        "com.phnogram.MTProtoRust.network",
     ]
 
     func testBridgeQueuesAreToldApartByLabel() {
@@ -334,9 +334,9 @@ final class RustEngineMappingTests: XCTestCase {
         XCTAssertFalse(rustEngineOwnsQueue(label: ""))
         XCTAssertFalse(rustEngineOwnsQueue(label: "com.apple.main-thread"))
         XCTAssertFalse(rustEngineOwnsQueue(label: "com.apple.root.default-qos"))
-        XCTAssertFalse(rustEngineOwnsQueue(label: "org.telegram.Telegram.trace"))
-        XCTAssertFalse(rustEngineOwnsQueue(label: "org.telegram.MTProtoRust"))
-        XCTAssertFalse(rustEngineOwnsQueue(label: "org.telegram.MTProtoRustX.session"))
+        XCTAssertFalse(rustEngineOwnsQueue(label: "com.phnogram.Phnogram.trace"))
+        XCTAssertFalse(rustEngineOwnsQueue(label: "com.phnogram.MTProtoRust"))
+        XCTAssertFalse(rustEngineOwnsQueue(label: "com.phnogram.MTProtoRustX.session"))
         XCTAssertFalse(rustEngineOwnsQueue(label: "mtproto-main"))
     }
 

@@ -120,8 +120,8 @@ final class TextComponentAccessibilityTests: XCTestCase {
     
     func testTextInsideALabelledContainerIsSilent() {
         let container = UIView(frame: CGRect(x: 0.0, y: 0.0, width: 300.0, height: 60.0))
-        container.accessibilityLabel = "John Telegram"
-        let text = self.makeView(MultilineTextComponent(text: .plain(NSAttributedString(string: "John Telegram"))))
+        container.accessibilityLabel = "John Phnogram"
+        let text = self.makeView(MultilineTextComponent(text: .plain(NSAttributedString(string: "John Phnogram"))))
         text.frame = CGRect(x: 10.0, y: 10.0, width: 200.0, height: 20.0)
         container.addSubview(text)
         XCTAssertFalse(text.isAccessibilityElement)

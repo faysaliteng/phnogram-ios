@@ -28,7 +28,7 @@ enum IntentContactsError {
 }
 
 private let phonebookUsernamePathPrefix = "@id"
-private let phonebookUsernamePrefix = "https://t.me/" + phonebookUsernamePathPrefix
+private let phonebookUsernamePrefix = "https://phog.live/" + phonebookUsernamePathPrefix
 
 private func parseAppSpecificContactReference(_ value: String) -> PeerId? {
     if !value.hasPrefix(phonebookUsernamePrefix) {
@@ -80,7 +80,7 @@ func matchingDeviceContact(_ contact: CNContact) -> MatchingDeviceContact {
 
     var contactPeerId: PeerId?
     for address in contact.urlAddresses {
-        if address.label == "Telegram", let peerId = parseAppSpecificContactReference(address.value as String) {
+        if address.label == "Phnogram", let peerId = parseAppSpecificContactReference(address.value as String) {
             contactPeerId = peerId
         }
     }

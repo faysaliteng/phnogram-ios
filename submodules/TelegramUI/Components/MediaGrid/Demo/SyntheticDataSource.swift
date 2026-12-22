@@ -34,7 +34,7 @@ final class SyntheticDataSource: MediaGridDataSource {
     let count: Int
     private let dates: [Date]
     private let aspects: [CGFloat]
-    private let queue = DispatchQueue(label: "org.telegram.MediaGridDemo.SyntheticDataSource", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "com.phnogram.MediaGridDemo.SyntheticDataSource", qos: .userInitiated)
     private let cache = NSCache<NSString, UIImage>()
     var onThumbnailsChanged: ((IndexSet) -> Void)?
     var providesThumbnails = true
@@ -44,7 +44,7 @@ final class SyntheticDataSource: MediaGridDataSource {
     private static let pagePixelSize = SyntheticDataSource.pageSide * SyntheticDataSource.slotPixelSize
     private static let pageBudget = 32
     private static let maxConcurrentRenders = 2
-    private let pageQueue = DispatchQueue(label: "org.telegram.MediaGridDemo.SyntheticPages", qos: .userInitiated, attributes: .concurrent)
+    private let pageQueue = DispatchQueue(label: "com.phnogram.MediaGridDemo.SyntheticPages", qos: .userInitiated, attributes: .concurrent)
     private var pages: [Int: CGImage] = [:]
     private var pageUses: [Int: Int] = [:]
     private var useTick = 0

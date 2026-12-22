@@ -149,7 +149,7 @@ final class RustEngineRuntime: NSObject, MTNetworkAvailabilityDelegate {
     private var mailboxes: [MTSessionHandle: RustEngineMailbox] = [:]
     private var networkAvailability: MTNetworkAvailability?
     private var isNetworkAvailableValue: Bool = true
-    private let networkQueue = DispatchQueue(label: "org.telegram.MTProtoRust.network")
+    private let networkQueue = DispatchQueue(label: "com.phnogram.MTProtoRust.network")
     private var networkWatcher: RustNetworkWatcher?
     private var streamHost: AnyObject?
     private var carrierStreams: RustCarrierStreams?

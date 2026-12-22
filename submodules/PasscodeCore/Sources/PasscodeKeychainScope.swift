@@ -4,7 +4,7 @@ import Security
 
 /// Keeps a channel's keychain items apart from the other channels' on macOS. Release channels share the
 /// unscoped names; a scoped channel (Debug builds) stores its passcode, biometric and wallet items under
-/// `org.telegram.scoped.<scope>/<name>`, which no unscoped name filter matches, so it neither prompts for nor
+/// `com.phnogram.scoped.<scope>/<name>`, which no unscoped name filter matches, so it neither prompts for nor
 /// resets the other channels' items. `migrateLegacyItems` copies the items the scoped build can read without a
 /// prompt from the unscoped names once, before anything reads the scope.
 @available(macOS 10.15, *)
@@ -31,9 +31,9 @@ public enum PasscodeKeychainScope {
         var add: (_ data: Data, _ service: String, _ account: String) -> OSStatus
     }
 
-    public static let legacyPasscodeService = "org.telegram.passcode.v1"
+    public static let legacyPasscodeService = "com.phnogram.passcode.v1"
 
-    private static let root = "org.telegram.scoped."
+    private static let root = "com.phnogram.scoped."
     private static let interactionLock = NSLock()
 
     static var system: Keychain {

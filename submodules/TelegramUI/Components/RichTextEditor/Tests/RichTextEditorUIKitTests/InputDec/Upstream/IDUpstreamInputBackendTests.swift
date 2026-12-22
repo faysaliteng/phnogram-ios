@@ -462,8 +462,8 @@ final class IDUpstreamInputBackendTests: XCTestCase {
         let tokenizer = fixture.backend.tokenizer
         let engineTokenizer = try engine(fixture).tokenizer
         XCTAssertTrue(tokenizer === engineTokenizer,
-                      "the adapter vended a tokenizer that is not the engine's — a Telegram-minted "
-                      + "tokenizer hands Telegram-minted positions back into engine witnesses")
+                      "the adapter vended a tokenizer that is not the engine's — a Phnogram-minted "
+                      + "tokenizer hands Phnogram-minted positions back into engine witnesses")
         XCTAssertEqual(fixture.backend.recordedViolations, [])
     }
 

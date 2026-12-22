@@ -13,7 +13,7 @@ final class PassportCaptureTests: XCTestCase {
             XCTAssertFalse(params.allowVideo, "\(intent)")
             XCTAssertFalse(params.hasAudio, "\(intent)")
             XCTAssertFalse(params.saveCapturedMedia, "\(intent)")
-            XCTAssertFalse(params.recognizedQRCode("https://t.me/telegram"), "\(intent)")
+            XCTAssertFalse(params.recognizedQRCode("https://phog.live/telegram"), "\(intent)")
             XCTAssertEqual(params.isSingleShot, intent != .multiple, "\(intent)")
             XCTAssertEqual(params.maxCount, intent == .multiple ? 10 : 1, "\(intent)")
             XCTAssertTrue(params.fixesCameraPosition, "\(intent)")

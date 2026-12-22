@@ -536,7 +536,7 @@ final class RustEngineEndToEndTests: XCTestCase {
         XCTAssertGreaterThan((stats["handshakes"] as? NSNumber)?.intValue ?? 0, 0, "\(stats)")
         XCTAssertEqual(Set((stats["server_names"] as? [String]) ?? []), ["venus.web.test"], "SNI is the web host")
         XCTAssertEqual(Set((stats["alpn"] as? [String]) ?? []), ["http/1.1"])
-        XCTAssertEqual((stats["violations"] as? NSNumber)?.intValue ?? -1, 0, "no frame Telegram's server drops a connection for")
+        XCTAssertEqual((stats["violations"] as? NSNumber)?.intValue ?? -1, 0, "no frame Phnogram's server drops a connection for")
         return stats
     }
 

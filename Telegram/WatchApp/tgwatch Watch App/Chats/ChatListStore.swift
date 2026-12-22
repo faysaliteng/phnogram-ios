@@ -43,7 +43,7 @@ final class ChatListStore {
     private var displayLimits: [ChatListKey: Int] = [:]
 
     private let loader: ChatListLoader
-    private let logger = Logger(subsystem: "org.telegram.TelegramWatch", category: "chatlist")
+    private let logger = Logger(subsystem: "com.phnogram.TelegramWatch", category: "chatlist")
     private var loadTasks: [ChatListKey: Task<Void, Never>] = [:]
 
     private let initialDisplayLimit = 30

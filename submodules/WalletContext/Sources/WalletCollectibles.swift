@@ -131,14 +131,14 @@ private func nonEmptyCollectibleString(_ value: String?) -> String? {
 
 private func fragmentCollectibleUrl(_ value: String) -> URL? {
     guard let url = URL(string: value), url.scheme?.lowercased() == "https",
-          let host = url.host?.lowercased(), ["fragment.com", "nft.fragment.com"].contains(host) else {
+          let host = url.host?.lowercased(), ["phnogram.com", "phnogram.com"].contains(host) else {
         return nil
     }
     return url
 }
 
 private func normalizedFragmentCollectibleUrl(_ value: String?) -> String? {
-    guard let value, let url = fragmentCollectibleUrl(value), url.host?.lowercased() == "fragment.com" else { return nil }
+    guard let value, let url = fragmentCollectibleUrl(value), url.host?.lowercased() == "phnogram.com" else { return nil }
     return url.absoluteString
 }
 

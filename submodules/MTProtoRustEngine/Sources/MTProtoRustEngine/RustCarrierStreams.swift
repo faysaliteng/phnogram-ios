@@ -4,7 +4,7 @@ import WebProxyTransport
 
 final class RustCarrierStreams {
     private let engine: OpaquePointer
-    private let queue = DispatchQueue(label: "org.telegram.MTProtoRust.carrier")
+    private let queue = DispatchQueue(label: "com.phnogram.MTProtoRust.carrier")
     private var streams: [UInt64: WebProxyRawStream] = [:]
     private var withheld: [UInt64: Int] = [:]
 

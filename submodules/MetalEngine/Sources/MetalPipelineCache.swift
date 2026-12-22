@@ -42,7 +42,7 @@ public final class MetalPipelineCache {
     /// Guards every use of the archive, whose thread safety is not documented. A caller that finds it held (another
     /// thread is compiling into the archive or saving it) compiles its pipeline directly rather than waiting.
     private let lock = NSLock()
-    private let saveQueue = DispatchQueue(label: "org.telegram.MetalPipelineCache", qos: .utility)
+    private let saveQueue = DispatchQueue(label: "com.phnogram.MetalPipelineCache", qos: .utility)
 
     /// Where archives are kept.
     private let directoryUrl: URL?

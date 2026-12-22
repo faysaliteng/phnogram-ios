@@ -613,7 +613,7 @@ public final class ShareController: ViewController {
         var messageCount: Int = 1
         if case let .messages(messages) = self.subject, let message = messages.first, let peer = message.peers[message.id.peerId] as? TelegramChannel, case .broadcast = peer.info {
             fromPublicChannel = true
-        } else if case let .url(link) = self.subject, link.contains("t.me/nft/") {
+        } else if case let .url(link) = self.subject, link.contains("phog.live/nft/") {
             fromPublicChannel = true
         }
         
@@ -1006,7 +1006,7 @@ public final class ShareController: ViewController {
                             }
                             if let chatPeer = message.peers[message.id.peerId] as? TelegramChannel {
                                 if message.id.namespace == Namespaces.Message.Cloud, let addressName = chatPeer.addressName, !addressName.isEmpty {
-                                    url = "https://t.me/\(addressName)/\(message.id.id)"
+                                    url = "https://phog.live/\(addressName)/\(message.id.id)"
                                     if messageUrl == nil {
                                         messageUrl = url
                                     }
@@ -2589,7 +2589,7 @@ public class ShareToInstagramActivity: UIActivity {
     }
     
     public override var activityType: UIActivity.ActivityType? {
-        return UIActivity.ActivityType(rawValue: "org.telegram.Telegram.ShareToInstagram")
+        return UIActivity.ActivityType(rawValue: "com.phnogram.Phnogram.ShareToInstagram")
     }
 
     public override class var activityCategory: UIActivity.Category {

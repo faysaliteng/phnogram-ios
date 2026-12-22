@@ -4,7 +4,7 @@ import MessageWidget
 @testable import WidgetHarnessLib
 
 /// widget-sandbox v0.3.0 (sdk-v1 §5.2, decisions "Telegram links open without a confirmation"): a widget's
-/// `openTelegramLink` opens as a tapped t.me link in a message, with no "Open link?" of the widget's own (the chat's t.me
+/// `openTelegramLink` opens as a tapped phog.live link in a message, with no "Open link?" of the widget's own (the chat's phog.live
 /// handling keeps its own confirmations); its `openLink` keeps the prompt with the whole URL. `Fixtures/open-telegram-link.html`.
 final class WidgetHarnessLinkTests: XCTestCase {
     private let path = "fixture/open-telegram-link.html"
@@ -49,7 +49,7 @@ final class WidgetHarnessLinkTests: XCTestCase {
         let host = try XCTUnwrap(root.listHost)
 
         try self.tap(host, y: 32.0)
-        XCTAssertTrue(self.wait(root) { $0.contains("openLink https://t.me/harness (not concealed)") }, root.readoutLines().joined(separator: "\n"))
+        XCTAssertTrue(self.wait(root) { $0.contains("openLink https://phog.live/harness (not concealed)") }, root.readoutLines().joined(separator: "\n"))
 
         try self.tap(host, y: 96.0)
         XCTAssertTrue(self.wait(root) { $0.contains("openLink https://example.org/harness") }, root.readoutLines().joined(separator: "\n"))

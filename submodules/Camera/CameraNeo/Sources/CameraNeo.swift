@@ -8,7 +8,7 @@ import DeviceModel
 import Camera
 import os.log
 
-private let cameraCaptureLog = OSLog(subsystem: "org.telegram.CameraNeo", category: "Capture")
+private let cameraCaptureLog = OSLog(subsystem: "com.phnogram.CameraNeo", category: "Capture")
 
 private enum CaptureInitializationStatus {
     case pending

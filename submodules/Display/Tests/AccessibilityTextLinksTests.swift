@@ -9,7 +9,7 @@ final class AccessibilityTextLinksTests: XCTestCase {
 
     private func makeText() -> NSAttributedString {
         let text = NSMutableAttributedString(string: "Log into ")
-        text.append(NSAttributedString(string: "Telegram ", attributes: [self.urlKey: "desktop"]))
+        text.append(NSAttributedString(string: "Phnogram ", attributes: [self.urlKey: "desktop"]))
         text.append(NSAttributedString(string: "Desktop", attributes: [self.urlKey: "desktop", .font: UIFont.boldSystemFont(ofSize: 12.0)]))
         text.append(NSAttributedString(string: " or "))
         text.append(NSAttributedString(string: "Web ", attributes: [self.urlKey: "web"]))
@@ -19,12 +19,12 @@ final class AccessibilityTextLinksTests: XCTestCase {
 
     func testAdjacentRunsWithOneValueAreOneLink() {
         let links = accessibilityTextLinks(in: self.makeText(), attribute: self.urlKey)
-        XCTAssertEqual(links.map { $0.text }, ["Telegram Desktop", "Web"])
+        XCTAssertEqual(links.map { $0.text }, ["Phnogram Desktop", "Web"])
         XCTAssertEqual(links.map { $0.value as? String }, ["desktop", "web"])
     }
 
     func testDisplayedTextDropsAttachments() {
-        XCTAssertEqual(accessibilityDisplayedText(self.makeText()), "Log into Telegram Desktop or Web")
+        XCTAssertEqual(accessibilityDisplayedText(self.makeText()), "Log into Phnogram Desktop or Web")
     }
 
     func testAreaWithLinksIsALinkWithActions() {
@@ -33,11 +33,11 @@ final class AccessibilityTextLinksTests: XCTestCase {
         area.applyAccessibilityText(self.makeText(), linkAttribute: self.urlKey, open: { value in
             opened.append(value as? String ?? "")
         })
-        XCTAssertEqual(area.accessibilityLabel, "Log into Telegram Desktop or Web")
+        XCTAssertEqual(area.accessibilityLabel, "Log into Phnogram Desktop or Web")
         XCTAssertTrue(area.accessibilityTraits.contains(.link))
         XCTAssertTrue(area.accessibilityActivate())
         XCTAssertEqual(opened, ["desktop"])
-        XCTAssertEqual(area.view.accessibilityCustomActions?.map { $0.name }, ["Telegram Desktop", "Web"])
+        XCTAssertEqual(area.view.accessibilityCustomActions?.map { $0.name }, ["Phnogram Desktop", "Web"])
     }
 
     func testAreaWithoutHandlerIsStaticText() {
@@ -58,7 +58,7 @@ final class AccessibilityTextLinksTests: XCTestCase {
         area.applyAccessibilityText(self.makeText(), linkAttribute: self.urlKey, open: { value in
             opened.append("new:\(value as? String ?? "")")
         })
-        XCTAssertEqual(area.view.accessibilityCustomActions?.map { $0.name }, ["Telegram Desktop", "Web"])
+        XCTAssertEqual(area.view.accessibilityCustomActions?.map { $0.name }, ["Phnogram Desktop", "Web"])
         XCTAssertTrue(area.accessibilityActivate())
         // An action built for the first text still reaches the latest handler.
         if let webAction = actions?.last, let handler = webAction.actionHandler {

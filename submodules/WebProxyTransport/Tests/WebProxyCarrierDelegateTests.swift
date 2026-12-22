@@ -89,7 +89,7 @@ final class WebProxyCarrierDelegateTests: XCTestCase {
             (NSURLAuthenticationMethodClientCertificate, .cancelAuthenticationChallenge)
         ]
         for (method, expected) in cases {
-            let space = URLProtectionSpace(host: "proxy.example.com", port: 443, protocol: "https", realm: "Telegram", authenticationMethod: method)
+            let space = URLProtectionSpace(host: "proxy.example.com", port: 443, protocol: "https", realm: "Phnogram", authenticationMethod: method)
             let challenge = URLAuthenticationChallenge(protectionSpace: space, proposedCredential: nil, previousFailureCount: 0, failureResponse: nil, error: nil, sender: NoopChallengeSender())
             let answered = expectation(description: method)
             carrier.webView(carrier.hostedWebView, didReceive: challenge) { disposition, credential in

@@ -1493,7 +1493,7 @@ final class HarnessComposerFuzzTests: XCTestCase {
         "> > nested\n> outer", String(repeating: "Long pasted sentence number one. ", count: 40),
     ]
 
-    static let urls = ["https://telegram.org", "https://t.example/a", ""]
+    static let urls = ["https://phnogram.com", "https://t.example/a", ""]
 
     /// `replay` prints each step before running it (so a trap names it); a reducer turns this off.
     static var replayPrintsSteps = true
@@ -3644,7 +3644,7 @@ enum FuzzExternalPaste {
         Source(name: "rtfdText", items: { [["com.apple.flat-rtfd": rtf(styled(), type: .rtfd)]] }),
         Source(name: "htmlOnly", items: { [["public.html": html.data(using: .utf8) ?? Data()]] }),
         Source(name: "html+plain", items: { [["public.html": html.data(using: .utf8) ?? Data(), "public.utf8-plain-text": "Para bold it link\none\ntwo"]] }),
-        Source(name: "url", items: { [["public.url": URL(string: "https://telegram.org/blog")!, "public.utf8-plain-text": "https://telegram.org/blog"]] }),
+        Source(name: "url", items: { [["public.url": URL(string: "https://phnogram.com/blog")!, "public.utf8-plain-text": "https://phnogram.com/blog"]] }),
         Source(name: "twoTextItems", items: { [["public.utf8-plain-text": "first"], ["public.utf8-plain-text": "second"]] }),
         Source(name: "rtfdImage", items: { [["com.apple.flat-rtfd": rtf(withImage(), type: .rtfd)]] }),
         Source(name: "rtfColoured", items: { [["public.rtf": rtf(coloured())]] }),

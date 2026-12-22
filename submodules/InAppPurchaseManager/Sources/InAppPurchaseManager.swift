@@ -8,48 +8,48 @@ import TelegramUIPreferences
 import PersistentStringHash
 
 private let subscriptionProductIdentifiers = [
-    "org.telegram.telegramPremium.annual",
-    "org.telegram.telegramPremium.semiannual",
-    "org.telegram.telegramPremium.monthly"
+    "com.phnogram.telegramPremium.annual",
+    "com.phnogram.telegramPremium.semiannual",
+    "com.phnogram.telegramPremium.monthly"
 ]
 
 private let productIdentifiers = subscriptionProductIdentifiers + [
-    "org.telegram.telegramPremium.twelveMonths",
-    "org.telegram.telegramPremium.sixMonths",
-    "org.telegram.telegramPremium.threeMonths",
+    "com.phnogram.telegramPremium.twelveMonths",
+    "com.phnogram.telegramPremium.sixMonths",
+    "com.phnogram.telegramPremium.threeMonths",
 
-    "org.telegram.telegramPremium.threeMonths.code_x1",
-    "org.telegram.telegramPremium.sixMonths.code_x1",
-    "org.telegram.telegramPremium.twelveMonths.code_x1",
+    "com.phnogram.telegramPremium.threeMonths.code_x1",
+    "com.phnogram.telegramPremium.sixMonths.code_x1",
+    "com.phnogram.telegramPremium.twelveMonths.code_x1",
     
-    "org.telegram.telegramPremium.threeMonths.code_x5",
-    "org.telegram.telegramPremium.sixMonths.code_x5",
-    "org.telegram.telegramPremium.twelveMonths.code_x5",
+    "com.phnogram.telegramPremium.threeMonths.code_x5",
+    "com.phnogram.telegramPremium.sixMonths.code_x5",
+    "com.phnogram.telegramPremium.twelveMonths.code_x5",
     
-    "org.telegram.telegramPremium.threeMonths.code_x10",
-    "org.telegram.telegramPremium.sixMonths.code_x10",
-    "org.telegram.telegramPremium.twelveMonths.code_x10",
+    "com.phnogram.telegramPremium.threeMonths.code_x10",
+    "com.phnogram.telegramPremium.sixMonths.code_x10",
+    "com.phnogram.telegramPremium.twelveMonths.code_x10",
     
-    "org.telegram.telegramPremium.oneWeek.auth",
-    "org.telegram.telegramPremium.threeDays.auth",
+    "com.phnogram.telegramPremium.oneWeek.auth",
+    "com.phnogram.telegramPremium.threeDays.auth",
     
-    "org.telegram.telegramStars.topup.x15",
-    "org.telegram.telegramStars.topup.x25",
-    "org.telegram.telegramStars.topup.x50",
-    "org.telegram.telegramStars.topup.x75",
-    "org.telegram.telegramStars.topup.x100",
-    "org.telegram.telegramStars.topup.x150",
-    "org.telegram.telegramStars.topup.x250",
-    "org.telegram.telegramStars.topup.x350",
-    "org.telegram.telegramStars.topup.x500",
-    "org.telegram.telegramStars.topup.x750",
-    "org.telegram.telegramStars.topup.x1000",
-    "org.telegram.telegramStars.topup.x1500",
-    "org.telegram.telegramStars.topup.x2500",
-    "org.telegram.telegramStars.topup.x5000",
-    "org.telegram.telegramStars.topup.x10000",
-    "org.telegram.telegramStars.topup.x25000",
-    "org.telegram.telegramStars.topup.x35000"
+    "com.phnogram.telegramStars.topup.x15",
+    "com.phnogram.telegramStars.topup.x25",
+    "com.phnogram.telegramStars.topup.x50",
+    "com.phnogram.telegramStars.topup.x75",
+    "com.phnogram.telegramStars.topup.x100",
+    "com.phnogram.telegramStars.topup.x150",
+    "com.phnogram.telegramStars.topup.x250",
+    "com.phnogram.telegramStars.topup.x350",
+    "com.phnogram.telegramStars.topup.x500",
+    "com.phnogram.telegramStars.topup.x750",
+    "com.phnogram.telegramStars.topup.x1000",
+    "com.phnogram.telegramStars.topup.x1500",
+    "com.phnogram.telegramStars.topup.x2500",
+    "com.phnogram.telegramStars.topup.x5000",
+    "com.phnogram.telegramStars.topup.x10000",
+    "com.phnogram.telegramStars.topup.x25000",
+    "com.phnogram.telegramStars.topup.x35000"
 ]
 
 private extension NSDecimalNumber {

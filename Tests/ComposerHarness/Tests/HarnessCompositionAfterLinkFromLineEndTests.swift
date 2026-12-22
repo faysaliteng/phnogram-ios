@@ -63,7 +63,7 @@ final class HarnessCompositionAfterLinkFromLineEndTests: XCTestCase {
     }
 
     private func link(_ driver: EngineFuzzDriver) {
-        driver.root.linkPromptOverride = { _, _ in "https://telegram.org" }
+        driver.root.linkPromptOverride = { _, _ in "https://phnogram.com" }
         driver.host.panel.formatAttributesLink(driver.host.panel)
         driver.settle(0.2)
         driver.root.linkPromptOverride = nil
@@ -151,7 +151,7 @@ final class HarnessCompositionAfterLinkFromLineEndTests: XCTestCase {
         }
         textView.allowsEditingTextAttributes = true
         let text = NSMutableAttributedString(string: "nested\nopen\nclose", attributes: [.font: UIFont.systemFont(ofSize: 17.0)])
-        text.addAttribute(.link, value: "https://telegram.org", range: NSRange(location: 4, length: 12))
+        text.addAttribute(.link, value: "https://phnogram.com", range: NSRange(location: 4, length: 12))
         textView.attributedText = text
         _ = textView.becomeFirstResponder()
         HarnessEngine.settle(root, seconds: 0.05)

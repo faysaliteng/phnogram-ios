@@ -30,7 +30,7 @@ final class HarnessLinkRemovalColourTests: XCTestCase {
             verifier.restore()
             _ = driver.node.resignInputFirstResponder()
         }
-        HarnessComposerFuzzTests.perform(driver, start: start, ops: [.link("https://telegram.org", selecting: range), .link("", selecting: range)])
+        HarnessComposerFuzzTests.perform(driver, start: start, ops: [.link("https://phnogram.com", selecting: range), .link("", selecting: range)])
         return driver.engineVerifierViolations()
     }
 

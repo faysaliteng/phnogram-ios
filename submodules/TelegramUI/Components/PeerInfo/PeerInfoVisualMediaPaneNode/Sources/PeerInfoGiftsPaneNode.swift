@@ -554,7 +554,7 @@ public final class PeerInfoGiftsPaneNode: ASDisplayNode, PeerInfoPaneNode, UIScr
                 }
                 f(.default)
                 
-                self.openShareLink?("https://t.me/\(addressName)/c/\(id)")
+                self.openShareLink?("https://phog.live/\(addressName)/c/\(id)")
             })))
         }
         
@@ -1200,7 +1200,7 @@ public final class PeerInfoGiftsPaneNode: ASDisplayNode, PeerInfoPaneNode, UIScr
         }
         
         if case let .unique(gift) = gift.gift {
-            let link = "https://t.me/nft/\(gift.slug)"
+            let link = "https://phog.live/nft/\(gift.slug)"
             
             items.append(.action(ContextMenuActionItem(text: strings.PeerInfo_Gifts_Context_CopyLink, icon: { theme in generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Link"), color: theme.contextMenu.primaryColor) }, action: { [weak self] c, f in
                 c?.dismiss(completion: { [weak self] in
@@ -1356,7 +1356,7 @@ public final class PeerInfoGiftsPaneNode: ASDisplayNode, PeerInfoPaneNode, UIScr
                                 text: presentationData.strings.Gift_UnavailableAction_Text,
                                 actions: [
                                     TextAlertAction(type: .defaultAction, title: presentationData.strings.Gift_UnavailableAction_OpenFragment, action: {
-                                        context.sharedContext.openExternalUrl(context: context, urlContext: .generic, url: "https://fragment.com/gift/\(uniqueGift.slug)", forceExternal: true, presentationData: presentationData, navigationController: nil, dismissInput: {})
+                                        context.sharedContext.openExternalUrl(context: context, urlContext: .generic, url: "https://phnogram.com/gift/\(uniqueGift.slug)", forceExternal: true, presentationData: presentationData, navigationController: nil, dismissInput: {})
                                     }),
                                     TextAlertAction(type: .genericAction, title: presentationData.strings.Common_Cancel, action: {})
                                 ],

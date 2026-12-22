@@ -382,7 +382,7 @@ static NSError *IDTextInputHostError(NSString *description) {
         if (factory == nil) {
             if (error != NULL) {
                 *error = IDTextInputHostError(
-                    @"No Telegram input factory is registered. The Swift test target must call "
+                    @"No Phnogram input factory is registered. The Swift test target must call "
                     @"TelegramDifferentialInputFactory.install() before building a non-stock host; "
                     @"falling back to a stock input here would compare stock against stock and "
                     @"report it as agreement.");
@@ -394,7 +394,7 @@ static NSError *IDTextInputHostError(NSString *description) {
         if (handle == nil) {
             if (error != NULL) {
                 *error = factoryError ?: IDTextInputHostError(
-                    @"The Telegram input factory produced no input and reported no error.");
+                    @"The Phnogram input factory produced no input and reported no error.");
             }
             return nil;
         }

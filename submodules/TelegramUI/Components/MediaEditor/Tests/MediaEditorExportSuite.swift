@@ -4,7 +4,7 @@ import Postbox
 import TelegramCore
 @testable import MediaEditor
 
-let mediaEditorExportOutputDirectorySource = "MediaEditorExportHarness: TEST_UNDECLARED_OUTPUTS_DIR is absent, so NSTemporaryDirectory()/MediaEditorExportTests in the app data container (xcrun simctl get_app_container <udid> org.telegram.MediaEditorExportHarness data), copied to the host by Harness/run-export-harness.sh"
+let mediaEditorExportOutputDirectorySource = "MediaEditorExportHarness: TEST_UNDECLARED_OUTPUTS_DIR is absent, so NSTemporaryDirectory()/MediaEditorExportTests in the app data container (xcrun simctl get_app_container <udid> com.phnogram.MediaEditorExportHarness data), copied to the host by Harness/run-export-harness.sh"
 
 func mediaEditorExportOutputDirectory() -> URL {
     let url: URL

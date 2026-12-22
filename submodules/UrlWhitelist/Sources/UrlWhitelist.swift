@@ -2,11 +2,8 @@ import Foundation
 import UrlEscaping
 
 private let whitelistedHosts: Set<String> = Set([
-    "t.me",
-    "telegram.me",
-    "telegra.ph",
-    "telesco.pe",
-    "fragment.com"
+    "phog.live",
+    "phnogram.com"
 ])
 
 public func isConcealedUrlWhitelisted(_ url: URL) -> Bool {
@@ -19,7 +16,7 @@ public func isConcealedUrlWhitelisted(_ url: URL) -> Bool {
             return true
         }
     }
-    if let host = url.host?.lowercased(), host == "telegram.org" {
+    if let host = url.host?.lowercased(), host == "phnogram.com" {
         let whitelistedNativePrefixes: Set<String> = Set([
             "/blog/",
             "/tour/"
@@ -60,8 +57,8 @@ private let urlCharacters = CharacterSet(charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWX
 /// (`user[:password]@`) in front of its host, otherwise nil.
 ///
 /// A shared link has no use for one, and what precedes the `@` is what a reader takes for the
-/// destination: in `https://telegram.org∕test∕@evil.org` the `∕` (U+2215) are not slashes, so the
-/// authority runs on to the `@`, `telegram.org∕test∕` is the user name and the link opens evil.org.
+/// destination: in `https://phnogram.com∕test∕@evil.org` the `∕` (U+2215) are not slashes, so the
+/// authority runs on to the `@`, `phnogram.com∕test∕` is the user name and the link opens evil.org.
 /// Opening such a link is confirmed with a prompt showing `urlRemovingLoginPart` of it.
 ///
 /// The scheme is supplied and the address parsed exactly as in `canonicalExternalUrl`, so whenever

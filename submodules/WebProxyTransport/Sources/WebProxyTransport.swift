@@ -40,7 +40,7 @@ public final class WebProxyTransport: WebProxyCarrier {
         }
     }
 
-    private let queue = DispatchQueue(label: "org.telegram.WebProxyTransport")
+    private let queue = DispatchQueue(label: "com.phnogram.WebProxyTransport")
     private let statusPromise = ValuePromise<WebProxyCarrierStatus>(.inactive, ignoreRepeated: true)
 
     private var configuration: WebProxyConfiguration?

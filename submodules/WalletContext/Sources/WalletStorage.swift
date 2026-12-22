@@ -107,8 +107,8 @@ actor WalletEngineStorage {
     private let secretService: String
     private let journalService: String
 
-    static let descriptorServicePrefix = "org.telegram.ton-wallet.engine.v2.descriptor."
-    static let journalServicePrefix = "org.telegram.ton-wallet.engine.v2.journal."
+    static let descriptorServicePrefix = "com.phnogram.ton-wallet.engine.v2.descriptor."
+    static let journalServicePrefix = "com.phnogram.ton-wallet.engine.v2.journal."
 
     init(namespace: String) {
         self.namespace = namespace

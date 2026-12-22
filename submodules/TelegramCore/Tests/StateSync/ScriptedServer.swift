@@ -44,7 +44,7 @@ struct ScriptedRequest {
 /// from a per-test script and pushes updates through the real `NetworkEngineUpdateSink`.
 ///
 /// Threading follows the real engines. MtProtoKit completes requests and calls its sinks on MTProto's
-/// serial queue; the Rust engine on its session queue (`org.telegram.MTProtoRust.session`). Neither
+/// serial queue; the Rust engine on its session queue (`com.phnogram.MTProtoRust.session`). Neither
 /// ever completes a request inside `add`, and `Network.request` does not hop: it calls
 /// `subscriber.putNext` on whatever thread `completed` runs, and callers `deliverOn` themselves. So
 /// every completion and every sink call here leaves on `engineQueue`, in the order it was scheduled,

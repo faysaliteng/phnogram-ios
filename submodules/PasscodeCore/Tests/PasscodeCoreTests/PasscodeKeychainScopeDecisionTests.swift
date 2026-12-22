@@ -54,12 +54,12 @@ final class PasscodeKeychainScopeDecisionTests: XCTestCase {
     override func setUpWithError() throws {
         try super.setUpWithError()
         self.environment = PasscodeEnvironment()
-        try self.environment.configure(PasscodeConfiguration(appGroupIdentifier: "6N38VWS5BX.org.telegram.tests", processRole: .mainApp, keychainScope: "debug"), privateAccessGroup: { "6N38VWS5BX.org.telegram.tests" })
+        try self.environment.configure(PasscodeConfiguration(appGroupIdentifier: "6N38VWS5BX.com.phnogram.tests", processRole: .mainApp, keychainScope: "debug"), privateAccessGroup: { "6N38VWS5BX.com.phnogram.tests" })
         self.fake = FakeKeychain()
     }
 
     private func scoped(_ service: String) -> String {
-        return "org.telegram.scoped.debug/" + service
+        return "com.phnogram.scoped.debug/" + service
     }
 
     private func key(_ service: String, _ account: String) -> String {
@@ -77,7 +77,7 @@ final class PasscodeKeychainScopeDecisionTests: XCTestCase {
 
     func testWithoutAScopeNothingIsRead() throws {
         let environment = PasscodeEnvironment()
-        try environment.configure(PasscodeConfiguration(appGroupIdentifier: "6N38VWS5BX.org.telegram.tests", processRole: .mainApp), privateAccessGroup: { "6N38VWS5BX.org.telegram.tests" })
+        try environment.configure(PasscodeConfiguration(appGroupIdentifier: "6N38VWS5BX.com.phnogram.tests", processRole: .mainApp), privateAccessGroup: { "6N38VWS5BX.com.phnogram.tests" })
         self.addCredentialSet()
         XCTAssertEqual(PasscodeKeychainScope.migrateLegacyItems(passcodeService: self.passcode, walletServicePrefixes: self.prefixes, environment: environment, keychain: self.fake.keychain), .nothingToMigrate)
         XCTAssertEqual(self.fake.reads, [])
@@ -276,13 +276,13 @@ final class PasscodeKeychainScopeDecisionTests: XCTestCase {
 
     func testItemGroupsIgnoreScopedNames() {
         let groups = PasscodeKeychainScope.itemGroups([
-            (service: "org.telegram.scoped.debug/org.telegram.x.a", account: "scoped"),
-            (service: "org.telegram.x.a", account: "wallet"),
-            (service: "org.telegram.y", account: "other")
-        ], servicePrefixes: ["org.telegram.x.", "org.telegram."])
+            (service: "com.phnogram.scoped.debug/com.phnogram.x.a", account: "scoped"),
+            (service: "com.phnogram.x.a", account: "wallet"),
+            (service: "com.phnogram.y", account: "other")
+        ], servicePrefixes: ["com.phnogram.x.", "com.phnogram."])
         XCTAssertEqual(groups.map { group in group.name + ": " + group.items.map { $0.service + "|" + $0.account }.joined(separator: ",") }, [
-            "a: org.telegram.x.a|wallet",
-            "y: org.telegram.y|other"
+            "a: com.phnogram.x.a|wallet",
+            "y: com.phnogram.y|other"
         ])
     }
 

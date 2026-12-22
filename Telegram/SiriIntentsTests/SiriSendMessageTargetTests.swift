@@ -52,7 +52,7 @@ final class SiriSendMessageTargetTests: XCTestCase {
 
     func testUsersTheUserCannotWriteToAreRefused() {
         XCTAssertFalse(peerAcceptsSiriMessages(IntentMessageFixtures.user(1002, firstName: nil)), "deleted account")
-        XCTAssertFalse(peerAcceptsSiriMessages(IntentMessageFixtures.user(777000, firstName: "Telegram")), "service notifications")
+        XCTAssertFalse(peerAcceptsSiriMessages(IntentMessageFixtures.user(777000, firstName: "Phnogram")), "service notifications")
         let paid = CachedUserData().withUpdatedSendPaidMessageStars(StarsAmount(value: 5, nanos: 0))
         XCTAssertFalse(peerAcceptsSiriMessages(IntentMessageFixtures.user(1003, firstName: "Paid"), cachedData: paid, accountIsPremium: true), "paid messages, whatever the account")
         let premiumOnly = CachedUserData().withUpdatedFlags([.premiumRequired])

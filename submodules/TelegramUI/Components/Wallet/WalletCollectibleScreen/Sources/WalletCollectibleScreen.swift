@@ -100,7 +100,7 @@ private func walletCollectibleFragmentUrl(collectible: WalletContext.Collectible
     guard let encodedValue = value.addingPercentEncoding(withAllowedCharacters: allowedCharacters) else {
         return nil
     }
-    return "https://fragment.com/\(path)/\(encodedValue)"
+    return "https://phnogram.com/\(path)/\(encodedValue)"
 }
 
 private final class WalletCollectibleActionComponent: Component {
@@ -884,7 +884,7 @@ private final class WalletCollectibleContentComponent: Component {
             )
             var items: [ContextMenuItem] = []
             if component.collectible.kind == .gift, let slug = component.collectible.giftSlug {
-                let link = "https://t.me/nft/\(slug)"
+                let link = "https://phog.live/nft/\(slug)"
                 items.append(.action(ContextMenuActionItem(
                     text: environment.strings.Gift_View_Context_CopyLink,
                     icon: { theme in

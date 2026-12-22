@@ -4811,7 +4811,7 @@ final class PostboxImpl {
 }
 
 public class Postbox {
-    public static let sharedQueue = Queue(name: "org.telegram.postbox.Postbox")
+    public static let sharedQueue = Queue(name: "com.phnogram.postbox.Postbox")
     
     let queue: Queue
     private let impl: QueueLocalObject<PostboxImpl>

@@ -516,12 +516,12 @@ public func rustEngineOwnsThread(named name: String) -> Bool {
     return name.hasPrefix("mtproto-")
 }
 
-/// The bridge's own dispatch queues: `org.telegram.MTProtoRust.streams` (`RustStreamHost`),
+/// The bridge's own dispatch queues: `com.phnogram.MTProtoRust.streams` (`RustStreamHost`),
 /// `.carrier` (`RustCarrierStreams`), `.session` (each `RustNetworkSession`) and `.network`
 /// (`RustEngineRuntime`'s network watcher). A crash while one of them is the current queue is an engine
 /// crash, as for `rustEngineOwnsThread(named:)`.
 public func rustEngineOwnsQueue(label: String) -> Bool {
-    return label.hasPrefix("org.telegram.MTProtoRust.")
+    return label.hasPrefix("com.phnogram.MTProtoRust.")
 }
 
 /// Bits of `MTEvent.flags` for `MTEventKindAuthKeyCreated` (ABI 4): exactly one is set.

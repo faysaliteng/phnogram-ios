@@ -7,7 +7,7 @@ import SwiftSignalKit
 private final class QrStudioSwatchCache {
     static let shared = QrStudioSwatchCache()
 
-    private let queue = DispatchQueue(label: "org.telegram.QrStudio.swatches", qos: .userInitiated)
+    private let queue = DispatchQueue(label: "com.phnogram.QrStudio.swatches", qos: .userInitiated)
     private var images: [String: CGImage] = [:]
     private var pending: [String: [(CGImage) -> Void]] = [:]
 

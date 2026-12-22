@@ -846,7 +846,7 @@ private func extractAccountManagerState(records: AccountRecordsView<TelegramAcco
                 if parsed.scheme == nil || parsed.scheme!.isEmpty {
                     parsedUrl = URL(string: "https://\(url)")
                 }
-                if parsed.scheme == "tg" {
+                if parsed.scheme == "tg" || parsed.scheme == buildConfig.appSpecificUrlScheme {
                     return
                 }
             }

@@ -8,7 +8,7 @@ final class TextLinkAccessibilityTests: XCTestCase {
     private let urlKey = NSAttributedString.Key(rawValue: "TestURL")
 
     private func makeTextView() -> ImmediateTextView {
-        let text = NSMutableAttributedString(string: "Not on Telegram. ")
+        let text = NSMutableAttributedString(string: "Not on Phnogram. ")
         text.append(NSAttributedString(string: "Invite ", attributes: [self.urlKey: "invite"]))
         text.append(NSAttributedString(string: ">", attributes: [self.urlKey: "invite", .attachment: NSTextAttachment()]))
         let view = ImmediateTextView()
@@ -25,7 +25,7 @@ final class TextLinkAccessibilityTests: XCTestCase {
         let links = view.accessibilityLinks()
         XCTAssertEqual(links.map { $0.text }, ["Invite"])
         XCTAssertEqual(links.first?.index, 17)
-        XCTAssertEqual(view.accessibilityDisplayedText, "Not on Telegram. Invite")
+        XCTAssertEqual(view.accessibilityDisplayedText, "Not on Phnogram. Invite")
     }
 
     func testActivationFollowsTheFirstLink() {

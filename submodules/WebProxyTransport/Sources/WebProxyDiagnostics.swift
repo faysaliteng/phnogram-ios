@@ -21,7 +21,7 @@ enum WebProxyCarrierFailure: String {
 }
 
 enum WebProxyDiagnostics {
-    private static let log = OSLog(subsystem: "org.telegram.WebProxyTransport", category: "carrier")
+    private static let log = OSLog(subsystem: "com.phnogram.WebProxyTransport", category: "carrier")
 
     static func info(_ event: StaticString) {
         os_log(event, log: self.log, type: .info)

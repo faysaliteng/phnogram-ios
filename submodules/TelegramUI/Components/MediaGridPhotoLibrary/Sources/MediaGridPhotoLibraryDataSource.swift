@@ -534,7 +534,7 @@ public final class MediaGridPhotoLibraryDataSource: NSObject, MediaGridDataSourc
         var plan: ThumbnailFillPlan?
     }
 
-    private let changeQueue = DispatchQueue(label: "org.telegram.MediaGridPhotoLibrary.libraryChanges")
+    private let changeQueue = DispatchQueue(label: "com.phnogram.MediaGridPhotoLibrary.libraryChanges")
     private var observedFetchResult: PHFetchResult<PHAsset>
     private var observedCatalog = ThumbnailCatalog.empty
     private var observedCatalogGeneration = 0
@@ -801,7 +801,7 @@ public final class MediaGridPhotoLibraryDataSource: NSObject, MediaGridDataSourc
         }
     }
 
-    static let harvestQueue = DispatchQueue(label: "org.telegram.MediaGridPhotoLibrary.thumbnailHarvest", qos: .utility)
+    static let harvestQueue = DispatchQueue(label: "com.phnogram.MediaGridPhotoLibrary.thumbnailHarvest", qos: .utility)
 
     private func harvest(_ image: UIImage, id: String) {
         guard let filler = self.filler?.filler, let version = filler.harvestVersion(for: id) else {
@@ -823,7 +823,7 @@ public final class MediaGridPhotoLibraryDataSource: NSObject, MediaGridDataSourc
 
     public private(set) var harvests = 0
 
-    static let preparationQueue = DispatchQueue(label: "org.telegram.MediaGridPhotoLibrary.imagePreparation", qos: .userInitiated)
+    static let preparationQueue = DispatchQueue(label: "com.phnogram.MediaGridPhotoLibrary.imagePreparation", qos: .userInitiated)
     static let preparationMinPixels = 512 * 512
 
     static func enqueuePreparation<K, P, L>(_ image: UIImage, job: ImageLoadScheduler<K, P, L>.Job, attempt: Int, queue: DispatchQueue, prepare: @escaping (UIImage) -> UIImage, deliver: @escaping (UIImage) -> Void) {

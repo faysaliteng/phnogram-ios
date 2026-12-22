@@ -21,7 +21,7 @@ public final class CrashReportStore {
     }
 
     private let directory: URL
-    private let queue = DispatchQueue(label: "org.telegram.crash-reports")
+    private let queue = DispatchQueue(label: "com.phnogram.crash-reports")
     private let limit: Int
 
     public init(directory: URL, limit: Int = 10) {

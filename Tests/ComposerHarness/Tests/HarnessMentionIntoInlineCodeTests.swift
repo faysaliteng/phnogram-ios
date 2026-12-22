@@ -114,7 +114,7 @@ final class HarnessMentionIntoInlineCodeTests: XCTestCase {
         HarnessComposerFuzzTests.arrange(self.driver, Self.start)
         self.driver.setViewSelection(NSRange(location: 1, length: 6))
         self.driver.settle(0.1)
-        self.driver.root.linkPromptOverride = { _, _ in "https://telegram.org" }
+        self.driver.root.linkPromptOverride = { _, _ in "https://phnogram.com" }
         defer { self.driver.root.linkPromptOverride = nil }
         self.driver.host.panel.formatAttributesLink(self.driver.host.panel)
         self.driver.settle(0.2)

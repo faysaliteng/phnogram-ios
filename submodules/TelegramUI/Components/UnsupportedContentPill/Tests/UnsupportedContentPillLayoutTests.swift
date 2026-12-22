@@ -8,7 +8,7 @@ import UIKit
 // component takes resolved strings rather than a `PresentationStrings`.
 private let testStrings = UnsupportedContentPillStrings(
     title: "Unsupported message",
-    text: "Please update Telegram to view this message.",
+    text: "Please update Phnogram to view this message.",
     action: "Update"
 )
 

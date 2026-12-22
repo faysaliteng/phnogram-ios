@@ -174,7 +174,7 @@ public final class MessageWidgetStressRunner {
         return [
             "kit": ["version": self.kit.version, "commit": "v0.5.0"],
             "platform": "ios",
-            "client": "Telegram for iOS",
+            "client": "Phnogram for iOS",
             "clientBuild": "\(version) (\(build)), \(configuration)",
             "framework": "v0.5.0",
             "renderer": "telegram-native",

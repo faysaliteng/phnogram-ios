@@ -49,7 +49,7 @@ func withWalletOwnershipProofRequest<Value>(
             try validate()
             let startedAt = ProcessInfo.processInfo.systemUptime
             let challenge = try await challenge()
-            guard challenge.domain == "telegram.org", challenge.timestamp > 0 else {
+            guard challenge.domain == "phnogram.com", challenge.timestamp > 0 else {
                 throw WalletContext.WalletError.proofInvalid
             }
             guard challenge.expires > challenge.timestamp else { throw WalletContext.WalletError.proofExpired }

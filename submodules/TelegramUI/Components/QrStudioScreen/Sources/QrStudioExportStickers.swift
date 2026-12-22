@@ -71,7 +71,7 @@ func qrStudioExportCGImage(rgba data: Data, width: Int, height: Int, bytesPerRow
     return context.generateImage()?.cgImage
 }
 
-private let qrStudioExportDecodeQueue = Queue(name: "org.telegram.QrStudioExportDecode", qos: .userInitiated)
+private let qrStudioExportDecodeQueue = Queue(name: "com.phnogram.QrStudioExportDecode", qos: .userInitiated)
 
 func qrStudioDecodeExportSticker(context: AccountContext, file: TelegramMediaFile, pixelSide: Int, tint: UIColor?, firstFrameOnly: Bool) -> Signal<QrStudioExportSticker?, NoError> {
     let size = CGSize(width: CGFloat(pixelSide), height: CGFloat(pixelSide))

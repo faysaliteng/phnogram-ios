@@ -39,7 +39,7 @@ final class TelegramDifferentialHostTests: XCTestCase {
 
         XCTAssertEqual(host.kind, .reference)
         XCTAssertTrue(host.input is DocumentCanvasView,
-                      "the Telegram host's UITextInput witness must be the editor's canvas")
+                      "the Phnogram host's UITextInput witness must be the editor's canvas")
         XCTAssertNotNil(host.input.superview,
                         "the input must be in the view hierarchy the host built")
 
@@ -81,7 +81,7 @@ final class TelegramDifferentialHostTests: XCTestCase {
         XCTAssertThrowsError(try IDTextInputTestHost(kind: .reference, scenario: scenario)) { raised in
             let error = raised as NSError
             XCTAssertEqual(error.domain, IDTextInputTestHostErrorDomain)
-            XCTAssertTrue(error.localizedDescription.contains("No Telegram input factory is registered"),
+            XCTAssertTrue(error.localizedDescription.contains("No Phnogram input factory is registered"),
                           "the failure must name the missing factory: \(error.localizedDescription)")
         }
     }

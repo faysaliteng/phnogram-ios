@@ -136,7 +136,7 @@ NSDictionary<NSString *, NSString *> *IDTelegramDeclinedComparisonFieldReasons(v
     dispatch_once(&onceToken, ^{
         reasons = @{
             @"storageMutationTrace":
-                @"Telegram has no single NSTextStorage (limitation 1). `observedTextStorage` is a "
+                @"Phnogram has no single NSTextStorage (limitation 1). `observedTextStorage` is a "
                 @"READ-ONLY PULL PROJECTION whose -refresh swaps its backing outright instead of "
                 @"mutating an NSMutableAttributedString, so it can never post "
                 @"NSTextStorageDidProcessEditingNotification and the recorder's observer can never "

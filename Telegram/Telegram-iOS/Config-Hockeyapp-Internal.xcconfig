@@ -1,1 +1,1 @@
-#include "../../Telegram-iOS-Shared/Config/Hockeyapp-Internal/Config.xcconfig"
+// Settings come from phnogram/configuration.json.

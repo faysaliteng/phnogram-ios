@@ -40,7 +40,7 @@ final class HarnessFragmentPasteIntoPullQuoteTests: XCTestCase {
         HarnessEngine.settle(root)
         _ = textView.perform(#selector(UIResponderStandardEditActions.copy(_:)), with: nil)
         HarnessEngine.settle(root)
-        XCTAssertNotNil(UIPasteboard.general.data(forPasteboardType: "org.telegram.richtexteditor.fragment"),
+        XCTAssertNotNil(UIPasteboard.general.data(forPasteboardType: "com.phnogram.richtexteditor.fragment"),
                         "precondition: the copy did not put the editor's fragment on the pasteboard")
 
         node.selectedRange = NSRange(location: caret, length: 0)

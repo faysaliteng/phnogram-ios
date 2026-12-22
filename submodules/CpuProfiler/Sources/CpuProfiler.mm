@@ -383,7 +383,7 @@ std::atomic<bool> profilerIsRunning{false};
     // User-interactive so the sampler itself is not the thread that gets descheduled
     // when the device is busy — which is exactly when a profile is being taken.
     dispatch_queue_attr_t attributes = dispatch_queue_attr_make_with_qos_class(DISPATCH_QUEUE_SERIAL, QOS_CLASS_USER_INTERACTIVE, 0);
-    dispatch_queue_t queue = dispatch_queue_create("org.telegram.CpuProfiler", attributes);
+    dispatch_queue_t queue = dispatch_queue_create("com.phnogram.CpuProfiler", attributes);
     dispatch_async(queue, ^{
         NSString *report = runProfile(duration, sampleRate);
         profilerIsRunning.store(false);

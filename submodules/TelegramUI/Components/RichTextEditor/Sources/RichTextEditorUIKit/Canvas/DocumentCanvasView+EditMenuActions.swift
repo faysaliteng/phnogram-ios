@@ -41,7 +41,7 @@ extension DocumentCanvasView {
     }
 
     private func formatMenu() -> UIMenu {
-        UIMenu(title: editMenuStrings.format, identifier: UIMenu.Identifier("org.telegram.RichTextEditor.format"), children: [
+        UIMenu(title: editMenuStrings.format, identifier: UIMenu.Identifier("com.phnogram.RichTextEditor.format"), children: [
             UIAction(title: editMenuStrings.bold) { [weak self] _ in self?.toggleBold() },
             UIAction(title: editMenuStrings.italic) { [weak self] _ in self?.toggleItalic() },
             UIAction(title: editMenuStrings.underline) { [weak self] _ in self?.toggleUnderline() },

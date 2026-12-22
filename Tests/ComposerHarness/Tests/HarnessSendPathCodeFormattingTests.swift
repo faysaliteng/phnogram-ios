@@ -135,7 +135,7 @@ final class HarnessSendPathCodeFormattingTests: XCTestCase {
         self.driver.arrange(Self.start)
         self.driver.setViewSelection(Self.value)
         self.driver.settle(0.1)
-        self.driver.root.linkPromptOverride = { _, _ in "https://telegram.org" }
+        self.driver.root.linkPromptOverride = { _, _ in "https://phnogram.com" }
         self.driver.host.panel.formatAttributesLink(self.driver.host.panel)
         self.driver.settle(0.2)
         let model = self.driver.model()

@@ -174,7 +174,7 @@ final class RustNetworkSession: NetworkEngineSession, RustEngineEventHandler {
         self.runsPfs = rustEngineRunsPfs(isCdn: self.isCdn, useTempAuthKeys: context.useTempAuthKeys, publicKeyCount: serverPublicKeys.count)
         self.requiredAuthToken = self.requiresForeignAuthToken ? (datacenterId as NSNumber) : nil
 
-        self.queue = Queue(name: "org.telegram.MTProtoRust.session")
+        self.queue = Queue(name: "com.phnogram.MTProtoRust.session")
         self.mailbox = RustEngineMailbox(queue: self.queue)
         self.listener = RustContextListener(queue: self.queue)
         self.usageManager = usageCalculationInfo.flatMap { MTNetworkUsageManager(info: $0) }

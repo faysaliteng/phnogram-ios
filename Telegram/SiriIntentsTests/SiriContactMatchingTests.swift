@@ -6,7 +6,7 @@ import Postbox
 @testable import IntentsExtensionLib
 
 /// Which Telegram user a contact Siri picked from the address book stands for
-/// (bugs.telegram.org/c/251). Siri hands over the device contact; its numbers are compared with
+/// (bugs.phnogram.com/c/251). Siri hands over the device contact; its numbers are compared with
 /// the Telegram contacts', and a number saved in national format ("600 00 00 00" rather than
 /// "+34 600 00 00 00") carries no country code for any comparison of digits to find.
 final class SiriContactMatchingTests: XCTestCase {
@@ -61,7 +61,7 @@ final class SiriContactMatchingTests: XCTestCase {
         let contact = CNMutableContact()
         contact.phoneNumbers = numbers.map { CNLabeledValue(label: CNLabelPhoneNumberMobile, value: CNPhoneNumber(stringValue: $0)) }
         if let telegramLink {
-            contact.urlAddresses = [CNLabeledValue(label: "Telegram", value: telegramLink as NSString)]
+            contact.urlAddresses = [CNLabeledValue(label: "Phnogram", value: telegramLink as NSString)]
         }
         return matchingDeviceContact(contact)
     }
@@ -131,7 +131,7 @@ final class SiriContactMatchingTests: XCTestCase {
     func testExplicitTelegramLinkIsTheFirstCandidate() {
         self.recordImport(of: "600 00 00 00", as: self.juan.id, localIdentifiers: [])
 
-        let result = self.match(self.deviceContact(numbers: ["600 00 00 00"], telegramLink: "https://t.me/@id\(self.marie.id.id._internalGetInt64Value())"))
+        let result = self.match(self.deviceContact(numbers: ["600 00 00 00"], telegramLink: "https://phog.live/@id\(self.marie.id.id._internalGetInt64Value())"))
 
         XCTAssertEqual(result.map(\.1), [self.marie.id, self.juan.id])
     }

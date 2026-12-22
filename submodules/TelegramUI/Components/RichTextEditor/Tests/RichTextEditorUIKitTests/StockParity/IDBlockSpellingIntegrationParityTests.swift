@@ -260,7 +260,7 @@ final class IDBlockSpellingIntegrationParityTests: XCTestCase {
             stockReading.misspelledPixels > 3,
             "[ORACLE UNAVAILABLE — NOT CERTIFIED] stock UITextView painted no misspelling marker in "
             + "this test host (\(stockReading.misspelledPixels) red px under \"\(misspelled)\"), so "
-            + "there is no oracle to certify either Telegram backend against. Three arms all "
+            + "there is no oracle to certify either Phnogram backend against. Three arms all "
             + "reading zero would compare EQUAL and report a meaningless pass, which is why this "
             + "declines to run rather than passing. The instrument is NOT the cause: "
             + "test_0_calibration… proves the pixel counter sees a known red underline. This is an "
@@ -439,7 +439,7 @@ final class IDBlockSpellingIntegrationParityTests: XCTestCase {
         try XCTSkipUnless(
             stockReading.misspelledFlagged == "true",
             "[ORACLE UNAVAILABLE — NOT CERTIFIED] the stock temporary-annotation signal did not "
-            + "fire for \"\(misspelled)\", so there is nothing to certify either Telegram backend "
+            + "fire for \"\(misspelled)\", so there is nothing to certify either Phnogram backend "
             + "against. IDSpellingOracleFeasibilityTests measures this signal directly; if this "
             + "skip fires, read that suite's failures first — it names the pipeline step that "
             + "stopped.")

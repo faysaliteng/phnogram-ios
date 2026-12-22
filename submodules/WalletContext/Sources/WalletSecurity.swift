@@ -62,7 +62,7 @@ public struct WalletSecretEnvelope: Codable, Equatable, Sendable {
 
 @available(macOS 10.15, *)
 enum WalletVault {
-    static let envelopeServicePrefix = "org.telegram.ton-wallet.vault.v1.envelope."
+    static let envelopeServicePrefix = "com.phnogram.ton-wallet.vault.v1.envelope."
 
     static func service(namespace: String) -> String { self.envelopeServicePrefix + namespace }
 
@@ -93,7 +93,7 @@ enum WalletVault {
         return try envelope.decrypt(vaultId: namespace, access: access)
     }
 
-    static let unscopedServicePrefix = "org.telegram.ton-wallet."
+    static let unscopedServicePrefix = "com.phnogram.ton-wallet."
 
     static func servicePrefix(environment: PasscodeEnvironment) -> String {
         #if os(macOS)
@@ -344,7 +344,7 @@ final class WalletAuthorizationContext: @unchecked Sendable {
     }
 }
 
-public let walletBiometricKeychainService = "org.telegram.ton-wallet.vault.v1.biometric"
+public let walletBiometricKeychainService = "com.phnogram.ton-wallet.vault.v1.biometric"
 
 @available(macOS 10.15, *)
 public struct WalletProtectionSettings: Equatable, Sendable {

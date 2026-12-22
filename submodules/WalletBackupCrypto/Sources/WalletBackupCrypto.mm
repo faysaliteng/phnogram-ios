@@ -7,7 +7,7 @@
 #include <cstdint>
 #include <string>
 
-NSErrorDomain const WalletBackupCryptoErrorDomain = @"org.telegram.wallet-backup-crypto";
+NSErrorDomain const WalletBackupCryptoErrorDomain = @"com.phnogram.wallet-backup-crypto";
 
 namespace {
 

@@ -64,7 +64,7 @@ enum HarnessEdited {
         return self.run(text) { $0.entity = .date(timestamp) }
     }
 
-    static func url(_ text: String, _ url: String = "https://telegram.org") -> ChatInputRun {
+    static func url(_ text: String, _ url: String = "https://phnogram.com") -> ChatInputRun {
         return self.run(text) { $0.entity = .url(url) }
     }
 

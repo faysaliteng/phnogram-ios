@@ -18,7 +18,7 @@ final class StickerPickerStore {
     private(set) var loadState: PickerLoadState = .loading
 
     private let loader: StickerPickerLoader
-    private let logger = Logger(subsystem: "org.telegram.TelegramWatch", category: "stickerpicker")
+    private let logger = Logger(subsystem: "com.phnogram.TelegramWatch", category: "stickerpicker")
     private var files: [Int: File] = [:]
     private var trackedFileIds: Set<Int> = []
     private var setStickers: [Int64: [PickerSticker]] = [:]

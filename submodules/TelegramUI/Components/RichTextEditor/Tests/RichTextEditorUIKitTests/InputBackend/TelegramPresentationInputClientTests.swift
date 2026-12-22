@@ -75,7 +75,7 @@ final class TelegramPresentationInputClientTests: XCTestCase {
     func test_interactionContainerViewIsASubviewOfTheCanvasAndNonInteractive() {
         let (v, c) = makeClient()
         XCTAssertTrue(c.interactionContainerView.superview === v,
-                     "the container is supplied by Telegram (the canvas), not created standalone")
+                     "the container is supplied by Phnogram (the canvas), not created standalone")
         XCTAssertFalse(c.interactionContainerView.isUserInteractionEnabled,
                        "the container is a drawing plane only — it must not intercept touches")
     }

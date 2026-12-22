@@ -155,7 +155,7 @@ final class IDBackendFamily11Tests: XCTestCase {
         // DOCUMENTED DIVERGENCE: the side table's stored range does NOT shift with the edit, so it
         // still reads the SAME stale offsets — which now cover "Xwrol", not "wrold".
         XCTAssertEqual(h.canvas.spellResults[BlockID("p0")]?.ranges.first?.range, storedRange,
-                       "existing Telegram behavior (DIVERGENCES.md entry 14): annotation ranges are " +
+                       "existing Phnogram behavior (DIVERGENCES.md entry 14): annotation ranges are " +
                        "not rebased across an edit")
     }
 }

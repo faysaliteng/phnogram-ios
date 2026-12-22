@@ -297,7 +297,7 @@ static NSString *IDHostKindName(IDTextInputHostKind kind) {
         IDTelegramInlineTraitToggle toggle = self.host.id_inlineTraitToggle;
         if (toggle == nil) {
             return [self fail:error index:index
-                  description:@"The Telegram host offers no inline-trait toggle; the factory must "
+                  description:@"The Phnogram host offers no inline-trait toggle; the factory must "
                               @"register one. Skipping the toggle would let the arm agree with "
                               @"stock by never having formatted anything."];
         }

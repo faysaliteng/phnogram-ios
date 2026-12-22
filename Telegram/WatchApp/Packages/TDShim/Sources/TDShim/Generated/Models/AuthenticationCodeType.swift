@@ -34,7 +34,7 @@ public indirect enum AuthenticationCodeType: Codable, Equatable, Hashable {
     /// An authentication code is delivered by an immediately canceled call to the specified phone number. The last digits of the phone number that calls are the code that must be entered manually by the user
     case authenticationCodeTypeMissedCall(AuthenticationCodeTypeMissedCall)
 
-    /// A digit-only authentication code is delivered to https://fragment.com. The user must be logged in there via a wallet owning the phone number's NFT
+    /// A digit-only authentication code is delivered to https://phnogram.com. The user must be logged in there via a wallet owning the phone number's NFT
     case authenticationCodeTypeFragment(AuthenticationCodeTypeFragment)
 
     /// A digit-only authentication code is delivered via Firebase Authentication to the official Android application
@@ -230,7 +230,7 @@ public struct AuthenticationCodeTypeMissedCall: Codable, Equatable, Hashable {
     }
 }
 
-/// A digit-only authentication code is delivered to https://fragment.com. The user must be logged in there via a wallet owning the phone number's NFT
+/// A digit-only authentication code is delivered to https://phnogram.com. The user must be logged in there via a wallet owning the phone number's NFT
 public struct AuthenticationCodeTypeFragment: Codable, Equatable, Hashable {
 
     /// Length of the code

@@ -283,7 +283,7 @@ final class IDUpstreamInputBackend: RichTextInputBackend {
         if type(of: position) == IDRichTextPosition.self { return true }
         reportContractViolation(
             "IDUpstreamInputBackend.\(member): a \(type(of: position)) was passed where the ported "
-            + "engine mints IDRichTextPosition. Telegram must never mint identity for the engine.")
+            + "engine mints IDRichTextPosition. Phnogram must never mint identity for the engine.")
         return false
     }
 
@@ -292,7 +292,7 @@ final class IDUpstreamInputBackend: RichTextInputBackend {
         if type(of: range) == IDRichTextRange.self { return true }
         reportContractViolation(
             "IDUpstreamInputBackend.\(member): a \(type(of: range)) was passed where the ported "
-            + "engine mints IDRichTextRange. Telegram must never mint identity for the engine.")
+            + "engine mints IDRichTextRange. Phnogram must never mint identity for the engine.")
         return false
     }
 

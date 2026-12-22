@@ -97,7 +97,7 @@ enum RustNetworkIdentity {
 
     private static func serviceRouters() -> [(interface: String, router: String, hardware: String?)] {
         #if os(macOS)
-        guard let store = SCDynamicStoreCreate(nil, "Telegram" as CFString, nil, nil), let keys = SCDynamicStoreCopyKeyList(store, "State:/Network/Service/[^/]+/IPv4" as CFString) as? [String] else {
+        guard let store = SCDynamicStoreCreate(nil, "Phnogram" as CFString, nil, nil), let keys = SCDynamicStoreCopyKeyList(store, "State:/Network/Service/[^/]+/IPv4" as CFString) as? [String] else {
             return []
         }
         return keys.compactMap { key in
@@ -142,7 +142,7 @@ final class RustNetworkWatcher {
     func start() {
         #if os(macOS)
         var context = SCDynamicStoreContext(version: 0, info: Unmanaged.passUnretained(self).toOpaque(), retain: nil, release: nil, copyDescription: nil)
-        guard let store = SCDynamicStoreCreate(nil, "Telegram" as CFString, { _, _, info in
+        guard let store = SCDynamicStoreCreate(nil, "Phnogram" as CFString, { _, _, info in
             guard let info = info else {
                 return
             }

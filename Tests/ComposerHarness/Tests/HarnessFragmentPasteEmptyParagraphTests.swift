@@ -62,7 +62,7 @@ final class HarnessFragmentPasteEmptyParagraphTests: XCTestCase {
         HarnessEngine.settle(root)
         XCTAssertEqual(node.selectedRange, NSRange(location: 0, length: 0),
                        "precondition: the cut did not leave the caret in the emptied first paragraph")
-        XCTAssertNotNil(UIPasteboard.general.data(forPasteboardType: "org.telegram.richtexteditor.fragment"),
+        XCTAssertNotNil(UIPasteboard.general.data(forPasteboardType: "com.phnogram.richtexteditor.fragment"),
                         "precondition: the cut did not put the editor's fragment on the pasteboard")
 
         _ = textView.perform(#selector(UIResponderStandardEditActions.paste(_:)), with: nil)

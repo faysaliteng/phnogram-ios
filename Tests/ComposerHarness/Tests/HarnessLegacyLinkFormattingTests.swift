@@ -8,7 +8,7 @@ import ChatInputTextNode
 /// text, and inside a QUOTE that includes the quote itself, so the quote is cut in three and line
 /// breaks are inserted into the text:
 ///
-///     "The quick brown fox…" → "quick brown" Bold → select "quick" → Link https://telegram.org
+///     "The quick brown fox…" → "quick brown" Bold → select "quick" → Link https://phnogram.com
 ///       legacy: [url] "quick" [b] " brown"          ← "quick" is no longer bold
 ///       engine: [b,url] "quick" [b] " brown"
 ///
@@ -50,10 +50,10 @@ final class HarnessLegacyLinkFormattingTests: XCTestCase {
         value.host.panel.formatAttributesBold(self)
         HarnessEngine.settle(value.root)
         HarnessLegacy.select(value, NSRange(location: 4, length: 5))
-        self.link(value, "https://telegram.org")
+        self.link(value, "https://phnogram.com")
 
         let content = HarnessLegacy.content(value)
-        XCTAssertEqual(HarnessLegacy.text(in: content, where: { $0.entity == .url("https://telegram.org") }), "quick",
+        XCTAssertEqual(HarnessLegacy.text(in: content, where: { $0.entity == .url("https://phnogram.com") }), "quick",
                        "precondition: the link was not applied: \(content.blocks)")
         XCTAssertEqual(HarnessLegacy.text(in: content, where: { $0.bold }), "quick brown",
                        "Link stripped the bold from the linked text: \(content.blocks)")
@@ -73,14 +73,14 @@ final class HarnessLegacyLinkFormattingTests: XCTestCase {
         }
 
         HarnessLegacy.select(value, NSRange(location: 24, length: 9))
-        self.link(value, "https://telegram.org")
+        self.link(value, "https://phnogram.com")
 
         let content = HarnessLegacy.content(value)
         XCTAssertEqual(content.plainText, "First paragraph.\nSecond paragraph.",
                        "Link inside a quote changed the text: \(content.blocks)")
         XCTAssertEqual(content.blocks.count, 2, "Link inside a quote split the quote: \(content.blocks)")
         if content.blocks.count == 2, case let .blockQuote(quote) = content.blocks[1] {
-            XCTAssertEqual(HarnessLegacy.text(in: quote.content, where: { $0.entity == .url("https://telegram.org") }), "paragraph",
+            XCTAssertEqual(HarnessLegacy.text(in: quote.content, where: { $0.entity == .url("https://phnogram.com") }), "paragraph",
                            "the link is not inside the quote: \(content.blocks)")
         } else {
             XCTFail("the second block is no longer a quote: \(content.blocks)")

@@ -230,7 +230,7 @@ private func passTransitGlyph(_ type: PassTransitType) -> CGImage? {
     return UIImage(systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 56.0, weight: .regular))?.cgImage
 }
 
-private let passRenderingQueue = Queue(name: "org.telegram.passRendering", qos: .utility)
+private let passRenderingQueue = Queue(name: "com.phnogram.passRendering", qos: .utility)
 
 private func fetchPassImageRepresentation(resourceData: MediaResourceData, representation: CachedPassImageRepresentation) -> Signal<CachedMediaResourceRepresentationResult, NoError> {
     return Signal({ subscriber in

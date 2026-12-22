@@ -17,9 +17,9 @@ final class PasscodeKeychainScopeTests: XCTestCase {
         let id = UUID().uuidString
         self.scope = "tests-\(id)"
         self.account = "tests-\(id)"
-        self.passcodeService = "org.telegram.tests.\(id).passcode"
-        self.walletPrefix = "org.telegram.tests.\(id).wallet."
-        self.biometricService = "org.telegram.tests.\(id).biometric"
+        self.passcodeService = "com.phnogram.tests.\(id).passcode"
+        self.walletPrefix = "com.phnogram.tests.\(id).wallet."
+        self.biometricService = "com.phnogram.tests.\(id).biometric"
         try XCTSkipUnless(PasscodeKeychainScope.isDefaultKeychainUnlocked(), "The default keychain is locked")
         self.environment = try self.makeEnvironment(scope: self.scope)
     }
@@ -48,7 +48,7 @@ final class PasscodeKeychainScopeTests: XCTestCase {
 
     private func makeEnvironment(scope: String?) throws -> PasscodeEnvironment {
         let environment = PasscodeEnvironment()
-        try environment.configure(PasscodeConfiguration(appGroupIdentifier: "6N38VWS5BX.org.telegram.tests", processRole: .mainApp, biometricKeychainService: self.biometricService, keychainScope: scope), privateAccessGroup: { "6N38VWS5BX.org.telegram.tests" })
+        try environment.configure(PasscodeConfiguration(appGroupIdentifier: "6N38VWS5BX.com.phnogram.tests", processRole: .mainApp, biometricKeychainService: self.biometricService, keychainScope: scope), privateAccessGroup: { "6N38VWS5BX.com.phnogram.tests" })
         return environment
     }
 
@@ -98,7 +98,7 @@ final class PasscodeKeychainScopeTests: XCTestCase {
     }
 
     private func scoped(_ service: String) -> String {
-        return "org.telegram.scoped.\(self.scope)/" + service
+        return "com.phnogram.scoped.\(self.scope)/" + service
     }
 
     private func migrate(environment: PasscodeEnvironment? = nil) -> PasscodeKeychainScope.Migration {
@@ -106,20 +106,20 @@ final class PasscodeKeychainScopeTests: XCTestCase {
     }
 
     func testServicesCarryTheScope() throws {
-        XCTAssertEqual(PasscodeKeychainScope.service("svc", environment: self.environment), "org.telegram.scoped.\(self.scope)/svc")
+        XCTAssertEqual(PasscodeKeychainScope.service("svc", environment: self.environment), "com.phnogram.scoped.\(self.scope)/svc")
         XCTAssertEqual(PasscodeKeychainScope.service("svc", environment: try self.makeEnvironment(scope: nil)), "svc")
         XCTAssertEqual(PasscodeKeychainScope.service("svc", environment: try self.makeEnvironment(scope: "")), "svc")
-        XCTAssertFalse(PasscodeKeychainScope.service("org.telegram.ton-wallet.vault", environment: self.environment).hasPrefix("org.telegram.ton-wallet."))
+        XCTAssertFalse(PasscodeKeychainScope.service("com.phnogram.ton-wallet.vault", environment: self.environment).hasPrefix("com.phnogram.ton-wallet."))
     }
 
     func testScopedNamesNeverMatchAnotherScopesFilter() throws {
         let debug = try self.makeEnvironment(scope: "debug")
         let release = try self.makeEnvironment(scope: nil)
-        let debugItem = PasscodeKeychainScope.service("org.telegram.ton-wallet.vault.v1.envelope.ns", environment: debug)
-        let releaseItem = PasscodeKeychainScope.service("org.telegram.ton-wallet.vault.v1.envelope.ns", environment: release)
-        let otherScopeItem = "org.telegram.scoped.other/org.telegram.ton-wallet.vault.v1.envelope.ns"
-        let debugFilter = PasscodeKeychainScope.service("org.telegram.ton-wallet.", environment: debug)
-        let releaseFilter = PasscodeKeychainScope.service("org.telegram.ton-wallet.", environment: release)
+        let debugItem = PasscodeKeychainScope.service("com.phnogram.ton-wallet.vault.v1.envelope.ns", environment: debug)
+        let releaseItem = PasscodeKeychainScope.service("com.phnogram.ton-wallet.vault.v1.envelope.ns", environment: release)
+        let otherScopeItem = "com.phnogram.scoped.other/com.phnogram.ton-wallet.vault.v1.envelope.ns"
+        let debugFilter = PasscodeKeychainScope.service("com.phnogram.ton-wallet.", environment: debug)
+        let releaseFilter = PasscodeKeychainScope.service("com.phnogram.ton-wallet.", environment: release)
         XCTAssertTrue(debugItem.hasPrefix(debugFilter))
         XCTAssertFalse(releaseItem.hasPrefix(debugFilter))
         XCTAssertFalse(otherScopeItem.hasPrefix(debugFilter))

@@ -182,7 +182,7 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
         let stockRecorder = IDTextInputStateRecorder(host: stock)
         defer { stockRecorder.detach() }
         XCTAssertEqual(stockRecorder.capturePhase("p").state["selection"] as? [String: Int],
-                       selection, "mapped Telegram selection must equal stock's, exactly")
+                       selection, "mapped Phnogram selection must equal stock's, exactly")
     }
 
     /// A RANGED selection spanning the boundary: length must be the character count, not the slot

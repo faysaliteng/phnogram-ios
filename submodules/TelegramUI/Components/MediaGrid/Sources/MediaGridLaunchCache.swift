@@ -93,7 +93,7 @@ public final class MediaGridLaunchCache {
     private var state = LoadState.idle
     private var order: [StoredEntry] = []
     private var entries: [String: Entry] = [:]
-    private let ioQueue = DispatchQueue(label: "org.telegram.MediaGrid.launchCache", qos: .utility)
+    private let ioQueue = DispatchQueue(label: "com.phnogram.MediaGrid.launchCache", qos: .utility)
     private var measuredLoadDuration: CFTimeInterval = 0.0
     var willDecode: (() -> Void)?
     var willInstall: (() -> Void)?

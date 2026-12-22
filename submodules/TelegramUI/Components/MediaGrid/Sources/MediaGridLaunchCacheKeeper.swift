@@ -142,7 +142,7 @@ public final class MediaGridLaunchMatch {
     private var storedResult: Result?
     private var storedHead: [Key]?
 
-    public static let defaultQueue = DispatchQueue(label: "org.telegram.MediaGrid.launchMatch", qos: .userInteractive)
+    public static let defaultQueue = DispatchQueue(label: "com.phnogram.MediaGrid.launchMatch", qos: .userInteractive)
 
     public init(cache: MediaGridLaunchCache, queue: DispatchQueue = MediaGridLaunchMatch.defaultQueue, readHead: @escaping () -> [Key]) {
         self.cache = cache

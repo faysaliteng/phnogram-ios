@@ -225,7 +225,7 @@ final class PasskeysScreenComponent: Component {
                     }
                     if let credentialId = decodeBase64(passkey.id) {
                         do {
-                            try await updater.reportUnknownPublicKeyCredential(relyingPartyIdentifier: "telegram.org", credentialID: credentialId)
+                            try await updater.reportUnknownPublicKeyCredential(relyingPartyIdentifier: "phnogram.com", credentialID: credentialId)
                         } catch let e {
                             Logger.shared.log("Passkeys", "reportUnknownPublicKeyCredential error: \(e)")
                         }

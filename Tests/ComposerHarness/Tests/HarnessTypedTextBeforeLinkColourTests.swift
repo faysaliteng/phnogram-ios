@@ -34,7 +34,7 @@ final class HarnessTypedTextBeforeLinkColourTests: XCTestCase {
 
     private static func linked() -> ChatInputContent {
         var link = ChatInputInlineAttributes()
-        link.entity = .url("https://telegram.org")
+        link.entity = .url("https://phnogram.com")
         return ChatInputContent(blocks: [.paragraph(ChatInputParagraph(style: .body, list: nil, runs: [ChatInputRun(text: "Al", attributes: link), ChatInputRun(text: " said")]))])
     }
 

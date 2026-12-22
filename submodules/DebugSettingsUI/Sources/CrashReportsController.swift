@@ -18,7 +18,7 @@ import BuildConfig
 import AppBundle
 
 private let crashReportBot = "iOSCrashReportsBot"
-private let crashReportWorkQueue = DispatchQueue(label: "org.telegram.crash-report-ui", qos: .utility)
+private let crashReportWorkQueue = DispatchQueue(label: "com.phnogram.crash-report-ui", qos: .utility)
 
 private struct CrashReportItemTag: ItemListItemTag {
     let id: String
@@ -154,7 +154,7 @@ private final class CrashReportActions {
         guard self.canPresent, let sourceNode = self.reportNode(report.id) else { return }
         let data = self.sharedContext.currentPresentationData.with { $0 }
         let items: [ContextMenuItem] = [
-            .action(ContextMenuActionItem(text: "Send to Telegram Team", icon: { theme in
+            .action(ContextMenuActionItem(text: "Send to Phnogram Team", icon: { theme in
                 return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Forward"), color: theme.contextMenu.primaryColor)
             }, action: { controller, _ in
                 controller?.dismiss(completion: {
@@ -220,7 +220,7 @@ private final class CrashReportActions {
     private func share(_ report: CrashReport) {
         guard self.canPresent, !self.busy else { return }
         guard let context = self.context else {
-            self.alert("Sign In Required", "Sign in to a Telegram account to share this log.")
+            self.alert("Sign In Required", "Sign in to a Phnogram account to share this log.")
             return
         }
         let controller = self.sharedContext.makePeerSelectionController(PeerSelectionControllerParams(context: context, filter: [.onlyWriteable, .excludeDisabled, .excludeSecretChats]))
@@ -239,7 +239,7 @@ private final class CrashReportActions {
     func confirmSend(_ report: CrashReport) {
         guard self.canPresent, !self.busy else { return }
         guard let context = self.context else {
-            self.alert("Sign In Required", "Sign in to a Telegram account to send this log.")
+            self.alert("Sign In Required", "Sign in to a Phnogram account to send this log.")
             return
         }
         self.busy = true
@@ -343,7 +343,7 @@ private final class CrashReportActions {
                             self.alert("Could Not Queue Log", "Please try again. The log remains saved on this device.")
                             return
                         }
-                        self.show(UndoOverlayController(presentationData: self.sharedContext.currentPresentationData.with { $0 }, content: .succeed(text: toTelegramTeam ? "Thank you for helping make Telegram better!" : "Log shared", timeout: nil, customUndoText: nil), action: { _ in
+                        self.show(UndoOverlayController(presentationData: self.sharedContext.currentPresentationData.with { $0 }, content: .succeed(text: toTelegramTeam ? "Thank you for helping make Phnogram better!" : "Log shared", timeout: nil, customUndoText: nil), action: { _ in
                             return false
                         }))
                     }))

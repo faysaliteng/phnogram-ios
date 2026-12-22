@@ -58,7 +58,7 @@ enum TelegramDifferentialInputFactory {
                               scenario: IDTextInputScenario,
                               errorOut: NSErrorPointer) -> IDTelegramInputHandle? {
         guard kind != .stock else {
-            errorOut?.pointee = error("the Telegram factory was asked for the stock host kind; "
+            errorOut?.pointee = error("the Phnogram factory was asked for the stock host kind; "
                                       + "the host builds stock itself, verbatim from the original")
             return nil
         }

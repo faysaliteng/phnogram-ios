@@ -8,7 +8,7 @@ import MTProtoEngineFFI
 @available(macOS 10.14, iOS 12.0, *)
 final class RustStreamHost {
     private let engine: OpaquePointer
-    private let queue = DispatchQueue(label: "org.telegram.MTProtoRust.streams")
+    private let queue = DispatchQueue(label: "com.phnogram.MTProtoRust.streams")
     private var connections: [UInt64: nw_connection_t] = [:]
     private var paused = Set<UInt64>()
 

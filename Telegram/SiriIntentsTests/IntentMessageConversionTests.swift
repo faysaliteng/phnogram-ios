@@ -9,7 +9,7 @@ import TelegramCore
 ///
 /// Group and channel messages used to be dropped or mis-described here: the unread search
 /// looked at private chats only, so CarPlay's tap-to-read on a group notification produced
-/// "You don't have new messages" (bugs.telegram.org/c/11135), and a group message carried no
+/// "You don't have new messages" (bugs.phnogram.com/c/11135), and a group message carried no
 /// group name, so Siri would have presented it as a private message from its author.
 final class IntentMessageConversionTests: XCTestCase {
     func testGroupMessageIsAttributedToItsAuthorInsideTheGroup() {
@@ -87,7 +87,7 @@ final class IntentMessageConversionTests: XCTestCase {
     }
 
     func testServiceNotificationsAreNotReadOut() {
-        let service = IntentMessageFixtures.user(777000, firstName: "Telegram")
+        let service = IntentMessageFixtures.user(777000, firstName: "Phnogram")
         let message = IntentMessageFixtures.message(in: service, author: service, text: "Login code: 12345")
 
         XCTAssertNil(messageWithTelegramMessage(message))

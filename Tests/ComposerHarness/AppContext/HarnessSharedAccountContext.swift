@@ -33,7 +33,7 @@ public final class HarnessSharedAccountContext: SharedAccountContext {
         // Real bindings for a foreground app with nothing to open: the widget bubble reads `applicationIsActive`
         // (`feedMessageWidgetApplicationState`) on every pass on main. Every action is a no-op; nothing here may open a URL.
         self.applicationBindingsValue = TelegramApplicationBindings(
-            isMainApp: true, appBundleId: Bundle.main.bundleIdentifier ?? "org.telegram.Harness", appBuildType: .internal,
+            isMainApp: true, appBundleId: Bundle.main.bundleIdentifier ?? "com.phnogram.Harness", appBuildType: .internal,
             containerPath: NSTemporaryDirectory(), appSpecificScheme: "tg",
             openUrl: { _ in }, openUniversalUrl: { _, _ in }, canOpenUrl: { _ in false }, getTopWindow: { nil },
             displayNotification: { _ in }, applicationInForeground: .single(true), applicationIsActive: .single(true),

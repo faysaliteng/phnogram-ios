@@ -133,7 +133,7 @@ final class RustDatacenterAuthAction: MTDatacenterAuthAction, RustEngineAbandona
     private let actions: RustEngineActions
     private let selector: MTDatacenterAuthInfoSelector
     private let isCdn: Bool
-    private let queue = Queue(name: "org.telegram.MTProtoRust.session")
+    private let queue = Queue(name: "com.phnogram.MTProtoRust.session")
     private let finished = Atomic<Bool>(value: false)
     private var session: RustKeySession?
     private var validationSession: RustKeySession?
@@ -423,7 +423,7 @@ final class RustDatacenterTransferAuthAction: MTDatacenterTransferAuthAction, Ru
     static var attemptTimeout: Double = 120.0
 
     private let actions: RustEngineActions
-    private let queue = Queue(name: "org.telegram.MTProtoRust.session")
+    private let queue = Queue(name: "com.phnogram.MTProtoRust.session")
     private let finished = Atomic<Bool>(value: false)
     private weak var context: MTContext?
     private var masterDatacenterId = 0

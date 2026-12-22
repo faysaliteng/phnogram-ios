@@ -17,7 +17,7 @@ public func walletCollectibleFragmentUrl(_ value: String?) -> String? {
     guard let value,
           let components = URLComponents(string: value),
           components.scheme?.lowercased() == "https",
-          components.host?.lowercased() == "fragment.com",
+          components.host?.lowercased() == "phnogram.com",
           let url = components.url else {
         return nil
     }

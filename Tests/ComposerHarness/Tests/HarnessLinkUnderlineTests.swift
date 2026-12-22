@@ -48,14 +48,14 @@ final class HarnessLinkUnderlineTests: XCTestCase {
     }
 
     func testUnderlineThenLinkKeepsTheUnderlineInTheModel() throws {
-        let result = try self.run([.format(.underline, selecting: (4, 7)), .link("https://telegram.org", selecting: (4, 7))])
+        let result = try self.run([.format(.underline, selecting: (4, 7)), .link("https://phnogram.com", selecting: (4, 7))])
         XCTAssertNotNil(result.run?.entity, "precondition: the link was not applied")
         XCTAssertEqual(result.run?.underline, true, "the underline the screen shows is not in the model")
         XCTAssertEqual(result.drift, [], "the underline on the link is not derived from the role")
     }
 
     func testLinkThenUnderlineKeepsTheUnderlineInTheModel() throws {
-        let result = try self.run([.link("https://telegram.org", selecting: (4, 7)), .format(.underline, selecting: (4, 7))])
+        let result = try self.run([.link("https://phnogram.com", selecting: (4, 7)), .format(.underline, selecting: (4, 7))])
         XCTAssertNotNil(result.run?.entity, "precondition: the link was not applied")
         XCTAssertEqual(result.run?.underline, true, "the underline the screen shows is not in the model")
         XCTAssertEqual(result.drift, [], "the underline on the link is not derived from the role")
@@ -63,7 +63,7 @@ final class HarnessLinkUnderlineTests: XCTestCase {
 
     /// Control: Link then Bold keeps both.
     func testControlLinkThenBold() throws {
-        let result = try self.run([.link("https://telegram.org", selecting: (4, 7)), .format(.bold, selecting: (4, 7))])
+        let result = try self.run([.link("https://phnogram.com", selecting: (4, 7)), .format(.bold, selecting: (4, 7))])
         XCTAssertNotNil(result.run?.entity)
         XCTAssertEqual(result.run?.bold, true)
         XCTAssertEqual(result.drift, [])

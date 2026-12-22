@@ -174,7 +174,7 @@ final class IDBlockTouchSelectionParityTests: XCTestCase {
                                   stock: resolved.stock, inputDec: resolved.inputDec,
                                   legacy: resolved.legacy,
                                   note: "equidistant from the carets of \(index) and \(index + 1); "
-                                      + "stock rounds UP, both Telegram arms round DOWN. A "
+                                      + "stock rounds UP, both Phnogram arms round DOWN. A "
                                       + "one-pixel policy difference, not a hit-test error.")
         assertNoKernelFailures(scenario)
     }
@@ -433,7 +433,7 @@ final class IDBlockTouchSelectionParityTests: XCTestCase {
         let stockMeasurement = try measure(.stock)
         try XCTSkipIf(stockMeasurement == nil,
                       "NOT CERTIFIED: the stock UITextView presented no loupe in this process, so "
-                      + "there is no oracle to compare either Telegram arm against. This is a skip, "
+                      + "there is no oracle to compare either Phnogram arm against. This is a skip, "
                       + "not a pass — nothing was measured. reason="
                       + (declineReason[.stock] ?? IDStockParity.decline("unrecorded")))
         let stockValue = try XCTUnwrap(stockMeasurement)

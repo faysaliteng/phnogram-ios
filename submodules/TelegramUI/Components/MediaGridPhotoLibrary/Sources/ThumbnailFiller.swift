@@ -147,7 +147,7 @@ final class ThumbnailRetryRegistry {
     private var isLoaded = false
     private let url: URL?
     private var isSaveScheduled = false
-    private let queue = DispatchQueue(label: "org.telegram.MediaGridPhotoLibrary.thumbnailRetries", qos: .utility)
+    private let queue = DispatchQueue(label: "com.phnogram.MediaGridPhotoLibrary.thumbnailRetries", qos: .utility)
 
     init(url: URL?) {
         self.url = url
@@ -963,7 +963,7 @@ final class PhotoKitThumbnailSource: ThumbnailImageSource {
     var reversed: Bool
     var onNetworkDelivery: ((Int, Int) -> Void)?
     private let manager = PHImageManager.default()
-    private let queue = DispatchQueue(label: "org.telegram.MediaGridPhotoLibrary.thumbnailRequests", qos: .utility)
+    private let queue = DispatchQueue(label: "com.phnogram.MediaGridPhotoLibrary.thumbnailRequests", qos: .utility)
     let policy = ThumbnailFormatPolicy()
 
     init(fetchResult: PHFetchResult<PHAsset>, reversed: Bool) {

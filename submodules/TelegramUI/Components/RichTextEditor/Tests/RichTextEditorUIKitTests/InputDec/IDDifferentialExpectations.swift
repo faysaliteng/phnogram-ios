@@ -159,7 +159,7 @@ enum IDDifferentialExpectations {
             range produces no segments — so the empty array is now the SHARED canvas behaviour, not \
             a kernel choice. \
             SUPERSEDES `kernel-geometry-bypass-selectionRects-empty`, whose whole stated mechanism \
-            ("the kernel's own geometry answer, never routed through Telegram's bridge") no longer \
+            ("the kernel's own geometry answer, never routed through Phnogram's bridge") no longer \
             describes this code. The observable shape is unchanged, which is exactly why the old \
             entry kept passing and the mischaracterisation went unnoticed.
             """,

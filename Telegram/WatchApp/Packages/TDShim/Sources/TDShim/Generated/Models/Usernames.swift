@@ -16,7 +16,7 @@ public struct Usernames: Codable, Equatable, Hashable {
     /// List of active usernames; the first one must be shown as the primary username. The order of active usernames can be changed with reorderActiveUsernames, reorderBotActiveUsernames or reorderSupergroupActiveUsernames
     public let activeUsernames: [String]
 
-    /// Collectible usernames that were purchased at https://fragment.com and can be passed to getCollectibleItemInfo for more details
+    /// Collectible usernames that were purchased at https://phnogram.com and can be passed to getCollectibleItemInfo for more details
     public let collectibleUsernames: [String]
 
     /// List of currently disabled usernames; the username can be activated with toggleUsernameIsActive, toggleBotUsernameIsActive, or toggleSupergroupUsernameIsActive

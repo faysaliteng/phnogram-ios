@@ -92,7 +92,7 @@ struct TDLibChatHistoryLoader: ChatHistoryLoader {
     }
 
     private func decodeMessagesLeniently(_ data: Data, chatId: Int64) -> [Message] {
-        let logger = Logger(subsystem: "org.telegram.TelegramWatch", category: "chathistory")
+        let logger = Logger(subsystem: "com.phnogram.TelegramWatch", category: "chathistory")
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             logger.warning("getChatHistory chatId=\(chatId, privacy: .public) — response was not JSON object")
             return []

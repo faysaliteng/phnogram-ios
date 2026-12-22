@@ -297,7 +297,7 @@ extension IDUpstreamInputBackend {
 
     func layoutDidChange(generation: UInt64) {
         unwitnessed("layoutDidChange(generation:)",
-                    "The engine owns layout in this phase (IDDocumentLayoutCoordinator); Telegram's "
+                    "The engine owns layout in this phase (IDDocumentLayoutCoordinator); Phnogram's "
                     + "layout generations describe a block layer that is not attached yet.")
     }
 
@@ -383,7 +383,7 @@ extension IDUpstreamInputBackend {
         "setSelection(_:reason:) / canonicalSelection are the whole-selection members this phase "
         + "implements. These four decompose that into endpoint halves, and the engine's "
         + "selectedTextRange cannot be half-written: writing one endpoint means reading the other "
-        + "back and re-minting a range, i.e. holding selection state on the Telegram side."
+        + "back and re-minting a range, i.e. holding selection state on the Phnogram side."
 
     /// NEAR MISS for phase 3: `state.markedRange` already forwards this exact engine read.
     /// Unwitnessed here because the phase's subset is 22 and because a marked range that is readable
@@ -398,7 +398,7 @@ extension IDUpstreamInputBackend {
         unwitnessed("isComposingPrediction",
                     "IDBlockTextView publishes no prediction-vs-composition distinction on its public "
                     + "surface; the reconstruction derived one from a latched intent, which is exactly "
-                    + "the Telegram-side bookkeeping this port removes.")
+                    + "the Phnogram-side bookkeeping this port removes.")
         return false
     }
 
@@ -438,9 +438,9 @@ extension IDUpstreamInputBackend {
         + "implemented, and a readable composition with no way to drive it is a half-contract."
 
     private static let compositionSnapshotReason =
-        "RichTextCompositionSnapshot carries Telegram `Block`s. The engine's document is "
+        "RichTextCompositionSnapshot carries Phnogram `Block`s. The engine's document is "
         + "IDBlockDocument (NSAttributedString per block) and no converter exists in this phase — "
-        + "PORT-PLAN §5.1 keeps Telegram's document model precisely because upstream has none."
+        + "PORT-PLAN §5.1 keeps Phnogram's document model precisely because upstream has none."
 
     var floatingCursorActive: Bool {
         unwitnessed("floatingCursorActive", Self.floatingStateReason)
@@ -471,7 +471,7 @@ extension IDUpstreamInputBackend {
 
     private static let floatingStateReason =
         "These three mirror floating-cursor state that the ENGINE holds internally and does not "
-        + "publish. Storing a Telegram-side copy would make this adapter the authority on state it "
+        + "publish. Storing a Phnogram-side copy would make this adapter the authority on state it "
         + "does not own — the defect class the whole port exists to remove."
 
     var suppressesSelectionNotifications: Bool {
@@ -518,7 +518,7 @@ extension IDUpstreamInputBackend {
     private static let notificationReason =
         "IDBlockTextView emits its own UITextInputDelegate notifications from inside the engine "
         + "(IDBlockTextView+PrivateInputDelegate.m). A bracket on this side would either double-notify "
-        + "or suppress the engine's own, and coalescing policy is Telegram canvas state that phase 2 "
+        + "or suppress the engine's own, and coalescing policy is Phnogram canvas state that phase 2 "
         + "has no canvas for."
 }
 #endif

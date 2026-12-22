@@ -8,7 +8,7 @@ final class WalletTelegramGiftPeerTests: XCTestCase {
             let bytes = Data([0x99, 0x94, 0x72, 0xf4, UInt8(flags), 0, 0, 0])
             let parsed = try XCTUnwrap(Api.parse(Buffer(data: bytes)) as? Api.WalletTransactionPeer)
             guard case let .walletTransactionPeerTelegramGift(peer) = parsed else {
-                return XCTFail("Expected a Telegram gift peer")
+                return XCTFail("Expected a Phnogram gift peer")
             }
             XCTAssertEqual(peer.flags, flags)
             let output = Buffer()

@@ -87,7 +87,7 @@ final class HarnessChatSurfaceTests: XCTestCase {
         var prompted: String?
         root.linkPromptOverride = { selectedText, _ in
             prompted = selectedText
-            return "https://telegram.org"
+            return "https://phnogram.com"
         }
         host.panel.formatAttributesLink(self)
         HarnessEngine.settle(root)
@@ -97,7 +97,7 @@ final class HarnessChatSurfaceTests: XCTestCase {
             guard case let .paragraph(paragraph) = block else {
                 return []
             }
-            return paragraph.runs.filter { $0.attributes.entity == .url("https://telegram.org") }.map { $0.text }
+            return paragraph.runs.filter { $0.attributes.entity == .url("https://phnogram.com") }.map { $0.text }
         }
         XCTAssertEqual(linked, ["quick"], "\(backend): the link was not applied to the selection")
     }

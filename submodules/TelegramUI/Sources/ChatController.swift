@@ -3004,7 +3004,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                                     
                                     if let balance, funds.amount.amount > balance {
                                         let needed = funds.amount.amount - balance
-                                        var fragmentUrl = "https://fragment.com/ads/topup"
+                                        var fragmentUrl = "https://phnogram.com/ads/topup"
                                         if let data = strongSelf.context.currentAppConfiguration.with({ $0 }).data, let value = data["ton_topup_url"] as? String {
                                             fragmentUrl = value
                                         }
@@ -5662,7 +5662,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
             guard let self else {
                 return
             }
-            self.openUrl("https://t.me/nft/\(slug)", concealed: false)
+            self.openUrl("https://phog.live/nft/\(slug)", concealed: false)
         }, openMessageFeeException: { [weak self] in
             guard let self, let peer = self.presentationInterfaceState.renderedPeer?.peer.flatMap(EnginePeer.init) else {
                 return
