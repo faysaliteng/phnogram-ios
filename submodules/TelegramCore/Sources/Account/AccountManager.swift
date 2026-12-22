@@ -449,27 +449,34 @@ public func managedCleanupAccounts(networkArguments: NetworkInitializationArgume
                 disposable.set(cleanupAccount(networkArguments: networkArguments, accountManager: accountManager, id: id, encryptionParameters: encryptionParameters, attributes: attributes, rootPath: rootPath, auxiliaryMethods: auxiliaryMethods).start())
             }
             
-            var validPaths = Set<String>()
-            for record in view.records {
-                if let temporarySessionId = record.temporarySessionId, temporarySessionId != currentTemporarySessionId {
-                    continue
-                }
-                validPaths.insert("\(accountRecordIdPathName(record.id))")
-            }
-            if let record = view.currentAuthAccount {
-                validPaths.insert("\(accountRecordIdPathName(record.id))")
-            }
-            
+            // Phnogram: the folders are listed first and the records read after that. An account gets its record before its
+            // folder, so a folder without a record is really left over. With the records of this view, an account made in the
+            // meantime lost its folder while its database was being opened.
             DispatchQueue.global(qos: .utility).async {
-                if let files = try? FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: rootPath), includingPropertiesForKeys: [], options: []) {
-                    for url in files {
-                        if url.lastPathComponent.hasPrefix("account-") {
-                            if !validPaths.contains(url.lastPathComponent) {
-                                try? FileManager.default.removeItem(at: url)
-                            }
-                        }
-                    }
+                guard let files = try? FileManager.default.contentsOfDirectory(at: URL(fileURLWithPath: rootPath), includingPropertiesForKeys: [], options: []) else {
+                    return
                 }
+                let folders = files.filter { $0.lastPathComponent.hasPrefix("account-") }
+                if folders.isEmpty {
+                    return
+                }
+                let _ = (accountManager.transaction { transaction -> Set<String> in
+                    var validPaths = Set<String>()
+                    for record in transaction.getRecords() {
+                        if let temporarySessionId = record.temporarySessionId, temporarySessionId != currentTemporarySessionId {
+                            continue
+                        }
+                        validPaths.insert("\(accountRecordIdPathName(record.id))")
+                    }
+                    if let record = transaction.getCurrentAuth() {
+                        validPaths.insert("\(accountRecordIdPathName(record.id))")
+                    }
+                    return validPaths
+                }).start(next: { validPaths in
+                    for url in folders where !validPaths.contains(url.lastPathComponent) {
+                        try? FileManager.default.removeItem(at: url)
+                    }
+                })
             }
         })
         
