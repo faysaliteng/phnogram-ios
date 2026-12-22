@@ -39,7 +39,7 @@
     { "method": "openLink", "url": "https://example.com./", "expect": null },
     { "method": "openLink", "url": "https://.example.com/", "expect": null },
     { "method": "openLink", "url": "https://exa\\mple.com/", "expect": null },
-    { "method": "openLink", "url": "https://example.com\\@t.me/", "expect": null },
+    { "method": "openLink", "url": "https://example.com\\@phog.live/", "expect": null },
     { "method": "openLink", "url": "https://пример.рф/", "expect": null },
     { "method": "openLink", "url": "https://Kelvin.com/", "expect": null },
     { "method": "openLink", "url": "https://example.com/a b", "expect": null },
@@ -70,31 +70,31 @@
     { "method": "openLink", "url": "https://example.com/€", "expect": "https://example.com/%E2%82%AC" },
     { "method": "openLink", "url": "https://example.com/😀", "expect": "https://example.com/%F0%9F%98%80" },
     { "method": "openLink", "url": "https://example.com/ ", "expect": "https://example.com/%C2%A0" },
-    { "method": "openLink", "url": "https://t.me/durov", "expect": null },
-    { "method": "openLink", "url": "https://T.ME/durov", "expect": null },
-    { "method": "openLink", "url": "https://telegram.me/x", "expect": null },
-    { "method": "openLink", "url": "https://telegram.dog/x", "expect": null },
-    { "method": "openLink", "url": "https://durov.t.me/", "expect": null },
-    { "method": "openLink", "url": "https://t.me:443/x", "expect": null },
-    { "method": "openLink", "url": "https://t.me.example.com/", "expect": "https://t.me.example.com/" },
+    { "method": "openLink", "url": "https://phog.live/example", "expect": null },
+    { "method": "openLink", "url": "https://PHOG.LIVE/example", "expect": null },
+    { "method": "openLink", "url": "https://phog.live/x", "expect": null },
+    { "method": "openLink", "url": "https://phog.live/x", "expect": null },
+    { "method": "openLink", "url": "https://example.phog.live/", "expect": null },
+    { "method": "openLink", "url": "https://phog.live:443/x", "expect": null },
+    { "method": "openLink", "url": "https://phog.live.example.com/", "expect": "https://phog.live.example.com/" },
     { "method": "openLink", "url": "https://at.me/", "expect": "https://at.me/" },
-    { "method": "openLink", "url": "https://nottelegram.me/", "expect": "https://nottelegram.me/" },
-    { "method": "openPhnogramLink", "url": "https://t.me/durov", "expect": "https://t.me/durov" },
-    { "method": "openPhnogramLink", "url": "https://T.Me/Durov", "expect": "https://t.me/Durov" },
-    { "method": "openPhnogramLink", "url": "https://t.me", "expect": "https://t.me" },
-    { "method": "openPhnogramLink", "url": "https://t.me/proxy?server=1.2.3.4&port=443&secret=00", "expect": "https://t.me/proxy?server=1.2.3.4&port=443&secret=00" },
-    { "method": "openPhnogramLink", "url": "https://t.me/+AbCdEf", "expect": "https://t.me/+AbCdEf" },
-    { "method": "openPhnogramLink", "url": "https://telegram.me/x", "expect": "https://telegram.me/x" },
-    { "method": "openPhnogramLink", "url": "https://telegram.dog/x", "expect": "https://telegram.dog/x" },
-    { "method": "openPhnogramLink", "url": "https://durov.t.me/", "expect": "https://durov.t.me/" },
-    { "method": "openPhnogramLink", "url": "https://t.me/канал", "expect": "https://t.me/%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB" },
-    { "method": "openPhnogramLink", "url": "http://t.me/durov", "expect": null },
-    { "method": "openPhnogramLink", "url": "tg://resolve?domain=durov", "expect": null },
+    { "method": "openLink", "url": "https://notphog.live/", "expect": "https://notphog.live/" },
+    { "method": "openPhnogramLink", "url": "https://phog.live/example", "expect": "https://phog.live/example" },
+    { "method": "openPhnogramLink", "url": "https://phog.live/Example", "expect": "https://phog.live/Example" },
+    { "method": "openPhnogramLink", "url": "https://phog.live", "expect": "https://phog.live" },
+    { "method": "openPhnogramLink", "url": "https://phog.live/proxy?server=1.2.3.4&port=443&secret=00", "expect": "https://phog.live/proxy?server=1.2.3.4&port=443&secret=00" },
+    { "method": "openPhnogramLink", "url": "https://phog.live/+AbCdEf", "expect": "https://phog.live/+AbCdEf" },
+    { "method": "openPhnogramLink", "url": "https://phog.live/x", "expect": "https://phog.live/x" },
+    { "method": "openPhnogramLink", "url": "https://phog.live/x", "expect": "https://phog.live/x" },
+    { "method": "openPhnogramLink", "url": "https://example.phog.live/", "expect": "https://example.phog.live/" },
+    { "method": "openPhnogramLink", "url": "https://phog.live/канал", "expect": "https://phog.live/%D0%BA%D0%B0%D0%BD%D0%B0%D0%BB" },
+    { "method": "openPhnogramLink", "url": "http://phog.live/example", "expect": null },
+    { "method": "openPhnogramLink", "url": "tg://resolve?domain=example", "expect": null },
     { "method": "openPhnogramLink", "url": "https://example.com/", "expect": null },
-    { "method": "openPhnogramLink", "url": "https://t.me.example.com/", "expect": null },
+    { "method": "openPhnogramLink", "url": "https://phog.live.example.com/", "expect": null },
     { "method": "openPhnogramLink", "url": "https://at.me/", "expect": null },
-    { "method": "openPhnogramLink", "url": "https://user@t.me/x", "expect": null },
-    { "method": "openPhnogramLink", "url": "https://t.me./x", "expect": null },
+    { "method": "openPhnogramLink", "url": "https://user@phog.live/x", "expect": null },
+    { "method": "openPhnogramLink", "url": "https://phog.live./x", "expect": null },
     { "method": "openLink", "url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "expect": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "note": "exactly 256 characters" },
     { "method": "openLink", "url": "https://example.com/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "expect": null, "note": "257 characters" },
     { "method": "openLink", "url": "https://example.com/éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé", "expect": null, "note": "122 characters, 224 UTF-8 bytes, 632 once encoded" },
@@ -268,7 +268,7 @@
     {
       "method": "openLink",
       "args": [
-        "https://t.me/x"
+        "https://phog.live/x"
       ],
       "expect": null
     },
@@ -288,11 +288,11 @@
     {
       "method": "openPhnogramLink",
       "args": [
-        "https://t.me/x"
+        "https://phog.live/x"
       ],
       "expect": {
         "kind": "openPhnogramLink",
-        "url": "https://t.me/x"
+        "url": "https://phog.live/x"
       }
     },
     {

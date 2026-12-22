@@ -2,7 +2,7 @@ import Foundation
 
 /// `Intl.PluralRules.select` on CLDR's plural rules (cardinal and ordinal). Foundation has no
 /// API for plural categories and libicucore's `uplrules_*` is not public on iOS, so the rules
-/// of the languages the Telegram clients ship are written out here, as Telegram's own
+/// of the languages the Phnogram clients ship are written out here, as Phnogram's own
 /// `NumberPluralizationForm` does. A language without rules here gets English's, which is
 /// what a browser does for an unsupported locale.
 enum CLDRPluralRules {

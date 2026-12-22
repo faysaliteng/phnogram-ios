@@ -1,6 +1,6 @@
 <!--
   showcase: widget profile 1, SDK v1 (corpus/showcase/README.md)
-  idea: an airline boarding pass — gate closes in a live countdown, the pass flips over to its QR code on a tap (a 2D flip: one face folds to a line, the other unfolds), "Add to Wallet" opens the pass file and settles into a done state kept locally, Share opens Telegram's share sheet
+  idea: an airline boarding pass — gate closes in a live countdown, the pass flips over to its QR code on a tap (a 2D flip: one face folds to a line, the other unfolds), "Add to Wallet" opens the pass file and settles into a done state kept locally, Share opens Phnogram's share sheet
 -->
 <style>
   :root { color-scheme: light dark;
@@ -136,6 +136,6 @@
     setTimeout(inWallet, 300);
   });
   document.getElementById('share').addEventListener('click', () => {
-    tw?.openPhnogramLink?.('https://t.me/share/url?url=' + encodeURIComponent('https://nordwind.example.com/trips/NW1472') + '&text=' + encodeURIComponent('My flight NW 1472 · LIS → TBS · 24 May, boarding 18:05'));
+    tw?.openPhnogramLink?.('https://phog.live/share/url?url=' + encodeURIComponent('https://nordwind.example.com/trips/NW1472') + '&text=' + encodeURIComponent('My flight NW 1472 · LIS → TBS · 24 May, boarding 18:05'));
   });
 </script>

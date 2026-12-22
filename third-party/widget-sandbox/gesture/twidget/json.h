@@ -21,7 +21,7 @@
 #endif
 
 // Floating-point std::to_chars needs macOS 13.3 / iOS 16.3 on Apple's libc++;
-// older deployment targets (Telegram macOS supports 10.13) take the
+// older deployment targets (Phnogram macOS supports 10.13) take the
 // shortest-precision fallback in Json::number.
 #if !defined(__APPLE__)
 #define TWIDGET_JSON_TO_CHARS_DOUBLE 1

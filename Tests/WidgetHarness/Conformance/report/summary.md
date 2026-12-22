@@ -332,7 +332,7 @@ For people (the test channel): judged by eye. Runners only check that each widge
 | visual/16-selection | ✅ |
 | visual/17-time-corner | ✅ |
 | visual/sdk/01-link-external | ✅ |
-| visual/sdk/02-link-telegram | ✅ |
+| visual/sdk/02-link-phnogram | ✅ |
 | visual/sdk/03-link-rejected | ✅ |
 | visual/sdk/04-link-timer | ✅ |
 | visual/sdk/05-haptics | ✅ |

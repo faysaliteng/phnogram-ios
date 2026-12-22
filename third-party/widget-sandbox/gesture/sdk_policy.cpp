@@ -11,7 +11,7 @@ Json WidgetAction::toJson() const {
     switch (kind) {
     case Ready: o.set("kind", "ready"); break;
     case OpenLink: o.set("kind", "openLink").set("url", url); break;
-    case OpenTelegramLink: o.set("kind", "openTelegramLink").set("url", url); break;
+    case OpenPhnogramLink: o.set("kind", "openPhnogramLink").set("url", url); break;
     case Haptic:
         o.set("kind", "haptic").set("haptic", hapticKind);
         if (!hapticValue.empty()) o.set("value", hapticValue);
@@ -49,8 +49,8 @@ std::string asciiLower(std::string_view s) {
 
 bool endsWith(std::string_view s, std::string_view suffix) { return s.size() >= suffix.size() && s.substr(s.size() - suffix.size()) == suffix; }
 
-bool isTelegramHost(std::string_view host) {
-    for (std::string_view t : TELEGRAM_HOSTS)
+bool isPhnogramHost(std::string_view host) {
+    for (std::string_view t : PHNOGRAM_HOSTS)
         if (host == t || (host.size() > t.size() && endsWith(host, t) && host[host.size() - t.size() - 1] == '.')) return true;
     return false;
 }
@@ -144,7 +144,7 @@ std::optional<std::string> checkLink(std::string_view method, std::string_view u
         if (dot == std::string::npos) break;
         start = dot + 1;
     }
-    if (isTelegramHost(host) != (method == "openTelegramLink")) return std::nullopt;
+    if (isPhnogramHost(host) != (method == "openPhnogramLink")) return std::nullopt;
     static constexpr char HEX[] = "0123456789ABCDEF";
     std::string rest;
     for (size_t i = end; i < url.size();) {
@@ -262,10 +262,10 @@ std::optional<BridgeCall> checkBridgeCall(const Json& method, const Json& args) 
         call.action = action;
         return call;
     }
-    if (m == "openLink" || m == "openTelegramLink") {
+    if (m == "openLink" || m == "openPhnogramLink") {
         std::optional<std::string> url = args.size() == 1 ? checkLinkValue(m, args[0]) : std::nullopt;
         if (!url) return std::nullopt;
-        action.kind = m == "openLink" ? WidgetAction::OpenLink : WidgetAction::OpenTelegramLink;
+        action.kind = m == "openLink" ? WidgetAction::OpenLink : WidgetAction::OpenPhnogramLink;
         action.url = std::move(*url);
         call.action = action;
         return call;

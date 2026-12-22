@@ -152,7 +152,7 @@ WR_TEST(testAHiddenWidgetAndTheDiagnosticCap) {
 WR_TEST(testLinksRouteByHost) {
     for (const auto& [href, call] : std::vector<std::pair<std::string, std::string>>{
              {"https://example.org/a", "openLink [\"https://example.org/a\"]"},
-             {" https://T.me/x ", "openPhnogramLink [\"https://phog.live/x\"]"},
+             {" https://Phog.live/x ", "openPhnogramLink [\"https://phog.live/x\"]"},
              {"http://example.org/", "navigation-blocked"},
              {"javascript:void 0", "navigation-blocked"},
              {"/relative", "navigation-blocked"},

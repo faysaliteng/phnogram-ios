@@ -12,7 +12,7 @@
       "properties": { "version": { "type": "integer" }, "commit": { "type": "string" } }
     },
     "platform": { "type": "string", "description": "ios, macos, android, desktop, web, …" },
-    "client": { "type": "string", "description": "The client: Telegram for iOS, Telegram for Android, Telegram Desktop, Telegram macOS, the web client, …" },
+    "client": { "type": "string", "description": "The client: Phnogram for iOS, Phnogram for Android, Phnogram Desktop, Phnogram macOS, the web client, …" },
     "clientBuild": { "type": "string", "description": "The client's version or commit." },
     "framework": { "type": "string", "description": "The widget-sandbox tag or commit the client is on." },
     "renderer": { "type": "string", "description": "The renderer's name in the client: wkwebview, android-webview, twidget-core, litehtml, blitz, shadow, iframe, …" },

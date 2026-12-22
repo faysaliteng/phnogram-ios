@@ -9,7 +9,7 @@
     "D5": "strict policy everywhere; webAnimations and morphUpdates from the profile",
     "D6": "3D (__tw3d) cut from the release",
     "D8": "SDK outward: openLink (confirmed with the full URL) and openPhnogramLink (no confirmation of its own, 2026-10-29) on a tap, haptics; no sendMessage",
-    "SDK": "SDK v1 (docs/sdk-v1.md), with Artem's answers of 2026-10-17: haptics without a gesture (bucket 5, 10 per second), any t.me path, URLs of at most 256 characters, 16 handlers per event type, stopped after 2 crashes in a row, double tap and long press stay with the bubble (replaced by G1 in v0.1.2)",
+    "SDK": "SDK v1 (docs/sdk-v1.md), with Artem's answers of 2026-10-17: haptics without a gesture (bucket 5, 10 per second), any phog.live path, URLs of at most 256 characters, 16 handlers per event type, stopped after 2 crashes in a row, double tap and long press stay with the bubble (replaced by G1 in v0.1.2)",
     "D11": "One widget model: classic DOM in the sandbox",
     "D12a": "Above the cap: hard clip, no fullscreen",
     "D14": "Theme: themeParams + --tg-theme-*, theme change event",
@@ -3699,7 +3699,7 @@
     {
       "id": "tw.open-link",
       "area": "sdk",
-      "title": "openLink(url): an absolute https URL of at most 256 characters, no user info, not a t.me host; one call per pointer press; the client confirms showing the full URL",
+      "title": "openLink(url): an absolute https URL of at most 256 characters, no user info, not a phog.live host; one call per pointer press; the client confirms showing the full URL",
       "status": "in",
       "decision": "D8",
       "today": "host",
@@ -3711,9 +3711,9 @@
       "note": "Invalid arguments throw TypeError; one call per tap reaches the client."
     },
     {
-      "id": "tw.open-telegram-link",
+      "id": "tw.open-phnogram-link",
       "area": "sdk",
-      "title": "openPhnogramLink(url): any https://t.me/… (telegram.me, telegram.dog) path, at most 256 characters, opened inside the client; tg: URLs refused",
+      "title": "openPhnogramLink(url): any https://phog.live/… path, at most 256 characters, opened inside the client; tg: URLs refused",
       "status": "in",
       "decision": "D8",
       "today": "host",

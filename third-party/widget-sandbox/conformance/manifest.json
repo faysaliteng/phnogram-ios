@@ -5802,7 +5802,7 @@
     },
     {
      "id": "tw.open-link",
-     "name": "openLink rejects non-https, user info, javascript: and t.me hosts with TypeError",
+     "name": "openLink rejects non-https, user info, javascript: and phog.live hosts with TypeError",
      "native": {
       "chromium": "skip"
      }
@@ -5986,7 +5986,7 @@
     "tw.events",
     "tw.haptic",
     "tw.is-active",
-    "tw.open-telegram-link",
+    "tw.open-phnogram-link",
     "tw.profile",
     "tw.ready",
     "tw.send-message",
@@ -6042,7 +6042,7 @@
      }
     },
     {
-     "id": "tw.open-telegram-link",
+     "id": "tw.open-phnogram-link",
      "name": "openPhnogramLink exists",
      "native": {
       "chromium": "skip"
@@ -6105,14 +6105,14 @@
      }
     },
     {
-     "id": "tw.open-telegram-link",
-     "name": "openPhnogramLink accepts any t.me / telegram.me path",
+     "id": "tw.open-phnogram-link",
+     "name": "openPhnogramLink accepts any phog.live path",
      "native": {
       "chromium": "skip"
      }
     },
     {
-     "id": "tw.open-telegram-link",
+     "id": "tw.open-phnogram-link",
      "name": "openPhnogramLink rejects other hosts and tg: with TypeError",
      "native": {
       "chromium": "skip"
@@ -10249,14 +10249,14 @@
    "contract": "docs/sdk-v1.md §2.5, §5.2"
   },
   {
-   "id": "visual/sdk/02-link-telegram",
+   "id": "visual/sdk/02-link-phnogram",
    "set": "visual",
-   "file": "visual/sdk/02-link-telegram.html",
-   "title": "openPhnogramLink: t.me links open inside the client",
-   "hint": "Tap each button: the link opens inside Telegram (a channel, a post, a user), never in a browser.",
+   "file": "visual/sdk/02-link-phnogram.html",
+   "title": "openPhnogramLink: phog.live links open inside the client",
+   "hint": "Tap each button: the link opens inside Phnogram (a channel, a post, a user), never in a browser.",
    "kind": [],
    "covers": [
-    "tw.open-telegram-link"
+    "tw.open-phnogram-link"
    ],
    "themes": [
     "light"
@@ -10273,11 +10273,11 @@
    "bytes": 3209,
    "zlib": 1569,
    "refImages": {
-    "light": "refs/visual/sdk/02-link-telegram.png"
+    "light": "refs/visual/sdk/02-link-phnogram.png"
    },
    "height": 159,
    "group": "sdk",
-   "expect": "The client's own t.me handling, with its usual confirmations; no external browser.",
+   "expect": "The client's own phog.live handling, with its usual confirmations; no external browser.",
    "contract": "docs/sdk-v1.md §2.5, §5.2"
   },
   {
@@ -10293,7 +10293,7 @@
    "covers": [
     "limit.url-length",
     "tw.open-link",
-    "tw.open-telegram-link"
+    "tw.open-phnogram-link"
    ],
    "themes": [
     "light"
@@ -10308,7 +10308,7 @@
      "tap": "all",
      "ids": [
       "tw.open-link",
-      "tw.open-telegram-link",
+      "tw.open-phnogram-link",
       "limit.url-length"
      ]
     },
@@ -10344,20 +10344,20 @@
     },
     {
      "id": "tw.open-link",
-     "name": "openLink(tg://resolve?domain=telegram) throws TypeError",
+     "name": "openLink(tg://resolve?domain=phnogram) throws TypeError",
      "native": {
       "chromium": "pass"
      }
     },
     {
      "id": "tw.open-link",
-     "name": "openLink(https://t.me/telegram) throws TypeError",
+     "name": "openLink(https://phog.live/phnogram) throws TypeError",
      "native": {
       "chromium": "pass"
      }
     },
     {
-     "id": "tw.open-telegram-link",
+     "id": "tw.open-phnogram-link",
      "name": "openPhnogramLink(https://example.org/) throws TypeError",
      "native": {
       "chromium": "pass"
@@ -10386,7 +10386,7 @@
    },
    "height": 121,
    "group": "sdk",
-   "expect": "No dialog for a non-https URL, user info, javascript:, tg:, a t.me URL through openLink or a 257-character URL (the widget gets a TypeError); a dialog for the 256-character one.",
+   "expect": "No dialog for a non-https URL, user info, javascript:, tg:, a phog.live URL through openLink or a 257-character URL (the widget gets a TypeError); a dialog for the 256-character one.",
    "contract": "docs/sdk-v1.md §2.5, §2.11"
   },
   {

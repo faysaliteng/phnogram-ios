@@ -239,12 +239,12 @@
    "zlib": 1734
   },
   {
-   "widget": "visual/sdk/02-link-telegram.html",
+   "widget": "visual/sdk/02-link-phnogram.html",
    "width": 0,
    "height": 0,
-   "caption": "visual/sdk/02-link-telegram · openPhnogramLink: t.me links open inside the client. Tap each button: the link opens inside Telegram (a channel, a post, a user), never in a browser. The client must: The client's own t.me handling, with its usual confirmations; no external browser.",
+   "caption": "visual/sdk/02-link-phnogram · openPhnogramLink: phog.live links open inside the client. Tap each button: the link opens inside Phnogram (a channel, a post, a user), never in a browser. The client must: The client's own phog.live handling, with its usual confirmations; no external browser.",
    "photos": [
-    "refs/visual/sdk/02-link-telegram.png"
+    "refs/visual/sdk/02-link-phnogram.png"
    ],
    "zlib": 1569
   },
@@ -252,7 +252,7 @@
    "widget": "visual/sdk/03-link-rejected.html",
    "width": 0,
    "height": 0,
-   "caption": "visual/sdk/03-link-rejected · Invalid links and links over 256 characters are rejected. Tap Try all: no dialog may appear for the bad links; then tap the 256-character link: that one asks. The client must: No dialog for a non-https URL, user info, javascript:, tg:, a t.me URL through openLink or a 257-character URL (the widget gets a TypeError); a dialog for the 256-character one.",
+   "caption": "visual/sdk/03-link-rejected · Invalid links and links over 256 characters are rejected. Tap Try all: no dialog may appear for the bad links; then tap the 256-character link: that one asks. The client must: No dialog for a non-https URL, user info, javascript:, tg:, a phog.live URL through openLink or a 257-character URL (the widget gets a TypeError); a dialog for the 256-character one.",
    "photos": [
     "refs/visual/sdk/03-link-rejected.png"
    ],

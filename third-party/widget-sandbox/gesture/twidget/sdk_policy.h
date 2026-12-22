@@ -42,8 +42,8 @@ struct WidgetStorage {
 
 /// What a widget asks the client to do, after the glue's checks (docs/sdk-v1.md §3.2, §4.3).
 struct WidgetAction {
-    enum Kind { Ready, OpenLink, OpenTelegramLink, Haptic } kind = Ready;
-    /// OpenLink, OpenTelegramLink: the URL to open (scheme and host lowercase, non-ASCII percent-encoded).
+    enum Kind { Ready, OpenLink, OpenPhnogramLink, Haptic } kind = Ready;
+    /// OpenLink, OpenPhnogramLink: the URL to open (scheme and host lowercase, non-ASCII percent-encoded).
     std::string url;
     /// Haptic: "impact", "notification" or "selection".
     std::string hapticKind;
@@ -67,7 +67,7 @@ struct WidgetData {
     bool operator==(const WidgetData& o) const { return chatData == o.chatData && publicData == o.publicData; }
 };
 
-/// Who looks at the widget, as the client passes it (round 6: the fields of Mini Apps' `WebAppUser`): the Telegram user
+/// Who looks at the widget, as the client passes it (round 6: the fields of Mini Apps' `WebAppUser`): the Phnogram user
 /// id the bot gets with a request (1 … 2^53 − 1; anything else is no viewer) and, when the account has them, its first
 /// and last name (1–64 UTF-16 code units each), its username (5–32 of A–Z, a–z, 0–9, _) and Premium. A field that
 /// breaks its rule is left out (`data-rejected`).
@@ -103,7 +103,7 @@ struct WidgetContext {
     /// viewer, and Web Storage that is never preloaded or committed. The request flags are ignored.
     bool preview = false;
     /// The client has Gram Wallet for this user: it supports the wallet and the wallet is available in the user's
-    /// country (docs/sdk-v1.md §2.18). The widget gets `TelegramWidget.wallet` only with `canQuery` too, never in a preview.
+    /// country (docs/sdk-v1.md §2.18). The widget gets `PhnogramWidget.wallet` only with `canQuery` too, never in a preview.
     bool wallet = false;
 };
 
@@ -128,7 +128,7 @@ struct WalletMessage {
     Json toJson() const;
 };
 
-/// A transaction the widget asks the user to send (`TelegramWidget.wallet.sendTransaction`, docs/sdk-v1.md §2.18,
+/// A transaction the widget asks the user to send (`PhnogramWidget.wallet.sendTransaction`, docs/sdk-v1.md §2.18,
 /// checked): TON Connect's `sendTransaction` request. The client hands it to its TON Connect window as is (`toJson`:
 /// the protocol's field names); the wallet checks the network and the sender against the account, the cells, the expiry.
 struct WalletTransaction {
@@ -143,7 +143,7 @@ struct WalletTransaction {
     Json toJson() const;
 };
 
-/// What the widget asks the user to sign (`TelegramWidget.wallet.signData`, checked): TON Connect's `signData` payload,
+/// What the widget asks the user to sign (`PhnogramWidget.wallet.signData`, checked): TON Connect's `signData` payload,
 /// `type` "text" (`text`), "binary" (`bytes`, base64) or "cell" (`cell`, base64, with its TL-B `schema`). The client signs
 /// for the bot of the message (the domain `bot<bot_id>`), never a domain the widget names.
 struct SignDataPayload {
@@ -229,10 +229,10 @@ inline constexpr std::array<std::string_view, 15> THEME_KEYS = {
 };
 inline constexpr std::array<std::string_view, 5> HAPTIC_IMPACT_STYLES = {"light", "medium", "heavy", "rigid", "soft"};
 inline constexpr std::array<std::string_view, 3> HAPTIC_NOTIFICATION_TYPES = {"error", "success", "warning"};
-inline constexpr std::array<std::string_view, 3> TELEGRAM_HOSTS = {"t.me", "telegram.me", "telegram.dog"};
+inline constexpr std::array<std::string_view, 1> PHNOGRAM_HOSTS = {"phog.live"};
 /// Methods that need the task's user gesture (docs/protocol.md, "User activation"); one press unlocks one of them.
 /// `request` has its own gate (`RequestGate`).
-inline constexpr std::array<std::string_view, 3> PRIVILEGED_METHODS = {"openLink", "openTelegramLink", "copyText"};
+inline constexpr std::array<std::string_view, 3> PRIVILEGED_METHODS = {"openLink", "openPhnogramLink", "copyText"};
 /// The bridge methods a preview (`WidgetContext::preview`) may call; everything else is dropped there (`preview-blocked`):
 /// no request, link, copy or haptic.
 inline constexpr std::array<std::string_view, 2> PREVIEW_METHODS = {"ready", "setResizeAnchor"};
@@ -257,7 +257,7 @@ inline constexpr int MAX_COPY_TEXT_LENGTH = 256;
 inline constexpr double BACKGROUND_REQUEST_INTERVAL_MS = 5000;
 /// The request ids the shim numbers its calls with.
 inline constexpr int64_t MAX_REQUEST_ID = 2147483647;
-/// A Telegram user id fits in 53 bits: a JS number holds it exactly.
+/// A Phnogram user id fits in 53 bits: a JS number holds it exactly.
 inline constexpr int64_t MAX_VIEWER_ID = 9007199254740991;
 /// UTF-16 code units of the viewer's first and last name (each 1 to this).
 inline constexpr int MAX_VIEWER_NAME_LENGTH = 64;
@@ -305,7 +305,7 @@ bool wellFormed(std::string_view s);
  * `https:` URL, no user name or password, an ASCII host of LDH labels (an IDN in
  * its `xn--` form), an optional port, at most 256 bytes as given and at most
  * 256 characters once non-ASCII characters after the host are percent-encoded
- * as UTF-8. `openTelegramLink` takes only t.me, telegram.me and telegram.dog
+ * as UTF-8. `openPhnogramLink` takes only phog.live
  * (and their subdomains), any path; any other `method` is `openLink`, which
  * takes every other host. Scheme and host come out lowercase (A–Z only), the
  * rest as given. Invalid UTF-8 and surrogate code points are refused.
@@ -431,7 +431,7 @@ struct CheckedViewer {
 /// The viewer's check (the TS `checkViewer`): no viewer without a valid id; a name of 1–64 UTF-16 code units, well-formed
 /// (an empty one is rejected); a username of 5–32 ASCII letters, digits and _; Premium kept only when true.
 CheckedViewer checkViewer(const std::optional<WidgetViewer>& viewer);
-/// The viewer in the widget's field names (`TelegramWidget.viewer`, Mini Apps' `WebAppUser`): `id`, then `first_name`,
+/// The viewer in the widget's field names (`PhnogramWidget.viewer`, Mini Apps' `WebAppUser`): `id`, then `first_name`,
 /// `last_name`, `username` when set, `is_premium` only when true. Unchecked: pass a checked viewer.
 Json viewerJson(const WidgetViewer& viewer);
 /// Why a viewer field was left out, for `data-rejected` (`viewer.<field>: <rule>; the widget does not see it`; the TS
