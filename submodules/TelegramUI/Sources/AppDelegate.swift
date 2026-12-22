@@ -1355,9 +1355,7 @@ private func extractAccountManagerState(records: AccountRecordsView<PhnogramAcco
                     }
                     #endif
                     #if targetEnvironment(simulator)
-                    if UserDefaults.standard.string(forKey: "phnoScreen") == "settings" {
-                        context.rootController.openSettings(edit: false)
-                    }
+                    self.showPhnoSettingsScreen(context: context)
                     #endif
                     
                     if firstTime {
@@ -2519,6 +2517,29 @@ private func extractAccountManagerState(records: AccountRecordsView<PhnogramAcco
     }
 
     #if targetEnvironment(simulator)
+    /// The screens behind the settings; the made-up person must be signed in already, by `-phnoScreen settings`.
+    private func showPhnoSettingsScreen(context: AuthorizedApplicationContext) {
+        let controller: ViewController
+        switch UserDefaults.standard.string(forKey: "phnoScreen") {
+        case "settings":
+            context.rootController.openSettings(edit: false)
+            return
+        case "licences":
+            controller = PhnoLicencesController(context: context.context)
+        case "appearance":
+            controller = themeSettingsController(context: context.context, focusOnItemTag: .icon)
+        case "privacy":
+            controller = context.context.sharedContext.makePrivacyAndSecurityController(context: context.context)
+        case "data":
+            controller = dataPrivacyController(context: context.context)
+        case "verified":
+            controller = context.context.sharedContext.makePremiumIntroController(context: context.context, source: .settings, forceDark: false, dismissed: nil)
+        default:
+            return
+        }
+        context.rootController.pushViewController(controller, animated: false)
+    }
+
     /// `-phnoScreen phone|countries|settings` opens that screen without a server, for screenshots.
     /// `-phnoLanguage ar` stores the Arabic phone number screen for the next start.
     private func showPhnoScreen(context: UnauthorizedApplicationContext) {

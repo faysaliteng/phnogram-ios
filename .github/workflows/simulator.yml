@@ -174,6 +174,8 @@ jobs:
           fresh; picture phone -phnoScreen phone
           fresh; picture countries -phnoScreen countries
           fresh; picture settings -phnoScreen settings
+          # The same made-up person is still signed in.
+          for name in licences appearance privacy data verified; do picture "$name" -phnoScreen "$name"; done
           # A language is used from the next start.
           fresh; picture phone-english-first -phnoScreen phone -phnoLanguage ar
           rm out/screens/phone-english-first.png
