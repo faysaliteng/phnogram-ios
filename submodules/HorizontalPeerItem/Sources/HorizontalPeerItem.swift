@@ -35,7 +35,7 @@ public final class HorizontalPeerItem: ListViewItem {
     let contentSettings: ContentSettings
     let animationCache: AnimationCache
     let animationRenderer: MultiAnimationRenderer
-    let resolveInlineStickers: ([Int64]) -> Signal<[Int64: TelegramMediaFile], NoError>
+    let resolveInlineStickers: ([Int64]) -> Signal<[Int64: PhnogramMediaFile], NoError>
     
     public let peer: EnginePeer
     let action: (EnginePeer) -> Void
@@ -55,7 +55,7 @@ public final class HorizontalPeerItem: ListViewItem {
         contentSettings: ContentSettings,
         animationCache: AnimationCache,
         animationRenderer: MultiAnimationRenderer,
-        resolveInlineStickers: @escaping ([Int64]) -> Signal<[Int64: TelegramMediaFile], NoError>,
+        resolveInlineStickers: @escaping ([Int64]) -> Signal<[Int64: PhnogramMediaFile], NoError>,
         peer: EnginePeer,
         presence: EnginePeer.Presence?,
         unreadBadge: (Int32, Bool)?,

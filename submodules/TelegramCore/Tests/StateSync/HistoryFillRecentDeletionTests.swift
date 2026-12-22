@@ -130,7 +130,7 @@ final class HistoryFillRecentDeletionTests: StateSyncTestCase {
             StateSyncApi.privateMessage(id: 5, peerUserId: 500, fromUserId: 500, date: self.baseDate + 5)
         ], users: [StateSyncApi.user(id: 500, firstName: "From the follow-up")]))))
         self.fixture.eventually {
-            return (self.fixture.peer(peerId) as? TelegramUser)?.firstName == "From the follow-up"
+            return (self.fixture.peer(peerId) as? PhnogramUser)?.firstName == "From the follow-up"
         }
 
         XCTAssertNil(self.fixture.message(self.messageId(peerId, 5)), "the follow-up stored a reply target deleted while it was fetched")
@@ -172,14 +172,14 @@ final class HistoryFillRecentDeletionTests: StateSyncTestCase {
         XCTAssertTrue(self.server.waitForRequest(getMessages, count: 2), "the follow-up did not start again after a stale answer: \(self.server.requestNames)")
         XCTAssertEqual(self.server.requests.last?.payload, replyTargetPayload)
         XCTAssertNil(self.fixture.message(self.messageId(peerId, 5)), "the follow-up stored an answer older than the record of recent deletions")
-        XCTAssertEqual((self.fixture.peer(peerId) as? TelegramUser)?.firstName, "U500", "the follow-up stored a peer of an answer older than the record of recent deletions")
+        XCTAssertEqual((self.fixture.peer(peerId) as? PhnogramUser)?.firstName, "U500", "the follow-up stored a peer of an answer older than the record of recent deletions")
 
         FetchedAnswerAge.maximum = defaultMaximum
         XCTAssertTrue(self.server.release(getMessages, with: .result(StateSyncApi.messages([
             StateSyncApi.privateMessage(id: 5, peerUserId: 500, fromUserId: 500, date: self.baseDate + 5, text: "fresh")
         ], users: [StateSyncApi.user(id: 500, firstName: "From the fresh follow-up")]))))
         self.fixture.eventually {
-            return (self.fixture.peer(peerId) as? TelegramUser)?.firstName == "From the fresh follow-up"
+            return (self.fixture.peer(peerId) as? PhnogramUser)?.firstName == "From the fresh follow-up"
         }
 
         XCTAssertEqual(self.fixture.message(self.messageId(peerId, 5))?.text, "fresh")

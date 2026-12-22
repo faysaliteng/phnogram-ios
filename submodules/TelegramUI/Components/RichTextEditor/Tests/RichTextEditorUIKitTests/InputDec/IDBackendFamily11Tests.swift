@@ -76,7 +76,7 @@ final class IDBackendFamily11Tests: XCTestCase {
 
     /// The `revision` value crosses the bridge UNCHANGED — a distinguishing, non-zero, non-default
     /// value round-trips exactly, proving no site accidentally substitutes the bridge's own
-    /// `documentRevision()` (which would defeat `TelegramAnnotationInputClient`'s staleness gate —
+    /// `documentRevision()` (which would defeat `PhnogramAnnotationInputClient`'s staleness gate —
     /// see DIVERGENCES.md entry 14).
     func test_annotationWritesCarryTheDocumentRevision() {
         let h = makeIDFakeClientHarness(); defer { h.tearDown() }
@@ -119,13 +119,13 @@ final class IDBackendFamily11Tests: XCTestCase {
         XCTAssertTrue(bridge.isNativeContinuousSpellCheckingEnabled())
     }
 
-    /// Pins the *existing* Telegram behavior at `DocumentCanvasView.swift`'s `spellResults`
+    /// Pins the *existing* Phnogram behavior at `DocumentCanvasView.swift`'s `spellResults`
     /// declaration (the brief's cited "486-488" is stale — this task's own report records the
     /// current line numbers, ~1008-1010, and DIVERGENCES.md entry 14 records the drift): annotation
     /// ranges deliberately do NOT shift across a document edit. The spec wants explicit
     /// rebase-or-clear; repairing that would be a behavior change forbidden during this extraction
-    /// (D17, `TelegramAnnotationInputClient`'s own header). Uses the LEGACY backend deliberately —
-    /// the mechanism under test is Telegram's pre-existing `spellResults` side table, shared
+    /// (D17, `PhnogramAnnotationInputClient`'s own header). Uses the LEGACY backend deliberately —
+    /// the mechanism under test is Phnogram's pre-existing `spellResults` side table, shared
     /// verbatim by both backends, and the legacy `insertText` path is the well-trodden one; this
     /// test still lives in this (`.inputDec`-gated) suite because the brief places it here.
     func test_annotationRangesAreNotRebasedAcrossAnEdit_documentedDivergence() {

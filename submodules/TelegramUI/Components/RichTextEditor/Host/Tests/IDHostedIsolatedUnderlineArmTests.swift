@@ -12,8 +12,8 @@ import RichTextEditorCore
 /// | arm | cleared the marker |
 /// | --- | --- |
 /// | stock `UITextView` | 6/6 |
-/// | Telegram + InputDec | 0/6 (392 px, zero variance) |
-/// | Telegram + **legacy — what ships today** | **3/6, bimodally (0 or 375, never between)** |
+/// | Phnogram + InputDec | 0/6 (392 px, zero variance) |
+/// | Phnogram + **legacy — what ships today** | **3/6, bimodally (0 or 375, never between)** |
 ///
 /// That legacy number decides who owns the user's complaint. If the shipping backend really does
 /// fail to withdraw the marker half the time, then part of "corrected words are not underlined" is

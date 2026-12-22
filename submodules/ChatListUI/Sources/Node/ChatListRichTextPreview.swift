@@ -7,7 +7,7 @@ func chatListRichTextPreview(_ preview: NSAttributedString, font: UIFont, italic
     let result = NSMutableAttributedString(attributedString: styleInstantPagePreview(preview, font: font, italicFont: italicFont, textColor: textColor))
     for range in additionalSpoilers {
         guard range.location >= 0, range.location <= result.length, range.length > 0, range.length <= result.length - range.location else { continue }
-        result.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler), value: true, range: range)
+        result.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler), value: true, range: range)
     }
     return renderInstantPagePreviewIcons(result, font: font, textColor: textColor)
 }

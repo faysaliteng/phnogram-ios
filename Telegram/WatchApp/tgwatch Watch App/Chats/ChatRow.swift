@@ -79,7 +79,7 @@ private func isSavedMessages(chat: CachedChat, selfUserId: Int64?) -> Bool {
 }
 
 /// A private chat with our own user id is the "Saved Messages" chat — TDLib stores
-/// the title as the user's own first name, but Telegram clients universally relabel it.
+/// the title as the user's own first name, but Phnogram clients universally relabel it.
 private func displayTitle(for chat: CachedChat, selfUserId: Int64?) -> String {
     if isSavedMessages(chat: chat, selfUserId: selfUserId) {
         return "Saved Messages"

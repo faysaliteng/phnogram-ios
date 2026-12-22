@@ -284,18 +284,18 @@ public final class DeviceContactDataState: Codable {
     private enum CodingKeys: String, CodingKey {
         case contactsData
         case contactsKeys
-        case telegramReferencesKeys
-        case telegramReferencesValues
+        case phnogramReferencesKeys
+        case phnogramReferencesValues
         case stateToken
     }
     
     public let contacts: [String: DeviceContactBasicData]
-    public let telegramReferences: [EnginePeer.Id: String]
+    public let phnogramReferences: [EnginePeer.Id: String]
     public let stateToken: Data?
     
-    public init(contacts: [String: DeviceContactBasicData], telegramReferences: [EnginePeer.Id: String], stateToken: Data?) {
+    public init(contacts: [String: DeviceContactBasicData], phnogramReferences: [EnginePeer.Id: String], stateToken: Data?) {
         self.contacts = contacts
-        self.telegramReferences = telegramReferences
+        self.phnogramReferences = phnogramReferences
         self.stateToken = stateToken
     }
     
@@ -316,16 +316,16 @@ public final class DeviceContactDataState: Codable {
         }
         self.contacts = contacts
         
-        let telegramReferencesKeys = try container.decode([Int64].self, forKey: .telegramReferencesKeys).map { value in
+        let phnogramReferencesKeys = try container.decode([Int64].self, forKey: .phnogramReferencesKeys).map { value in
             return EnginePeer.Id(value)
         }
-        let telegramReferencesValues = try container.decode([String].self, forKey: .telegramReferencesValues)
+        let phnogramReferencesValues = try container.decode([String].self, forKey: .phnogramReferencesValues)
         
-        var telegramReferences: [EnginePeer.Id: String] = [:]
-        for i in 0 ..< min(telegramReferencesValues.count, telegramReferencesKeys.count) {
-            telegramReferences[telegramReferencesKeys[i]] = telegramReferencesValues[i]
+        var phnogramReferences: [EnginePeer.Id: String] = [:]
+        for i in 0 ..< min(phnogramReferencesValues.count, phnogramReferencesKeys.count) {
+            phnogramReferences[phnogramReferencesKeys[i]] = phnogramReferencesValues[i]
         }
-        self.telegramReferences = telegramReferences
+        self.phnogramReferences = phnogramReferences
         
         self.stateToken = try container.decodeIfPresent(Data.self, forKey: .stateToken)
     }
@@ -343,18 +343,18 @@ public final class DeviceContactDataState: Codable {
             contactsKeys.append(key)
         }
         
-        var telegramReferencesKeys: [Int64] = []
-        var telegramReferencesValues: [String] = []
-        for (key, value) in self.telegramReferences {
-            telegramReferencesKeys.append(key.toInt64())
-            telegramReferencesValues.append(value)
+        var phnogramReferencesKeys: [Int64] = []
+        var phnogramReferencesValues: [String] = []
+        for (key, value) in self.phnogramReferences {
+            phnogramReferencesKeys.append(key.toInt64())
+            phnogramReferencesValues.append(value)
         }
         
         try container.encode(contactsKeys, forKey: .contactsKeys)
         try container.encode(contactsData, forKey: .contactsData)
         
-        try container.encode(telegramReferencesKeys, forKey: .telegramReferencesKeys)
-        try container.encode(telegramReferencesValues, forKey: .telegramReferencesValues)
+        try container.encode(phnogramReferencesKeys, forKey: .phnogramReferencesKeys)
+        try container.encode(phnogramReferencesValues, forKey: .phnogramReferencesValues)
         
         try container.encodeIfPresent(stateToken, forKey: .stateToken)
     }

@@ -22,7 +22,7 @@ public func chatDisplaysBotStartButton(_ interfaceState: ChatPresentationInterfa
         isScheduledMessages = true
     }
     var isBot = false
-    if let user = interfaceState.renderedPeer?.peer as? TelegramUser, user.botInfo != nil {
+    if let user = interfaceState.renderedPeer?.peer as? PhnogramUser, user.botInfo != nil {
         isBot = true
     }
     var historyIsEmpty = false

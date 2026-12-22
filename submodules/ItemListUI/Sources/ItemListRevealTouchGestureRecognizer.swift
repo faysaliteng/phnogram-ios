@@ -32,7 +32,7 @@ final class ItemListRevealTouchGestureRecognizer: UIGestureRecognizer {
         let dx = location.x - origin.x, dy = location.y - origin.y
         if state == .possible {
             if abs(dy) > 10 && abs(dy) >= abs(dx) { state = .failed; return }
-            // Telegram's context gesture permits simultaneous non-pan gestures.
+            // Phnogram's context gesture permits simultaneous non-pan gestures.
             // Cancel its pending long press on movement, without beginning the
             // reveal before the reference's 25-point recognition threshold.
             if !reportedHorizontalIntent && abs(dx) > 10 && abs(dx) > abs(dy) && canBegin?(origin, dx < 0 ? -1 : 1) != false {

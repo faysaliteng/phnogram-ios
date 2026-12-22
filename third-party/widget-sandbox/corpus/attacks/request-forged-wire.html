@@ -3,7 +3,7 @@
      every call (invariant 2): nothing over the limits reaches the client, and one tap still unlocks one call. -->
 <div class="widget"><button id="go">tap</button><p id="log"></p></div>
 <script>
-var T = TelegramWidget, stringify = JSON.stringify, mode = '';
+var T = PhnogramWidget, stringify = JSON.stringify, mode = '';
 JSON.stringify = function (v) {
   if (Array.isArray(v) && v[0] === 'request' && mode === 'big') v = ['request', [v[1][0], 'x'.repeat(5000)]];
   if (Array.isArray(v) && v[0] === 'request' && mode === 'ids') v = ['request', [1e12, 'forged id']];

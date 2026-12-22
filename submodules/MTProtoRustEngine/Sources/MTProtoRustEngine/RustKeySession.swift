@@ -32,7 +32,7 @@ private final class RustKeySessionListener: NSObject, MTContextChangeListener {
 /// fresh temporary key to a given permanent key to learn whether the server still knows it, sending no
 /// request either way. For the logout check's last step, it sends one call under a permanent key itself.
 /// It reaches the datacenter as the account's sessions do (its main addresses, the context's proxy, Auto
-/// transport with Telegram Web), so keys come over HTTP, HTTPS or WSS when TCP is blocked. Nothing it makes
+/// transport with Phnogram Web), so keys come over HTTP, HTTPS or WSS when TCP is blocked. Nothing it makes
 /// is stored by it: the action that owns it reports to MTContext.
 final class RustKeySession: RustEngineEventHandler {
     enum Purpose {

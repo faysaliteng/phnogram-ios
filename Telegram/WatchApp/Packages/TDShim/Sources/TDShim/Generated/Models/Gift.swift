@@ -19,7 +19,7 @@ public struct Gift: Codable, Equatable, Hashable, Identifiable {
     /// Background of the gift
     public let background: GiftBackground
 
-    /// Number of Telegram Stars that can be claimed by the receiver instead of the regular gift by default. If the gift was paid with just bought Telegram Stars, then full value can be claimed
+    /// Number of Phnogram Stars that can be claimed by the receiver instead of the regular gift by default. If the gift was paid with just bought Phnogram Stars, then full value can be claimed
     public let defaultSellStarCount: Int64
 
     /// Point in time (Unix timestamp) when the gift was send for the first time; for sold out gifts only
@@ -34,7 +34,7 @@ public struct Gift: Codable, Equatable, Hashable, Identifiable {
     /// True, if the gift is a birthday gift
     public let isForBirthday: Bool
 
-    /// True, if the gift can be bought only by Telegram Premium subscribers
+    /// True, if the gift can be bought only by Phnogram Premium subscribers
     public let isPremium: Bool
 
     /// Point in time (Unix timestamp) when the gift was send for the last time; for sold out gifts only
@@ -49,13 +49,13 @@ public struct Gift: Codable, Equatable, Hashable, Identifiable {
     /// Identifier of the chat that published the gift; 0 if none
     public let publisherChatId: Int64
 
-    /// Number of Telegram Stars that must be paid for the gift
+    /// Number of Phnogram Stars that must be paid for the gift
     public let starCount: Int64
 
     /// The sticker representing the gift
     public let sticker: Sticker
 
-    /// Number of Telegram Stars that must be paid to upgrade the gift; 0 if upgrade isn't possible
+    /// Number of Phnogram Stars that must be paid to upgrade the gift; 0 if upgrade isn't possible
     public let upgradeStarCount: Int64
 
     /// Number of unique gift variants that are available for the upgraded gift; 0 if unknown

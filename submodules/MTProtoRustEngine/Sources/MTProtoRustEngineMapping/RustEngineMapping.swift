@@ -659,7 +659,7 @@ public func rustEnginePermanentKeyUnknownDenial(_ evidence: RustEnginePermanentK
     return nil
 }
 
-/// What a failed `auth.importAuthorization` leads to. Whether Telegram takes the same exported bytes twice
+/// What a failed `auth.importAuthorization` leads to. Whether Phnogram takes the same exported bytes twice
 /// is not known, so after a failure the bridge never sends them again (a flood wait, which the server
 /// answers without running the call, is waited out; the engine retransmits under the same message id,
 /// which the server runs once): `AUTH_BYTES_INVALID` and server errors (`500`, the engine's

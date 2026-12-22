@@ -15,7 +15,7 @@
 <div id="opts"></div>
 <div id="hint"></div>
 <script>
-var T = TelegramWidget, names = ['Tea', 'Coffee', 'Juice'], busy = false;
+var T = PhnogramWidget, names = ['Tea', 'Coffee', 'Juice'], busy = false;
 // publicData (every carrier, forwards too): {v: counts}; chatData (the original only): {u: {viewer id: option}}.
 // A forward knows its own vote only from the bot's answer, kept in localStorage.
 function parse(s, d) { try { return JSON.parse(s || 'null') || d; } catch (e) { return d; } }

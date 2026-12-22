@@ -4,7 +4,7 @@
 #import "TGPrivateRuntimeNames.h"
 #import "IDPrivateUIKit.h"
 #import "IDPrivateUIKit+Testing.h"
-// telegram-ios DEVIATION 5 (see PROVENANCE.md) — for the pristine contract manifest.
+// phnogram-ios DEVIATION 5 (see PROVENANCE.md) — for the pristine contract manifest.
 #import "RichTextInputDecUpstreamPristineManifest.h"
 #import <QuartzCore/QuartzCore.h>
 #import <objc/message.h>
@@ -944,7 +944,7 @@ typedef struct {
     BOOL required;
 } IDContract;
 
-// telegram-ios DEVIATION 2 (the only source edit in the 78-file port; see PROVENANCE.md).
+// phnogram-ios DEVIATION 2 (the only source edit in the 78-file port; see PROVENANCE.md).
 // The vendored kernel carve Host/TGRichTextInputDecHostPreflight.m ALSO defines a class
 // named IDInteractionABISpec -- it was carved out of THIS file. Both link into the same
 // binary, so the two would collide as duplicate _OBJC_CLASS_$_IDInteractionABISpec symbols.
@@ -1097,7 +1097,7 @@ static NSDictionary<NSString *, id> *IDProductionContractDictionary(void) {
                                         withExtension:@"json"];
         }
         NSData *data = URL == nil ? nil : [NSData dataWithContentsOfURL:URL];
-        // telegram-ios DEVIATION 5 (see PROVENANCE.md), site 2 of 2 — and this is the one that
+        // phnogram-ios DEVIATION 5 (see PROVENANCE.md), site 2 of 2 — and this is the one that
         // makes upstream's runtime gate REAL. Without it `data` is always nil here, this function
         // returns @{}, IDRequiredContracts() below is EMPTY, and +missingContracts iterates zero
         // rows — so requireCompatibleRuntime passes because it has nothing to check, on all ten

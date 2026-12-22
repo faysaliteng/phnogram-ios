@@ -25,7 +25,7 @@ public struct User: Codable, Equatable, Hashable, Identifiable {
     /// Identifier of a custom emoji to be shown on the reply header and link preview background; 0 if none
     public let backgroundCustomEmojiId: TdInt64
 
-    /// Emoji status to be shown instead of the default Telegram Premium badge; may be null
+    /// Emoji status to be shown instead of the default Phnogram Premium badge; may be null
     public let emojiStatus: EmojiStatus?
 
     /// First name of the user
@@ -46,10 +46,10 @@ public struct User: Codable, Equatable, Hashable, Identifiable {
     /// The user is a contact of the current user and the current user is a contact of the user
     public let isMutualContact: Bool
 
-    /// True, if the user is a Telegram Premium user
+    /// True, if the user is a Phnogram Premium user
     public let isPremium: Bool
 
-    /// True, if the user is Telegram support account
+    /// True, if the user is Phnogram support account
     public let isSupport: Bool
 
     /// IETF language tag of the user's language; only available to bots
@@ -58,7 +58,7 @@ public struct User: Codable, Equatable, Hashable, Identifiable {
     /// Last name of the user
     public let lastName: String
 
-    /// Number of Telegram Stars that must be paid by general user for each sent message to the user. If positive and userFullInfo is unknown, use canSendMessageToUser to check whether the current user must pay
+    /// Number of Phnogram Stars that must be paid by general user for each sent message to the user. If positive and userFullInfo is unknown, use canSendMessageToUser to check whether the current user must pay
     public let paidMessageStarCount: Int64
 
     /// Phone number of the user

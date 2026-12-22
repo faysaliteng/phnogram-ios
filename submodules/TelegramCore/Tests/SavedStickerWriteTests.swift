@@ -12,7 +12,7 @@ final class SavedStickerWriteTests: XCTestCase {
         initializeAccountManagement()
         directory = FileManager.default.temporaryDirectory.appendingPathComponent("saved-sticker-tests-" + UUID().uuidString)
         let encryption = ValueBoxEncryptionParameters(forceEncryptionIfNoSet: false, key: try XCTUnwrap(.init(data: Data(count: 32))), salt: try XCTUnwrap(.init(data: Data(count: 16))))
-        let opened = try value(openPostbox(basePath: directory.path, seedConfiguration: telegramPostboxSeedConfiguration, encryptionParameters: encryption, timestampForAbsoluteTimeBasedOperations: Int32(Date().timeIntervalSince1970), isMainProcess: true, isTemporary: false, isReadOnly: false, useCopy: false, useCaches: true, removeDatabaseOnError: false)
+        let opened = try value(openPostbox(basePath: directory.path, seedConfiguration: phnogramPostboxSeedConfiguration, encryptionParameters: encryption, timestampForAbsoluteTimeBasedOperations: Int32(Date().timeIntervalSince1970), isMainProcess: true, isTemporary: false, isReadOnly: false, useCopy: false, useCaches: true, removeDatabaseOnError: false)
             |> filter { result in
                 if case .upgrading = result { return false }
                 return true
@@ -48,11 +48,11 @@ final class SavedStickerWriteTests: XCTestCase {
         return try XCTUnwrap(result.with { $0 }, file: file, line: line)
     }
 
-    private func sticker(id: Int64, cloud: Bool = true) -> TelegramMediaFile {
-        let resource: TelegramMediaResource = cloud
+    private func sticker(id: Int64, cloud: Bool = true) -> PhnogramMediaFile {
+        let resource: PhnogramMediaResource = cloud
             ? CloudDocumentMediaResource(datacenterId: 2, fileId: id, accessHash: 1, size: nil, fileReference: nil, fileName: nil)
             : LocalFileMediaResource(fileId: id)
-        return TelegramMediaFile(fileId: MediaId(namespace: Namespaces.Media.CloudFile, id: id), partialReference: nil, resource: resource, previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "image/webp", size: nil, attributes: [.Sticker(displayText: "", packReference: nil, maskData: nil)], alternativeRepresentations: [])
+        return PhnogramMediaFile(fileId: MediaId(namespace: Namespaces.Media.CloudFile, id: id), partialReference: nil, resource: resource, previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "image/webp", size: nil, attributes: [.Sticker(displayText: "", packReference: nil, maskData: nil)], alternativeRepresentations: [])
     }
 
     private func savedIds() throws -> [Int64] {

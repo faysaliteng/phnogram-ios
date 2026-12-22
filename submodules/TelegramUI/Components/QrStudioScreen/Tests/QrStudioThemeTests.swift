@@ -33,7 +33,7 @@ final class QrStudioThemeTests: XCTestCase {
     func testEmojiAreSavedOnlyWhileEmojiIsTheActiveLook() {
         var look = QrStudioLook()
         look.kind = .emoji
-        look.emoji = [QrStudioEmojiItem(file: TelegramMediaFile(fileId: EngineMedia.Id(namespace: 0, id: 1), partialReference: nil, resource: LocalFileMediaResource(fileId: 1), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "application/x-tgsticker", size: nil, attributes: [], alternativeRepresentations: []), unicode: "🔥")]
+        look.emoji = [QrStudioEmojiItem(file: PhnogramMediaFile(fileId: EngineMedia.Id(namespace: 0, id: 1), partialReference: nil, resource: LocalFileMediaResource(fileId: 1), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "application/x-tgsticker", size: nil, attributes: [], alternativeRepresentations: []), unicode: "🔥")]
         XCTAssertEqual(look.settings.emoji, [.unicode("🔥")])
         look.kind = .color
         XCTAssertEqual(look.settings.emoji, [])

@@ -9,7 +9,7 @@ private let phoneNumberKeyPrefix: ValueBoxKey = {
     return result
 }()
 
-enum TelegramDeviceContactImportIdentifier: Hashable, Comparable, Equatable {
+enum PhnogramDeviceContactImportIdentifier: Hashable, Comparable, Equatable {
     case phoneNumber(DeviceContactNormalizedPhoneNumber)
     
     init?(key: ValueBoxKey) {
@@ -36,7 +36,7 @@ enum TelegramDeviceContactImportIdentifier: Hashable, Comparable, Equatable {
         }
     }
     
-    static func <(lhs: TelegramDeviceContactImportIdentifier, rhs: TelegramDeviceContactImportIdentifier) -> Bool {
+    static func <(lhs: PhnogramDeviceContactImportIdentifier, rhs: PhnogramDeviceContactImportIdentifier) -> Bool {
         switch lhs {
             case let .phoneNumber(lhsNumber):
                 switch rhs {
@@ -56,7 +56,7 @@ enum TelegramDeviceContactImportIdentifier: Hashable, Comparable, Equatable {
 /// is only meaningful in the account's own country, and it is the server that reads it that way,
 /// so this record is the one mapping from such a number to a user that the device can trust.
 public func deviceContactImportedPeerId(transaction: Transaction, number: DeviceContactNormalizedPhoneNumber) -> PeerId? {
-    guard let value = transaction.getDeviceContactImportInfo(TelegramDeviceContactImportIdentifier.phoneNumber(number).key) as? TelegramDeviceContactImportedData, case let .imported(_, _, peerId) = value else {
+    guard let value = transaction.getDeviceContactImportInfo(PhnogramDeviceContactImportIdentifier.phoneNumber(number).key) as? PhnogramDeviceContactImportedData, case let .imported(_, _, peerId) = value else {
         return nil
     }
     return peerId
@@ -68,7 +68,7 @@ func _internal_deviceContactsImportedByCount(postbox: Postbox, contacts: [(Strin
         for (id, numbers) in contacts {
             var maxCount: Int32 = 0
             for number in numbers {
-                if let value = transaction.getDeviceContactImportInfo(TelegramDeviceContactImportIdentifier.phoneNumber(number).key) as? TelegramDeviceContactImportedData, case let .imported(_, importedByCount, _) = value {
+                if let value = transaction.getDeviceContactImportInfo(PhnogramDeviceContactImportIdentifier.phoneNumber(number).key) as? PhnogramDeviceContactImportedData, case let .imported(_, importedByCount, _) = value {
                     maxCount = max(maxCount, importedByCount)
                 }
             }

@@ -528,7 +528,7 @@ private final class ForumCreateTopicScreenComponent: CombinedComponent {
                 self?.updated(transition: .immediate)
             }))
             
-            self.isPremiumDisposable = (context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+            self.isPremiumDisposable = (context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
             |> map { peer -> Bool in
                 guard case let .user(user) = peer else {
                     return false
@@ -910,7 +910,7 @@ private final class ForumCreateTopicScreenComponent: CombinedComponent {
                                 return
                             }
 
-                            let _ = (accountContext.engine.data.subscribe(TelegramEngine.EngineData.Item.Collections.FeaturedEmojiPacks())
+                            let _ = (accountContext.engine.data.subscribe(PhnogramEngine.EngineData.Item.Collections.FeaturedEmojiPacks())
                                      |> take(1)
                                      |> deliverOnMainQueue).start(next: { items in
                                 for featuredEmojiPack in items {

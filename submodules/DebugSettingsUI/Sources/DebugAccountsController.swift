@@ -29,7 +29,7 @@ private enum DebugAccountsControllerSection: Int32 {
 }
 
 private enum DebugAccountsControllerEntry: ItemListNodeEntry {
-    case record(PresentationTheme, AccountRecord<TelegramAccountManagerTypes.Attribute>, Bool)
+    case record(PresentationTheme, AccountRecord<PhnogramAccountManagerTypes.Attribute>, Bool)
     case loginNewAccount(PresentationTheme)
     
     var section: ItemListSectionId {
@@ -86,7 +86,7 @@ private enum DebugAccountsControllerEntry: ItemListNodeEntry {
     }
 }
 
-private func debugAccountsControllerEntries(view: AccountRecordsView<TelegramAccountManagerTypes>, presentationData: PresentationData) -> [DebugAccountsControllerEntry] {
+private func debugAccountsControllerEntries(view: AccountRecordsView<PhnogramAccountManagerTypes>, presentationData: PresentationData) -> [DebugAccountsControllerEntry] {
     var entries: [DebugAccountsControllerEntry] = []
     
     for entry in view.records.sorted(by: {
@@ -100,7 +100,7 @@ private func debugAccountsControllerEntries(view: AccountRecordsView<TelegramAcc
     return entries
 }
 
-public func debugAccountsController(context: AccountContext, accountManager: AccountManager<TelegramAccountManagerTypes>) -> ViewController {
+public func debugAccountsController(context: AccountContext, accountManager: AccountManager<PhnogramAccountManagerTypes>) -> ViewController {
     var presentControllerImpl: ((ViewController, ViewControllerPresentationArguments?) -> Void)?
     
     let arguments = DebugAccountsControllerArguments(context: context, presentController: { controller, arguments in

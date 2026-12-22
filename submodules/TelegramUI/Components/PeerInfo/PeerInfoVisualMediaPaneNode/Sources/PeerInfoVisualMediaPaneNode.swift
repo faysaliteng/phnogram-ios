@@ -776,7 +776,7 @@ private final class SparseItemGridBindingImpl: SparseItemGridBinding, ListShimme
         if let image = self.shimmerImages[height] {
             return image
         } else {
-            let fakeFile = TelegramMediaFile(
+            let fakeFile = PhnogramMediaFile(
                 fileId: EngineMedia.Id(namespace: 0, id: 1),
                 partialReference: nil,
                 resource: EmptyMediaResource(),
@@ -961,10 +961,10 @@ private final class SparseItemGridBindingImpl: SparseItemGridBinding, ListShimme
                 
                 var selectedMedia: EngineMedia?
                 for media in message.effectiveMedia {
-                    if let image = media as? TelegramMediaImage {
+                    if let image = media as? PhnogramMediaImage {
                         selectedMedia = .image(image)
                         break
-                    } else if let file = media as? TelegramMediaFile {
+                    } else if let file = media as? PhnogramMediaFile {
                         if let cover = file.videoCover {
                             selectedMedia = .image(cover)
                         } else {
@@ -1053,9 +1053,9 @@ private final class SparseItemGridBindingImpl: SparseItemGridBinding, ListShimme
                     var duration: Int32?
                     var isLivePhoto = false
                     var isMin: Bool = false
-                    if let image = selectedMedia as? TelegramMediaImage, let _ = image.video {
+                    if let image = selectedMedia as? PhnogramMediaImage, let _ = image.video {
                         isLivePhoto = true
-                    } else if let file = selectedMedia as? TelegramMediaFile, !file.isAnimated {
+                    } else if let file = selectedMedia as? PhnogramMediaFile, !file.isAnimated {
                         duration = file.duration.flatMap { Int32(floor($0)) }
                         isMin = layer.bounds.width < 80.0
                     }
@@ -1115,9 +1115,9 @@ private final class SparseItemGridBindingImpl: SparseItemGridBinding, ListShimme
         var label = self.strings.Message_Photo
         var value: String?
         for media in message.effectiveMedia {
-            if media is TelegramMediaImage {
+            if media is PhnogramMediaImage {
                 break
-            } else if let file = media as? TelegramMediaFile {
+            } else if let file = media as? PhnogramMediaFile {
                 if file.isAnimated {
                     label = self.strings.Message_Animation
                 } else if file.isInstantVideo {
@@ -1734,7 +1734,7 @@ public final class PeerInfoVisualMediaPaneNode: ASDisplayNode, PeerInfoPaneNode,
             }
             
             return context.engine.data.subscribe(EngineDataMap(
-                summaries.map { TelegramEngine.EngineData.Item.Messages.MessageCount(peerId: peerId, threadId: chatLocation.threadId, tag: $0) }
+                summaries.map { PhnogramEngine.EngineData.Item.Messages.MessageCount(peerId: peerId, threadId: chatLocation.threadId, tag: $0) }
             ))
             |> map { summaries -> (ContentType, [EngineMessage.Tags: Int32]) in
                 var result: [EngineMessage.Tags: Int32] = [:]
@@ -2356,7 +2356,7 @@ public final class PeerInfoVisualMediaPaneNode: ASDisplayNode, PeerInfoPaneNode,
             var isList = false
             switch self.contentType {
             case .files, .music, .voiceAndVideoMessages:
-                let fakeFile = TelegramMediaFile(
+                let fakeFile = PhnogramMediaFile(
                     fileId: EngineMedia.Id(namespace: 0, id: 1),
                     partialReference: nil,
                     resource: EmptyMediaResource(),
@@ -2566,18 +2566,18 @@ public final class VisualMediaStoredState: Codable {
     }
 }
 
-public func visualMediaStoredState(engine: TelegramEngine, peerId: EnginePeer.Id, messageTag: EngineMessage.Tags) -> Signal<VisualMediaStoredState?, NoError> {
+public func visualMediaStoredState(engine: PhnogramEngine, peerId: EnginePeer.Id, messageTag: EngineMessage.Tags) -> Signal<VisualMediaStoredState?, NoError> {
     let key = EngineDataBuffer(length: 8 + 4)
     key.setInt64(0, value: peerId.toInt64())
     key.setUInt32(8, value: messageTag.rawValue)
     
-    return engine.data.get(TelegramEngine.EngineData.Item.ItemCache.Item(collectionId: ApplicationSpecificItemCacheCollectionId.visualMediaStoredState, id: key))
+    return engine.data.get(PhnogramEngine.EngineData.Item.ItemCache.Item(collectionId: ApplicationSpecificItemCacheCollectionId.visualMediaStoredState, id: key))
     |> map { entry -> VisualMediaStoredState? in
         return entry?.get(VisualMediaStoredState.self)
     }
 }
 
-public func updateVisualMediaStoredState(engine: TelegramEngine, peerId: EnginePeer.Id, messageTag: EngineMessage.Tags, state: VisualMediaStoredState?) -> Signal<Never, NoError> {
+public func updateVisualMediaStoredState(engine: PhnogramEngine, peerId: EnginePeer.Id, messageTag: EngineMessage.Tags, state: VisualMediaStoredState?) -> Signal<Never, NoError> {
     let key = EngineDataBuffer(length: 8 + 4)
     key.setInt64(0, value: peerId.toInt64())
     key.setUInt32(8, value: messageTag.rawValue)

@@ -363,18 +363,18 @@ private final class PeerInfoScreenLabeledValueItemNode: PeerInfoScreenItemNode {
             }
             var links: [(text: String, item: TextLinkItem)] = []
             if item.linkItemAction != nil, let attributedText = self.textNode.attributedText {
-                for link in accessibilityTextLinks(in: attributedText, attribute: NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)) {
+                for link in accessibilityTextLinks(in: attributedText, attribute: NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)) {
                     if let url = link.value as? String {
                         links.append((link.text, .url(url: url, concealed: false)))
                     }
                 }
-                for link in accessibilityTextLinks(in: attributedText, attribute: NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerTextMention)) {
+                for link in accessibilityTextLinks(in: attributedText, attribute: NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerTextMention)) {
                     if let peerName = link.value as? String {
                         links.append((link.text, .mention(peerName)))
                     }
                 }
-                for link in accessibilityTextLinks(in: attributedText, attribute: NSAttributedString.Key(rawValue: TelegramTextAttributes.Hashtag)) {
-                    if let hashtag = link.value as? TelegramHashtag {
+                for link in accessibilityTextLinks(in: attributedText, attribute: NSAttributedString.Key(rawValue: PhnogramTextAttributes.Hashtag)) {
+                    if let hashtag = link.value as? PhnogramHashtag {
                         links.append((link.text, .hashtag(hashtag.peerName, hashtag.hashtag)))
                     }
                 }
@@ -736,7 +736,7 @@ private final class PeerInfoScreenLabeledValueItemNode: PeerInfoScreenItemNode {
         let additionalTextFrame = CGRect(origin: CGPoint(x: sideInset, y: topOffset), size: additionalTextSize)
         
         if let context = item.context, let leftIcon = item.leftIcon {
-            var file: TelegramMediaFile?
+            var file: PhnogramMediaFile?
             switch leftIcon {
             case .birthday:
                 file = context.animatedEmojiStickersValue["🎂"]?.first?.file._parse()
@@ -979,25 +979,25 @@ private final class PeerInfoScreenLabeledValueItemNode: PeerInfoScreenItemNode {
         if let (index, attributes) = self.textNode.attributesAtPoint(CGPoint(x: point.x - textNodeFrame.minX, y: point.y - textNodeFrame.minY)) {
             var item: TextLinkItem?
             var urlRange: NSRange?
-            if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler)], let dustNode = self.textNode.dustNode, !dustNode.isRevealed {
+            if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler)], let dustNode = self.textNode.dustNode, !dustNode.isRevealed {
                 return nil
             }
-            if let url = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? String {
+            if let url = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? String {
                 item = .url(url: url, concealed: false)
                 
-                if let (_, _, urlRangeValue) = self.textNode.attributeSubstringWithRange(name: TelegramTextAttributes.URL, index: index) {
+                if let (_, _, urlRangeValue) = self.textNode.attributeSubstringWithRange(name: PhnogramTextAttributes.URL, index: index) {
                     urlRange = urlRangeValue
                 }
-            } else if let peerName = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerTextMention)] as? String {
+            } else if let peerName = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerTextMention)] as? String {
                 item = .mention(peerName)
                 
-                if let (_, _, urlRangeValue) = self.textNode.attributeSubstringWithRange(name: NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerTextMention).rawValue, index: index) {
+                if let (_, _, urlRangeValue) = self.textNode.attributeSubstringWithRange(name: NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerTextMention).rawValue, index: index) {
                     urlRange = urlRangeValue
                 }
-            } else if let hashtag = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.Hashtag)] as? TelegramHashtag {
+            } else if let hashtag = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.Hashtag)] as? PhnogramHashtag {
                 item = .hashtag(hashtag.peerName, hashtag.hashtag)
                 
-                if let (_, _, urlRangeValue) = self.textNode.attributeSubstringWithRange(name: NSAttributedString.Key(rawValue: TelegramTextAttributes.Hashtag).rawValue, index: index) {
+                if let (_, _, urlRangeValue) = self.textNode.attributeSubstringWithRange(name: NSAttributedString.Key(rawValue: PhnogramTextAttributes.Hashtag).rawValue, index: index) {
                     urlRange = urlRangeValue
                 }
             } else {
@@ -1014,22 +1014,22 @@ private final class PeerInfoScreenLabeledValueItemNode: PeerInfoScreenItemNode {
             var item: TextLinkItem?
             var urlRange: NSRange?
             
-            if let url = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? String {
+            if let url = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? String {
                 item = .url(url: url, concealed: false)
                 
-                if let (_, _, urlRangeValue) = self.additionalTextNode.attributeSubstringWithRange(name: TelegramTextAttributes.URL, index: index) {
+                if let (_, _, urlRangeValue) = self.additionalTextNode.attributeSubstringWithRange(name: PhnogramTextAttributes.URL, index: index) {
                     urlRange = urlRangeValue
                 }
-            } else if let peerName = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerTextMention)] as? String {
+            } else if let peerName = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerTextMention)] as? String {
                 item = .mention(peerName)
                 
-                if let (_, _, urlRangeValue) = self.additionalTextNode.attributeSubstringWithRange(name: NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerTextMention).rawValue, index: index) {
+                if let (_, _, urlRangeValue) = self.additionalTextNode.attributeSubstringWithRange(name: NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerTextMention).rawValue, index: index) {
                     urlRange = urlRangeValue
                 }
-            } else if let hashtag = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.Hashtag)] as? TelegramHashtag {
+            } else if let hashtag = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.Hashtag)] as? PhnogramHashtag {
                 item = .hashtag(hashtag.peerName, hashtag.hashtag)
                 
-                if let (_, _, urlRangeValue) = self.additionalTextNode.attributeSubstringWithRange(name: NSAttributedString.Key(rawValue: TelegramTextAttributes.Hashtag).rawValue, index: index) {
+                if let (_, _, urlRangeValue) = self.additionalTextNode.attributeSubstringWithRange(name: NSAttributedString.Key(rawValue: PhnogramTextAttributes.Hashtag).rawValue, index: index) {
                     urlRange = urlRangeValue
                 }
             } else {
@@ -1055,11 +1055,11 @@ private final class PeerInfoScreenLabeledValueItemNode: PeerInfoScreenItemNode {
             let textNodeFrame = self.textNode.frame
             if let (index, attributes) = self.textNode.attributesAtPoint(CGPoint(x: point.x - textNodeFrame.minX, y: point.y - textNodeFrame.minY)) {
                 let possibleNames: [String] = [
-                    TelegramTextAttributes.URL,
-                    TelegramTextAttributes.PeerMention,
-                    TelegramTextAttributes.PeerTextMention,
-                    TelegramTextAttributes.BotCommand,
-                    TelegramTextAttributes.Hashtag
+                    PhnogramTextAttributes.URL,
+                    PhnogramTextAttributes.PeerMention,
+                    PhnogramTextAttributes.PeerTextMention,
+                    PhnogramTextAttributes.BotCommand,
+                    PhnogramTextAttributes.Hashtag
                 ]
                 for name in possibleNames {
                     if let _ = attributes[NSAttributedString.Key(rawValue: name)] {
@@ -1068,7 +1068,7 @@ private final class PeerInfoScreenLabeledValueItemNode: PeerInfoScreenItemNode {
                         break
                     }
                 }
-                if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler)], let dustNode = self.textNode.dustNode, !dustNode.isRevealed {
+                if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler)], let dustNode = self.textNode.dustNode, !dustNode.isRevealed {
                     rects = nil
                     textNode = nil
                     
@@ -1082,11 +1082,11 @@ private final class PeerInfoScreenLabeledValueItemNode: PeerInfoScreenItemNode {
                 let mappedPoint = CGPoint(x: point.x - additionalTextNodeFrame.minX, y: point.y - additionalTextNodeFrame.minY)
                 if mappedPoint.y > 0.0, let (index, attributes) = self.additionalTextNode.attributesAtPoint(mappedPoint) {
                     let possibleNames: [String] = [
-                        TelegramTextAttributes.URL,
-                        TelegramTextAttributes.PeerMention,
-                        TelegramTextAttributes.PeerTextMention,
-                        TelegramTextAttributes.BotCommand,
-                        TelegramTextAttributes.Hashtag
+                        PhnogramTextAttributes.URL,
+                        PhnogramTextAttributes.PeerMention,
+                        PhnogramTextAttributes.PeerTextMention,
+                        PhnogramTextAttributes.BotCommand,
+                        PhnogramTextAttributes.Hashtag
                     ]
                     for name in possibleNames {
                         if let _ = attributes[NSAttributedString.Key(rawValue: name)] {

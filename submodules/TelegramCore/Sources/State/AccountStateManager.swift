@@ -127,7 +127,7 @@ public final class AccountStateManager {
     final class Impl {
         let queue: Queue
         public let accountPeerId: PeerId
-        private let accountManager: AccountManager<TelegramAccountManagerTypes>
+        private let accountManager: AccountManager<PhnogramAccountManagerTypes>
         public let postbox: Postbox
         public let network: Network
         private let callSessionManager: CallSessionManager?
@@ -245,7 +245,7 @@ public final class AccountStateManager {
             return self.eventHub.appUpdateInfo
         }
         
-        public var contactBirthdays: Signal<[EnginePeer.Id: TelegramBirthday], NoError> {
+        public var contactBirthdays: Signal<[EnginePeer.Id: PhnogramBirthday], NoError> {
             return self.eventHub.contactBirthdays
         }
         
@@ -363,7 +363,7 @@ public final class AccountStateManager {
             queue: Queue,
             gapWaitTimeout: Double,
             accountPeerId: PeerId,
-            accountManager: AccountManager<TelegramAccountManagerTypes>,
+            accountManager: AccountManager<PhnogramAccountManagerTypes>,
             postbox: Postbox,
             network: Network,
             callSessionManager: CallSessionManager?,
@@ -848,7 +848,7 @@ public final class AccountStateManager {
             }
         }
         
-        public func updatedWebpage(_ webpageId: MediaId) -> Signal<TelegramMediaWebpage?, NoError> {
+        public func updatedWebpage(_ webpageId: MediaId) -> Signal<PhnogramMediaWebpage?, NoError> {
             return self.eventHub.updatedWebpage(webpageId)
         }
         
@@ -864,7 +864,7 @@ public final class AccountStateManager {
             self.eventHub.modifyAppUpdateInfo(f)
         }
         
-        func modifyContactBirthdays(_ f: @escaping ([EnginePeer.Id: TelegramBirthday]) -> ([EnginePeer.Id: TelegramBirthday])) {
+        func modifyContactBirthdays(_ f: @escaping ([EnginePeer.Id: PhnogramBirthday]) -> ([EnginePeer.Id: PhnogramBirthday])) {
             self.eventHub.modifyContactBirthdays(f)
         }
                 
@@ -1006,7 +1006,7 @@ public final class AccountStateManager {
         }
     }
     
-    public var contactBirthdays: Signal<[EnginePeer.Id: TelegramBirthday], NoError> {
+    public var contactBirthdays: Signal<[EnginePeer.Id: PhnogramBirthday], NoError> {
         return self.impl.signalWith { impl, subscriber in
             return impl.contactBirthdays.start(next: subscriber.putNext, error: subscriber.putError, completed: subscriber.putCompletion)
         }
@@ -1150,7 +1150,7 @@ public final class AccountStateManager {
     
     init(
         accountPeerId: PeerId,
-        accountManager: AccountManager<TelegramAccountManagerTypes>,
+        accountManager: AccountManager<PhnogramAccountManagerTypes>,
         postbox: Postbox,
         network: Network,
         callSessionManager: CallSessionManager?,
@@ -1261,7 +1261,7 @@ public final class AccountStateManager {
         }
     }
     
-    func modifyContactBirthdays(_ f: @escaping ([EnginePeer.Id: TelegramBirthday]) -> ([EnginePeer.Id: TelegramBirthday])) {
+    func modifyContactBirthdays(_ f: @escaping ([EnginePeer.Id: PhnogramBirthday]) -> ([EnginePeer.Id: PhnogramBirthday])) {
         self.impl.with { impl in
             impl.modifyContactBirthdays(f)
         }
@@ -1373,7 +1373,7 @@ public final class AccountStateManager {
     
     /// The web page's states as they arrive from the update stream; nil when the server resolved
     /// it to `webPageEmpty`, i.e. no preview exists for its URL.
-    public func updatedWebpage(_ webpageId: MediaId) -> Signal<TelegramMediaWebpage?, NoError> {
+    public func updatedWebpage(_ webpageId: MediaId) -> Signal<PhnogramMediaWebpage?, NoError> {
         return self.impl.signalWith { impl, subscriber in
             return impl.updatedWebpage(webpageId).start(next: subscriber.putNext, error: subscriber.putError, completed: subscriber.putCompletion)
         }
@@ -1410,7 +1410,7 @@ public final class AccountStateManager {
             let (updates, users) = (updatesData.updates, updatesData.users)
             var peers: [Peer] = []
             for user in users {
-                peers.append(TelegramUser(user: user))
+                peers.append(PhnogramUser(user: user))
             }
 
             for update in updates {
@@ -1466,7 +1466,7 @@ public final class AccountStateManager {
     }
 }
 
-func resolveNotificationSettings(list: [TelegramPeerNotificationSettings], defaultSettings: MessageNotificationSettings) -> (sound: PeerMessageSound, notify: Bool, displayContents: Bool) {
+func resolveNotificationSettings(list: [PhnogramPeerNotificationSettings], defaultSettings: MessageNotificationSettings) -> (sound: PeerMessageSound, notify: Bool, displayContents: Bool) {
     var sound: PeerMessageSound = defaultSettings.sound
     
     var notify = defaultSettings.enabled
@@ -1541,7 +1541,7 @@ public func messagesForNotification(transaction: Transaction, id: MessageId, alw
     }
     
     for media in message.media {
-        if let action = media as? TelegramMediaAction {
+        if let action = media as? PhnogramMediaAction {
             switch action.action {
                 case .groupMigratedToChannel, .channelMigratedFromGroup:
                     notify = false
@@ -1553,21 +1553,21 @@ public func messagesForNotification(transaction: Transaction, id: MessageId, alw
     
     var notificationPeerId = id.peerId
     let peer = transaction.getPeer(id.peerId)
-    if let peer, peer is TelegramSecretChat, let associatedPeerId = peer.associatedPeerId {
+    if let peer, peer is PhnogramSecretChat, let associatedPeerId = peer.associatedPeerId {
         notificationPeerId = associatedPeerId
     }
     if message.personal, let author = message.author {
         notificationPeerId = author.id
     }
     
-    var notificationSettingsStack: [TelegramPeerNotificationSettings] = []
+    var notificationSettingsStack: [PhnogramPeerNotificationSettings] = []
     
-    if let peer = peer as? TelegramChannel, peer.isMonoForum {
+    if let peer = peer as? PhnogramChannel, peer.isMonoForum {
     } else if let threadId = message.threadId, let threadData = transaction.getMessageHistoryThreadInfo(peerId: message.id.peerId, threadId: threadId)?.data.get(MessageHistoryThreadData.self) {
         notificationSettingsStack.append(threadData.notificationSettings)
     }
     
-    if let notificationSettings = transaction.getPeerNotificationSettings(id: notificationPeerId) as? TelegramPeerNotificationSettings {
+    if let notificationSettings = transaction.getPeerNotificationSettings(id: notificationPeerId) as? PhnogramPeerNotificationSettings {
         notificationSettingsStack.append(notificationSettings)
     }
     
@@ -1579,7 +1579,7 @@ public func messagesForNotification(transaction: Transaction, id: MessageId, alw
     } else if id.peerId.namespace == Namespaces.Peer.SecretChat {
         defaultNotificationSettings = globalNotificationSettings.effective.privateChats
         displayContents = false
-    } else if id.peerId.namespace == Namespaces.Peer.CloudChannel, let peer = peer as? TelegramChannel, case .broadcast = peer.info {
+    } else if id.peerId.namespace == Namespaces.Peer.CloudChannel, let peer = peer as? PhnogramChannel, case .broadcast = peer.info {
         defaultNotificationSettings = globalNotificationSettings.effective.channels
     } else {
         defaultNotificationSettings = globalNotificationSettings.effective.groupChats
@@ -1599,7 +1599,7 @@ public func messagesForNotification(transaction: Transaction, id: MessageId, alw
         sound = .none
     }
     
-    if let channel = message.peers[message.id.peerId] as? TelegramChannel {
+    if let channel = message.peers[message.id.peerId] as? PhnogramChannel {
         if !channel.flags.contains(.isForum) {
             threadData = nil
         }

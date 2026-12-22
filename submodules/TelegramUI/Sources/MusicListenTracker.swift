@@ -5,7 +5,7 @@ import AccountContext
 import UniversalMediaPlayer
 
 final class MusicListenTracker {
-    private let engine: TelegramEngine
+    private let engine: PhnogramEngine
 
     // Current listening session
     private var currentFileReference: FileMediaReference?
@@ -28,7 +28,7 @@ final class MusicListenTracker {
 
     private static let pauseTimeoutSeconds: Double = 60.0
 
-    init(engine: TelegramEngine) {
+    init(engine: PhnogramEngine) {
         self.engine = engine
     }
 
@@ -82,7 +82,7 @@ final class MusicListenTracker {
     private func startSession(item: SharedMediaPlaylistItem, status: MediaPlayerStatus) {
         // Extract FileMediaReference from the playlist item
         guard let playbackData = item.playbackData,
-              case let .telegramFile(fileReference, _, _) = playbackData.source else {
+              case let .phnogramFile(fileReference, _, _) = playbackData.source else {
             return
         }
 

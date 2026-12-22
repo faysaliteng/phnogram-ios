@@ -5,44 +5,44 @@ include "TelegramChatBannedRights.fbs";
 
 namespace TelegramCore;
 
-table TelegramGroupRole_Creator {
+table PhnogramGroupRole_Creator {
     rank:string (id: 0);
 }
 
-table TelegramGroupRole_Admin {
-    rights:TelegramChatAdminRights (id: 0, required);
+table PhnogramGroupRole_Admin {
+    rights:PhnogramChatAdminRights (id: 0, required);
     rank:string (id: 1);
 }
 
-table TelegramGroupRole_Member {}
+table PhnogramGroupRole_Member {}
 
-union TelegramGroupRole_Value {
-    TelegramGroupRole_Creator,
-    TelegramGroupRole_Admin,
-    TelegramGroupRole_Member
+union PhnogramGroupRole_Value {
+    PhnogramGroupRole_Creator,
+    PhnogramGroupRole_Admin,
+    PhnogramGroupRole_Member
 }
 
-table TelegramGroupRole {
-    value:TelegramGroupRole_Value (id: 1, required);
+table PhnogramGroupRole {
+    value:PhnogramGroupRole_Value (id: 1, required);
 }
 
-table TelegramGroupToChannelMigrationReference {
+table PhnogramGroupToChannelMigrationReference {
     peerId:int64 (id: 0);
     accessHash:int64 (id: 1);
 }
 
-table TelegramGroup {
+table PhnogramGroup {
     id:PeerId (id: 0, required);
     title:string (id: 1, required);
-    photo:[TelegramMediaImageRepresentation] (id: 2, required);
+    photo:[PhnogramMediaImageRepresentation] (id: 2, required);
     participantCount:int32 (id: 3);
-    role:TelegramGroupRole (id: 4, required);
+    role:PhnogramGroupRole (id: 4, required);
     membership:int32 (id: 5);
     flags:int32 (id: 6);
-    defaultBannedRights:TelegramChatBannedRights (id: 7);
-    migrationReference:TelegramGroupToChannelMigrationReference (id: 8);
+    defaultBannedRights:PhnogramChatBannedRights (id: 7);
+    migrationReference:PhnogramGroupToChannelMigrationReference (id: 8);
     creationDate:int32 (id: 9);
     version:int32 (id: 10);
 }
 
-root_type TelegramGroup;
+root_type PhnogramGroup;

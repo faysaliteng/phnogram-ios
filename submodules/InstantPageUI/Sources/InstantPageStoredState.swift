@@ -56,17 +56,17 @@ public final class InstantPageStoredState: Codable {
     }
 }
 
-public func instantPageStoredState(engine: TelegramEngine, webPage: TelegramMediaWebpage) -> Signal<InstantPageStoredState?, NoError> {
+public func instantPageStoredState(engine: PhnogramEngine, webPage: PhnogramMediaWebpage) -> Signal<InstantPageStoredState?, NoError> {
     let key = EngineDataBuffer(length: 8)
     key.setInt64(0, value: webPage.webpageId.id)
     
-    return engine.data.get(TelegramEngine.EngineData.Item.ItemCache.Item(collectionId: ApplicationSpecificItemCacheCollectionId.instantPageStoredState, id: key))
+    return engine.data.get(PhnogramEngine.EngineData.Item.ItemCache.Item(collectionId: ApplicationSpecificItemCacheCollectionId.instantPageStoredState, id: key))
     |> map { entry -> InstantPageStoredState? in
         return entry?.get(InstantPageStoredState.self)
     }
 }
 
-public func updateInstantPageStoredStateInteractively(engine: TelegramEngine, webPage: TelegramMediaWebpage, state: InstantPageStoredState?) -> Signal<Never, NoError> {
+public func updateInstantPageStoredStateInteractively(engine: PhnogramEngine, webPage: PhnogramMediaWebpage, state: InstantPageStoredState?) -> Signal<Never, NoError> {
     let key = EngineDataBuffer(length: 8)
     key.setInt64(0, value: webPage.webpageId.id)
     

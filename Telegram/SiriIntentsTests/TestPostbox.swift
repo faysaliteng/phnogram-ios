@@ -35,7 +35,7 @@ final class TestPostbox {
         var postbox: Postbox?
         let disposable = openPostbox(
             basePath: self.basePath,
-            seedConfiguration: telegramPostboxSeedConfiguration,
+            seedConfiguration: phnogramPostboxSeedConfiguration,
             encryptionParameters: encryptionParameters,
             timestampForAbsoluteTimeBasedOperations: Int32(Date().timeIntervalSince1970),
             isMainProcess: true,

@@ -15,7 +15,7 @@ final class HLSNativePartStore {
     // A range MediaBox lost (a cleared cache) never completes a read; give up on it.
     private static let readTimeout: Double = 10.0
     
-    private let engine: TelegramEngine
+    private let engine: PhnogramEngine
     private let files: [HLSNativeQualityFile]
     private let queue = Queue(name: "HLSNativePartStore")
     
@@ -23,7 +23,7 @@ final class HLSNativePartStore {
     private var pendingDisposal: [EngineTempBoxFile] = []
     private var makeDisposables: [HLSSegmentKey: Disposable] = [:]
     
-    init(engine: TelegramEngine, files: [HLSNativeQualityFile]) {
+    init(engine: PhnogramEngine, files: [HLSNativeQualityFile]) {
         self.engine = engine
         self.files = files
     }

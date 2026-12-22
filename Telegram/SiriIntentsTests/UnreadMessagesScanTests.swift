@@ -25,7 +25,7 @@ final class UnreadMessagesScanTests: XCTestCase {
         // A fresh store carries the seed configuration's chat-list hole until the first
         // chat-list fetch replaces it; the chat list is not readable beneath that hole.
         self.transaction { transaction in
-            if let hole = telegramPostboxSeedConfiguration.initializeChatListWithHole.topLevel {
+            if let hole = phnogramPostboxSeedConfiguration.initializeChatListWithHole.topLevel {
                 transaction.replaceChatListHole(groupId: .root, index: hole.index, hole: nil)
             }
         }
@@ -187,7 +187,7 @@ final class UnreadMessagesScanTests: XCTestCase {
             let historyDisposable = (self.postbox.aroundMessageHistoryViewForLocation(.peer(peerId: peer.id, threadId: nil), anchor: .upperBound, ignoreMessagesInTimestampRange: nil, ignoreMessageIds: Set(), count: 10, fixedCombinedReadStates: nil, topTaggedMessageIdNamespaces: Set(), tag: nil, appendMessagesFromTheSameGroup: false, namespaces: .not(Namespaces.Message.allNonRegular), orderStatistics: .combinedLocation) |> take(1)).start(next: { view, _, _ in
                 lines.append("history(\(peer.id)) isLoading=\(view.isLoading) holeEarlier=\(view.holeEarlier) holeLater=\(view.holeLater) entries=" + view.entries.map { entry -> String in
                     let message = entry.message
-                    return "[\(message.id.id) author=\(String(describing: message.author?.id)) authorType=\(message.author.map { "\(type(of: $0))" } ?? "nil") peers=\(message.peers.count) text=\(message.text) converted=\(messageWithTelegramMessage(message) != nil)]"
+                    return "[\(message.id.id) author=\(String(describing: message.author?.id)) authorType=\(message.author.map { "\(type(of: $0))" } ?? "nil") peers=\(message.peers.count) text=\(message.text) converted=\(messageWithPhnogramMessage(message) != nil)]"
                 }.joined(separator: " "))
                 historyDone.signal()
             })

@@ -1,4 +1,4 @@
-// telegram-ios-authored. NOT part of the upstream InputDec port — see PROVENANCE.md.
+// phnogram-ios-authored. NOT part of the upstream InputDec port — see PROVENANCE.md.
 //
 // Foundation-only on purpose. This header is PUBLIC (it lives in include/), and deviation 6 exists
 // because a public header that imports a behavior-kernel header breaks a dependent's module build.

@@ -6,7 +6,7 @@ import TelegramApi
 ///
 /// This matters because a rich message's own page does NOT survive the send — the pending message
 /// renders the client's `InstantPage`, and the confirmed one is rebuilt from what the server echoes
-/// back (`RichTextMessageAttribute(apiRichMessage:)` in `StoreMessage_Telegram`). Anything the wire
+/// back (`RichTextMessageAttribute(apiRichMessage:)` in `StoreMessage_Phnogram`). Anything the wire
 /// drops therefore reappears as "it looked right until I sent it".
 final class InstantPageBlockQuoteCollapsedWireTests: XCTestCase {
     /// `block` encoded to its API constructor, serialised, parsed back and decoded — the exact path a

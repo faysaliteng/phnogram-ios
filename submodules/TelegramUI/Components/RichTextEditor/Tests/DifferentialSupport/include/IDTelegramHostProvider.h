@@ -1,4 +1,4 @@
-// NOT VENDORED. Written for Telegram, Task 9b.
+// NOT VENDORED. Written for Phnogram, Task 9b.
 //
 // Everything in `include/` whose name starts `IDTextInput` is vendored byte-for-byte from InputDec
 // and must never be edited (see `PROVENANCE.md`). THIS header is ours, and it exists precisely so
@@ -8,7 +8,7 @@
 //
 // `IDTextInputTestHost.h` is vendored, so `+hostWithKind:scenario:error:` is the only entry point
 // the vendored runner will ever call and no Swift-friendly constructor may be added to it. The
-// Telegram editor cannot be constructed from Objective-C either: `RichTextEditorView` is a plain
+// Phnogram editor cannot be constructed from Objective-C either: `RichTextEditorView` is a plain
 // Swift class with no `@objc`, its `UITextInput` witness (`DocumentCanvasView`) is `internal`, and
 // SwiftPM hands an Objective-C target no Swift interop header for a Swift target in the same
 // package. Adding `@objc` to the editor was rejected on sight — that is a production change made in
@@ -20,7 +20,7 @@
 //
 // ## The projection, and why it takes a RANGE
 //
-// `IDTextInputTestHost.h` requires `@property NSTextStorage *observedTextStorage`, and Telegram has
+// `IDTextInputTestHost.h` requires `@property NSTextStorage *observedTextStorage`, and Phnogram has
 // no single `NSTextStorage` (limitation 1). What it does have is a linear ATTRIBUTED projection of
 // any range — the attributed twin of the `-[UITextInput textInRange:]` the vendored recorder
 // already calls, walking the same leaf regions with the same "\n"-at-a-crossed-top-level-paragraph-
@@ -50,7 +50,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// `[input textInRange:range]`. `nil` means "this range cannot be projected" and is honoured as a
 /// decline, never smoothed into an empty string — an empty projection and an unavailable one are
 /// different facts and a snapshot field must be able to tell them apart.
-typedef NSAttributedString *_Nullable (^IDTelegramAttributedTextProjection)(UITextRange *range);
+typedef NSAttributedString *_Nullable (^IDPhnogramAttributedTextProjection)(UITextRange *range);
 
 /// TASK 9c. The editor's own TOP-LEVEL BLOCK TEXTS, in document order — the `blocks` comparison
 /// field, which all 68 scenarios compare.
@@ -65,7 +65,7 @@ typedef NSAttributedString *_Nullable (^IDTelegramAttributedTextProjection)(UITe
 /// Reproducing it needs the editor's block list, which lives behind `internal` Swift types, so it
 /// arrives as a block from the Swift factory rather than as a downcast in the recorder. `nil` means
 /// "declined" and costs `blocks` its value at that capture; it is never smoothed into `@[]`.
-typedef NSArray<NSString *> *_Nullable (^IDTelegramBlockTextsProvider)(void);
+typedef NSArray<NSString *> *_Nullable (^IDPhnogramBlockTextsProvider)(void);
 
 /// TASK 9c. The typing attributes at a COLLAPSED selection — what the next typed character would
 /// carry — for the `typingInlineTraits` comparison field.
@@ -78,7 +78,7 @@ typedef NSArray<NSString *> *_Nullable (^IDTelegramBlockTextsProvider)(void);
 /// It takes the whole (collapsed) `UITextRange` rather than a `UITextPosition` for the same reason
 /// the attributed projection does: the offsets on either side of it are on the editor's SPARSE axis,
 /// and the conversion belongs inside the editor. `nil` means "declined".
-typedef NSDictionary<NSAttributedStringKey, id> *_Nullable (^IDTelegramTypingAttributesProvider)(
+typedef NSDictionary<NSAttributedStringKey, id> *_Nullable (^IDPhnogramTypingAttributesProvider)(
     UITextRange *collapsedSelection);
 
 /// TASK 9d. An inline-trait toggle ("bold" / "italic" / "underline" / "strikethrough") applied
@@ -94,53 +94,53 @@ typedef NSDictionary<NSAttributedStringKey, id> *_Nullable (^IDTelegramTypingAtt
 /// Return NO for a trait the editor cannot toggle; the driver then FAILS the transaction rather
 /// than treating an untoggled trait as a toggle that had no visible effect. The two are different
 /// facts and only one of them is a finding about the editor.
-typedef BOOL (^IDTelegramInlineTraitToggle)(NSString *traitName);
+typedef BOOL (^IDPhnogramInlineTraitToggle)(NSString *traitName);
 
 /// What the Swift factory hands back for one host instance.
-@interface IDTelegramInputHandle : NSObject
+@interface IDPhnogramInputHandle : NSObject
 
 /// `input` is the `UITextInput` witness (the canvas). `ownerView` is the view the host adds to the
 /// window and lays out — the public editor façade, which is `input`'s ancestor, not `input` itself.
 /// Pass `nil` for `ownerView` when the input view is its own owner.
 + (instancetype)handleWithInput:(UIView<UITextInput> *)input
                       ownerView:(nullable UIView *)ownerView
-       attributedTextProjection:(nullable IDTelegramAttributedTextProjection)projection;
+       attributedTextProjection:(nullable IDPhnogramAttributedTextProjection)projection;
 
 /// The designated form, adding Task 9c's two sampling providers. Every provider is optional and a
 /// `nil` provider (or one that returns `nil`) is honoured as a DECLINE by the recorder, never as an
 /// empty answer.
 + (instancetype)handleWithInput:(UIView<UITextInput> *)input
                       ownerView:(nullable UIView *)ownerView
-       attributedTextProjection:(nullable IDTelegramAttributedTextProjection)projection
-                     blockTexts:(nullable IDTelegramBlockTextsProvider)blockTexts
-                typingAttributes:(nullable IDTelegramTypingAttributesProvider)typingAttributes;
+       attributedTextProjection:(nullable IDPhnogramAttributedTextProjection)projection
+                     blockTexts:(nullable IDPhnogramBlockTextsProvider)blockTexts
+                typingAttributes:(nullable IDPhnogramTypingAttributesProvider)typingAttributes;
 
 /// TASK 9d's designated form, adding the inline-trait toggle. A `nil` toggle means the editor
 /// offers none, and the driver fails a `toggleInlineTrait` transaction rather than silently
 /// skipping it.
 + (instancetype)handleWithInput:(UIView<UITextInput> *)input
                       ownerView:(nullable UIView *)ownerView
-       attributedTextProjection:(nullable IDTelegramAttributedTextProjection)projection
-                     blockTexts:(nullable IDTelegramBlockTextsProvider)blockTexts
-               typingAttributes:(nullable IDTelegramTypingAttributesProvider)typingAttributes
-              inlineTraitToggle:(nullable IDTelegramInlineTraitToggle)inlineTraitToggle;
+       attributedTextProjection:(nullable IDPhnogramAttributedTextProjection)projection
+                     blockTexts:(nullable IDPhnogramBlockTextsProvider)blockTexts
+               typingAttributes:(nullable IDPhnogramTypingAttributesProvider)typingAttributes
+              inlineTraitToggle:(nullable IDPhnogramInlineTraitToggle)inlineTraitToggle;
 
 @property(nonatomic, strong, readonly) UIView<UITextInput> *input;
 @property(nonatomic, strong, readonly) UIView *ownerView;
 @property(nonatomic, copy, readonly, nullable)
-    IDTelegramAttributedTextProjection attributedTextProjection;
+    IDPhnogramAttributedTextProjection attributedTextProjection;
 @property(nonatomic, copy, readonly, nullable)
-    IDTelegramBlockTextsProvider blockTextsProvider;
+    IDPhnogramBlockTextsProvider blockTextsProvider;
 @property(nonatomic, copy, readonly, nullable)
-    IDTelegramTypingAttributesProvider typingAttributesProvider;
+    IDPhnogramTypingAttributesProvider typingAttributesProvider;
 @property(nonatomic, copy, readonly, nullable)
-    IDTelegramInlineTraitToggle inlineTraitToggle;
+    IDPhnogramInlineTraitToggle inlineTraitToggle;
 
 @end
 
 /// Builds one host's input for `kind` (never `IDTextInputHostKindStock` — the host builds stock
 /// itself, verbatim from the vendored original). Returns `nil` and fills `error` on failure.
-typedef IDTelegramInputHandle *_Nullable (^IDTelegramInputFactory)(
+typedef IDPhnogramInputHandle *_Nullable (^IDPhnogramInputFactory)(
     IDTextInputHostKind kind, IDTextInputScenario *scenario, NSError **error);
 
 /// A READ-ONLY PULL PROJECTION presented as an `NSTextStorage`, because the vendored
@@ -153,14 +153,14 @@ typedef IDTelegramInputHandle *_Nullable (^IDTelegramInputFactory)(
 ///    recorder's storage observer can never fire. That is not an oversight: an edit trace assembled
 ///    from *our own refresh calls* would describe when the recorder sampled, not when the editor
 ///    edited, and would compare against stock's genuine trace as though the two meant the same
-///    thing. `storageMutationTrace` must therefore be DECLINED for a Telegram host, and this type
+///    thing. `storageMutationTrace` must therefore be DECLINED for a Phnogram host, and this type
 ///    makes that structural rather than a convention Task 9c has to remember.
 /// 2. **`isAligned` is checked, not assumed.** Every `-refresh` compares the projected string with
 ///    `[input textInRange:]` over the whole document and, on any disagreement, empties the backing
 ///    and records `misalignmentReason`. A misaligned projection declines; it does not guess.
 ///
 /// Mutating it raises: nothing may write through this object.
-@interface IDTelegramProjectedTextStorage : NSTextStorage
+@interface IDPhnogramProjectedTextStorage : NSTextStorage
 
 /// YES iff the last `-refresh` produced a projection whose string equalled the host's canonical
 /// text. When NO, the backing is EMPTY and every storage-derived snapshot field must be omitted —
@@ -176,40 +176,40 @@ typedef IDTelegramInputHandle *_Nullable (^IDTelegramInputFactory)(
 
 /// Runs `block` and returns the `NSException` it raised, or `nil`. Swift cannot catch an
 /// Objective-C exception, and the projected storage's refusal to be mutated is worth pinning.
-FOUNDATION_EXPORT NSException *_Nullable IDTelegramCatchException(
+FOUNDATION_EXPORT NSException *_Nullable IDPhnogramCatchException(
     NS_NOESCAPE void (^block)(void));
 
-@interface IDTextInputTestHost (IDTelegramProvider)
+@interface IDTextInputTestHost (IDPhnogramProvider)
 
 /// Registered by the Swift test target before any non-stock host is built. Passing `nil` clears it,
 /// and a non-stock `+hostWithKind:` with no factory registered FAILS rather than quietly producing
 /// a stock host — a differential run that silently compared stock against stock would be green and
 /// meaningless.
-+ (void)id_setTelegramInputFactory:(nullable IDTelegramInputFactory)factory;
-+ (nullable IDTelegramInputFactory)id_telegramInputFactory;
++ (void)id_setPhnogramInputFactory:(nullable IDPhnogramInputFactory)factory;
++ (nullable IDPhnogramInputFactory)id_phnogramInputFactory;
 
 /// The range projection for this host, or `nil` for a stock host (whose real `NSTextStorage` is
 /// already the answer to every question this block exists for).
 @property(nonatomic, copy, readonly, nullable)
-    IDTelegramAttributedTextProjection id_attributedTextProjection;
+    IDPhnogramAttributedTextProjection id_attributedTextProjection;
 
 /// TASK 9c's two sampling providers, `nil` for a stock host (which answers both from its own
 /// `UITextView` API, exactly as the vendored recorder does).
 @property(nonatomic, copy, readonly, nullable)
-    IDTelegramBlockTextsProvider id_blockTextsProvider;
+    IDPhnogramBlockTextsProvider id_blockTextsProvider;
 @property(nonatomic, copy, readonly, nullable)
-    IDTelegramTypingAttributesProvider id_typingAttributesProvider;
+    IDPhnogramTypingAttributesProvider id_typingAttributesProvider;
 
 /// TASK 9d's inline-trait toggle, `nil` for a stock host (which the driver formats through its own
 /// `UITextView` API, reproducing the vendored original's stock branch exactly).
 @property(nonatomic, copy, readonly, nullable)
-    IDTelegramInlineTraitToggle id_inlineTraitToggle;
+    IDPhnogramInlineTraitToggle id_inlineTraitToggle;
 
 /// Re-pulls `observedTextStorage` when it is a projection; a no-op for a stock host, whose storage
 /// is live. Task 9c calls this before sampling.
 - (void)id_refreshObservedTextStorage;
 
-/// Always YES for a stock host. For a Telegram host, the projection's `isAligned`.
+/// Always YES for a stock host. For a Phnogram host, the projection's `isAligned`.
 @property(nonatomic, readonly) BOOL id_observedTextStorageIsAligned;
 @property(nonatomic, copy, readonly, nullable) NSString *id_observedTextStorageMisalignmentReason;
 

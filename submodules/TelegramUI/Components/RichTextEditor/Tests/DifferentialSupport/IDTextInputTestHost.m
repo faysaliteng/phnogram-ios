@@ -1,4 +1,4 @@
-// NOT VENDORED. Written for Telegram, Task 9b — the replacement for InputDec's own
+// NOT VENDORED. Written for Phnogram, Task 9b — the replacement for InputDec's own
 // `IDTextInputTestHost.m`, whose four references to `IDBlockTextView` / `IDCanonicalTextStorage-
 // Adapter` are exactly why it could not be carried over (see `PROVENANCE.md`).
 //
@@ -20,10 +20,10 @@
 //      unconditionally because both of ITS inputs were `UITextView`-shaped. MEASURED 2026-08-24:
 //      `DocumentCanvasView` implements six of the ten and `-setTextColor:` not at all, so the
 //      original's unguarded `applyTraits:` + `setTextColor:` would raise `unrecognized selector`
-//      four times over on a Telegram host. The guard applies what the input can take and records
+//      four times over on a Phnogram host. The guard applies what the input can take and records
 //      the rest in `id_unappliedTraits` rather than pretending it was applied. (That property name
 //      was mis-stated here when this file was written; corrected in Task 9c, which reads it.)
-//   2. **The window hosts `ownerView`, not `input`.** Telegram's `UITextInput` witness is a
+//   2. **The window hosts `ownerView`, not `input`.** Phnogram's `UITextInput` witness is a
 //      SUBVIEW of the public editor façade, so the façade is what goes in the window and what gets
 //      laid out. For a stock host the two are the same object and nothing changes.
 #import "IDTextInputTestHost.h"
@@ -54,7 +54,7 @@ NSString *const IDTextInputTestHostErrorDomain =
 
 @end
 
-NSException *IDTelegramCatchException(NS_NOESCAPE void (^block)(void)) {
+NSException *IDPhnogramCatchException(NS_NOESCAPE void (^block)(void)) {
     @try {
         block();
     } @catch (NSException *exception) {
@@ -65,24 +65,24 @@ NSException *IDTelegramCatchException(NS_NOESCAPE void (^block)(void)) {
 
 #pragma mark - The handle the Swift factory returns
 
-@interface IDTelegramInputHandle ()
+@interface IDPhnogramInputHandle ()
 @property(nonatomic, strong, readwrite) UIView<UITextInput> *input;
 @property(nonatomic, strong, readwrite) UIView *ownerView;
 @property(nonatomic, copy, readwrite, nullable)
-    IDTelegramAttributedTextProjection attributedTextProjection;
+    IDPhnogramAttributedTextProjection attributedTextProjection;
 @property(nonatomic, copy, readwrite, nullable)
-    IDTelegramBlockTextsProvider blockTextsProvider;
+    IDPhnogramBlockTextsProvider blockTextsProvider;
 @property(nonatomic, copy, readwrite, nullable)
-    IDTelegramTypingAttributesProvider typingAttributesProvider;
+    IDPhnogramTypingAttributesProvider typingAttributesProvider;
 @property(nonatomic, copy, readwrite, nullable)
-    IDTelegramInlineTraitToggle inlineTraitToggle;
+    IDPhnogramInlineTraitToggle inlineTraitToggle;
 @end
 
-@implementation IDTelegramInputHandle
+@implementation IDPhnogramInputHandle
 
 + (instancetype)handleWithInput:(UIView<UITextInput> *)input
                       ownerView:(UIView *)ownerView
-       attributedTextProjection:(IDTelegramAttributedTextProjection)projection {
+       attributedTextProjection:(IDPhnogramAttributedTextProjection)projection {
     return [self handleWithInput:input
                        ownerView:ownerView
         attributedTextProjection:projection
@@ -92,9 +92,9 @@ NSException *IDTelegramCatchException(NS_NOESCAPE void (^block)(void)) {
 
 + (instancetype)handleWithInput:(UIView<UITextInput> *)input
                       ownerView:(UIView *)ownerView
-       attributedTextProjection:(IDTelegramAttributedTextProjection)projection
-                     blockTexts:(IDTelegramBlockTextsProvider)blockTexts
-               typingAttributes:(IDTelegramTypingAttributesProvider)typingAttributes {
+       attributedTextProjection:(IDPhnogramAttributedTextProjection)projection
+                     blockTexts:(IDPhnogramBlockTextsProvider)blockTexts
+               typingAttributes:(IDPhnogramTypingAttributesProvider)typingAttributes {
     return [self handleWithInput:input
                        ownerView:ownerView
         attributedTextProjection:projection
@@ -105,12 +105,12 @@ NSException *IDTelegramCatchException(NS_NOESCAPE void (^block)(void)) {
 
 + (instancetype)handleWithInput:(UIView<UITextInput> *)input
                       ownerView:(UIView *)ownerView
-       attributedTextProjection:(IDTelegramAttributedTextProjection)projection
-                     blockTexts:(IDTelegramBlockTextsProvider)blockTexts
-               typingAttributes:(IDTelegramTypingAttributesProvider)typingAttributes
-              inlineTraitToggle:(IDTelegramInlineTraitToggle)inlineTraitToggle {
+       attributedTextProjection:(IDPhnogramAttributedTextProjection)projection
+                     blockTexts:(IDPhnogramBlockTextsProvider)blockTexts
+               typingAttributes:(IDPhnogramTypingAttributesProvider)typingAttributes
+              inlineTraitToggle:(IDPhnogramInlineTraitToggle)inlineTraitToggle {
     NSParameterAssert(input != nil);
-    IDTelegramInputHandle *handle = [IDTelegramInputHandle new];
+    IDPhnogramInputHandle *handle = [IDPhnogramInputHandle new];
     handle.input = input;
     handle.ownerView = ownerView ?: input;
     handle.attributedTextProjection = projection;
@@ -124,22 +124,22 @@ NSException *IDTelegramCatchException(NS_NOESCAPE void (^block)(void)) {
 
 #pragma mark - The projected text storage
 
-@interface IDTelegramProjectedTextStorage ()
+@interface IDPhnogramProjectedTextStorage ()
 @property(nonatomic, readwrite) BOOL isAligned;
 @property(nonatomic, copy, readwrite, nullable) NSString *misalignmentReason;
 - (instancetype)initWithInput:(UIView<UITextInput> *)input
-                      projection:(nullable IDTelegramAttributedTextProjection)projection;
+                      projection:(nullable IDPhnogramAttributedTextProjection)projection;
 - (nullable UITextRange *)id_documentRange;
 @end
 
-@implementation IDTelegramProjectedTextStorage {
+@implementation IDPhnogramProjectedTextStorage {
     NSAttributedString *_backing;
     __weak UIView<UITextInput> *_input;
-    IDTelegramAttributedTextProjection _projection;
+    IDPhnogramAttributedTextProjection _projection;
 }
 
 - (instancetype)initWithInput:(UIView<UITextInput> *)input
-                      projection:(nullable IDTelegramAttributedTextProjection)projection {
+                      projection:(nullable IDPhnogramAttributedTextProjection)projection {
     self = [super init];
     if (self == nil) return nil;
     _backing = [[NSAttributedString alloc] initWithString:@""];
@@ -214,13 +214,13 @@ NSException *IDTelegramCatchException(NS_NOESCAPE void (^block)(void)) {
 
 - (void)replaceCharactersInRange:(NSRange)range withString:(NSString *)string {
     [NSException raise:NSInternalInconsistencyException
-                format:@"IDTelegramProjectedTextStorage is a read-only projection of the editor; "
+                format:@"IDPhnogramProjectedTextStorage is a read-only projection of the editor; "
                        @"it cannot be mutated (attempted replaceCharactersInRange:)"];
 }
 
 - (void)setAttributes:(NSDictionary<NSAttributedStringKey, id> *)attributes range:(NSRange)range {
     [NSException raise:NSInternalInconsistencyException
-                format:@"IDTelegramProjectedTextStorage is a read-only projection of the editor; "
+                format:@"IDPhnogramProjectedTextStorage is a read-only projection of the editor; "
                        @"it cannot be mutated (attempted setAttributes:range:)"];
 }
 
@@ -239,25 +239,25 @@ NSException *IDTelegramCatchException(NS_NOESCAPE void (^block)(void)) {
 
 @property(nonatomic, strong) UIView *id_ownerView;
 @property(nonatomic, copy, nullable)
-    IDTelegramAttributedTextProjection id_attributedTextProjection;
-@property(nonatomic, copy, nullable) IDTelegramBlockTextsProvider id_blockTextsProvider;
+    IDPhnogramAttributedTextProjection id_attributedTextProjection;
+@property(nonatomic, copy, nullable) IDPhnogramBlockTextsProvider id_blockTextsProvider;
 @property(nonatomic, copy, nullable)
-    IDTelegramTypingAttributesProvider id_typingAttributesProvider;
-@property(nonatomic, copy, nullable) IDTelegramInlineTraitToggle id_inlineTraitToggle;
+    IDPhnogramTypingAttributesProvider id_typingAttributesProvider;
+@property(nonatomic, copy, nullable) IDPhnogramInlineTraitToggle id_inlineTraitToggle;
 @property(nonatomic, copy) NSDictionary<NSString *, NSString *> *id_unappliedTraits;
 
 @end
 
 @implementation IDTextInputTestHost
 
-static IDTelegramInputFactory IDTelegramFactory = nil;
+static IDPhnogramInputFactory IDPhnogramFactory = nil;
 
-+ (void)id_setTelegramInputFactory:(IDTelegramInputFactory)factory {
-    IDTelegramFactory = [factory copy];
++ (void)id_setPhnogramInputFactory:(IDPhnogramInputFactory)factory {
+    IDPhnogramFactory = [factory copy];
 }
 
-+ (IDTelegramInputFactory)id_telegramInputFactory {
-    return IDTelegramFactory;
++ (IDPhnogramInputFactory)id_phnogramInputFactory {
+    return IDPhnogramFactory;
 }
 
 static NSError *IDTextInputHostError(NSString *description) {
@@ -354,7 +354,7 @@ static NSError *IDTextInputHostError(NSString *description) {
     host.kind = kind;
     // The vendored rule, unchanged: the scenario asks for annotations or it does not. MEASURED over
     // the vendored corpus 2026-08-24: no scenario names `annotationRanges`, so this is NO for all
-    // 68 and the Telegram host is never asked for annotations by this corpus. It is computed rather
+    // 68 and the Phnogram host is never asked for annotations by this corpus. It is computed rather
     // than hard-coded NO because the honest answer is "whatever the scenario asked for": the
     // projection carries whatever attributes the editor's live region strings carry, so a future
     // corpus that did request annotations would be served from the same place — a claim this corpus
@@ -378,19 +378,19 @@ static NSError *IDTextInputHostError(NSString *description) {
         host.id_ownerView = stock;
         host.observedTextStorage = stock.textStorage;
     } else {
-        IDTelegramInputFactory factory = IDTelegramFactory;
+        IDPhnogramInputFactory factory = IDPhnogramFactory;
         if (factory == nil) {
             if (error != NULL) {
                 *error = IDTextInputHostError(
                     @"No Phnogram input factory is registered. The Swift test target must call "
-                    @"TelegramDifferentialInputFactory.install() before building a non-stock host; "
+                    @"PhnogramDifferentialInputFactory.install() before building a non-stock host; "
                     @"falling back to a stock input here would compare stock against stock and "
                     @"report it as agreement.");
             }
             return nil;
         }
         NSError *factoryError = nil;
-        IDTelegramInputHandle *handle = factory(kind, scenario, &factoryError);
+        IDPhnogramInputHandle *handle = factory(kind, scenario, &factoryError);
         if (handle == nil) {
             if (error != NULL) {
                 *error = factoryError ?: IDTextInputHostError(
@@ -406,14 +406,14 @@ static NSError *IDTextInputHostError(NSString *description) {
         host.id_inlineTraitToggle = handle.inlineTraitToggle;
         if (handle.attributedTextProjection != nil) {
             host.observedTextStorage =
-                [[IDTelegramProjectedTextStorage alloc]
+                [[IDPhnogramProjectedTextStorage alloc]
                     initWithInput:handle.input
                           projection:handle.attributedTextProjection];
         } else {
             // No projection offered: an EMPTY storage that is explicitly not aligned, so every
             // storage-derived field is declined rather than read as "the document is empty".
             host.observedTextStorage =
-                [[IDTelegramProjectedTextStorage alloc]
+                [[IDPhnogramProjectedTextStorage alloc]
                     initWithInput:handle.input
                           projection:nil];
         }
@@ -464,9 +464,9 @@ static NSError *IDTextInputHostError(NSString *description) {
     // caret with a `set-selection` transaction before their first checkpoint (measured: 54/54), and
     // the driver aims correctly, so no snapshot ever saw the wrong caret. Masked is not fixed — the
     // next corpus that opens with a checkpoint would have reported the harness's aim as the
-    // editor's behaviour. `IDTelegramTextRangeForCharacterRange` steps the input's own positions and
+    // editor's behaviour. `IDPhnogramTextRangeForCharacterRange` steps the input's own positions and
     // is the identity on a `UITextView`, so the stock arm is bit-for-bit unchanged.
-    UITextRange *selection = IDTelegramTextRangeForCharacterRange(
+    UITextRange *selection = IDPhnogramTextRangeForCharacterRange(
         host.input, scenario.initialSelection);
     if (selection == nil) {
         if (error != NULL) {
@@ -482,27 +482,27 @@ static NSError *IDTextInputHostError(NSString *description) {
     return host;
 }
 
-#pragma mark - IDTelegramProvider
+#pragma mark - IDPhnogramProvider
 
 - (void)id_refreshObservedTextStorage {
     NSTextStorage *storage = self.observedTextStorage;
-    if ([storage isKindOfClass:IDTelegramProjectedTextStorage.class]) {
-        [(IDTelegramProjectedTextStorage *)storage refresh];
+    if ([storage isKindOfClass:IDPhnogramProjectedTextStorage.class]) {
+        [(IDPhnogramProjectedTextStorage *)storage refresh];
     }
 }
 
 - (BOOL)id_observedTextStorageIsAligned {
     NSTextStorage *storage = self.observedTextStorage;
-    if ([storage isKindOfClass:IDTelegramProjectedTextStorage.class]) {
-        return ((IDTelegramProjectedTextStorage *)storage).isAligned;
+    if ([storage isKindOfClass:IDPhnogramProjectedTextStorage.class]) {
+        return ((IDPhnogramProjectedTextStorage *)storage).isAligned;
     }
     return YES;   // a stock host's storage IS the document
 }
 
 - (NSString *)id_observedTextStorageMisalignmentReason {
     NSTextStorage *storage = self.observedTextStorage;
-    if ([storage isKindOfClass:IDTelegramProjectedTextStorage.class]) {
-        return ((IDTelegramProjectedTextStorage *)storage).misalignmentReason;
+    if ([storage isKindOfClass:IDPhnogramProjectedTextStorage.class]) {
+        return ((IDPhnogramProjectedTextStorage *)storage).misalignmentReason;
     }
     return nil;
 }

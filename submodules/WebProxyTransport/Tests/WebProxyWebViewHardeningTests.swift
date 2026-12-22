@@ -87,7 +87,7 @@ final class WebProxyWebViewHardeningTests: XCTestCase {
         #endif
     }
 
-    /// Each carrier gets a store of its own: nothing here may be shared with Telegram's
+    /// Each carrier gets a store of its own: nothing here may be shared with Phnogram's
     /// other web views, and nothing may outlive the carrier.
     func testEachCarrierGetsItsOwnDataStore() {
         let first = WKWebViewConfiguration()

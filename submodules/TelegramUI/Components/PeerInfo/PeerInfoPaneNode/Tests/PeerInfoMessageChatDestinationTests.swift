@@ -11,7 +11,7 @@ final class PeerInfoMessageChatDestinationTests: XCTestCase {
     // bugs.phnogram.com/c/26706: a secret chat's profile describes the user, but its media belongs
     // to the secret chat, which is what the profile's chat peer is.
     func testSecretChatProfileOpensTheSecretChat() {
-        let secretChat = TelegramSecretChat(
+        let secretChat = PhnogramSecretChat(
             id: PeerId(namespace: Namespaces.Peer.SecretChat, id: PeerId.Id._internalFromInt64Value(10)),
             creationDate: 0,
             regularPeerId: self.user.id,
@@ -30,16 +30,16 @@ final class PeerInfoMessageChatDestinationTests: XCTestCase {
     /// supergroup, which shows that history, not in the deactivated basic group.
     func testMessageFromPreMigrationGroupOpensTheSupergroup() {
         let supergroup = makeChannel(id: 50, flags: [])
-        let basicGroup = TelegramGroup(
+        let basicGroup = PhnogramGroup(
             id: PeerId(namespace: Namespaces.Peer.CloudGroup, id: PeerId.Id._internalFromInt64Value(51)),
             title: "G",
             photo: [],
             participantCount: 2,
             role: .member,
             membership: .Member,
-            flags: TelegramGroupFlags(),
+            flags: PhnogramGroupFlags(),
             defaultBannedRights: nil,
-            migrationReference: TelegramGroupToChannelMigrationReference(peerId: supergroup.id, accessHash: 0),
+            migrationReference: PhnogramGroupToChannelMigrationReference(peerId: supergroup.id, accessHash: 0),
             creationDate: 0,
             version: 0
         )
@@ -109,8 +109,8 @@ final class PeerInfoMessageChatDestinationTests: XCTestCase {
     }
 }
 
-private func makeUser(id: Int64) -> TelegramUser {
-    return TelegramUser(
+private func makeUser(id: Int64) -> PhnogramUser {
+    return PhnogramUser(
         id: PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(id)),
         accessHash: nil,
         firstName: "U\(id)",
@@ -133,8 +133,8 @@ private func makeUser(id: Int64) -> TelegramUser {
     )
 }
 
-private func makeChannel(id: Int64, flags: TelegramChannelFlags) -> TelegramChannel {
-    return TelegramChannel(
+private func makeChannel(id: Int64, flags: PhnogramChannelFlags) -> PhnogramChannel {
+    return PhnogramChannel(
         id: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(id)),
         accessHash: nil,
         title: "C\(id)",
@@ -143,7 +143,7 @@ private func makeChannel(id: Int64, flags: TelegramChannelFlags) -> TelegramChan
         creationDate: 0,
         version: 0,
         participationStatus: .member,
-        info: .group(TelegramChannelGroupInfo(flags: TelegramChannelGroupFlags())),
+        info: .group(PhnogramChannelGroupInfo(flags: PhnogramChannelGroupFlags())),
         flags: flags,
         restrictionInfo: nil,
         adminRights: nil,

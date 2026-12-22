@@ -47,8 +47,8 @@
 </div>
 <script>
   // SDK v1: no sendMessage. The cart is local state in localStorage (kept by the client per message, it survives the
-  // widget being re-created); Checkout opens the shop's page. window.TelegramWidget is absent in reference mode.
-  const tw = window.TelegramWidget, KEY = 'flash-sale-cart';
+  // widget being re-created); Checkout opens the shop's page. window.PhnogramWidget is absent in reference mode.
+  const tw = window.PhnogramWidget, KEY = 'flash-sale-cart';
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const ITEMS = [
     { id: 'trail-runner-2', n: 'Trail runner 2.0', p: 79, o: 139, g: 'linear-gradient(135deg,#43cea2,#185a9d)', stock: 7 }, { id: 'ul-tent-1p', n: 'Ultralight 1P tent', p: 189, o: 329, g: 'linear-gradient(135deg,#f7971e,#ffd200)', stock: 3 },

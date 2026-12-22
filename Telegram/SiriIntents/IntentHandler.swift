@@ -26,7 +26,7 @@ private let accountOpening = SharedOpening<AccountRecordId, Account>()
 /// selection, so a request in that window, or a cached account opened for that record, must
 /// not read or send with the revoked session; `currentAccount` yields nothing for such a
 /// record, and the cache must agree.
-func usableAccountRecordId(_ record: AccountRecord<TelegramAccountManagerTypes.Attribute>?) -> AccountRecordId? {
+func usableAccountRecordId(_ record: AccountRecord<PhnogramAccountManagerTypes.Attribute>?) -> AccountRecordId? {
     guard let record else {
         return nil
     }
@@ -71,7 +71,7 @@ private struct ApplicationSettings {
     let logging: LoggingSettings
 }
 
-private func applicationSettings(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<ApplicationSettings, NoError> {
+private func applicationSettings(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<ApplicationSettings, NoError> {
     return accountManager.transaction { transaction -> ApplicationSettings in
         let loggingSettings: LoggingSettings
         if let value = transaction.getSharedData(SharedDataKeys.loggingSettings)?.get(LoggingSettings.self) {
@@ -130,7 +130,7 @@ class DefaultIntentHandler: INExtension, INSendMessageIntentHandling, INSearchFo
     private let searchDisposable = MetaDisposable()
     
     private var rootPath: String?
-    private var accountManager: AccountManager<TelegramAccountManagerTypes>?
+    private var accountManager: AccountManager<PhnogramAccountManagerTypes>?
     private var encryptionParameters: ValueBoxEncryptionParameters?
     private var appGroupUrl: URL?
     
@@ -173,7 +173,7 @@ class DefaultIntentHandler: INExtension, INSendMessageIntentHandling, INSearchFo
         let appVersion = (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String) ?? "unknown"
         
         initializeAccountManagement()
-        let accountManager: AccountManager<TelegramAccountManagerTypes> = setupAccountManager(basePath: rootPath + "/accounts-metadata", isTemporary: true, isReadOnly: false, useCaches: false, removeDatabaseOnError: false)
+        let accountManager: AccountManager<PhnogramAccountManagerTypes> = setupAccountManager(basePath: rootPath + "/accounts-metadata", isTemporary: true, isReadOnly: false, useCaches: false, removeDatabaseOnError: false)
         self.accountManager = accountManager
         
         let deviceSpecificEncryptionParameters = BuildConfig.deviceSpecificEncryptionParameters(rootPath, baseAppBundleId: baseAppBundleId)
@@ -440,7 +440,7 @@ class DefaultIntentHandler: INExtension, INSendMessageIntentHandling, INSearchFo
         |> mapToSignal { matchedContacts in
             return account
             |> castError(IntentContactsError.self)
-            |> mapToSignal { account -> Signal<[(String, TelegramUser)], IntentContactsError> in
+            |> mapToSignal { account -> Signal<[(String, PhnogramUser)], IntentContactsError> in
                 if let account = account {
                     return matchingCloudContacts(postbox: account.postbox, contacts: matchedContacts)
                     |> castError(IntentContactsError.self)
@@ -783,7 +783,7 @@ class DefaultIntentHandler: INExtension, INSendMessageIntentHandling, INSearchFo
                 attribute = .unread
             }
             
-            let engine = TelegramEngine(account: account)
+            let engine = PhnogramEngine(account: account)
             let applied: Signal<Bool, NoError>
             switch attribute {
             case .read:
@@ -915,7 +915,7 @@ class DefaultIntentHandler: INExtension, INSendMessageIntentHandling, INSearchFo
             for (accountId, accountPeerId, _) in accounts {
                 accountResults.append(accountTransaction(rootPath: rootPath, id: accountId, encryptionParameters: encryptionParameters, isReadOnly: true, useCopy: false, transaction: { postbox, transaction -> INObjectSection<Friend> in
                     var accountTitle: String = ""
-                    if let peer = transaction.getPeer(accountPeerId) as? TelegramUser {
+                    if let peer = transaction.getPeer(accountPeerId) as? PhnogramUser {
                         if let username = peer.addressName, !username.isEmpty {
                             accountTitle = "@\(username)"
                         } else {
@@ -928,7 +928,7 @@ class DefaultIntentHandler: INExtension, INSendMessageIntentHandling, INSearchFo
                     if let searchTerm = searchTerm {
                         if !searchTerm.isEmpty {
                             for renderedPeer in transaction.searchPeers(query: searchTerm, predicate: nil) {
-                                if let peer = renderedPeer.peer, !(peer is TelegramSecretChat), !peer.isDeleted {
+                                if let peer = renderedPeer.peer, !(peer is PhnogramSecretChat), !peer.isDeleted {
                                     peers.append(peer)
                                 }
                             }
@@ -939,7 +939,7 @@ class DefaultIntentHandler: INExtension, INSendMessageIntentHandling, INSearchFo
                         }
                     } else {
                         for renderedPeer in transaction.getTopChatListEntries(groupId: .root, count: 50) {
-                            if let peer = renderedPeer.peer, !(peer is TelegramSecretChat), !peer.isDeleted {
+                            if let peer = renderedPeer.peer, !(peer is PhnogramSecretChat), !peer.isDeleted {
                                 peers.append(peer)
                             }
                         }
@@ -1017,7 +1017,7 @@ private final class WidgetIntentHandler {
         let encryptionParameters = ValueBoxEncryptionParameters(forceEncryptionIfNoSet: false, key: ValueBoxEncryptionParameters.Key(data: deviceSpecificEncryptionParameters.key)!, salt: ValueBoxEncryptionParameters.Salt(data: deviceSpecificEncryptionParameters.salt)!)
         self.encryptionParameters = encryptionParameters
         
-        let view = AccountManager<TelegramAccountManagerTypes>.getCurrentRecords(basePath: rootPath + "/accounts-metadata")
+        let view = AccountManager<PhnogramAccountManagerTypes>.getCurrentRecords(basePath: rootPath + "/accounts-metadata")
         
         var result: [(AccountRecordId, Int, PeerId, Bool)] = []
         for record in view.records {
@@ -1088,7 +1088,7 @@ private final class WidgetIntentHandler {
             for (accountId, accountPeerId, _) in accounts {
                 accountResults.append(accountTransaction(rootPath: rootPath, id: accountId, encryptionParameters: encryptionParameters, isReadOnly: true, useCopy: false, transaction: { postbox, transaction -> INObjectSection<Friend> in
                     var accountTitle: String = ""
-                    if let peer = transaction.getPeer(accountPeerId) as? TelegramUser {
+                    if let peer = transaction.getPeer(accountPeerId) as? PhnogramUser {
                         if let username = peer.addressName, !username.isEmpty {
                             accountTitle = "@\(username)"
                         } else {
@@ -1101,7 +1101,7 @@ private final class WidgetIntentHandler {
                     if let searchTerm = searchTerm {
                         if !searchTerm.isEmpty {
                             for renderedPeer in transaction.searchPeers(query: searchTerm, predicate: nil) {
-                                if let peer = renderedPeer.peer, !(peer is TelegramSecretChat), !peer.isDeleted {
+                                if let peer = renderedPeer.peer, !(peer is PhnogramSecretChat), !peer.isDeleted {
                                     peers.append(peer)
                                 }
                             }
@@ -1112,7 +1112,7 @@ private final class WidgetIntentHandler {
                         }
                     } else {
                         for renderedPeer in transaction.getTopChatListEntries(groupId: .root, count: 50) {
-                            if let peer = renderedPeer.peer, !(peer is TelegramSecretChat), !peer.isDeleted {
+                            if let peer = renderedPeer.peer, !(peer is PhnogramSecretChat), !peer.isDeleted {
                                 peers.append(peer)
                             }
                         }
@@ -1173,7 +1173,7 @@ private final class WidgetIntentHandler {
                     var peers: [Peer] = []
                     
                     for id in _internal_getRecentPeers(transaction: transaction) {
-                        if let peer = transaction.getPeer(id), !(peer is TelegramSecretChat), !peer.isDeleted {
+                        if let peer = transaction.getPeer(id), !(peer is PhnogramSecretChat), !peer.isDeleted {
                             peers.append(peer)
                         }
                         if peers.count >= 8 {
@@ -1433,7 +1433,7 @@ private func mapPeersToFriends(accountId: AccountRecordId, accountPeerId: PeerId
             var profileImage: INImage?
             
             var isForum = false
-            if let peer = peer as? TelegramChannel, peer.isForumOrMonoForum {
+            if let peer = peer as? PhnogramChannel, peer.isForumOrMonoForum {
                 isForum = true
             }
             

@@ -11,9 +11,9 @@ import PhotoResources
 
 private func walletCollectibleWebFileImage(
     account: Account,
-    file: TelegramMediaWebFile
+    file: PhnogramMediaWebFile
 ) -> Signal<(TransformImageArguments) -> DrawingContext?, NoError> {
-    return TelegramEngine(account: account).resources.data(resource: EngineMediaResource(file.resource))
+    return PhnogramEngine(account: account).resources.data(resource: EngineMediaResource(file.resource))
     |> map { fullSizeData in
         return { arguments in
             guard let context = DrawingContext(size: arguments.drawingSize, clear: true) else {
@@ -170,7 +170,7 @@ public final class WalletCollectibleImageComponent: Component {
                 self.imageNode.reset()
 
                 if let file = component.file {
-                    let image = TelegramMediaWebFile(
+                    let image = PhnogramMediaWebFile(
                         resource: file.resource,
                         mimeType: file.mimeType,
                         size: file.size,

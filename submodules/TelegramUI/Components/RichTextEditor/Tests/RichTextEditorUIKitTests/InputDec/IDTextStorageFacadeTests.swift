@@ -130,7 +130,7 @@ final class IDTextStorageFacadeTests: XCTestCase {
     }
 
     /// Would fail if `setAttributes:range:` routed through the bridge at all (it must not — see the
-    /// façade's own doc comment: attribute-only edits carry no semantic intent Telegram's document
+    /// façade's own doc comment: attribute-only edits carry no semantic intent Phnogram's document
     /// model consumes).
     @MainActor
     func test_setAttributes_neverCallsTheBridge() {
@@ -189,7 +189,7 @@ final class IDTextStorageFacadeTests: XCTestCase {
     /// for EXACT equality. Before the fix it adopted only the private `_lastSyncedBridgeRevision`
     /// tracker, leaving `revision` one behind, and the next `deleteBackward()`/`setMarkedText`
     /// transaction was rejected `.revisionMismatch` — silently, because
-    /// `TelegramLifecycleInputClient.backendDidRejectMutation` has an empty body.
+    /// `PhnogramLifecycleInputClient.backendDidRejectMutation` has an empty body.
     @MainActor
     func test_anAttributeOnlyRevisionBump_isAdoptedIntoTheMutationBaseline() {
         let facade = TGRichTextInputDecTextStorageFacade()

@@ -34,7 +34,7 @@ extension ChatControllerImpl {
                   let userId = userAddress.userId else {
                 return .single(.address(address))
             }
-            return context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: userId))
+            return context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: userId))
             |> map { peer -> WalletSendRequest.Recipient in
                 guard let peer, case .user = peer else {
                     return .address(address)

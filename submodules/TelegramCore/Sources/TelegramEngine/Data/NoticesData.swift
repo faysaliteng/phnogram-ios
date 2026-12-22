@@ -1,9 +1,9 @@
 import SwiftSignalKit
 import Postbox
 
-public extension TelegramEngine.EngineData.Item {
+public extension PhnogramEngine.EngineData.Item {
     enum Notices {
-        public struct Notice: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct Notice: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = CodableEntry?
             
             private let entryKey: NoticeEntryKey

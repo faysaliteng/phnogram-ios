@@ -65,7 +65,7 @@ private func passportSourceImage(_ source: PassportImageSource) -> Signal<UIImag
     }
 }
 
-public func passportAttachmentResource(image: UIImage) -> TelegramMediaResource? {
+public func passportAttachmentResource(image: UIImage) -> PhnogramMediaResource? {
     let randomId = Int64.random(in: Int64.min ... Int64.max)
     let tempFilePath = NSTemporaryDirectory() + "\(randomId).jpeg"
     let scaledSize = image.size.aspectFitted(CGSize(width: 2048.0, height: 2048.0))
@@ -80,8 +80,8 @@ public func passportAttachmentResource(image: UIImage) -> TelegramMediaResource?
     return LocalFileReferenceMediaResource(localFilePath: tempFilePath, randomId: randomId)
 }
 
-public func passportFittedImageResource(_ image: UIImage) -> Signal<TelegramMediaResource?, NoError> {
-    return Signal<TelegramMediaResource?, NoError> { subscriber in
+public func passportFittedImageResource(_ image: UIImage) -> Signal<PhnogramMediaResource?, NoError> {
+    return Signal<PhnogramMediaResource?, NoError> { subscriber in
         subscriber.putNext(passportAttachmentResource(image: passportFittedImage(image)))
         subscriber.putCompletion()
         return EmptyDisposable
@@ -89,7 +89,7 @@ public func passportFittedImageResource(_ image: UIImage) -> Signal<TelegramMedi
     |> runOn(Queue.concurrentDefaultQueue())
 }
 
-private func passportRenderedResource(renderer: ChatMediaSendRendering, item: PassportImageItem) -> Signal<TelegramMediaResource?, NoError> {
+private func passportRenderedResource(renderer: ChatMediaSendRendering, item: PassportImageItem) -> Signal<PhnogramMediaResource?, NoError> {
     let image: Signal<UIImage?, NoError>
     if let values = item.values {
         let source: ChatMediaSendItem.Source
@@ -106,7 +106,7 @@ private func passportRenderedResource(renderer: ChatMediaSendRendering, item: Pa
     }
     return image
     |> take(1)
-    |> mapToSignal { image -> Signal<TelegramMediaResource?, NoError> in
+    |> mapToSignal { image -> Signal<PhnogramMediaResource?, NoError> in
         guard let image else {
             return .single(nil)
         }
@@ -114,17 +114,17 @@ private func passportRenderedResource(renderer: ChatMediaSendRendering, item: Pa
     }
 }
 
-public func passportRenderedResources(renderer: ChatMediaSendRendering, items: [PassportImageItem]) -> Signal<[TelegramMediaResource], NoError> {
+public func passportRenderedResources(renderer: ChatMediaSendRendering, items: [PassportImageItem]) -> Signal<[PhnogramMediaResource], NoError> {
     guard !items.isEmpty else {
         return .single([])
     }
-    var result: Signal<[TelegramMediaResource], NoError> = .single([])
+    var result: Signal<[PhnogramMediaResource], NoError> = .single([])
     for item in items {
         result = result
-        |> mapToSignal { resources -> Signal<[TelegramMediaResource], NoError> in
+        |> mapToSignal { resources -> Signal<[PhnogramMediaResource], NoError> in
             return passportRenderedResource(renderer: renderer, item: item)
             |> take(1)
-            |> map { resource -> [TelegramMediaResource] in
+            |> map { resource -> [PhnogramMediaResource] in
                 guard let resource else {
                     return resources
                 }
@@ -136,6 +136,6 @@ public func passportRenderedResources(renderer: ChatMediaSendRendering, items: [
     |> take(1)
 }
 
-public func passportRenderedResources(context: AccountContext, items: [PassportImageItem]) -> Signal<[TelegramMediaResource], NoError> {
+public func passportRenderedResources(context: AccountContext, items: [PassportImageItem]) -> Signal<[PhnogramMediaResource], NoError> {
     return passportRenderedResources(renderer: ChatMediaSendDefaultRenderer(context: context), items: items)
 }

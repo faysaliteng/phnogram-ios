@@ -41,7 +41,7 @@ func webSessions(network: Network) -> Signal<([WebAuthorization], [PeerId: Peer]
                 }
             }
             for user in users {
-                let peer = TelegramUser(user: user)
+                let peer = PhnogramUser(user: user)
                 peers[peer.id] = peer
             }
         }

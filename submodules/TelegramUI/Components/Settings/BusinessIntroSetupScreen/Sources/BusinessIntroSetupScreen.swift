@@ -95,7 +95,7 @@ final class BusinessIntroSetupScreenComponent: Component {
         private var previousHadInputHeight: Bool = false
         private var recenterOnTag: NSObject?
         
-        private var stickerFile: TelegramMediaFile?
+        private var stickerFile: PhnogramMediaFile?
         
         private var stickerContent: EmojiPagerContentComponent?
         private var stickerContentDisposable: Disposable?
@@ -149,9 +149,9 @@ final class BusinessIntroSetupScreenComponent: Component {
             let title = self.titleInputState.text.string
             let text = self.textInputState.text.string
             
-            let intro: TelegramBusinessIntro?
+            let intro: PhnogramBusinessIntro?
             if !title.isEmpty || !text.isEmpty || self.stickerFile != nil {
-                intro = TelegramBusinessIntro(title: title, text: text, stickerFile: self.stickerFile)
+                intro = PhnogramBusinessIntro(title: title, text: text, stickerFile: self.stickerFile)
             } else {
                 intro = nil
             }
@@ -424,7 +424,7 @@ final class BusinessIntroSetupScreenComponent: Component {
                                         )
                                     }
                                     
-                                    let installedPackIds = context.engine.data.subscribe(TelegramEngine.EngineData.Item.ItemCollections.InstalledPackInfos(namespace: Namespaces.ItemCollection.CloudStickerPacks))
+                                    let installedPackIds = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.ItemCollections.InstalledPackInfos(namespace: Namespaces.ItemCollection.CloudStickerPacks))
                                     |> map { entries -> Set<EngineItemCollectionId> in
                                         var installedPacks = Set<EngineItemCollectionId>()
                                         for entry in entries {
@@ -473,11 +473,11 @@ final class BusinessIntroSetupScreenComponent: Component {
                                             }
                                             existingIds.insert(itemFile.fileId)
                                             
-                                            let animationData = EntityKeyboardAnimationData(file: TelegramMediaFile.Accessor(itemFile))
+                                            let animationData = EntityKeyboardAnimationData(file: PhnogramMediaFile.Accessor(itemFile))
                                             let item = EmojiPagerContentComponent.Item(
                                                 animationData: animationData,
                                                 content: .animation(animationData),
-                                                itemFile: TelegramMediaFile.Accessor(itemFile),
+                                                itemFile: PhnogramMediaFile.Accessor(itemFile),
                                                 subgroupId: nil,
                                                 icon: .none,
                                                 tintMode: animationData.isTemplate ? .primary : .none
@@ -563,11 +563,11 @@ final class BusinessIntroSetupScreenComponent: Component {
                                             continue
                                         }
                                         existingIds.insert(itemFile.fileId)
-                                        let animationData = EntityKeyboardAnimationData(file: TelegramMediaFile.Accessor(itemFile))
+                                        let animationData = EntityKeyboardAnimationData(file: PhnogramMediaFile.Accessor(itemFile))
                                         let item = EmojiPagerContentComponent.Item(
                                             animationData: animationData,
                                             content: .animation(animationData),
-                                            itemFile: TelegramMediaFile.Accessor(itemFile),
+                                            itemFile: PhnogramMediaFile.Accessor(itemFile),
                                             subgroupId: nil,
                                             icon: itemFile.isPremiumSticker ? .premium : .none,
                                             tintMode: animationData.isTemplate ? .primary : .none
@@ -1154,9 +1154,9 @@ final class BusinessIntroSetupScreenComponent: Component {
 
 public final class BusinessIntroSetupScreen: ViewControllerComponentContainer {
     public final class InitialData: BusinessIntroSetupScreenInitialData {
-        fileprivate let intro: TelegramBusinessIntro?
+        fileprivate let intro: PhnogramBusinessIntro?
         
-        fileprivate init(intro: TelegramBusinessIntro?) {
+        fileprivate init(intro: PhnogramBusinessIntro?) {
             self.intro = intro
         }
     }
@@ -1221,10 +1221,10 @@ public final class BusinessIntroSetupScreen: ViewControllerComponentContainer {
     
     public static func initialData(context: AccountContext) -> Signal<BusinessIntroSetupScreenInitialData, NoError> {
         return context.engine.data.get(
-            TelegramEngine.EngineData.Item.Peer.BusinessIntro(id: context.account.peerId)
+            PhnogramEngine.EngineData.Item.Peer.BusinessIntro(id: context.account.peerId)
         )
         |> map { intro -> BusinessIntroSetupScreenInitialData in
-            let value: TelegramBusinessIntro?
+            let value: PhnogramBusinessIntro?
             switch intro {
             case let .known(intro):
                 value = intro

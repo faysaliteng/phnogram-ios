@@ -8,14 +8,14 @@ import RichTextInputDecObjC
 
 /// **Task P1 — shared support for the ported stock-`UITextView` parity suites.**
 ///
-/// NOT VENDORED. Written for telegram-ios; see `PROVENANCE.md` in this directory for what IS
+/// NOT VENDORED. Written for phnogram-ios; see `PROVENANCE.md` in this directory for what IS
 /// vendored, from which upstream files, and every deviation.
 ///
 /// ## What this file exists to make possible
 ///
 /// Upstream (`/Users/isaac/Documents/InputDec/Tests/`) certifies its host `IDBlockTextView`
 /// against a stock `UITextView` standing beside it in the same window. The port substitutes
-/// **Telegram's** host — a `RichTextEditorView` built for the `.inputDec` backend, i.e. a
+/// **Phnogram's** host — a `RichTextEditorView` built for the `.inputDec` backend, i.e. a
 /// `IDDocumentCanvasView` — for `IDBlockTextView`, and keeps the stock arm verbatim.
 ///
 /// ## Three structural facts that shape every ported assertion
@@ -23,12 +23,12 @@ import RichTextInputDecObjC
 /// 1. **The position axes differ.** Upstream's host is *canonically dense*: its `UITextInput`
 ///    position axis is a plain character count, so upstream compares
 ///    `-offsetFromPosition:beginningOfDocument toPosition:p` directly against a stock character
-///    index. Telegram's is **sparse** — a top-level paragraph boundary occupies TWO position slots
+///    index. Phnogram's is **sparse** — a top-level paragraph boundary occupies TWO position slots
 ///    while the projected text emits one `"\n"`, and `beginningOfDocument` is raw 1, not 0
 ///    (measured 2026-08-24, `Tests/DifferentialSupport/include/IDTelegramCharacterAxis.h`). A
 ///    verbatim offset comparison would therefore fail on *axis skew* rather than on the behaviour
 ///    under test — a maximally misleading red. Every ported comparison runs through
-///    `IDTelegramCharacterIndexForPosition` / `IDTelegramTextRangeForCharacterRange`, the in-tree
+///    `IDPhnogramCharacterIndexForPosition` / `IDPhnogramTextRangeForCharacterRange`, the in-tree
 ///    map written for exactly this in Task 9c; it is exact on the stock arm by construction (for a
 ///    `UITextView` the prefix length IS the offset) and both arms run it unchanged.
 ///
@@ -97,14 +97,14 @@ enum IDStockParity {
 
     // MARK: - The host arm
 
-    /// Telegram's host, built for `backend`, loaded with `paragraphs` as top-level body paragraphs.
+    /// Phnogram's host, built for `backend`, loaded with `paragraphs` as top-level body paragraphs.
     ///
     /// **`backend` is a parameter, not a constant, because the Legacy arm is the control.** A
     /// divergence from stock that the SHIPPING (legacy) canvas also shows is not something the
     /// InputDec port introduced; charging it to the port overstates the port's cost. The earlier
     /// differential corpus measured this precisely: 194 of 514 recorded differences were shared with
     /// Legacy. Every parity assertion in this directory therefore runs three ways — stock
-    /// `UITextView` (the oracle), Telegram+InputDec, Telegram+Legacy — and classifies each failure
+    /// `UITextView` (the oracle), Phnogram+InputDec, Phnogram+Legacy — and classifies each failure
     /// as PORT-DEFECT or PRE-EXISTING.
     ///
     /// `.inputDecIfSupported` (never `.inputDecRequired`): the required form is a
@@ -186,23 +186,23 @@ enum IDStockParity {
     /// `position`'s index on the STOCK character axis, or nil when the input cannot answer. Never
     /// falls back to 0, which is a real and very plausible index.
     static func characterIndex(_ input: UITextInput, _ position: UITextPosition?) -> Int? {
-        IDTelegramCharacterIndexForPosition(input, position)?.intValue
+        IDPhnogramCharacterIndexForPosition(input, position)?.intValue
     }
 
     /// `range` as an `NSRange` on the stock character axis.
     static func characterRange(_ input: UITextInput, _ range: UITextRange?) -> NSRange? {
-        IDTelegramCharacterRangeForTextRange(input, range)?.rangeValue
+        IDPhnogramCharacterRangeForTextRange(input, range)?.rangeValue
     }
 
     /// The inverse. Steps the input's OWN positions, so non-renderable slots are skipped exactly as
     /// the editor skips them — raw-offset arithmetic is wrong past a boundary and wrong quietly
     /// (see `IDTelegramCharacterAxis.h`).
     static func position(_ input: UITextInput, atCharacterIndex index: Int) -> UITextPosition? {
-        IDTelegramPositionForCharacterIndex(input, UInt(max(0, index)))
+        IDPhnogramPositionForCharacterIndex(input, UInt(max(0, index)))
     }
 
     static func textRange(_ input: UITextInput, forCharacterRange range: NSRange) -> UITextRange? {
-        IDTelegramTextRangeForCharacterRange(input, range)
+        IDPhnogramTextRangeForCharacterRange(input, range)
     }
 
     /// The character index `closestPosition(to:)` resolves `point` to, on the stock axis.
@@ -220,7 +220,7 @@ enum IDStockParity {
     /// is equidistant from the two caret positions, so "the closest position" is a TIE and the answer
     /// is a tie-breaking policy rather than a hit-test result. Measured 2026-08-26: a stock
     /// `UITextView` breaks that tie **upward** (the midpoint of character 35's glyph resolves to 36)
-    /// while both Telegram arms break it **downward** (35). A first draft of the parity suite probed
+    /// while both Phnogram arms break it **downward** (35). A first draft of the parity suite probed
     /// at 0.5 and asserted that stock resolves to 35, which is simply false — the assertion was mine,
     /// not upstream's, and it reported "the ORACLE moved" for a claim upstream never makes. Interior
     /// points at 0.25 / 0.75 have an unambiguous nearest caret and are what "a tap inside this
@@ -291,7 +291,7 @@ enum IDStockParity {
         case match = "MATCH"
         /// Legacy matches stock and InputDec does not — **the port introduced this**.
         case portDefect = "PORT-DEFECT"
-        /// Neither Telegram backend matches stock — the editor has never matched stock here, and the
+        /// Neither Phnogram backend matches stock — the editor has never matched stock here, and the
         /// InputDec port is not the cause (it may still be the reason it now MATTERS).
         case preExisting = "PRE-EXISTING"
         /// InputDec matches stock and Legacy does not. Rare, and worth knowing: the port FIXED it.
@@ -434,9 +434,9 @@ enum IDStockParity {
 enum IDParityArm: String, CaseIterable {
     /// The oracle. A `UITextView`, configured as upstream configures its stock arm.
     case stock
-    /// Upstream's `custom`, substituted: Telegram's editor on the `.inputDec` backend.
+    /// Upstream's `custom`, substituted: Phnogram's editor on the `.inputDec` backend.
     case inputDec
-    /// The control: the identical Telegram editor on the shipping `.legacy` backend.
+    /// The control: the identical Phnogram editor on the shipping `.legacy` backend.
     case legacy
 }
 
@@ -559,7 +559,7 @@ struct IDParityArms {
 extension IDStockParity {
 
     /// **The substitution seam.** Upstream's `-makeCustom:stock:` + `-hostCustom:stock:`, with
-    /// Telegram's editor substituted for `IDBlockTextView` and a Legacy control added.
+    /// Phnogram's editor substituted for `IDBlockTextView` and a Legacy control added.
     ///
     /// Everything a ported suite needs to know about how the three arms are constructed lives here
     /// and nowhere else. Porting an upstream suite is then: replace `makeCustom:stock:` with

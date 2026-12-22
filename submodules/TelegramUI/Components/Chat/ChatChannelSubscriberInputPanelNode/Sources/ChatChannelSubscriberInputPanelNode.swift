@@ -337,7 +337,7 @@ public final class ChatChannelSubscriberInputPanelNode: ChatInputPanelNode {
         case .tooMuchUsers:
             text = presentationInterfaceState.strings.Conversation_UsersTooMuchError
         case .generic:
-            if let channel = peer as? TelegramChannel, case .broadcast = channel.info {
+            if let channel = peer as? PhnogramChannel, case .broadcast = channel.info {
                 text = presentationInterfaceState.strings.Channel_ErrorAccessDenied
             } else {
                 text = presentationInterfaceState.strings.Group_ErrorAccessDenied
@@ -372,7 +372,7 @@ public final class ChatChannelSubscriberInputPanelNode: ChatInputPanelNode {
                     guard let self else {
                         return
                     }
-                    self.newsActionDisposable.set((context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: enginePeer.id))
+                    self.newsActionDisposable.set((context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: enginePeer.id))
                     |> filter { peer -> Bool in
                         if case let .channel(channel) = peer, case .member = channel.participationStatus {
                             return false
@@ -524,9 +524,9 @@ public final class ChatChannelSubscriberInputPanelNode: ChatInputPanelNode {
             Queue.mainQueue().after(0.5) {
                 if let presentationInterfaceState = self.presentationInterfaceState, let peer = presentationInterfaceState.renderedPeer?.peer {
                     var canEditRank = false
-                    if let channel = peer as? TelegramChannel, case .group = channel.info, channel.hasPermission(.editRank) {
+                    if let channel = peer as? PhnogramChannel, case .group = channel.info, channel.hasPermission(.editRank) {
                         canEditRank = true
-                    } else if let group = peer as? TelegramGroup, !group.hasBannedPermission(.banEditRank) {
+                    } else if let group = peer as? PhnogramGroup, !group.hasBannedPermission(.banEditRank) {
                         canEditRank = true
                     }
                     if canEditRank {
@@ -642,7 +642,7 @@ public final class ChatChannelSubscriberInputPanelNode: ChatInputPanelNode {
         case .removeFromNews:
             // Leaving is right only for a light join. A channel joined since the menu opened (Add to Chats on
             // another device, say) keeps its membership.
-            if let channel = self.presentationInterfaceState?.renderedPeer?.peer as? TelegramChannel, case .member = channel.participationStatus {
+            if let channel = self.presentationInterfaceState?.renderedPeer?.peer as? PhnogramChannel, case .member = channel.participationStatus {
                 landed()
                 return
             }
@@ -856,11 +856,11 @@ public final class ChatChannelSubscriberInputPanelNode: ChatInputPanelNode {
         self.presentationInterfaceState = interfaceState
         
         // A committed removal stops being pending once the channel shows it.
-        if let pendingRemoval = self.pendingRemoval, pendingRemoval.state == .done, let channel = interfaceState.renderedPeer?.peer as? TelegramChannel, channel.participationStatus != .member {
+        if let pendingRemoval = self.pendingRemoval, pendingRemoval.state == .done, let channel = interfaceState.renderedPeer?.peer as? PhnogramChannel, channel.participationStatus != .member {
             self.pendingRemoval = nil
         }
         // So do an answered Add to News and Add to Chats.
-        if let channel = interfaceState.renderedPeer?.peer as? TelegramChannel {
+        if let channel = interfaceState.renderedPeer?.peer as? PhnogramChannel {
             let participation: NewsChannelParticipation
             switch channel.participationStatus {
             case .member:
@@ -918,7 +918,7 @@ public final class ChatChannelSubscriberInputPanelNode: ChatInputPanelNode {
         var displaySuggestPost = false
         var displayHelp = false
         
-        if let peer = interfaceState.renderedPeer?.peer as? TelegramChannel {
+        if let peer = interfaceState.renderedPeer?.peer as? PhnogramChannel {
             if case .broadcast = peer.info, interfaceState.starGiftsAvailable {
                 displayGift = true
             }

@@ -1,4 +1,4 @@
-// AUTHORED telegram-ios-side — NOT part of the vendored snapshot. See Vendor/VENDOR.md.
+// AUTHORED phnogram-ios-side — NOT part of the vendored snapshot. See Vendor/VENDOR.md.
 #import <TargetConditionals.h>
 #if TARGET_OS_IOS
 
@@ -38,12 +38,12 @@ typedef struct {
     NSInteger selectionHead;
 } TGRichTextInputDecMutationOutcome;
 
-/// The `NSTextStorage` UIKit's private input controller mutates through — never Telegram's own
+/// The `NSTextStorage` UIKit's private input controller mutates through — never Phnogram's own
 /// document model. `NSTextStorage` is ABSTRACT in four primitives (`string`,
 /// `attributesAtIndex:effectiveRange:`, `replaceCharactersInRange:withString:`,
 /// `setAttributes:range:`); this class overrides all four. UIKit calls `string` and
 /// `attributesAtIndex:effectiveRange:` constantly during layout and selection, so `mirror` — a plain
-/// `NSMutableAttributedString` — answers those reads; Telegram's document (behind `bridge`) remains
+/// `NSMutableAttributedString` — answers those reads; Phnogram's document (behind `bridge`) remains
 /// the WRITE authority. A range replace routes through `bridge`'s two-phase
 /// prepare/commit transaction (Family 4's `prepareAndCommitReplacementInRange:...`) BEFORE the mirror
 /// is touched — a rejected or no-change transaction leaves the mirror, and therefore what UIKit sees

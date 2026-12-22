@@ -378,7 +378,7 @@ struct Depth {
         _runtime = wr::Runtime::create(options);
         JSContext* ctx = _runtime->context();
         wr::installDOM(ctx, wr::Document::createHTML(ctx));
-        // TelegramWidget.theme reads the host's theme, the scheme the render tree folds into the CSS its own.
+        // PhnogramWidget.theme reads the host's theme, the scheme the render tree folds into the CSS its own.
         wr::installHost(ctx).setInitialTheme(dark ? wr::Theme::Dark : wr::Theme::Light, palette(themeParams), buttonTokens(tokens),
                                              textTokens(text));
         wr::RenderOptions renderOptions;

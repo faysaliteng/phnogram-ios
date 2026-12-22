@@ -15,7 +15,7 @@ import UIKit
 /// **Scope, disclosed rather than glossed.** `RichTextInputInteractionBackend`'s existing protocol
 /// requirements (`installInteractions()`/`removeInteractions()`/`viewportDidChange()`/…, already
 /// no-op stubs on `IDTextEditorBackend` since Task C0) have NO members shaped like `selectWord()`/
-/// `selectAll(_:)`/`setSelectionActive(_:visible:)` — Telegram's own gesture recognizers (installed
+/// `selectAll(_:)`/`setSelectionActive(_:visible:)` — Phnogram's own gesture recognizers (installed
 /// by the SHARED, backend-agnostic `DocumentCanvasView` machinery) are what drive touch/selection
 /// for BOTH backends today, and nothing in this task's Files list (`IDTextEditorBackend+Interaction.swift`,
 /// the canvas thunks, the test file) authorizes widening that protocol to add a canvas→backend call
@@ -50,7 +50,7 @@ import UIKit
 /// is live — and the SUPPRESSION-latch side (`floatingCursorActive`, consulted by this backend's own
 /// `selectedTextRange` setter so a UIKit-driven RANGE push mid-gesture cannot become a selection; see
 /// `IDTextEditorBackend.swift`'s `selectedTextRange` and `floatingCursorActive` doc comments). It does
-/// NOT wire Telegram's own VISUAL floating-cursor presentation (the gliding shadow / dimmed landing
+/// NOT wire Phnogram's own VISUAL floating-cursor presentation (the gliding shadow / dimmed landing
 /// caret / vertical auto-scroll in `DocumentCanvasView+FloatingCursor.swift`'s `legacyBegin`/
 /// `legacyUpdate`/`legacyEndFloatingCursor` bodies) — those stay Legacy-backend-only, exactly as
 /// Family 9's seven witnesses stayed produced-but-not-consumed for the canvas gesture-recognizer
@@ -118,7 +118,7 @@ extension IDTextEditorBackend {
     }
 
     /// `.setGestureRecognizersEnabled(_:)` — toggles the assistant's OWN gesture recognizers
-    /// (distinct from Telegram's, which stay installed regardless — see this file's header). No
+    /// (distinct from Phnogram's, which stay installed regardless — see this file's header). No
     /// call site yet.
     func setGestureRecognizersEnabled(_ enabled: Bool) {
         guard isAttached else { return }
@@ -144,7 +144,7 @@ extension IDTextEditorBackend {
     }
 
     /// `.selectWord()` — asks the kernel's interaction assistant to select the word at the current
-    /// caret, mirroring the double-tap word-select gesture Telegram's own recognizers already
+    /// caret, mirroring the double-tap word-select gesture Phnogram's own recognizers already
     /// drive independently (see this file's header). No call site yet;
     /// `test_selectWordRoutesThroughTheInteractionCapability` (`IDBackendFamily9Tests`) drives it
     /// directly (white-box).
@@ -160,7 +160,7 @@ extension IDTextEditorBackend {
     /// `.selectAll(_:)` — the ONE witness here that takes UIKit's own standard-edit-action
     /// `sender:` shape (mirrors `UIResponderStandardEditActions.selectAll(_:)`, matching
     /// `+Responder.swift`'s `performCommand(_:sender:)` precedent for threading `sender` through
-    /// to a kernel witness). No call site yet — Telegram's own `.selectAll` command routes through
+    /// to a kernel witness). No call site yet — Phnogram's own `.selectAll` command routes through
     /// `RichTextInputCommandClient` (Family 7, `+Responder.swift`), not this witness.
     func selectAll(_ sender: Any?) {
         guard isAttached else { return }

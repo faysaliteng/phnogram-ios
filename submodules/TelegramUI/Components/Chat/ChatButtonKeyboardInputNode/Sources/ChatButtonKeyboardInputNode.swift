@@ -148,7 +148,7 @@ private final class ChatButtonKeyboardInputButtonNode: HighlightTrackingButtonNo
             maxTextWidth -= iconSize.width + iconSpacing
             
             var animationContent: EmojiStatusComponent.AnimationContent = .customEmoji(fileId: iconFileId)
-            if let file = message.associatedMedia[EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: iconFileId)] as? TelegramMediaFile {
+            if let file = message.associatedMedia[EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: iconFileId)] as? PhnogramMediaFile {
                 animationContent = .file(file: file)
             }
             
@@ -440,7 +440,7 @@ public final class ChatButtonKeyboardInputNode: ChatInputNode, UIScrollViewDeleg
                 case let .setupPoll(isQuiz):
                     self.controllerInteraction.openPollCreation(nil, isQuiz)
                 case let .openUserProfile(peerId):
-                    let _ = (self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+                    let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
                     |> deliverOnMainQueue).startStandalone(next: { [weak self] peer in
                         guard let self, let peer else {
                             return

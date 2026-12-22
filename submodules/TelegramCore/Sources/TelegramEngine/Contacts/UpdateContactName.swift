@@ -11,7 +11,7 @@ public enum UpdateContactNameError {
 
 func _internal_updateContactName(account: Account, peerId: PeerId, firstName: String, lastName: String) -> Signal<Void, UpdateContactNameError> {
     return account.postbox.transaction { transaction -> Signal<Void, UpdateContactNameError> in
-        if let peer = transaction.getPeer(peerId) as? TelegramUser, let inputUser = apiInputUser(peer) {
+        if let peer = transaction.getPeer(peerId) as? PhnogramUser, let inputUser = apiInputUser(peer) {
             return account.network.request(Api.functions.contacts.addContact(flags: 0, id: inputUser, firstName: firstName, lastName: lastName, phone: "", note: nil))
             |> mapError { _ -> UpdateContactNameError in
                 return .generic
@@ -34,7 +34,7 @@ public enum UpdateContactNoteError {
 
 func _internal_updateContactNote(account: Account, peerId: PeerId, text: String, entities: [MessageTextEntity]) -> Signal<Never, UpdateContactNoteError> {
     return account.postbox.transaction { transaction -> Signal<Void, UpdateContactNoteError> in
-        if let peer = transaction.getPeer(peerId) as? TelegramUser, let inputUser = apiInputUser(peer) {
+        if let peer = transaction.getPeer(peerId) as? PhnogramUser, let inputUser = apiInputUser(peer) {
             return account.network.request(Api.functions.contacts.updateContactNote(id: inputUser, note: .textWithEntities(.init(text: text, entities: apiEntitiesFromMessageTextEntities(entities, associatedPeers: SimpleDictionary())))))
             |> mapError { _ -> UpdateContactNoteError in
                 return .generic

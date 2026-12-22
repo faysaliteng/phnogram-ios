@@ -82,7 +82,7 @@ public class ChatMessageStickerItemNode: ChatMessageItemView {
     private var deliveryFailedNode: ChatMessageDeliveryFailedNode?
     private var shareButtonNode: ChatMessageShareButton?
 
-    public var telegramFile: TelegramMediaFile?
+    public var phnogramFile: PhnogramMediaFile?
     private let fetchDisposable = MetaDisposable()
     
     private var suggestedPostInfoNode: ChatMessageSuggestedPostInfoNode?
@@ -349,12 +349,12 @@ public class ChatMessageStickerItemNode: ChatMessageItemView {
         }
         
         for media in item.message.media {
-            if let telegramFile = media as? TelegramMediaFile {
-                if self.telegramFile != telegramFile {
-                    let signal = chatMessageSticker(account: item.context.account, userLocation: .peer(item.message.id.peerId), file: telegramFile, small: false, onlyFullSize: self.telegramFile != nil, synchronousLoad: synchronousLoad)
-                    self.telegramFile = telegramFile
+            if let phnogramFile = media as? PhnogramMediaFile {
+                if self.phnogramFile != phnogramFile {
+                    let signal = chatMessageSticker(account: item.context.account, userLocation: .peer(item.message.id.peerId), file: phnogramFile, small: false, onlyFullSize: self.phnogramFile != nil, synchronousLoad: synchronousLoad)
+                    self.phnogramFile = phnogramFile
                     self.imageNode.setSignal(signal, attemptSynchronously: synchronousLoad)
-                    self.fetchDisposable.set(freeMediaFileInteractiveFetched(account: item.context.account, userLocation: .peer(item.message.id.peerId), fileReference: .message(message: MessageReference(item.message), media: telegramFile)).startStrict())
+                    self.fetchDisposable.set(freeMediaFileInteractiveFetched(account: item.context.account, userLocation: .peer(item.message.id.peerId), fileReference: .message(message: MessageReference(item.message), media: phnogramFile)).startStrict())
                 }
                 
                 break
@@ -441,7 +441,7 @@ public class ChatMessageStickerItemNode: ChatMessageItemView {
     
     override public func asyncLayout() -> (_ item: ChatMessageItem, _ params: ListViewItemLayoutParams, _ mergedTop: ChatMessageMerge, _ mergedBottom: ChatMessageMerge, _ dateHeaderAtBottom: ChatMessageHeaderSpec) -> (ListViewItemNodeLayout, (ListViewItemUpdateAnimation, ListViewItemApply, Bool) -> Void) {
         let displaySize = CGSize(width: 184.0, height: 184.0)
-        let telegramFile = self.telegramFile
+        let phnogramFile = self.phnogramFile
         let layoutConstants = self.layoutConstants
         let imageLayout = self.imageNode.asyncLayout()
         let makeDateAndStatusLayout = self.dateAndStatusNode.asyncLayout()
@@ -467,10 +467,10 @@ public class ChatMessageStickerItemNode: ChatMessageItemView {
             let layoutConstants = chatMessageItemLayoutConstants(layoutConstants, params: params, presentationData: item.presentationData)
             let incoming = item.content.effectivelyIncoming(item.context.account.peerId, associatedData: item.associatedData)
             var imageSize: CGSize = CGSize(width: 100.0, height: 100.0)
-            if let telegramFile = telegramFile {
-                if let dimensions = telegramFile.dimensions {
+            if let phnogramFile = phnogramFile {
+                if let dimensions = phnogramFile.dimensions {
                     imageSize = dimensions.cgSize.aspectFitted(displaySize)
-                } else if let thumbnailSize = telegramFile.previewRepresentations.first?.dimensions {
+                } else if let thumbnailSize = phnogramFile.previewRepresentations.first?.dimensions {
                     imageSize = thumbnailSize.cgSize.aspectFitted(displaySize)
                 }
             }
@@ -492,7 +492,7 @@ public class ChatMessageStickerItemNode: ChatMessageItemView {
             case let .peer(peerId):
                 if !peerId.isRepliesOrSavedMessages(accountPeerId: item.context.account.peerId) {
                     if peerId.isGroupOrChannel && item.message.author != nil {
-                        if let peer = item.message.peers[item.message.id.peerId] as? TelegramChannel, case let .broadcast(info) = peer.info {
+                        if let peer = item.message.peers[item.message.id.peerId] as? PhnogramChannel, case let .broadcast(info) = peer.info {
                             if info.flags.contains(.messagesShouldHaveProfiles) {
                                 hasAvatar = incoming
                             }
@@ -512,7 +512,7 @@ public class ChatMessageStickerItemNode: ChatMessageItemView {
                     if replyThreadMessage.peerId.isGroupOrChannel && item.message.author != nil {
                         var isBroadcastChannel = false
                         var isMonoforum = false
-                        if let peer = item.message.peers[item.message.id.peerId] as? TelegramChannel {
+                        if let peer = item.message.peers[item.message.id.peerId] as? PhnogramChannel {
                             if case .broadcast = peer.info {
                                 isBroadcastChannel = true
                             }
@@ -566,28 +566,28 @@ public class ChatMessageStickerItemNode: ChatMessageItemView {
                 }
             } else if item.message.effectivelyIncoming(item.context.account.peerId) {
                 if let peer = item.message.peers[item.message.id.peerId] {
-                    if let channel = peer as? TelegramChannel {
+                    if let channel = peer as? PhnogramChannel {
                         if case .broadcast = channel.info {
                             needsShareButton = true
                         }
                     }
                 }
-                if !needsShareButton, let author = item.message.author as? TelegramUser, let _ = author.botInfo, !item.message.media.isEmpty {
+                if !needsShareButton, let author = item.message.author as? PhnogramUser, let _ = author.botInfo, !item.message.media.isEmpty {
                     needsShareButton = true
                 }
                 if !needsShareButton {
                     loop: for media in item.message.media {
-                        if media is TelegramMediaGame || media is TelegramMediaInvoice {
+                        if media is PhnogramMediaGame || media is PhnogramMediaInvoice {
                             needsShareButton = true
                             break loop
-                        } else if let media = media as? TelegramMediaWebpage, case .Loaded = media.content {
+                        } else if let media = media as? PhnogramMediaWebpage, case .Loaded = media.content {
                             needsShareButton = true
                             break loop
                         }
                     }
                 } else {
                     loop: for media in item.message.media {
-                        if media is TelegramMediaAction {
+                        if media is PhnogramMediaAction {
                             needsShareButton = false
                             break loop
                         }
@@ -667,7 +667,7 @@ public class ChatMessageStickerItemNode: ChatMessageItemView {
                 } else if let attribute = attribute as? ViewCountMessageAttribute {
                     viewCount = attribute.count
                 } else if let attribute = attribute as? ReplyThreadMessageAttribute, case .peer = item.chatLocation {
-                    if let channel = item.message.peers[item.message.id.peerId] as? TelegramChannel, case .group = channel.info {
+                    if let channel = item.message.peers[item.message.id.peerId] as? PhnogramChannel, case .group = channel.info {
                         dateReplies = Int(attribute.count)
                     }
                 } else if let attribute = attribute as? PaidStarsMessageAttribute, item.message.id.peerId.namespace == Namespaces.Peer.CloudChannel {
@@ -760,7 +760,7 @@ public class ChatMessageStickerItemNode: ChatMessageItemView {
             var inlineBotNameString: String?
             for attribute in item.message.attributes {
                 if let attribute = attribute as? InlineBotMessageAttribute {
-                    if let peerId = attribute.peerId, let bot = item.message.peers[peerId] as? TelegramUser {
+                    if let peerId = attribute.peerId, let bot = item.message.peers[peerId] as? PhnogramUser {
                         inlineBotNameString = bot.addressName
                     } else {
                         inlineBotNameString = attribute.title
@@ -910,7 +910,7 @@ public class ChatMessageStickerItemNode: ChatMessageItemView {
                 actionButtonsFinalize = buttonsLayout
             } else if incoming, let attribute = item.message.attributes.first(where: { $0 is SuggestedPostMessageAttribute }) as? SuggestedPostMessageAttribute, attribute.state == nil {
                 var canApprove = true
-                if let peer = item.message.peers[item.message.id.peerId] as? TelegramChannel, peer.isMonoForum, let linkedMonoforumId = peer.linkedMonoforumId, let mainChannel = item.message.peers[linkedMonoforumId] as? TelegramChannel, mainChannel.hasPermission(.manageDirect), !mainChannel.hasPermission(.sendSomething) {
+                if let peer = item.message.peers[item.message.id.peerId] as? PhnogramChannel, peer.isMonoForum, let linkedMonoforumId = peer.linkedMonoforumId, let mainChannel = item.message.peers[linkedMonoforumId] as? PhnogramChannel, mainChannel.hasPermission(.manageDirect), !mainChannel.hasPermission(.sendSomething) {
                     canApprove = false
                 }
                 
@@ -1179,7 +1179,7 @@ public class ChatMessageStickerItemNode: ChatMessageItemView {
                     imageApply()
                     strongSelf.enableSynchronousImageApply = false
                     
-                    if let immediateThumbnailData = telegramFile?.immediateThumbnailData {
+                    if let immediateThumbnailData = phnogramFile?.immediateThumbnailData {
                         if strongSelf.backgroundNode == nil {
                             if let backgroundNode = item.controllerInteraction.presentationContext.backgroundNode?.makeBubbleBackground(for: .free) {
                                 strongSelf.backgroundNode = backgroundNode
@@ -1696,7 +1696,7 @@ public class ChatMessageStickerItemNode: ChatMessageItemView {
                     if let item = self.item, let forwardInfo = item.message.forwardInfo {
                         let performAction: () -> Void = {
                             if let sourceMessageId = forwardInfo.sourceMessageId {
-                                if !item.message.id.peerId.isReplies, let channel = forwardInfo.author as? TelegramChannel, channel.addressName == nil {
+                                if !item.message.id.peerId.isReplies, let channel = forwardInfo.author as? PhnogramChannel, channel.addressName == nil {
                                     if case let .broadcast(info) = channel.info, info.flags.contains(.hasDiscussionGroup) {
                                     } else if case .member = channel.participationStatus {
                                     } else {
@@ -1706,7 +1706,7 @@ public class ChatMessageStickerItemNode: ChatMessageItemView {
                                 }
                                 item.controllerInteraction.navigateToMessage(item.message.id, sourceMessageId, NavigateToMessageParams(timestamp: nil, quote: nil))
                             } else if let peer = forwardInfo.source ?? forwardInfo.author {
-                                item.controllerInteraction.openPeer(EnginePeer(peer), peer is TelegramUser ? .info(nil) : .chat(textInputState: nil, subject: nil, peekData: nil), nil, .default)
+                                item.controllerInteraction.openPeer(EnginePeer(peer), peer is PhnogramUser ? .info(nil) : .chat(textInputState: nil, subject: nil, peekData: nil), nil, .default)
                             } else if let _ = forwardInfo.authorSignature {
                                 item.controllerInteraction.displayMessageTooltip(item.message.id, item.presentationData.strings.Conversation_ForwardAuthorHiddenTooltip, false, forwardInfoNode, nil)
                             }
@@ -1744,7 +1744,7 @@ public class ChatMessageStickerItemNode: ChatMessageItemView {
                 return
             }
             
-            if let channel = item.message.peers[item.message.id.peerId] as? TelegramChannel, case .broadcast = channel.info {
+            if let channel = item.message.peers[item.message.id.peerId] as? PhnogramChannel, case .broadcast = channel.info {
                 for attribute in item.message.attributes {
                     if let _ = attribute as? ReplyThreadMessageAttribute {
                         item.controllerInteraction.openMessageReplies(item.message.id, true, false)

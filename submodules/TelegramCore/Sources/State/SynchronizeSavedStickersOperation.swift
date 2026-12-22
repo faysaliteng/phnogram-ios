@@ -37,11 +37,11 @@ public func getIsStickerSaved(transaction: Transaction, fileId: MediaId) -> Bool
     }
 }
 
-public func addSavedSticker(postbox: Postbox, network: Network, file: TelegramMediaFile, limit: Int = 5) -> Signal<Void, AddSavedStickerError> {
+public func addSavedSticker(postbox: Postbox, network: Network, file: PhnogramMediaFile, limit: Int = 5) -> Signal<Void, AddSavedStickerError> {
     return addSavedSticker(postbox: postbox, network: network, file: file, limit: limit, locallyApplied: nil)
 }
 
-func addSavedStickerWithResult(postbox: Postbox, network: Network, file: TelegramMediaFile, limit: Int = 5) -> Signal<Bool, AddSavedStickerError> {
+func addSavedStickerWithResult(postbox: Postbox, network: Network, file: PhnogramMediaFile, limit: Int = 5) -> Signal<Bool, AddSavedStickerError> {
     return Signal { subscriber in
         let locallyApplied = Atomic<Bool>(value: false)
         return addSavedSticker(postbox: postbox, network: network, file: file, limit: limit, locallyApplied: { applied in
@@ -55,7 +55,7 @@ func addSavedStickerWithResult(postbox: Postbox, network: Network, file: Telegra
     }
 }
 
-private func addSavedSticker(postbox: Postbox, network: Network, file: TelegramMediaFile, limit: Int, locallyApplied: ((Bool) -> Void)?) -> Signal<Void, AddSavedStickerError> {
+private func addSavedSticker(postbox: Postbox, network: Network, file: PhnogramMediaFile, limit: Int, locallyApplied: ((Bool) -> Void)?) -> Signal<Void, AddSavedStickerError> {
     return postbox.transaction { transaction -> Signal<Void, AddSavedStickerError> in
         for attribute in file.attributes {
             if case let .Sticker(_, maybePackReference, _) = attribute {
@@ -136,11 +136,11 @@ private func addSavedSticker(postbox: Postbox, network: Network, file: TelegramM
     } |> mapError { _ -> AddSavedStickerError in } |> switchToLatest
 }
 
-public func addSavedSticker(transaction: Transaction, file: TelegramMediaFile, stringRepresentations: [String], limit: Int = 5) {
+public func addSavedSticker(transaction: Transaction, file: PhnogramMediaFile, stringRepresentations: [String], limit: Int = 5) {
     let _ = addSavedStickerWithResult(transaction: transaction, file: file, stringRepresentations: stringRepresentations, limit: limit)
 }
 
-func addSavedStickerWithResult(transaction: Transaction, file: TelegramMediaFile, stringRepresentations: [String], limit: Int = 5) -> Bool {
+func addSavedStickerWithResult(transaction: Transaction, file: PhnogramMediaFile, stringRepresentations: [String], limit: Int = 5) -> Bool {
     var locallyApplied = false
     if let resource = file.resource as? CloudDocumentMediaResource {
         if let entry = CodableEntry(SavedStickerItem(file: file, stringRepresentations: stringRepresentations)) {

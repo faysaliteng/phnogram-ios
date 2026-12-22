@@ -1,4 +1,4 @@
-// NOT VENDORED. Written for Telegram, Task 9c — the replacement for InputDec's own
+// NOT VENDORED. Written for Phnogram, Task 9c — the replacement for InputDec's own
 // `IDTextInputStateRecorder.m`, whose NINE references to `IDBlockTextView` (and force-casts at
 // `:219`, `:310`, `:345`) are exactly why it could not be carried over. See `PROVENANCE.md`.
 //
@@ -33,9 +33,9 @@
 //   * It is EXACT for stock by construction: for a `UITextView`, the length of the prefix IS
 //     `-offsetFromPosition:toPosition:`. Pinned against ground truth at every position in
 //     `test_theMapReproducesOffsetFromPositionOnStock_atEveryPosition`.
-//   * It needs NO Telegram type. `DocumentCanvasView+ComposerSelection.swift` already maps this
+//   * It needs NO Phnogram type. `DocumentCanvasView+ComposerSelection.swift` already maps this
 //     axis onto the chat's flat space and was the ruling's suggested source, but reusing it would
-//     have required reaching a Telegram concrete type from here (forbidden) and would have imported
+//     have required reaching a Phnogram concrete type from here (forbidden) and would have imported
 //     the composer's own expansions (custom-emoji alt text, collapsed-quote placeholders) that
 //     `text(in:)` does not perform — a second, subtly different axis. Deriving the index from the
 //     projection the recorder ALREADY compares keeps `canonical`, `selection`, `markedRange` and
@@ -45,13 +45,13 @@
 // **2. A DECLINED FIELD IS PUBLISHED DATA.** See `IDTelegramRecorderPolicy.h`: absent-from-both
 // compares EQUAL in the vendored comparator, so "absent, never defaulted" prevents a false value but
 // not a false agreement. Declines are computed from CAPABILITY at every capture and published under
-// `IDTelegramSnapshotDeclinesKey`; Task 9d subtracts `IDTelegramDeclinedComparisonFields()` from the
+// `IDPhnogramSnapshotDeclinesKey`; Task 9d subtracts `IDPhnogramDeclinedComparisonFields()` from the
 // list it hands the runner.
 //
-// **3. NO DOWNCAST TO A TELEGRAM CONCRETE TYPE.** Every sample is taken through the public
+// **3. NO DOWNCAST TO A PHNOGRAM CONCRETE TYPE.** Every sample is taken through the public
 // `UITextInput` surface, a `-respondsToSelector:` guard, or one of the Swift-supplied provider blocks
 // on `IDTelegramHostProvider.h`. The only `isKindOfClass:` checks are against `UITextView` (the stock
-// arm, as the original) and `IDTelegramProjectedTextStorage` (our own type, and the capability test
+// arm, as the original) and `IDPhnogramProjectedTextStorage` (our own type, and the capability test
 // for `storageMutationTrace`).
 #import "IDTextInputStateRecorder.h"
 
@@ -128,9 +128,9 @@ IDNormalizedInlineRuns(NSTextStorage *storage) {
 
 #pragma mark - The declined-field policy (ours; see IDTelegramRecorderPolicy.h)
 
-NSString *const IDTelegramSnapshotDeclinesKey = @"telegramDeclinedFields";
+NSString *const IDPhnogramSnapshotDeclinesKey = @"phnogramDeclinedFields";
 
-NSDictionary<NSString *, NSString *> *IDTelegramDeclinedComparisonFieldReasons(void) {
+NSDictionary<NSString *, NSString *> *IDPhnogramDeclinedComparisonFieldReasons(void) {
     static NSDictionary<NSString *, NSString *> *reasons;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
@@ -149,28 +149,28 @@ NSDictionary<NSString *, NSString *> *IDTelegramDeclinedComparisonFieldReasons(v
                 @"(measured 2026-08-24: autocapitalizationType, keyboardType, returnKeyType and "
                 @"secureTextEntry are absent). The ten-key dictionary therefore cannot be formed at "
                 @"all, and a six-key one is a different measurement wearing the same name. What CAN "
-                @"be read is published under `telegramReadableTraits`, and the construction-time "
-                @"apply-and-read-back census under `telegramUnappliedTraits`, so the decline costs "
+                @"be read is published under `phnogramReadableTraits`, and the construction-time "
+                @"apply-and-read-back census under `phnogramUnappliedTraits`, so the decline costs "
                 @"no measurement — only the false comparison.",
         };
     });
     return reasons;
 }
 
-NSArray<NSString *> *IDTelegramDeclinedComparisonFields(void) {
+NSArray<NSString *> *IDPhnogramDeclinedComparisonFields(void) {
     static NSArray<NSString *> *fields;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        fields = [IDTelegramDeclinedComparisonFieldReasons().allKeys
+        fields = [IDPhnogramDeclinedComparisonFieldReasons().allKeys
             sortedArrayUsingSelector:@selector(compare:)];
     });
     return fields;
 }
 
-NSArray<NSString *> *IDTelegramComparableFields(
+NSArray<NSString *> *IDPhnogramComparableFields(
     NSArray<NSString *> *scenarioComparisonFields) {
     NSSet<NSString *> *declined =
-        [NSSet setWithArray:IDTelegramDeclinedComparisonFields()];
+        [NSSet setWithArray:IDPhnogramDeclinedComparisonFields()];
     NSMutableArray<NSString *> *result = [NSMutableArray array];
     for (NSString *field in scenarioComparisonFields) {
         if (![declined containsObject:field]) [result addObject:field];
@@ -304,7 +304,7 @@ static BOOL IDRecorderRectIsFinite(CGRect rect) {
     _delegateRecorder.forwardingDelegate = _priorDelegate;
     host.input.inputDelegate = _delegateRecorder;
     // The observer is installed unconditionally, exactly as the original does. For a stock host it
-    // fires on every real edit; for a Telegram host the projection cannot post the notification at
+    // fires on every real edit; for a Phnogram host the projection cannot post the notification at
     // all, which is what makes `storageMutationTrace` a STRUCTURAL decline rather than a policy one.
     __weak typeof(self) weakSelf = self;
     _storageObserver = [NSNotificationCenter.defaultCenter
@@ -342,7 +342,7 @@ static BOOL IDRecorderRectIsFinite(CGRect rect) {
 /// real answer that both arms produce identically, so it is not a decline. A range the map cannot
 /// convert yields `nil`, and the caller declines the field.
 - (nullable NSValue *)characterRangeForTextRange:(nullable UITextRange *)range {
-    return IDTelegramCharacterRangeForTextRange(self.host.input, range);
+    return IDPhnogramCharacterRangeForTextRange(self.host.input, range);
 }
 
 #pragma mark - Fields
@@ -359,7 +359,7 @@ static BOOL IDRecorderRectIsFinite(CGRect rect) {
 /// otherwise. Same division of labour as the vendored original (real block list for the custom view,
 /// canonical split for stock) — reached through a provider block instead of a downcast.
 - (nullable NSArray<NSString *> *)blocksForCanonical:(NSString *)canonical {
-    IDTelegramBlockTextsProvider provider = self.host.id_blockTextsProvider;
+    IDPhnogramBlockTextsProvider provider = self.host.id_blockTextsProvider;
     if (provider == nil) {
         return [canonical componentsSeparatedByString:@"\n"];
     }
@@ -496,7 +496,7 @@ static BOOL IDRecorderRectIsFinite(CGRect rect) {
 
     UITextPosition *position =
         input.selectedTextRange.start ?: input.beginningOfDocument;
-    IDTelegramTypingAttributesProvider provider = self.host.id_typingAttributesProvider;
+    IDPhnogramTypingAttributesProvider provider = self.host.id_typingAttributesProvider;
     if (provider != nil) {
         UITextRange *collapsed =
             input.selectedTextRange
@@ -539,7 +539,7 @@ static NSString *IDNormalizedAnnotationName(id key) {
 /// `annotationRanges` — the non-semantic attribute names carried by the document's text.
 ///
 /// The original read the stock arm's real storage and the custom arm's private annotated substring;
-/// both arms are served here from `observedTextStorage`, which for a Telegram host is the attributed
+/// both arms are served here from `observedTextStorage`, which for a Phnogram host is the attributed
 /// projection of the editor's own live region strings. **No corpus scenario asks for this field**
 /// (measured over all 68), so `comparesAnnotations` is NO throughout and this returns `@[]` — the
 /// path is written for the contract, not exercised by it.
@@ -594,15 +594,15 @@ static NSString *IDNormalizedAnnotationName(id key) {
 /// outright (its `diagnosticFields` set), so nothing here can affect a comparison.
 ///
 /// The original distinguished its two non-stock kinds because they were two different
-/// implementations. **Telegram has ONE**, so both non-stock arms report the SAME identifier: reading
+/// implementations. **Phnogram has ONE**, so both non-stock arms report the SAME identifier: reading
 /// a reference-vs-minimal agreement as "two backends agree" would be exactly the false comfort this
 /// phase exists to prevent (Task 9b's finding). The pair is a determinism / execution-order check
-/// until a second Telegram input backend takes the `Minimal` slot.
+/// until a second Phnogram input backend takes the `Minimal` slot.
 - (NSArray<NSDictionary<NSString *, id> *> *)behaviorCapabilities {
     if (self.host.kind == IDTextInputHostKindStock) {
         return @[@{@"identifier": @"stock-uikit", @"state": @"system"}];
     }
-    return @[@{@"identifier": @"telegram-richtexteditor", @"state": @"system"}];
+    return @[@{@"identifier": @"phnogram-richtexteditor", @"state": @"system"}];
 }
 
 #pragma mark - Capture
@@ -672,11 +672,11 @@ static NSString *IDNormalizedAnnotationName(id key) {
         [self declineField:@"traits"
                    because:[NSString stringWithFormat:
                        @"%@ — this input does not implement: %@",
-                       IDTelegramDeclinedComparisonFieldReasons()[@"traits"],
+                       IDPhnogramDeclinedComparisonFieldReasons()[@"traits"],
                        [missingTraits componentsJoinedByString:@", "]]];
     }
-    state[@"telegramReadableTraits"] = readableTraits.copy;
-    state[@"telegramUnappliedTraits"] = self.host.id_unappliedTraits ?: @{};
+    state[@"phnogramReadableTraits"] = readableTraits.copy;
+    state[@"phnogramUnappliedTraits"] = self.host.id_unappliedTraits ?: @{};
 
     UITextPosition *caretPosition =
         input.selectedTextRange.end ?: input.beginningOfDocument;
@@ -690,9 +690,9 @@ static NSString *IDNormalizedAnnotationName(id key) {
     // projection cannot post the notification the trace is built from, so an empty array here would
     // be a plausible-looking value that was never measured — the exact failure the "absent, never
     // defaulted" rule exists to prevent. Capability, not host kind: the check is what the storage IS.
-    if ([self.host.observedTextStorage isKindOfClass:IDTelegramProjectedTextStorage.class]) {
+    if ([self.host.observedTextStorage isKindOfClass:IDPhnogramProjectedTextStorage.class]) {
         [self declineField:@"storageMutationTrace"
-                   because:IDTelegramDeclinedComparisonFieldReasons()[@"storageMutationTrace"]];
+                   because:IDPhnogramDeclinedComparisonFieldReasons()[@"storageMutationTrace"]];
     } else {
         state[@"storageMutationTrace"] = self.storageMutations.copy;
     }
@@ -713,11 +713,11 @@ static NSString *IDNormalizedAnnotationName(id key) {
     if (annotations != nil) state[@"annotationRanges"] = annotations;
 
     state[@"behaviorCapabilities"] = [self behaviorCapabilities];
-    // No Telegram input backend has a detached-behaviour concept; the original's YES branch read the
+    // No Phnogram input backend has a detached-behaviour concept; the original's YES branch read the
     // InputDec view's behaviour report. Diagnostic, and skipped by the comparator either way.
     state[@"behaviorDetached"] = @NO;
 
-    state[IDTelegramSnapshotDeclinesKey] = self.declines.copy;
+    state[IDPhnogramSnapshotDeclinesKey] = self.declines.copy;
 
     IDTextInputSnapshot *snapshot = [IDTextInputSnapshot new];
     snapshot.phase = phase;

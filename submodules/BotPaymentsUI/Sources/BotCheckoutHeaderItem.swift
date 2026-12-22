@@ -12,7 +12,7 @@ import PhotoResources
 class BotCheckoutHeaderItem: ListViewItem, ItemListItem {
     let account: Account
     let theme: PresentationTheme
-    let invoice: TelegramMediaInvoice
+    let invoice: PhnogramMediaInvoice
     let source: BotPaymentInvoiceSource
     let botName: String
     let sectionId: ItemListSectionId
@@ -27,7 +27,7 @@ class BotCheckoutHeaderItem: ListViewItem, ItemListItem {
         ))
     }
 
-    init(account: Account, theme: PresentationTheme, invoice: TelegramMediaInvoice, source: BotPaymentInvoiceSource, botName: String, sectionId: ItemListSectionId) {
+    init(account: Account, theme: PresentationTheme, invoice: PhnogramMediaInvoice, source: BotPaymentInvoiceSource, botName: String, sectionId: ItemListSectionId) {
         self.account = account
         self.theme = theme
         self.invoice = invoice
@@ -192,7 +192,7 @@ class BotCheckoutHeaderItemNode: ListViewItemNode {
                     default:
                         break
                     }
-                    updatedFetchSignal = TelegramEngine(account: item.account).resources.fetch(reference: .standalone(resource: photo.resource), userLocation: userLocation, userContentType: .image)
+                    updatedFetchSignal = PhnogramEngine(account: item.account).resources.fetch(reference: .standalone(resource: photo.resource), userLocation: userLocation, userContentType: .image)
                     |> ignoreValues
                     |> `catch` { _ -> Signal<Never, NoError> in
                         return .complete()

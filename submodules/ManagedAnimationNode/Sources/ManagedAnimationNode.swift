@@ -101,7 +101,7 @@ public enum ManagedAnimationSource: Equatable {
                 }
                 return getAppBundle().path(forResource: name, ofType: "json")
             case let .resource(account, resource):
-                return TelegramEngine(account: account).resources.completedResourcePath(id: resource.id)
+                return PhnogramEngine(account: account).resources.completedResourcePath(id: resource.id)
         }
     }
     

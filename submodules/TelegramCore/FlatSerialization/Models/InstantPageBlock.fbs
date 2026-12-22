@@ -177,7 +177,7 @@ table InstantPageBlock_Slideshow {
 }
 
 table InstantPageBlock_ChannelBanner {
-    channel:TelegramChannel (id: 0);
+    channel:PhnogramChannel (id: 0);
 }
 
 table InstantPageBlock_Kicker {

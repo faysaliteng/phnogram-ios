@@ -7,7 +7,7 @@ private func userId(_ id: Int64) -> EnginePeer.Id {
 }
 
 private func user(_ id: Int64) -> EnginePeer {
-    return .user(TelegramUser(
+    return .user(PhnogramUser(
         id: userId(id),
         accessHash: nil,
         firstName: "U\(id)",

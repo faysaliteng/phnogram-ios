@@ -78,7 +78,7 @@ final class TextProcessingTranslateContentComponent: Component {
         
         fileprivate(set) var emojify: Bool = false
         fileprivate(set) var isSourceTextExpanded: Bool = false
-        fileprivate(set) var style: TelegramComposeAIMessageMode.StyleReference = .neutral
+        fileprivate(set) var style: PhnogramComposeAIMessageMode.StyleReference = .neutral
         var displayStyleTooltip: Bool = false
         
         fileprivate(set) var isProcessing: Bool = false {
@@ -112,9 +112,9 @@ final class TextProcessingTranslateContentComponent: Component {
     let mode: Mode
     let appliedPrompt: String?
     let copyAction: (() -> Void)?
-    let displayLanguageSelectionMenu: (UIView, String, TelegramComposeAIMessageMode.StyleId, Bool,  @escaping (String, TelegramComposeAIMessageMode.StyleReference) -> Void) -> Void
+    let displayLanguageSelectionMenu: (UIView, String, PhnogramComposeAIMessageMode.StyleId, Bool,  @escaping (String, PhnogramComposeAIMessageMode.StyleReference) -> Void) -> Void
     let createStyle: () -> Void
-    let openStyleContextMenu: (TelegramComposeAIMessageMode.StyleReference, ContextGesture, ContextExtractedContentContainingView) -> Void
+    let openStyleContextMenu: (PhnogramComposeAIMessageMode.StyleReference, ContextGesture, ContextExtractedContentContainingView) -> Void
     let present: (ViewController, Any?) -> Void
     let rootViewForTextSelection: () -> UIView?
     let openPeer: (EnginePeer) -> Void
@@ -130,9 +130,9 @@ final class TextProcessingTranslateContentComponent: Component {
         mode: Mode,
         appliedPrompt: String?,
         copyAction: (() -> Void)?,
-        displayLanguageSelectionMenu: @escaping (UIView, String, TelegramComposeAIMessageMode.StyleId, Bool, @escaping (String, TelegramComposeAIMessageMode.StyleReference) -> Void) -> Void,
+        displayLanguageSelectionMenu: @escaping (UIView, String, PhnogramComposeAIMessageMode.StyleId, Bool, @escaping (String, PhnogramComposeAIMessageMode.StyleReference) -> Void) -> Void,
         createStyle: @escaping () -> Void,
-        openStyleContextMenu: @escaping (TelegramComposeAIMessageMode.StyleReference, ContextGesture, ContextExtractedContentContainingView) -> Void,
+        openStyleContextMenu: @escaping (PhnogramComposeAIMessageMode.StyleReference, ContextGesture, ContextExtractedContentContainingView) -> Void,
         present: @escaping (ViewController, Any?) -> Void,
         rootViewForTextSelection: @escaping () -> UIView?,
         openPeer: @escaping (EnginePeer) -> Void,
@@ -235,7 +235,7 @@ final class TextProcessingTranslateContentComponent: Component {
             }
             
             if let result = component.externalState.result, (result.text == nil || force), self.processDisposable == nil {
-                let mappedMode: TelegramComposeAIMessageMode?
+                let mappedMode: PhnogramComposeAIMessageMode?
                 
                 switch component.mode {
                 case .translate:

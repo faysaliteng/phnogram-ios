@@ -1007,7 +1007,7 @@ public final class ChatMediaEditorScreen: ViewController, ChatMediaGalleryContro
             self.requestLayout(transition: .immediate)
         }
 
-        private func sendImage(input: MediaEditorCompositionInput, values: MediaEditorValues, caption: NSAttributedString, stickers: [TelegramMediaFile], completion: @escaping (ChatMediaEditorResult) -> Void) {
+        private func sendImage(input: MediaEditorCompositionInput, values: MediaEditorValues, caption: NSAttributedString, stickers: [PhnogramMediaFile], completion: @escaping (ChatMediaEditorResult) -> Void) {
             self.isSending = true
             self.requestLayout(transition: .immediate)
             let nominalDimensions = chatMediaEditorCroppedNominalDimensions(values: values)

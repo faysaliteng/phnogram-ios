@@ -39,7 +39,7 @@ public func imageFromAJpeg(data: Data) -> (UIImage, UIImage)? {
     return nil
 }
 
-public func chatMessageStickerResource(file: TelegramMediaFile, small: Bool) -> MediaResource {
+public func chatMessageStickerResource(file: PhnogramMediaFile, small: Bool) -> MediaResource {
     let resource: MediaResource
     if small, let smallest = largestImageRepresentation(file.previewRepresentations) {
         resource = smallest.resource
@@ -49,7 +49,7 @@ public func chatMessageStickerResource(file: TelegramMediaFile, small: Bool) -> 
     return resource
 }
 
-private func chatMessageStickerDatas(postbox: Postbox, userLocation: MediaResourceUserLocation, file: TelegramMediaFile, small: Bool, fetched: Bool, onlyFullSize: Bool, synchronousLoad: Bool) -> Signal<Tuple3<Data?, Data?, Bool>, NoError> {
+private func chatMessageStickerDatas(postbox: Postbox, userLocation: MediaResourceUserLocation, file: PhnogramMediaFile, small: Bool, fetched: Bool, onlyFullSize: Bool, synchronousLoad: Bool) -> Signal<Tuple3<Data?, Data?, Bool>, NoError> {
     let thumbnailResource = chatMessageStickerResource(file: file, small: true)
     let resource = chatMessageStickerResource(file: file, small: small)
     
@@ -99,7 +99,7 @@ private func chatMessageStickerDatas(postbox: Postbox, userLocation: MediaResour
     }
 }
 
-public func chatMessageAnimatedStickerDatas(postbox: Postbox, userLocation: MediaResourceUserLocation, file: TelegramMediaFile, small: Bool, size: CGSize, fitzModifier: EmojiFitzModifier? = nil, fetched: Bool, onlyFullSize: Bool, synchronousLoad: Bool) -> Signal<Tuple3<Data?, Data?, Bool>, NoError> {
+public func chatMessageAnimatedStickerDatas(postbox: Postbox, userLocation: MediaResourceUserLocation, file: PhnogramMediaFile, small: Bool, size: CGSize, fitzModifier: EmojiFitzModifier? = nil, fetched: Bool, onlyFullSize: Bool, synchronousLoad: Bool) -> Signal<Tuple3<Data?, Data?, Bool>, NoError> {
     let thumbnailResource = chatMessageStickerResource(file: file, small: true)
     let resource = chatMessageStickerResource(file: file, small: false)
     
@@ -150,7 +150,7 @@ public func chatMessageAnimatedStickerDatas(postbox: Postbox, userLocation: Medi
     }
 }
 
-private func chatMessageStickerThumbnailData(postbox: Postbox, userLocation: MediaResourceUserLocation, file: TelegramMediaFile, synchronousLoad: Bool) -> Signal<Data?, NoError> {
+private func chatMessageStickerThumbnailData(postbox: Postbox, userLocation: MediaResourceUserLocation, file: PhnogramMediaFile, synchronousLoad: Bool) -> Signal<Data?, NoError> {
     let thumbnailResource = chatMessageStickerResource(file: file, small: true)
     
     let maybeFetched = postbox.mediaBox.cachedResourceRepresentation(thumbnailResource, representation: CachedStickerAJpegRepresentation(size: nil), complete: false, fetch: false, attemptSynchronously: synchronousLoad)
@@ -261,7 +261,7 @@ public func chatMessageAnimatedStickerBackingData(postbox: Postbox, fileReferenc
 }
 
 
-public func chatMessageSticker(account: Account, userLocation: MediaResourceUserLocation, file: TelegramMediaFile, small: Bool, fetched: Bool = false, onlyFullSize: Bool = false, thumbnail: Bool = false, synchronousLoad: Bool = false, colorSpace: CGColorSpace? = nil) -> Signal<(TransformImageArguments) -> DrawingContext?, NoError> {
+public func chatMessageSticker(account: Account, userLocation: MediaResourceUserLocation, file: PhnogramMediaFile, small: Bool, fetched: Bool = false, onlyFullSize: Bool = false, thumbnail: Bool = false, synchronousLoad: Bool = false, colorSpace: CGColorSpace? = nil) -> Signal<(TransformImageArguments) -> DrawingContext?, NoError> {
     return chatMessageSticker(postbox: account.postbox, userLocation: userLocation, file: file, small: small, fetched: fetched, onlyFullSize: onlyFullSize, thumbnail: thumbnail, synchronousLoad: synchronousLoad, colorSpace: colorSpace)
 }
 
@@ -318,7 +318,7 @@ public func chatMessageStickerPackThumbnail(postbox: Postbox, resource: MediaRes
     }
 }
 
-public func chatMessageSticker(postbox: Postbox, userLocation: MediaResourceUserLocation, file: TelegramMediaFile, small: Bool, fetched: Bool = false, onlyFullSize: Bool = false, thumbnail: Bool = false, synchronousLoad: Bool = false, colorSpace: CGColorSpace? = nil) -> Signal<(TransformImageArguments) -> DrawingContext?, NoError> {
+public func chatMessageSticker(postbox: Postbox, userLocation: MediaResourceUserLocation, file: PhnogramMediaFile, small: Bool, fetched: Bool = false, onlyFullSize: Bool = false, thumbnail: Bool = false, synchronousLoad: Bool = false, colorSpace: CGColorSpace? = nil) -> Signal<(TransformImageArguments) -> DrawingContext?, NoError> {
     let signal: Signal<Tuple3<Data?, Data?, Bool>, NoError>
     
     if thumbnail {
@@ -420,7 +420,7 @@ public func chatMessageSticker(postbox: Postbox, userLocation: MediaResourceUser
     }
 }
 
-public func chatMessageAnimatedSticker(postbox: Postbox, userLocation: MediaResourceUserLocation, file: TelegramMediaFile, small: Bool, size: CGSize, fitzModifier: EmojiFitzModifier? = nil, fetched: Bool = false, onlyFullSize: Bool = false, thumbnail: Bool = false, synchronousLoad: Bool = false) -> Signal<(TransformImageArguments) -> DrawingContext?, NoError> {
+public func chatMessageAnimatedSticker(postbox: Postbox, userLocation: MediaResourceUserLocation, file: PhnogramMediaFile, small: Bool, size: CGSize, fitzModifier: EmojiFitzModifier? = nil, fetched: Bool = false, onlyFullSize: Bool = false, thumbnail: Bool = false, synchronousLoad: Bool = false) -> Signal<(TransformImageArguments) -> DrawingContext?, NoError> {
     let signal: Signal<Tuple3<Data?, Data?, Bool>, NoError>
     if thumbnail {
         signal = chatMessageStickerThumbnailData(postbox: postbox, userLocation: userLocation, file: file, synchronousLoad: synchronousLoad)
@@ -523,7 +523,7 @@ public func preloadedStickerPackThumbnail(account: Account, info: StickerPackCol
     let info = info._parse()
     if let thumbnail = info.thumbnail {
         let signal = Signal<Bool, NoError> { subscriber in
-            let fetched = TelegramEngine(account: account).resources.fetch(reference: .stickerPackThumbnail(stickerPack: .id(id: info.id.id, accessHash: info.accessHash), resource: thumbnail.resource), userLocation: .other, userContentType: .sticker).start()
+            let fetched = PhnogramEngine(account: account).resources.fetch(reference: .stickerPackThumbnail(stickerPack: .id(id: info.id.id, accessHash: info.accessHash), resource: thumbnail.resource), userLocation: .other, userContentType: .sticker).start()
             let dataDisposable: Disposable
             if thumbnail.typeHint != .generic {
                 dataDisposable = chatMessageAnimationData(mediaBox: account.postbox.mediaBox, resource: thumbnail.resource, isVideo: thumbnail.typeHint == .video, width: 80, height: 80, synchronousLoad: false).start(next: { data in
@@ -535,7 +535,7 @@ public func preloadedStickerPackThumbnail(account: Account, info: StickerPackCol
                     }
                 })
             } else {
-                dataDisposable = TelegramEngine(account: account).resources.data(resource: EngineMediaResource(thumbnail.resource), waitUntilFetchStatus: false, incremental: true).start(next: { data in
+                dataDisposable = PhnogramEngine(account: account).resources.data(resource: EngineMediaResource(thumbnail.resource), waitUntilFetchStatus: false, incremental: true).start(next: { data in
                     if data.isComplete {
                         subscriber.putNext(true)
                         subscriber.putCompletion()
@@ -556,8 +556,8 @@ public func preloadedStickerPackThumbnail(account: Account, info: StickerPackCol
         if item.file.isAnimatedSticker {
             let signal = Signal<Bool, NoError> { subscriber in
                 let itemFile = item.file._parse()
-                let fetched = TelegramEngine(account: account).resources.fetch(reference: FileMediaReference.standalone(media: itemFile).resourceReference(itemFile.resource), userLocation: .other, userContentType: .sticker).start()
-                let data = TelegramEngine(account: account).resources.data(resource: EngineMediaResource(itemFile.resource)).start()
+                let fetched = PhnogramEngine(account: account).resources.fetch(reference: FileMediaReference.standalone(media: itemFile).resourceReference(itemFile.resource), userLocation: .other, userContentType: .sticker).start()
+                let data = PhnogramEngine(account: account).resources.data(resource: EngineMediaResource(itemFile.resource)).start()
                 let dimensions = itemFile.dimensions ?? PixelDimensions(width: 512, height: 512)
                 let fetchedRepresentation = chatMessageAnimatedStickerDatas(postbox: account.postbox, userLocation: .other, file: itemFile, small: false, size: dimensions.cgSize.aspectFitted(CGSize(width: 160.0, height: 160.0)), fetched: true, onlyFullSize: false, synchronousLoad: false).start(next: { next in
                     let hasContent = next._0 != nil || next._1 != nil
@@ -576,7 +576,7 @@ public func preloadedStickerPackThumbnail(account: Account, info: StickerPackCol
         } else {
             let signal = Signal<Bool, NoError> { subscriber in
                 let itemFile = item.file._parse()
-                let data = TelegramEngine(account: account).resources.data(resource: EngineMediaResource(itemFile.resource)).start()
+                let data = PhnogramEngine(account: account).resources.data(resource: EngineMediaResource(itemFile.resource)).start()
                 let dimensions = itemFile.dimensions ?? PixelDimensions(width: 512, height: 512)
                 let fetchedRepresentation = chatMessageAnimatedStickerDatas(postbox: account.postbox, userLocation: .other, file: itemFile, small: true, size: dimensions.cgSize.aspectFitted(CGSize(width: 160.0, height: 160.0)), fetched: true, onlyFullSize: false, synchronousLoad: false).start(next: { next in
                     let hasContent = next._0 != nil || next._1 != nil

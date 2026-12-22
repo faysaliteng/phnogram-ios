@@ -1,6 +1,6 @@
 import SwiftSignalKit
 
-public extension TelegramEngine {
+public extension PhnogramEngine {
     final class SecureId {
         private let account: Account
 

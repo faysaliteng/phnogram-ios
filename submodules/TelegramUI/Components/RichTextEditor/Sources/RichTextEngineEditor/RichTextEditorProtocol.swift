@@ -136,7 +136,7 @@ public protocol RichTextEditor: UIView {
     //
     // Declared last because they needed no new work on either side: the engine path grew these
     // across R1–R6 and the façade has always had them. `toggleInlineCode` and `toggleSpoiler` are
-    // perform-or-trap on the engine (they are Telegram inline traits with no engine equivalent, so
+    // perform-or-trap on the engine (they are Phnogram inline traits with no engine equivalent, so
     // they trap naming R9) but are listed here because the composer calls them like any other
     // toggle and neither implementation needed changing to satisfy the declaration.
     func composerFirstSelectionRect(forFlatRange range: NSRange) -> CGRect?
@@ -208,7 +208,7 @@ public protocol RichTextEditor: UIView {
     /// Whether a table's horizontal scroll is IN FLIGHT — being dragged, or coasting from a drag,
     /// or held by the finger that caught it mid-flight.
     ///
-    /// For a host that nests the editor inside something with a drag of its own: Telegram's
+    /// For a host that nests the editor inside something with a drag of its own: Phnogram's
     /// attachment sheet dismisses on a downward pan, and its recogniser recognises SIMULTANEOUSLY
     /// with every other pan, so a finger put down to catch a coasting table gave the sheet the drag
     /// (K3, 2026-09-11). The host declines its own gesture while this is true.

@@ -40,7 +40,7 @@ private final class SpotlightIndexStorage {
         self.reload()
         
         if self.items.isEmpty {
-            CSSearchableIndex.default().deleteSearchableItems(withDomainIdentifiers: ["telegram-contacts"], completionHandler: { _ in })
+            CSSearchableIndex.default().deleteSearchableItems(withDomainIdentifiers: ["phnogram-contacts"], completionHandler: { _ in })
         }
     }
     
@@ -159,7 +159,7 @@ private final class SpotlightIndexStorage {
                     attributeSet.title = item.lastName
                 }
                 attributeSet.thumbnailURL = resolvedAvatarPath.flatMap(URL.init(fileURLWithPath:))
-                let indexItem = CSSearchableItem(uniqueIdentifier: "contact-\(peerId.toInt64())", domainIdentifier: "telegram-contacts", attributeSet: attributeSet)
+                let indexItem = CSSearchableItem(uniqueIdentifier: "contact-\(peerId.toInt64())", domainIdentifier: "phnogram-contacts", attributeSet: attributeSet)
                 addToIndexItems.append(indexItem)
                 
                 encodeItem.avatarSourcePath = updatedAvatarSourcePath
@@ -186,13 +186,13 @@ private func manageableSpotlightContacts(appBasePath: String, accounts: Signal<[
     return accounts
     |> mapToSignal { accounts -> Signal<[[EnginePeer.Id: SpotlightIndexStorageItem]], NoError> in
         return combineLatest(queue: queue, accounts.map { account -> Signal<[EnginePeer.Id: SpotlightIndexStorageItem], NoError> in
-            let engine = TelegramEngine(account: account)
+            let engine = PhnogramEngine(account: account)
             let recentApps = engine.peers.recentApps()
             |> mapToSignal { peerIds -> Signal<[EnginePeer], NoError> in
                 return engine.data.get(
                     EngineDataMap(
-                        peerIds.map { peerId -> TelegramEngine.EngineData.Item.Peer.Peer in
-                            return TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)
+                        peerIds.map { peerId -> PhnogramEngine.EngineData.Item.Peer.Peer in
+                            return PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
                         }
                     )
                 ) 
@@ -208,7 +208,7 @@ private func manageableSpotlightContacts(appBasePath: String, accounts: Signal<[
             }
             return combineLatest(
                 engine.data.subscribe(
-                    TelegramEngine.EngineData.Item.Contacts.List(includePresences: false)
+                    PhnogramEngine.EngineData.Item.Contacts.List(includePresences: false)
                 ),
                 recentApps
             )
@@ -220,7 +220,7 @@ private func manageableSpotlightContacts(appBasePath: String, accounts: Signal<[
                 for peer in peers {
                     if case let .user(user) = peer {
                         let avatarSourcePath = smallestImageRepresentation(user.photo).flatMap { representation -> String? in
-                            let resourcePath = TelegramEngine(account: account).resources.resourcePath(resource: EngineMediaResource(representation.resource))
+                            let resourcePath = PhnogramEngine(account: account).resources.resourcePath(resource: EngineMediaResource(representation.resource))
                             if resourcePath.hasPrefix(appBasePath + "/") {
                                 return String(resourcePath[resourcePath.index(resourcePath.startIndex, offsetBy: appBasePath.count + 1)...])
                             } else {
@@ -251,12 +251,12 @@ private func manageableSpotlightContacts(appBasePath: String, accounts: Signal<[
 private final class SpotlightDataContextImpl {
     private let queue: Queue
     private let appBasePath: String
-    private let accountManager: AccountManager<TelegramAccountManagerTypes>
+    private let accountManager: AccountManager<PhnogramAccountManagerTypes>
     private let indexStorage: SpotlightIndexStorage
     
     private var listDisposable: Disposable?
     
-    init(queue: Queue, appBasePath: String, accountManager: AccountManager<TelegramAccountManagerTypes>, accounts: Signal<[Account], NoError>) {
+    init(queue: Queue, appBasePath: String, accountManager: AccountManager<PhnogramAccountManagerTypes>, accounts: Signal<[Account], NoError>) {
         self.queue = queue
         self.appBasePath = appBasePath
         self.accountManager = accountManager
@@ -297,7 +297,7 @@ private final class SpotlightDataContextImpl {
 public final class SpotlightDataContext {
     private let impl: QueueLocalObject<SpotlightDataContextImpl>
     
-    public init(appBasePath: String, accountManager: AccountManager<TelegramAccountManagerTypes>, accounts: Signal<[Account], NoError>) {
+    public init(appBasePath: String, accountManager: AccountManager<PhnogramAccountManagerTypes>, accounts: Signal<[Account], NoError>) {
         let queue = Queue()
         self.impl = QueueLocalObject(queue: queue, generate: {
             return SpotlightDataContextImpl(queue: queue, appBasePath: appBasePath, accountManager: accountManager, accounts: accounts)

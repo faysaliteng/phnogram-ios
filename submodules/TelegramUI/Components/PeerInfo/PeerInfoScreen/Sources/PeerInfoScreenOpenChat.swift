@@ -61,7 +61,7 @@ extension PeerInfoScreenNode {
     func openChat(peerId: EnginePeer.Id?) {
         if let peerId {
             let _ = (self.context.engine.data.get(
-                TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)
+                PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
             )
             |> deliverOnMainQueue).startStandalone(next: { [weak self] peer in
                 guard let self, let peer else {
@@ -87,14 +87,14 @@ extension PeerInfoScreenNode {
         }
 
         let _ = (self.context.engine.data.get(
-            TelegramEngine.EngineData.Item.Peer.Peer(id: messageId.peerId),
-            TelegramEngine.EngineData.Item.Messages.Message(id: messageId)
+            PhnogramEngine.EngineData.Item.Peer.Peer(id: messageId.peerId),
+            PhnogramEngine.EngineData.Item.Messages.Message(id: messageId)
         )
         |> deliverOnMainQueue).startStandalone(next: { [weak self] sourcePeer, sourceMessage in
             guard let self, let sourcePeer, let sourceMessage = sourceMessage?._asMessage() else {
                 return
             }
-            guard let channel = sourceMessage.peers[sourceMessage.id.peerId] as? TelegramChannel, channel.hasPermission(.deleteAllMessages) else {
+            guard let channel = sourceMessage.peers[sourceMessage.id.peerId] as? PhnogramChannel, channel.hasPermission(.deleteAllMessages) else {
                 return
             }
 
@@ -250,7 +250,7 @@ extension PeerInfoScreenNode {
             return
         }
         let _ = (self.context.engine.data.get(
-            TelegramEngine.EngineData.Item.Peer.Peer(id: linkedMonoforumId)
+            PhnogramEngine.EngineData.Item.Peer.Peer(id: linkedMonoforumId)
         )
         |> deliverOnMainQueue).startStandalone(next: { [weak self] peer in
             guard let self, let peer else {

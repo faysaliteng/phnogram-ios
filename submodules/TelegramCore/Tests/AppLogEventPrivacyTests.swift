@@ -13,7 +13,7 @@ final class AppLogEventPrivacyTests: XCTestCase {
         initializeAccountManagement()
         directory = FileManager.default.temporaryDirectory.appendingPathComponent("app-log-tests-" + UUID().uuidString)
         let encryption = ValueBoxEncryptionParameters(forceEncryptionIfNoSet: false, key: try XCTUnwrap(.init(data: Data(count: 32))), salt: try XCTUnwrap(.init(data: Data(count: 16))))
-        let opened = try value(openPostbox(basePath: directory.path, seedConfiguration: telegramPostboxSeedConfiguration, encryptionParameters: encryption, timestampForAbsoluteTimeBasedOperations: Int32(Date().timeIntervalSince1970), isMainProcess: true, isTemporary: false, isReadOnly: false, useCopy: false, useCaches: true, removeDatabaseOnError: false)
+        let opened = try value(openPostbox(basePath: directory.path, seedConfiguration: phnogramPostboxSeedConfiguration, encryptionParameters: encryption, timestampForAbsoluteTimeBasedOperations: Int32(Date().timeIntervalSince1970), isMainProcess: true, isTemporary: false, isReadOnly: false, useCopy: false, useCaches: true, removeDatabaseOnError: false)
             |> filter { result in
                 if case .upgrading = result { return false }
                 return true

@@ -30,10 +30,10 @@ class ChatDocumentGalleryItem: GalleryItem {
         let node = ChatDocumentGalleryItemNode(context: self.context, presentationData: self.presentationData)
         
         for media in self.message.effectiveMedia {
-            if let file = media as? TelegramMediaFile {
+            if let file = media as? PhnogramMediaFile {
                 node.setFile(context: context, fileReference: .message(message: MessageReference(self.message), media: file))
                 break
-            } else if let webpage = media as? TelegramMediaWebpage, case let .Loaded(content) = webpage.content {
+            } else if let webpage = media as? PhnogramMediaWebpage, case let .Loaded(content) = webpage.content {
                 if let file = content.file {
                     node.setFile(context: context, fileReference: .message(message: MessageReference(self.message), media: file))
                     break

@@ -5,7 +5,7 @@ import MtProtoKit
 
 /// A server error about a new bot's username, from `bots.checkUsername` or `bots.createBot`.
 ///
-/// A bot username ends in 'bot', or — with Telegram Premium — in one of the endings the
+/// A bot username ends in 'bot', or — with Phnogram Premium — in one of the endings the
 /// `bot_allowed_suffixes` app config lists, and an account may hold only a few of those Premium
 /// endings across all its bots. `USERNAME_SUFFIX_MISSING` is the server's answer to an ending it does
 /// not allow (seen live). The Premium and cap errors are matched by KEYWORD, because their exact strings

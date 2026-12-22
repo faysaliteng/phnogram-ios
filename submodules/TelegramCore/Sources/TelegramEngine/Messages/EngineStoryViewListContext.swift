@@ -26,14 +26,14 @@ public final class EngineStoryViewListContext {
             public let timestamp: Int32
             public let storyStats: PeerStoryStats?
             public let reaction: MessageReaction.Reaction?
-            public let reactionFile: TelegramMediaFile?
+            public let reactionFile: PhnogramMediaFile?
             
             public init(
                 peer: EnginePeer,
                 timestamp: Int32,
                 storyStats: PeerStoryStats?,
                 reaction: MessageReaction.Reaction?,
-                reactionFile: TelegramMediaFile?
+                reactionFile: PhnogramMediaFile?
             ) {
                 self.peer = peer
                 self.timestamp = timestamp
@@ -501,12 +501,12 @@ public final class EngineStoryViewListContext {
                                                 timestamp: date,
                                                 storyStats: transaction.getPeerStoryStats(peerId: peerId),
                                                 reaction: parsedReaction,
-                                                reactionFile: parsedReaction.flatMap { reaction -> TelegramMediaFile? in
+                                                reactionFile: parsedReaction.flatMap { reaction -> PhnogramMediaFile? in
                                                     switch reaction {
                                                     case .builtin:
                                                         return nil
                                                     case let .custom(fileId):
-                                                        return transaction.getMedia(MediaId(namespace: Namespaces.Media.CloudFile, id: fileId)) as? TelegramMediaFile
+                                                        return transaction.getMedia(MediaId(namespace: Namespaces.Media.CloudFile, id: fileId)) as? PhnogramMediaFile
                                                     case .stars:
                                                         return nil
                                                     }
@@ -704,12 +704,12 @@ public final class EngineStoryViewListContext {
                                         let (peerId, date, reaction) = (storyReactionData.peerId, storyReactionData.date, storyReactionData.reaction)
                                         if let peer = transaction.getPeer(peerId.peerId) {
                                             if let parsedReaction = MessageReaction.Reaction(apiReaction: reaction) {
-                                                let reactionFile: TelegramMediaFile?
+                                                let reactionFile: PhnogramMediaFile?
                                                 switch parsedReaction {
                                                 case .builtin:
                                                     reactionFile = nil
                                                 case let .custom(fileId):
-                                                    reactionFile = transaction.getMedia(MediaId(namespace: Namespaces.Media.CloudFile, id: fileId)) as? TelegramMediaFile
+                                                    reactionFile = transaction.getMedia(MediaId(namespace: Namespaces.Media.CloudFile, id: fileId)) as? PhnogramMediaFile
                                                 case .stars:
                                                     reactionFile = nil
                                                 }

@@ -52,7 +52,7 @@ extension PeerInfoScreenNode {
         // window used to return here silently. Start the call optimistically, as the chat path
         // does; the server enforces the privacy setting if the cached data turns out to be stale.
         if let cachedUserData = self.data?.cachedData as? CachedUserData, cachedUserData.callsPrivate {
-            self.controller?.push(self.context.sharedContext.makeSendInviteLinkScreen(context: self.context, subject: .groupCall(.create), peers: [TelegramForbiddenInvitePeer(
+            self.controller?.push(self.context.sharedContext.makeSendInviteLinkScreen(context: self.context, subject: .groupCall(.create), peers: [PhnogramForbiddenInvitePeer(
                 peer: EnginePeer(peer),
                 canInviteWithPremium: false,
                 premiumRequiredToContact: false
@@ -147,7 +147,7 @@ extension PeerInfoScreenNode {
 
     func openVoiceChatDisplayAsPeerSelection(completion: @escaping (EnginePeer.Id) -> Void, gesture: ContextGesture? = nil, contextController: ContextControllerProtocol? = nil, result: ((ContextMenuActionResult) -> Void)? = nil, backAction: ((ContextControllerProtocol) -> Void)? = nil) {
         let dismissOnSelection = contextController == nil
-        let currentAccountPeer = self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+        let currentAccountPeer = self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
         |> mapToSignal { peer -> Signal<EnginePeer, NoError> in
             if let peer {
                 return .single(peer)
@@ -256,7 +256,7 @@ extension PeerInfoScreenNode {
         let context = self.context
         let peerId = self.peerId
         let defaultJoinAsPeerId = defaultJoinAsPeerId ?? self.context.account.peerId
-        let currentAccountPeer = self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId))
+        let currentAccountPeer = self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId))
         |> mapToSignal { peer -> Signal<EnginePeer, NoError> in
             if let peer {
                 return .single(peer)

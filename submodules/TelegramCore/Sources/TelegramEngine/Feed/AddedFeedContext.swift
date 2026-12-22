@@ -16,7 +16,7 @@ private struct AddedFeedPage {
 
 /// One `feed.getFeed` page, stored and grouped (newest first). nil on a network error.
 private func fetchAddedFeedPage(account: Account, filterId: Int32, offsetToMaxRead: Bool, offsetPosition: EngineFeedPosition?, addOffset: Int32, limit: Int32) -> Signal<AddedFeedPage?, NoError> {
-#if TELEGRAM_NEWS_FEED_API
+#if PHNOGRAM_NEWS_FEED_API
     var flags: Int32 = 0
     if offsetPosition != nil {
         flags |= 1 << 0
@@ -359,7 +359,7 @@ private final class AddedFeedContextImpl: AddedFeedContextSource {
         let applyLocally = account.postbox.transaction { transaction -> Void in
             applyFeedReadState(transaction: transaction, filterId: filterId, maxPosition: position)
         }
-#if TELEGRAM_NEWS_FEED_API
+#if PHNOGRAM_NEWS_FEED_API
         self.readRequestDisposables.add((applyLocally
         |> mapToSignal { _ -> Signal<Api.Updates?, NoError> in
             return account.network.request(Api.functions.feed.readFeed(filterId: filterId, maxPosition: position.apiPosition))

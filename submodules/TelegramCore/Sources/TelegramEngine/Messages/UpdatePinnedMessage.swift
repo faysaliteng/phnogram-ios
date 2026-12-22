@@ -25,12 +25,12 @@ func _internal_requestUpdatePinnedMessage(account: Account, peerId: PeerId, upda
             return .fail(.generic)
         }
         
-        if let channel = peer as? TelegramChannel {
+        if let channel = peer as? PhnogramChannel {
             let canManagePin = channel.hasPermission(.pinMessages)
             if !canManagePin {
                 return .fail(.generic)
             }
-        } else if let group = peer as? TelegramGroup {
+        } else if let group = peer as? PhnogramGroup {
             switch group.role {
             case .creator, .admin:
                 break
@@ -41,7 +41,7 @@ func _internal_requestUpdatePinnedMessage(account: Account, peerId: PeerId, upda
                     }
                 }
             }
-        } else if let _ = peer as? TelegramUser, let cachedPeerData = cachedPeerData as? CachedUserData {
+        } else if let _ = peer as? PhnogramUser, let cachedPeerData = cachedPeerData as? CachedUserData {
             if !cachedPeerData.canPinMessages {
                 return .fail(.generic)
             }
@@ -114,7 +114,7 @@ func _internal_requestUnpinAllMessages(account: Account, peerId: PeerId, threadI
     return account.postbox.transaction { transaction -> (Peer?, Peer?, CachedPeerData?) in
         let peer = transaction.getPeer(peerId)
         var subPeer: Peer?
-        if let channel = peer as? TelegramChannel, channel.isMonoForum, let threadId {
+        if let channel = peer as? PhnogramChannel, channel.isMonoForum, let threadId {
             subPeer = transaction.getPeer(PeerId(threadId))
         }
         
@@ -127,12 +127,12 @@ func _internal_requestUnpinAllMessages(account: Account, peerId: PeerId, threadI
             return .fail(.generic)
         }
         
-        if let channel = peer as? TelegramChannel {
+        if let channel = peer as? PhnogramChannel {
             let canManagePin = channel.hasPermission(.pinMessages)
             if !canManagePin {
                 return .fail(.generic)
             }
-        } else if let group = peer as? TelegramGroup {
+        } else if let group = peer as? PhnogramGroup {
             switch group.role {
             case .creator, .admin:
                 break
@@ -143,7 +143,7 @@ func _internal_requestUnpinAllMessages(account: Account, peerId: PeerId, threadI
                     }
                 }
             }
-        } else if let _ = peer as? TelegramUser, let cachedPeerData = cachedPeerData as? CachedUserData {
+        } else if let _ = peer as? PhnogramUser, let cachedPeerData = cachedPeerData as? CachedUserData {
             if !cachedPeerData.canPinMessages {
                 return .fail(.generic)
             }
@@ -158,7 +158,7 @@ func _internal_requestUnpinAllMessages(account: Account, peerId: PeerId, threadI
         var topMsgId: Int32?
         var savedPeerId: Api.InputPeer?
         if let threadId {
-            if let channel = peer as? TelegramChannel, channel.isMonoForum {
+            if let channel = peer as? PhnogramChannel, channel.isMonoForum {
                 if let inputSubPeer = subPeer.flatMap(apiInputPeer) {
                     flags |= (1 << 1)
                     savedPeerId = inputSubPeer

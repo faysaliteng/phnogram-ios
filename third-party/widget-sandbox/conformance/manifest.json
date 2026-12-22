@@ -5977,7 +5977,7 @@
    "id": "auto/16-sdk-taps-c",
    "set": "auto",
    "file": "auto/16-sdk-taps-c.html",
-   "title": "TelegramWidget SDK v1: ready, colorScheme, themeParams, isActive, onEvent, openTelegramLink with its URL rules, haptics, profile, no sendMessage",
+   "title": "PhnogramWidget SDK v1: ready, colorScheme, themeParams, isActive, onEvent, openPhnogramLink with its URL rules, haptics, profile, no sendMessage",
    "kind": [
     "self"
    ],
@@ -6015,7 +6015,7 @@
    "checks": [
     {
      "id": "tw.ready",
-     "name": "TelegramWidget.ready()",
+     "name": "PhnogramWidget.ready()",
      "native": {
       "chromium": "skip"
      }
@@ -6043,7 +6043,7 @@
     },
     {
      "id": "tw.open-telegram-link",
-     "name": "openTelegramLink exists",
+     "name": "openPhnogramLink exists",
      "native": {
       "chromium": "skip"
      }
@@ -6057,7 +6057,7 @@
     },
     {
      "id": "tw.profile",
-     "name": "TelegramWidget.profile is a positive integer",
+     "name": "PhnogramWidget.profile is a positive integer",
      "native": {
       "chromium": "skip"
      }
@@ -6106,14 +6106,14 @@
     },
     {
      "id": "tw.open-telegram-link",
-     "name": "openTelegramLink accepts any t.me / telegram.me path",
+     "name": "openPhnogramLink accepts any t.me / telegram.me path",
      "native": {
       "chromium": "skip"
      }
     },
     {
      "id": "tw.open-telegram-link",
-     "name": "openTelegramLink rejects other hosts and tg: with TypeError",
+     "name": "openPhnogramLink rejects other hosts and tg: with TypeError",
      "native": {
       "chromium": "skip"
      }
@@ -7189,7 +7189,7 @@
    "id": "auto/24-resize-anchor",
    "set": "auto",
    "file": "auto/24-resize-anchor.html",
-   "title": "TelegramWidget.setResizeAnchor (v0.1.3): the method exists, takes 'top' and 'bottom', throws TypeError on anything else; the widget grows and shrinks with either anchor",
+   "title": "PhnogramWidget.setResizeAnchor (v0.1.3): the method exists, takes 'top' and 'bottom', throws TypeError on anything else; the widget grows and shrinks with either anchor",
    "kind": [
     "self"
    ],
@@ -7209,7 +7209,7 @@
    "checks": [
     {
      "id": "tw.resize-anchor",
-     "name": "typeof TelegramWidget.setResizeAnchor is \"function\"",
+     "name": "typeof PhnogramWidget.setResizeAnchor is \"function\"",
      "native": {
       "chromium": "skip"
      }
@@ -7441,7 +7441,7 @@
     },
     {
      "id": "tw.context",
-     "name": "TelegramWidget exists",
+     "name": "PhnogramWidget exists",
      "native": {
       "chromium": "skip"
      }
@@ -7508,7 +7508,7 @@
     },
     {
      "id": "tw.context",
-     "name": "TelegramWidget exists",
+     "name": "PhnogramWidget exists",
      "native": {
       "chromium": "skip"
      }
@@ -7583,7 +7583,7 @@
     },
     {
      "id": "tw.context",
-     "name": "TelegramWidget exists",
+     "name": "PhnogramWidget exists",
      "native": {
       "chromium": "skip"
      }
@@ -7659,7 +7659,7 @@
     },
     {
      "id": "tw.context",
-     "name": "TelegramWidget exists",
+     "name": "PhnogramWidget exists",
      "native": {
       "chromium": "skip"
      }
@@ -7709,7 +7709,7 @@
     },
     {
      "id": "tw.context",
-     "name": "TelegramWidget exists",
+     "name": "PhnogramWidget exists",
      "native": {
       "chromium": "skip"
      }
@@ -7776,7 +7776,7 @@
     },
     {
      "id": "tw.context",
-     "name": "TelegramWidget exists",
+     "name": "PhnogramWidget exists",
      "native": {
       "chromium": "skip"
      }
@@ -8324,7 +8324,7 @@
    "id": "auto/36-safe-area",
    "set": "auto",
    "file": "auto/36-safe-area.html",
-   "title": "The client's time over a widget with no caption below it: env(safe-area-inset-*) with and without a fallback, other env() names, CSS.supports, the --tg-content-safe-area-* variables and TelegramWidget.contentSafeAreaInset agree, the corner on its side",
+   "title": "The client's time over a widget with no caption below it: env(safe-area-inset-*) with and without a fallback, other env() names, CSS.supports, the --tg-content-safe-area-* variables and PhnogramWidget.contentSafeAreaInset agree, the corner on its side",
    "kind": [
     "self"
    ],
@@ -10252,7 +10252,7 @@
    "id": "visual/sdk/02-link-telegram",
    "set": "visual",
    "file": "visual/sdk/02-link-telegram.html",
-   "title": "openTelegramLink: t.me links open inside the client",
+   "title": "openPhnogramLink: t.me links open inside the client",
    "hint": "Tap each button: the link opens inside Telegram (a channel, a post, a user), never in a browser.",
    "kind": [],
    "covers": [
@@ -10358,7 +10358,7 @@
     },
     {
      "id": "tw.open-telegram-link",
-     "name": "openTelegramLink(https://example.org/) throws TypeError",
+     "name": "openPhnogramLink(https://example.org/) throws TypeError",
      "native": {
       "chromium": "pass"
      }

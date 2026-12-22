@@ -18,7 +18,7 @@ extension PeerInfoScreenNode {
             return
         }
         
-        var birthday: TelegramBirthday?
+        var birthday: PhnogramBirthday?
         if let cachedData = cachedData as? CachedUserData {
             birthday = cachedData.birthday
         }

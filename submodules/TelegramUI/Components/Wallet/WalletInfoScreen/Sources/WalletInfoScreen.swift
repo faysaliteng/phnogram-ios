@@ -533,15 +533,15 @@ private final class WalletInfoSheetContent: CombinedComponent {
                             bold: MarkdownAttributeSet(font: Font.semibold(13.0), textColor: secondaryTextColor),
                             link: MarkdownAttributeSet(font: Font.regular(13.0), textColor: theme.list.itemAccentColor),
                             linkAttribute: { contents in
-                                return (TelegramTextAttributes.URL, contents)
+                                return (PhnogramTextAttributes.URL, contents)
                             }
                         )),
                         horizontalAlignment: .center,
                         maximumNumberOfLines: 0,
                         highlightColor: theme.list.itemAccentColor.withAlphaComponent(0.2),
                         highlightAction: { attributes in
-                            if attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] != nil {
-                                return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+                            if attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] != nil {
+                                return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
                             } else {
                                 return nil
                             }

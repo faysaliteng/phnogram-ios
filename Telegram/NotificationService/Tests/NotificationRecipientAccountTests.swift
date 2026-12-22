@@ -8,12 +8,12 @@ import TelegramCore
 /// ("Alice → peter"), as it did before the 2021 rewrite of the extension dropped it
 /// (bugs.phnogram.com/c/18387).
 final class NotificationRecipientAccountTests: XCTestCase {
-    private func record(_ id: Int64, loggedOut: Bool = false) -> AccountRecord<TelegramAccountManagerTypes.Attribute> {
-        return AccountRecord<TelegramAccountManagerTypes.Attribute>(id: AccountRecordId(rawValue: id), attributes: loggedOut ? [.loggedOut(LoggedOutAccountAttribute())] : [], temporarySessionId: nil)
+    private func record(_ id: Int64, loggedOut: Bool = false) -> AccountRecord<PhnogramAccountManagerTypes.Attribute> {
+        return AccountRecord<PhnogramAccountManagerTypes.Attribute>(id: AccountRecordId(rawValue: id), attributes: loggedOut ? [.loggedOut(LoggedOutAccountAttribute())] : [], temporarySessionId: nil)
     }
 
-    private func user(firstName: String?, username: String?, phone: String? = nil) -> TelegramUser {
-        return TelegramUser(
+    private func user(firstName: String?, username: String?, phone: String? = nil) -> PhnogramUser {
+        return PhnogramUser(
             id: PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(1001)),
             accessHash: nil,
             firstName: firstName,

@@ -7,12 +7,12 @@ import InstantPageUI
 public class Readability: NSObject, WKNavigationDelegate {
     private let url: URL
     let webView: WKWebView
-    private let completionHandler: ((_ webPage: (TelegramMediaWebpage, [Any]?)?, _ error: Error?) -> Void)
+    private let completionHandler: ((_ webPage: (PhnogramMediaWebpage, [Any]?)?, _ error: Error?) -> Void)
     private var hasRenderedReadabilityHTML = false
     
     private var subresources: [Any]?
     
-    init(url: URL, archiveData: Data, completionHandler: @escaping (_ webPage: (TelegramMediaWebpage, [Any]?)?, _ error: Error?) -> Void) {
+    init(url: URL, archiveData: Data, completionHandler: @escaping (_ webPage: (PhnogramMediaWebpage, [Any]?)?, _ error: Error?) -> Void) {
         self.url = url
         self.completionHandler = completionHandler
         
@@ -71,7 +71,7 @@ public class Readability: NSObject, WKNavigationDelegate {
         }
     }
     
-    private func initializeReadability(completion: @escaping (_ result: TelegramMediaWebpage?, _ error: Error?) -> Void) {
+    private func initializeReadability(completion: @escaping (_ result: PhnogramMediaWebpage?, _ error: Error?) -> Void) {
         guard let readabilityInitializationJS = loadFile(name: "ReaderMode", type: "js") else {
             return
         }
@@ -91,7 +91,7 @@ public class Readability: NSObject, WKNavigationDelegate {
         
     public func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
         if !self.hasRenderedReadabilityHTML {
-            self.initializeReadability() { [weak self] (webPage: TelegramMediaWebpage?, error: Error?) in
+            self.initializeReadability() { [weak self] (webPage: PhnogramMediaWebpage?, error: Error?) in
                 guard let self else {
                     return
                 }
@@ -168,7 +168,7 @@ private func extractHtmlString(from webArchiveData: Data) -> (String, [Any]?)? {
     return nil
 }
 
-private func parseJson(_ input: [String: Any], url: String) -> TelegramMediaWebpage? {
+private func parseJson(_ input: [String: Any], url: String) -> PhnogramMediaWebpage? {
     let siteName = input["siteName"] as? String
     let title = input["title"] as? String
     let byline = input["byline"] as? String
@@ -180,10 +180,10 @@ private func parseJson(_ input: [String: Any], url: String) -> TelegramMediaWebp
     guard !blocks.isEmpty else {
         return nil
     }
-    return TelegramMediaWebpage(
+    return PhnogramMediaWebpage(
         webpageId: EngineMedia.Id(namespace: 0, id: 0),
         content: .Loaded(
-            TelegramMediaWebpageLoadedContent(
+            PhnogramMediaWebpageLoadedContent(
                 url: url,
                 displayUrl: url,
                 hash: 0,
@@ -318,10 +318,10 @@ private func parseRichText(_ input: [Any], _ media: inout [EngineMedia.Id: Engin
                         height = 0
                     }
                     let id = EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: Int64(media.count))
-                    media[id] = TelegramMediaImage(
+                    media[id] = PhnogramMediaImage(
                         imageId: id,
                         representations: [
-                            TelegramMediaImageRepresentation(
+                            PhnogramMediaImageRepresentation(
                                 dimensions: PixelDimensions(width: width, height: height),
                                 resource: InstantPageExternalMediaResource(url: src),
                                 progressiveSizes: [],
@@ -747,10 +747,10 @@ private func parseImage(_ input: [String: Any], _ media: inout [EngineMedia.Id: 
     }
     
     let id = EngineMedia.Id(namespace: Namespaces.Media.CloudImage, id: Int64(media.count))
-    media[id] = TelegramMediaImage(
+    media[id] = PhnogramMediaImage(
         imageId: id,
         representations: [
-            TelegramMediaImageRepresentation(
+            PhnogramMediaImageRepresentation(
                 dimensions: PixelDimensions(width: width, height: height),
                 resource: InstantPageExternalMediaResource(url: src),
                 progressiveSizes: [],

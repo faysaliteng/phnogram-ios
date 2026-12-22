@@ -24,7 +24,7 @@ struct InstantPageMediaPlaylistItemId: SharedMediaPlaylistItemId, InstantPagePla
     }
 }
 
-private func extractFileMedia(_ item: InstantPageMedia) -> TelegramMediaFile? {
+private func extractFileMedia(_ item: InstantPageMedia) -> PhnogramMediaFile? {
     if case let .file(file) = item.media {
         return file
     } else {
@@ -33,19 +33,19 @@ private func extractFileMedia(_ item: InstantPageMedia) -> TelegramMediaFile? {
 }
 
 final class InstantPageMediaPlaylistItem: SharedMediaPlaylistItem {
-    let webPage: TelegramMediaWebpage
+    let webPage: PhnogramMediaWebpage
     let messageReference: MessageReference?
     let id: SharedMediaPlaylistItemId
     let item: InstantPageMedia
 
-    init(webPage: TelegramMediaWebpage, messageReference: MessageReference?, item: InstantPageMedia) {
+    init(webPage: PhnogramMediaWebpage, messageReference: MessageReference?, item: InstantPageMedia) {
         self.webPage = webPage
         self.messageReference = messageReference
         self.id = InstantPageMediaPlaylistItemId(index: item.index)
         self.item = item
     }
 
-    private func fileReference(_ file: TelegramMediaFile) -> FileMediaReference {
+    private func fileReference(_ file: PhnogramMediaFile) -> FileMediaReference {
         // Require a resolvable message id (mirrors the playlist-key fallback in
         // InstantPageV2MediaAudioView): a `.none`-content reference can't revalidate, so fall
         // back to the webpage reference in that case.
@@ -66,13 +66,13 @@ final class InstantPageMediaPlaylistItem: SharedMediaPlaylistItem {
                 switch attribute {
                     case let .Audio(isVoice, _, _, _, _):
                         if isVoice {
-                            return SharedMediaPlaybackData(type: .voice, source: .telegramFile(reference: self.fileReference(file), isCopyProtected: false, isViewOnce: false))
+                            return SharedMediaPlaybackData(type: .voice, source: .phnogramFile(reference: self.fileReference(file), isCopyProtected: false, isViewOnce: false))
                         } else {
-                            return SharedMediaPlaybackData(type: .music, source: .telegramFile(reference: self.fileReference(file), isCopyProtected: false, isViewOnce: false))
+                            return SharedMediaPlaybackData(type: .music, source: .phnogramFile(reference: self.fileReference(file), isCopyProtected: false, isViewOnce: false))
                         }
                     case let .Video(_, _, flags, _, _, _):
                         if flags.contains(.instantRoundVideo) {
-                            return SharedMediaPlaybackData(type: .instantVideo, source: .telegramFile(reference: self.fileReference(file), isCopyProtected: false, isViewOnce: false))
+                            return SharedMediaPlaybackData(type: .instantVideo, source: .phnogramFile(reference: self.fileReference(file), isCopyProtected: false, isViewOnce: false))
                         } else {
                             return nil
                         }
@@ -81,12 +81,12 @@ final class InstantPageMediaPlaylistItem: SharedMediaPlaylistItem {
                 }
             }
             if file.mimeType.hasPrefix("audio/") {
-                return SharedMediaPlaybackData(type: .music, source: .telegramFile(reference: self.fileReference(file), isCopyProtected: false, isViewOnce: false))
+                return SharedMediaPlaybackData(type: .music, source: .phnogramFile(reference: self.fileReference(file), isCopyProtected: false, isViewOnce: false))
             }
             if let fileName = file.fileName {
                 let ext = (fileName as NSString).pathExtension.lowercased()
                 if ext == "wav" || ext == "opus" {
-                    return SharedMediaPlaybackData(type: .music, source: .telegramFile(reference: self.fileReference(file), isCopyProtected: false, isViewOnce: false))
+                    return SharedMediaPlaybackData(type: .music, source: .phnogramFile(reference: self.fileReference(file), isCopyProtected: false, isViewOnce: false))
                 }
             }
         }
@@ -158,7 +158,7 @@ public enum InstantPageMediaPlaylistId: Equatable, SharedMediaPlaylistId, Instan
 }
 
 public final class InstantPageMediaPlaylist: SharedMediaPlaylist {
-    private let webPage: TelegramMediaWebpage
+    private let webPage: PhnogramMediaWebpage
     private let messageReference: MessageReference?
     private let items: [InstantPageMedia]
     private let initialItemIndex: Int
@@ -190,7 +190,7 @@ public final class InstantPageMediaPlaylist: SharedMediaPlaylist {
         return self.stateValue.get()
     }
     
-    public init(playlistId: InstantPageMediaPlaylistId, webPage: TelegramMediaWebpage, messageReference: MessageReference?, items: [InstantPageMedia], initialItemIndex: Int) {
+    public init(playlistId: InstantPageMediaPlaylistId, webPage: PhnogramMediaWebpage, messageReference: MessageReference?, items: [InstantPageMedia], initialItemIndex: Int) {
         assert(Queue.mainQueue().isCurrent())
 
         self.id = playlistId

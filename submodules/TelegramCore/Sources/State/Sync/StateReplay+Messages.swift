@@ -15,7 +15,7 @@ extension ReplayContext {
                 if case let .Id(id) = message.id {
                     if let threadId = message.threadId {
                         for media in message.media {
-                            if let action = media as? TelegramMediaAction {
+                            if let action = media as? PhnogramMediaAction {
                                 switch action.action {
                                 case .topicCreated:
                                     transaction.removeHole(peerId: id.peerId, threadId: threadId, namespace: Namespaces.Message.Cloud, space: .everywhere, range: 1 ... id.id)
@@ -110,7 +110,7 @@ extension ReplayContext {
                     }
 
                     for media in message.media {
-                        if let action = media as? TelegramMediaAction {
+                        if let action = media as? PhnogramMediaAction {
                             if message.id.peerId.namespace == Namespaces.Peer.CloudGroup, case let .groupMigratedToChannel(channelId) = action.action {
                                 transaction.updatePeerCachedData(peerIds: [channelId], update: { peerId, current in
                                     var current = current as? CachedChannelData ?? CachedChannelData()
@@ -205,7 +205,7 @@ extension ReplayContext {
 
                     } else {
                         inner: for media in message.media {
-                            if let file = media as? TelegramMediaFile {
+                            if let file = media as? PhnogramMediaFile {
                                 for attribute in file.attributes {
                                     switch attribute {
                                         case let .Sticker(_, packReference, _):
@@ -329,7 +329,7 @@ extension ReplayContext {
     }
     
     func applyUpdateMessagePoll(_ pollId: MediaId, _ apiPoll: Api.Poll?, _ results: Api.PollResults) {
-        if let poll = transaction.getMedia(pollId) as? TelegramMediaPoll {
+        if let poll = transaction.getMedia(pollId) as? PhnogramMediaPoll {
             var updatedPoll = poll
             let resultsMin: Bool
             switch results {
@@ -341,13 +341,13 @@ extension ReplayContext {
                 switch apiPoll {
                 case let .poll(pollData):
                     let (id, flags, question, answers, closePeriod, closeDate, pollHash, countries) = (pollData.id, pollData.flags, pollData.question, pollData.answers, pollData.closePeriod, pollData.closeDate, pollData.hash, pollData.countriesIso2)
-                    let publicity: TelegramMediaPollPublicity
+                    let publicity: PhnogramMediaPollPublicity
                     if (flags & (1 << 1)) != 0 {
                         publicity = .public
                     } else {
                         publicity = .anonymous
                     }
-                    let kind: TelegramMediaPollKind
+                    let kind: PhnogramMediaPollKind
                     if (flags & (1 << 3)) != 0 {
                         kind = .quiz(multipleAnswers: (flags & (1 << 2)) != 0)
                     } else {
@@ -369,10 +369,10 @@ extension ReplayContext {
                         questionEntities = messageTextEntitiesFromApiEntities(entities)
                     }
 
-                    updatedPoll = TelegramMediaPoll(pollId: MediaId(namespace: Namespaces.Media.CloudPoll, id: id), publicity: publicity, kind: kind, text: questionText, textEntities: questionEntities, options: answers.map(TelegramMediaPollOption.init(apiOption:)), correctAnswers: nil, results: poll.results, isClosed: (flags & (1 << 0)) != 0, deadlineTimeout: closePeriod, deadlineDate: closeDate, pollHash: pollHash, openAnswers: openAnswers, revotingDisabled: revotingDisabled, shuffleAnswers: shuffleAnswers, hideResultsUntilClose: hideResultsUntilClose, isCreator: isCreator, attachedMedia: poll.attachedMedia, restrictToSubscribers: restrictToSubscribers, countries: countries ?? [])
+                    updatedPoll = PhnogramMediaPoll(pollId: MediaId(namespace: Namespaces.Media.CloudPoll, id: id), publicity: publicity, kind: kind, text: questionText, textEntities: questionEntities, options: answers.map(PhnogramMediaPollOption.init(apiOption:)), correctAnswers: nil, results: poll.results, isClosed: (flags & (1 << 0)) != 0, deadlineTimeout: closePeriod, deadlineDate: closeDate, pollHash: pollHash, openAnswers: openAnswers, revotingDisabled: revotingDisabled, shuffleAnswers: shuffleAnswers, hideResultsUntilClose: hideResultsUntilClose, isCreator: isCreator, attachedMedia: poll.attachedMedia, restrictToSubscribers: restrictToSubscribers, countries: countries ?? [])
                 }
             }
-            updatedPoll = updatedPoll.withUpdatedResults(TelegramMediaPollResults(apiResults: results), min: resultsMin)
+            updatedPoll = updatedPoll.withUpdatedResults(PhnogramMediaPollResults(apiResults: results), min: resultsMin)
             updateMessageMedia(transaction: transaction, id: pollId, media: updatedPoll)
         }
     }
@@ -474,24 +474,24 @@ extension ReplayContext {
     func applyUpdateExtendedMedia(_ messageId: MessageId, _ apiExtendedMedia: [Api.MessageExtendedMedia]) {
         transaction.updateMessage(messageId, update: { currentMessage in
             var media = currentMessage.media
-            let invoice = media.first(where: { $0 is TelegramMediaInvoice }) as? TelegramMediaInvoice
-            let paidContent = media.first(where: { $0 is TelegramMediaPaidContent }) as? TelegramMediaPaidContent
+            let invoice = media.first(where: { $0 is PhnogramMediaInvoice }) as? PhnogramMediaInvoice
+            let paidContent = media.first(where: { $0 is PhnogramMediaPaidContent }) as? PhnogramMediaPaidContent
 
             var storeForwardInfo: StoreMessageForwardInfo?
             if let forwardInfo = currentMessage.forwardInfo {
                 storeForwardInfo = StoreMessageForwardInfo(authorId: forwardInfo.author?.id, sourceId: forwardInfo.source?.id, sourceMessageId: forwardInfo.sourceMessageId, date: forwardInfo.date, authorSignature: forwardInfo.authorSignature, psaType: forwardInfo.psaType, flags: forwardInfo.flags)
             }
 
-            let updatedExtendedMedia = apiExtendedMedia.compactMap { TelegramExtendedMedia(apiExtendedMedia: $0, peerId: messageId.peerId) }
+            let updatedExtendedMedia = apiExtendedMedia.compactMap { PhnogramExtendedMedia(apiExtendedMedia: $0, peerId: messageId.peerId) }
 
             if let first = updatedExtendedMedia.first, case .full = first {
                 if var invoice = invoice {
-                    media = media.filter { !($0 is TelegramMediaInvoice) }
+                    media = media.filter { !($0 is PhnogramMediaInvoice) }
                     invoice = invoice.withUpdatedExtendedMedia(first)
                     media.append(invoice)
                 }
                 if var paidContent = paidContent {
-                    media = media.filter { !($0 is TelegramMediaPaidContent) }
+                    media = media.filter { !($0 is PhnogramMediaPaidContent) }
                     paidContent = paidContent.withUpdatedExtendedMedia(updatedExtendedMedia)
                     media.append(paidContent)
                 }
@@ -508,7 +508,7 @@ extension ReplayContext {
     func applyUpdateMessageWidgetData(_ messageId: MessageId, chatData: MessageWidgetDataChange, publicData: MessageWidgetDataChange, publicDataHash: Int64?) {
         var edited: StoreMessage?
         transaction.updateMessage(messageId, update: { currentMessage in
-            guard let widget = currentMessage.media.first(where: { $0 is TelegramMediaWidget }) as? TelegramMediaWidget else {
+            guard let widget = currentMessage.media.first(where: { $0 is PhnogramMediaWidget }) as? PhnogramMediaWidget else {
                 return .skip
             }
             let updated = widget.withUpdatedState(chatData: chatData, publicData: publicData, publicDataHash: publicDataHash)

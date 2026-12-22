@@ -21,11 +21,11 @@ namespace {
 
 using Calls = std::vector<std::pair<std::string, std::string>>;
 
-/// `#t` absolutely placed at (10, 10) 100 × 30, so a tap at (50, 25) hits it; `T` is TelegramWidget, `log` a list.
+/// `#t` absolutely placed at (10, 10) 100 × 30, so a tap at (50, 25) hits it; `T` is PhnogramWidget, `log` a list.
 std::string page(const std::string& script) {
     return "<!doctype html><html><head><style>body{margin:0;padding:0} #t{position:absolute;left:10px;top:10px;"
            "width:100px;height:30px;display:block}</style></head><body><div id=t>t</div>"
-           "<script>window.log = []; const T = TelegramWidget; const t = document.getElementById('t');" +
+           "<script>window.log = []; const T = PhnogramWidget; const t = document.getElementById('t');" +
            script + "</script></body></html>";
 }
 
@@ -97,7 +97,7 @@ WR_TEST(testBadDataThrowsTypeError) {
     HostEnv env;
     wr::HostState::of(env.ctx()).setContext(env.ctx(), context(true, true));
     CHECK_EQ(env.eval("const r = []; for (const d of [undefined, '', 'x'.repeat(65), 5, '\\uD800']) {"
-                      " try { TelegramWidget.request(d); r.push('no'); } catch (e) { r.push(e.constructor.name); } } r.join()"),
+                      " try { PhnogramWidget.request(d); r.push('no'); } catch (e) { r.push(e.constructor.name); } } r.join()"),
              std::string("TypeError,TypeError,TypeError,TypeError,TypeError"));
     CHECK(env.host().bridgeCalls.empty());
     CHECK_EQ(diagnosticsOf(env.host(), "request-blocked"), size_t(0));
@@ -259,7 +259,7 @@ WR_TEST(testErrorsCarryTheShimsWords) {
         CHECK_EQ(env.env().eval("log.join('|')"),
                  std::string("request: it needs a tap on the widget and runs in that tap's handler, one call per tap; background requests only "
                              "where the client allows them (the private chat with the bot)|"
-                             "request: the client has no wallet for this user (TelegramWidget.wallet is null)"));
+                             "request: the client has no wallet for this user (PhnogramWidget.wallet is null)"));
     }
     {
         RenderEnv env(page(kLogMessage));
@@ -337,7 +337,7 @@ WR_TEST(testOneTapUnlocksOneCall) {
 
 WR_TEST(testWatchPublicDataPostsOnlyChanges) {
     HostEnv env;
-    CHECK_EQ(env.eval("const W = TelegramWidget; [W.watchPublicData(), W.watchPublicData(), W.unwatchPublicData(), W.unwatchPublicData()].length"), std::string("4"));
+    CHECK_EQ(env.eval("const W = PhnogramWidget; [W.watchPublicData(), W.watchPublicData(), W.unwatchPublicData(), W.unwatchPublicData()].length"), std::string("4"));
     CHECK(env.host().bridgeCalls == (Calls{{"watchPublicData", "[\"true\"]"}, {"watchPublicData", "[\"false\"]"}}));
     CHECK(!wr::HostState::of(env.ctx()).watchesPublicData());
 }

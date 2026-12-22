@@ -2,7 +2,7 @@
 import UIKit
 import RichTextEditorCore
 
-/// Transient spelling/grammar/autocorrection annotations. Storage is Telegram's existing
+/// Transient spelling/grammar/autocorrection annotations. Storage is Phnogram's existing
 /// BlockID-keyed side table in region-local UTF-16 (DCV:489,495).
 ///
 /// DEVIATION D17: the spec requires annotation state to rebase or clear explicitly across document
@@ -42,8 +42,8 @@ import RichTextEditorCore
 /// `test_annotationClientEmitsNoPresentationInvalidation` pins the absence.
 @MainActor
 @available(iOS 13.0, *)
-final class TelegramAnnotationInputClient: RichTextInputAnnotationClient {
-    /// `unowned`, deliberately, not `weak` — see `TelegramDocumentInputClient`'s doc comment for the
+final class PhnogramAnnotationInputClient: RichTextInputAnnotationClient {
+    /// `unowned`, deliberately, not `weak` — see `PhnogramDocumentInputClient`'s doc comment for the
     /// full rationale (the canvas strictly outlives its clients). Tests that discard the canvas via `_`
     /// must bind it and use `withExtendedLifetime` instead.
     private unowned let canvas: DocumentCanvasView
@@ -93,7 +93,7 @@ final class TelegramAnnotationInputClient: RichTextInputAnnotationClient {
     /// controller flagged a misspelling (Task H2's probe: `addAnnotationAttribute:value:forRange:`
     /// and `addRenderingAttributes:forRange:` recorded zero calls under both `.inputDec` and
     /// `.legacy`). So this fix removes a real constant `false` and is covered by
-    /// `TelegramAnnotationInputClientTests`, but it is NOT what made the user's underline appear —
+    /// `PhnogramAnnotationInputClientTests`, but it is NOT what made the user's underline appear —
     /// that was the canvas's own client surface (`DocumentCanvasView+NativeTextCheckingClient.swift`).
     @discardableResult
     func addAnnotation(key: AnyHashable, value: Any, range: NSRange, revision: UInt64) -> Bool {
@@ -209,7 +209,7 @@ final class TelegramAnnotationInputClient: RichTextInputAnnotationClient {
 /// The two rendering-attribute mechanisms `BlockLayoutEngine` exposes (`setGhostForeground` /
 /// `setSpoilerHidden`), given `NSAttributedString.Key` identities so `addRenderingAttributes` /
 /// `removeRenderingAttributes` can address them through the contract's generic dictionary/array
-/// shape. Not display attributes in their own right — see `TelegramAnnotationInputClient`'s header.
+/// shape. Not display attributes in their own right — see `PhnogramAnnotationInputClient`'s header.
 @available(iOS 13.0, *)
 extension NSAttributedString.Key {
     static let richTextInputGhostForeground = NSAttributedString.Key("RichTextInputAnnotation.ghostForeground")

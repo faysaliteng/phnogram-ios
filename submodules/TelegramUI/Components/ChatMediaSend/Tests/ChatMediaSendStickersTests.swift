@@ -6,8 +6,8 @@ import MediaEditor
 @testable import ChatMediaSend
 
 final class ChatMediaSendStickersTests: XCTestCase {
-    private func file(_ id: Int64) -> TelegramMediaFile {
-        return TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: id), partialReference: nil, resource: LocalFileMediaResource(fileId: id), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "application/x-tgsticker", size: nil, attributes: [], alternativeRepresentations: [])
+    private func file(_ id: Int64) -> PhnogramMediaFile {
+        return PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: id), partialReference: nil, resource: LocalFileMediaResource(fileId: id), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "application/x-tgsticker", size: nil, attributes: [], alternativeRepresentations: [])
     }
 
     func testCollectsStickerFilesInOrder() {

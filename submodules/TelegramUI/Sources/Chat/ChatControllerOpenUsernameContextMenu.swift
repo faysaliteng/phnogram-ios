@@ -27,7 +27,7 @@ extension ChatControllerImpl {
                 
         let peer: Signal<EnginePeer?, NoError>
         if let peerId {
-            peer = self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+            peer = self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
         } else {
             peer = self.context.engine.peers.resolvePeerByName(name: username, referrer: nil)
             |> mapToSignal { value in
@@ -125,7 +125,7 @@ extension ChatControllerImpl {
             } else {
                 let emptyAction: ((ContextMenuActionItem.Action) -> Void)? = nil
                 items.append(
-                    .action(ContextMenuActionItem(text: self.presentationData.strings.Chat_Context_Username_NotOnTelegram, textLayout: .multiline, textFont: .small, icon: { _ in return nil }, action: emptyAction))
+                    .action(ContextMenuActionItem(text: self.presentationData.strings.Chat_Context_Username_NotOnPhnogram, textLayout: .multiline, textFont: .small, icon: { _ in return nil }, action: emptyAction))
                 )
             }
             

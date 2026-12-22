@@ -22,7 +22,7 @@ func fetchAndUpdateSupplementalCachedPeerData(peerId rawPeerId: PeerId, accountP
             }
             
             let peer: Peer
-            if let secretChat = rawPeer as? TelegramSecretChat {
+            if let secretChat = rawPeer as? PhnogramSecretChat {
                 guard let user = transaction.getPeer(secretChat.regularPeerId) else {
                     return .single(false)
                 }
@@ -31,11 +31,11 @@ func fetchAndUpdateSupplementalCachedPeerData(peerId rawPeerId: PeerId, accountP
                 peer = rawPeer
             }
             
-            if let channel = peer as? TelegramChannel, channel.flags.contains(.isMonoforum) {
+            if let channel = peer as? PhnogramChannel, channel.flags.contains(.isMonoforum) {
                 return .single(false)
             }
             
-            if let _ = peer as? TelegramCommunity {
+            if let _ = peer as? PhnogramCommunity {
                 return .single(false)
             }
             
@@ -63,7 +63,7 @@ func fetchAndUpdateSupplementalCachedPeerData(peerId rawPeerId: PeerId, accountP
                 return postbox.transaction { transaction -> Bool in
                     var peerStatusSettings: PeerStatusSettings
                     if let peer = transaction.getPeer(peer.id), let associatedPeerId = peer.associatedPeerId, !transaction.isPeerContact(peerId: associatedPeerId) {
-                        if let peer = peer as? TelegramSecretChat, case .creator = peer.role {
+                        if let peer = peer as? PhnogramSecretChat, case .creator = peer.role {
                             peerStatusSettings = PeerStatusSettings(flags: [], managingBot: nil)
                         } else {
                             peerStatusSettings = PeerStatusSettings(flags: [.canReport], managingBot: nil)
@@ -121,7 +121,7 @@ func fetchAndUpdateSupplementalCachedPeerData(peerId rawPeerId: PeerId, accountP
                                     }
                                     return previous.withUpdatedPeerStatusSettings(peerStatusSettings)
                                 case Namespaces.Peer.CloudChannel:
-                                    if peer is TelegramCommunity {
+                                    if peer is PhnogramCommunity {
                                         let previous: CachedCommunityData
                                         if let current = current as? CachedCommunityData {
                                             previous = current
@@ -180,7 +180,7 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
             }
             
             let peer: Peer
-            if let secretChat = rawPeer as? TelegramSecretChat {
+            if let secretChat = rawPeer as? PhnogramSecretChat {
                 guard let user = transaction.getPeer(secretChat.regularPeerId) else {
                     return (nil, nil, rawPeerId)
                 }
@@ -198,7 +198,7 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
         |> mapToSignal { inputUser, maybePeer, peerId -> Signal<Bool, NoError> in
             if let inputUser = inputUser {
                 let editableBotInfo: Signal<EditableBotInfo?, NoError>
-                if let user = maybePeer as? TelegramUser, let botInfo = user.botInfo, botInfo.flags.contains(.canEdit) {
+                if let user = maybePeer as? PhnogramUser, let botInfo = user.botInfo, botInfo.flags.contains(.canEdit) {
                     let flags: Int32 = (1 << 0)
                     editableBotInfo = network.request(Api.functions.bots.getBotInfo(flags: flags, bot: inputUser, langCode: ""))
                     |> map(Optional.init)
@@ -221,7 +221,7 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                 }
                 
                 let botPreview: Signal<CachedUserData.BotPreview?, NoError>
-                if let user = maybePeer as? TelegramUser, let botInfo = user.botInfo {
+                if let user = maybePeer as? PhnogramUser, let botInfo = user.botInfo {
                     if botInfo.flags.contains(.canEdit) {
                         botPreview = _internal_requestBotAdminPreview(network: network, peerId: user.id, inputUser: inputUser, language: nil)
                     } else {
@@ -261,7 +261,7 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                             }
                             let _ = accountUser
                             
-                            var mappedConnectedBot: TelegramAccountConnectedBot?
+                            var mappedConnectedBot: PhnogramAccountConnectedBot?
                             
                             if let additionalConnectedBots {
                                 switch additionalConnectedBots {
@@ -273,10 +273,10 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                                         switch apiBot {
                                         case let .connectedBot(connectedBotData):
                                             let (botId, recipients, rights, device, date, location) = (connectedBotData.botId, connectedBotData.recipients, connectedBotData.rights, connectedBotData.device, connectedBotData.date, connectedBotData.location)
-                                            mappedConnectedBot = TelegramAccountConnectedBot(
+                                            mappedConnectedBot = PhnogramAccountConnectedBot(
                                                 id: PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(botId)),
-                                                recipients: TelegramBusinessRecipients(apiValue: recipients),
-                                                rights: TelegramBusinessBotRights(apiValue: rights),
+                                                recipients: PhnogramBusinessRecipients(apiValue: recipients),
+                                                rights: PhnogramBusinessBotRights(apiValue: rights),
                                                 device: device,
                                                 date: date,
                                                 location: location
@@ -290,7 +290,7 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                             case let .userFull(userFullData):
                                 let userFullNotifySettings = userFullData.notifySettings
                                 updatePeers(transaction: transaction, accountPeerId: accountPeerId, peers: parsedPeers)
-                                transaction.updateCurrentPeerNotificationSettings([peerId: TelegramPeerNotificationSettings(apiSettings: userFullNotifySettings)])
+                                transaction.updateCurrentPeerNotificationSettings([peerId: PhnogramPeerNotificationSettings(apiSettings: userFullNotifySettings)])
                             }
                             transaction.updatePeerCachedData(peerIds: [peerId], update: { peerId, current in
                                 let previous: CachedUserData
@@ -380,43 +380,43 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                                         
                                         let autoremoveTimeout: CachedPeerAutoremoveTimeout = .known(CachedPeerAutoremoveTimeout.Value(userFullTtlPeriod))
                                     
-                                        let personalPhoto = apiPersonalPhoto.flatMap { telegramMediaImageFromApiPhoto($0) }
-                                        let photo = profilePhoto.flatMap { telegramMediaImageFromApiPhoto($0) }
-                                        let fallbackPhoto = apiFallbackPhoto.flatMap { telegramMediaImageFromApiPhoto($0) }
+                                        let personalPhoto = apiPersonalPhoto.flatMap { phnogramMediaImageFromApiPhoto($0) }
+                                        let photo = profilePhoto.flatMap { phnogramMediaImageFromApiPhoto($0) }
+                                        let fallbackPhoto = apiFallbackPhoto.flatMap { phnogramMediaImageFromApiPhoto($0) }
                                                                         
-                                        let wallpaper = userWallpaper.flatMap { TelegramWallpaper(apiWallpaper: $0) }
+                                        let wallpaper = userWallpaper.flatMap { PhnogramWallpaper(apiWallpaper: $0) }
                                     
-                                        var mappedBusinessHours: TelegramBusinessHours?
+                                        var mappedBusinessHours: PhnogramBusinessHours?
                                         if let businessWorkHours {
-                                            mappedBusinessHours = TelegramBusinessHours(apiWorkingHours: businessWorkHours)
+                                            mappedBusinessHours = PhnogramBusinessHours(apiWorkingHours: businessWorkHours)
                                         }
                                         
-                                        var mappedBusinessLocation: TelegramBusinessLocation?
+                                        var mappedBusinessLocation: PhnogramBusinessLocation?
                                         if let businessLocation {
-                                            mappedBusinessLocation = TelegramBusinessLocation(apiLocation: businessLocation)
+                                            mappedBusinessLocation = PhnogramBusinessLocation(apiLocation: businessLocation)
                                         }
                                     
-                                        var mappedGreetingMessage: TelegramBusinessGreetingMessage?
+                                        var mappedGreetingMessage: PhnogramBusinessGreetingMessage?
                                         if let greetingMessage {
-                                            mappedGreetingMessage = TelegramBusinessGreetingMessage(apiGreetingMessage: greetingMessage)
+                                            mappedGreetingMessage = PhnogramBusinessGreetingMessage(apiGreetingMessage: greetingMessage)
                                         }
                                     
-                                        var mappedAwayMessage: TelegramBusinessAwayMessage?
+                                        var mappedAwayMessage: PhnogramBusinessAwayMessage?
                                         if let awayMessage {
-                                            mappedAwayMessage = TelegramBusinessAwayMessage(apiAwayMessage: awayMessage)
+                                            mappedAwayMessage = PhnogramBusinessAwayMessage(apiAwayMessage: awayMessage)
                                         }
                                     
-                                        var mappedBusinessIntro: TelegramBusinessIntro?
+                                        var mappedBusinessIntro: PhnogramBusinessIntro?
                                         if let businessIntro {
-                                            mappedBusinessIntro = TelegramBusinessIntro(apiBusinessIntro: businessIntro)
+                                            mappedBusinessIntro = PhnogramBusinessIntro(apiBusinessIntro: businessIntro)
                                         }
                                     
-                                        var mappedBirthday: TelegramBirthday?
+                                        var mappedBirthday: PhnogramBirthday?
                                         if let birthday {
-                                            mappedBirthday = TelegramBirthday(apiBirthday: birthday)
+                                            mappedBirthday = PhnogramBirthday(apiBirthday: birthday)
                                         }
                                     
-                                        var personalChannel: TelegramPersonalChannel?
+                                        var personalChannel: PhnogramPersonalChannel?
                                         if let personalChannelId {
                                             let channelPeerId = PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(personalChannelId))
                                             
@@ -430,38 +430,38 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                                                 }
                                             }
                                             
-                                            personalChannel = TelegramPersonalChannel(
+                                            personalChannel = PhnogramPersonalChannel(
                                                 peerId: channelPeerId,
                                                 subscriberCount: subscriberCount,
                                                 topMessageId: personalChannelMessage
                                             )
                                         }
                                     
-                                        var mappedStarRefProgram: TelegramStarRefProgram?
+                                        var mappedStarRefProgram: PhnogramStarRefProgram?
                                         if let starRefProgram {
-                                            mappedStarRefProgram = TelegramStarRefProgram(apiStarRefProgram: starRefProgram)
+                                            mappedStarRefProgram = PhnogramStarRefProgram(apiStarRefProgram: starRefProgram)
                                         }
                                     
                                         let verification = apiVerification.flatMap { PeerVerification(apiBotVerification: $0) }
                                         
                                         let sendPaidMessageStars = apiSendPaidMessageStars.flatMap { StarsAmount(value: $0, nanos: 0) }
                                     
-                                        let disallowedGifts = TelegramDisallowedGifts(apiDisallowedGifts: disallowedStarGifts)
+                                        let disallowedGifts = PhnogramDisallowedGifts(apiDisallowedGifts: disallowedStarGifts)
                                     
-                                        let botGroupAdminRights = groupAdminRights.flatMap { TelegramChatAdminRights(apiAdminRights: $0) }
-                                        let botChannelAdminRights = channelAdminRights.flatMap { TelegramChatAdminRights(apiAdminRights: $0) }
+                                        let botGroupAdminRights = groupAdminRights.flatMap { PhnogramChatAdminRights(apiAdminRights: $0) }
+                                        let botChannelAdminRights = channelAdminRights.flatMap { PhnogramChatAdminRights(apiAdminRights: $0) }
                                     
-                                        let mappedStarRating = starsRating.flatMap(TelegramStarRating.init(apiRating:))
-                                        var pendingRating: TelegramStarPendingRating?
+                                        let mappedStarRating = starsRating.flatMap(PhnogramStarRating.init(apiRating:))
+                                        var pendingRating: PhnogramStarPendingRating?
                                         if let starsMyPendingRating, let starsMyPendingRatingDate {
-                                            pendingRating = TelegramStarPendingRating(
-                                                rating: TelegramStarRating(apiRating: starsMyPendingRating),
+                                            pendingRating = PhnogramStarPendingRating(
+                                                rating: PhnogramStarRating(apiRating: starsMyPendingRating),
                                                 timestamp: starsMyPendingRatingDate
                                             )
                                         }
                                     
-                                        let mappedMainProfileTab = mainTab.flatMap { TelegramProfileTab(apiTab: $0) }
-                                        let mappedSavedMusic = savedMusic.flatMap { telegramMediaFileFromApiDocument($0, altDocuments: nil) }
+                                        let mappedMainProfileTab = mainTab.flatMap { PhnogramProfileTab(apiTab: $0) }
+                                        let mappedSavedMusic = savedMusic.flatMap { phnogramMediaFileFromApiDocument($0, altDocuments: nil) }
                                     
                                         let mappedChatTheme: ChatTheme? = userFullChatTheme.flatMap { ChatTheme(apiChatTheme: $0) }
                                     
@@ -516,7 +516,7 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                                             .withUpdatedSavedMusic(mappedSavedMusic)
                                             .withUpdatedNote(mappedNote)
                                             .withUpdatedWalletCard(userFullData.walletCard.map(WalletCard.init(apiCard:)))
-                                            .withUpdatedShareTheme(userFullData.shareTheme.flatMap(TelegramShareTheme.init(apiShareTheme:)) ?? .default)
+                                            .withUpdatedShareTheme(userFullData.shareTheme.flatMap(PhnogramShareTheme.init(apiShareTheme:)) ?? .default)
                                             .withUpdatedBotManagerId(botManagerId.flatMap { PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value($0)) })
                                 }
                             })
@@ -538,7 +538,7 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                             switch fullChat {
                             case let .chatFull(chatFullData):
                                 let (notifySettings) = (chatFullData.notifySettings)
-                                transaction.updateCurrentPeerNotificationSettings([peerId: TelegramPeerNotificationSettings(apiSettings: notifySettings)])
+                                transaction.updateCurrentPeerNotificationSettings([peerId: PhnogramPeerNotificationSettings(apiSettings: notifySettings)])
                             case .channelFull, .communityFull:
                                 break
                             }
@@ -574,7 +574,7 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                                     }
                                 }
                                 
-                                let photo: TelegramMediaImage? = chatFullChatPhoto.flatMap { telegramMediaImageFromApiPhoto($0) }
+                                let photo: PhnogramMediaImage? = chatFullChatPhoto.flatMap { phnogramMediaImageFromApiPhoto($0) }
                                 
                                 let exportedInvitation = chatFullExportedInvite.flatMap { ExportedInvitation(apiExportedInvite: $0) }
                                 let pinnedMessageId = chatFullPinnedMsgId.flatMap({ MessageId(peerId: peerId, namespace: Namespaces.Message.Cloud, id: $0) })
@@ -670,9 +670,9 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                 
                 
                 let participantSignal: Signal<Api.channels.ChannelParticipant?, NoError>
-                if let channel = maybePeer as? TelegramChannel, channel.flags.contains(.isMonoforum) {
+                if let channel = maybePeer as? PhnogramChannel, channel.flags.contains(.isMonoforum) {
                     participantSignal = .single(nil)
-                } else if maybePeer is TelegramCommunity {
+                } else if maybePeer is PhnogramCommunity {
                     participantSignal = .single(nil)
                 } else {
                     participantSignal = network.request(Api.functions.channels.getParticipant(channel: inputChannel, participant: .inputPeerSelf))
@@ -692,7 +692,7 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                                     switch fullChat {
                                     case let .channelFull(channelFullData):
                                         let notifySettings = channelFullData.notifySettings
-                                        transaction.updateCurrentPeerNotificationSettings([peerId: TelegramPeerNotificationSettings(apiSettings: notifySettings)])
+                                        transaction.updateCurrentPeerNotificationSettings([peerId: PhnogramPeerNotificationSettings(apiSettings: notifySettings)])
                                     case .chatFull, .communityFull:
                                         break
                                     }
@@ -853,7 +853,7 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                                                 }
                                             }
                                             
-                                            let photo = telegramMediaImageFromApiPhoto(chatPhoto)
+                                            let photo = phnogramMediaImageFromApiPhoto(chatPhoto)
                                         
                                             let emojiPack: StickerPackCollectionInfo? = emojiSet.flatMap { apiSet -> StickerPackCollectionInfo in
                                                 let namespace: ItemCollectionId.Namespace
@@ -916,13 +916,13 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                                                 let membersHidden = (flags2 & (1 << 2)) != 0
                                                 let forumViewAsMessages = (flags2 & (1 << 6)) != 0
                                                 
-                                                let wallpaper = wallpaper.flatMap { TelegramWallpaper(apiWallpaper: $0) }
+                                                let wallpaper = wallpaper.flatMap { PhnogramWallpaper(apiWallpaper: $0) }
                                                 
                                                 let verification = verification.flatMap { PeerVerification(apiBotVerification: $0) }
                                                 
                                                 let mappedSendPaidMessageStars = sendPaidMessageStars.flatMap { StarsAmount(value: $0, nanos: 0) }
                                                                
-                                                let mappedMainProfileTab = mainTab.flatMap { TelegramProfileTab(apiTab: $0) }
+                                                let mappedMainProfileTab = mainTab.flatMap { PhnogramProfileTab(apiTab: $0) }
                                                 
                                                 let mappedChatTheme: ChatTheme? = themeEmoticon.flatMap { .emoticon($0) }
                                                 
@@ -965,7 +965,7 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                                                     .withUpdatedSendPaidMessageStars(mappedSendPaidMessageStars)
                                                     .withUpdatedMainProfileTab(mappedMainProfileTab)
                                                     .withUpdatedGuardBotId(mappedGuardBotId)
-                                                    .withUpdatedShareTheme(channelFullData.shareTheme.flatMap(TelegramShareTheme.init(apiShareTheme:)) ?? .default)
+                                                    .withUpdatedShareTheme(channelFullData.shareTheme.flatMap(PhnogramShareTheme.init(apiShareTheme:)) ?? .default)
                                             })
                                         
                                             if let minAvailableMessageId = minAvailableMessageId, minAvailableMessageIdUpdated {
@@ -1001,7 +1001,7 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                                                 }
                                             }
                                             
-                                            let photo = telegramMediaImageFromApiPhoto(chatPhoto)
+                                            let photo = phnogramMediaImageFromApiPhoto(chatPhoto)
                                             
                                             transaction.updatePeerCachedData(peerIds: [peerId], update: { _, current in
                                                 let previous: CachedCommunityData
@@ -1024,7 +1024,7 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                             }
                         } else {
                             transaction.updatePeerCachedData(peerIds: [peerId], update: { _, _ in
-                                if maybePeer is TelegramCommunity {
+                                if maybePeer is PhnogramCommunity {
                                     return CachedCommunityData()
                                 } else {
                                     var updated = CachedChannelData()

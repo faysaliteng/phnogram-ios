@@ -172,9 +172,9 @@ public func archiveSettingsController(context: AccountContext) -> ViewController
     
     let signal = combineLatest(queue: .mainQueue(),
         context.sharedContext.presentationData,
-        context.engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.GlobalPrivacy()),
-        context.engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.App()),
-        context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+        context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Configuration.GlobalPrivacy()),
+        context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Configuration.App()),
+        context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
     )
     |> deliverOnMainQueue
     |> map { presentationData, settings, appConfiguration, accountPeer -> (ItemListControllerState, (ItemListNodeState, Any)) in

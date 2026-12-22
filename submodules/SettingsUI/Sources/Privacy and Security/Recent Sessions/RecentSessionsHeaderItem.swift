@@ -135,7 +135,7 @@ class RecentSessionsHeaderItemNode: ListViewItemNode {
             }
             
             let attributedText = parseMarkdownIntoAttributedString(item.text, attributes: MarkdownAttributes(body: MarkdownAttributeSet(font: titleFont, textColor: item.theme.list.itemPrimaryTextColor), bold: MarkdownAttributeSet(font: titleFont, textColor: item.theme.list.itemPrimaryTextColor), link: MarkdownAttributeSet(font: titleFont, textColor: item.theme.list.itemAccentColor), linkAttribute: { contents in
-                return (TelegramTextAttributes.URL, contents)
+                return (PhnogramTextAttributes.URL, contents)
             }))
                 
             let (titleLayout, titleApply) = makeTitleLayout(TextNodeLayoutArguments(attributedString: attributedText, backgroundColor: nil, maximumNumberOfLines: 0, truncationType: .end, constrainedSize: CGSize(width: params.width - params.leftInset - params.rightInset - min(params.leftInset, params.rightInset) - 64.0, height: CGFloat.greatestFiniteMagnitude), alignment: .center, lineSpacing: 0.2, cutout: nil, insets: UIEdgeInsets()))
@@ -205,7 +205,7 @@ class RecentSessionsHeaderItemNode: ListViewItemNode {
                     }
                     
                     let linkAction = item.linkAction
-                    strongSelf.titleAccessibilityArea.applyAccessibilityText(attributedText, linkAttribute: NSAttributedString.Key(rawValue: TelegramTextAttributes.URL), open: linkAction.flatMap { linkAction in
+                    strongSelf.titleAccessibilityArea.applyAccessibilityText(attributedText, linkAttribute: NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL), open: linkAction.flatMap { linkAction in
                         return { value in
                             if let url = value as? String {
                                 linkAction(.tap(url))
@@ -241,7 +241,7 @@ class RecentSessionsHeaderItemNode: ListViewItemNode {
                         case .tap:
                             if let item = self.item {
                                 if let (_, attributes) = self.titleNode.attributesAtPoint(location) {
-                                    if let url = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? String {
+                                    if let url = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? String {
                                         item.linkAction?(.tap(url))
                                     }
                                 }

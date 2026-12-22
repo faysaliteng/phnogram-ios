@@ -31,8 +31,8 @@ import RichTextEditorCore
 /// the protocol's spec-mandated shape carries it, not because this backend branches on it.
 @MainActor
 @available(iOS 13.0, *)
-final class TelegramGeometryInputClient: RichTextInputGeometryClient {
-    /// `unowned`, deliberately, not `weak` — see `TelegramDocumentInputClient`'s doc comment for the
+final class PhnogramGeometryInputClient: RichTextInputGeometryClient {
+    /// `unowned`, deliberately, not `weak` — see `PhnogramDocumentInputClient`'s doc comment for the
     /// full rationale (the canvas strictly outlives its clients). Tests that discard the canvas via `_`
     /// must bind it and use `withExtendedLifetime` instead.
     private unowned let canvas: DocumentCanvasView

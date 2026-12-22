@@ -215,7 +215,7 @@ private func notificationsAndSoundsEntries(presentationData: PresentationData, d
     
     var entries: [NotificationSoundSelectionEntry] = []
     
-    entries.append(.cloudHeader(presentationData.strings.Notifications_TelegramTones))
+    entries.append(.cloudHeader(presentationData.strings.Notifications_PhnogramTones))
     if let notificationSoundList = notificationSoundList {
         let cloudSounds = notificationSoundList.sounds.filter({ CloudSoundBuiltinCategory(id: $0.file.fileId.id) == nil })
         let modernSounds = notificationSoundList.sounds.filter({ CloudSoundBuiltinCategory(id: $0.file.fileId.id) == .modern })
@@ -303,7 +303,7 @@ public func fileNameForNotificationSound(account: Account, notificationSoundList
         }
         for sound in notificationSoundList.sounds {
             if sound.file.fileId.id == fileId {
-                if let path = TelegramEngine(account: account).resources.completedResourcePath(id: EngineMediaResource.Id(sound.file.resource.id), pathExtension: nil) {
+                if let path = PhnogramEngine(account: account).resources.completedResourcePath(id: EngineMediaResource.Id(sound.file.resource.id), pathExtension: nil) {
                     return path
                 }
             }

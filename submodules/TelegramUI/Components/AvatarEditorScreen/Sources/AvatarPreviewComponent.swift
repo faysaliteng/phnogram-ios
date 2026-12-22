@@ -21,13 +21,13 @@ final class AvatarPreviewComponent: Component {
     
     let context: AccountContext
     let background: AvatarBackground
-    let file: TelegramMediaFile?
+    let file: PhnogramMediaFile?
     let tapped: () -> Void
     
     init(
         context: AccountContext,
         background: AvatarBackground,
-        file: TelegramMediaFile?,
+        file: PhnogramMediaFile?,
         tapped: @escaping () -> Void
     ) {
         self.context = context

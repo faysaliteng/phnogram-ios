@@ -2,13 +2,13 @@ import Postbox
 import FlatBuffers
 import FlatSerialization
 
-public enum TelegramCommunityParticipationStatus: Int32 {
+public enum PhnogramCommunityParticipationStatus: Int32 {
     case member
     case left
     case kicked
 }
 
-public struct TelegramCommunityFlags: OptionSet {
+public struct PhnogramCommunityFlags: OptionSet {
     public var rawValue: Int32
 
     public init() {
@@ -19,28 +19,28 @@ public struct TelegramCommunityFlags: OptionSet {
         self.rawValue = rawValue
     }
 
-    public static let isCreator = TelegramCommunityFlags(rawValue: 1 << 0)
-    public static let isMin = TelegramCommunityFlags(rawValue: 1 << 1)
+    public static let isCreator = PhnogramCommunityFlags(rawValue: 1 << 0)
+    public static let isMin = PhnogramCommunityFlags(rawValue: 1 << 1)
 }
 
-public enum TelegramCommunityPermission {
+public enum PhnogramCommunityPermission {
     case changeInfo
     case banUsers
     case manageLinkedPeers
     case addAdmins
 }
 
-public final class TelegramCommunity: Peer, Equatable {
+public final class PhnogramCommunity: Peer, Equatable {
     public let id: PeerId
-    public let accessHash: TelegramPeerAccessHash?
+    public let accessHash: PhnogramPeerAccessHash?
     public let title: String
-    public let photo: [TelegramMediaImageRepresentation]
+    public let photo: [PhnogramMediaImageRepresentation]
     public let creationDate: Int32
-    public let participationStatus: TelegramCommunityParticipationStatus
-    public let flags: TelegramCommunityFlags
+    public let participationStatus: PhnogramCommunityParticipationStatus
+    public let flags: PhnogramCommunityFlags
     public let collapsedInDialogs: Bool?
-    public let adminRights: TelegramChatAdminRights?
-    public let defaultBannedRights: TelegramChatBannedRights?
+    public let adminRights: PhnogramChatAdminRights?
+    public let defaultBannedRights: PhnogramChatBannedRights?
 
     public var indexName: PeerIndexNameRepresentation {
         return .title(title: self.title, addressNames: [])
@@ -53,15 +53,15 @@ public final class TelegramCommunity: Peer, Equatable {
 
     public init(
         id: PeerId,
-        accessHash: TelegramPeerAccessHash?,
+        accessHash: PhnogramPeerAccessHash?,
         title: String,
-        photo: [TelegramMediaImageRepresentation],
+        photo: [PhnogramMediaImageRepresentation],
         creationDate: Int32,
-        participationStatus: TelegramCommunityParticipationStatus,
-        flags: TelegramCommunityFlags,
+        participationStatus: PhnogramCommunityParticipationStatus,
+        flags: PhnogramCommunityFlags,
         collapsedInDialogs: Bool?,
-        adminRights: TelegramChatAdminRights?,
-        defaultBannedRights: TelegramChatBannedRights?
+        adminRights: PhnogramChatAdminRights?,
+        defaultBannedRights: PhnogramChatBannedRights?
     ) {
         self.id = id
         self.accessHash = accessHash
@@ -91,11 +91,11 @@ public final class TelegramCommunity: Peer, Equatable {
         self.title = decoder.decodeStringForKey("t", orElse: "")
         self.photo = decoder.decodeObjectArrayForKey("ph")
         self.creationDate = decoder.decodeInt32ForKey("d", orElse: 0)
-        self.participationStatus = TelegramCommunityParticipationStatus(rawValue: decoder.decodeInt32ForKey("ps", orElse: 0)) ?? .member
-        self.flags = TelegramCommunityFlags(rawValue: decoder.decodeInt32ForKey("fl", orElse: 0))
+        self.participationStatus = PhnogramCommunityParticipationStatus(rawValue: decoder.decodeInt32ForKey("ps", orElse: 0)) ?? .member
+        self.flags = PhnogramCommunityFlags(rawValue: decoder.decodeInt32ForKey("fl", orElse: 0))
         self.collapsedInDialogs = decoder.decodeOptionalBoolForKey("cid")
-        self.adminRights = decoder.decodeObjectForKey("ar", decoder: { TelegramChatAdminRights(decoder: $0) }) as? TelegramChatAdminRights
-        self.defaultBannedRights = decoder.decodeObjectForKey("dbr", decoder: { TelegramChatBannedRights(decoder: $0) }) as? TelegramChatBannedRights
+        self.adminRights = decoder.decodeObjectForKey("ar", decoder: { PhnogramChatAdminRights(decoder: $0) }) as? PhnogramChatAdminRights
+        self.defaultBannedRights = decoder.decodeObjectForKey("dbr", decoder: { PhnogramChatBannedRights(decoder: $0) }) as? PhnogramChatBannedRights
     }
 
     public func encode(_ encoder: PostboxEncoder) {
@@ -134,17 +134,17 @@ public final class TelegramCommunity: Peer, Equatable {
         }
     }
 
-    public init(flatBuffersObject: TelegramCore_TelegramCommunity) throws {
+    public init(flatBuffersObject: TelegramCore_PhnogramCommunity) throws {
         self.id = PeerId(flatBuffersObject: flatBuffersObject.id)
-        self.accessHash = try flatBuffersObject.accessHash.flatMap(TelegramPeerAccessHash.init)
+        self.accessHash = try flatBuffersObject.accessHash.flatMap(PhnogramPeerAccessHash.init)
         self.title = flatBuffersObject.title
-        self.photo = try (0 ..< flatBuffersObject.photoCount).map { try TelegramMediaImageRepresentation(flatBuffersObject: flatBuffersObject.photo(at: $0)!) }
+        self.photo = try (0 ..< flatBuffersObject.photoCount).map { try PhnogramMediaImageRepresentation(flatBuffersObject: flatBuffersObject.photo(at: $0)!) }
         self.creationDate = flatBuffersObject.creationDate
-        self.participationStatus = TelegramCommunityParticipationStatus(rawValue: flatBuffersObject.participationStatus) ?? .member
-        self.flags = TelegramCommunityFlags(rawValue: flatBuffersObject.flags)
+        self.participationStatus = PhnogramCommunityParticipationStatus(rawValue: flatBuffersObject.participationStatus) ?? .member
+        self.flags = PhnogramCommunityFlags(rawValue: flatBuffersObject.flags)
         self.collapsedInDialogs = flatBuffersObject.collapsedInDialogs?.value
-        self.adminRights = try flatBuffersObject.adminRights.flatMap { try TelegramChatAdminRights(flatBuffersObject: $0) }
-        self.defaultBannedRights = try flatBuffersObject.defaultBannedRights.flatMap { try TelegramChatBannedRights(flatBuffersObject: $0) }
+        self.adminRights = try flatBuffersObject.adminRights.flatMap { try PhnogramChatAdminRights(flatBuffersObject: $0) }
+        self.defaultBannedRights = try flatBuffersObject.defaultBannedRights.flatMap { try PhnogramChatBannedRights(flatBuffersObject: $0) }
     }
 
     public func encodeToFlatBuffers(builder: inout FlatBufferBuilder) -> Offset {
@@ -155,36 +155,36 @@ public final class TelegramCommunity: Peer, Equatable {
         let adminRightsOffset = self.adminRights?.encodeToFlatBuffers(builder: &builder)
         let defaultBannedRightsOffset = self.defaultBannedRights?.encodeToFlatBuffers(builder: &builder)
 
-        let start = TelegramCore_TelegramCommunity.startTelegramCommunity(&builder)
-        TelegramCore_TelegramCommunity.add(id: self.id.asFlatBuffersObject(), &builder)
+        let start = TelegramCore_PhnogramCommunity.startPhnogramCommunity(&builder)
+        TelegramCore_PhnogramCommunity.add(id: self.id.asFlatBuffersObject(), &builder)
         if let accessHashOffset {
-            TelegramCore_TelegramCommunity.add(accessHash: accessHashOffset, &builder)
+            TelegramCore_PhnogramCommunity.add(accessHash: accessHashOffset, &builder)
         }
-        TelegramCore_TelegramCommunity.add(title: titleOffset, &builder)
-        TelegramCore_TelegramCommunity.addVectorOf(photo: photoOffset, &builder)
-        TelegramCore_TelegramCommunity.add(creationDate: self.creationDate, &builder)
-        TelegramCore_TelegramCommunity.add(participationStatus: self.participationStatus.rawValue, &builder)
-        TelegramCore_TelegramCommunity.add(flags: self.flags.rawValue, &builder)
+        TelegramCore_PhnogramCommunity.add(title: titleOffset, &builder)
+        TelegramCore_PhnogramCommunity.addVectorOf(photo: photoOffset, &builder)
+        TelegramCore_PhnogramCommunity.add(creationDate: self.creationDate, &builder)
+        TelegramCore_PhnogramCommunity.add(participationStatus: self.participationStatus.rawValue, &builder)
+        TelegramCore_PhnogramCommunity.add(flags: self.flags.rawValue, &builder)
         if let collapsedInDialogs = self.collapsedInDialogs {
-            TelegramCore_TelegramCommunity.add(collapsedInDialogs: TelegramCore_OptionalBool(value: collapsedInDialogs), &builder)
+            TelegramCore_PhnogramCommunity.add(collapsedInDialogs: TelegramCore_OptionalBool(value: collapsedInDialogs), &builder)
         }
         if let adminRightsOffset {
-            TelegramCore_TelegramCommunity.add(adminRights: adminRightsOffset, &builder)
+            TelegramCore_PhnogramCommunity.add(adminRights: adminRightsOffset, &builder)
         }
         if let defaultBannedRightsOffset {
-            TelegramCore_TelegramCommunity.add(defaultBannedRights: defaultBannedRightsOffset, &builder)
+            TelegramCore_PhnogramCommunity.add(defaultBannedRights: defaultBannedRightsOffset, &builder)
         }
-        return TelegramCore_TelegramCommunity.endTelegramCommunity(&builder, start: start)
+        return TelegramCore_PhnogramCommunity.endPhnogramCommunity(&builder, start: start)
     }
 
     public func isEqual(_ other: Peer) -> Bool {
-        guard let other = other as? TelegramCommunity else {
+        guard let other = other as? PhnogramCommunity else {
             return false
         }
         return self == other
     }
 
-    public static func ==(lhs: TelegramCommunity, rhs: TelegramCommunity) -> Bool {
+    public static func ==(lhs: PhnogramCommunity, rhs: PhnogramCommunity) -> Bool {
         if lhs.id != rhs.id || lhs.accessHash != rhs.accessHash || lhs.title != rhs.title || lhs.photo != rhs.photo {
             return false
         }
@@ -200,15 +200,15 @@ public final class TelegramCommunity: Peer, Equatable {
         return true
     }
 
-    public func withUpdatedCollapsedInDialogs(_ collapsedInDialogs: Bool?) -> TelegramCommunity {
-        return TelegramCommunity(id: self.id, accessHash: self.accessHash, title: self.title, photo: self.photo, creationDate: self.creationDate, participationStatus: self.participationStatus, flags: self.flags, collapsedInDialogs: collapsedInDialogs, adminRights: self.adminRights, defaultBannedRights: self.defaultBannedRights)
+    public func withUpdatedCollapsedInDialogs(_ collapsedInDialogs: Bool?) -> PhnogramCommunity {
+        return PhnogramCommunity(id: self.id, accessHash: self.accessHash, title: self.title, photo: self.photo, creationDate: self.creationDate, participationStatus: self.participationStatus, flags: self.flags, collapsedInDialogs: collapsedInDialogs, adminRights: self.adminRights, defaultBannedRights: self.defaultBannedRights)
     }
 
-    public func withUpdatedDefaultBannedRights(_ defaultBannedRights: TelegramChatBannedRights?) -> TelegramCommunity {
-        return TelegramCommunity(id: self.id, accessHash: self.accessHash, title: self.title, photo: self.photo, creationDate: self.creationDate, participationStatus: self.participationStatus, flags: self.flags, collapsedInDialogs: self.collapsedInDialogs, adminRights: self.adminRights, defaultBannedRights: defaultBannedRights)
+    public func withUpdatedDefaultBannedRights(_ defaultBannedRights: PhnogramChatBannedRights?) -> PhnogramCommunity {
+        return PhnogramCommunity(id: self.id, accessHash: self.accessHash, title: self.title, photo: self.photo, creationDate: self.creationDate, participationStatus: self.participationStatus, flags: self.flags, collapsedInDialogs: self.collapsedInDialogs, adminRights: self.adminRights, defaultBannedRights: defaultBannedRights)
     }
 
-    public func hasPermission(_ permission: TelegramCommunityPermission, ignoreDefault: Bool = false) -> Bool {
+    public func hasPermission(_ permission: PhnogramCommunityPermission, ignoreDefault: Bool = false) -> Bool {
         if self.flags.contains(.isCreator) {
             return true
         }

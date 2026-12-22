@@ -174,7 +174,7 @@ static NSMutableArray<CALayerSpringParametersOverride *> *currentSpringParameter
     return array;
 }
 
-@implementation CALayer (TelegramAddAnimation)
+@implementation CALayer (PhnogramAddAnimation)
 
 + (void)pushSpringParametersOverride:(CALayerSpringParametersOverride * _Nonnull)springParametersOverride {
     if (springParametersOverride) {
@@ -318,11 +318,11 @@ static NSMutableArray<CALayerSpringParametersOverride *> *currentSpringParameter
 
 @end
 
-@interface UIWindow (Telegram)
+@interface UIWindow (Phnogram)
 
 @end
 
-@implementation UIWindow (Telegram)
+@implementation UIWindow (Phnogram)
 
 - (instancetype)_65087dc8_initWithFrame:(CGRect)frame {
     return [self _65087dc8_initWithFrame:frame];
@@ -349,11 +349,11 @@ static NSMutableArray<CALayerSpringParametersOverride *> *currentSpringParameter
 
 @end
 
-@interface UIFocusSystem (Telegram)
+@interface UIFocusSystem (Phnogram)
 
 @end
 
-@implementation UIFocusSystem (Telegram)
+@implementation UIFocusSystem (Phnogram)
 
 - (void)_65087dc8_updateFocusIfNeeded {
     //TODO:Re-enable
@@ -644,7 +644,7 @@ static NSMutableDictionary<NSString *, TrustedWebRecord *> *trustedWebRecords() 
 
 @end
 
-@implementation NSBundle (Telegram)
+@implementation NSBundle (Phnogram)
 
 - (id)_65087dc8_objectForInfoDictionaryKey:(NSString *)key {
     if ([key isEqualToString:@"WKAppBoundDomains"]) {

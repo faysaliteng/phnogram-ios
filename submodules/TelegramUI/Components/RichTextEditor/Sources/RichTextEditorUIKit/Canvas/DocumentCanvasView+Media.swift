@@ -177,7 +177,7 @@ extension DocumentCanvasView {
         }
     }
 
-    /// Toggles the Telegram-style spoiler flag on a media block as ONE undo step. `itemIndex` non-nil and in
+    /// Toggles the Phnogram-style spoiler flag on a media block as ONE undo step. `itemIndex` non-nil and in
     /// range flips just that album cell; otherwise (single media, or `nil`) flips the WHOLE block, setting
     /// every item's `isSpoiler` to the negation of the first item's current value (so a mixed album unifies to
     /// a single toggled state). Same rebuild-in-place shape as `deleteMediaItem` / `addMediaItem` above (mirrors

@@ -11,7 +11,7 @@ import ContextUI
 
 extension PeerInfoScreenNode {
     /// "Message anonymously", for people only and when the server has it.
-    func phnoStartAnonymousChatItem(user: TelegramUser) -> ContextMenuItem? {
+    func phnoStartAnonymousChatItem(user: PhnogramUser) -> ContextMenuItem? {
         let apiLayer = self.context.currentAppConfiguration.with { $0 }.data?["phno_api_layer"] as? Double ?? 0
         guard apiLayer >= PhnoAnonymousChat.apiLayer, user.id.namespace == Namespaces.Peer.CloudUser, user.id != self.context.account.peerId, !user.id.isPhnoAnonymousAlias, !user.isDeleted, user.botInfo == nil, !user.flags.contains(.isSupport) else {
             return nil
@@ -217,7 +217,7 @@ private func phnoStartAnonymousChatController(context: AccountContext, peer: Eng
         updateState { $0.isStarting = true }
         let chatPeer = context.engine.peers.phnoStartAnonymousChat(peerId: peer.id, name: current.name.trimmingCharacters(in: .whitespacesAndNewlines), emoji: current.picture)
         |> mapToSignal { peerId in
-            return context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+            return context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
             |> castError(PhnoAnonymousChatError.self)
         }
         startDisposable.set((chatPeer

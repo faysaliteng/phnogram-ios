@@ -2,7 +2,7 @@ import Foundation
 import SwiftSignalKit
 import Postbox
 
-public extension TelegramEngine {
+public extension PhnogramEngine {
     final class Contacts {
         private let account: Account
 
@@ -30,7 +30,7 @@ public extension TelegramEngine {
             return _internal_updateContactName(account: self.account, peerId: peerId, firstName: firstName, lastName: lastName)
         }
 
-        public func updateContactPhoto(peerId: PeerId, resource: EngineMediaResource?, videoResource: EngineMediaResource?, videoStartTimestamp: Double?, markup: UploadPeerPhotoMarkup?, mode: SetCustomPeerPhotoMode, mapResourceToAvatarSizes: @escaping (EngineMediaResource, [TelegramMediaImageRepresentation]) -> Signal<[Int: Data], NoError>) -> Signal<UpdatePeerPhotoStatus, UploadPeerPhotoError> {
+        public func updateContactPhoto(peerId: PeerId, resource: EngineMediaResource?, videoResource: EngineMediaResource?, videoStartTimestamp: Double?, markup: UploadPeerPhotoMarkup?, mode: SetCustomPeerPhotoMode, mapResourceToAvatarSizes: @escaping (EngineMediaResource, [PhnogramMediaImageRepresentation]) -> Signal<[Int: Data], NoError>) -> Signal<UpdatePeerPhotoStatus, UploadPeerPhotoError> {
             return _internal_updateContactPhoto(account: self.account, peerId: peerId, resource: resource?._asResource(), videoResource: videoResource?._asResource(), videoStartTimestamp: videoStartTimestamp, markup: markup, mode: mode, mapResourceToAvatarSizes: { rawResource, representations in
                 return mapResourceToAvatarSizes(EngineMediaResource(rawResource), representations)
             })
@@ -56,11 +56,11 @@ public extension TelegramEngine {
             return _internal_acceptAndShareContact(account: self.account, peerId: peerId)
         }
 
-        public func searchRemotePeers(query: String, scope: TelegramSearchPeersScope = .everywhere) -> Signal<([FoundPeer], [FoundPeer]), NoError> {
+        public func searchRemotePeers(query: String, scope: PhnogramSearchPeersScope = .everywhere) -> Signal<([FoundPeer], [FoundPeer]), NoError> {
             return _internal_searchPeers(accountPeerId: self.account.peerId, postbox: self.account.postbox, network: self.account.network, query: query, scope: scope)
         }
 
-        public func searchLocalPeers(query: String, scope: TelegramSearchPeersScope = .everywhere, predicate: ChatListFilterPredicate? = nil) -> Signal<[EngineRenderedPeer], NoError> {
+        public func searchLocalPeers(query: String, scope: PhnogramSearchPeersScope = .everywhere, predicate: ChatListFilterPredicate? = nil) -> Signal<[EngineRenderedPeer], NoError> {
             return self.account.postbox.searchPeers(query: query, predicate: predicate)
             |> map { peers in
                 switch scope {
@@ -68,7 +68,7 @@ public extension TelegramEngine {
                     return peers.map(EngineRenderedPeer.init)
                 case .channels:
                     return peers.filter { peer in
-                        if let channel = peer.peer as? TelegramChannel, case .broadcast = channel.info {
+                        if let channel = peer.peer as? PhnogramChannel, case .broadcast = channel.info {
                             return true
                         } else {
                             return false
@@ -76,9 +76,9 @@ public extension TelegramEngine {
                     }.map(EngineRenderedPeer.init)
                 case .groups:
                     return peers.filter { item in
-                        if let channel = item.peer as? TelegramChannel, case .group = channel.info {
+                        if let channel = item.peer as? PhnogramChannel, case .group = channel.info {
                             return true
-                        } else if item.peer is TelegramGroup {
+                        } else if item.peer is PhnogramGroup {
                             return true
                         } else {
                             return false
@@ -86,7 +86,7 @@ public extension TelegramEngine {
                     }.map(EngineRenderedPeer.init)
                 case .privateChats:
                     return peers.filter { item in
-                        if item.peer is TelegramUser {
+                        if item.peer is PhnogramUser {
                             return true
                         } else {
                             return false
@@ -94,7 +94,7 @@ public extension TelegramEngine {
                     }.map(EngineRenderedPeer.init)
                 case .bots:
                     return peers.filter { item in
-                        if let user = item.peer as? TelegramUser, user.botInfo != nil {
+                        if let user = item.peer as? PhnogramUser, user.botInfo != nil {
                             return true
                         } else {
                             return false
@@ -128,7 +128,7 @@ public extension TelegramEngine {
             return self.account.postbox.transaction { transaction -> EnginePeer? in
                 var foundPeerId: PeerId?
                 transaction.enumerateDeviceContactImportInfoItems({ _, value in
-                    if let value = value as? TelegramDeviceContactImportedData {
+                    if let value = value as? PhnogramDeviceContactImportedData {
                         switch value {
                         case let .imported(data, _, peerId):
                             if data.localIdentifiers.contains(identifier) {

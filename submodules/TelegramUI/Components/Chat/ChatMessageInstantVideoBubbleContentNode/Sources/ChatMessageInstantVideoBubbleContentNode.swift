@@ -192,10 +192,10 @@ public class ChatMessageInstantVideoBubbleContentNode: ChatMessageBubbleContentN
         let didSetupFileNode = self.item != nil
         
         return { [weak self] item, layoutConstants, preparePosition, selection, constrainedSize, avatarInset in
-            var selectedFile: TelegramMediaFile?
+            var selectedFile: PhnogramMediaFile?
             for media in item.message.media {
-                if let telegramFile = media as? TelegramMediaFile {
-                    selectedFile = telegramFile
+                if let phnogramFile = media as? PhnogramMediaFile {
+                    selectedFile = phnogramFile
                 }
             }
             

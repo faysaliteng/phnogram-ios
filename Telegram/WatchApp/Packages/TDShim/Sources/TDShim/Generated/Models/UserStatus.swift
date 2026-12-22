@@ -124,7 +124,7 @@ public struct UserStatusOffline: Codable, Equatable, Hashable {
 /// The user was online recently
 public struct UserStatusRecently: Codable, Equatable, Hashable {
 
-    /// Exact user's status is hidden because the current user enabled userPrivacySettingShowStatus privacy setting for the user and has no Telegram Premium
+    /// Exact user's status is hidden because the current user enabled userPrivacySettingShowStatus privacy setting for the user and has no Phnogram Premium
     public let byMyPrivacySettings: Bool
 
 
@@ -136,7 +136,7 @@ public struct UserStatusRecently: Codable, Equatable, Hashable {
 /// The user is offline, but was online last week
 public struct UserStatusLastWeek: Codable, Equatable, Hashable {
 
-    /// Exact user's status is hidden because the current user enabled userPrivacySettingShowStatus privacy setting for the user and has no Telegram Premium
+    /// Exact user's status is hidden because the current user enabled userPrivacySettingShowStatus privacy setting for the user and has no Phnogram Premium
     public let byMyPrivacySettings: Bool
 
 
@@ -148,7 +148,7 @@ public struct UserStatusLastWeek: Codable, Equatable, Hashable {
 /// The user is offline, but was online last month
 public struct UserStatusLastMonth: Codable, Equatable, Hashable {
 
-    /// Exact user's status is hidden because the current user enabled userPrivacySettingShowStatus privacy setting for the user and has no Telegram Premium
+    /// Exact user's status is hidden because the current user enabled userPrivacySettingShowStatus privacy setting for the user and has no Phnogram Premium
     public let byMyPrivacySettings: Bool
 
 

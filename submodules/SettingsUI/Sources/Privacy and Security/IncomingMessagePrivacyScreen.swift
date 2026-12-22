@@ -326,8 +326,8 @@ public func incomingMessagePrivacyScreen(context: AccountContext, value: GlobalP
                         }
                     }
                     let _ = (context.engine.data.get(
-                        EngineDataMap(filteredIds.map(TelegramEngine.EngineData.Item.Peer.Peer.init)),
-                        EngineDataMap(filteredIds.map(TelegramEngine.EngineData.Item.Peer.ParticipantCount.init))
+                        EngineDataMap(filteredIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init)),
+                        EngineDataMap(filteredIds.map(PhnogramEngine.EngineData.Item.Peer.ParticipantCount.init))
                     )
                     |> map { peerMap, participantCountMap -> [EnginePeer.Id: SelectivePrivacyPeer] in
                         var updatedPeers: [EnginePeer.Id: SelectivePrivacyPeer] = [:]
@@ -412,8 +412,8 @@ public func incomingMessagePrivacyScreen(context: AccountContext, value: GlobalP
     )
     
     let enableSetting: Signal<Bool, NoError> = context.engine.data.subscribe(
-        TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId),
-        TelegramEngine.EngineData.Item.Configuration.App()
+        PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId),
+        PhnogramEngine.EngineData.Item.Configuration.App()
     )
     |> map { accountPeer, appConfig -> Bool in
         if let accountPeer, accountPeer.isPremium {

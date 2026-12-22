@@ -15,7 +15,7 @@ import RichTextEditorStockParitySupport
 ///
 /// Upstream compares caret and selection rects between its two arms at **1.0pt tolerance on the
 /// rect origin**, y included. It can: both of its arms are TextKit-shaped and lay the same text out
-/// at the same y. Telegram's cannot — `BlockLayoutEngine` pins every paragraph's line box
+/// at the same y. Phnogram's cannot — `BlockLayoutEngine` pins every paragraph's line box
 /// (`minimumLineHeight == maximumLineHeight`, from `RichTextRenderMetrics`) while a stock
 /// `UITextView` uses the font's natural leading, so for the same font and width the arms wrap at
 /// different y and their line boxes are different heights. A verbatim y comparison would fail on
@@ -237,7 +237,7 @@ final class IDBlockTextViewParityTests: XCTestCase {
     /// at each caret's own midpoint must resolve back to that same offset.
     ///
     /// Upstream's `adjustedContentInset` / `contentOffset` equality assertions are DROPPED: they
-    /// compare two `UIScrollView`s, and Telegram's editor is not one (`RichTextEditorView` is a
+    /// compare two `UIScrollView`s, and Phnogram's editor is not one (`RichTextEditorView` is a
     /// plain `UIView` hosting a canvas). Recorded in `PROVENANCE.md`.
     func test_theTwoSidesOfAStructuralNewlineAreOnAdjacentLinesAndRoundTrip() throws {
         let scenario = "the leading/trailing sides of a structural newline"

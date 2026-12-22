@@ -29,7 +29,7 @@ struct TruthLogEntry {
 }
 
 /// The server's truth for one account: three private chats, a basic group, a broadcast channel and a megagroup, every
-/// message they hold now, and the logs that say how they got there. Ids follow Telegram: private chats and basic
+/// message they hold now, and the logs that say how they got there. Ids follow Phnogram: private chats and basic
 /// groups take theirs from one account-wide counter and share the account's pts; each channel has its own counter and
 /// pts. A new message, an edit and a deletion are one log entry each; a deletion's `ptsCount` is its id count.
 /// The chats a world has and how much history each starts with.

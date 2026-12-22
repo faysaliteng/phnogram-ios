@@ -32,7 +32,7 @@ public enum StandaloneUploadMediaEvent {
 }
 
 private func uploadedThumbnail(network: Network, postbox: Postbox, data: Data) -> Signal<Api.InputFile?, StandaloneUploadMediaError> {
-    return multipartUpload(network: network, postbox: postbox, source: .data(data), encrypt: false, tag: TelegramMediaResourceFetchTag(statsCategory: .image, userContentType: .image), hintFileSize: nil, hintFileIsLarge: false, forceNoBigParts: false)
+    return multipartUpload(network: network, postbox: postbox, source: .data(data), encrypt: false, tag: PhnogramMediaResourceFetchTag(statsCategory: .image, userContentType: .image), hintFileSize: nil, hintFileIsLarge: false, forceNoBigParts: false)
     |> mapError { _ -> StandaloneUploadMediaError in return .generic }
     |> mapToSignal { result -> Signal<Api.InputFile?, StandaloneUploadMediaError> in
         switch result {
@@ -47,7 +47,7 @@ private func uploadedThumbnail(network: Network, postbox: Postbox, data: Data) -
 }
 
 public func standaloneUploadedImage(postbox: Postbox, network: Network, peerId: PeerId, text: String, source: MultipartUploadSource, thumbnailData: Data? = nil, dimensions: PixelDimensions) -> Signal<StandaloneUploadMediaEvent, StandaloneUploadMediaError> {
-    return multipartUpload(network: network, postbox: postbox, source: source, encrypt: peerId.namespace == Namespaces.Peer.SecretChat, tag: TelegramMediaResourceFetchTag(statsCategory: .image, userContentType: .image), hintFileSize: nil, hintFileIsLarge: false, forceNoBigParts: false, refuseMetadata: peerId.isPhnoAnonymousAlias)
+    return multipartUpload(network: network, postbox: postbox, source: source, encrypt: peerId.namespace == Namespaces.Peer.SecretChat, tag: PhnogramMediaResourceFetchTag(statsCategory: .image, userContentType: .image), hintFileSize: nil, hintFileIsLarge: false, forceNoBigParts: false, refuseMetadata: peerId.isPhnoAnonymousAlias)
     |> mapError { _ -> StandaloneUploadMediaError in return .generic }
     |> mapToSignal { next -> Signal<StandaloneUploadMediaEvent, StandaloneUploadMediaError> in
         switch next {
@@ -65,7 +65,7 @@ public func standaloneUploadedImage(postbox: Postbox, network: Network, peerId: 
                                 case let .messageMediaPhoto(messageMediaPhotoData):
                                     let photo = messageMediaPhotoData.photo
                                     if let photo = photo {
-                                        if let mediaImage = telegramMediaImageFromApiPhoto(photo) {
+                                        if let mediaImage = phnogramMediaImageFromApiPhoto(photo) {
                                             return .single(.result(.media(.standalone(media: mediaImage))))
                                         }
                                     }
@@ -80,7 +80,7 @@ public func standaloneUploadedImage(postbox: Postbox, network: Network, peerId: 
                 }
             case let .inputSecretFile(file, _, key):
                 return postbox.transaction { transaction -> Api.InputEncryptedChat? in
-                    if let peer = transaction.getPeer(peerId) as? TelegramSecretChat {
+                    if let peer = transaction.getPeer(peerId) as? PhnogramSecretChat {
                         return Api.InputEncryptedChat.inputEncryptedChat(.init(chatId: Int32(peer.id.id._internalGetInt64Value()), accessHash: peer.accessHash))
                     }
                     return nil
@@ -97,7 +97,7 @@ public func standaloneUploadedImage(postbox: Postbox, network: Network, peerId: 
                         switch result {
                             case let .encryptedFile(encryptedFileData):
                                 let (id, accessHash, size, dcId) = (encryptedFileData.id, encryptedFileData.accessHash, encryptedFileData.size, encryptedFileData.dcId)
-                                return .single(.result(.media(.standalone(media: TelegramMediaImage(imageId: MediaId(namespace: Namespaces.Media.LocalImage, id: Int64.random(in: Int64.min ... Int64.max)), representations: [TelegramMediaImageRepresentation(dimensions: dimensions, resource: SecretFileMediaResource(fileId: id, accessHash: accessHash, containerSize: size, decryptedSize: size, datacenterId: Int(dcId), key: key), progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)], immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [])))))
+                                return .single(.result(.media(.standalone(media: PhnogramMediaImage(imageId: MediaId(namespace: Namespaces.Media.LocalImage, id: Int64.random(in: Int64.min ... Int64.max)), representations: [PhnogramMediaImageRepresentation(dimensions: dimensions, resource: SecretFileMediaResource(fileId: id, accessHash: accessHash, containerSize: size, decryptedSize: size, datacenterId: Int(dcId), key: key), progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)], immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [])))))
                             case .encryptedFileEmpty:
                                 return .fail(.generic)
                         }
@@ -109,8 +109,8 @@ public func standaloneUploadedImage(postbox: Postbox, network: Network, peerId: 
     }
 }
 
-public func standaloneUploadedFile(postbox: Postbox, network: Network, peerId: PeerId, text: String, source: MultipartUploadSource, thumbnailData: Data? = nil, mimeType: String, attributes: [TelegramMediaFileAttribute], hintFileIsLarge: Bool) -> Signal<StandaloneUploadMediaEvent, StandaloneUploadMediaError> {
-    let upload = multipartUpload(network: network, postbox: postbox, source: source, encrypt: peerId.namespace == Namespaces.Peer.SecretChat, tag: TelegramMediaResourceFetchTag(statsCategory: statsCategoryForFileWithAttributes(attributes), userContentType: nil), hintFileSize: nil, hintFileIsLarge: hintFileIsLarge, forceNoBigParts: false, refuseMetadata: peerId.isPhnoAnonymousAlias)
+public func standaloneUploadedFile(postbox: Postbox, network: Network, peerId: PeerId, text: String, source: MultipartUploadSource, thumbnailData: Data? = nil, mimeType: String, attributes: [PhnogramMediaFileAttribute], hintFileIsLarge: Bool) -> Signal<StandaloneUploadMediaEvent, StandaloneUploadMediaError> {
+    let upload = multipartUpload(network: network, postbox: postbox, source: source, encrypt: peerId.namespace == Namespaces.Peer.SecretChat, tag: PhnogramMediaResourceFetchTag(statsCategory: statsCategoryForFileWithAttributes(attributes), userContentType: nil), hintFileSize: nil, hintFileIsLarge: hintFileIsLarge, forceNoBigParts: false, refuseMetadata: peerId.isPhnoAnonymousAlias)
     |> mapError { _ -> StandaloneUploadMediaError in return .generic }
     
     let uploadThumbnail: Signal<StandaloneUploadMediaThumbnailResult, StandaloneUploadMediaError>
@@ -161,7 +161,7 @@ public func standaloneUploadedFile(postbox: Postbox, network: Network, peerId: P
                                                 case let .messageMediaDocument(messageMediaDocumentData):
                                                     let (document, altDocuments) = (messageMediaDocumentData.document, messageMediaDocumentData.altDocuments)
                                                     if let document = document {
-                                                        if let mediaFile = telegramMediaFileFromApiDocument(document, altDocuments: altDocuments) {
+                                                        if let mediaFile = phnogramMediaFileFromApiDocument(document, altDocuments: altDocuments) {
                                                             return .single(.result(.media(.standalone(media: mediaFile))))
                                                         }
                                                     }
@@ -176,7 +176,7 @@ public func standaloneUploadedFile(postbox: Postbox, network: Network, peerId: P
                                 }
                             case let .inputSecretFile(file, _, key):
                                 return postbox.transaction { transaction -> Api.InputEncryptedChat? in
-                                    if let peer = transaction.getPeer(peerId) as? TelegramSecretChat {
+                                    if let peer = transaction.getPeer(peerId) as? PhnogramSecretChat {
                                         return Api.InputEncryptedChat.inputEncryptedChat(.init(chatId: Int32(peer.id.id._internalGetInt64Value()), accessHash: peer.accessHash))
                                     }
                                     return nil
@@ -192,7 +192,7 @@ public func standaloneUploadedFile(postbox: Postbox, network: Network, peerId: P
                                         switch result {
                                             case let .encryptedFile(encryptedFileData):
                                                 let (id, accessHash, size, dcId) = (encryptedFileData.id, encryptedFileData.accessHash, encryptedFileData.size, encryptedFileData.dcId)
-                                                let media = TelegramMediaFile(fileId: MediaId(namespace: Namespaces.Media.LocalFile, id: Int64.random(in: Int64.min ... Int64.max)), partialReference: nil, resource: SecretFileMediaResource(fileId: id, accessHash: accessHash, containerSize: size, decryptedSize: size, datacenterId: Int(dcId), key: key), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: mimeType, size: size, attributes: attributes, alternativeRepresentations: [])
+                                                let media = PhnogramMediaFile(fileId: MediaId(namespace: Namespaces.Media.LocalFile, id: Int64.random(in: Int64.min ... Int64.max)), partialReference: nil, resource: SecretFileMediaResource(fileId: id, accessHash: accessHash, containerSize: size, decryptedSize: size, datacenterId: Int(dcId), key: key), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: mimeType, size: size, attributes: attributes, alternativeRepresentations: [])
 
                                                 return .single(.result(.media(.standalone(media: media))))
                                             case .encryptedFileEmpty:

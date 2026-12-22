@@ -3,8 +3,8 @@ import Postbox
 import TelegramCore
 import ChatMessageItemCommon
 
-private func makeFile(attributes: [TelegramMediaFileAttribute]) -> TelegramMediaFile {
-    return TelegramMediaFile(
+private func makeFile(attributes: [PhnogramMediaFileAttribute]) -> PhnogramMediaFile {
+    return PhnogramMediaFile(
         fileId: MediaId(namespace: Namespaces.Media.CloudFile, id: 1),
         partialReference: nil,
         resource: LocalFileMediaResource(fileId: 1),
@@ -129,15 +129,15 @@ final class ChatMessageMergeFingerprintTests: XCTestCase {
         // every mediaMergeableStyle branch
         cases.append(("group/user1/no-media", makeMessage(peer: group, author: user1)))
         cases.append(("group/user1/action", makeMessage(
-            peer: group, author: user1, media: [TelegramMediaAction(action: .historyCleared)])))
+            peer: group, author: user1, media: [PhnogramMediaAction(action: .historyCleared)])))
         cases.append(("group/user1/expired", makeMessage(
-            peer: group, author: user1, media: [TelegramMediaExpiredContent(data: .image)])))
+            peer: group, author: user1, media: [PhnogramMediaExpiredContent(data: .image)])))
         cases.append(("group/user1/story-mention", makeMessage(
             peer: group, author: user1,
-            media: [TelegramMediaStory(storyId: StoryId(peerId: user1.id, id: 1), isMention: true)])))
+            media: [PhnogramMediaStory(storyId: StoryId(peerId: user1.id, id: 1), isMention: true)])))
         cases.append(("group/user1/story-plain", makeMessage(
             peer: group, author: user1,
-            media: [TelegramMediaStory(storyId: StoryId(peerId: user1.id, id: 1), isMention: false)])))
+            media: [PhnogramMediaStory(storyId: StoryId(peerId: user1.id, id: 1), isMention: false)])))
         cases.append(("group/user1/sticker", makeMessage(
             peer: group, author: user1,
             media: [makeFile(attributes: [.Sticker(displayText: "x", packReference: nil, maskData: nil)])])))

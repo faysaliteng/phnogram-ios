@@ -21,7 +21,7 @@ import XCTest
 ///
 /// **Why this is the last member of the plain-vs-structural cluster and not a fresh bug.** The
 /// differential corpus aims every `set-selection`/`replace-range` transaction with
-/// `IDTelegramPositionForCharacterIndex` (`Tests/DifferentialSupport/IDTelegramCharacterAxis.m`),
+/// `IDPhnogramPositionForCharacterIndex` (`Tests/DifferentialSupport/IDTelegramCharacterAxis.m`),
 /// which walks `positionFromPosition:offset:1` and takes the FIRST position whose character index
 /// equals the target — its own doc comment asserting that stepping "skips the non-renderable slots
 /// exactly as the editor does" and that the map is "monotone and injective over these positions".
@@ -65,7 +65,7 @@ final class IDBackendRenderablePositionSteppingTests: XCTestCase {
         return ((canvas.text(in: r) ?? "") as NSString).length
     }
 
-    /// `IDTelegramPositionForCharacterIndex` (`IDTelegramCharacterAxis.m`) verbatim in Swift — the
+    /// `IDPhnogramPositionForCharacterIndex` (`IDTelegramCharacterAxis.m`) verbatim in Swift — the
     /// corpus driver's aim. Reproduced rather than called so this suite needs no ObjC test bridge;
     /// the walk, the termination rule and the "first match wins" rule are identical.
     private func positionForCharacterIndex(_ canvas: DocumentCanvasView, _ index: Int) -> UITextPosition? {

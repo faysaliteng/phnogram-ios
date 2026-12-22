@@ -392,7 +392,7 @@ extension LegacyRichTextInputBackend {
     /// the silent no-op it always was — no report, no document-client touch, matching D15 verbatim.
     ///
     /// FIX ROUND 1 (task-22i-review.md Major 2 / Focal Point 2, disclosed rather than removed):
-    /// `.unsupportedOperation` is NOT exclusive to this producer. `TelegramDocumentInputClient
+    /// `.unsupportedOperation` is NOT exclusive to this producer. `PhnogramDocumentInputClient
     /// .commitPreparedMutation` (`Clients/TelegramDocumentInputClient.swift`) already emits the same
     /// case for a foreign/already-consumed preparation token. The two do not collide TODAY only
     /// because `runMutation` (`+Mutation.swift`) forwards a `RichTextInputMutationResult.disposition`
@@ -431,7 +431,7 @@ extension LegacyRichTextInputBackend {
             // whose contract is "no behaviour change". It is the one such change, it is strictly more
             // correct, and it is unobservable in this tree: the value reaches only
             // `backendDidRejectMutation`, whose real implementation
-            // (`TelegramLifecycleInputClient`) is `{}` — "no rejection concept exists today". Recorded
+            // (`PhnogramLifecycleInputClient`) is `{}` — "no rejection concept exists today". Recorded
             // because "no behaviour change" claims are worth less when the exceptions go unlisted.
             let mutation = RichTextInputMutation.insertText(
                 text: NSAttributedString(string: joinedText),

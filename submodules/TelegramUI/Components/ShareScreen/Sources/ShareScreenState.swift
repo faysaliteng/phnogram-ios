@@ -113,7 +113,7 @@ final class ShareScreenState {
             return channel.linkedMonoforumId
         })
         self.displayPeersDisposable.set((self.context.engine.data.subscribe(
-            EngineDataMap(linkedIds.map(TelegramEngine.EngineData.Item.Peer.Peer.init(id:)))
+            EngineDataMap(linkedIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init(id:)))
         ) |> deliverOnMainQueue).start(next: { [weak self] peers in
             guard let self else { return }
             let displayPeers = peers.compactMapValues { $0 }
@@ -131,8 +131,8 @@ final class ShareScreenState {
             self.context.account.viewTracker.refreshCanSendMessagesForPeerIds(peerIds: Array(refreshIds))
         }
         self.requirementsDisposable.set((self.context.engine.data.subscribe(
-            EngineDataMap(ids.map(TelegramEngine.EngineData.Item.Peer.IsPremiumRequiredForMessaging.init(id:))),
-            EngineDataMap(ids.map(TelegramEngine.EngineData.Item.Peer.SendPaidMessageStars.init(id:)))
+            EngineDataMap(ids.map(PhnogramEngine.EngineData.Item.Peer.IsPremiumRequiredForMessaging.init(id:))),
+            EngineDataMap(ids.map(PhnogramEngine.EngineData.Item.Peer.SendPaidMessageStars.init(id:)))
         ) |> deliverOnMainQueue).start(next: { [weak self] premium, stars in
             guard let self else { return }
             var changed = false
@@ -201,8 +201,8 @@ final class ShareScreenState {
             let ids = peers.map(\.id)
             let presenceIds = self.presenceIds(peers)
             detailsDisposable.set((self.context.engine.data.subscribe(
-                EngineDataMap(Set(presenceIds.values).map(TelegramEngine.EngineData.Item.Peer.Presence.init)),
-                EngineDataMap(ids.map(TelegramEngine.EngineData.Item.Peer.ParticipantCount.init))
+                EngineDataMap(Set(presenceIds.values).map(PhnogramEngine.EngineData.Item.Peer.Presence.init)),
+                EngineDataMap(ids.map(PhnogramEngine.EngineData.Item.Peer.ParticipantCount.init))
             ) |> deliverOnMainQueue).start(next: { [weak self] presences, counts in
                 self?.applyDetails(ids: ids, presenceIds: presenceIds, presences: presences, counts: counts)
             }))
@@ -238,7 +238,7 @@ final class ShareScreenState {
 
     init(context: AccountContext) {
         self.context = context
-        self.accountPeerDisposable.set((context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+        self.accountPeerDisposable.set((context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
         |> deliverOnMainQueue).start(next: { [weak self] accountPeer in
             guard let self else { return }
             if self.accountPeer != accountPeer {
@@ -322,14 +322,14 @@ final class ShareScreenState {
         // Navigation starts on the tap; database updates only populate the page.
         self.changed(animated: true)
         self.communityDisposable.set((self.context.engine.data.subscribe(
-            TelegramEngine.EngineData.Item.Peer.CachedData(id: peer.id)
+            PhnogramEngine.EngineData.Item.Peer.CachedData(id: peer.id)
         ) |> mapToSignal { [weak self] cachedData -> Signal<([EnginePeer], [EnginePeer.Id: Int], Bool), NoError> in
             guard let self, let data = cachedData as? CachedCommunityData else { return .single(([], [:], true)) }
             let ids = data.linkedPeers.map(\.peerId)
             return self.context.engine.data.subscribe(
-                EngineDataMap(ids.map(TelegramEngine.EngineData.Item.Peer.Peer.init(id:))),
-                EngineDataMap(ids.map(TelegramEngine.EngineData.Item.Messages.TopMessage.init(id:))),
-                EngineDataMap(ids.map(TelegramEngine.EngineData.Item.Peer.ParticipantCount.init(id:)))
+                EngineDataMap(ids.map(PhnogramEngine.EngineData.Item.Peer.Peer.init(id:))),
+                EngineDataMap(ids.map(PhnogramEngine.EngineData.Item.Messages.TopMessage.init(id:))),
+                EngineDataMap(ids.map(PhnogramEngine.EngineData.Item.Peer.ParticipantCount.init(id:)))
             )
             |> map { peers, topMessages, counts in
                 let joinedPeers = ids.compactMap { peers[$0] ?? nil }.filter { peer in
@@ -610,8 +610,8 @@ final class ShareScreenState {
             let ids = self.peers.map(\.id)
             let presenceIds = self.presenceIds(self.peers)
             self.detailsDisposable.set((context.engine.data.subscribe(
-                EngineDataMap(Set(presenceIds.values).map(TelegramEngine.EngineData.Item.Peer.Presence.init)),
-                EngineDataMap(ids.map(TelegramEngine.EngineData.Item.Peer.ParticipantCount.init))
+                EngineDataMap(Set(presenceIds.values).map(PhnogramEngine.EngineData.Item.Peer.Presence.init)),
+                EngineDataMap(ids.map(PhnogramEngine.EngineData.Item.Peer.ParticipantCount.init))
             ) |> deliverOnMainQueue).start(next: { [weak self] presences, counts in
                 guard let self, self.generation == generation else { return }
                 self.applyDetails(ids: ids, presenceIds: presenceIds, presences: presences, counts: counts)

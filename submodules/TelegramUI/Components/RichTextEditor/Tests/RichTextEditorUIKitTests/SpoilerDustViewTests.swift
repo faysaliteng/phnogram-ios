@@ -12,7 +12,7 @@ final class SpoilerDustViewTests: XCTestCase {
     }
 
     func test_realSpeckleAsset_isBundled() {
-        // Telegram's actual 4x4 particle texture must ship in the UIKit resource bundle — it's what makes the
+        // Phnogram's actual 4x4 particle texture must ship in the UIKit resource bundle — it's what makes the
         // dust read as fine shimmer instead of coarse blobs. A missing resource silently falls back to a dot.
         XCTAssertNotNil(SpoilerDustView.bundledSpeckleForTesting,
                         "textSpeckle_Normal.png must be bundled via Package.swift resources")

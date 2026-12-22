@@ -27,7 +27,7 @@ private func sharedSetupProfilePhotoUpload(context: AccountContext, image: UIIma
     
     let resource = LocalFileMediaResource(fileId: Int64.random(in: Int64.min ... Int64.max))
     context.engine.resources.storeResourceData(id: EngineMediaResource.Id(resource.id), data: data)
-    let representation = TelegramMediaImageRepresentation(dimensions: PixelDimensions(width: 640, height: 640), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: mode == .custom)
+    let representation = PhnogramMediaImageRepresentation(dimensions: PixelDimensions(width: 640, height: 640), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: mode == .custom)
     
     let _ = representation
     
@@ -87,7 +87,7 @@ public extension PeerInfoScreenImpl {
     ) {
         let avatarClipStyle = mediaEditorAvatarClipStyle(peer: peer)
         
-        let emojiMarkup: TelegramMediaImage.EmojiMarkup? = nil
+        let emojiMarkup: PhnogramMediaImage.EmojiMarkup? = nil
         
         let mode: PeerInfoAvatarEditingMode = .generic
             
@@ -358,7 +358,7 @@ public extension PeerInfoScreenImpl {
         let context = context
         
         var exportsVideo = false
-        let videoResource: Signal<TelegramMediaResource?, UploadPeerPhotoError>
+        let videoResource: Signal<PhnogramMediaResource?, UploadPeerPhotoError>
         if uploadVideo, let video, let values {
             var exportSubject: Signal<(MediaEditorVideoExport.Subject, Double), NoError>?
             switch video {
@@ -401,7 +401,7 @@ public extension PeerInfoScreenImpl {
                 videoResource = exportSubject
                 |> castError(UploadPeerPhotoError.self)
                 |> mapToSignal { exportSubject, duration in
-                    return Signal<TelegramMediaResource?, UploadPeerPhotoError> { subscriber in
+                    return Signal<PhnogramMediaResource?, UploadPeerPhotoError> { subscriber in
                         let configuration = recommendedVideoExportConfiguration(values: values, duration: duration, forceFullHd: true, frameRate: 60.0, isAvatar: true)
                         let tempFile = EngineTempBox.shared.tempFile(fileName: "video.mp4")
                         let videoExport = MediaEditorVideoExport(postbox: context.account.postbox, subject: exportSubject, configuration: configuration, outputPath: tempFile.path, textScale: 2.0)
@@ -411,7 +411,7 @@ public extension PeerInfoScreenImpl {
                             case .completed:
                                 if let data = try? Data(contentsOf: URL(fileURLWithPath: tempFile.path), options: .mappedIfSafe) {
                                     let resource = LocalFileMediaResource(fileId: Int64.random(in: Int64.min ... Int64.max))
-                                    TelegramEngine(account: account).resources.storeResourceData(id: EngineMediaResource.Id(resource.id), data: data, synchronous: true)
+                                    PhnogramEngine(account: account).resources.storeResourceData(id: EngineMediaResource.Id(resource.id), data: data, synchronous: true)
                                     subscriber.putNext(resource)
                                     subscriber.putCompletion()
                                 }
@@ -514,7 +514,7 @@ extension PeerInfoScreenImpl {
         let avatarClipStyle = mediaEditorAvatarClipStyle(peer: peer)
         
         var currentIsVideo = false
-        var emojiMarkup: TelegramMediaImage.EmojiMarkup?
+        var emojiMarkup: PhnogramMediaImage.EmojiMarkup?
         let item = self.controllerNode.headerNode.avatarListNode.listContainerNode.currentItemNode?.item
         if let item = item, case let .image(_, _, videoRepresentations, _, _, emojiMarkupValue) = item {
             currentIsVideo = !videoRepresentations.isEmpty
@@ -524,7 +524,7 @@ extension PeerInfoScreenImpl {
         let _ = currentIsVideo
         
         let _ = (self.context.engine.data.get(
-            TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)
+            PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
         )
         |> deliverOnMainQueue).startStandalone(next: { [weak self] peer in
             guard let self, let peer else {
@@ -839,7 +839,7 @@ extension PeerInfoScreenImpl {
         
         let resource = LocalFileMediaResource(fileId: Int64.random(in: Int64.min ... Int64.max))
         self.context.engine.resources.storeResourceData(id: EngineMediaResource.Id(resource.id), data: data)
-        let representation = TelegramMediaImageRepresentation(dimensions: PixelDimensions(width: 640, height: 640), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: mode == .custom)
+        let representation = PhnogramMediaImageRepresentation(dimensions: PixelDimensions(width: 640, height: 640), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: mode == .custom)
         
         if [.suggest, .fallback].contains(mode) {
         } else {
@@ -929,7 +929,7 @@ extension PeerInfoScreenImpl {
             if case .complete = result {
                 dismissStatus?()
                 
-                let _ = (strongSelf.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: strongSelf.avatarPeerId))
+                let _ = (strongSelf.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: strongSelf.avatarPeerId))
                 |> deliverOnMainQueue).startStandalone(next: { [weak self] peer in
                     if let strongSelf = self, let peer {
                         switch mode {
@@ -983,7 +983,7 @@ extension PeerInfoScreenImpl {
         let account = self.context.account
         let context = self.context
         
-        let videoResource: Signal<TelegramMediaResource?, UploadPeerPhotoError>
+        let videoResource: Signal<PhnogramMediaResource?, UploadPeerPhotoError>
         if uploadVideo, let video, let values {
             var exportSubject: Signal<(MediaEditorVideoExport.Subject, Double), NoError>?
             switch video {
@@ -1025,7 +1025,7 @@ extension PeerInfoScreenImpl {
                 videoResource = exportSubject
                 |> castError(UploadPeerPhotoError.self)
                 |> mapToSignal { [weak self] exportSubject, duration in
-                    return Signal<TelegramMediaResource?, UploadPeerPhotoError> { [weak self] subscriber in
+                    return Signal<PhnogramMediaResource?, UploadPeerPhotoError> { [weak self] subscriber in
                         let configuration = recommendedVideoExportConfiguration(values: values, duration: duration, forceFullHd: true, frameRate: 60.0, isAvatar: true)
                         let tempFile = EngineTempBox.shared.tempFile(fileName: "video.mp4")
                         let videoExport = MediaEditorVideoExport(postbox: context.account.postbox, subject: exportSubject, configuration: configuration, outputPath: tempFile.path, textScale: 2.0)
@@ -1038,7 +1038,7 @@ extension PeerInfoScreenImpl {
                             case .completed:
                                 if let data = try? Data(contentsOf: URL(fileURLWithPath: tempFile.path), options: .mappedIfSafe) {
                                     let resource = LocalFileMediaResource(fileId: Int64.random(in: Int64.min ... Int64.max))
-                                    TelegramEngine(account: account).resources.storeResourceData(id: EngineMediaResource.Id(resource.id), data: data, synchronous: true)
+                                    PhnogramEngine(account: account).resources.storeResourceData(id: EngineMediaResource.Id(resource.id), data: data, synchronous: true)
                                     subscriber.putNext(resource)
                                     subscriber.putCompletion()
                                 }
@@ -1129,7 +1129,7 @@ extension PeerInfoScreenImpl {
             if case .complete = result {
                 dismissStatus?()
                 
-                let _ = (strongSelf.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: strongSelf.avatarPeerId))
+                let _ = (strongSelf.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: strongSelf.avatarPeerId))
                 |> deliverOnMainQueue).startStandalone(next: { [weak self] peer in
                     if let strongSelf = self, let peer {
                         switch mode {
@@ -1187,9 +1187,9 @@ extension PeerInfoScreenImpl {
         let account = self.context.account
         let context = self.context
         
-        let videoResource: Signal<TelegramMediaResource?, UploadPeerPhotoError>
+        let videoResource: Signal<PhnogramMediaResource?, UploadPeerPhotoError>
         if uploadVideo {
-            videoResource = Signal<TelegramMediaResource?, UploadPeerPhotoError> { [weak self] subscriber in
+            videoResource = Signal<PhnogramMediaResource?, UploadPeerPhotoError> { [weak self] subscriber in
                 let entityRenderer: LegacyPaintEntityRenderer? = adjustments.flatMap { adjustments in
                     if let paintingData = adjustments.paintingData, paintingData.hasAnimation {
                         return LegacyPaintEntityRenderer(postbox: account.postbox, adjustments: adjustments)
@@ -1228,7 +1228,7 @@ extension PeerInfoScreenImpl {
                 let signalDisposable = signal.start(next: { next in
                     if let result = next as? TGMediaVideoConversionResult {
                         if let image = result.coverImage, let data = image.jpegData(compressionQuality: 0.7) {
-                            TelegramEngine(account: account).resources.storeResourceData(id: EngineMediaResource.Id(photoResource.id), data: data)
+                            PhnogramEngine(account: account).resources.storeResourceData(id: EngineMediaResource.Id(photoResource.id), data: data)
                         }
                         
                         if let timestamp = videoStartTimestamp {
@@ -1238,13 +1238,13 @@ extension PeerInfoScreenImpl {
                         var value = stat()
                         if stat(result.fileURL.path, &value) == 0 {
                             if let data = try? Data(contentsOf: result.fileURL) {
-                                let resource: TelegramMediaResource
+                                let resource: PhnogramMediaResource
                                 if let liveUploadData = result.liveUploadData as? LegacyLiveUploadInterfaceResult {
                                     resource = LocalFileMediaResource(fileId: liveUploadData.id)
                                 } else {
                                     resource = LocalFileMediaResource(fileId: Int64.random(in: Int64.min ... Int64.max))
                                 }
-                                TelegramEngine(account: account).resources.storeResourceData(id: EngineMediaResource.Id(resource.id), data: data, synchronous: true)
+                                PhnogramEngine(account: account).resources.storeResourceData(id: EngineMediaResource.Id(resource.id), data: data, synchronous: true)
                                 subscriber.putNext(resource)
                                 
                                 EngineTempBox.shared.dispose(tempFile)
@@ -1338,7 +1338,7 @@ extension PeerInfoScreenImpl {
             if case .complete = result {
                 dismissStatus?()
                 
-                let _ = (strongSelf.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: strongSelf.avatarPeerId))
+                let _ = (strongSelf.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: strongSelf.avatarPeerId))
                 |> deliverOnMainQueue).startStandalone(next: { [weak self] peer in
                     if let strongSelf = self, let peer {
                         switch mode {

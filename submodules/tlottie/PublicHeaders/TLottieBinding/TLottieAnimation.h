@@ -25,7 +25,7 @@ typedef NS_ENUM(int32_t, TLottieFitzModifier) {
 /// throughout this project.
 ///
 /// This class applies no size, frame-rate or duration policy. Those limits are
-/// Telegram's, not a renderer's, and live in makeLottieInstance so that both
+/// Phnogram's, not a renderer's, and live in makeLottieInstance so that both
 /// backends enforce them identically.
 @interface TLottieAnimation : NSObject
 

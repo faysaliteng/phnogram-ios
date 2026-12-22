@@ -200,7 +200,7 @@ final class AuthorizationSequenceSignUpController: ViewController {
                         dismissImpl?()
                     })
                 ], actionLayout: .vertical, dismissOnOutsideTap: true)
-                contentNode.textAttributeAction = (NSAttributedString.Key(rawValue: TelegramTextAttributes.URL), { value in
+                contentNode.textAttributeAction = (NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL), { value in
                     if let value = value as? String {
                         strongSelf.openUrl?(value)
                     }

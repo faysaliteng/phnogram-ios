@@ -143,10 +143,10 @@ private func newsBubbleMessage(_ message: EngineMessage, cutLength: Int?) -> Eng
 /// so Show more stands between the text and the preview rather than under it. nil when the message has no preview.
 private func newsCollapsedMessageParts(_ message: EngineMessage, cutLength: Int) -> (text: EngineMessage, preview: EngineMessage)? {
     let raw = message._asMessage()
-    guard let webpage = raw.media.first(where: { $0 is TelegramMediaWebpage }) else {
+    guard let webpage = raw.media.first(where: { $0 is PhnogramMediaWebpage }) else {
         return nil
     }
-    let text = newsBubbleMessage(EngineMessage(raw.withUpdatedMedia(raw.media.filter { !($0 is TelegramMediaWebpage) })), cutLength: cutLength)
+    let text = newsBubbleMessage(EngineMessage(raw.withUpdatedMedia(raw.media.filter { !($0 is PhnogramMediaWebpage) })), cutLength: cutLength)
     let preview = newsBubbleMessage(EngineMessage(raw.withUpdatedText("").withUpdatedMedia([webpage]).withUpdatedAttributes(raw.attributes.filter { !($0 is TextEntitiesMessageAttribute) })), cutLength: nil)
     return (text, preview)
 }

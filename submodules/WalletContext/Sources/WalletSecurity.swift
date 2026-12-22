@@ -17,7 +17,7 @@ public struct WalletSecretEnvelope: Codable, Equatable, Sendable {
         let secretId = UUID().uuidString
         var dek = try random(32)
         defer { dek.resetBytes(in: 0 ..< dek.count) }
-        return try access.withDerivedKey(namespace: vaultId, domain: "telegram.wallet.dek.v1") { key in
+        return try access.withDerivedKey(namespace: vaultId, domain: "phnogram.wallet.dek.v1") { key in
             WalletSecretEnvelope(version: 1, vaultId: vaultId, secretId: secretId,
                 wrappedDek: try seal(dek, key: key, context: "dek.v1:\(vaultId):\(secretId)"),
                 ciphertext: try seal(secret, key: dek, context: "secret.v1:\(vaultId):\(secretId)"))
@@ -27,7 +27,7 @@ public struct WalletSecretEnvelope: Codable, Equatable, Sendable {
     public func decrypt(vaultId: String, access: PasscodeSession) throws -> Data {
         guard self.version == 1, self.vaultId == vaultId, !self.secretId.isEmpty else { throw PasscodeError.corrupted }
         guard #available(macOS 11.0, *) else { throw PasscodeError.unavailable }
-        return try access.withDerivedKey(namespace: vaultId, domain: "telegram.wallet.dek.v1") { key in
+        return try access.withDerivedKey(namespace: vaultId, domain: "phnogram.wallet.dek.v1") { key in
             var dek = try Self.open(self.wrappedDek, key: key, context: "dek.v1:\(vaultId):\(self.secretId)")
             defer { dek.resetBytes(in: 0 ..< dek.count) }
             return try Self.open(self.ciphertext, key: dek, context: "secret.v1:\(vaultId):\(self.secretId)")

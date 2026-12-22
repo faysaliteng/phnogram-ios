@@ -32,7 +32,7 @@ private enum CommunityAddChatsMode: Equatable {
     case allMembers
     case onlyAdmins
 
-    init(defaultBannedRights: TelegramChatBannedRights?) {
+    init(defaultBannedRights: PhnogramChatBannedRights?) {
         if defaultBannedRights?.flags.contains(.banManageLinkedPeers) == true {
             self = .onlyAdmins
         } else {
@@ -46,7 +46,7 @@ private enum CommunityEditSaveError {
 }
 
 private struct CommunityPendingPeerAvatar {
-    let previewRepresentation: TelegramMediaImageRepresentation
+    let previewRepresentation: PhnogramMediaImageRepresentation
     let isLoadingPreview: Bool
     let uploadedPhoto: Signal<UploadedPeerPhotoData, NoError>
     let uploadedVideo: Signal<UploadedPeerPhotoData?, NoError>?
@@ -55,14 +55,14 @@ private struct CommunityPendingPeerAvatar {
 }
 
 private enum CommunityCreateAvatarSetup {
-    private static func makePhotoRepresentation(context: AccountContext, image: UIImage) -> (LocalFileMediaResource, TelegramMediaImageRepresentation)? {
+    private static func makePhotoRepresentation(context: AccountContext, image: UIImage) -> (LocalFileMediaResource, PhnogramMediaImageRepresentation)? {
         guard let data = image.jpegData(compressionQuality: 0.6) else {
             return nil
         }
         
         let resource = LocalFileMediaResource(fileId: Int64.random(in: Int64.min ... Int64.max))
         context.engine.resources.storeResourceData(id: EngineMediaResource.Id(resource.id), data: data)
-        let representation = TelegramMediaImageRepresentation(
+        let representation = PhnogramMediaImageRepresentation(
             dimensions: PixelDimensions(width: 640, height: 640),
             resource: resource,
             progressiveSizes: [],
@@ -178,7 +178,7 @@ private enum CommunityCreateAvatarSetup {
         
         let videoResource = exportSubject
         |> castError(UploadPeerPhotoError.self)
-        |> mapToSignal { exportSubject, duration -> Signal<TelegramMediaResource?, UploadPeerPhotoError> in
+        |> mapToSignal { exportSubject, duration -> Signal<PhnogramMediaResource?, UploadPeerPhotoError> in
             return Signal { subscriber in
                 let configuration = recommendedVideoExportConfiguration(values: values, duration: duration, forceFullHd: true, frameRate: 60.0, isAvatar: true)
                 let tempFile = EngineTempBox.shared.tempFile(fileName: "video.mp4")
@@ -189,7 +189,7 @@ private enum CommunityCreateAvatarSetup {
                     case .completed:
                         if let data = try? Data(contentsOf: URL(fileURLWithPath: tempFile.path), options: .mappedIfSafe) {
                             let resource = LocalFileMediaResource(fileId: Int64.random(in: Int64.min ... Int64.max))
-                            TelegramEngine(account: account).resources.storeResourceData(id: EngineMediaResource.Id(resource.id), data: data, synchronous: true)
+                            PhnogramEngine(account: account).resources.storeResourceData(id: EngineMediaResource.Id(resource.id), data: data, synchronous: true)
                             subscriber.putNext(resource)
                             subscriber.putCompletion()
                         }
@@ -208,7 +208,7 @@ private enum CommunityCreateAvatarSetup {
         
         var completedAvatar: CommunityPendingPeerAvatar?
         let uploadedVideo = (videoResource
-        |> `catch` { _ -> Signal<TelegramMediaResource?, NoError> in
+        |> `catch` { _ -> Signal<PhnogramMediaResource?, NoError> in
             return .single(nil)
         }
         |> mapToSignal { resource -> Signal<UploadedPeerPhotoData?, NoError> in
@@ -683,7 +683,7 @@ private final class CommunityEditScreenComponent: Component {
         private var resetTitleText: String?
         private var didFocusTitleField = false
 
-        private var community: TelegramCommunity?
+        private var community: PhnogramCommunity?
         private var cachedData: CachedCommunityData?
         private var linkedPeers: [EnginePeer.Id: EnginePeer] = [:]
         private var linkedPeerCachedData: [EnginePeer.Id: EngineCachedPeerData] = [:]
@@ -837,15 +837,15 @@ private final class CommunityEditScreenComponent: Component {
             }
             component.context.account.viewTracker.forceUpdateCachedPeerData(peerId: communityId)
             self.dataDisposable = (combineLatest(
-                component.context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: communityId)),
-                component.context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.CachedData(id: communityId))
+                component.context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: communityId)),
+                component.context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.CachedData(id: communityId))
             )
             |> deliverOnMainQueue).startStrict(next: { [weak self] peer, cachedData in
                 guard let self else {
                     return
                 }
 
-                let community: TelegramCommunity?
+                let community: PhnogramCommunity?
                 if let peer {
                     switch peer {
                     case let .community(value):
@@ -893,7 +893,7 @@ private final class CommunityEditScreenComponent: Component {
             }
 
             self.linkedPeersDisposable.set((component.context.engine.data.subscribe(
-                EngineDataMap(ids.map(TelegramEngine.EngineData.Item.Peer.Peer.init(id:)))
+                EngineDataMap(ids.map(PhnogramEngine.EngineData.Item.Peer.Peer.init(id:)))
             )
             |> deliverOnMainQueue).startStrict(next: { [weak self] peersById in
                 guard let self else {
@@ -910,7 +910,7 @@ private final class CommunityEditScreenComponent: Component {
             }))
 
             self.linkedPeerDataDisposable.set((component.context.engine.data.subscribe(
-                EngineDataMap(ids.map(TelegramEngine.EngineData.Item.Peer.CachedData.init(id:)))
+                EngineDataMap(ids.map(PhnogramEngine.EngineData.Item.Peer.CachedData.init(id:)))
             )
             |> deliverOnMainQueue).startStrict(next: { [weak self] cachedDataById in
                 guard let self else {
@@ -1506,15 +1506,15 @@ private final class CommunityEditScreenComponent: Component {
             }))
         }
 
-        private func rightsWithUpdatedMode(_ mode: CommunityAddChatsMode, current: TelegramChatBannedRights?) -> TelegramChatBannedRights {
-            var flags = current?.flags ?? TelegramChatBannedRightsFlags()
+        private func rightsWithUpdatedMode(_ mode: CommunityAddChatsMode, current: PhnogramChatBannedRights?) -> PhnogramChatBannedRights {
+            var flags = current?.flags ?? PhnogramChatBannedRightsFlags()
             switch mode {
             case .allMembers:
                 flags.remove(.banManageLinkedPeers)
             case .onlyAdmins:
                 flags.insert(.banManageLinkedPeers)
             }
-            return TelegramChatBannedRights(flags: flags, untilDate: current?.untilDate ?? Int32.max)
+            return PhnogramChatBannedRights(flags: flags, untilDate: current?.untilDate ?? Int32.max)
         }
         
         private func animateTitleError() {
@@ -1988,7 +1988,7 @@ private final class CommunityEditScreenComponent: Component {
             if let community = self.community {
                 avatarPeer = EnginePeer(community)
             } else if self.isCreateMode {
-                avatarPeer = EnginePeer(TelegramCommunity(
+                avatarPeer = EnginePeer(PhnogramCommunity(
                     id: EnginePeer.Id(namespace: .max, id: EnginePeer.Id.Id._internalFromInt64Value(0)),
                     accessHash: nil,
                     title: self.trimmedTitle,

@@ -3,7 +3,7 @@ import Postbox
 @testable import TelegramCore
 @testable import TextFormat
 
-/// The composer resolves custom-emoji `TelegramMediaFile`s asynchronously and writes them back into
+/// The composer resolves custom-emoji `PhnogramMediaFile`s asynchronously and writes them back into
 /// the interface state. That write-back used to go through `ChatTextInputState(inputText:selectionRange:)`,
 /// which re-derives the content from a FLATTENED `NSAttributedString` — so the moment a sticker
 /// resolved, every heading / list / quote / table in the composer was retyped as a body paragraph.
@@ -14,8 +14,8 @@ import Postbox
 final class ChatInputContentCustomEmojiTests: XCTestCase {
     private let fileId: Int64 = 12345
 
-    private func file(_ id: Int64) -> TelegramMediaFile {
-        return TelegramMediaFile(
+    private func file(_ id: Int64) -> PhnogramMediaFile {
+        return PhnogramMediaFile(
             fileId: MediaId(namespace: Namespaces.Media.CloudFile, id: id),
             partialReference: nil,
             resource: EmptyMediaResource(),
@@ -29,7 +29,7 @@ final class ChatInputContentCustomEmojiTests: XCTestCase {
         )
     }
 
-    private func emojiRun(_ id: Int64, file: TelegramMediaFile? = nil) -> ChatInputRun {
+    private func emojiRun(_ id: Int64, file: PhnogramMediaFile? = nil) -> ChatInputRun {
         var attributes = ChatInputInlineAttributes()
         attributes.entity = .customEmoji(fileId: id, file: file, enableAnimation: true)
         return ChatInputRun(text: "\u{FFFC}", attributes: attributes)

@@ -3,7 +3,7 @@ import CoreGraphics
 @testable import WebPKit
 
 final class WebPDecoderTests: XCTestCase {
-    func testDecodesRealTelegramWebp() throws {
+    func testDecodesRealPhnogramWebp() throws {
         let url = Bundle.module.url(forResource: "sticker_raster", withExtension: "webp")!
         let cgImage = WebPDecoder.decode(url: url)
         let img = try XCTUnwrap(cgImage)

@@ -14,7 +14,7 @@ final class ChatContextResultWidgetTests: XCTestCase {
     }
 
     private func widgetResultMessage(publicData: String = "p", caption: String = "Play") -> ChatContextResultMessage {
-        let media = TelegramMediaWidget(width: 300, height: 0, payload: Data([1, 2, 3]), chatData: Data("c".utf8), publicData: Data(publicData.utf8), publicDataHash: 7, widgetId: 42)
+        let media = PhnogramMediaWidget(width: 300, height: 0, payload: Data([1, 2, 3]), chatData: Data("c".utf8), publicData: Data(publicData.utf8), publicDataHash: 7, widgetId: 42)
         return .widget(media: media, caption: caption, entities: TextEntitiesMessageAttribute(entities: [MessageTextEntity(range: 0 ..< 4, type: .Bold)]), replyMarkup: ReplyMarkupMessageAttribute(rows: [], flags: [], placeholder: nil))
     }
 
@@ -75,7 +75,7 @@ final class ChatContextResultWidgetTests: XCTestCase {
             return XCTFail("not a message")
         }
         XCTAssertEqual(text, "Play")
-        let widget = try XCTUnwrap(mediaReference?.media as? TelegramMediaWidget)
+        let widget = try XCTUnwrap(mediaReference?.media as? PhnogramMediaWidget)
         XCTAssertTrue(widget.isEqual(to: resultMedia))
         XCTAssertFalse(widget.isCopy)
         XCTAssertFalse(widget.canQuery)

@@ -25,7 +25,7 @@
 			<string>INSearchForMessagesIntent</string>
 			<key>IntentExamples</key>
 			<array>
-				<string>Telegramdagi o‘qilmagan xabarlarimni o‘qib ber</string>
+				<string>Phnogramdagi o‘qilmagan xabarlarimni o‘qib ber</string>
 			</array>
 		</dict>
 		<dict>
@@ -33,7 +33,7 @@
 			<string>INSetMessageAttributeIntent</string>
 			<key>IntentExamples</key>
 			<array>
-				<string>Telegramdagi xabarlarimni o‘qilgan deb belgilab qo‘y</string>
+				<string>Phnogramdagi xabarlarimni o‘qilgan deb belgilab qo‘y</string>
 			</array>
 		</dict>
 		<dict>
@@ -41,7 +41,7 @@
 			<string>INSearchCallHistoryIntent</string>
 			<key>IntentExamples</key>
 			<array>
-				<string>Telegramdagi javobsiz qo‘ng‘iroqlarimni ko‘rsat</string>
+				<string>Phnogramdagi javobsiz qo‘ng‘iroqlarimni ko‘rsat</string>
 			</array>
 		</dict>
 	</array>

@@ -124,7 +124,7 @@ public extension Stories {
         public let mediaAreas: [MediaArea]
         public let text: String
         public let entities: [MessageTextEntity]
-        public let embeddedStickers: [TelegramMediaFile]
+        public let embeddedStickers: [PhnogramMediaFile]
         public let pin: Bool
         public let privacy: EngineStoryPrivacy
         public let isForwardingDisabled: Bool
@@ -132,7 +132,7 @@ public extension Stories {
         public let randomId: Int64
         public let forwardInfo: PendingForwardInfo?
         public let folders: [Int64]
-        public let music: TelegramMediaFile?
+        public let music: PhnogramMediaFile?
         public let uploadInfo: StoryUploadInfo?
         
         public init(
@@ -143,7 +143,7 @@ public extension Stories {
             mediaAreas: [MediaArea],
             text: String,
             entities: [MessageTextEntity],
-            embeddedStickers: [TelegramMediaFile],
+            embeddedStickers: [PhnogramMediaFile],
             pin: Bool,
             privacy: EngineStoryPrivacy,
             isForwardingDisabled: Bool,
@@ -151,7 +151,7 @@ public extension Stories {
             randomId: Int64,
             forwardInfo: PendingForwardInfo?,
             folders: [Int64],
-            music: TelegramMediaFile?,
+            music: PhnogramMediaFile?,
             uploadInfo: StoryUploadInfo?
         ) {
             self.target = target
@@ -189,7 +189,7 @@ public extension Stories {
             
             let stickersData = try container.decode(Data.self, forKey: .embeddedStickers)
             let stickersDecoder = PostboxDecoder(buffer: MemoryBuffer(data: stickersData))
-            self.embeddedStickers = (try? stickersDecoder.decodeObjectArrayWithCustomDecoderForKey("stickers", decoder: { TelegramMediaFile(decoder: $0) })) ?? []
+            self.embeddedStickers = (try? stickersDecoder.decodeObjectArrayWithCustomDecoderForKey("stickers", decoder: { PhnogramMediaFile(decoder: $0) })) ?? []
             
             self.pin = try container.decode(Bool.self, forKey: .pin)
             self.privacy = try container.decode(EngineStoryPrivacy.self, forKey: .privacy)
@@ -202,7 +202,7 @@ public extension Stories {
             self.folders = try container.decodeIfPresent([Int64].self, forKey: .folders) ?? []
             
             if let musicData = try container.decodeIfPresent(Data.self, forKey: .music) {
-                self.music = PostboxDecoder(buffer: MemoryBuffer(data: musicData)).decodeRootObject() as? TelegramMediaFile
+                self.music = PostboxDecoder(buffer: MemoryBuffer(data: musicData)).decodeRootObject() as? PhnogramMediaFile
             } else {
                 self.music = nil
             }

@@ -101,7 +101,7 @@ extension DocumentCanvasView {
         return selFrom < gEnd && selTo > gStart
     }
 
-    /// Per-word rects within the run (Telegram's `spoilerWords`) so particles sit where ink is. Falls back to
+    /// Per-word rects within the run (Phnogram's `spoilerWords`) so particles sit where ink is. Falls back to
     /// the line rects for a whitespace-only spoiler. Unscrolled canvas coords.
     private func spoilerWordRects(in region: LeafTextRegion, localRange: NSRange) -> [CGRect] {
         let s = region.layout.attributedString.string as NSString
@@ -181,7 +181,7 @@ extension DocumentCanvasView {
         }
     }
 
-    /// The dust tint. Telegram colours the dust with the theme's SECONDARY text colour, not the primary text
+    /// The dust tint. Phnogram colours the dust with the theme's SECONDARY text colour, not the primary text
     /// colour (`spoilerEffectColor: messageTheme.secondaryTextColor` in `ChatMessageTextBubbleContentNode`) —
     /// a muted grey, which is why the dust reads as soft shimmer rather than heavy ink. `.secondaryLabel` is
     /// the system equivalent.

@@ -61,7 +61,7 @@ public final class MediaPreuploadNeeds {
     }
 }
 
-public extension TelegramEngine.Messages {
+public extension PhnogramEngine.Messages {
     /// Create a need-set. Hold it for as long as the content that references the media is live;
     /// releasing it (or letting it deinit) releases every need it holds.
     func makeMediaPreuploadNeeds() -> MediaPreuploadNeeds {

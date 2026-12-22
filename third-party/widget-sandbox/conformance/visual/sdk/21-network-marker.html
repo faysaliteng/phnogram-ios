@@ -20,7 +20,7 @@
     l.appendChild(d);
   }
   return {
-    TW: typeof TelegramWidget !== 'undefined' ? TelegramWidget : null,
+    TW: typeof PhnogramWidget !== 'undefined' ? PhnogramWidget : null,
     check: function (id, name, ok, d) { c.push([id, name, ok ? 'pass' : 'fail', d || '']); log(name + (d ? ' (' + d + ')' : ''), !!ok); pub(); },
     log: log,
     target: function (n, id) { tg[n] = id; },

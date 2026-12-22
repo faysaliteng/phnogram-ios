@@ -55,7 +55,7 @@ private func appsEntryId() -> ItemCacheEntryId {
 func _internal_requestRecommendedChannels(account: Account, peerId: EnginePeer.Id?, forceUpdate: Bool) -> Signal<Never, NoError> {
     return account.postbox.transaction { transaction -> (Peer?, Bool) in
         if let peerId {
-            guard let channel = transaction.getPeer(peerId) as? TelegramChannel, case .broadcast = channel.info else {
+            guard let channel = transaction.getPeer(peerId) as? PhnogramChannel, case .broadcast = channel.info else {
                 return (nil, false)
             }
             if let entry = transaction.retrieveItemCacheEntry(id: entryId(peerId: peerId))?.get(CachedRecommendedChannels.self), !entry.peerIds.isEmpty && !forceUpdate {
@@ -255,7 +255,7 @@ func _internal_recommendedChannels(account: Account, peerId: EnginePeer.Id?) -> 
             return account.postbox.transaction { transaction -> RecommendedChannels? in
                 var channels: [RecommendedChannels.Channel] = []
                 for peerId in cachedChannels.peerIds {
-                    if let peer = view.peers[peerId] as? TelegramChannel, let cachedData = transaction.getPeerCachedData(peerId: peerId) as? CachedChannelData {
+                    if let peer = view.peers[peerId] as? PhnogramChannel, let cachedData = transaction.getPeerCachedData(peerId: peerId) as? CachedChannelData {
                         if case .member = peer.participationStatus {
                         } else {
                             channels.append(RecommendedChannels.Channel(peer: EnginePeer(peer), subscribers: cachedData.participantsSummary.memberCount ?? 0))

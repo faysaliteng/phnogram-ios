@@ -12,12 +12,12 @@ private let getHistory = "messages.getHistory"
 /// clears it), a field it leaves out stays, and nothing else of the message changes; its pts is sequenced like any
 /// other, so it opens no gap. The edit is recorded, so a fill already in flight keeps it.
 final class WidgetDataUpdateTests: StateSyncTestCase {
-    private func widget(chatData: String?, publicData: String?) -> TelegramMediaWidget {
-        return TelegramMediaWidget(width: 0, height: 0, payload: Data("<p>w</p>".utf8), chatData: chatData.map { Data($0.utf8) }, publicData: publicData.map { Data($0.utf8) })
+    private func widget(chatData: String?, publicData: String?) -> PhnogramMediaWidget {
+        return PhnogramMediaWidget(width: 0, height: 0, payload: Data("<p>w</p>".utf8), chatData: chatData.map { Data($0.utf8) }, publicData: publicData.map { Data($0.utf8) })
     }
 
-    private func storedWidget(_ id: MessageId) -> TelegramMediaWidget? {
-        return self.fixture.message(id)?.media.first(where: { $0 is TelegramMediaWidget }) as? TelegramMediaWidget
+    private func storedWidget(_ id: MessageId) -> PhnogramMediaWidget? {
+        return self.fixture.message(id)?.media.first(where: { $0 is PhnogramMediaWidget }) as? PhnogramMediaWidget
     }
 
     private func push(_ update: Api.Update) {

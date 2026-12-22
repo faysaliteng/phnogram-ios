@@ -81,7 +81,7 @@ public final class LocationMapHeaderNode: ASDisplayNode {
     private let weatherButton: HighlightTrackingButton
     private var weatherEmoji: String?
     private var weatherTemperature: String?
-    private var weatherEmojiFile: TelegramMediaFile?
+    private var weatherEmojiFile: PhnogramMediaFile?
     private weak var weatherContext: AccountContext?
     private let weatherEmojiLoadDisposable = MetaDisposable()
 

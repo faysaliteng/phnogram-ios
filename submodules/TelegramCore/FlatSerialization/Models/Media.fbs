@@ -4,20 +4,20 @@ include "TelegramMediaImage.fbs";
 namespace TelegramCore;
 
 union Media_Value {
-    Media_TelegramMediaFile,
-    Media_TelegramMediaImage
+    Media_PhnogramMediaFile,
+    Media_PhnogramMediaImage
 }
 
 table Media {
     value:Media_Value (id: 1, required);
 }
 
-table Media_TelegramMediaFile {
-    file:TelegramMediaFile (id: 0, required);
+table Media_PhnogramMediaFile {
+    file:PhnogramMediaFile (id: 0, required);
 }
 
-table Media_TelegramMediaImage {
-    image:TelegramMediaImage (id: 0, required);
+table Media_PhnogramMediaImage {
+    image:PhnogramMediaImage (id: 0, required);
 }
 
 root_type Media;

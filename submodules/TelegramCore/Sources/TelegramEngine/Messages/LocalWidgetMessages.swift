@@ -54,16 +54,16 @@ public struct EngineLocalWidgetPost: Equatable {
 func _internal_localWidgetStoreMessages(posts: [EngineLocalWidgetPost], photoResources: [[LocalFileMediaResource]], peerId: PeerId, accountPeerId: PeerId, lastTimestamp: Int32) -> [StoreMessage] {
     var contents: [(text: String, media: Media, attributes: [MessageAttribute])] = []
     for (postIndex, post) in posts.enumerated() {
-        guard let compressed = TelegramMediaWidget(html: post.html, width: post.width, height: post.height) else {
+        guard let compressed = PhnogramMediaWidget(html: post.html, width: post.width, height: post.height) else {
             continue
         }
-        let widget = TelegramMediaWidget(width: compressed.width, height: compressed.height, payload: compressed.payload, isCopy: post.isCopy, canQuery: post.canQuery, backgroundQuery: post.backgroundQuery, chatData: post.chatData, publicData: post.publicData)
+        let widget = PhnogramMediaWidget(width: compressed.width, height: compressed.height, payload: compressed.payload, isCopy: post.isCopy, canQuery: post.canQuery, backgroundQuery: post.backgroundQuery, chatData: post.chatData, publicData: post.publicData)
         // widget-sandbox v0.4.0: a caption above the widget is inverted media, as the test bot sends `captionAbove`.
         contents.append((post.caption, widget, post.captionAbove ? [InvertMediaMessageAttribute()] : []))
         let resources = postIndex < photoResources.count ? photoResources[postIndex] : []
         for (photo, resource) in zip(post.photos, resources) {
-            let representation = TelegramMediaImageRepresentation(dimensions: PixelDimensions(width: photo.width, height: photo.height), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)
-            let image = TelegramMediaImage(imageId: MediaId(namespace: Namespaces.Media.LocalImage, id: Int64.random(in: Int64.min ... Int64.max)), representations: [representation], immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [])
+            let representation = PhnogramMediaImageRepresentation(dimensions: PixelDimensions(width: photo.width, height: photo.height), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)
+            let image = PhnogramMediaImage(imageId: MediaId(namespace: Namespaces.Media.LocalImage, id: Int64.random(in: Int64.min ... Int64.max)), representations: [representation], immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [])
             contents.append(("", image, []))
         }
     }

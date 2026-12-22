@@ -51,17 +51,17 @@ extension PeerReference {
 
 func forceApiInputPeer(_ peer: Peer) -> Api.InputPeer? {
     switch peer {
-    case let user as TelegramUser:
+    case let user as PhnogramUser:
         return Api.InputPeer.inputPeerUser(.init(userId: user.id.id._internalGetInt64Value(), accessHash: user.accessHash?.value ?? 0))
-    case let group as TelegramGroup:
+    case let group as PhnogramGroup:
         return Api.InputPeer.inputPeerChat(.init(chatId: group.id.id._internalGetInt64Value()))
-    case let channel as TelegramChannel:
+    case let channel as PhnogramChannel:
         if let accessHash = channel.accessHash {
             return Api.InputPeer.inputPeerChannel(.init(channelId: channel.id.id._internalGetInt64Value(), accessHash: accessHash.value))
         } else {
             return nil
         }
-    case let community as TelegramCommunity:
+    case let community as PhnogramCommunity:
         if let accessHash = community.accessHash {
             return Api.InputPeer.inputPeerChannel(.init(channelId: community.id.id._internalGetInt64Value(), accessHash: accessHash.value))
         } else {
@@ -74,17 +74,17 @@ func forceApiInputPeer(_ peer: Peer) -> Api.InputPeer? {
 
 func apiInputPeer(_ peer: Peer) -> Api.InputPeer? {
     switch peer {
-    case let user as TelegramUser where user.accessHash != nil:
+    case let user as PhnogramUser where user.accessHash != nil:
         return Api.InputPeer.inputPeerUser(.init(userId: user.id.id._internalGetInt64Value(), accessHash: user.accessHash!.value))
-    case let group as TelegramGroup:
+    case let group as PhnogramGroup:
         return Api.InputPeer.inputPeerChat(.init(chatId: group.id.id._internalGetInt64Value()))
-    case let channel as TelegramChannel:
+    case let channel as PhnogramChannel:
         if let accessHash = channel.accessHash {
             return Api.InputPeer.inputPeerChannel(.init(channelId: channel.id.id._internalGetInt64Value(), accessHash: accessHash.value))
         } else {
             return nil
         }
-    case let community as TelegramCommunity:
+    case let community as PhnogramCommunity:
         if let accessHash = community.accessHash {
             return Api.InputPeer.inputPeerChannel(.init(channelId: community.id.id._internalGetInt64Value(), accessHash: accessHash.value))
         } else {
@@ -110,7 +110,7 @@ private func apiInputPeerFromSourceMessage(_ sourceMessageId: MessageId?, transa
 
 func apiInputPeer(_ peer: Peer, sourceMessageId: MessageId?, transaction: Transaction) -> Api.InputPeer? {
     switch peer {
-    case let user as TelegramUser:
+    case let user as PhnogramUser:
         if let accessHash = user.accessHash {
             switch accessHash {
             case let .personal(value):
@@ -126,9 +126,9 @@ func apiInputPeer(_ peer: Peer, sourceMessageId: MessageId?, transaction: Transa
         } else {
             return nil
         }
-    case let group as TelegramGroup:
+    case let group as PhnogramGroup:
         return Api.InputPeer.inputPeerChat(.init(chatId: group.id.id._internalGetInt64Value()))
-    case let channel as TelegramChannel:
+    case let channel as PhnogramChannel:
         if let accessHash = channel.accessHash {
             switch accessHash {
             case let .personal(value):
@@ -144,7 +144,7 @@ func apiInputPeer(_ peer: Peer, sourceMessageId: MessageId?, transaction: Transa
         } else {
             return nil
         }
-    case let community as TelegramCommunity:
+    case let community as PhnogramCommunity:
         if let accessHash = community.accessHash {
             switch accessHash {
             case let .personal(value):
@@ -177,9 +177,9 @@ func peerIdFromApiCommunityId(_ communityId: Int64) -> PeerId {
 }
 
 func apiInputChannel(_ peer: Peer) -> Api.InputChannel? {
-    if let channel = peer as? TelegramChannel, let accessHash = channel.accessHash {
+    if let channel = peer as? PhnogramChannel, let accessHash = channel.accessHash {
         return Api.InputChannel.inputChannel(.init(channelId: channel.id.id._internalGetInt64Value(), accessHash: accessHash.value))
-    } else if let community = peer as? TelegramCommunity, let accessHash = community.accessHash {
+    } else if let community = peer as? PhnogramCommunity, let accessHash = community.accessHash {
         return Api.InputChannel.inputChannel(.init(channelId: community.id.id._internalGetInt64Value(), accessHash: accessHash.value))
     } else {
         return nil
@@ -187,7 +187,7 @@ func apiInputChannel(_ peer: Peer) -> Api.InputChannel? {
 }
 
 func apiInputDialogPeer(_ peer: Peer) -> Api.InputDialogPeer? {
-    if peer is TelegramCommunity {
+    if peer is PhnogramCommunity {
         guard let inputChannel = apiInputChannel(peer) else {
             return nil
         }
@@ -200,7 +200,7 @@ func apiInputDialogPeer(_ peer: Peer) -> Api.InputDialogPeer? {
 }
 
 func apiInputChannel(_ peer: Peer, sourceMessageId: MessageId?, transaction: Transaction) -> Api.InputChannel? {
-    if let channel = peer as? TelegramChannel {
+    if let channel = peer as? PhnogramChannel {
         if let accessHash = channel.accessHash {
             switch accessHash {
             case let .personal(value):
@@ -216,7 +216,7 @@ func apiInputChannel(_ peer: Peer, sourceMessageId: MessageId?, transaction: Tra
         } else {
             return nil
         }
-    } else if let community = peer as? TelegramCommunity {
+    } else if let community = peer as? PhnogramCommunity {
         if let accessHash = community.accessHash {
             switch accessHash {
             case let .personal(value):
@@ -238,7 +238,7 @@ func apiInputChannel(_ peer: Peer, sourceMessageId: MessageId?, transaction: Tra
 }
 
 func apiInputUser(_ peer: Peer) -> Api.InputUser? {
-    if let user = peer as? TelegramUser, let accessHash = user.accessHash {
+    if let user = peer as? PhnogramUser, let accessHash = user.accessHash {
         return Api.InputUser.inputUser(.init(userId: user.id.id._internalGetInt64Value(), accessHash: accessHash.value))
     } else {
         return nil
@@ -246,7 +246,7 @@ func apiInputUser(_ peer: Peer) -> Api.InputUser? {
 }
 
 func apiInputUser(_ peer: Peer, sourceMessageId: MessageId?, transaction: Transaction) -> Api.InputUser? {
-    guard let user = peer as? TelegramUser else {
+    guard let user = peer as? PhnogramUser else {
         return nil
     }
     if let accessHash = user.accessHash {
@@ -267,7 +267,7 @@ func apiInputUser(_ peer: Peer, sourceMessageId: MessageId?, transaction: Transa
 }
 
 func apiInputSecretChat(_ peer: Peer) -> Api.InputEncryptedChat? {
-    if let chat = peer as? TelegramSecretChat {
+    if let chat = peer as? PhnogramSecretChat {
         return Api.InputEncryptedChat.inputEncryptedChat(.init(chatId: Int32(peer.id.id._internalGetInt64Value()), accessHash: chat.accessHash))
     } else {
         return nil

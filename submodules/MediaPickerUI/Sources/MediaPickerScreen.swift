@@ -369,7 +369,7 @@ public final class MediaPickerScreenImpl: ViewController, MediaPickerScreen, Att
     public var openBoost: () -> Void = { }
     
     public var customSelection: ((MediaPickerScreenImpl, Any) -> Void)? = nil
-    public var passportCompletion: (([TelegramMediaResource]) -> Void)? = nil
+    public var passportCompletion: (([PhnogramMediaResource]) -> Void)? = nil
     
     public var createFromScratch: () -> Void = {}
     public var presentFilePicker: () -> Void = {}
@@ -1827,7 +1827,7 @@ public final class MediaPickerScreenImpl: ViewController, MediaPickerScreen, Att
             }
             let sendWhenOnlineAvailable: Signal<Bool, NoError>
             if let peer, case .user = peer, !(peer.id.namespace == Namespaces.Peer.CloudUser && peer.id.id._internalGetInt64Value() == 777000) {
-                sendWhenOnlineAvailable = context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Presence(id: peer.id))
+                sendWhenOnlineAvailable = context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Presence(id: peer.id))
                 |> map { presence -> Bool in
                     guard let presence, case let .present(until) = presence.status else {
                         return false
@@ -4413,7 +4413,7 @@ public func qrCodeMediaPickerController(
 public func passportMediaPickerController(
     context: AccountContext,
     multiple: Bool,
-    completion: @escaping ([TelegramMediaResource]) -> Void
+    completion: @escaping ([PhnogramMediaResource]) -> Void
 ) -> ViewController {
     let presentationData = context.sharedContext.currentPresentationData.with({ $0 })
     let updatedPresentationData: (PresentationData, Signal<PresentationData, NoError>) = (presentationData, context.sharedContext.presentationData)

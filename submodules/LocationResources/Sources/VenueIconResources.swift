@@ -63,7 +63,7 @@ public struct VenueIconArguments: TransformImageCustomArguments {
     }
 }
 
-public func venueIcon(engine: TelegramEngine, type: String, flag: String? = nil, background: Bool) -> Signal<(TransformImageArguments) -> DrawingContext?, NoError> {
+public func venueIcon(engine: PhnogramEngine, type: String, flag: String? = nil, background: Bool) -> Signal<(TransformImageArguments) -> DrawingContext?, NoError> {
     // Phnogram: only the app's own icons; upstream loads one per type from another company's server.
     return .single({ arguments in
         guard let context = DrawingContext(size: arguments.drawingSize, clear: true) else {

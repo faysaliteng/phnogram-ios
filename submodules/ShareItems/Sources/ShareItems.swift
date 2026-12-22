@@ -91,7 +91,7 @@ private func preparedShareItem(postbox: Postbox, network: Network, to peerId: Pe
             return .never()
         }
     } else if let asset = value["video"] as? AVURLAsset {
-        var flags: TelegramMediaVideoFlags = [.supportsStreaming]
+        var flags: PhnogramMediaVideoFlags = [.supportsStreaming]
         let sendAsInstantRoundVideo = value["isRoundMessage"] as? Bool ?? false
         var adjustments: TGVideoEditAdjustments? = nil
         if sendAsInstantRoundVideo {
@@ -237,7 +237,7 @@ private func preparedShareItem(postbox: Postbox, network: Network, to peerId: Pe
                     convertedData
                     |> castError(PreparedShareItemError.self)
                     |> mapToSignal { data, dimensions, duration, converted in
-                        var attributes: [TelegramMediaFileAttribute] = []
+                        var attributes: [PhnogramMediaFileAttribute] = []
                         let mimeType: String
                         if converted {
                             mimeType = "video/mp4"
@@ -347,9 +347,9 @@ private func preparedShareItem(postbox: Postbox, network: Network, to peerId: Pe
                 let disposable = TGShareLocationSignals.locationMessageContent(for: url).start(next: { value in
                     if let value = value as? TGShareLocationResult {
                         if let title = value.title {
-                            subscriber.putNext(.done(.media(.media(.standalone(media: TelegramMediaMap(latitude: value.latitude, longitude: value.longitude, heading: nil, accuracyRadius: nil, venue: MapVenue(title: title, address: value.address, provider: value.provider, id: value.venueId, type: value.venueType), liveBroadcastingTimeout: nil, liveProximityNotificationRadius: nil))))))
+                            subscriber.putNext(.done(.media(.media(.standalone(media: PhnogramMediaMap(latitude: value.latitude, longitude: value.longitude, heading: nil, accuracyRadius: nil, venue: MapVenue(title: title, address: value.address, provider: value.provider, id: value.venueId, type: value.venueType), liveBroadcastingTimeout: nil, liveProximityNotificationRadius: nil))))))
                         } else {
-                            subscriber.putNext(.done(.media(.media(.standalone(media: TelegramMediaMap(latitude: value.latitude, longitude: value.longitude, heading: nil, accuracyRadius: nil, venue: nil, liveBroadcastingTimeout: nil, liveProximityNotificationRadius: nil))))))
+                            subscriber.putNext(.done(.media(.media(.standalone(media: PhnogramMediaMap(latitude: value.latitude, longitude: value.longitude, heading: nil, accuracyRadius: nil, venue: nil, liveBroadcastingTimeout: nil, liveProximityNotificationRadius: nil))))))
                         }
                         subscriber.putCompletion()
                     } else if let value = value as? String {
@@ -447,9 +447,9 @@ public func sentShareItems(accountPeerId: PeerId, postbox: Postbox, network: Net
     if items.count > 1 {
         for item in items {
             if case let .media(result) = item, case let .media(media) = result {
-                if media.media is TelegramMediaImage {
+                if media.media is PhnogramMediaImage {
                     mediaTypes.photo += 1
-                } else if let media = media.media as? TelegramMediaFile {
+                } else if let media = media.media as? PhnogramMediaFile {
                     if media.isVideo {
                         mediaTypes.video += 1
                     } else if media.isVoice || media.isAnimated || media.isSticker {
@@ -496,7 +496,7 @@ public func sentShareItems(accountPeerId: PeerId, postbox: Postbox, network: Net
             case let .media(reference):
                 let captionText: String
                 if !captionAssigned {
-                    if let file = reference.media as? TelegramMediaFile, file.isInstantVideo {
+                    if let file = reference.media as? PhnogramMediaFile, file.isInstantVideo {
                         captionText = ""
                     } else {
                         captionText = additionalText

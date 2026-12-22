@@ -263,7 +263,7 @@ final class NewsScreenNode: ASDisplayNode, ASGestureRecognizerDelegate {
             self.applyDisplayMode(displayMode, animated: self.hasReceivedDisplayMode)
             self.hasReceivedDisplayMode = true
         })
-        self.accountPeerDisposable = (context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+        self.accountPeerDisposable = (context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
         |> deliverOnMainQueue).start(next: { [weak self] peer in
             guard let self, self.accountPeer != peer else {
                 return
@@ -406,7 +406,7 @@ final class NewsScreenNode: ASDisplayNode, ASGestureRecognizerDelegate {
 
     /// A post by its id (a reply header's target): opened in its chat once the chat's peer is known.
     private func openPost(messageId: EngineMessage.Id) {
-        let _ = (self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: messageId.peerId))
+        let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: messageId.peerId))
         |> deliverOnMainQueue).start(next: { [weak self] peer in
             guard let self, let peer else {
                 return

@@ -18,7 +18,7 @@ public func bubblelessPageColor(_ theme: PresentationTheme) -> UIColor {
 }
 
 // Bubble mode off: chats lose their wallpaper and sit on the plain page (`bubblelessPageColor`).
-public func bubblelessChatWallpaper(theme: PresentationTheme) -> TelegramWallpaper {
+public func bubblelessChatWallpaper(theme: PresentationTheme) -> PhnogramWallpaper {
     return .color(bubblelessPageColor(theme).rgb)
 }
 

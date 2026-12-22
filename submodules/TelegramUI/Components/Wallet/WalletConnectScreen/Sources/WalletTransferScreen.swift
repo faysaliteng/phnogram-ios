@@ -1112,7 +1112,7 @@ public final class WalletTransferScreen: ViewControllerComponentContainer {
         super.dismiss(animated: flag, completion: completion)
     }
 
-    /// `requester`: a Telegram peer that asks instead of a dApp (a message widget's bot, widget-sandbox v0.5.0, sdk-v1
+    /// `requester`: a Phnogram peer that asks instead of a dApp (a message widget's bot, widget-sandbox v0.5.0, sdk-v1
     /// §5.13), its avatar in the header. `ignoresTouchesFor`: seconds after it loads that the window swallows every touch,
     /// so the second tap of a double tap over a widget neither confirms nor reaches the chat behind it (§5.13: 0.5–1 s).
     public init(
@@ -1228,7 +1228,7 @@ public final class WalletTransferScreen: ViewControllerComponentContainer {
     }
 }
 
-/// Where the request comes from, under the window's title: a dApp's domain, or the Telegram peer asking instead
+/// Where the request comes from, under the window's title: a dApp's domain, or the Phnogram peer asking instead
 /// (`WalletRequesterLineComponent`: its name in `nameColor`, then its username in `usernameColor`, never the part that
 /// gives way).
 private func walletRequestSourceLine(request: WalletContext.TonConnectOperationRequest, requester: EnginePeer?, font: UIFont, domainColor: UIColor, nameColor: UIColor, usernameColor: UIColor) -> AnyComponent<Empty> {

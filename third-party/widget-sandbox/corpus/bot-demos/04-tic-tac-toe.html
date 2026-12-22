@@ -52,7 +52,7 @@ svg{fill:none;stroke-linecap:round}
 <button id="rm" class="x">Rematch<small id="rs"></small></button>
 <button id="pb" class="x"></button>
 <script>
-let T=window.TelegramWidget||0,V=T.viewer,F=T.isForward,sh=!F&&(!T||V||T.isPreview),busy=0,gh=-1,gm,cur=[],cells=[],an=0,fm,fe,tm,LL,LW,B,
+let T=window.PhnogramWidget||0,V=T.viewer,F=T.isForward,sh=!F&&(!T||V||T.isPreview),busy=0,gh=-1,gm,cur=[],cells=[],an=0,fm,fe,tm,LL,LW,B,
 L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],
 M={x:'<path pathLength="1" d="M6.5 6.5l11 11"/><path pathLength="1" d="M17.5 6.5l-11 11"/>',o:'<circle pathLength="1" cx="12" cy="12" r="6.5" transform="rotate(-90 12 12)"/>'},
 E={NOT_ALLOWED:'Moves are off here',BUSY:'Wait a moment',RATE_LIMITED:'Too fast, try again',TIMEOUT:"The bot didn't answer",FAILED:"Couldn't reach the bot",INVALID_ANSWER:'Bad answer from the bot',Taken:'That cell is taken',Full:'Two players are already in'};
@@ -100,7 +100,7 @@ if(!g.m&&g.X&&g.O)return fl(E.Full);
 if(g.X&&g.t!=m)return fl('Not your turn');
 req('ttt:'+i,i,m)});
 $('rm').addEventListener('click',()=>V&&req('ttt:new',-1));
-$('pb').addEventListener('click',()=>{try{T.openTelegramLink('https://t.me/'+B)}catch(e){}});
+$('pb').addEventListener('click',()=>{try{T.openPhnogramLink('https://t.me/'+B)}catch(e){}});
 if(T){T.onEvent('chatDataChanged',()=>{gh=-1;draw()});T.onEvent('publicDataChanged',draw)}
 draw();
 T.ready&&T.ready();

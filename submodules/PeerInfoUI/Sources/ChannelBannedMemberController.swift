@@ -20,9 +20,9 @@ private let rankMaxLength: Int32 = 16
 
 private final class ChannelBannedMemberControllerArguments {
     let context: AccountContext
-    let toggleRight: (TelegramChatBannedRightsFlags, Bool) -> Void
-    let toggleRightWhileDisabled: (TelegramChatBannedRightsFlags) -> Void
-    let toggleIsOptionExpanded: (TelegramChatBannedRightsFlags) -> Void
+    let toggleRight: (PhnogramChatBannedRightsFlags, Bool) -> Void
+    let toggleRightWhileDisabled: (PhnogramChatBannedRightsFlags) -> Void
+    let toggleIsOptionExpanded: (PhnogramChatBannedRightsFlags) -> Void
     let openTimeout: () -> Void
     let delete: () -> Void
     let openPeer: () -> Void
@@ -31,7 +31,7 @@ private final class ChannelBannedMemberControllerArguments {
     let dismissInput: () -> Void
     let animateError: () -> Void
     
-    init(context: AccountContext, toggleRight: @escaping (TelegramChatBannedRightsFlags, Bool) -> Void, toggleRightWhileDisabled: @escaping (TelegramChatBannedRightsFlags) -> Void, toggleIsOptionExpanded: @escaping (TelegramChatBannedRightsFlags) -> Void, openTimeout: @escaping () -> Void, delete: @escaping () -> Void, openPeer: @escaping () -> Void, updateRank: @escaping (String, String) -> Void, updateFocusedOnRank: @escaping (Bool) -> Void, dismissInput: @escaping () -> Void, animateError: @escaping () -> Void) {
+    init(context: AccountContext, toggleRight: @escaping (PhnogramChatBannedRightsFlags, Bool) -> Void, toggleRightWhileDisabled: @escaping (PhnogramChatBannedRightsFlags) -> Void, toggleIsOptionExpanded: @escaping (PhnogramChatBannedRightsFlags) -> Void, openTimeout: @escaping () -> Void, delete: @escaping () -> Void, openPeer: @escaping () -> Void, updateRank: @escaping (String, String) -> Void, updateFocusedOnRank: @escaping (Bool) -> Void, dismissInput: @escaping () -> Void, animateError: @escaping () -> Void) {
         self.context = context
         self.toggleRight = toggleRight
         self.toggleRightWhileDisabled = toggleRightWhileDisabled
@@ -70,7 +70,7 @@ private enum ChannelBannedMemberEntryTag: ItemListItemTag {
 private enum ChannelBannedMemberEntryStableId: Hashable {
     case info
     case rightsHeader
-    case right(TelegramChatBannedRightsFlags)
+    case right(PhnogramChatBannedRightsFlags)
     case timeout
     case exceptionInfo
     case delete
@@ -83,7 +83,7 @@ private enum ChannelBannedMemberEntryStableId: Hashable {
 private enum ChannelBannedMemberEntry: ItemListNodeEntry {
     case info(PresentationTheme, PresentationStrings, PresentationDateTimeFormat, EnginePeer, EnginePeer.Presence?)
     case rightsHeader(PresentationTheme, String)
-    case rightItem(PresentationTheme, Int, String, TelegramChatBannedRightsFlags, Bool, Bool, [SubPermission], Bool)
+    case rightItem(PresentationTheme, Int, String, PhnogramChatBannedRightsFlags, Bool, Bool, [SubPermission], Bool)
     case timeout(PresentationTheme, String, String)
     case exceptionInfo(PresentationTheme, String)
     case delete(PresentationTheme, String)
@@ -346,7 +346,7 @@ private enum ChannelBannedMemberEntry: ItemListNodeEntry {
                         guard let value = item.id.base as? Int32 else {
                             return
                         }
-                        let subRights = TelegramChatBannedRightsFlags(rawValue: value)
+                        let subRights = PhnogramChatBannedRightsFlags(rawValue: value)
                         
                         if item.isEnabled {
                             arguments.toggleRight(subRights, !item.isSelected)
@@ -402,10 +402,10 @@ private enum ChannelBannedMemberEntry: ItemListNodeEntry {
 
 private struct ChannelBannedMemberControllerState: Equatable {
     var referenceTimestamp: Int32
-    var updatedFlags: TelegramChatBannedRightsFlags?
+    var updatedFlags: PhnogramChatBannedRightsFlags?
     var updatedTimeout: Int32?
     var updating: Bool = false
-    var expandedPermissions = Set<TelegramChatBannedRightsFlags>()
+    var expandedPermissions = Set<PhnogramChatBannedRightsFlags>()
     var updatedRank: String?
     var focusedOnRank: Bool
 }
@@ -422,7 +422,7 @@ private final class ChannelBannedMemberContextReferenceContentSource: ContextRef
     }
 }
 
-func completeRights(_ flags: TelegramChatBannedRightsFlags) -> TelegramChatBannedRightsFlags {
+func completeRights(_ flags: PhnogramChatBannedRightsFlags) -> PhnogramChatBannedRightsFlags {
     var result = flags
     result.remove(.banReadMessages)
     if result.contains(.banSendGifs) {
@@ -445,7 +445,7 @@ private func channelBannedMemberControllerEntries(presentationData: Presentation
     if case let .channel(channel) = channelPeer, let defaultBannedRights = channel.defaultBannedRights, let member = memberPeer {
         entries.append(.info(presentationData.theme, presentationData.strings, presentationData.dateTimeFormat, member, memberPresence))
             
-        let currentRightsFlags: TelegramChatBannedRightsFlags
+        let currentRightsFlags: PhnogramChatBannedRightsFlags
         if let updatedFlags = state.updatedFlags {
             currentRightsFlags = updatedFlags
         } else if let initialParticipant = initialParticipant, case let .member(_, _, _, maybeBanInfo, _, _) = initialParticipant, let banInfo = maybeBanInfo {
@@ -522,7 +522,7 @@ private func channelBannedMemberControllerEntries(presentationData: Presentation
         
         entries.append(.info(presentationData.theme, presentationData.strings, presentationData.dateTimeFormat, member, memberPresence))
         
-        let currentRightsFlags: TelegramChatBannedRightsFlags
+        let currentRightsFlags: PhnogramChatBannedRightsFlags
         if let updatedFlags = state.updatedFlags {
             currentRightsFlags = updatedFlags
         } else if let initialParticipant = initialParticipant, case let .member(_, _, _, maybeBanInfo, _, _) = initialParticipant, let banInfo = maybeBanInfo {
@@ -600,7 +600,7 @@ private func channelBannedMemberControllerEntries(presentationData: Presentation
     return entries
 }
 
-public func channelBannedMemberController(context: AccountContext, updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)? = nil, peerId: EnginePeer.Id, memberId: EnginePeer.Id, editMember: Bool = false, initialParticipant: ChannelParticipant?, updated: @escaping (TelegramChatBannedRights?) -> Void, upgradedToSupergroup: @escaping (EnginePeer.Id, @escaping () -> Void) -> Void) -> ViewController {
+public func channelBannedMemberController(context: AccountContext, updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)? = nil, peerId: EnginePeer.Id, memberId: EnginePeer.Id, editMember: Bool = false, initialParticipant: ChannelParticipant?, updated: @escaping (PhnogramChatBannedRights?) -> Void, upgradedToSupergroup: @escaping (EnginePeer.Id, @escaping () -> Void) -> Void) -> ViewController {
     let initialState = ChannelBannedMemberControllerState(referenceTimestamp: Int32(Date().timeIntervalSince1970), updatedFlags: nil, updatedTimeout: nil, updating: false, updatedRank: nil, focusedOnRank: false)
     let statePromise = ValuePromise(initialState, ignoreRepeated: true)
     let stateValue = Atomic(value: initialState)
@@ -626,13 +626,13 @@ public func channelBannedMemberController(context: AccountContext, updatedPresen
     var findTimeoutReferenceNode: (() -> ItemListDisclosureItemNode?)?
     
     let peerSignal = Promise<EnginePeer?>()
-    peerSignal.set(context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)))
+    peerSignal.set(context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)))
     
     let arguments = ChannelBannedMemberControllerArguments(context: context, toggleRight: { rights, value in
         let _ = (peerSignal.get()
         |> take(1)
         |> deliverOnMainQueue).start(next: { peer in
-            var defaultBannedRightsFlagsValue: TelegramChatBannedRightsFlags?
+            var defaultBannedRightsFlagsValue: PhnogramChatBannedRightsFlags?
             guard let peer else {
                 return
             }
@@ -647,7 +647,7 @@ public func channelBannedMemberController(context: AccountContext, updatedPresen
             
             updateState { state in
                 var state = state
-                var effectiveRightsFlags: TelegramChatBannedRightsFlags
+                var effectiveRightsFlags: PhnogramChatBannedRightsFlags
                 if let updatedFlags = state.updatedFlags {
                     effectiveRightsFlags = updatedFlags
                 } else if let initialParticipant = initialParticipant, case let .member(_, _, _, banInfo?, _, _) = initialParticipant {
@@ -843,7 +843,7 @@ public func channelBannedMemberController(context: AccountContext, updatedPresen
         ])])
         presentControllerImpl?(actionSheet, nil)
     }, openPeer: {
-        let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: memberId))
+        let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: memberId))
         |> deliverOnMainQueue).start(next: { peer in
             guard let peer else {
                 return
@@ -876,16 +876,16 @@ public func channelBannedMemberController(context: AccountContext, updatedPresen
         errorImpl?()
     })
     
-    var peerDataItems: [TelegramEngine.EngineData.Item.Peer.Peer] = []
-    peerDataItems.append(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
-    peerDataItems.append(TelegramEngine.EngineData.Item.Peer.Peer(id: memberId))
+    var peerDataItems: [PhnogramEngine.EngineData.Item.Peer.Peer] = []
+    peerDataItems.append(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
+    peerDataItems.append(PhnogramEngine.EngineData.Item.Peer.Peer(id: memberId))
     if let banInfo = initialParticipant?.banInfo {
-        peerDataItems.append(TelegramEngine.EngineData.Item.Peer.Peer(id: banInfo.restrictedBy))
+        peerDataItems.append(PhnogramEngine.EngineData.Item.Peer.Peer(id: banInfo.restrictedBy))
     }
     
     let peersMap = context.engine.data.subscribe(
         EngineDataMap(peerDataItems),
-        TelegramEngine.EngineData.Item.Peer.Presence(id: memberId)
+        PhnogramEngine.EngineData.Item.Peer.Presence(id: memberId)
     )
     
     let canEdit = true
@@ -908,7 +908,7 @@ public func channelBannedMemberController(context: AccountContext, updatedPresen
             let _ = (peerSignal.get()
             |> take(1)
             |> deliverOnMainQueue).start(next: { peer in
-                var defaultBannedRightsFlagsValue: TelegramChatBannedRightsFlags?
+                var defaultBannedRightsFlagsValue: PhnogramChatBannedRightsFlags?
                 guard let peer else {
                     return
                 }
@@ -931,9 +931,9 @@ public func channelBannedMemberController(context: AccountContext, updatedPresen
                     return
                 }
                 
-                var resolvedRights: TelegramChatBannedRights?
+                var resolvedRights: PhnogramChatBannedRights?
                 if let initialParticipant = initialParticipant {
-                    var updateFlags: TelegramChatBannedRightsFlags?
+                    var updateFlags: PhnogramChatBannedRightsFlags?
                     var updateTimeout: Int32?
                     updateState { current in
                         updateFlags = current.updatedFlags
@@ -951,7 +951,7 @@ public func channelBannedMemberController(context: AccountContext, updatedPresen
                     }
                     
                     if updateFlags != nil || updateTimeout != nil {
-                        let currentRightsFlags: TelegramChatBannedRightsFlags
+                        let currentRightsFlags: PhnogramChatBannedRightsFlags
                         if let updatedFlags = updateFlags {
                             currentRightsFlags = updatedFlags
                         } else if case let .member(_, _, _, maybeBanInfo, _, _) = initialParticipant, let banInfo = maybeBanInfo {
@@ -969,10 +969,10 @@ public func channelBannedMemberController(context: AccountContext, updatedPresen
                             currentTimeout = Int32.max
                         }
                         
-                        resolvedRights = TelegramChatBannedRights(flags: completeRights(currentRightsFlags), untilDate: currentTimeout)
+                        resolvedRights = PhnogramChatBannedRights(flags: completeRights(currentRightsFlags), untilDate: currentTimeout)
                     }
                 } else if canEdit, case .channel = channelPeer {
-                    var updateFlags: TelegramChatBannedRightsFlags?
+                    var updateFlags: PhnogramChatBannedRightsFlags?
                     var updateTimeout: Int32?
                     updateState { state in
                         var state = state
@@ -990,11 +990,11 @@ public func channelBannedMemberController(context: AccountContext, updatedPresen
                     }
                     
                     if let updateFlags = updateFlags, let updateTimeout = updateTimeout {
-                       resolvedRights = TelegramChatBannedRights(flags: completeRights(updateFlags), untilDate: updateTimeout)
+                       resolvedRights = PhnogramChatBannedRights(flags: completeRights(updateFlags), untilDate: updateTimeout)
                     }
                 }
                 
-                var previousRights: TelegramChatBannedRights?
+                var previousRights: PhnogramChatBannedRights?
                 if let initialParticipant = initialParticipant, case let .member(_, _, _, banInfo, _, _) = initialParticipant, banInfo != nil {
                     previousRights = banInfo?.rights
                 }
@@ -1013,7 +1013,7 @@ public func channelBannedMemberController(context: AccountContext, updatedPresen
                 
                 if let resolvedRights = resolvedRights, previousRights != resolvedRights {
                     let cleanResolvedRightsFlags = resolvedRights.flags.union(defaultBannedRightsFlags)
-                    let cleanResolvedRights = TelegramChatBannedRights(flags: cleanResolvedRightsFlags, untilDate: resolvedRights.untilDate)
+                    let cleanResolvedRights = PhnogramChatBannedRights(flags: cleanResolvedRightsFlags, untilDate: resolvedRights.untilDate)
                      
                     if cleanResolvedRights.flags.isEmpty && previousRights == nil {
                         updateRankDisposable.set((updateRankSignal(peerId)

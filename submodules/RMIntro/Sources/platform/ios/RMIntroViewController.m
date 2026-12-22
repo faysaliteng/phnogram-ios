@@ -321,8 +321,8 @@ typedef enum {
 // The logo without its animation.
 - (UIImage *)stillLogoWithSize:(CGFloat)size
 {
-    UIImage *circle = [UIImage imageNamed:@"telegram_sphere.png"];
-    UIImage *mark = [UIImage imageNamed:@"telegram_plane1.png"];
+    UIImage *circle = [UIImage imageNamed:@"phnogram_sphere.png"];
+    UIImage *mark = [UIImage imageNamed:@"phnogram_plane1.png"];
     // The animation draws on 200 points and shows both pictures at their own size.
     CGFloat scale = size / 200.0;
     UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(size, size)];
@@ -708,7 +708,7 @@ typedef enum {
     }
     set_intro_background_color(red, green, blue);
     
-    set_telegram_textures(setup_texture(@"telegram_sphere.png", color), setup_texture(@"telegram_plane1.png", color));
+    set_phnogram_textures(setup_texture(@"phnogram_sphere.png", color), setup_texture(@"phnogram_plane1.png", color));
     
     set_ic_textures(setup_texture(@"ic_bubble_dot.png", color), setup_texture(@"ic_bubble.png", color), setup_texture(@"ic_cam_lens.png", color), setup_texture(@"ic_cam.png", color), setup_texture(@"ic_pencil.png", color), setup_texture(@"ic_pin.png", color), setup_texture(@"ic_smile_eye.png", color), setup_texture(@"ic_smile.png", color), setup_texture(@"ic_videocam.png", color));
     

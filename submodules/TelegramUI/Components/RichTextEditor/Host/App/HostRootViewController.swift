@@ -20,10 +20,10 @@ import RichTextEngineEditor
 /// **The InputDec host screen.** Phase 4's deliverable: the first surface on which a human can type
 /// into the ported engine.
 ///
-/// Telegram is closed to this engine — `IDBlockTextView.m`'s `+load` runs before `main()` and can
+/// Phnogram is closed to this engine — `IDBlockTextView.m`'s `+load` runs before `main()` and can
 /// `@throw` uncaught, so no runtime flag can gate it — and five earlier rounds of hands-on defects
 /// (a caret crash, a dead keyboard, a segfaulting backspace, missing autocorrect, a spelling
-/// underline that turned out to be Telegram's own overlay) all reached us through Telegram. This
+/// underline that turned out to be Phnogram's own overlay) all reached us through Phnogram. This
 /// screen is the replacement channel.
 ///
 /// ## The four arms, and why there are four rather than one
@@ -35,10 +35,10 @@ import RichTextEngineEditor
 ///   `IDDocumentCanvasView`). The thing under test.
 /// * **Legacy** — the same `RichTextEditorView` on the shipping backend. **The control.** A
 ///   divergence Legacy also shows is not something the port introduced.
-/// * **Raw engine** — upstream's own `IDBlockTextView`, with no adapter and no Telegram canvas in
+/// * **Raw engine** — upstream's own `IDBlockTextView`, with no adapter and no Phnogram canvas in
 ///   the path. Separates "the adapter is wrong" from "the engine does this".
 /// * **Stock** — a plain `UITextView`. The oracle: what UIKit itself does.
-/// * **Engine editor** — `RichTextEngineEditorView` (Task 3): maps Telegram's `Document` straight
+/// * **Engine editor** — `RichTextEngineEditorView` (Task 3): maps Phnogram's `Document` straight
 ///   onto the same engine, with no `IDUpstreamInputBackend`/`IDDocumentCanvasView` layer between
 ///   them. R2's own arm — the Tier B `EngineParityHarness`'s "hosted" side is exactly this type,
 ///   so this is the first surface where that automated comparison is also something a human can

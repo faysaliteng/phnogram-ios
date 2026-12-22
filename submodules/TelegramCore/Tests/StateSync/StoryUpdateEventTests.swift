@@ -8,7 +8,7 @@ import TelegramApi
 /// The story events a replayed `updateStory` delivers to `AccountStateManager.storyUpdates`; the profile
 /// and search story lists replace their item with the event's (StoryListContext).
 final class StoryUpdateEventTests: StateSyncTestCase {
-    /// `storyItem#16a4b93c` with `.messageMediaUnsupported` (parsed as `TelegramMediaUnsupported`). `min`
+    /// `storyItem#16a4b93c` with `.messageMediaUnsupported` (parsed as `PhnogramMediaUnsupported`). `min`
     /// is flags.9, `views` flags.3, `out` flags.16 (read as `isMy`).
     private func storyItem(id: Int32, isMin: Bool, viewsCount: Int32?, isOut: Bool) -> Api.StoryItem {
         var flags: Int32 = 0

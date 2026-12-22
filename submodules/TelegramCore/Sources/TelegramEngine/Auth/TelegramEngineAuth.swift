@@ -3,12 +3,12 @@ import Postbox
 internal import TelegramApi
 import MtProtoKit
 
-public enum TelegramEngineAuthorizationState {
+public enum PhnogramEngineAuthorizationState {
     case unauthorized(UnauthorizedAccountState)
     case authorized
 }
 
-public extension TelegramEngineUnauthorized {
+public extension PhnogramEngineUnauthorized {
     final class Auth {
         private let account: UnauthorizedAccount
 
@@ -16,7 +16,7 @@ public extension TelegramEngineUnauthorized {
             self.account = account
         }
 
-        public func exportAuthTransferToken(accountManager: AccountManager<TelegramAccountManagerTypes>, otherAccountUserIds: [PeerId.Id], syncContacts: Bool) -> Signal<ExportAuthTransferTokenResult, ExportAuthTransferTokenError> {
+        public func exportAuthTransferToken(accountManager: AccountManager<PhnogramAccountManagerTypes>, otherAccountUserIds: [PeerId.Id], syncContacts: Bool) -> Signal<ExportAuthTransferTokenResult, ExportAuthTransferTokenError> {
             return _internal_exportAuthTransferToken(accountManager: accountManager, account: self.account, otherAccountUserIds: otherAccountUserIds, syncContacts: syncContacts)
         }
 
@@ -64,9 +64,9 @@ public extension TelegramEngineUnauthorized {
             return _internal_requestPasskeyLoginData(network: self.account.network, apiId: apiId, apiHash: apiHash)
         }
         
-        public func state() -> Signal<TelegramEngineAuthorizationState?, NoError> {
+        public func state() -> Signal<PhnogramEngineAuthorizationState?, NoError> {
             return self.account.postbox.stateView()
-            |> map { view -> TelegramEngineAuthorizationState? in
+            |> map { view -> PhnogramEngineAuthorizationState? in
                 if let state = view.state as? UnauthorizedAccountState {
                     return .unauthorized(state)
                 } else if let _ = view.state as? AuthorizedAccountState {
@@ -90,7 +90,7 @@ public enum DeleteAccountError {
     case generic
 }
 
-public extension TelegramEngine {
+public extension PhnogramEngine {
     final class Auth {
         private let account: Account
 
@@ -219,7 +219,7 @@ public extension TelegramEngine {
             return _internal_reportMissingCode(network: self.account.network, phoneNumber: phoneNumber, phoneCodeHash: phoneCodeHash, mnc: mnc)
         }
 
-        public func passkeysData() -> Signal<[TelegramPasskey], NoError> {
+        public func passkeysData() -> Signal<[PhnogramPasskey], NoError> {
             return _internal_passkeysData(network: self.account.network)
         }
 
@@ -227,7 +227,7 @@ public extension TelegramEngine {
             return _internal_requestPasskeyRegistration(network: self.account.network)
         }
         
-        public func requestCreatePasskey(id: String, clientData: String, attestationObject: Data) -> Signal<TelegramPasskey?, NoError> {
+        public func requestCreatePasskey(id: String, clientData: String, attestationObject: Data) -> Signal<PhnogramPasskey?, NoError> {
             return _internal_requestCreatePasskey(network: self.account.network, id: id, clientData: clientData, attestationObject: attestationObject)
         }
         
@@ -237,11 +237,11 @@ public extension TelegramEngine {
     }
 }
 
-public extension SomeTelegramEngine {
+public extension SomePhnogramEngine {
     final class Auth {
-        private let engine: SomeTelegramEngine
+        private let engine: SomePhnogramEngine
 
-        init(engine: SomeTelegramEngine) {
+        init(engine: SomePhnogramEngine) {
             self.engine = engine
         }
 

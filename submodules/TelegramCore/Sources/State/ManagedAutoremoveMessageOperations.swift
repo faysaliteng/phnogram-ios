@@ -92,15 +92,15 @@ func managedAutoremoveMessageOperations(network: Network, postbox: Postbox, isRe
                                 }
                                 var updatedMedia = currentMessage.media
                                 for i in 0 ..< updatedMedia.count {
-                                    if let _ = updatedMedia[i] as? TelegramMediaImage {
-                                        updatedMedia[i] = TelegramMediaExpiredContent(data: .image)
-                                    } else if let file = updatedMedia[i] as? TelegramMediaFile {
+                                    if let _ = updatedMedia[i] as? PhnogramMediaImage {
+                                        updatedMedia[i] = PhnogramMediaExpiredContent(data: .image)
+                                    } else if let file = updatedMedia[i] as? PhnogramMediaFile {
                                         if file.isInstantVideo {
-                                            updatedMedia[i] = TelegramMediaExpiredContent(data: .videoMessage)
+                                            updatedMedia[i] = PhnogramMediaExpiredContent(data: .videoMessage)
                                         } else if file.isVoice {
-                                            updatedMedia[i] = TelegramMediaExpiredContent(data: .voiceMessage)
+                                            updatedMedia[i] = PhnogramMediaExpiredContent(data: .voiceMessage)
                                         } else {
-                                            updatedMedia[i] = TelegramMediaExpiredContent(data: .file)
+                                            updatedMedia[i] = PhnogramMediaExpiredContent(data: .file)
                                         }
                                     }
                                 }

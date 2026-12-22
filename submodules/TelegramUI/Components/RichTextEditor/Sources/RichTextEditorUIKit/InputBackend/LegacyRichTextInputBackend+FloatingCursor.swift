@@ -67,7 +67,7 @@ import UIKit
 /// (`FloatingCursorRouterTests`' three `…ClearsTheBackendsFlag` cases, two of which continue past the flag
 /// to assert that a `selectedTextRange` write AFTER an interruption is honoured) stay exactly as they were.
 ///
-/// **THE GAP TASK 33 RECORDED IS CLOSED.** That entry read: `TelegramPresentationInputClientTests
+/// **THE GAP TASK 33 RECORDED IS CLOSED.** That entry read: `PhnogramPresentationInputClientTests
 /// .test_tearDownPresentationCancelsAnActiveFloatingCursor` calls `tearDownPresentation()` directly and
 /// ends with the two stores disagreeing — canvas `false`, backend `true`. With one store they cannot
 /// disagree; that test now asserts the only flag there is.

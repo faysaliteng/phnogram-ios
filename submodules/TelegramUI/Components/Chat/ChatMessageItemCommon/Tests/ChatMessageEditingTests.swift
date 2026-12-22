@@ -23,16 +23,16 @@ final class ChatMessageEditingTests: XCTestCase {
     }
 
     /// Nobody may pin by default, so pinning comes only from `adminRights`.
-    private func makeGroup(adminRights: TelegramChatAdminRightsFlags?) -> TelegramChannel {
+    private func makeGroup(adminRights: PhnogramChatAdminRightsFlags?) -> PhnogramChannel {
         return makeChannel(
             id: self.groupId,
-            info: .group(TelegramChannelGroupInfo(flags: TelegramChannelGroupFlags())),
-            adminRights: adminRights.flatMap { TelegramChatAdminRights(rights: $0) },
-            defaultBannedRights: TelegramChatBannedRights(flags: [.banPinMessages], untilDate: Int32.max)
+            info: .group(PhnogramChannelGroupInfo(flags: PhnogramChannelGroupFlags())),
+            adminRights: adminRights.flatMap { PhnogramChatAdminRights(rights: $0) },
+            defaultBannedRights: PhnogramChatBannedRights(flags: [.banPinMessages], untilDate: Int32.max)
         )
     }
 
-    private func makeAnonymousMessage(in group: TelegramChannel, timestamp: Int32, isOutgoing: Bool) -> Message {
+    private func makeAnonymousMessage(in group: PhnogramChannel, timestamp: Int32, isOutgoing: Bool) -> Message {
         return makeMessage(peer: group, author: group, timestamp: timestamp, isOutgoing: isOutgoing)
     }
 
@@ -71,7 +71,7 @@ final class ChatMessageEditingTests: XCTestCase {
 
     /// `hasPermission(.pinMessages)` also holds for a plain member when members may pin.
     func testMemberInGroupWhereEveryoneMayPinCannotEditAnonymousMessage() {
-        let group = makeChannel(id: self.groupId, info: .group(TelegramChannelGroupInfo(flags: TelegramChannelGroupFlags())))
+        let group = makeChannel(id: self.groupId, info: .group(PhnogramChannelGroupInfo(flags: PhnogramChannelGroupFlags())))
         XCTAssertTrue(group.hasPermission(.pinMessages))
         let message = self.makeAnonymousMessage(in: group, timestamp: self.recentTimestamp, isOutgoing: false)
 
@@ -82,14 +82,14 @@ final class ChatMessageEditingTests: XCTestCase {
     /// of its own.
     func testOwnServiceMessageIsNotEditable() {
         let group = self.makeGroup(adminRights: nil)
-        let message = makeMessage(peer: group, author: makeUser(id: 1), timestamp: self.recentTimestamp, isOutgoing: true, media: [TelegramMediaAction(action: .pinnedMessageUpdated)])
+        let message = makeMessage(peer: group, author: makeUser(id: 1), timestamp: self.recentTimestamp, isOutgoing: true, media: [PhnogramMediaAction(action: .pinnedMessageUpdated)])
 
         XCTAssertFalse(self.canEdit(message))
     }
 
     func testAnonymousAdminServiceMessageIsNotEditable() {
         let group = self.makeGroup(adminRights: [.canChangeInfo, .canBeAnonymous])
-        let message = makeMessage(peer: group, author: group, timestamp: self.recentTimestamp, isOutgoing: true, media: [TelegramMediaAction(action: .titleUpdated(title: "Renamed"))])
+        let message = makeMessage(peer: group, author: group, timestamp: self.recentTimestamp, isOutgoing: true, media: [PhnogramMediaAction(action: .titleUpdated(title: "Renamed"))])
 
         XCTAssertFalse(self.canEdit(message))
     }

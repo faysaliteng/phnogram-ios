@@ -1,4 +1,4 @@
-// AUTHORED telegram-ios-side — NOT part of the vendored snapshot. See Vendor/VENDOR.md.
+// AUTHORED phnogram-ios-side — NOT part of the vendored snapshot. See Vendor/VENDOR.md.
 #import <TargetConditionals.h>
 #if TARGET_OS_IOS
 

@@ -6,7 +6,7 @@ internal import TelegramApi
 /// A medium on its way to becoming cloud media.
 enum CloudUploadEvent {
     case progress(Float)
-    /// Cloud media: a `TelegramMediaImage` with a `.cloud` reference, or a `TelegramMediaFile`
+    /// Cloud media: a `PhnogramMediaImage` with a `.cloud` reference, or a `PhnogramMediaFile`
     /// backed by a `CloudDocumentMediaResource`.
     case done(Media)
 }
@@ -20,13 +20,13 @@ enum CloudUploadEvent {
 /// disk under the cloud resource id (cloud promotion calls `moveResourceData` into it), so the
 /// re-upload is local. See the residual gap noted in the pre-upload design doc, section 8.1.
 func isPreuploadableMedia(_ media: Media, allowAlreadyCloud: Bool = false) -> Bool {
-    if let image = media as? TelegramMediaImage {
+    if let image = media as? PhnogramMediaImage {
         if !allowAlreadyCloud, let reference = image.reference, case .cloud = reference {
             return false
         }
         return largestImageRepresentation(image.representations) != nil
     }
-    if let file = media as? TelegramMediaFile {
+    if let file = media as? PhnogramMediaFile {
         if !allowAlreadyCloud, let resource = file.resource as? CloudDocumentMediaResource, resource.fileReference != nil {
             return false
         }
@@ -46,10 +46,10 @@ func uploadMediaToCloud(
     peerId: PeerId,
     media: Media
 ) -> Signal<CloudUploadEvent, PendingMessageUploadError> {
-    if let image = media as? TelegramMediaImage {
+    if let image = media as? PhnogramMediaImage {
         return uploadImageToCloud(network: network, postbox: postbox, messageMediaPreuploadManager: messageMediaPreuploadManager, peerId: peerId, image: image)
     }
-    if let file = media as? TelegramMediaFile {
+    if let file = media as? PhnogramMediaFile {
         return uploadFileToCloud(network: network, postbox: postbox, messageMediaPreuploadManager: messageMediaPreuploadManager, peerId: peerId, file: file)
     }
     return .fail(.generic)
@@ -60,7 +60,7 @@ private func uploadImageToCloud(
     postbox: Postbox,
     messageMediaPreuploadManager: MessageMediaPreuploadManager,
     peerId: PeerId,
-    image: TelegramMediaImage
+    image: PhnogramMediaImage
 ) -> Signal<CloudUploadEvent, PendingMessageUploadError> {
     guard let largestRepresentation = largestImageRepresentation(image.representations) else {
         return .fail(.generic)
@@ -72,7 +72,7 @@ private func uploadImageToCloud(
         switch predownloaded {
         case let .media(cachedMedia, key):
             // These exact bytes have been uploaded before: reuse the cloud media, no network at all.
-            if let cachedImage = cachedMedia as? TelegramMediaImage, let reference = cachedImage.reference, case .cloud = reference {
+            if let cachedImage = cachedMedia as? PhnogramMediaImage, let reference = cachedImage.reference, case .cloud = reference {
                 return .single(.progress(1.0)) |> then(.single(.done(cachedImage)))
             }
             referenceKey = key
@@ -88,7 +88,7 @@ private func uploadImageToCloud(
             postbox: postbox,
             source: .resource(imageReference.resourceReference(largestRepresentation.resource)),
             encrypt: false,
-            tag: TelegramMediaResourceFetchTag(statsCategory: .image, userContentType: .image),
+            tag: PhnogramMediaResourceFetchTag(statsCategory: .image, userContentType: .image),
             hintFileSize: nil,
             hintFileIsLarge: false,
             forceNoBigParts: false,
@@ -127,7 +127,7 @@ private func uploadImageToCloud(
                     |> mapToSignal { result -> Signal<CloudUploadEvent, PendingMessageUploadError> in
                         guard case let .messageMediaPhoto(data) = result,
                               let photo = data.photo,
-                              let cloudImage = telegramMediaImageFromApiPhoto(photo) else {
+                              let cloudImage = phnogramMediaImageFromApiPhoto(photo) else {
                             return .fail(.generic)
                         }
                         guard let referenceKey else {
@@ -153,7 +153,7 @@ func uploadFileToCloud(
     postbox: Postbox,
     messageMediaPreuploadManager: MessageMediaPreuploadManager,
     peerId: PeerId,
-    file: TelegramMediaFile
+    file: PhnogramMediaFile
 ) -> Signal<CloudUploadEvent, PendingMessageUploadError> {
     var hintFileIsLarge = false
     var hintSize: Int64?
@@ -184,7 +184,7 @@ func uploadFileToCloud(
         postbox: postbox,
         source: .resource(fileReference.resourceReference(file.resource)),
         encrypt: false,
-        tag: TelegramMediaResourceFetchTag(statsCategory: .video, userContentType: .video),
+        tag: PhnogramMediaResourceFetchTag(statsCategory: .video, userContentType: .video),
         hintFileSize: hintSize,
         hintFileIsLarge: hintFileIsLarge,
         forceNoBigParts: false,
@@ -231,7 +231,7 @@ func uploadFileToCloud(
                 |> mapToSignal { result -> Signal<CloudUploadEvent, PendingMessageUploadError> in
                     guard case let .messageMediaDocument(data) = result,
                           let document = data.document,
-                          let cloudFile = telegramMediaFileFromApiDocument(document, altDocuments: data.altDocuments) else {
+                          let cloudFile = phnogramMediaFileFromApiDocument(document, altDocuments: data.altDocuments) else {
                         return .fail(.generic)
                     }
                     return .single(.done(cloudFile))

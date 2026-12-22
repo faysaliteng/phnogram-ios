@@ -15,7 +15,7 @@ extension UpdateInterpreter {
         let peerId = PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(channelId))
         if !channelRecovery.isPollRequested(peerId) {
             if let channelPts = channelPts, let channelState = state.channelStates[peerId], channelState.pts >= channelPts {
-                Logger.shared.log("State", "channel \(peerId) (\((updatedState.peers[peerId] as? TelegramChannel)?.title ?? "nil")) skip updateChannelTooLong by pts")
+                Logger.shared.log("State", "channel \(peerId) (\((updatedState.peers[peerId] as? PhnogramChannel)?.title ?? "nil")) skip updateChannelTooLong by pts")
             } else {
                 channelRecovery.requestPoll(peerId, ptsHint: channelPts)
             }
@@ -48,13 +48,13 @@ extension UpdateInterpreter {
         let peerId = PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(channelId))
         if let previousState = updatedState.channelStates[peerId] {
             if previousState.pts >= pts {
-                Logger.shared.log("State", "channel \(peerId) (\((updatedState.peers[peerId] as? TelegramChannel)?.title ?? "nil")) skip old delete update")
+                Logger.shared.log("State", "channel \(peerId) (\((updatedState.peers[peerId] as? PhnogramChannel)?.title ?? "nil")) skip old delete update")
             } else if previousState.pts + ptsCount == pts {
                 updatedState.deleteMessages(messages.map({ MessageId(peerId: peerId, namespace: Namespaces.Message.Cloud, id: $0) }))
                 updatedState.updateChannelState(peerId, pts: pts)
             } else {
                 if channelRecovery.markGap(peerId) {
-                    Logger.shared.log("State", "channel \(peerId) (\((updatedState.peers[peerId] as? TelegramChannel)?.title ?? "nil")) delete pts hole \(previousState.pts) + \(ptsCount) != \(pts)")
+                    Logger.shared.log("State", "channel \(peerId) (\((updatedState.peers[peerId] as? PhnogramChannel)?.title ?? "nil")) delete pts hole \(previousState.pts) + \(ptsCount) != \(pts)")
                 }
             }
         } else {
@@ -72,7 +72,7 @@ extension UpdateInterpreter {
             let peerId = messageId.peerId
             if let previousState = updatedState.channelStates[peerId] {
                 if previousState.pts >= pts {
-                    Logger.shared.log("State", "channel \(peerId) (\((updatedState.peers[peerId] as? TelegramChannel)?.title ?? "nil")) skip old edit update")
+                    Logger.shared.log("State", "channel \(peerId) (\((updatedState.peers[peerId] as? PhnogramChannel)?.title ?? "nil")) skip old edit update")
                 } else if previousState.pts + ptsCount == pts {
                     if let preCachedResources = apiMessage.preCachedResources {
                         for (resource, data) in preCachedResources {
@@ -90,7 +90,7 @@ extension UpdateInterpreter {
                     updatedState.updateChannelState(peerId, pts: pts)
                 } else {
                     if channelRecovery.markGap(peerId) {
-                        Logger.shared.log("State", "channel \(peerId) (\((updatedState.peers[peerId] as? TelegramChannel)?.title ?? "nil")) edit message pts hole \(previousState.pts) + \(ptsCount) != \(pts)")
+                        Logger.shared.log("State", "channel \(peerId) (\((updatedState.peers[peerId] as? PhnogramChannel)?.title ?? "nil")) edit message pts hole \(previousState.pts) + \(ptsCount) != \(pts)")
                     }
                 }
             } else {
@@ -114,7 +114,7 @@ extension UpdateInterpreter {
                         let _ = url
                         updatedState.updateMedia(MediaId(namespace: Namespaces.Media.CloudWebpage, id: id), media: nil)
                     default:
-                        if let webpage = telegramMediaWebpageFromApiWebpage(apiWebpage) {
+                        if let webpage = phnogramMediaWebpageFromApiWebpage(apiWebpage) {
                             updatedState.updateMedia(webpage.webpageId, media: webpage)
                         }
                 }
@@ -122,7 +122,7 @@ extension UpdateInterpreter {
                 updatedState.updateChannelState(peerId, pts: pts)
             } else {
                 if channelRecovery.requestPoll(peerId, ptsHint: nil) {
-                    Logger.shared.log("State", "channel \(peerId) (\((updatedState.peers[peerId] as? TelegramChannel)?.title ?? "nil")) updateWebPage pts hole \(previousState.pts) + \(ptsCount) != \(pts)")
+                    Logger.shared.log("State", "channel \(peerId) (\((updatedState.peers[peerId] as? PhnogramChannel)?.title ?? "nil")) updateWebPage pts hole \(previousState.pts) + \(ptsCount) != \(pts)")
                 }
             }
         } else {
@@ -145,7 +145,7 @@ extension UpdateInterpreter {
                     } else {
                         messageText = message.text
                     }
-                Logger.shared.log("State", "channel \(message.id.peerId) (\((updatedState.peers[message.id.peerId] as? TelegramChannel)?.title ?? "nil")) skip old message \(message.id) (\(messageText))")
+                Logger.shared.log("State", "channel \(message.id.peerId) (\((updatedState.peers[message.id.peerId] as? PhnogramChannel)?.title ?? "nil")) skip old message \(message.id) (\(messageText))")
                 } else if previousState.pts + ptsCount == pts {
                     if let preCachedResources = apiMessage.preCachedResources {
                         for (resource, data) in preCachedResources {
@@ -166,12 +166,12 @@ extension UpdateInterpreter {
                     }
                 } else {
                     if channelRecovery.markGap(message.id.peerId) {
-                        Logger.shared.log("State", "channel \(message.id.peerId) (\((updatedState.peers[message.id.peerId] as? TelegramChannel)?.title ?? "nil")) message pts hole \(previousState.pts) + \(ptsCount) != \(pts)")
+                        Logger.shared.log("State", "channel \(message.id.peerId) (\((updatedState.peers[message.id.peerId] as? PhnogramChannel)?.title ?? "nil")) message pts hole \(previousState.pts) + \(ptsCount) != \(pts)")
                     }
                 }
             } else {
                 if channelRecovery.noteUnknownChannelState(message.id.peerId) {
-                    Logger.shared.log("State", "channel \(message.id.peerId) (\((updatedState.peers[message.id.peerId] as? TelegramChannel)?.title ?? "nil")) state unknown")
+                    Logger.shared.log("State", "channel \(message.id.peerId) (\((updatedState.peers[message.id.peerId] as? PhnogramChannel)?.title ?? "nil")) state unknown")
                 }
             }
         }
@@ -182,7 +182,7 @@ extension UpdateInterpreter {
         let peerId = PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(channelId))
         if let previousState = updatedState.channelStates[peerId] {
             if previousState.pts >= pts {
-                Logger.shared.log("State", "channel \(peerId) (\((updatedState.peers[peerId] as? TelegramChannel)?.title ?? "nil")) skip old pinned messages update")
+                Logger.shared.log("State", "channel \(peerId) (\((updatedState.peers[peerId] as? PhnogramChannel)?.title ?? "nil")) skip old pinned messages update")
             } else if previousState.pts + ptsCount == pts {
                 let channelPeerId = PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(channelId))
                 updatedState.updateMessagesPinned(ids: messages.map { id in
@@ -191,7 +191,7 @@ extension UpdateInterpreter {
                 updatedState.updateChannelState(peerId, pts: pts)
             } else {
                 if channelRecovery.markGap(peerId) {
-                    Logger.shared.log("State", "channel \(peerId) (\((updatedState.peers[peerId] as? TelegramChannel)?.title ?? "nil")) pinned messages pts hole \(previousState.pts) + \(ptsCount) != \(pts)")
+                    Logger.shared.log("State", "channel \(peerId) (\((updatedState.peers[peerId] as? PhnogramChannel)?.title ?? "nil")) pinned messages pts hole \(previousState.pts) + \(ptsCount) != \(pts)")
                 }
             }
         } else {

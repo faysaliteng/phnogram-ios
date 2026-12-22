@@ -1,6 +1,6 @@
 import Foundation
 
-/// Formats a chat-list row's last-message timestamp, Telegram-style. Pure: the caller passes
+/// Formats a chat-list row's last-message timestamp, Phnogram-style. Pure: the caller passes
 /// `now` (the view passes `Date()`), so the result is deterministic in tests.
 ///
 /// - same calendar day as `now` (or future) → locale short time ("9:45 AM" / "09:45")

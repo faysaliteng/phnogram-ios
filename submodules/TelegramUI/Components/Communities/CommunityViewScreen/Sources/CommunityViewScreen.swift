@@ -480,10 +480,10 @@ private func communityChatPreviewSignal(context: AccountContext, peerId: EngineP
             namespaces: .not(ignoredNamespaces),
             orderStatistics: []
         ),
-        context.engine.data.subscribe(TelegramEngine.EngineData.Item.Messages.PeerReadCounters(id: peerId)),
-        context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)),
-        context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.NotificationSettings(id: peerId)),
-        context.engine.data.subscribe(TelegramEngine.EngineData.Item.NotificationSettings.Global())
+        context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Messages.PeerReadCounters(id: peerId)),
+        context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)),
+        context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.NotificationSettings(id: peerId)),
+        context.engine.data.subscribe(PhnogramEngine.EngineData.Item.NotificationSettings.Global())
     )
     |> map { viewData, readCounters, peer, notificationSettings, globalNotificationSettings -> (EnginePeer.Id, CommunityChatPreviewData) in
         let (view, _, _) = viewData
@@ -565,8 +565,8 @@ private func communityChatContextMenuItems(context: AccountContext, peer: Engine
     }
 
     return context.engine.data.get(
-        TelegramEngine.EngineData.Item.Peer.NotificationSettings(id: peerId),
-        TelegramEngine.EngineData.Item.NotificationSettings.Global()
+        PhnogramEngine.EngineData.Item.Peer.NotificationSettings(id: peerId),
+        PhnogramEngine.EngineData.Item.NotificationSettings.Global()
     )
     |> map { notificationSettings, globalNotificationSettings -> [ContextMenuItem] in
         var isMuted = false
@@ -622,7 +622,7 @@ private func communityChatPeerIsCreatedByAccount(_ peer: EnginePeer) -> Bool {
     }
 }
 
-private func communityChatCanRemovePeer(community: TelegramCommunity?, peer: EnginePeer) -> Bool {
+private func communityChatCanRemovePeer(community: PhnogramCommunity?, peer: EnginePeer) -> Bool {
     if community?.hasPermission(.manageLinkedPeers) == true {
         return true
     }
@@ -903,7 +903,7 @@ private final class CommunityViewContentComponent: Component {
     let communityId: EnginePeer.Id
     let mode: CommunityViewScreenMode
     let topInset: CGFloat
-    let community: TelegramCommunity?
+    let community: PhnogramCommunity?
     let cachedData: CachedCommunityData?
     let peers: [EnginePeer.Id: EnginePeer]
     let cachedPeerData: [EnginePeer.Id: EngineCachedPeerData]
@@ -925,7 +925,7 @@ private final class CommunityViewContentComponent: Component {
         communityId: EnginePeer.Id,
         mode: CommunityViewScreenMode,
         topInset: CGFloat,
-        community: TelegramCommunity?,
+        community: PhnogramCommunity?,
         cachedData: CachedCommunityData?,
         peers: [EnginePeer.Id: EnginePeer],
         cachedPeerData: [EnginePeer.Id: EngineCachedPeerData],
@@ -1908,7 +1908,7 @@ private final class CommunityViewScreenComponent: Component {
         private var sheetContainerInset: CGFloat = 0.0
         private var didApplyInitialOffset = false
 
-        private var community: TelegramCommunity?
+        private var community: PhnogramCommunity?
         private var cachedData: CachedCommunityData?
         private var peers: [EnginePeer.Id: EnginePeer] = [:]
         private var cachedPeerData: [EnginePeer.Id: EngineCachedPeerData] = [:]
@@ -2120,7 +2120,7 @@ private final class CommunityViewScreenComponent: Component {
             }
 
             self.linkedPeersDisposable.set((component.context.engine.data.subscribe(
-                EngineDataMap(ids.map(TelegramEngine.EngineData.Item.Peer.Peer.init(id:)))
+                EngineDataMap(ids.map(PhnogramEngine.EngineData.Item.Peer.Peer.init(id:)))
             )
             |> deliverOnMainQueue).startStrict(next: { [weak self] peersById in
                 guard let self else {
@@ -2141,7 +2141,7 @@ private final class CommunityViewScreenComponent: Component {
             }))
 
             self.linkedPeerDataDisposable.set((component.context.engine.data.subscribe(
-                EngineDataMap(ids.map(TelegramEngine.EngineData.Item.Peer.CachedData.init(id:)))
+                EngineDataMap(ids.map(PhnogramEngine.EngineData.Item.Peer.CachedData.init(id:)))
             )
             |> deliverOnMainQueue).startStrict(next: { [weak self] cachedDataById in
                 guard let self else {
@@ -2193,7 +2193,7 @@ private final class CommunityViewScreenComponent: Component {
             }
 
             self.pendingRequestCachedDataDisposable.set((component.context.engine.data.subscribe(
-                EngineDataMap(ids.map(TelegramEngine.EngineData.Item.Peer.CachedData.init(id:)))
+                EngineDataMap(ids.map(PhnogramEngine.EngineData.Item.Peer.CachedData.init(id:)))
             )
             |> deliverOnMainQueue).startStrict(next: { [weak self] cachedDataById in
                 guard let self else {
@@ -2281,8 +2281,8 @@ private final class CommunityViewScreenComponent: Component {
         private func ensureDataSignal(component: CommunityViewScreenComponent) {
             if self.dataDisposable == nil {
                 self.dataDisposable = (component.context.engine.data.subscribe(
-                    TelegramEngine.EngineData.Item.Peer.Peer(id: component.communityId),
-                    TelegramEngine.EngineData.Item.Peer.CachedData(id: component.communityId)
+                    PhnogramEngine.EngineData.Item.Peer.Peer(id: component.communityId),
+                    PhnogramEngine.EngineData.Item.Peer.CachedData(id: component.communityId)
                 )
                 |> deliverOnMainQueue).startStrict(next: { [weak self] peer, cachedData in
                     guard let self else {

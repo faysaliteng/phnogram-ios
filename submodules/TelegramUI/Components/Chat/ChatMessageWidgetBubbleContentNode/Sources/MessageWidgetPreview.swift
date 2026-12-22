@@ -8,7 +8,7 @@ import MessageWidget
 
 /// widget-sandbox v0.2 (sdk-v1 §2.16; design W3): the inline result to preview as a widget; nil for any other result,
 /// and while widgets are off (the kill switch), when the result draws as any other result does.
-public func messageWidgetPreviewWidget(_ message: ChatContextResultMessage, renderingEnabled: Bool) -> TelegramMediaWidget? {
+public func messageWidgetPreviewWidget(_ message: ChatContextResultMessage, renderingEnabled: Bool) -> PhnogramMediaWidget? {
     guard renderingEnabled, case let .widget(media, _, _, _) = message else {
         return nil
     }
@@ -16,7 +16,7 @@ public func messageWidgetPreviewWidget(_ message: ChatContextResultMessage, rend
 }
 
 /// A preview's theme: the chat's outgoing bubble, which the sent result will be in.
-public func messageWidgetPreviewTheme(theme: PresentationTheme, wallpaper: TelegramWallpaper, fontSize: PresentationFontSize) -> MessageWidgetInstance.Theme {
+public func messageWidgetPreviewTheme(theme: PresentationTheme, wallpaper: PhnogramWallpaper, fontSize: PresentationFontSize) -> MessageWidgetInstance.Theme {
     return messageWidgetTheme(theme: theme, wallpaper: wallpaper, incoming: false, fontSize: fontSize, textInsets: ChatMessageItemLayoutConstants.compact.text.bubbleInsets)
 }
 

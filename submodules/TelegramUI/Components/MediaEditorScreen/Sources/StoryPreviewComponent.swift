@@ -108,7 +108,7 @@ final class StoryPreviewComponent: Component {
             
             super.init()
             
-            self.peerDisposable = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+            self.peerDisposable = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
             |> deliverOnMainQueue).start(next: { [weak self] peer in
                 if let self {
                     self.accountPeer = peer

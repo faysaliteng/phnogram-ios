@@ -136,7 +136,7 @@ extension LegacyRichTextInputBackend {
     /// `legacyCanvas`, because this is exactly the case Task 24 reserved the client for: "a pure
     /// document-length value read where the client's value is provably identical to the canvas's own
     /// `documentSize` with no differing bounds-rejection semantics to worry about". Verified, not
-    /// assumed: `TelegramDocumentInputClient.utf16Length` is `canvas.documentSizeValue`
+    /// assumed: `PhnogramDocumentInputClient.utf16Length` is `canvas.documentSizeValue`
     /// (`Clients/TelegramDocumentInputClient.swift`), and `documentSizeValue` is literally
     /// `documentSize` (`DocumentCanvasView.swift`). Same storage, one hop apart.
     ///
@@ -157,7 +157,7 @@ extension LegacyRichTextInputBackend {
     /// **Who reads it, so the divergence is not mistaken for hypothetical**: besides UIKit itself, two
     /// in-tree production readers gate edit-menu items on it —
     /// `DocumentCanvasView+EditMenu.swift`'s `canPerformAction` (the `select` and `selectAll` cases) and
-    /// `TelegramCommandInputClient`'s `.selectWord`/`.selectAll` cases. Both are responder/menu
+    /// `PhnogramCommandInputClient`'s `.selectWord`/`.selectAll` cases. Both are responder/menu
     /// evaluations the OS can make at times this code does not choose. Whether any of them can run while
     /// `document` is nil is NOT determinable from this source tree — I could not find a path that does,
     /// which is not the same as there being none.

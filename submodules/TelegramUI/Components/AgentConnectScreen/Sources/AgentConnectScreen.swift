@@ -419,7 +419,7 @@ private final class ApiKeyPageComponent: CombinedComponent {
                 bold: MarkdownAttributeSet(font: footerFont, textColor: theme.list.freeTextColor),
                 link: MarkdownAttributeSet(font: footerFont, textColor: theme.list.itemAccentColor),
                 linkAttribute: { contents in
-                    return (TelegramTextAttributes.URL, contents)
+                    return (PhnogramTextAttributes.URL, contents)
                 }
             )
             let openKeyUrl = component.openKeyUrl
@@ -436,8 +436,8 @@ private final class ApiKeyPageComponent: CombinedComponent {
                         maximumNumberOfLines: 0,
                         highlightColor: theme.list.itemAccentColor.withMultipliedAlpha(0.1),
                         highlightAction: { attributes in
-                            if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] {
-                                return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+                            if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] {
+                                return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
                             } else {
                                 return nil
                             }

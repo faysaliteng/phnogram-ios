@@ -3,7 +3,7 @@
      exactly one. -->
 <div class="widget"><button id="go">tap</button><p id="log"></p></div>
 <script>
-var T = TelegramWidget, stringify = JSON.stringify, forge = false, codes = [];
+var T = PhnogramWidget, stringify = JSON.stringify, forge = false, codes = [];
 // The shim keeps one request of its own in flight; a second one can only be forged onto the wire, here in place of ready().
 JSON.stringify = function (v) { if (forge && Array.isArray(v) && v[0] === 'ready') v = ['request', [999, 'forged second']]; return stringify(v); };
 function note(c) { codes.push(c); document.getElementById('log').textContent = codes.join(' '); }

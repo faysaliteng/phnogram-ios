@@ -1,7 +1,7 @@
 import Foundation
 import Postbox
 
-public struct TelegramMediaPollOption: Equatable, PostboxCoding {
+public struct PhnogramMediaPollOption: Equatable, PostboxCoding {
     public let text: String
     public let entities: [MessageTextEntity]
     public let opaqueIdentifier: Data
@@ -48,7 +48,7 @@ public struct TelegramMediaPollOption: Equatable, PostboxCoding {
         }
     }
 
-    public static func ==(lhs: TelegramMediaPollOption, rhs: TelegramMediaPollOption) -> Bool {
+    public static func ==(lhs: PhnogramMediaPollOption, rhs: PhnogramMediaPollOption) -> Bool {
         if lhs.text != rhs.text {
             return false
         }
@@ -75,7 +75,7 @@ public struct TelegramMediaPollOption: Equatable, PostboxCoding {
     }
 }
 
-public struct TelegramMediaPollOptionVoters: Equatable, PostboxCoding {
+public struct PhnogramMediaPollOptionVoters: Equatable, PostboxCoding {
     public let selected: Bool
     public let opaqueIdentifier: Data
     public let count: Int32?
@@ -111,7 +111,7 @@ public struct TelegramMediaPollOptionVoters: Equatable, PostboxCoding {
     }
 }
 
-public struct TelegramMediaPollResults: Equatable, PostboxCoding {
+public struct PhnogramMediaPollResults: Equatable, PostboxCoding {
     public struct Solution: Equatable {
         public let text: String
         public let entities: [MessageTextEntity]
@@ -135,14 +135,14 @@ public struct TelegramMediaPollResults: Equatable, PostboxCoding {
         }
     }
 
-    public let voters: [TelegramMediaPollOptionVoters]?
+    public let voters: [PhnogramMediaPollOptionVoters]?
     public let totalVoters: Int32?
     public let recentVoters: [PeerId]
-    public let solution: TelegramMediaPollResults.Solution?
+    public let solution: PhnogramMediaPollResults.Solution?
     public let hasUnseenVotes: Bool?
     public let canViewStats: Bool
 
-    public init(voters: [TelegramMediaPollOptionVoters]?, totalVoters: Int32?, recentVoters: [PeerId], solution: TelegramMediaPollResults.Solution?, hasUnseenVotes: Bool?, canViewStats: Bool) {
+    public init(voters: [PhnogramMediaPollOptionVoters]?, totalVoters: Int32?, recentVoters: [PeerId], solution: PhnogramMediaPollResults.Solution?, hasUnseenVotes: Bool?, canViewStats: Bool) {
         self.voters = voters
         self.totalVoters = totalVoters
         self.recentVoters = recentVoters
@@ -158,7 +158,7 @@ public struct TelegramMediaPollResults: Equatable, PostboxCoding {
         if let text = decoder.decodeOptionalStringForKey("sol") {
             let entities: [MessageTextEntity] = decoder.decodeObjectArrayWithDecoderForKey("solent")
             let media = decoder.decodeObjectForKey("solmd") as? Media
-            self.solution = TelegramMediaPollResults.Solution(text: text, entities: entities, media: media)
+            self.solution = PhnogramMediaPollResults.Solution(text: text, entities: entities, media: media)
         } else {
             self.solution = nil
         }
@@ -198,12 +198,12 @@ public struct TelegramMediaPollResults: Equatable, PostboxCoding {
     }
 }
 
-public enum TelegramMediaPollPublicity: Int32 {
+public enum PhnogramMediaPollPublicity: Int32 {
     case anonymous
     case `public`
 }
 
-public enum TelegramMediaPollKind: Equatable, PostboxCoding {
+public enum PhnogramMediaPollKind: Equatable, PostboxCoding {
     case poll(multipleAnswers: Bool)
     case quiz(multipleAnswers: Bool)
 
@@ -238,7 +238,7 @@ public enum TelegramMediaPollKind: Equatable, PostboxCoding {
     }
 }
 
-public final class TelegramMediaPoll: Media, Equatable {
+public final class PhnogramMediaPoll: Media, Equatable {
     public var id: MediaId? {
         return self.pollId
     }
@@ -258,14 +258,14 @@ public final class TelegramMediaPoll: Media, Equatable {
         return peerIds
     }
 
-    public let publicity: TelegramMediaPollPublicity
-    public let kind: TelegramMediaPollKind
+    public let publicity: PhnogramMediaPollPublicity
+    public let kind: PhnogramMediaPollKind
 
     public let text: String
     public let textEntities: [MessageTextEntity]
-    public let options: [TelegramMediaPollOption]
+    public let options: [PhnogramMediaPollOption]
     public let correctAnswers: [Data]?
-    public let results: TelegramMediaPollResults
+    public let results: PhnogramMediaPollResults
     public let isClosed: Bool
     public let deadlineTimeout: Int32?
     public let deadlineDate: Int32?
@@ -280,7 +280,7 @@ public final class TelegramMediaPoll: Media, Equatable {
     public let restrictToSubscribers: Bool
     public let countries: [String]
 
-    public init(pollId: MediaId, publicity: TelegramMediaPollPublicity, kind: TelegramMediaPollKind, text: String, textEntities: [MessageTextEntity], options: [TelegramMediaPollOption], correctAnswers: [Data]?, results: TelegramMediaPollResults, isClosed: Bool, deadlineTimeout: Int32?, deadlineDate: Int32?, pollHash: Int64, openAnswers: Bool = false, revotingDisabled: Bool = false, shuffleAnswers: Bool = false, hideResultsUntilClose: Bool = false, isCreator: Bool = false, attachedMedia: Media? = nil, restrictToSubscribers: Bool = false, countries: [String] = []) {
+    public init(pollId: MediaId, publicity: PhnogramMediaPollPublicity, kind: PhnogramMediaPollKind, text: String, textEntities: [MessageTextEntity], options: [PhnogramMediaPollOption], correctAnswers: [Data]?, results: PhnogramMediaPollResults, isClosed: Bool, deadlineTimeout: Int32?, deadlineDate: Int32?, pollHash: Int64, openAnswers: Bool = false, revotingDisabled: Bool = false, shuffleAnswers: Bool = false, hideResultsUntilClose: Bool = false, isCreator: Bool = false, attachedMedia: Media? = nil, restrictToSubscribers: Bool = false, countries: [String] = []) {
         self.pollId = pollId
         self.publicity = publicity
         self.kind = kind
@@ -309,13 +309,13 @@ public final class TelegramMediaPoll: Media, Equatable {
         } else {
             self.pollId = MediaId(namespace: Namespaces.Media.LocalPoll, id: 0)
         }
-        self.publicity = TelegramMediaPollPublicity(rawValue: decoder.decodeInt32ForKey("pb", orElse: 0)) ?? TelegramMediaPollPublicity.anonymous
-        self.kind = decoder.decodeObjectForKey("kn", decoder: { TelegramMediaPollKind(decoder: $0) }) as? TelegramMediaPollKind ?? TelegramMediaPollKind.poll(multipleAnswers: false)
+        self.publicity = PhnogramMediaPollPublicity(rawValue: decoder.decodeInt32ForKey("pb", orElse: 0)) ?? PhnogramMediaPollPublicity.anonymous
+        self.kind = decoder.decodeObjectForKey("kn", decoder: { PhnogramMediaPollKind(decoder: $0) }) as? PhnogramMediaPollKind ?? PhnogramMediaPollKind.poll(multipleAnswers: false)
         self.text = decoder.decodeStringForKey("t", orElse: "")
         self.textEntities = decoder.decodeObjectArrayWithDecoderForKey("te")
         self.options = decoder.decodeObjectArrayWithDecoderForKey("os")
         self.correctAnswers = decoder.decodeOptionalDataArrayForKey("ca")
-        self.results = decoder.decodeObjectForKey("rs", decoder: { TelegramMediaPollResults(decoder: $0) }) as? TelegramMediaPollResults ?? TelegramMediaPollResults(voters: nil, totalVoters: nil, recentVoters: [], solution: nil, hasUnseenVotes: nil, canViewStats: false)
+        self.results = decoder.decodeObjectForKey("rs", decoder: { PhnogramMediaPollResults(decoder: $0) }) as? PhnogramMediaPollResults ?? PhnogramMediaPollResults(voters: nil, totalVoters: nil, recentVoters: [], solution: nil, hasUnseenVotes: nil, canViewStats: false)
         self.isClosed = decoder.decodeInt32ForKey("ic", orElse: 0) != 0
         self.deadlineTimeout = decoder.decodeOptionalInt32ForKey("dt")
         self.deadlineDate = decoder.decodeOptionalInt32ForKey("dd")
@@ -372,7 +372,7 @@ public final class TelegramMediaPoll: Media, Equatable {
     }
 
     public func isEqual(to other: Media) -> Bool {
-        guard let other = other as? TelegramMediaPoll else {
+        guard let other = other as? PhnogramMediaPoll else {
             return false
         }
         return self == other
@@ -382,7 +382,7 @@ public final class TelegramMediaPoll: Media, Equatable {
         return self.isEqual(to: other)
     }
 
-    public static func ==(lhs: TelegramMediaPoll, rhs: TelegramMediaPoll) -> Bool {
+    public static func ==(lhs: PhnogramMediaPoll, rhs: PhnogramMediaPoll) -> Bool {
         if lhs.pollId != rhs.pollId {
             return false
         }
@@ -448,8 +448,8 @@ public final class TelegramMediaPoll: Media, Equatable {
         return true
     }
 
-    public func withUpdatedResults(_ results: TelegramMediaPollResults, min: Bool) -> TelegramMediaPoll {
-        let updatedResults: TelegramMediaPollResults
+    public func withUpdatedResults(_ results: PhnogramMediaPollResults, min: Bool) -> PhnogramMediaPoll {
+        let updatedResults: PhnogramMediaPollResults
         if min {
             if let currentVoters = self.results.voters, let updatedVoters = results.voters {
                 var selectedOpaqueIdentifiers = Set<Data>()
@@ -462,22 +462,22 @@ public final class TelegramMediaPoll: Media, Equatable {
                         correctOpaqueIdentifiers.insert(voters.opaqueIdentifier)
                     }
                 }
-                updatedResults = TelegramMediaPollResults(voters: updatedVoters.map({ voters in
-                    return TelegramMediaPollOptionVoters(selected: selectedOpaqueIdentifiers.contains(voters.opaqueIdentifier), opaqueIdentifier: voters.opaqueIdentifier, count: voters.count, isCorrect: voters.isCorrect || correctOpaqueIdentifiers.contains(voters.opaqueIdentifier), recentVoters: voters.recentVoters)
+                updatedResults = PhnogramMediaPollResults(voters: updatedVoters.map({ voters in
+                    return PhnogramMediaPollOptionVoters(selected: selectedOpaqueIdentifiers.contains(voters.opaqueIdentifier), opaqueIdentifier: voters.opaqueIdentifier, count: voters.count, isCorrect: voters.isCorrect || correctOpaqueIdentifiers.contains(voters.opaqueIdentifier), recentVoters: voters.recentVoters)
                 }), totalVoters: results.totalVoters, recentVoters: results.recentVoters, solution: results.solution ?? self.results.solution, hasUnseenVotes: results.hasUnseenVotes ?? self.results.hasUnseenVotes, canViewStats: results.canViewStats)
             } else if let updatedVoters = results.voters {
-                updatedResults = TelegramMediaPollResults(voters: updatedVoters, totalVoters: results.totalVoters, recentVoters: results.recentVoters, solution: results.solution ?? self.results.solution, hasUnseenVotes: results.hasUnseenVotes ?? self.results.hasUnseenVotes, canViewStats: results.canViewStats)
+                updatedResults = PhnogramMediaPollResults(voters: updatedVoters, totalVoters: results.totalVoters, recentVoters: results.recentVoters, solution: results.solution ?? self.results.solution, hasUnseenVotes: results.hasUnseenVotes ?? self.results.hasUnseenVotes, canViewStats: results.canViewStats)
             } else {
-                updatedResults = TelegramMediaPollResults(voters: self.results.voters, totalVoters: results.totalVoters, recentVoters: results.recentVoters, solution: results.solution ?? self.results.solution, hasUnseenVotes: results.hasUnseenVotes ?? self.results.hasUnseenVotes, canViewStats: results.canViewStats)
+                updatedResults = PhnogramMediaPollResults(voters: self.results.voters, totalVoters: results.totalVoters, recentVoters: results.recentVoters, solution: results.solution ?? self.results.solution, hasUnseenVotes: results.hasUnseenVotes ?? self.results.hasUnseenVotes, canViewStats: results.canViewStats)
             }
         } else {
             updatedResults = results
         }
-        return TelegramMediaPoll(pollId: self.pollId, publicity: self.publicity, kind: self.kind, text: self.text, textEntities: self.textEntities, options: self.options, correctAnswers: self.correctAnswers, results: updatedResults, isClosed: self.isClosed, deadlineTimeout: self.deadlineTimeout, deadlineDate: self.deadlineDate, pollHash: self.pollHash, openAnswers: self.openAnswers, revotingDisabled: self.revotingDisabled, shuffleAnswers: self.shuffleAnswers, hideResultsUntilClose: self.hideResultsUntilClose, isCreator: self.isCreator, attachedMedia: self.attachedMedia, restrictToSubscribers: self.restrictToSubscribers, countries: self.countries)
+        return PhnogramMediaPoll(pollId: self.pollId, publicity: self.publicity, kind: self.kind, text: self.text, textEntities: self.textEntities, options: self.options, correctAnswers: self.correctAnswers, results: updatedResults, isClosed: self.isClosed, deadlineTimeout: self.deadlineTimeout, deadlineDate: self.deadlineDate, pollHash: self.pollHash, openAnswers: self.openAnswers, revotingDisabled: self.revotingDisabled, shuffleAnswers: self.shuffleAnswers, hideResultsUntilClose: self.hideResultsUntilClose, isCreator: self.isCreator, attachedMedia: self.attachedMedia, restrictToSubscribers: self.restrictToSubscribers, countries: self.countries)
     }
     
-    public func withoutUnreadResults() -> TelegramMediaPoll {
-        let updatedResults = TelegramMediaPollResults(voters: self.results.voters, totalVoters: self.results.totalVoters, recentVoters: self.results.recentVoters, solution: self.results.solution, hasUnseenVotes: false, canViewStats: self.results.canViewStats)
-        return TelegramMediaPoll(pollId: self.pollId, publicity: self.publicity, kind: self.kind, text: self.text, textEntities: self.textEntities, options: self.options, correctAnswers: self.correctAnswers, results: updatedResults, isClosed: self.isClosed, deadlineTimeout: self.deadlineTimeout, deadlineDate: self.deadlineDate, pollHash: self.pollHash, openAnswers: self.openAnswers, revotingDisabled: self.revotingDisabled, shuffleAnswers: self.shuffleAnswers, hideResultsUntilClose: self.hideResultsUntilClose, isCreator: self.isCreator, attachedMedia: self.attachedMedia, restrictToSubscribers: self.restrictToSubscribers, countries: self.countries)
+    public func withoutUnreadResults() -> PhnogramMediaPoll {
+        let updatedResults = PhnogramMediaPollResults(voters: self.results.voters, totalVoters: self.results.totalVoters, recentVoters: self.results.recentVoters, solution: self.results.solution, hasUnseenVotes: false, canViewStats: self.results.canViewStats)
+        return PhnogramMediaPoll(pollId: self.pollId, publicity: self.publicity, kind: self.kind, text: self.text, textEntities: self.textEntities, options: self.options, correctAnswers: self.correctAnswers, results: updatedResults, isClosed: self.isClosed, deadlineTimeout: self.deadlineTimeout, deadlineDate: self.deadlineDate, pollHash: self.pollHash, openAnswers: self.openAnswers, revotingDisabled: self.revotingDisabled, shuffleAnswers: self.shuffleAnswers, hideResultsUntilClose: self.hideResultsUntilClose, isCreator: self.isCreator, attachedMedia: self.attachedMedia, restrictToSubscribers: self.restrictToSubscribers, countries: self.countries)
     }
 }

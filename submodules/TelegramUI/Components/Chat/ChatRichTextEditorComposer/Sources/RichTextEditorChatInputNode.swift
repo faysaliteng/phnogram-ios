@@ -82,7 +82,7 @@ public final class RichTextEditorChatInputNode: ASDisplayNode, ChatRichTextInput
 
     /// fileId → the file-bearing custom-emoji attribute, harvested from each `attributedText` /
     /// `setInputContent` push. The editor hosts inline emoji by their `EmojiRef` fileId STRING only
-    /// (`document(from:)` / `document(fromChatInputContent:)` drop the `TelegramMediaFile`), but the host
+    /// (`document(from:)` / `document(fromChatInputContent:)` drop the `PhnogramMediaFile`), but the host
     /// renderer (`EmojiTextAttachmentView`) needs the file — so we cache the full attribute here and rebuild it
     /// for the editor's view provider. Mirrors `RichTextEmojiKeyboardController.emojiFiles`. Also the source the
     /// direct-bridge `resolveEmoji`/`registerEmoji` closures read/write (see `currentInputContent`/`setInputContent`).
@@ -217,7 +217,7 @@ public final class RichTextEditorChatInputNode: ASDisplayNode, ChatRichTextInput
         
         self.editorView.placeholders = RichTextEditorPlaceholders(body: "", listEnd: "", listOutdent: "", pullQuote: self.strings.RichText_PlaceholderQuote, blockQuote: self.strings.RichText_PlaceholderQuote, codeBlock: self.strings.RichText_PlaceholderCode, codeLanguage: self.strings.RichText_PlaceholderCodeLanguage, detailsTitle: self.strings.RichText_PlaceholderDetailTitle, quoteAuthor: self.strings.RichText_PlaceholderQuoteAuthor, caption: self.strings.RichText_PlaceholderCaption)
         // Only the canvas editor has built-in custom menu items to title. The engine editor has none:
-        // Telegram's items reach it through `contextMenuItemsProvider`, so it takes no menu strings.
+        // Phnogram's items reach it through `contextMenuItemsProvider`, so it takes no menu strings.
         (self.editorView as? RichTextEditorView)?.editMenuStrings = RichTextEditorMenuStrings(
             format: self.strings.TextFormat_Format,
             bold: self.strings.TextFormat_Bold,
@@ -449,7 +449,7 @@ public final class RichTextEditorChatInputNode: ASDisplayNode, ChatRichTextInput
             let incoming = newValue ?? NSAttributedString(string: "")
             // Harvest file-bearing custom-emoji attributes so the editor's fileId-only emoji-view provider
             // can rebuild them (`document(from:)` keeps only the fileId in the `EmojiRef`, dropping the
-            // `TelegramMediaFile` the renderer needs). Done BEFORE the equality guard so the cache stays
+            // `PhnogramMediaFile` the renderer needs). Done BEFORE the equality guard so the cache stays
             // current even when the document is not rebuilt. Only cache a file-BEARING attribute, so a later
             // file-less round-trip (the getter emits `file: nil`) never clobbers a resolved one.
             incoming.enumerateAttribute(ChatTextInputAttributes.customEmoji, in: NSRange(location: 0, length: incoming.length), options: []) { value, _, _ in
@@ -539,7 +539,7 @@ public final class RichTextEditorChatInputNode: ASDisplayNode, ChatRichTextInput
     /// (draft restore, send-clear, spoiler re-decorate): it MUST land the structural blocks back into the editor
     /// `Document`, so we convert STRAIGHT via the direct bridge (`document(fromChatInputContent:)`) rather than
     /// through the flattening `attributedText` setter. The registrars hand the chat-layer identity to the node's
-    /// caches and return the editor-side ref/key: `registerEmoji` records the `TelegramMediaFile` so the editor's
+    /// caches and return the editor-side ref/key: `registerEmoji` records the `PhnogramMediaFile` so the editor's
     /// emoji-view provider can render it, and `registerMedia` records the `Media` so a later `currentInputContent`
     /// can resolve it back. Sets the editor's live document directly (NOT via `attributedText`, which would
     /// flatten structure beyond the `ChatTextInputAttributes` vocabulary, e.g. tables) and runs the same refresh
@@ -723,21 +723,21 @@ public final class RichTextEditorChatInputNode: ASDisplayNode, ChatRichTextInput
 
     /// Direct-bridge `resolveEmoji`: map an editor `EmojiRef` (whose `id` is the fileId STRING, by the node's
     /// convention) to the chat layer's `(fileId, file)`. The `file` comes from the node's `customEmojiAttributes`
-    /// cache (the editor drops the `TelegramMediaFile`), or nil if this emoji wasn't seen via a file-bearing push.
+    /// cache (the editor drops the `PhnogramMediaFile`), or nil if this emoji wasn't seen via a file-bearing push.
     /// A non-numeric `id` (should not occur from this path) returns nil ⇒ the run degrades to plain text, matching
     /// `ComposerDocumentBridge`'s fallback.
-    private func resolveEmojiRef(_ emojiRef: EmojiRef) -> (fileId: Int64, file: TelegramMediaFile?)? {
+    private func resolveEmojiRef(_ emojiRef: EmojiRef) -> (fileId: Int64, file: PhnogramMediaFile?)? {
         guard let fileId = Int64(emojiRef.id) else {
             return nil
         }
         return (fileId, self.customEmojiAttributes[fileId]?.file)
     }
 
-    /// Direct-bridge `registerEmoji`: cache the `TelegramMediaFile` (mirroring the `attributedText`-setter
+    /// Direct-bridge `registerEmoji`: cache the `PhnogramMediaFile` (mirroring the `attributedText`-setter
     /// harvest — only a file-BEARING attribute is recorded, so a file-less round-trip never clobbers a resolved
     /// one) and mint the editor `EmojiRef` keyed by the fileId string (the node's convention; `instanceID` via the
     /// editor's `BlockID.generate()`, as `ComposerDocumentBridge` does).
-    private func registerEmojiRef(fileId: Int64, file: TelegramMediaFile?) -> EmojiRef {
+    private func registerEmojiRef(fileId: Int64, file: PhnogramMediaFile?) -> EmojiRef {
         if let file {
             self.customEmojiAttributes[fileId] = ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: fileId, file: file)
         }

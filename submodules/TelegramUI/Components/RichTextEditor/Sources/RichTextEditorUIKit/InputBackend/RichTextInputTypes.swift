@@ -594,7 +594,7 @@ extension RichTextInputExternalChangeReason {
     ///   * **`true` RETURNS EARLY and KEEPS the range verbatim** — no rebase, no validation, nothing
     ///     asked of the document client. It is a claim that the offsets are still correct.
     ///   * **`false` FALLS THROUGH to `document.rebase(_:fromRevision:)`**, which against the real
-    ///     `TelegramDocumentInputClient` is identity-or-nil (D32) and therefore DISCARDS the
+    ///     `PhnogramDocumentInputClient` is identity-or-nil (D32) and therefore DISCARDS the
     ///     composition whenever the revision moved.
     ///
     /// So the two error directions are:
@@ -636,7 +636,7 @@ extension RichTextInputExternalChangeReason {
         case .initialDocument, .documentReplacement, .undo, .redo, .structuralCommand, .remoteUpdate:
             // REBASES, and therefore discards against the real client. All of these can replace or
             // reflow text. The marked range must be rebased, and against
-            // the real `TelegramDocumentInputClient` (whose `rebase` is identity-or-nil by D32) that
+            // the real `PhnogramDocumentInputClient` (whose `rebase` is identity-or-nil by D32) that
             // means `.preserveIfRebasable` legitimately degrades to `.discard` — which is correct:
             // the characters the composition was expressed over may no longer exist.
             return false

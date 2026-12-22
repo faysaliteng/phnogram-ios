@@ -20,9 +20,9 @@ private final class MediaGridPaneImageRequest: MediaGridImageRequest {
 
 func mediaGridPaneSelectedMedia(_ message: EngineMessage) -> EngineMedia? {
     for media in message._asMessage().effectiveMedia {
-        if let image = media as? TelegramMediaImage {
+        if let image = media as? PhnogramMediaImage {
             return .image(image)
-        } else if let file = media as? TelegramMediaFile {
+        } else if let file = media as? PhnogramMediaFile {
             if let cover = file.videoCover {
                 return .image(cover)
             } else {

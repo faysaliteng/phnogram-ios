@@ -29,7 +29,7 @@ final class ConformanceRecordTests: XCTestCase {
         let file = try self.object(data)
         XCTAssertEqual(Set(file.keys), ["platform", "renderer", "engine", "framework", "commit", "policy", "features", "date", "runs"])
         XCTAssertEqual(file["platform"] as? String, "ios")
-        XCTAssertEqual(file["renderer"] as? String, "telegram-native")
+        XCTAssertEqual(file["renderer"] as? String, "phnogram-native")
         XCTAssertEqual(file["framework"] as? String, "v0.5.0")
         XCTAssertEqual(file["policy"] as? String, "strict")
         XCTAssertEqual(file["features"] as? [String], ["webAnimations"])

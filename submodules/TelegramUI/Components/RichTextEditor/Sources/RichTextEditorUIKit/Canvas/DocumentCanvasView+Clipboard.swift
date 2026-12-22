@@ -25,7 +25,7 @@ extension DocumentCanvasView {
 
     /// Was `DocumentCanvasView.copy(_:)`, renamed by TASK 30 when the witness became a router; the body
     /// is untouched. `LegacyRichTextInputBackend.performCommand(.copy, sender:)` forwards here, and so
-    /// does `TelegramCommandInputClient.prepare`'s `.copy` branch — which called the WITNESS until this
+    /// does `PhnogramCommandInputClient.prepare`'s `.copy` branch — which called the WITNESS until this
     /// task, i.e. a cycle waiting for `performCommand` to be routed through that client.
     @objc func legacyCopy(_ sender: Any?) {
         guard selFrom < selTo else { return }

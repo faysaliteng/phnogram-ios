@@ -15,9 +15,9 @@ import TooltipUI
 import TelegramNotices
 
 private func galleryMediaForMedia(media: Media) -> Media? {
-    if let media = media as? TelegramMediaImage {
+    if let media = media as? PhnogramMediaImage {
         return media
-    } else if let file = media as? TelegramMediaFile {
+    } else if let file = media as? PhnogramMediaFile {
         if file.mimeType.hasPrefix("audio/") {
             return nil
         } else if !file.isVideo && file.mimeType.hasPrefix("video/") {
@@ -33,7 +33,7 @@ private func mediaForMessage(message: Message) -> Media? {
     for media in message.effectiveMedia {
         if let result = galleryMediaForMedia(media: media) {
             return result
-        } else if let webpage = media as? TelegramMediaWebpage {
+        } else if let webpage = media as? PhnogramMediaWebpage {
             switch webpage.content {
             case let .Loaded(content):
                 if let embedUrl = content.embedUrl, !embedUrl.isEmpty {
@@ -316,7 +316,7 @@ public final class SecretMediaPreviewController: ViewController {
                         var beginTimeAndTimeout: (Double, Double, Bool)?
                         var videoDuration: Double?
                         for media in message.media {
-                            if let file = media as? TelegramMediaFile {
+                            if let file = media as? PhnogramMediaFile {
                                 videoDuration = file.duration
                             }
                         }
@@ -351,7 +351,7 @@ public final class SecretMediaPreviewController: ViewController {
                            }
                         }
                         
-                        if let file = media as? TelegramMediaFile {
+                        if let file = media as? PhnogramMediaFile {
                             if file.isAnimated {
                                 strongSelf.title = strongSelf.presentationData.strings.SecretGif_Title
                             } else {
@@ -386,7 +386,7 @@ public final class SecretMediaPreviewController: ViewController {
                                 let contentNode = SecretMediaPreviewFooterContentNode()
                                 let peerTitle = messageMainPeer(EngineMessage(message))?.compactDisplayTitle ?? ""
                                 let text: String
-                                if let file = media as? TelegramMediaFile {
+                                if let file = media as? PhnogramMediaFile {
                                     if file.isAnimated {
                                         text = strongSelf.presentationData.strings.SecretGIF_NotViewedYet(peerTitle).string
                                     } else {
@@ -423,7 +423,7 @@ public final class SecretMediaPreviewController: ViewController {
             |> deliverOnMainQueue).start(next: { [weak self] _ in
                 if let strongSelf = self, strongSelf.traceVisibility() {
                     if strongSelf.messageId.peerId.namespace == Namespaces.Peer.CloudUser {
-                        let _ = enqueueMessages(account: strongSelf.context.account, peerId: strongSelf.messageId.peerId, messages: [.message(text: "", attributes: [], inlineStickers: [:], mediaReference: .standalone(media: TelegramMediaAction(action: TelegramMediaActionType.historyScreenshot)), threadId: nil, replyToMessageId: nil, replyToStoryId: nil, localGroupingKey: nil, correlationId: nil, bubbleUpEmojiOrStickersets: [])]).start()
+                        let _ = enqueueMessages(account: strongSelf.context.account, peerId: strongSelf.messageId.peerId, messages: [.message(text: "", attributes: [], inlineStickers: [:], mediaReference: .standalone(media: PhnogramMediaAction(action: PhnogramMediaActionType.historyScreenshot)), threadId: nil, replyToMessageId: nil, replyToStoryId: nil, localGroupingKey: nil, correlationId: nil, bubbleUpEmojiOrStickersets: [])]).start()
                     } else if strongSelf.messageId.peerId.namespace == Namespaces.Peer.SecretChat {
                         let _ = strongSelf.context.engine.messages.addSecretChatMessageScreenshot(peerId: strongSelf.messageId.peerId).start()
                     }
@@ -504,7 +504,7 @@ public final class SecretMediaPreviewController: ViewController {
         if let messageView = self.messageView, let m = messageView.message {
             message = m
             for media in m.media {
-                if media is TelegramMediaExpiredContent {
+                if media is PhnogramMediaExpiredContent {
                     message = nil
                     break
                 }
@@ -516,7 +516,7 @@ public final class SecretMediaPreviewController: ViewController {
                 var tempFilePath: String?
                 var duration: Double = 0.0
                 for media in message.media {
-                    if let file = media as? TelegramMediaFile {
+                    if let file = media as? PhnogramMediaFile {
                         if let path = self.context.engine.resources.completedResourcePath(id: EngineMediaResource.Id(file.resource.id)) {
                             let tempFile = TempBox.shared.file(path: path, fileName: file.fileName ?? "file")
                             self.tempFile = tempFile
@@ -554,7 +554,7 @@ public final class SecretMediaPreviewController: ViewController {
                 var beginTimeAndTimeout: (Double, Double, Bool)?
                 var videoDuration: Double?
                 for media in message.media {
-                    if let file = media as? TelegramMediaFile {
+                    if let file = media as? PhnogramMediaFile {
                         videoDuration = file.duration
                     }
                 }

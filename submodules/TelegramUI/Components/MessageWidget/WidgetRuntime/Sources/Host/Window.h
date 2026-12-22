@@ -15,7 +15,7 @@ class Location;
 class Crypto;
 class Navigator;
 class Performance;
-class TelegramWidget;
+class PhnogramWidget;
 
 class CSSStyleDeclaration;
 class Element;
@@ -82,7 +82,7 @@ public:
     void clearTimeout(JSContext* ctx, int32_t id);
     void clearInterval(JSContext* ctx, int32_t id);
     // The bridge (M1d plan, Task 4; telegram.webidl): made on first read, counted, traced.
-    wr::TelegramWidget* TelegramWidget(JSContext* ctx);
+    wr::PhnogramWidget* PhnogramWidget(JSContext* ctx);
     Navigator* navigator(JSContext* ctx);
     /// HTML's open() without browsing contexts: still openLink's path (V2a Task 5 adds the policy); returns null (SDK v1
     /// §2.5).
@@ -123,7 +123,7 @@ private:
     // [SameObject]-like: made on first read, counted, traced.
     Held m_location;
     Held m_performance;
-    Held m_telegramWidget;
+    Held m_phnogramWidget;
     Held m_navigator;
     Held m_localStorage;
     Held m_sessionStorage;

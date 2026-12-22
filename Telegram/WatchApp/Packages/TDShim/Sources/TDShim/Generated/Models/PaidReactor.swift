@@ -25,7 +25,7 @@ public struct PaidReactor: Codable, Equatable, Hashable {
     /// Identifier of the user or chat that added the reactions; may be null for anonymous reactors that aren't the current user
     public let senderId: MessageSender?
 
-    /// Number of Telegram Stars added
+    /// Number of Phnogram Stars added
     public let starCount: Int64
 
 

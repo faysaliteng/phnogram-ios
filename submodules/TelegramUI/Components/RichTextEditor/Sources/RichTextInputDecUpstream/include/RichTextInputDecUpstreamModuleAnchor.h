@@ -1,4 +1,4 @@
-// telegram-ios-authored. NOT part of the upstream InputDec port — see PROVENANCE.md.
+// phnogram-ios-authored. NOT part of the upstream InputDec port — see PROVENANCE.md.
 //
 // Deliberately NOT wrapped in `#if TARGET_OS_IOS`. Every one of the 78 ported files is,
 // so on macOS this module would otherwise compile to nothing at all: eleven-odd empty

@@ -102,7 +102,7 @@ func chatMediaSendAnimatedPhotoBaseImagePath(image: UIImage) -> String? {
     return path
 }
 
-func chatMediaSendAnimatedPhotoFile(item: ChatMediaSendItem, storeResourceData: (EngineMediaResource.Id, Data) -> Void) -> TelegramMediaFile? {
+func chatMediaSendAnimatedPhotoFile(item: ChatMediaSendItem, storeResourceData: (EngineMediaResource.Id, Data) -> Void) -> PhnogramMediaFile? {
     guard let values = item.values, let prepared = item.preparedAnimatedPhoto else {
         return nil
     }
@@ -113,13 +113,13 @@ func chatMediaSendAnimatedPhotoFile(item: ChatMediaSendItem, storeResourceData: 
     let resource = LocalFileVideoMediaResource(randomId: Int64.random(in: Int64.min ... Int64.max), path: prepared.path, adjustments: adjustments)
     let dimensions = chatMediaEditorVideoFileDimensions(values: sendValues, duration: prepared.duration)
 
-    var previewRepresentations: [TelegramMediaImageRepresentation] = []
+    var previewRepresentations: [PhnogramMediaImageRepresentation] = []
     if let representation = chatMediaSendThumbnailRepresentation(thumbnail: prepared.preview, fittedTo: dimensions.cgSize, storeResourceData: storeResourceData) {
         previewRepresentations.append(representation)
     }
 
     let estimatedSize = TGMediaVideoConverter.estimatedSize(for: TGMediaVideoConversionPresetAnimation, duration: prepared.duration, hasAudio: false)
-    var fileAttributes: [TelegramMediaFileAttribute] = []
+    var fileAttributes: [PhnogramMediaFileAttribute] = []
     fileAttributes.append(.FileName(fileName: "video.mp4"))
     fileAttributes.append(.Animated)
     fileAttributes.append(.Video(duration: prepared.duration, size: dimensions, flags: [.supportsStreaming], preloadSize: nil, coverTime: nil, videoCodec: nil))
@@ -129,5 +129,5 @@ func chatMediaSendAnimatedPhotoFile(item: ChatMediaSendItem, storeResourceData: 
     if !item.stickers.isEmpty {
         fileAttributes.append(.HasLinkedStickers)
     }
-    return TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: Int64.random(in: Int64.min ... Int64.max)), partialReference: nil, resource: resource, previewRepresentations: previewRepresentations, videoThumbnails: [], videoCover: nil, immediateThumbnailData: nil, mimeType: "video/mp4", size: nil, attributes: fileAttributes, alternativeRepresentations: [])
+    return PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: Int64.random(in: Int64.min ... Int64.max)), partialReference: nil, resource: resource, previewRepresentations: previewRepresentations, videoThumbnails: [], videoCover: nil, immediateThumbnailData: nil, mimeType: "video/mp4", size: nil, attributes: fileAttributes, alternativeRepresentations: [])
 }

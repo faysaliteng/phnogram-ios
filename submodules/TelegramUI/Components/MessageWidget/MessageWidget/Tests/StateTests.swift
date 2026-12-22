@@ -40,14 +40,14 @@ final class StateTests: MessageWidgetTestCase {
     func testTheWidgetStartsWithItsContextAndState() {
         let instance = self.make("<!doctype html><p>x</p>", context: self.privateContext, state: self.state("c", "p"))
         _ = instance.layout(width: 300.0)
-        XCTAssertEqual(instance.evaluateForTesting("[TelegramWidget.chatData, TelegramWidget.publicData, TelegramWidget.chatType, TelegramWidget.viewer.id].join()"), "c,p,private,42")
+        XCTAssertEqual(instance.evaluateForTesting("[PhnogramWidget.chatData, PhnogramWidget.publicData, PhnogramWidget.chatType, PhnogramWidget.viewer.id].join()"), "c,p,private,42")
         instance.destroy()
     }
 
     func testSetStateFiresTheEventsWithoutRestarting() {
         let instance = self.make("<!doctype html><p>x</p>", context: self.privateContext, state: self.state("c1", "p1"))
         _ = instance.layout(width: 300.0)
-        _ = instance.evaluateForTesting("window.mark = 7; window.log = []; const W = TelegramWidget;"
+        _ = instance.evaluateForTesting("window.mark = 7; window.log = []; const W = PhnogramWidget;"
             + "W.onEvent('chatDataChanged', () => log.push('chat:' + W.chatData)); W.onEvent('publicDataChanged', () => log.push('public:' + W.publicData)); 1")
         instance.setState(self.state("c2", "p2"))
         XCTAssertEqual(instance.evaluateForTesting("log.join() + '|' + window.mark"), "chat:c2,public:p2|7")
@@ -62,12 +62,12 @@ final class StateTests: MessageWidgetTestCase {
         let instance = self.make("<!doctype html><p>x</p>", context: self.privateContext, state: self.state("c1", nil))
         instance.setState(self.state("c0", "p0"))
         _ = instance.layout(width: 300.0)
-        XCTAssertEqual(instance.evaluateForTesting("[TelegramWidget.chatData, TelegramWidget.publicData].join()"), "c0,p0")
+        XCTAssertEqual(instance.evaluateForTesting("[PhnogramWidget.chatData, PhnogramWidget.publicData].join()"), "c0,p0")
         instance.destroy()
     }
 
     func testARequestRoundTrips() {
-        let instance = self.make(self.page("b.onclick = () => TelegramWidget.request('vote').then(a => document.documentElement.dataset.log = a.result);"), context: self.privateContext)
+        let instance = self.make(self.page("b.onclick = () => PhnogramWidget.request('vote').then(a => document.documentElement.dataset.log = a.result);"), context: self.privateContext)
         var calls: [MessageWidgetInstance.BridgeCall] = []
         instance.onBridge = { calls.append($0) }
         _ = instance.layout(width: 300.0)
@@ -79,12 +79,12 @@ final class StateTests: MessageWidgetTestCase {
         instance.destroy()
     }
 
-    /// sdk-v1 §2.18: the widget has `TelegramWidget.wallet` only with the context's wallet.
+    /// sdk-v1 §2.18: the widget has `PhnogramWidget.wallet` only with the context's wallet.
     func testTheContextsWalletGivesTheWidgetTheWallet() {
         for (context, expected) in [(self.walletContext, "object"), (self.privateContext, "null")] {
             let instance = self.make("<!doctype html><p>x</p>", context: context)
             _ = instance.layout(width: 300.0)
-            XCTAssertEqual(instance.evaluateForTesting("TelegramWidget.wallet === null ? 'null' : typeof TelegramWidget.wallet"), expected)
+            XCTAssertEqual(instance.evaluateForTesting("PhnogramWidget.wallet === null ? 'null' : typeof PhnogramWidget.wallet"), expected)
             instance.destroy()
         }
     }
@@ -92,7 +92,7 @@ final class StateTests: MessageWidgetTestCase {
     /// A request for the wallet carries the flag; a wallet call comes out with its checked transaction in TON Connect's
     /// JSON and its label, and goes back in with the wallet's own codes.
     func testAWalletCallRoundTrips() {
-        let instance = self.make(self.page("b.onclick = () => TelegramWidget.request('pay', { wallet: true }).then(() => TelegramWidget.wallet.sendTransaction(\(self.transaction), 'paid'))"
+        let instance = self.make(self.page("b.onclick = () => PhnogramWidget.request('pay', { wallet: true }).then(() => PhnogramWidget.wallet.sendTransaction(\(self.transaction), 'paid'))"
             + ".then(a => document.documentElement.dataset.log = a.result, e => document.documentElement.dataset.log = e.code);"), context: self.walletContext)
         var calls: [MessageWidgetInstance.BridgeCall] = []
         instance.onBridge = { calls.append($0) }
@@ -111,7 +111,7 @@ final class StateTests: MessageWidgetTestCase {
 
     /// A request's outcome has no wallet codes: `.rejected` and `.badRequest` are FAILED there.
     func testARequestsWalletOutcomeIsFailed() {
-        let instance = self.make(self.page("b.onclick = () => TelegramWidget.request('vote').catch(e => document.documentElement.dataset.log = (document.documentElement.dataset.log || '') + e.code + ',');"), context: self.privateContext)
+        let instance = self.make(self.page("b.onclick = () => PhnogramWidget.request('vote').catch(e => document.documentElement.dataset.log = (document.documentElement.dataset.log || '') + e.code + ',');"), context: self.privateContext)
         var calls: [MessageWidgetInstance.BridgeCall] = []
         instance.onBridge = { calls.append($0) }
         _ = instance.layout(width: 300.0)
@@ -129,7 +129,7 @@ final class StateTests: MessageWidgetTestCase {
     /// Review Focus 1: a state edit while a request is in flight neither restarts the widget nor loses the request, which
     /// settles once.
     func testAStateChangeWhileARequestIsInFlightKeepsTheRequest() {
-        let instance = self.make(self.page("window.mark = 7; window.settled = 0; b.onclick = () => TelegramWidget.request('vote').then(a => { settled++; document.documentElement.dataset.log = a.result + ':' + TelegramWidget.chatData; });"), context: self.privateContext, state: self.state("c1", nil))
+        let instance = self.make(self.page("window.mark = 7; window.settled = 0; b.onclick = () => PhnogramWidget.request('vote').then(a => { settled++; document.documentElement.dataset.log = a.result + ':' + PhnogramWidget.chatData; });"), context: self.privateContext, state: self.state("c1", nil))
         var calls: [MessageWidgetInstance.BridgeCall] = []
         instance.onBridge = { calls.append($0) }
         _ = instance.layout(width: 300.0)
@@ -145,7 +145,7 @@ final class StateTests: MessageWidgetTestCase {
 
     /// Review Focus 2: a request whose widget went (scrolled away, the node recycled) completes into nothing.
     func testCompletingARequestAfterDestroyDoesNothing() {
-        let instance = self.make(self.page("b.onclick = () => TelegramWidget.request('vote');"), context: self.privateContext)
+        let instance = self.make(self.page("b.onclick = () => PhnogramWidget.request('vote');"), context: self.privateContext)
         var calls: [MessageWidgetInstance.BridgeCall] = []
         instance.onBridge = { calls.append($0) }
         _ = instance.layout(width: 300.0)
@@ -166,16 +166,16 @@ final class StateTests: MessageWidgetTestCase {
         instance.onPublicDataPollingChange = { changes.append($0) }
         _ = instance.layout(width: 300.0)
         XCTAssertFalse(instance.wantsPublicDataPolling)
-        _ = instance.evaluateForTesting("TelegramWidget.watchPublicData(); 1")
+        _ = instance.evaluateForTesting("PhnogramWidget.watchPublicData(); 1")
         XCTAssertTrue(self.pump(until: { changes == [true] }), "\(changes)")
         XCTAssertTrue(instance.wantsPublicDataPolling)
         instance.setVisible(false)
         XCTAssertTrue(self.pump(until: { changes == [true, false] }), "\(changes)")
         instance.setVisible(true)
         XCTAssertTrue(self.pump(until: { changes == [true, false, true] }), "\(changes)")
-        _ = instance.evaluateForTesting("TelegramWidget.unwatchPublicData(); 1")
+        _ = instance.evaluateForTesting("PhnogramWidget.unwatchPublicData(); 1")
         XCTAssertTrue(self.pump(until: { changes == [true, false, true, false] }), "\(changes)")
-        _ = instance.evaluateForTesting("TelegramWidget.watchPublicData(); 1")
+        _ = instance.evaluateForTesting("PhnogramWidget.watchPublicData(); 1")
         XCTAssertTrue(self.pump(until: { changes.last == true }), "\(changes)")
         instance.destroy()
         XCTAssertTrue(self.pump(until: { changes.last == false }), "a destroyed widget is polled no more: \(changes)")
@@ -189,7 +189,7 @@ final class StateTests: MessageWidgetTestCase {
         var changes: [Bool] = []
         instance.onPublicDataPollingChange = { changes.append($0) }
         _ = instance.layout(width: 300.0)
-        _ = instance.evaluateForTesting("TelegramWidget.watchPublicData(); 1")
+        _ = instance.evaluateForTesting("PhnogramWidget.watchPublicData(); 1")
         XCTAssertTrue(self.pump(until: { changes == [true] }), "\(changes)")
         instance.setVisible(false)
         XCTAssertEqual(changes, [true], "delivered inside setVisible")
@@ -203,9 +203,9 @@ final class StateTests: MessageWidgetTestCase {
         instance.onBridge = { calls.append($0) }
         _ = instance.layout(width: 300.0)
         XCTAssertFalse(instance.watchesPublicData)
-        _ = instance.evaluateForTesting("TelegramWidget.watchPublicData(); 1")
+        _ = instance.evaluateForTesting("PhnogramWidget.watchPublicData(); 1")
         XCTAssertTrue(self.pump(until: { instance.watchesPublicData }))
-        _ = instance.evaluateForTesting("TelegramWidget.unwatchPublicData(); 1")
+        _ = instance.evaluateForTesting("PhnogramWidget.unwatchPublicData(); 1")
         XCTAssertTrue(self.pump(until: { !instance.watchesPublicData }))
         XCTAssertTrue(self.pump(until: { calls.count == 2 }))
         XCTAssertEqual(calls, [.watchPublicData(true), .watchPublicData(false)])
@@ -213,7 +213,7 @@ final class StateTests: MessageWidgetTestCase {
     }
 
     func testCopyTextReachesTheHost() {
-        let instance = self.make(self.page("b.onclick = () => TelegramWidget.copyText('PROMO');"), context: self.privateContext)
+        let instance = self.make(self.page("b.onclick = () => PhnogramWidget.copyText('PROMO');"), context: self.privateContext)
         var calls: [MessageWidgetInstance.BridgeCall] = []
         instance.onBridge = { calls.append($0) }
         _ = instance.layout(width: 300.0)

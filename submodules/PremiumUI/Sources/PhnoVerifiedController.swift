@@ -245,7 +245,7 @@ public func phnoVerifiedController(context: AccountContext) -> ViewController {
         }
     })
     
-    let plan = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.App())
+    let plan = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Configuration.App())
     |> map { PhnoVerifiedPlan(appConfiguration: $0) }
     |> distinctUntilChanged
     |> beforeNext { plan in

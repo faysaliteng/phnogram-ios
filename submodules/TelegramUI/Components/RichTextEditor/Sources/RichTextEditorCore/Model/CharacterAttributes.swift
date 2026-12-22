@@ -23,7 +23,7 @@ public struct CharacterAttributes: Codable, Equatable {
     /// An inline InstantPage button. When non-nil this run's text MUST be exactly one `U+FFFC` (the
     /// pill occupies one UTF-16 position), matching `emoji` and `formula`. Has no Markdown form.
     public var button: ButtonRef?
-    /// Telegram-style spoiler: the run's text is hidden behind an animated "dust" overlay (UIKit) until
+    /// Phnogram-style spoiler: the run's text is hidden behind an animated "dust" overlay (UIKit) until
     /// revealed. Additive — suppresses no other attribute. No Markdown form yet (deferred to Phase 5c).
     public var spoiler: Bool
 

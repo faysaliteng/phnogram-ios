@@ -593,11 +593,11 @@ private final class TooltipScreenNode: ViewControllerTracingNode {
         let highlightColor: UIColor? = UIColor.white.withAlphaComponent(0.5)
         let highlightAction: (([NSAttributedString.Key: Any]) -> NSAttributedString.Key?)? = { attributes in
             let highlightedAttributes = [
-                TelegramTextAttributes.URL,
-                TelegramTextAttributes.PeerMention,
-                TelegramTextAttributes.PeerTextMention,
-                TelegramTextAttributes.BotCommand,
-                TelegramTextAttributes.Hashtag
+                PhnogramTextAttributes.URL,
+                PhnogramTextAttributes.PeerMention,
+                PhnogramTextAttributes.PeerTextMention,
+                PhnogramTextAttributes.BotCommand,
+                PhnogramTextAttributes.Hashtag
             ]
             
             for attribute in highlightedAttributes {
@@ -611,19 +611,19 @@ private final class TooltipScreenNode: ViewControllerTracingNode {
             guard let strongSelf = self else {
                 return
             }
-            if let url = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? String {
+            if let url = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? String {
                 var concealed = true
-                if let (attributeText, fullText) = (strongSelf.textView.view as? BalancedTextComponent.View)?.attributeSubstring(name: TelegramTextAttributes.URL, index: index) {
+                if let (attributeText, fullText) = (strongSelf.textView.view as? BalancedTextComponent.View)?.attributeSubstring(name: PhnogramTextAttributes.URL, index: index) {
                     concealed = !doesUrlMatchText(url: url, text: attributeText, fullText: fullText)
                 }
                 strongSelf.openActiveTextItem?(.url(url, concealed), .tap)
-            } else if let mention = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerMention)] as? TelegramPeerMention {
+            } else if let mention = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerMention)] as? PhnogramPeerMention {
                 strongSelf.openActiveTextItem?(.mention(mention.peerId, mention.mention), .tap)
-            } else if let mention = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerTextMention)] as? String {
+            } else if let mention = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerTextMention)] as? String {
                 strongSelf.openActiveTextItem?(.textMention(mention), .tap)
-            } else if let command = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.BotCommand)] as? String {
+            } else if let command = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.BotCommand)] as? String {
                 strongSelf.openActiveTextItem?(.botCommand(command), .tap)
-            } else if let hashtag = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.Hashtag)] as? TelegramHashtag {
+            } else if let hashtag = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.Hashtag)] as? PhnogramHashtag {
                 strongSelf.openActiveTextItem?(.hashtag(hashtag.hashtag), .tap)
             }
         }
@@ -631,19 +631,19 @@ private final class TooltipScreenNode: ViewControllerTracingNode {
             guard let strongSelf = self else {
                 return
             }
-            if let url = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? String {
+            if let url = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? String {
                 var concealed = true
-                if let (attributeText, fullText) = (strongSelf.textView.view as? BalancedTextComponent.View)?.attributeSubstring(name: TelegramTextAttributes.URL, index: index) {
+                if let (attributeText, fullText) = (strongSelf.textView.view as? BalancedTextComponent.View)?.attributeSubstring(name: PhnogramTextAttributes.URL, index: index) {
                     concealed = !doesUrlMatchText(url: url, text: attributeText, fullText: fullText)
                 }
                 strongSelf.openActiveTextItem?(.url(url, concealed), .longTap)
-            } else if let mention = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerMention)] as? TelegramPeerMention {
+            } else if let mention = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerMention)] as? PhnogramPeerMention {
                 strongSelf.openActiveTextItem?(.mention(mention.peerId, mention.mention), .longTap)
-            } else if let mention = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerTextMention)] as? String {
+            } else if let mention = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerTextMention)] as? String {
                 strongSelf.openActiveTextItem?(.textMention(mention), .longTap)
-            } else if let command = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.BotCommand)] as? String {
+            } else if let command = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.BotCommand)] as? String {
                 strongSelf.openActiveTextItem?(.botCommand(command), .longTap)
-            } else if let hashtag = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.Hashtag)] as? TelegramHashtag {
+            } else if let hashtag = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.Hashtag)] as? PhnogramHashtag {
                 strongSelf.openActiveTextItem?(.hashtag(hashtag.hashtag), .longTap)
             }
         }

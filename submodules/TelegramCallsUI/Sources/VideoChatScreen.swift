@@ -344,7 +344,7 @@ final class VideoChatScreenComponent: Component {
         let inviteDisposable = MetaDisposable()
         let currentAvatarMixin = Atomic<TGMediaAvatarMenuMixin?>(value: nil)
         let updateAvatarDisposable = MetaDisposable()
-        var currentUpdatingAvatar: (TelegramMediaImageRepresentation, Float)?
+        var currentUpdatingAvatar: (PhnogramMediaImageRepresentation, Float)?
         
         var maxVideoQuality: Int = Int.max
         
@@ -688,7 +688,7 @@ final class VideoChatScreenComponent: Component {
                 return
             }
             
-            let _ = (groupCall.accountContext.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+            let _ = (groupCall.accountContext.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
             |> mapToSignal { peer -> Signal<EnginePeer, NoError> in
                 if let peer {
                     return .single(peer)
@@ -814,7 +814,7 @@ final class VideoChatScreenComponent: Component {
             }
             
             if let peerId = groupCall.peerId {
-                let _ = (groupCall.accountContext.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+                let _ = (groupCall.accountContext.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
                 |> mapToSignal { peer -> Signal<EnginePeer, NoError> in
                     if let peer {
                         return .single(peer)
@@ -862,7 +862,7 @@ final class VideoChatScreenComponent: Component {
                         }
                         let _ = (groupCall.accountContext.engine.data.get(
                             EngineDataList(
-                                peerIds.map(TelegramEngine.EngineData.Item.Peer.Peer.init)
+                                peerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init)
                             )
                         )
                         |> deliverOnMainQueue).start(next: { [weak self] peerList in
@@ -911,7 +911,7 @@ final class VideoChatScreenComponent: Component {
                     }
                     let _ = (groupCall.accountContext.engine.data.get(
                         EngineDataList(
-                            peerIds.map(TelegramEngine.EngineData.Item.Peer.Peer.init)
+                            peerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init)
                         )
                     )
                     |> deliverOnMainQueue).start(next: { [weak self] peerList in
@@ -1178,7 +1178,7 @@ final class VideoChatScreenComponent: Component {
         
         static func groupCallStateForConferenceSource(conferenceSource: PresentationCall) -> Signal<(state: PresentationGroupCallState, invitedPeers: [InvitedPeer]), NoError> {
             let invitedPeers = conferenceSource.context.engine.data.subscribe(
-                EngineDataList((conferenceSource as! PresentationCallImpl).pendingInviteToConferencePeerIds.map { TelegramEngine.EngineData.Item.Peer.Peer(id: $0.id) })
+                EngineDataList((conferenceSource as! PresentationCallImpl).pendingInviteToConferencePeerIds.map { PhnogramEngine.EngineData.Item.Peer.Peer(id: $0.id) })
             )
             
             let accountPeerId = conferenceSource.context.account.peerId
@@ -1233,8 +1233,8 @@ final class VideoChatScreenComponent: Component {
         static func groupCallMembersForConferenceSource(conferenceSource: PresentationCall) -> Signal<PresentationGroupCallMembers, NoError> {
             return combineLatest(queue: .mainQueue(),
                 conferenceSource.context.engine.data.subscribe(
-                    TelegramEngine.EngineData.Item.Peer.Peer(id: conferenceSource.context.account.peerId),
-                    TelegramEngine.EngineData.Item.Peer.Peer(id: conferenceSource.peerId)
+                    PhnogramEngine.EngineData.Item.Peer.Peer(id: conferenceSource.context.account.peerId),
+                    PhnogramEngine.EngineData.Item.Peer.Peer(id: conferenceSource.peerId)
                 ),
                 conferenceSource.state
             )
@@ -1689,7 +1689,7 @@ final class VideoChatScreenComponent: Component {
                     self.invitedPeersDisposable = (groupCall.invitedPeers
                     |> mapToSignal { invitedPeers in
                         return accountContext.engine.data.get(
-                            EngineDataMap(invitedPeers.map({ TelegramEngine.EngineData.Item.Peer.Peer(id: $0.id) }))
+                            EngineDataMap(invitedPeers.map({ PhnogramEngine.EngineData.Item.Peer.Peer(id: $0.id) }))
                         )
                         |> map { peers -> [InvitedPeer] in
                             var result: [InvitedPeer] = []
@@ -1800,7 +1800,7 @@ final class VideoChatScreenComponent: Component {
                         }
                     })
                     
-                    let currentAccountPeer = groupCall.accountContext.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: groupCall.accountContext.account.peerId))
+                    let currentAccountPeer = groupCall.accountContext.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: groupCall.accountContext.account.peerId))
                     |> mapToSignal { peer -> Signal<EnginePeer, NoError> in
                         if let peer {
                             return .single(peer)
@@ -4256,7 +4256,7 @@ final class VideoChatScreenV2Impl: ViewControllerComponentContainer, VoiceChatCo
             let callPeer: Signal<EnginePeer?, NoError>
             if let peerId = groupCall.peerId {
                 callPeer = groupCall.accountContext.engine.data.get(
-                    TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)
+                    PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
                 )
             } else {
                 callPeer = .single(nil)
@@ -4264,7 +4264,7 @@ final class VideoChatScreenV2Impl: ViewControllerComponentContainer, VoiceChatCo
             let accountContext = groupCall.accountContext
             let invitedPeers = groupCall.invitedPeers |> take(1) |> mapToSignal { invitedPeers in
                 return accountContext.engine.data.get(
-                    EngineDataList(invitedPeers.map(\.id).map({ TelegramEngine.EngineData.Item.Peer.Peer(id: $0) }))
+                    EngineDataList(invitedPeers.map(\.id).map({ PhnogramEngine.EngineData.Item.Peer.Peer(id: $0) }))
                 )
             }
             return combineLatest(
@@ -4316,8 +4316,8 @@ private func hasFirstResponder(_ view: UIView) -> Bool {
     return false
 }
 
-func allowedStoryReactions(engine: TelegramEngine) -> Signal<[ReactionItem], NoError> {
-    let topReactions = engine.data.subscribe(TelegramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudTopReactions))
+func allowedStoryReactions(engine: PhnogramEngine) -> Signal<[ReactionItem], NoError> {
+    let topReactions = engine.data.subscribe(PhnogramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudTopReactions))
     |> map { items -> [RecentReactionItem] in
         return items.compactMap { item -> RecentReactionItem? in
             return item.contents.get(RecentReactionItem.self)

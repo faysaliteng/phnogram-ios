@@ -1,6 +1,6 @@
 namespace TelegramCore;
 
-table TelegramChatBannedRights {
+table PhnogramChatBannedRights {
     flags:int32 (id: 0);
     untilDate:int32 (id: 1);
 }

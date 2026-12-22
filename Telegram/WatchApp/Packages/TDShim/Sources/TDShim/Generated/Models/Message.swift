@@ -73,7 +73,7 @@ public struct Message: Codable, Equatable, Hashable, Identifiable {
     /// True, if the message is outgoing
     public let isOutgoing: Bool
 
-    /// True, if the message is a suggested channel post which was paid in Telegram Stars; a warning must be shown if the message is deleted in less than getOption("suggested_post_lifetime_min") seconds after sending
+    /// True, if the message is a suggested channel post which was paid in Phnogram Stars; a warning must be shown if the message is deleted in less than getOption("suggested_post_lifetime_min") seconds after sending
     public let isPaidStarSuggestedPost: Bool
 
     /// True, if the message is a suggested channel post which was paid in Toncoins; a warning must be shown if the message is deleted in less than getOption("suggested_post_lifetime_min") seconds after sending
@@ -85,7 +85,7 @@ public struct Message: Codable, Equatable, Hashable, Identifiable {
     /// Unique identifier of an album this message belongs to; 0 if none. Only audios, documents, photos and videos can be grouped together in albums
     public let mediaAlbumId: TdInt64
 
-    /// The number of Telegram Stars the sender paid to send the message
+    /// The number of Phnogram Stars the sender paid to send the message
     public let paidMessageStarCount: Int64
 
     /// Reply markup for the message; may be null if none

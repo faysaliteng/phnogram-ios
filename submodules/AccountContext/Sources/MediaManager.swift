@@ -39,9 +39,9 @@ public enum PeerMessagesMediaPlaylistId: Equatable, SharedMediaPlaylistId {
 /// `AccountContext` does not (and must not) depend on `InstantPageUI`.
 public struct InstantPagePlaylistTrack: Equatable {
     public let index: Int
-    public let file: TelegramMediaFile
+    public let file: PhnogramMediaFile
 
-    public init(index: Int, file: TelegramMediaFile) {
+    public init(index: Int, file: PhnogramMediaFile) {
         self.index = index
         self.file = file
     }
@@ -54,10 +54,10 @@ public struct InstantPagePlaylistLocation: SharedMediaPlaylistLocation {
     public let tracks: [InstantPagePlaylistTrack]
     /// Everything needed to rebuild the SAME playlist re-anchored on another track when a queue
     /// row is tapped. Both are TelegramCore types, so carrying them adds no module dependency.
-    public let webPage: TelegramMediaWebpage?
+    public let webPage: PhnogramMediaWebpage?
     public let messageReference: MessageReference?
 
-    public init(webpageId: EngineMedia.Id, messageId: EngineMessage.Id?, tracks: [InstantPagePlaylistTrack] = [], webPage: TelegramMediaWebpage? = nil, messageReference: MessageReference? = nil) {
+    public init(webpageId: EngineMedia.Id, messageId: EngineMessage.Id?, tracks: [InstantPagePlaylistTrack] = [], webPage: PhnogramMediaWebpage? = nil, messageReference: MessageReference? = nil) {
         self.webpageId = webpageId
         self.messageId = messageId
         self.tracks = tracks
@@ -111,7 +111,7 @@ public enum PeerMessagesPlaylistLocation: Equatable, SharedMediaPlaylistLocation
             return .custom(
                 messages: combineLatest(
                     savedMusicContext.state,
-                    context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: savedMusicContext.peerId))
+                    context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: savedMusicContext.peerId))
                 )
                 |> map { state, peer in
                     var messages: [EngineRawMessage] = []
@@ -198,16 +198,16 @@ public enum PeerMessagesPlaylistLocation: Equatable, SharedMediaPlaylistLocation
 }
 
 public func peerMessageMediaPlayerType(_ message: EngineMessage) -> MediaManagerPlayerType? {
-    func extractFileMedia(_ message: EngineMessage) -> TelegramMediaFile? {
-        var file: TelegramMediaFile?
+    func extractFileMedia(_ message: EngineMessage) -> PhnogramMediaFile? {
+        var file: PhnogramMediaFile?
         for media in message.media {
-            if let media = media as? TelegramMediaFile {
+            if let media = media as? PhnogramMediaFile {
                 file = media
                 break
-            } else if let media = media as? TelegramMediaWebpage, case let .Loaded(content) = media.content, let f = content.file {
+            } else if let media = media as? PhnogramMediaWebpage, case let .Loaded(content) = media.content, let f = content.file {
                 file = f
                 break
-            } else if let media = media as? TelegramMediaPoll, let f = media.attachedMedia as? TelegramMediaFile {
+            } else if let media = media as? PhnogramMediaPoll, let f = media.attachedMedia as? PhnogramMediaFile {
                 file = f
                 break
             }
@@ -284,7 +284,7 @@ public protocol MediaManager: AnyObject {
         resumeData: AudioRecorderResumeData?,
         beginWithTone: Bool,
         pauseMusicOnRecording: Bool,
-        applicationBindings: TelegramApplicationBindings,
+        applicationBindings: PhnogramApplicationBindings,
         beganWithTone: @escaping (Bool) -> Void
     ) -> Signal<ManagedAudioRecorder?, NoError>
 }

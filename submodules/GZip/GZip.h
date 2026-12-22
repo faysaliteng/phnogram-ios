@@ -1,5 +1,5 @@
-#ifndef Telegram_GZip_h
-#define Telegram_GZip_h
+#ifndef Phnogram_GZip_h
+#define Phnogram_GZip_h
 
 #import <Foundation/Foundation.h>
 

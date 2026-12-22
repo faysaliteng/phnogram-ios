@@ -357,7 +357,7 @@ void runActivation(JSContext* ctx, HTMLElement& element, Event& event) {
         if (!href) {
             return;
         }
-        // SDK v1 §2.5: by host to openTelegramLink or openLink, as the press allows; a fragment does nothing.
+        // SDK v1 §2.5: by host to openPhnogramLink or openLink, as the press allows; a fragment does nothing.
         followAnchor(ctx, *href);
         return;
     }

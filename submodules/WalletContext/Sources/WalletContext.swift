@@ -217,7 +217,7 @@ public final class WalletContext {
     }
 
     public init(
-        engine: TelegramEngine,
+        engine: PhnogramEngine,
         storageNamespace: String,
         applicationInForeground: Signal<Bool, NoError>,
         accountIsCurrent: Signal<Bool, NoError>,
@@ -257,7 +257,7 @@ public final class WalletContext {
         }))
 
         self.walletConfigurationDisposable.set((engine.data.subscribe(
-            TelegramEngine.EngineData.Item.Configuration.App()
+            PhnogramEngine.EngineData.Item.Configuration.App()
         )
         |> map { WalletConfiguration.with(appConfiguration: $0) }
         |> distinctUntilChanged).start(next: { [weak self] configuration in
@@ -345,7 +345,7 @@ public final class WalletContext {
         }))
 
         self.storedStateDisposable.set((engine.data.get(
-            TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(
+            PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(
                 key: ApplicationSpecificPreferencesKeys.walletState
             )
         )).start(next: { entry in

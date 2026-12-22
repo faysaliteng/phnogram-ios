@@ -1,4 +1,4 @@
-// TELEGRAM-AUTHORED (not ported). Small process-level probes that Swift cannot express.
+// PHNOGRAM-AUTHORED (not ported). Small process-level probes that Swift cannot express.
 //
 // `+[UITextInputMode currentInputMode]` is the classifier's first gate in
 // `IDSpellingReadinessProbe`, and it is marked unavailable to Swift ("APIs deprecated as of iOS 7

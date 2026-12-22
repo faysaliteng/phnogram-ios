@@ -57,14 +57,14 @@ final class WalletCollectiblesGridView: UIView {
                 self.decorationModel = media?.modelFile
                 self.decorationAttributes = []
                 if let data = media?.modelFile,
-                   let file = EnginePostboxDecoder(buffer: EngineMemoryBuffer(data: data)).decodeRootObject() as? TelegramMediaFile {
+                   let file = EnginePostboxDecoder(buffer: EngineMemoryBuffer(data: data)).decodeRootObject() as? PhnogramMediaFile {
                     self.decorationAttributes.append(.model(name: "", file: file, rarity: .permille(0), crafted: false))
                 }
                 if let style {
                     self.decorationAttributes.append(.backdrop(name: "", id: 0, innerColor: style.innerColor,
                         outerColor: style.outerColor, patternColor: style.patternColor, textColor: 0, rarity: .permille(0)))
                     if let data = style.patternFile,
-                       let file = EnginePostboxDecoder(buffer: EngineMemoryBuffer(data: data)).decodeRootObject() as? TelegramMediaFile {
+                       let file = EnginePostboxDecoder(buffer: EngineMemoryBuffer(data: data)).decodeRootObject() as? PhnogramMediaFile {
                         self.decorationAttributes.append(.pattern(name: "", file: file, rarity: .permille(0)))
                     }
                 }
@@ -247,7 +247,7 @@ final class WalletCollectiblesGridView: UIView {
                 self.addSubview(view)
                 itemTransition = .immediate
             }
-            // VoiceOver: a Telegram gift reads as everywhere else, "Title #number"; other collectibles by their name.
+            // VoiceOver: a Phnogram gift reads as everywhere else, "Title #number"; other collectibles by their name.
             if let gift = item.nft?.gift, !gift.title.isEmpty {
                 view.accessibilityLabel = gift.title.contains("#\(gift.number)") ? gift.title : "\(gift.title) #\(gift.number)"
             } else {

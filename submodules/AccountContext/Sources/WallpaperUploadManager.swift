@@ -5,10 +5,10 @@ import TelegramPresentationData
 
 public enum WallpaperUploadManagerStatus {
     case none
-    case uploading(TelegramWallpaper, Float)
-    case uploaded(TelegramWallpaper, TelegramWallpaper)
+    case uploading(PhnogramWallpaper, Float)
+    case uploaded(PhnogramWallpaper, PhnogramWallpaper)
     
-    public var wallpaper: TelegramWallpaper? {
+    public var wallpaper: PhnogramWallpaper? {
         switch self {
         case let .uploading(wallpaper, _), let .uploaded(wallpaper, _):
             return wallpaper

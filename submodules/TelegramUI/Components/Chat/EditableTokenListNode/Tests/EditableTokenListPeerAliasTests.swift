@@ -33,8 +33,8 @@ final class EditableTokenListPeerAliasTests: XCTestCase {
     }
 }
 
-private func makeUser(id: Int64) -> TelegramUser {
-    return TelegramUser(
+private func makeUser(id: Int64) -> PhnogramUser {
+    return PhnogramUser(
         id: PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(id)),
         accessHash: nil,
         firstName: "U\(id)",

@@ -5,7 +5,7 @@ import XCTest
 @testable import RichTextEditorUIKit
 
 /// UIKit hands the storage façade a raw range replace. Without the latch, "pressed Return"
-/// and "typed a newline" and "deleted backward" are the same call, and Telegram's document
+/// and "typed a newline" and "deleted backward" are the same call, and Phnogram's document
 /// client would execute them correctly but DIFFERENTLY from the legacy backend.
 @available(iOS 17.0, *)
 @MainActor

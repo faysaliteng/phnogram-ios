@@ -23,9 +23,9 @@ public enum WallpaperListType {
 }
 
 public enum WallpaperListSource {
-    case list(wallpapers: [TelegramWallpaper], central: TelegramWallpaper, type: WallpaperListType)
-    case wallpaper(TelegramWallpaper, WallpaperPresentationOptions?, [UInt32], Int32?, Int32?, EngineRawMessage?)
-    case slug(String, TelegramMediaFile?, WallpaperPresentationOptions?, [UInt32], Int32?, Int32?, EngineRawMessage?)
+    case list(wallpapers: [PhnogramWallpaper], central: PhnogramWallpaper, type: WallpaperListType)
+    case wallpaper(PhnogramWallpaper, WallpaperPresentationOptions?, [UInt32], Int32?, Int32?, EngineRawMessage?)
+    case slug(String, PhnogramMediaFile?, WallpaperPresentationOptions?, [UInt32], Int32?, Int32?, EngineRawMessage?)
     case asset(PHAsset)
     case contextResult(ChatContextResult)
     case customColor(UInt32?)
@@ -48,7 +48,7 @@ private func areMessagesEqual(_ lhsMessage: EngineRawMessage?, _ rhsMessage: Eng
 }
 
 public enum WallpaperGalleryEntry: Equatable {
-    case wallpaper(TelegramWallpaper, EngineRawMessage?)
+    case wallpaper(PhnogramWallpaper, EngineRawMessage?)
     case asset(PHAsset)
     case contextResult(ChatContextResult)
     
@@ -138,7 +138,7 @@ class WallpaperGalleryControllerNode: GalleryControllerNode {
     }
 }
 
-private func updatedFileWallpaper(wallpaper: TelegramWallpaper, colors: [UInt32], intensity: Int32?, rotation: Int32?) -> TelegramWallpaper {
+private func updatedFileWallpaper(wallpaper: PhnogramWallpaper, colors: [UInt32], intensity: Int32?, rotation: Int32?) -> PhnogramWallpaper {
     if case let .file(file) = wallpaper {
         return updatedFileWallpaper(id: file.id, accessHash: file.accessHash, slug: file.slug, file: file.file, colors: colors, intensity: intensity, rotation: rotation)
     } else {
@@ -146,7 +146,7 @@ private func updatedFileWallpaper(wallpaper: TelegramWallpaper, colors: [UInt32]
     }
 }
 
-private func updatedFileWallpaper(id: Int64? = nil, accessHash: Int64? = nil, slug: String, file: TelegramMediaFile, colors: [UInt32], intensity: Int32?, rotation: Int32?) -> TelegramWallpaper {
+private func updatedFileWallpaper(id: Int64? = nil, accessHash: Int64? = nil, slug: String, file: PhnogramMediaFile, colors: [UInt32], intensity: Int32?, rotation: Int32?) -> PhnogramWallpaper {
     var isPattern = ["image/png", "image/svg+xml", "application/x-tgwallpattern"].contains(file.mimeType)
     if let fileName = file.fileName, fileName.hasSuffix(".svgbg") {
         isPattern = true
@@ -161,7 +161,7 @@ private func updatedFileWallpaper(id: Int64? = nil, accessHash: Int64? = nil, sl
         intensityValue = 50
     }
     
-    return .file(TelegramWallpaper.File(id: id ?? 0, accessHash: accessHash ?? 0, isCreator: false, isDefault: false, isPattern: isPattern, isDark: false, slug: slug, file: file, settings: WallpaperSettings(colors: colorValues, intensity: intensityValue, rotation: rotation)))
+    return .file(PhnogramWallpaper.File(id: id ?? 0, accessHash: accessHash ?? 0, isCreator: false, isDefault: false, isPattern: isPattern, isDark: false, slug: slug, file: file, settings: WallpaperSettings(colors: colorValues, intensity: intensityValue, rotation: rotation)))
 }
 
 class WallpaperGalleryInteraction {
@@ -227,11 +227,11 @@ public class WallpaperGalleryController: ViewController {
     private var patternPanelNode: WallpaperPatternPanelNode?
     private var colorsPanelNode: WallpaperColorPanelNode?
 
-    private var patternInitialWallpaper: TelegramWallpaper?
+    private var patternInitialWallpaper: PhnogramWallpaper?
     private var patternPanelEnabled = false
     private var colorsPanelEnabled = false
 
-    private var savedPatternWallpaper: TelegramWallpaper?
+    private var savedPatternWallpaper: PhnogramWallpaper?
     private var savedPatternIntensity: Int32?
     private var toolbarDoneIsSolid = false
     private var toolbarDoneDismissed = false
@@ -500,7 +500,7 @@ public class WallpaperGalleryController: ViewController {
                 let apply = strongSelf.apply
                 if case .peer = strongSelf.mode {
                     if case let .wallpaper(wallpaper, _) = entry, options.contains(.blur) {
-                        var resource: TelegramMediaResource?
+                        var resource: PhnogramMediaResource?
                         switch wallpaper {
                             case let .file(file):
                                 resource = file.file.resource
@@ -538,7 +538,7 @@ public class WallpaperGalleryController: ViewController {
 
                 switch entry {
                     case let .wallpaper(wallpaper, _):
-                        var resource: TelegramMediaResource?
+                        var resource: PhnogramMediaResource?
                         switch wallpaper {
                             case let .file(file):
                                 resource = file.file.resource
@@ -550,7 +550,7 @@ public class WallpaperGalleryController: ViewController {
                                 break
                         }
 
-                        let completion: (TelegramWallpaper) -> Void = { wallpaper in
+                        let completion: (PhnogramWallpaper) -> Void = { wallpaper in
                             let baseSettings = wallpaper.settings
                             let updatedSettings = WallpaperSettings(blur: options.contains(.blur), motion: options.contains(.motion), colors: baseSettings?.colors ?? [], intensity: baseSettings?.intensity, rotation: baseSettings?.rotation)
                             let wallpaper = wallpaper.withUpdatedSettings(updatedSettings)
@@ -598,7 +598,7 @@ public class WallpaperGalleryController: ViewController {
                             }).start()
                         }
 
-                        let applyWallpaper: (TelegramWallpaper) -> Void = { wallpaper in
+                        let applyWallpaper: (PhnogramWallpaper) -> Void = { wallpaper in
                             if options.contains(.blur) {
                                 if let resource = resource {
                                     let representation = CachedBlurredWallpaperRepresentation()
@@ -832,7 +832,7 @@ public class WallpaperGalleryController: ViewController {
                         case let .file(file):
                             if !file.settings.colors.isEmpty {
                                 if file.settings.colors.count >= 2 {
-                                    strongSelf.updateEntries(wallpaper: .gradient(TelegramWallpaper.Gradient(id: nil, colors: file.settings.colors, settings: WallpaperSettings(rotation: file.settings.rotation))))
+                                    strongSelf.updateEntries(wallpaper: .gradient(PhnogramWallpaper.Gradient(id: nil, colors: file.settings.colors, settings: WallpaperSettings(rotation: file.settings.rotation))))
                                 } else {
                                     strongSelf.updateEntries(wallpaper: .color(file.settings.colors[0]))
                                 }
@@ -928,7 +928,7 @@ public class WallpaperGalleryController: ViewController {
         self.galleryNode.pager.transaction(self.updateTransaction(entries: entries, arguments: self.itemArguments(colorPreview: preview, isColorsList: false, patternEnabled: self.patternPanelEnabled)))
     }
 
-    private func updateEntries(wallpaper: TelegramWallpaper, preview: Bool = false) {
+    private func updateEntries(wallpaper: PhnogramWallpaper, preview: Bool = false) {
         guard self.validLayout != nil, let centralEntryIndex = self.galleryNode.pager.centralItemNode()?.index else {
             return
         }
@@ -947,7 +947,7 @@ public class WallpaperGalleryController: ViewController {
         self.galleryNode.pager.transaction(self.updateCurrentEntryTransaction(entry: currentEntry, arguments: self.itemArguments(colorPreview: preview, isColorsList: false, patternEnabled: self.patternPanelEnabled), index: centralEntryIndex))
     }
     
-    private func updateEntries(pattern: TelegramWallpaper?, intensity: Int32? = nil, preview: Bool = false) {
+    private func updateEntries(pattern: PhnogramWallpaper?, intensity: Int32? = nil, preview: Bool = false) {
         var updatedEntries: [WallpaperGalleryEntry] = []
         for entry in self.entries {
             var entryColors: [UInt32] = []
@@ -964,14 +964,14 @@ public class WallpaperGalleryController: ViewController {
             if !entryColors.isEmpty {
                 if let pattern = pattern, case let .file(file) = pattern {
                     let newSettings = WallpaperSettings(blur: file.settings.blur, motion: file.settings.motion, colors: entryColors, intensity: intensity)
-                    let newWallpaper = TelegramWallpaper.file(TelegramWallpaper.File(id: file.id, accessHash: file.accessHash, isCreator: file.isCreator, isDefault: file.isDefault, isPattern: pattern.isPattern, isDark: file.isDark, slug: file.slug, file: file.file, settings: newSettings))
+                    let newWallpaper = PhnogramWallpaper.file(PhnogramWallpaper.File(id: file.id, accessHash: file.accessHash, isCreator: file.isCreator, isDefault: file.isDefault, isPattern: pattern.isPattern, isDark: file.isDark, slug: file.slug, file: file.file, settings: newSettings))
                     updatedEntries.append(.wallpaper(newWallpaper, nil))
                 } else {
                     if entryColors.count == 1 {
-                        let newWallpaper = TelegramWallpaper.color(entryColors[0])
+                        let newWallpaper = PhnogramWallpaper.color(entryColors[0])
                         updatedEntries.append(.wallpaper(newWallpaper, nil))
                     } else {
-                        let newWallpaper = TelegramWallpaper.gradient(TelegramWallpaper.Gradient(id: nil, colors: entryColors, settings: WallpaperSettings(rotation: nil)))
+                        let newWallpaper = PhnogramWallpaper.gradient(PhnogramWallpaper.Gradient(id: nil, colors: entryColors, settings: WallpaperSettings(rotation: nil)))
                         updatedEntries.append(.wallpaper(newWallpaper, nil))
                     }
                 }
@@ -1029,7 +1029,7 @@ public class WallpaperGalleryController: ViewController {
                     case .color, .file, .gradient:
                         if let pattern = pattern, case let .file(file) = pattern {
                             let newSettings = WallpaperSettings(blur: file.settings.blur, motion: file.settings.motion, colors: colors, intensity: intensity)
-                            let newWallpaper = TelegramWallpaper.file(TelegramWallpaper.File(id: file.id, accessHash: file.accessHash, isCreator: file.isCreator, isDefault: file.isDefault, isPattern: pattern.isPattern, isDark: file.isDark, slug: file.slug, file: file.file, settings: newSettings))
+                            let newWallpaper = PhnogramWallpaper.file(PhnogramWallpaper.File(id: file.id, accessHash: file.accessHash, isCreator: file.isCreator, isDefault: file.isDefault, isPattern: pattern.isPattern, isDark: file.isDark, slug: file.slug, file: file.file, settings: newSettings))
 
                             strongSelf.savedPatternWallpaper = newWallpaper
                             strongSelf.savedPatternIntensity = intensity
@@ -1065,7 +1065,7 @@ public class WallpaperGalleryController: ViewController {
                     return
                 }
 
-                var wallpaper: TelegramWallpaper = .gradient(TelegramWallpaper.Gradient(id: nil, colors: colors.map { $0.rgb }, settings: WallpaperSettings(blur: false, motion: false, colors: [], intensity: nil, rotation: nil)))
+                var wallpaper: PhnogramWallpaper = .gradient(PhnogramWallpaper.Gradient(id: nil, colors: colors.map { $0.rgb }, settings: WallpaperSettings(blur: false, motion: false, colors: [], intensity: nil, rotation: nil)))
 
                 if case let .file(file) = currentWallpaper {
                     wallpaper = currentWallpaper.withUpdatedSettings(WallpaperSettings(blur: false, motion: false, colors: colors.map { $0.rgb }, intensity: file.settings.intensity, rotation: file.settings.rotation))

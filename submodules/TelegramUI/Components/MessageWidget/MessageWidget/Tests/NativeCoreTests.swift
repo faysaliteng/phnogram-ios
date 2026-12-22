@@ -27,7 +27,7 @@ final class NativeCoreTests: MessageWidgetTestCase {
     func testTapRunsAClickAndPermitsOpenLink() {
         let (instance, _) = self.booted(NativeCoreTests.page + "<button id=\"b\" style=\"display:block;width:200px;height:100px\">Open</button><script>"
             + "document.getElementById('b').addEventListener('click', () => { document.getElementById('b').textContent = 'clicked';"
-            + " TelegramWidget.openLink('https://phnogram.com/'); TelegramWidget.openLink('https://phnogram.com/again'); });"
+            + " PhnogramWidget.openLink('https://phnogram.com/'); PhnogramWidget.openLink('https://phnogram.com/again'); });"
             + "</script></body></html>")
         var calls: [MessageWidgetInstance.BridgeCall] = []
         instance.onBridge = { call in
@@ -45,8 +45,8 @@ final class NativeCoreTests: MessageWidgetTestCase {
     /// Review Focus 5: a timer's openLink is refused, a timer that is due while a tap is handled included.
     func testBridgeCallsOutsideATapAreRefused() {
         let (instance, _) = self.booted(NativeCoreTests.page + "<div style=\"height:100px\"></div><script>"
-            + "setTimeout(() => TelegramWidget.openLink('https://phnogram.com/timeout'), 20);"
-            + "setInterval(() => TelegramWidget.openLink('https://phnogram.com/interval'), 1);"
+            + "setTimeout(() => PhnogramWidget.openLink('https://phnogram.com/timeout'), 20);"
+            + "setInterval(() => PhnogramWidget.openLink('https://phnogram.com/interval'), 1);"
             + "</script></body></html>")
         var calls: [MessageWidgetInstance.BridgeCall] = []
         instance.onBridge = { call in
@@ -115,7 +115,7 @@ final class NativeCoreTests: MessageWidgetTestCase {
     func testThemeFlipRebuilds() {
         let (instance, view) = self.booted(NativeCoreTests.page.replacingOccurrences(of: "body{margin:0}", with: "body{margin:0;background:#ffffff} @media (prefers-color-scheme: dark) { body { background: #000000 } }")
             + "<div id=\"t\" style=\"height:60px\">light</div><script>"
-            + "TelegramWidget.onTheme(theme => { document.getElementById('t').textContent = theme; });"
+            + "PhnogramWidget.onTheme(theme => { document.getElementById('t').textContent = theme; });"
             + "</script></body></html>")
         // Right of the text (the UA layer's font draws "light" over the top-left corner).
         XCTAssertEqual(self.pixel(self.render(view), 150, 40).r, 255)
@@ -422,7 +422,7 @@ final class NativeCoreTests: MessageWidgetTestCase {
     func testAWidthChangeAfterAHeavyStepHasItsOwnSlice() {
         self.useWallTimeAsCpu()
         let source = LimitsTests.heavyMarkup.replacingOccurrences(of: "</body>", with: "<script>setTimeout(() => { \(MessageWidgetTestCase.spin(200))"
-            + " TelegramWidget.ready(); }, 10);</script></body>")
+            + " PhnogramWidget.ready(); }, 10);</script></body>")
         let instance = self.make(source)
         _ = instance.layout(width: 360.0)
         // Observed without running anything in the widget (an evaluation would be a step with a slice of its own).

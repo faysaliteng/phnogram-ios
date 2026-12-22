@@ -39,7 +39,7 @@ struct AccumulatedPeers {
     
     init(chats: [Api.Chat], users: [Api.User]) {
         for chat in chats {
-            if let groupOrChannel = parseTelegramGroupOrChannel(chat: chat) {
+            if let groupOrChannel = parsePhnogramGroupOrChannel(chat: chat) {
                 self.peers[groupOrChannel.id] = groupOrChannel
             }
         }
@@ -83,7 +83,7 @@ struct AccumulatedPeers {
         if let peer = self.peers[id] {
             return peer
         } else if let user = self.users[id] {
-            return TelegramUser(user: user)
+            return PhnogramUser(user: user)
         } else {
             return nil
         }
@@ -176,7 +176,7 @@ func resolveUnknownEmojiFiles<T>(postbox: Postbox, source: FetchMessageHistoryHo
                         for documentSet in documentSets {
                             if let documentSet = documentSet {
                                 for document in documentSet {
-                                    if let file = telegramMediaFileFromApiDocument(document, altDocuments: []) {
+                                    if let file = phnogramMediaFileFromApiDocument(document, altDocuments: []) {
                                         transaction.storeMediaIfNotPresent(media: file)
                                     }
                                 }
@@ -385,7 +385,7 @@ enum FetchMessageHistoryHoleThreadInput: CustomStringConvertible {
     func requestThreadId(accountPeerId: PeerId, peer: Peer) -> Int64? {
         switch self {
         case let .direct(peerId, threadId):
-            if let channel = peer as? TelegramChannel, channel.flags.contains(.isMonoforum) {
+            if let channel = peer as? PhnogramChannel, channel.flags.contains(.isMonoforum) {
                 return nil
             }
             if let threadId = threadId, peerId != accountPeerId {
@@ -403,7 +403,7 @@ enum FetchMessageHistoryHoleThreadInput: CustomStringConvertible {
         case let .direct(peerId, threadId):
             if let threadId, peerId == accountPeerId {
                 return PeerId(threadId)
-            } else if let threadId, let channel = peer as? TelegramChannel, channel.flags.contains(.isMonoforum) {
+            } else if let threadId, let channel = peer as? PhnogramChannel, channel.flags.contains(.isMonoforum) {
                 return PeerId(threadId)
             } else {
                 return nil

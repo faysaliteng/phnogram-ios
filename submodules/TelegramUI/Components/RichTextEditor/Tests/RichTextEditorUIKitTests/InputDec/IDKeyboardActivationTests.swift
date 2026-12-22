@@ -198,7 +198,7 @@ final class IDKeyboardActivationTests: XCTestCase {
 
     /// `hasText` was the sibling silent stub found in the same sweep — a constant `false` on the ID
     /// backend where Legacy reads the document. Its two in-tree readers gate `.selectWord`/`.selectAll`
-    /// (`TelegramCommandInputClient`), so a constant `false` silently removed Select / Select All.
+    /// (`PhnogramCommandInputClient`), so a constant `false` silently removed Select / Select All.
     @available(iOS 17.0, *)
     func test_theInputDecBackendReportsHasTextFromTheDocument() throws {
         try XCTSkipUnless(IDTextEditorBackend.isSupported())

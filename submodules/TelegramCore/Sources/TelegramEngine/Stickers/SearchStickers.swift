@@ -28,10 +28,10 @@ private struct SearchStickersConfiguration {
 }
 
 public final class FoundStickerItem: Equatable {
-    public let file: TelegramMediaFile
+    public let file: PhnogramMediaFile
     public let stringRepresentations: [String]
     
-    public init(file: TelegramMediaFile, stringRepresentations: [String]) {
+    public init(file: PhnogramMediaFile, stringRepresentations: [String]) {
         self.file = file
         self.stringRepresentations = stringRepresentations
     }
@@ -82,7 +82,7 @@ private func stickerSearchCacheKey(query: String?, emoticon: [String]) -> String
     }
 }
 
-private func stickerSearchCombinedItems(localItems: [FoundStickerItem], files: [TelegramMediaFile], isPremium: Bool, searchStickersConfiguration: SearchStickersConfiguration) -> [FoundStickerItem] {
+private func stickerSearchCombinedItems(localItems: [FoundStickerItem], files: [PhnogramMediaFile], isPremium: Bool, searchStickersConfiguration: SearchStickersConfiguration) -> [FoundStickerItem] {
     var premiumItems: [FoundStickerItem] = []
     var otherItems: [FoundStickerItem] = []
     for item in localItems {
@@ -149,10 +149,10 @@ private func stickerSearchCombinedItems(localItems: [FoundStickerItem], files: [
     return result
 }
 
-private func stickerSearchApiFiles(_ stickers: [Api.Document]) -> [TelegramMediaFile] {
-    var files: [TelegramMediaFile] = []
+private func stickerSearchApiFiles(_ stickers: [Api.Document]) -> [PhnogramMediaFile] {
+    var files: [PhnogramMediaFile] = []
     for sticker in stickers {
-        if let file = telegramMediaFileFromApiDocument(sticker, altDocuments: []), let _ = file.id {
+        if let file = phnogramMediaFileFromApiDocument(sticker, altDocuments: []), let _ = file.id {
             files.append(file)
         }
     }
@@ -181,8 +181,8 @@ private func stickerSearchContextInitialData(account: Account, query: String, em
             }
             
             var currentItems = Set<MediaId>(result.map { $0.file.fileId })
-            var recentItems: [TelegramMediaFile] = []
-            var recentAnimatedItems: [TelegramMediaFile] = []
+            var recentItems: [PhnogramMediaFile] = []
+            var recentAnimatedItems: [PhnogramMediaFile] = []
             var recentItemsIds = Set<MediaId>()
             var matchingRecentItemsIds = Set<MediaId>()
             
@@ -480,12 +480,12 @@ public final class StickerSearchContext {
 }
 
 private struct EmojiSearchContextInitialData {
-    let localItems: [TelegramMediaFile]
+    let localItems: [PhnogramMediaFile]
     let cached: CachedStickerQueryResult?
     let cacheKey: String
 }
 
-private func emojiSearchAppendUniqueItems(currentItems: [TelegramMediaFile], files: [TelegramMediaFile]) -> [TelegramMediaFile] {
+private func emojiSearchAppendUniqueItems(currentItems: [PhnogramMediaFile], files: [PhnogramMediaFile]) -> [PhnogramMediaFile] {
     var result = currentItems
     var currentItemIds = Set<MediaId>(currentItems.map { $0.fileId })
     for file in files {
@@ -503,7 +503,7 @@ private func emojiSearchContextInitialData(account: Account, query: String, emot
     let querySet = Set(emoticon)
     
     return account.postbox.transaction { transaction -> EmojiSearchContextInitialData in
-        var result: [TelegramMediaFile] = []
+        var result: [PhnogramMediaFile] = []
         if scope.contains(.installed) {
             var currentItems = Set<MediaId>()
             for info in transaction.getItemCollectionsInfos(namespace: Namespaces.ItemCollection.CloudEmojiPacks) {
@@ -544,7 +544,7 @@ private func emojiSearchContextInitialData(account: Account, query: String, emot
     }
 }
 
-private func emojiSearchContextPage(account: Account, query: String, emoticon: [String], inputLanguageCode: String, scope: SearchStickersScope, offset: Int32) -> Signal<(items: [TelegramMediaFile], isFinalResult: Bool, nextOffset: Int32?), NoError> {
+private func emojiSearchContextPage(account: Account, query: String, emoticon: [String], inputLanguageCode: String, scope: SearchStickersScope, offset: Int32) -> Signal<(items: [PhnogramMediaFile], isFinalResult: Bool, nextOffset: Int32?), NoError> {
     if offset != 0 {
         guard scope.contains(.remote) else {
             return .single(([], true, nil))
@@ -555,7 +555,7 @@ private func emojiSearchContextPage(account: Account, query: String, emoticon: [
         |> `catch` { _ -> Signal<Api.messages.FoundStickers, NoError> in
             return .single(.foundStickersNotModified(.init(flags: 0, nextOffset: nil)))
         }
-        |> map { result -> (items: [TelegramMediaFile], isFinalResult: Bool, nextOffset: Int32?) in
+        |> map { result -> (items: [PhnogramMediaFile], isFinalResult: Bool, nextOffset: Int32?) in
             switch result {
             case let .foundStickers(foundStickersData):
                 return (stickerSearchApiFiles(foundStickersData.stickers), true, foundStickersData.nextOffset)
@@ -566,12 +566,12 @@ private func emojiSearchContextPage(account: Account, query: String, emoticon: [
     }
     
     return emojiSearchContextInitialData(account: account, query: query, emoticon: emoticon, scope: scope)
-    |> mapToSignal { initialData -> Signal<(items: [TelegramMediaFile], isFinalResult: Bool, nextOffset: Int32?), NoError> in
+    |> mapToSignal { initialData -> Signal<(items: [PhnogramMediaFile], isFinalResult: Bool, nextOffset: Int32?), NoError> in
         if !scope.contains(.remote) {
             return .single((initialData.localItems, true, nil))
         }
         
-        let tempResult: [TelegramMediaFile]
+        let tempResult: [PhnogramMediaFile]
         if let cached = initialData.cached {
             tempResult = emojiSearchAppendUniqueItems(currentItems: initialData.localItems, files: cached.items)
         } else {
@@ -583,8 +583,8 @@ private func emojiSearchContextPage(account: Account, query: String, emoticon: [
         |> `catch` { _ -> Signal<Api.messages.FoundStickers, NoError> in
             return .single(.foundStickersNotModified(.init(flags: 0, nextOffset: nil)))
         }
-        |> mapToSignal { result -> Signal<(items: [TelegramMediaFile], isFinalResult: Bool, nextOffset: Int32?), NoError> in
-            return account.postbox.transaction { transaction -> (items: [TelegramMediaFile], isFinalResult: Bool, nextOffset: Int32?) in
+        |> mapToSignal { result -> Signal<(items: [PhnogramMediaFile], isFinalResult: Bool, nextOffset: Int32?), NoError> in
+            return account.postbox.transaction { transaction -> (items: [PhnogramMediaFile], isFinalResult: Bool, nextOffset: Int32?) in
                 switch result {
                 case let .foundStickers(foundStickersData):
                     let files = stickerSearchApiFiles(foundStickersData.stickers)
@@ -612,11 +612,11 @@ private func emojiSearchContextPage(account: Account, query: String, emoticon: [
 
 public final class EmojiSearchContext {
     public struct State: Equatable {
-        public let items: [TelegramMediaFile]
+        public let items: [PhnogramMediaFile]
         public let canLoadMore: Bool
         public let isLoadingMore: Bool
         
-        public init(items: [TelegramMediaFile], canLoadMore: Bool, isLoadingMore: Bool) {
+        public init(items: [PhnogramMediaFile], canLoadMore: Bool, isLoadingMore: Bool) {
             self.items = items
             self.canLoadMore = canLoadMore
             self.isLoadingMore = isLoadingMore
@@ -632,7 +632,7 @@ public final class EmojiSearchContext {
     
     private let disposable = MetaDisposable()
     
-    private var items: [TelegramMediaFile] = []
+    private var items: [PhnogramMediaFile] = []
     private var nextOffset: Int32?
     private var canLoadMore = false
     private var isLoadingMore = false
@@ -688,12 +688,12 @@ public final class EmojiSearchContext {
         self.isLoadingMore = true
         self.pushState()
         
-        let signal: Signal<(items: [TelegramMediaFile], isFinalResult: Bool, nextOffset: Int32?), NoError>
+        let signal: Signal<(items: [PhnogramMediaFile], isFinalResult: Bool, nextOffset: Int32?), NoError>
         if let query = self.query, !query.isEmpty {
             signal = emojiSearchContextPage(account: self.account, query: query, emoticon: self.emoticon, inputLanguageCode: self.inputLanguageCode, scope: self.scope, offset: 0)
         } else {
             signal = _internal_searchEmoji(account: self.account, query: self.query, emoticon: self.emoticon, inputLanguageCode: self.inputLanguageCode, scope: self.scope)
-            |> map { result -> (items: [TelegramMediaFile], isFinalResult: Bool, nextOffset: Int32?) in
+            |> map { result -> (items: [PhnogramMediaFile], isFinalResult: Bool, nextOffset: Int32?) in
                 return (result.items.map(\.file), result.isFinalResult, nil)
             }
         }
@@ -771,8 +771,8 @@ func _internal_searchStickers(account: Account, query: String?, emoticon: [Strin
             }
             
             var currentItems = Set<MediaId>(result.map { $0.file.fileId })
-            var recentItems: [TelegramMediaFile] = []
-            var recentAnimatedItems: [TelegramMediaFile] = []
+            var recentItems: [PhnogramMediaFile] = []
+            var recentAnimatedItems: [PhnogramMediaFile] = []
             var recentItemsIds = Set<MediaId>()
             var matchingRecentItemsIds = Set<MediaId>()
             
@@ -980,9 +980,9 @@ func _internal_searchStickers(account: Account, query: String?, emoticon: [Strin
                         var foundAnimatedItems: [FoundStickerItem] = []
                         var foundPremiumItems: [FoundStickerItem] = []
 
-                        var files: [TelegramMediaFile] = []
+                        var files: [PhnogramMediaFile] = []
                         for sticker in stickers {
-                            if let file = telegramMediaFileFromApiDocument(sticker, altDocuments: []), let id = file.id {
+                            if let file = phnogramMediaFileFromApiDocument(sticker, altDocuments: []), let id = file.id {
                                 files.append(file)
                                 if !currentItemIds.contains(id) {
                                     if file.isPremiumSticker {
@@ -1070,9 +1070,9 @@ func _internal_searchStickers(account: Account, query: String?, emoticon: [Strin
                             var foundAnimatedItems: [FoundStickerItem] = []
                             var foundPremiumItems: [FoundStickerItem] = []
                         
-                            var files: [TelegramMediaFile] = []
+                            var files: [PhnogramMediaFile] = []
                             for sticker in stickers {
-                                if let file = telegramMediaFileFromApiDocument(sticker, altDocuments: []), let id = file.id {
+                                if let file = phnogramMediaFileFromApiDocument(sticker, altDocuments: []), let id = file.id {
                                     files.append(file)
                                     if !currentItemIds.contains(id) {
                                         if file.isPremiumSticker {
@@ -1175,8 +1175,8 @@ func _internal_searchStickers(account: Account, category: EmojiSearchCategories.
             }
             
             var currentItems = Set<MediaId>(result.map { $0.file.fileId })
-            var recentItems: [TelegramMediaFile] = []
-            var recentAnimatedItems: [TelegramMediaFile] = []
+            var recentItems: [PhnogramMediaFile] = []
+            var recentAnimatedItems: [PhnogramMediaFile] = []
             var recentItemsIds = Set<MediaId>()
             var matchingRecentItemsIds = Set<MediaId>()
             
@@ -1459,9 +1459,9 @@ func _internal_searchStickers(account: Account, category: EmojiSearchCategories.
                         var foundAnimatedItems: [FoundStickerItem] = []
                         var foundPremiumItems: [FoundStickerItem] = []
 
-                        var files: [TelegramMediaFile] = []
+                        var files: [PhnogramMediaFile] = []
                         for sticker in stickers {
-                            if let file = telegramMediaFileFromApiDocument(sticker, altDocuments: []), let id = file.id {
+                            if let file = phnogramMediaFileFromApiDocument(sticker, altDocuments: []), let id = file.id {
                                 files.append(file)
                                 if !currentItemIds.contains(id) {
                                     if file.isPremiumSticker {
@@ -1616,9 +1616,9 @@ func _internal_searchEmoji(account: Account, query: String?, emoticon: [String],
                         var result: [FoundStickerItem] = localItems
                         var currentItemIds = Set<MediaId>(localItems.map { $0.file.fileId })
 
-                        var files: [TelegramMediaFile] = []
+                        var files: [PhnogramMediaFile] = []
                         for sticker in stickers {
-                            guard let file = telegramMediaFileFromApiDocument(sticker, altDocuments: nil) else {
+                            guard let file = phnogramMediaFileFromApiDocument(sticker, altDocuments: nil) else {
                                 continue
                             }
                             files.append(file)
@@ -1647,15 +1647,15 @@ func _internal_searchEmoji(account: Account, query: String?, emoticon: [String],
             |> `catch` { _ -> Signal<Api.EmojiList, NoError> in
                 return .single(.emojiListNotModified)
             }
-            |> mapToSignal { result -> Signal<(files: [TelegramMediaFile], hash: Int64)?, NoError> in
+            |> mapToSignal { result -> Signal<(files: [PhnogramMediaFile], hash: Int64)?, NoError> in
                 switch result {
                 case .emojiListNotModified:
                     return .single(nil)
                 case let .emojiList(emojiListData):
                     let (hash, documentIds) = (emojiListData.hash, emojiListData.documentId)
-                    return TelegramEngine(account: account).stickers.resolveInlineStickers(fileIds: documentIds)
-                    |> map { fileMap -> (files: [TelegramMediaFile], hash: Int64)? in
-                        var files: [TelegramMediaFile] = []
+                    return PhnogramEngine(account: account).stickers.resolveInlineStickers(fileIds: documentIds)
+                    |> map { fileMap -> (files: [PhnogramMediaFile], hash: Int64)? in
+                        var files: [PhnogramMediaFile] = []
                         for documentId in documentIds {
                             if let file = fileMap[documentId] {
                                 files.append(file)
@@ -1671,7 +1671,7 @@ func _internal_searchEmoji(account: Account, query: String?, emoticon: [String],
                         var result: [FoundStickerItem] = localItems
                         var currentItemIds = Set<MediaId>(localItems.map { $0.file.fileId })
 
-                        var files: [TelegramMediaFile] = []
+                        var files: [PhnogramMediaFile] = []
                         for file in fileItems {
                             files.append(file)
                             if !currentItemIds.contains(file.fileId) {

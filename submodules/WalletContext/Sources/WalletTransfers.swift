@@ -414,7 +414,7 @@ private func walletTransferConfirmed(_ pending: WalletContext.PendingTransfer, t
 }
 
 @available(macOS 10.15, *)
-func walletTransferChainState(engine: TelegramEngine, address: String) async throws -> WalletTransferChainState {
+func walletTransferChainState(engine: PhnogramEngine, address: String) async throws -> WalletTransferChainState {
     try await withThrowingTaskGroup(of: WalletTransferChainState.self) { group in
         group.addTask {
             var query = URLComponents()

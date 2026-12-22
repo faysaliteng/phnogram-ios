@@ -33,11 +33,11 @@ final class ServerMessageMergeTests: XCTestCase {
 
     // A purchased paid post must not fall back to its locked preview.
     func testUnlockedPaidMediaSurvives() {
-        let image = TelegramMediaImage(imageId: MediaId(namespace: Namespaces.Media.CloudImage, id: 1), representations: [], immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [])
-        let unlocked = TelegramMediaPaidContent(amount: 10, extendedMedia: [.full(media: image)])
-        let locked = TelegramMediaPaidContent(amount: 10, extendedMedia: [.preview(dimensions: nil, immediateThumbnailData: nil, videoDuration: nil)])
+        let image = PhnogramMediaImage(imageId: MediaId(namespace: Namespaces.Media.CloudImage, id: 1), representations: [], immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [])
+        let unlocked = PhnogramMediaPaidContent(amount: 10, extendedMedia: [.full(media: image)])
+        let locked = PhnogramMediaPaidContent(amount: 10, extendedMedia: [.preview(dimensions: nil, immediateThumbnailData: nil, videoDuration: nil)])
         let merged = mergedServerMessageUpdate(previous: self.stored(text: "", attributes: [], media: [unlocked]), updated: self.fromServer(text: "", media: [locked]))
-        guard let paid = merged.media.first as? TelegramMediaPaidContent, case .full = paid.extendedMedia.first else {
+        guard let paid = merged.media.first as? PhnogramMediaPaidContent, case .full = paid.extendedMedia.first else {
             XCTFail("the paid media went back to its preview")
             return
         }

@@ -97,7 +97,7 @@ extension DocumentCanvasView: UITextInput {
     /// 2. **`oldText` must be re-derived through `legacyPlainText`, not through the document client.**
     ///    The pre-seam body called `self.text(in: range)`, which since Task 24 is
     ///    `LegacyRichTextInputBackend.text(in:)` → `legacyCanvas.legacyPlainText(globalFrom:globalTo:)`
-    ///    (`+TextReads.swift`) — a CLAMPING projection. `TelegramDocumentInputClient.plainText(in:)`
+    ///    (`+TextReads.swift`) — a CLAMPING projection. `PhnogramDocumentInputClient.plainText(in:)`
     ///    REJECTS an out-of-bounds range instead, so re-deriving through the client would silently turn
     ///    a clamped autocorrect read into a `nil` one and drop the correction flag. Passing the range's
     ///    RAW `from`/`to` (not the `min`/`max` pair below) keeps the two spellings identical argument
@@ -442,7 +442,7 @@ extension DocumentCanvasView: UITextInput {
         inputBackend.firstRect(for: range)
     }
 
-    /// Deviation D9: the CLIENT boundary (`TelegramGeometryInputClient.firstRect`) uses `nil` for a
+    /// Deviation D9: the CLIENT boundary (`PhnogramGeometryInputClient.firstRect`) uses `nil` for a
     /// missing/empty selection rect; the backend's UIKit-facing `firstRect(for:)`
     /// (`+Geometry.swift`) keeps the `.zero` its callers already branch on. `nil` exactly where
     /// `selectionRects(globalFrom:globalTo:)` yields no rects — an empty range, or a range that
@@ -511,8 +511,8 @@ extension DocumentCanvasView: UITextInput {
 @available(iOS 13.0, *)
 extension DocumentCanvasView: UIKeyInput {
     // TASK 27a (Family 4): one-line router. The backend answers from
-    // `RichTextInputDocumentClient.utf16Length`, which for the Telegram client IS this canvas's
-    // `documentSize` (`TelegramDocumentInputClient.utf16Length` → `documentSizeValue` → `documentSize`),
+    // `RichTextInputDocumentClient.utf16Length`, which for the Phnogram client IS this canvas's
+    // `documentSize` (`PhnogramDocumentInputClient.utf16Length` → `documentSizeValue` → `documentSize`),
     // so the value is identical by construction rather than by coincidence.
     var hasText: Bool { inputBackend.hasText }
 

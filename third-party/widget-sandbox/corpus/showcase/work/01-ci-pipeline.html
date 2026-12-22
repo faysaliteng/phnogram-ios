@@ -46,8 +46,8 @@
 </div>
 <script>
   // SDK v1: no sendMessage (a failure is the bot's to report, not the widget's); Open is a link, opened from the tap's
-  // own handler. window.TelegramWidget is absent when the dev app renders the file natively (reference mode).
-  const tw = window.TelegramWidget;
+  // own handler. window.PhnogramWidget is absent when the dev app renders the file natively (reference mode).
+  const tw = window.PhnogramWidget;
   const JOBS = [
     { s: 'Build', n: 'Install & typecheck', d: 3.2, log: ['$ corepack pnpm install --frozen-lockfile', '<span class="d">Lockfile is up to date, resolution step is skipped</span>', 'Progress: resolved 412, reused 412, downloaded 0', '$ tsc --noEmit', '<span class="g">✓</span> 0 errors'] },
     { s: 'Test', n: 'Unit tests', d: 2.6, log: ['$ tsx --test tests/unit/*.test.ts', '<span class="g">✓</span> validator (48 ms)', '<span class="g">✓</span> css-sanitizer (131 ms)', '<span class="g">✓</span> cpu-budget (12 ms)', '<span class="g">✓</span> 61 passed'] },

@@ -164,7 +164,7 @@ extension PeerInfoScreenNode {
                 return .single(result)
             }
         } else {
-            resolveSignal = self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: self.peerId))
+            resolveSignal = self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: self.peerId))
             |> mapToSignal { peer -> Signal<EnginePeer, NoError> in
                 if let peer {
                     return .single(peer)
@@ -217,7 +217,7 @@ extension PeerInfoScreenNode {
             url = "https://phog.live/\(value)"
         }
         
-        let openShare: (TelegramCollectibleItemInfo?) -> Void = { [weak self] collectibleItemInfo in
+        let openShare: (PhnogramCollectibleItemInfo?) -> Void = { [weak self] collectibleItemInfo in
             guard let self else {
                 return
             }
@@ -232,7 +232,7 @@ extension PeerInfoScreenNode {
                 }
                 let _ = (strongSelf.context.engine.data.get(
                     EngineDataList(
-                        peerIds.map(TelegramEngine.EngineData.Item.Peer.Peer.init)
+                        peerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init)
                     )
                 )
                 |> deliverOnMainQueue).startStandalone(next: { [weak self] peerList in
@@ -266,7 +266,7 @@ extension PeerInfoScreenNode {
 
                     strongSelf.controller?.present(UndoOverlayController(presentationData: presentationData, content: .forward(savedMessages: savedMessages, text: text), elevatedLayout: false, animateInAsReplacement: true, action: { action in
                         if savedMessages, let self, action == .info {
-                            let _ = (self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId))
+                            let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId))
                             |> deliverOnMainQueue).start(next: { [weak self] peer in
                                 guard let self, let peer else {
                                     return

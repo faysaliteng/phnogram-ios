@@ -3,7 +3,7 @@ import SwiftSignalKit
 import Postbox
 internal import TelegramApi
 
-public extension TelegramEngine {
+public extension PhnogramEngine {
     final class HistoryImport {
         private let postbox: Postbox
         private let network: Network

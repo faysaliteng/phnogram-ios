@@ -10,7 +10,7 @@ import RichTextEditorCore
 //    it, `detach()` clears it, and the canvas kept nothing); the backend vends it as
 //    `var tokenizer: UITextInputTokenizer`. What was left in `S/Canvas/` was a `UITextInputTokenizer`
 //    implementation — UIKit input-protocol currency, the seam's own subject — that reads the canvas as
-//    a DATA SOURCE, exactly the shape of the `Telegram*InputClient` files already living under
+//    a DATA SOURCE, exactly the shape of the `Phnogram*InputClient` files already living under
 //    `S/InputBackend/Clients/`. It is also the file that mints the most UIKit identity objects in the
 //    package (twelve sites), and R6 asks the honest question of them: is this the backend, or is it a
 //    leak out of it? It is the backend.
@@ -20,7 +20,7 @@ import RichTextEditorCore
 //    Renaming only the file costs one dictionary key in
 //    `test_theTokenizerHasExactlyTwoConstructionSites` (which keys on `lastPathComponent`) and buys the
 //    PRE-EXISTING `hasPrefix("Legacy")` exclusion in
-//    `test_sharedContracts_referenceNoTelegramImplementationTypes` — the rule that (correctly) forbids
+//    `test_sharedContracts_referenceNoPhnogramImplementationTypes` — the rule that (correctly) forbids
 //    a shared contract file from naming `DocumentCanvasView`, which this implementation file must. No
 //    boundary rule was widened or excluded for this move.
 //

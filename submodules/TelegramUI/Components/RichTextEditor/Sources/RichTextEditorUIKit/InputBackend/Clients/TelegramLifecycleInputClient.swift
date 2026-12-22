@@ -8,8 +8,8 @@ import UIKit
 /// asymmetry is deliberate and is pinned by the Phase-0 facade traces.
 @MainActor
 @available(iOS 13.0, *)
-final class TelegramLifecycleInputClient: RichTextInputLifecycleClient {
-    /// `unowned`, deliberately, not `weak` — see `TelegramDocumentInputClient`'s doc comment for the
+final class PhnogramLifecycleInputClient: RichTextInputLifecycleClient {
+    /// `unowned`, deliberately, not `weak` — see `PhnogramDocumentInputClient`'s doc comment for the
     /// full rationale (the canvas strictly outlives its clients). Tests that discard the canvas via `_`
     /// must bind it and use `withExtendedLifetime` instead (proven sharp in Task 12 review).
     private unowned let canvas: DocumentCanvasView

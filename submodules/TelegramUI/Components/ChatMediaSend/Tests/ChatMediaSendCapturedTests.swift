@@ -106,7 +106,7 @@ final class ChatMediaSendCapturedTests: XCTestCase {
 
         XCTAssertEqual(outcome?.droppedUniqueIds, [])
         XCTAssertEqual(outcome?.messages.count, 1)
-        guard let message = outcome?.messages.first, case let .message(_, _, _, mediaReference, _, _, _, _, _, _) = message.message, let image = mediaReference?.media as? TelegramMediaImage else {
+        guard let message = outcome?.messages.first, case let .message(_, _, _, mediaReference, _, _, _, _, _, _) = message.message, let image = mediaReference?.media as? PhnogramMediaImage else {
             XCTFail()
             return
         }

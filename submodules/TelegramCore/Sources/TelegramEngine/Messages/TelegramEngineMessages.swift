@@ -37,7 +37,7 @@ public final class StoryPreloadInfo {
     }
 }
 
-public final class TelegramGlobalPostSearchState: Codable, Equatable {
+public final class PhnogramGlobalPostSearchState: Codable, Equatable {
     public let totalFreeSearches: Int32
     public let remainingFreeSearches: Int32
     public let price: StarsAmount
@@ -50,7 +50,7 @@ public final class TelegramGlobalPostSearchState: Codable, Equatable {
         self.unlockTimestamp = unlockTimestamp
     }
     
-    public static func ==(lhs: TelegramGlobalPostSearchState, rhs: TelegramGlobalPostSearchState) -> Bool {
+    public static func ==(lhs: PhnogramGlobalPostSearchState, rhs: PhnogramGlobalPostSearchState) -> Bool {
         if lhs.totalFreeSearches != rhs.totalFreeSearches {
             return false
         }
@@ -67,7 +67,7 @@ public final class TelegramGlobalPostSearchState: Codable, Equatable {
     }
 }
 
-public struct TelegramMessageReadMetric {
+public struct PhnogramMessageReadMetric {
     public let id: Int64
     public let messageId: EngineMessage.Id
     public let timeInViewMs: Int
@@ -148,7 +148,7 @@ final class StoryViewRefreshContext {
     }
 }
 
-public extension TelegramEngine {
+public extension PhnogramEngine {
     final class Messages {
         // Module-internal rather than private: the MediaPreupload facade lives in its own file and
         // needs the account's network/postbox/preupload manager.
@@ -369,7 +369,7 @@ public extension TelegramEngine {
             return _internal_installInteractiveReadReactionsAction(postbox: self.account.postbox, stateManager: self.account.stateManager, peerId: peerId, getVisibleRange: getVisibleRange, didReadReactionsInMessages: didReadReactionsInMessages)
         }
 
-        public func requestMessageSelectPollOption(messageId: MessageId, opaqueIdentifiers: [Data]) -> Signal<TelegramMediaPoll?, RequestMessageSelectPollOptionError> {
+        public func requestMessageSelectPollOption(messageId: MessageId, opaqueIdentifiers: [Data]) -> Signal<PhnogramMediaPoll?, RequestMessageSelectPollOptionError> {
             return _internal_requestMessageSelectPollOption(account: self.account, messageId: messageId, opaqueIdentifiers: opaqueIdentifiers)
         }
 
@@ -385,7 +385,7 @@ public extension TelegramEngine {
             return _internal_deletePollOption(account: self.account, messageId: messageId, opaqueIdentifier: opaqueIdentifier)
         }
 
-        public func pollResults(messageId: MessageId, poll: TelegramMediaPoll) -> PollResultsContext {
+        public func pollResults(messageId: MessageId, poll: PhnogramMediaPoll) -> PollResultsContext {
             return PollResultsContext(account: self.account, messageId: messageId, poll: poll)
         }
 
@@ -393,7 +393,7 @@ public extension TelegramEngine {
             return _internal_requestUpdateTodoMessageItems(account: self.account, messageId: messageId, completedIds: completedIds, incompletedIds: incompletedIds)
         }
         
-        public func appendTodoMessageItems(messageId: MessageId, items: [TelegramMediaTodo.Item]) -> Signal<Never, AppendTodoMessageError> {
+        public func appendTodoMessageItems(messageId: MessageId, items: [PhnogramMediaTodo.Item]) -> Signal<Never, AppendTodoMessageError> {
             return _internal_appendTodoMessageItems(account: self.account, messageId: messageId, items: items)
         }
         
@@ -550,7 +550,7 @@ public extension TelegramEngine {
             ).startStandalone()
         }
         
-        public func sendStarsReaction(id: EngineMessage.Id, count: Int, privacy: TelegramPaidReactionPrivacy?) -> Signal<TelegramPaidReactionPrivacy, NoError> {
+        public func sendStarsReaction(id: EngineMessage.Id, count: Int, privacy: PhnogramPaidReactionPrivacy?) -> Signal<PhnogramPaidReactionPrivacy, NoError> {
             return _internal_sendStarsReactionsInteractively(account: self.account, messageId: id, count: count, privacy: privacy)
         }
         
@@ -566,7 +566,7 @@ public extension TelegramEngine {
             let _ = _internal_forceSendPostponedPaidMessage(account: self.account, peerId: peerId).startStandalone()
         }
         
-        public func updateStarsReactionPrivacy(id: EngineMessage.Id, privacy: TelegramPaidReactionPrivacy) -> Signal<Never, NoError> {
+        public func updateStarsReactionPrivacy(id: EngineMessage.Id, privacy: PhnogramPaidReactionPrivacy) -> Signal<Never, NoError> {
             return _internal_updateStarsReactionPrivacy(account: self.account, messageId: id, privacy: privacy)
         }
 
@@ -681,8 +681,8 @@ public extension TelegramEngine {
                         var updatedMedia = currentMessage.media
                         let timestamp = Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970)
                         for i in 0 ..< updatedMedia.count {
-                            if let media = updatedMedia[i] as? TelegramMediaMap, let _ = media.liveBroadcastingTimeout {
-                                updatedMedia[i] = TelegramMediaMap(latitude: media.latitude, longitude: media.longitude, heading: media.heading, accuracyRadius: media.accuracyRadius, venue: media.venue, liveBroadcastingTimeout: max(0, timestamp - currentMessage.timestamp - 1), liveProximityNotificationRadius: nil)
+                            if let media = updatedMedia[i] as? PhnogramMediaMap, let _ = media.liveBroadcastingTimeout {
+                                updatedMedia[i] = PhnogramMediaMap(latitude: media.latitude, longitude: media.longitude, heading: media.heading, accuracyRadius: media.accuracyRadius, venue: media.venue, liveBroadcastingTimeout: max(0, timestamp - currentMessage.timestamp - 1), liveProximityNotificationRadius: nil)
                             }
                         }
                         return .update(StoreMessage(id: currentMessage.id, customStableId: nil, globallyUniqueId: currentMessage.globallyUniqueId, groupingKey: currentMessage.groupingKey, threadId: currentMessage.threadId, timestamp: currentMessage.timestamp, flags: StoreMessageFlags(currentMessage.flags), tags: currentMessage.tags, globalTags: currentMessage.globalTags, localTags: currentMessage.localTags, forwardInfo: storeForwardInfo, authorId: currentMessage.author?.id, text: currentMessage.text, attributes: currentMessage.attributes, media: updatedMedia))
@@ -720,7 +720,7 @@ public extension TelegramEngine {
                 if let threadId {
                     if peerId == account.peerId {
                         inputSavedPeer = transaction.getPeer(PeerId(threadId)).flatMap(apiInputPeer)
-                    } else if let channel = chatPeer as? TelegramChannel, channel.isMonoForum {
+                    } else if let channel = chatPeer as? PhnogramChannel, channel.isMonoForum {
                         inputSavedPeer = transaction.getPeer(PeerId(threadId)).flatMap(apiInputPeer)
                     }
                 }
@@ -814,19 +814,19 @@ public extension TelegramEngine {
             }
         }
         
-        public func composeMessageWithAI(text: String, entities: [MessageTextEntity], proofread: Bool = false, translateToLang: String? = nil, changeStyle: TelegramComposeAIMessageMode.CloudStyle.Reference? = nil, emojify: Bool = false) -> Signal<(String, [MessageTextEntity]), TranslationError> {
+        public func composeMessageWithAI(text: String, entities: [MessageTextEntity], proofread: Bool = false, translateToLang: String? = nil, changeStyle: PhnogramComposeAIMessageMode.CloudStyle.Reference? = nil, emojify: Bool = false) -> Signal<(String, [MessageTextEntity]), TranslationError> {
             return _internal_composeMessageWithAI(account: self.account, text: text, entities: entities, proofread: proofread, translateToLang: translateToLang, changeStyle: changeStyle, emojify: emojify)
         }
 
-        public func composeRichMessageWithAI(instantPage: InstantPage?, proofread: Bool = false, translateToLang: String? = nil, changeStyle: TelegramComposeAIMessageMode.CloudStyle.Reference? = nil, customPrompt: String? = nil, emojify: Bool = false) -> Signal<InstantPage, TranslationError> {
+        public func composeRichMessageWithAI(instantPage: InstantPage?, proofread: Bool = false, translateToLang: String? = nil, changeStyle: PhnogramComposeAIMessageMode.CloudStyle.Reference? = nil, customPrompt: String? = nil, emojify: Bool = false) -> Signal<InstantPage, TranslationError> {
             return _internal_composeRichMessageWithAI(account: self.account, instantPage: instantPage, proofread: proofread, translateToLang: translateToLang, changeStyle: changeStyle, customPrompt: customPrompt, emojify: emojify)
         }
         
-        public func createAITextStyle(displayAuthor: Bool, emojiFileId: Int64, title: String, prompt: String) -> Signal<TelegramComposeAIMessageMode.CloudStyle, CreateAITextStyleError> {
+        public func createAITextStyle(displayAuthor: Bool, emojiFileId: Int64, title: String, prompt: String) -> Signal<PhnogramComposeAIMessageMode.CloudStyle, CreateAITextStyleError> {
             return _internal_createAITextStyle(account: self.account, displayAuthor: displayAuthor, emojiFileId: emojiFileId, title: title, prompt: prompt)
         }
         
-        public func editAITextStyle(id: Int64, accessHash: Int64, displayAuthor: Bool, emojiFileId: Int64, title: String, prompt: String) -> Signal<TelegramComposeAIMessageMode.CloudStyle, EditAITextStyleError> {
+        public func editAITextStyle(id: Int64, accessHash: Int64, displayAuthor: Bool, emojiFileId: Int64, title: String, prompt: String) -> Signal<PhnogramComposeAIMessageMode.CloudStyle, EditAITextStyleError> {
             return _internal_editAITextStyle(account: self.account, id: id, accessHash: accessHash, displayAuthor: displayAuthor, emojiFileId: emojiFileId, title: title, prompt: prompt)
         }
         
@@ -838,11 +838,11 @@ public extension TelegramEngine {
             return _internal_unsaveAITextStyle(account: self.account, id: id, accessHash: accessHash)
         }
 
-        public func getAIComposeToneExample(slug: String, num: Int32) -> Signal<TelegramAIComposeToneExample?, NoError> {
+        public func getAIComposeToneExample(slug: String, num: Int32) -> Signal<PhnogramAIComposeToneExample?, NoError> {
             return _internal_getAIComposeToneExample(network: self.account.network, slug: slug, num: num)
         }
 
-        public func getAIComposeToneExample(reference: TelegramComposeAIMessageMode.CloudStyle.Reference, num: Int32) -> Signal<TelegramAIComposeToneExample?, NoError> {
+        public func getAIComposeToneExample(reference: PhnogramComposeAIMessageMode.CloudStyle.Reference, num: Int32) -> Signal<PhnogramAIComposeToneExample?, NoError> {
             return _internal_getAIComposeToneExample(network: self.account.network, tone: reference, num: num)
         }
 
@@ -1328,7 +1328,7 @@ public extension TelegramEngine {
                                                         hasUnseenCloseFriends = true
                                                     }
                                                 }
-                                                if item.media is TelegramMediaLiveStream {
+                                                if item.media is PhnogramMediaLiveStream {
                                                     hasLiveItems = true
                                                 }
                                             }
@@ -1359,9 +1359,9 @@ public extension TelegramEngine {
                             }
                             
                             var isPeerHidden = false
-                            if let user = peer as? TelegramUser {
+                            if let user = peer as? PhnogramUser {
                                 isPeerHidden = user.storiesHidden ?? false
-                            } else if let channel = peer as? TelegramChannel {
+                            } else if let channel = peer as? PhnogramChannel {
                                 isPeerHidden = channel.storiesHidden ?? false
                             }
                             if isPeerHidden != isHidden {
@@ -1394,7 +1394,7 @@ public extension TelegramEngine {
                                                 hasUnseenCloseFriends = true
                                             }
                                         }
-                                        if item.media is TelegramMediaLiveStream {
+                                        if item.media is PhnogramMediaLiveStream {
                                             hasLiveItems = true
                                         }
                                     }
@@ -1446,9 +1446,9 @@ public extension TelegramEngine {
                                     }
                                     
                                     var isPeerHidden = false
-                                    if let user = peer as? TelegramUser {
+                                    if let user = peer as? PhnogramUser {
                                         isPeerHidden = user.storiesHidden ?? false
-                                    } else if let channel = peer as? TelegramChannel {
+                                    } else if let channel = peer as? PhnogramChannel {
                                         isPeerHidden = channel.storiesHidden ?? false
                                     }
                                     if isPeerHidden != isHidden {
@@ -1727,7 +1727,7 @@ public extension TelegramEngine {
             }
         }
         
-        public func uploadStory(target: Stories.PendingTarget, media: EngineStoryInputMedia, mediaAreas: [MediaArea], text: String, entities: [MessageTextEntity], pin: Bool, privacy: EngineStoryPrivacy, isForwardingDisabled: Bool, period: Int, randomId: Int64, forwardInfo: Stories.PendingForwardInfo?, folders: [Int64],  music: TelegramMediaFile?, uploadInfo: StoryUploadInfo? = nil) -> Signal<Int32, NoError> {
+        public func uploadStory(target: Stories.PendingTarget, media: EngineStoryInputMedia, mediaAreas: [MediaArea], text: String, entities: [MessageTextEntity], pin: Bool, privacy: EngineStoryPrivacy, isForwardingDisabled: Bool, period: Int, randomId: Int64, forwardInfo: Stories.PendingForwardInfo?, folders: [Int64],  music: PhnogramMediaFile?, uploadInfo: StoryUploadInfo? = nil) -> Signal<Int32, NoError> {
             return _internal_uploadStory(account: self.account, target: target, media: media, mediaAreas: mediaAreas, text: text, entities: entities, pin: pin, privacy: privacy, isForwardingDisabled: isForwardingDisabled, period: period, randomId: randomId, forwardInfo: forwardInfo, folders: folders, music: music, uploadInfo: uploadInfo)
         }
         
@@ -1956,7 +1956,7 @@ public extension TelegramEngine {
                     guard let peer = transaction.getPeer(id) else {
                         continue
                     }
-                    guard let channel = peer as? TelegramChannel, case .broadcast = channel.info else {
+                    guard let channel = peer as? PhnogramChannel, case .broadcast = channel.info else {
                         continue
                     }
                     filteredResult.append(id)
@@ -1991,7 +1991,7 @@ public extension TelegramEngine {
             return GroupCallMessagesContext(account: self.account, appConfig: appConfig, callId: callId, reference: reference, e2eContext: e2eContext, messageLifetime: messageLifetime, isLiveStream: isLiveStream)
         }
         
-        public func reportPeerReadMetrics(peerId: EnginePeer.Id, metrics: [TelegramMessageReadMetric]) -> Signal<Never, NoError> {
+        public func reportPeerReadMetrics(peerId: EnginePeer.Id, metrics: [PhnogramMessageReadMetric]) -> Signal<Never, NoError> {
             return self.account.postbox.transaction { transaction -> Api.InputPeer? in
                 return transaction.getPeer(peerId).flatMap(apiInputPeer)
             }
@@ -2020,7 +2020,7 @@ public extension TelegramEngine {
         }
         
         public func reportMusicListened(file: FileMediaReference, duration: Int) -> Signal<Never, NoError> {
-            guard let resource = file.media.resource as? CloudDocumentMediaResource, let reference = file.resourceReference(file.media.resource) as? TelegramCloudMediaResourceWithFileReference else {
+            guard let resource = file.media.resource as? CloudDocumentMediaResource, let reference = file.resourceReference(file.media.resource) as? PhnogramCloudMediaResourceWithFileReference else {
                 return .complete()
             }
             return self.account.network.request(Api.functions.messages.reportMusicListen(id: .inputDocument(Api.InputDocument.Cons_inputDocument(
@@ -2034,26 +2034,26 @@ public extension TelegramEngine {
             |> ignoreValues
         }
         
-        public func composeAIMessageStyles() -> Signal<[TelegramComposeAIMessageMode.CloudStyle], NoError> {
+        public func composeAIMessageStyles() -> Signal<[PhnogramComposeAIMessageMode.CloudStyle], NoError> {
             return _internal_cachedCloudAITextStyles(postbox: self.account.postbox)
             |> map { value in
                 return value?.items ?? []
             }
         }
         
-        public func requestAIMessageStyle(slug: String) -> Signal<(style: TelegramComposeAIMessageMode.CloudStyle, initialPreview: AIMessageStylePreview?)?, NoError> {
+        public func requestAIMessageStyle(slug: String) -> Signal<(style: PhnogramComposeAIMessageMode.CloudStyle, initialPreview: AIMessageStylePreview?)?, NoError> {
             return _internal_requestAIMessageStyle(account: self.account, slug: slug)
         }
         
-        public func installAIMessageStyle(style: TelegramComposeAIMessageMode.CloudStyle.Custom) -> Signal<Never, InstallAIMessageStyleError> {
+        public func installAIMessageStyle(style: PhnogramComposeAIMessageMode.CloudStyle.Custom) -> Signal<Never, InstallAIMessageStyleError> {
             return _internal_installAIMessageStyle(account: self.account, style: style)
         }
         
-        public func composeAIMessage(text: ComposedRichMessage, mode: TelegramComposeAIMessageMode) -> Signal<TelegramAIComposeMessageResult, TelegramAIComposeMessageError> {
+        public func composeAIMessage(text: ComposedRichMessage, mode: PhnogramComposeAIMessageMode) -> Signal<PhnogramAIComposeMessageResult, PhnogramAIComposeMessageError> {
             return _internal_composeAIMessage(account: self.account, text: text, mode: mode)
         }
         
-        public func requestAIMessageStylePreview(reference: TelegramComposeAIMessageMode.CloudStyle.Reference, index: Int) -> Signal<AIMessageStylePreview?, NoError> {
+        public func requestAIMessageStylePreview(reference: PhnogramComposeAIMessageMode.CloudStyle.Reference, index: Int) -> Signal<AIMessageStylePreview?, NoError> {
             return _internal_requestAIMessageStylePreview(account: self.account, reference: reference, index: index)
         }
         
@@ -2151,7 +2151,7 @@ public extension TelegramEngine {
     }
 }
 
-func _internal_monoforumPerformSuggestedPostAction(account: Account, id: EngineMessage.Id, action: TelegramEngine.Messages.MonoforumSuggestedPostAction) -> Signal<Never, NoError> {
+func _internal_monoforumPerformSuggestedPostAction(account: Account, id: EngineMessage.Id, action: PhnogramEngine.Messages.MonoforumSuggestedPostAction) -> Signal<Never, NoError> {
     return account.postbox.transaction { transaction -> Api.InputPeer? in
         return transaction.getPeer(id.peerId).flatMap(apiInputPeer)
     }

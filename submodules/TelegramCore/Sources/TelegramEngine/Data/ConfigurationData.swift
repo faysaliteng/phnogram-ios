@@ -252,9 +252,9 @@ public extension EngineConfiguration.Links {
     }
 }
 
-public extension TelegramEngine.EngineData.Item {
+public extension PhnogramEngine.EngineData.Item {
     enum Configuration {
-        public struct App: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct App: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = AppConfiguration
 
             public init() {
@@ -275,7 +275,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct Limits: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct Limits: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = EngineConfiguration.Limits
 
             public init() {
@@ -296,7 +296,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct UserLimits: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct UserLimits: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = EngineConfiguration.UserLimits
             
             fileprivate let isPremium: Bool
@@ -319,7 +319,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct SuggestedLocalization: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct SuggestedLocalization: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = SuggestedLocalizationEntry?
             
             public init() {
@@ -340,7 +340,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
 
-        public struct SearchBots: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct SearchBots: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = EngineConfiguration.SearchBots
             
             public init() {
@@ -361,7 +361,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct ApplicationSpecificPreference: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct ApplicationSpecificPreference: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = PreferencesEntry?
             
             private let itemKey: ValueBoxKey
@@ -384,7 +384,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct ContentSettings: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct ContentSettings: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = EngineContentSettings
             
             public init() {
@@ -405,7 +405,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct LocalizationList: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct LocalizationList: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = LocalizationListState
             
             public init() {
@@ -426,7 +426,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct PremiumPromo: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct PremiumPromo: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = PremiumPromoConfiguration
             
             public init() {
@@ -447,7 +447,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct GlobalAutoremoveTimeout: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct GlobalAutoremoveTimeout: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = Int32?
             
             public init() {
@@ -468,7 +468,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct Links: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct Links: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = EngineConfiguration.Links
             
             public init() {
@@ -489,7 +489,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct GlobalPrivacy: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct GlobalPrivacy: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = GlobalPrivacySettings
             
             public init() {
@@ -510,7 +510,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct StoryConfigurationState: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct StoryConfigurationState: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = Stories.ConfigurationState
             
             public init() {
@@ -531,7 +531,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct AudioTranscriptionTrial: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct AudioTranscriptionTrial: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = AudioTranscription.TrialState
             
             public init() {
@@ -552,7 +552,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct AvailableColorOptions: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct AvailableColorOptions: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = EngineAvailableColorOptions
             
             public let scope: PeerColorsScope
@@ -584,7 +584,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct ContactsSettings: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct ContactsSettings: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = TelegramCore.ContactsSettings
 
             public init() {
@@ -605,7 +605,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
 
-        public struct EmojiGame: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct EmojiGame: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = EmojiGameInfo
 
             public init() {

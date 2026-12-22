@@ -5,8 +5,8 @@ import TelegramCore
 /// Minimal peers and messages for the intents extension's message conversion. Only the
 /// fields the conversion reads are meaningful; everything else is empty.
 enum IntentMessageFixtures {
-    static func user(_ id: Int64, firstName: String?, phone: String? = nil, flags: UserInfoFlags = []) -> TelegramUser {
-        return TelegramUser(
+    static func user(_ id: Int64, firstName: String?, phone: String? = nil, flags: UserInfoFlags = []) -> PhnogramUser {
+        return PhnogramUser(
             id: PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(id)),
             accessHash: nil,
             firstName: firstName,
@@ -29,8 +29,8 @@ enum IntentMessageFixtures {
         )
     }
 
-    static func group(_ id: Int64, title: String, membership: TelegramGroupMembership = .Member, defaultBannedRights: TelegramChatBannedRights? = nil, flags: TelegramGroupFlags = [], migratedTo: PeerId? = nil) -> TelegramGroup {
-        return TelegramGroup(
+    static func group(_ id: Int64, title: String, membership: PhnogramGroupMembership = .Member, defaultBannedRights: PhnogramChatBannedRights? = nil, flags: PhnogramGroupFlags = [], migratedTo: PeerId? = nil) -> PhnogramGroup {
+        return PhnogramGroup(
             id: PeerId(namespace: Namespaces.Peer.CloudGroup, id: PeerId.Id._internalFromInt64Value(id)),
             title: title,
             photo: [],
@@ -39,14 +39,14 @@ enum IntentMessageFixtures {
             membership: membership,
             flags: flags,
             defaultBannedRights: defaultBannedRights,
-            migrationReference: migratedTo.map { TelegramGroupToChannelMigrationReference(peerId: $0, accessHash: 0) },
+            migrationReference: migratedTo.map { PhnogramGroupToChannelMigrationReference(peerId: $0, accessHash: 0) },
             creationDate: 0,
             version: 0
         )
     }
 
-    static func channel(_ id: Int64, title: String, info: TelegramChannelInfo, flags: TelegramChannelFlags = [], participationStatus: TelegramChannelParticipationStatus = .member, bannedRights: TelegramChatBannedRights? = nil, defaultBannedRights: TelegramChatBannedRights? = nil, sendPaidMessageStars: StarsAmount? = nil) -> TelegramChannel {
-        return TelegramChannel(
+    static func channel(_ id: Int64, title: String, info: PhnogramChannelInfo, flags: PhnogramChannelFlags = [], participationStatus: PhnogramChannelParticipationStatus = .member, bannedRights: PhnogramChatBannedRights? = nil, defaultBannedRights: PhnogramChatBannedRights? = nil, sendPaidMessageStars: StarsAmount? = nil) -> PhnogramChannel {
+        return PhnogramChannel(
             id: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(id)),
             accessHash: nil,
             title: title,
@@ -76,15 +76,15 @@ enum IntentMessageFixtures {
         )
     }
 
-    static func broadcastChannel(_ id: Int64, title: String) -> TelegramChannel {
-        return channel(id, title: title, info: .broadcast(TelegramChannelBroadcastInfo(flags: [])))
+    static func broadcastChannel(_ id: Int64, title: String) -> PhnogramChannel {
+        return channel(id, title: title, info: .broadcast(PhnogramChannelBroadcastInfo(flags: [])))
     }
 
-    static func supergroup(_ id: Int64, title: String, flags: TelegramChannelFlags = [], participationStatus: TelegramChannelParticipationStatus = .member, bannedRights: TelegramChatBannedRights? = nil, defaultBannedRights: TelegramChatBannedRights? = nil, sendPaidMessageStars: StarsAmount? = nil) -> TelegramChannel {
-        return channel(id, title: title, info: .group(TelegramChannelGroupInfo(flags: [])), flags: flags, participationStatus: participationStatus, bannedRights: bannedRights, defaultBannedRights: defaultBannedRights, sendPaidMessageStars: sendPaidMessageStars)
+    static func supergroup(_ id: Int64, title: String, flags: PhnogramChannelFlags = [], participationStatus: PhnogramChannelParticipationStatus = .member, bannedRights: PhnogramChatBannedRights? = nil, defaultBannedRights: PhnogramChatBannedRights? = nil, sendPaidMessageStars: StarsAmount? = nil) -> PhnogramChannel {
+        return channel(id, title: title, info: .group(PhnogramChannelGroupInfo(flags: [])), flags: flags, participationStatus: participationStatus, bannedRights: bannedRights, defaultBannedRights: defaultBannedRights, sendPaidMessageStars: sendPaidMessageStars)
     }
 
-    static let noTextAllowed = TelegramChatBannedRights(flags: [.banSendText], untilDate: Int32.max)
+    static let noTextAllowed = PhnogramChatBannedRights(flags: [.banSendText], untilDate: Int32.max)
 
     /// A text message in `chat`, written by `author`, rendered the way the postbox renders
     /// one: both the chat peer and the author are in `peers`. Incoming unless `flags` says

@@ -3,7 +3,7 @@ import UIKit
 
 /// Spelling, grammar, autocorrection, and private checking controllers use transient annotations and
 /// rendering attributes. They are neither persisted document content nor backend-owned drawing.
-/// Telegram owns their storage and renders the resulting decorations; the backend owns the checking
+/// Phnogram owns their storage and renders the resulting decorations; the backend owns the checking
 /// lifecycle that adds and removes them.
 ///
 /// The shared contract treats annotation keys and values as opaque. Private key names, classes, or

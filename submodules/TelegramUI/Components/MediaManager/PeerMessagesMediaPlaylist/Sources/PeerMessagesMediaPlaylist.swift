@@ -32,16 +32,16 @@ struct MessageMediaPlaylistItemStableId: Hashable {
     let stableId: UInt32
 }
 
-private func extractFileMedia(_ message: EngineRawMessage) -> TelegramMediaFile? {
-    var file: TelegramMediaFile?
+private func extractFileMedia(_ message: EngineRawMessage) -> PhnogramMediaFile? {
+    var file: PhnogramMediaFile?
     for media in message.effectiveMedia {
-        if let media = media as? TelegramMediaFile {
+        if let media = media as? PhnogramMediaFile {
             file = media
             break
-        } else if let media = media as? TelegramMediaWebpage, case let .Loaded(content) = media.content, let f = content.file {
+        } else if let media = media as? PhnogramMediaWebpage, case let .Loaded(content) = media.content, let f = content.file {
             file = f
             break
-        } else if let media = media as? TelegramMediaPoll, let f = media.attachedMedia as? TelegramMediaFile {
+        } else if let media = media as? PhnogramMediaPoll, let f = media.attachedMedia as? PhnogramMediaFile {
             file = f
             break
         }
@@ -72,7 +72,7 @@ public final class MessageMediaPlaylistItem: SharedMediaPlaylistItem {
             } else {
                 fileReference = .message(message: MessageReference(self.message), media: file)
             }
-            let source = SharedMediaPlaybackDataSource.telegramFile(reference: fileReference, isCopyProtected: self.message.isCopyProtected(), isViewOnce: self.message.minAutoremoveOrClearTimeout == viewOnceTimeout)
+            let source = SharedMediaPlaybackDataSource.phnogramFile(reference: fileReference, isCopyProtected: self.message.isCopyProtected(), isViewOnce: self.message.minAutoremoveOrClearTimeout == viewOnceTimeout)
             for attribute in file.attributes {
                 switch attribute {
                     case let .Audio(isVoice, _, _, _, _):
@@ -541,7 +541,7 @@ public final class PeerMessagesMediaPlaylist: SharedMediaPlaylist {
         } else if item?.message.id != self.currentlyObservedMessageId {
             self.currentlyObservedMessageId = item?.message.id
             if let id = item?.message.id {
-                self.currentlyObservedMessageDisposable.set((self.context.engine.data.subscribe(TelegramEngine.EngineData.Item.Messages.Message(id: id))
+                self.currentlyObservedMessageDisposable.set((self.context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Messages.Message(id: id))
                 |> filter { message in
                     if let _ = message {
                         return false
@@ -669,7 +669,7 @@ public final class PeerMessagesMediaPlaylist: SharedMediaPlaylist {
                                     let _ = playbackStack.pop()
                                     inner: while true {
                                         if let id = playbackStack.pop() {
-                                            inputIndex = self.context.engine.data.get(TelegramEngine.EngineData.Item.Messages.Message(id: id))
+                                            inputIndex = self.context.engine.data.get(PhnogramEngine.EngineData.Item.Messages.Message(id: id))
                                             |> map { message in
                                                 return message?.index
                                             }

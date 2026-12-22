@@ -138,9 +138,9 @@ private func stringsForDisplayData(_ data: SharedMediaPlaybackDisplayData?, pres
 }
 
 final class OverlayAudioPlayerControlsNode: ASDisplayNode {
-    private let accountManager: AccountManager<TelegramAccountManagerTypes>
+    private let accountManager: AccountManager<PhnogramAccountManagerTypes>
     private let account: Account
-    private let engine: TelegramEngine
+    private let engine: PhnogramEngine
     private var presentationData: PresentationData
     private let chatLocation: ChatLocation
     private let source: ChatHistoryListSource
@@ -231,7 +231,7 @@ final class OverlayAudioPlayerControlsNode: ASDisplayNode {
     private var validLayout: (width: CGFloat, leftInset: CGFloat, rightInset: CGFloat, bottomInset: CGFloat, maxHeight: CGFloat, savedMusic: Bool?)?
     private var hasCompletedLayout = false
     
-    init(account: Account, engine: TelegramEngine, accountManager: AccountManager<TelegramAccountManagerTypes>, presentationData: PresentationData, status: Signal<(Account, SharedMediaPlayerItemPlaybackStateOrLoading, MediaManagerPlayerType)?, NoError>, chatLocation: ChatLocation, source: ChatHistoryListSource) {
+    init(account: Account, engine: PhnogramEngine, accountManager: AccountManager<PhnogramAccountManagerTypes>, presentationData: PresentationData, status: Signal<(Account, SharedMediaPlayerItemPlaybackStateOrLoading, MediaManagerPlayerType)?, NoError>, chatLocation: ChatLocation, source: ChatHistoryListSource) {
         self.accountManager = accountManager
         self.account = account
         self.engine = engine
@@ -450,7 +450,7 @@ final class OverlayAudioPlayerControlsNode: ASDisplayNode {
                           
                 if let (_, valueOrLoading, _) = value, case let .state(value) = valueOrLoading, let source = value.item.playbackData?.source {
                     switch source {
-                        case let .telegramFile(fileReference, _, _):
+                        case let .phnogramFile(fileReference, _, _):
                             strongSelf.currentFileReference = fileReference
                             if let size = fileReference.media.size {
                                 strongSelf.scrubberNode.bufferingStatus = strongSelf.engine.resources.resourceRangesStatus(resource: EngineMediaResource(fileReference.media.resource))
@@ -469,7 +469,7 @@ final class OverlayAudioPlayerControlsNode: ASDisplayNode {
             
             if let (_, valueOrLoading, _) = value, case let .state(value) = valueOrLoading, let source = value.item.playbackData?.source {
                 switch source {
-                case let .telegramFile(_, isCopyProtected, _):
+                case let .phnogramFile(_, isCopyProtected, _):
                     strongSelf.shareNode.isHidden = isCopyProtected || forceCopyProtected
                 }
             }
@@ -987,7 +987,7 @@ final class OverlayAudioPlayerControlsNode: ASDisplayNode {
     @objc func sharePressed() {
         if let itemId = self.currentItemId as? PeerMessagesMediaPlaylistItemId {
             if itemId.messageId.namespace == Namespaces.Message.Cloud {
-                let _ = (self.engine.data.get(TelegramEngine.EngineData.Item.Messages.Message(id: itemId.messageId))
+                let _ = (self.engine.data.get(PhnogramEngine.EngineData.Item.Messages.Message(id: itemId.messageId))
                 |> deliverOnMainQueue).startStandalone(next: { [weak self] message in
                     guard let message else {
                         return

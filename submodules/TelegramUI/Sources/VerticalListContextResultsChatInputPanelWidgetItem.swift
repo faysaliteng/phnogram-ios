@@ -15,7 +15,7 @@ struct ChatContextResultWidgetAppearance: Equatable {
     let theme: MessageWidgetInstance.Theme
     let cornerRadius: CGFloat
 
-    init(theme: PresentationTheme, wallpaper: TelegramWallpaper, fontSize: PresentationFontSize, cornerRadius: CGFloat) {
+    init(theme: PresentationTheme, wallpaper: PhnogramWallpaper, fontSize: PresentationFontSize, cornerRadius: CGFloat) {
         self.theme = messageWidgetPreviewTheme(theme: theme, wallpaper: wallpaper, fontSize: fontSize)
         self.cornerRadius = cornerRadius
     }
@@ -46,7 +46,7 @@ final class VerticalListContextResultsChatInputPanelWidgetItem: ListViewItem {
     fileprivate let theme: PresentationTheme
     fileprivate let strings: PresentationStrings
     fileprivate let result: ChatContextResult
-    fileprivate let widget: TelegramMediaWidget
+    fileprivate let widget: PhnogramMediaWidget
     fileprivate let appearance: ChatContextResultWidgetAppearance
     fileprivate let reportedHeight: CGFloat?
     fileprivate let resultSelected: (ChatContextResult, ASDisplayNode, CGRect) -> Bool
@@ -54,7 +54,7 @@ final class VerticalListContextResultsChatInputPanelWidgetItem: ListViewItem {
 
     let selectable: Bool = true
 
-    init(theme: PresentationTheme, strings: PresentationStrings, result: ChatContextResult, widget: TelegramMediaWidget, appearance: ChatContextResultWidgetAppearance, reportedHeight: CGFloat?, resultSelected: @escaping (ChatContextResult, ASDisplayNode, CGRect) -> Bool, heightReported: @escaping (String, CGFloat) -> Void) {
+    init(theme: PresentationTheme, strings: PresentationStrings, result: ChatContextResult, widget: PhnogramMediaWidget, appearance: ChatContextResultWidgetAppearance, reportedHeight: CGFloat?, resultSelected: @escaping (ChatContextResult, ASDisplayNode, CGRect) -> Bool, heightReported: @escaping (String, CGFloat) -> Void) {
         self.theme = theme
         self.strings = strings
         self.result = result
@@ -223,14 +223,14 @@ final class HorizontalListContextResultsChatInputPanelWidgetItem: ListViewItem {
 
     fileprivate let strings: PresentationStrings
     fileprivate let result: ChatContextResult
-    fileprivate let widget: TelegramMediaWidget
+    fileprivate let widget: PhnogramMediaWidget
     fileprivate let appearance: ChatContextResultWidgetAppearance
     fileprivate let chatWidth: CGFloat
     fileprivate let resultSelected: (ChatContextResult, ASDisplayNode, CGRect) -> Bool
 
     let selectable: Bool = true
 
-    init(strings: PresentationStrings, result: ChatContextResult, widget: TelegramMediaWidget, appearance: ChatContextResultWidgetAppearance, chatWidth: CGFloat, resultSelected: @escaping (ChatContextResult, ASDisplayNode, CGRect) -> Bool) {
+    init(strings: PresentationStrings, result: ChatContextResult, widget: PhnogramMediaWidget, appearance: ChatContextResultWidgetAppearance, chatWidth: CGFloat, resultSelected: @escaping (ChatContextResult, ASDisplayNode, CGRect) -> Bool) {
         self.strings = strings
         self.result = result
         self.widget = widget

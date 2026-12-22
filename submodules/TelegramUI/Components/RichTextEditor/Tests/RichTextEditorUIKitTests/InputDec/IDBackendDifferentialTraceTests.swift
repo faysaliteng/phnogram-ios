@@ -22,7 +22,7 @@ extension IDBackendDifferentialTraceTests {
     /// writes RAW offsets straight into `state.selection` via `setCanonicalAnchor`/`setCanonicalHead`
     /// (`DocumentCanvasView.swift`), never touching `state.documentRevision` — so on a canvas built by
     /// `makeBackendHarness` (whose `setParagraphs(...)` call, AFTER the ID backend's `attach(to:)` already
-    /// seeded `state.documentRevision`, bumps the REAL `TelegramDocumentInputClient`'s revision), the
+    /// seeded `state.documentRevision`, bumps the REAL `PhnogramDocumentInputClient`'s revision), the
     /// very next `.inputDec` mutation's `ensureCanonicalSelectionIsCurrent(host:)` sees a stale
     /// `state.documentRevision`, cannot rebase across what is effectively a full content replace, and
     /// REJECTS the mutation — silently, since a rejection reports through `lifecycleClient`, which the
@@ -136,7 +136,7 @@ extension IDBackendDifferentialTraceTests {
     /// structural change" and "resignation" rather than calling `synchronizeAfterExternalChange`
     /// directly with a synthetic `RichTextInputExternalChange` value (which the brief's Interfaces
     /// section — stale per the supplement — would have had to invent from whole cloth; a real host
-    /// call site is the honest simulation and is what a live Telegram session would actually fire).
+    /// call site is the honest simulation and is what a live Phnogram session would actually fire).
     static let markedScenarios: [IDTraceScenario] = [
         IDTraceScenario(name: "compose-then-cancel") { canvas in
             caret(canvas, 5)   // end of "Alpha"
@@ -180,7 +180,7 @@ extension IDBackendDifferentialTraceTests {
     /// supplement's §2 asked to make explicitly, so it is recorded here rather than only in the
     /// report: `performCommand(.paste, ...)` for BOTH backends resolves to the SAME canvas body,
     /// `DocumentCanvasView.legacyPaste(_:)` (`.inputDec` reaches it through
-    /// `TelegramCommandInputClient.commit`'s `.paste` case; `.legacy` reaches it directly — see that
+    /// `PhnogramCommandInputClient.commit`'s `.paste` case; `.legacy` reaches it directly — see that
     /// client's own header, "TASK 30 — three call sites... repointed at renamed canvas bodies").
     /// Neither path ever calls `IDTextEditorBackend.canPerformCommand`/`pasteAvailabilityFromKernel`,
     /// which is the ONLY member in this package that consults the private kernel's
@@ -232,7 +232,7 @@ extension IDBackendDifferentialTraceTests {
             // complete, undoable event — invokes undo through the REAL command surface
             // (`inputBackend.performCommand(.undo, sender:)`, the same call a keyboard-toolbar Undo
             // button would make; `.legacy` and `.inputDec` route it through the SAME
-            // `TelegramCommandInputClient` — see that file's header), then reopens an EMPTY group so
+            // `PhnogramCommandInputClient` — see that file's header), then reopens an EMPTY group so
             // `outcome(...)`'s own trailing `endUndoGrouping()` still has a matching `begin` to close.
             canvas.effectiveUndoManager?.endUndoGrouping()
             canvas.inputBackend.performCommand(.undo, sender: nil)
@@ -358,7 +358,7 @@ enum BackendScenarioOutcomeReader {
 /// uses `RichTextInputBackendHarness`/`makeBackendHarness(backend:)` instead — the OTHER, already
 /// backend-agnostic harness this package established (`RichTextInputBackendHarness.swift`, used by
 /// ~1600 tests for `.legacy` and by `IDHarnessTests`/`CanvasFactoryTests`/etc. for `.inputDec`), which
-/// drives a REAL canvas with REAL Telegram-facing clients for EITHER backend and is exactly the
+/// drives a REAL canvas with REAL Phnogram-facing clients for EITHER backend and is exactly the
 /// "canvas-visible behavior" surface `IDFakeClientHarness`'s own doc comment says to reach for when the
 /// assertion is not about the client boundary. `RichTextInputEventRecorder` (`kinds`) hooks the
 /// canvas's real `inputDelegate`/`onContentSizeChange`/`onSelectionChange` — touched by BOTH backends'

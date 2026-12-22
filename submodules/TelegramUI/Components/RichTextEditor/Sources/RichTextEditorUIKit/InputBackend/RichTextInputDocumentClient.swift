@@ -1,12 +1,12 @@
 #if canImport(UIKit)
 import UIKit
 
-/// The document client exposes one linear UTF-16 projection over Telegram's structured document. It
+/// The document client exposes one linear UTF-16 projection over Phnogram's structured document. It
 /// does not expose blocks, tables, model nodes, leaf regions, `BlockLayoutEngine`, TextKit objects, or
 /// views.
 ///
-/// Authority: Telegram document structure/content, structural edit semantics, document revision, and
-/// undo registration/coalescing policy are ALL sole authority of this client (or the Telegram mutation
+/// Authority: Phnogram document structure/content, structural edit semantics, document revision, and
+/// undo registration/coalescing policy are ALL sole authority of this client (or the Phnogram mutation
 /// engine behind it). The active backend never mutates the document directly.
 @MainActor
 @available(iOS 13.0, *)
@@ -14,13 +14,13 @@ protocol RichTextInputDocumentClient: AnyObject {
     var revision: UInt64 { get }
     var utf16Length: Int { get }
 
-    /// Owns Telegram's projection rules: inserts contextual paragraph separators and maps inline atoms
+    /// Owns Phnogram's projection rules: inserts contextual paragraph separators and maps inline atoms
     /// to their textual representation. The backend must not walk blocks to reconstruct keyboard
     /// context.
     ///
     /// TASK 24 FIX ROUND 1 (reviewer Major 3 / D27 follow-on note) — this member's bounds semantics
     /// are DELIBERATELY a REJECTING guard (`location >= 0, length >= 0, location + length <=
-    /// utf16Length`, else `nil`), not a clamp: `TelegramDocumentInputClient`'s own implementation
+    /// utf16Length`, else `nil`), not a clamp: `PhnogramDocumentInputClient`'s own implementation
     /// rejects an out-of-bounds `NSRange` outright. That is NOT what the legacy `UITextInput` witness's
     /// pre-seam behavior did (it CLAMPED via `clampGlobal`), which is why `LegacyRichTextInputBackend`'s
     /// `text(in:)` (`+TextReads.swift`) currently calls the canvas's `legacyPlainText(globalFrom:

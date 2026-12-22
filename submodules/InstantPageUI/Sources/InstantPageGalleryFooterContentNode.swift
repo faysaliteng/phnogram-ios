@@ -46,19 +46,19 @@ final class InstantPageGalleryFooterContentNode: GalleryFooterContentNode {
         super.init()
         
         self.textNode.highlightAttributeAction = { attributes in
-            if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] {
-                return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+            if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] {
+                return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
             } else {
                 return nil
             }
         }
         self.textNode.tapAttributeAction = { [weak self] attributes, _ in
-            if let strongSelf = self, let url = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? InstantPageUrlItem {
+            if let strongSelf = self, let url = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? InstantPageUrlItem {
                 strongSelf.openUrl?(url)
             }
         }
         self.textNode.longTapAttributeAction = { [weak self] attributes, _ in
-            if let strongSelf = self, let url = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? InstantPageUrlItem {
+            if let strongSelf = self, let url = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? InstantPageUrlItem {
                 strongSelf.openUrlOptions?(url)
             }
         }

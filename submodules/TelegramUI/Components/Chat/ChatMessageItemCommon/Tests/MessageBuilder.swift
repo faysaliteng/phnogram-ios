@@ -8,8 +8,8 @@ func makeUserPeerId(_ id: Int64) -> PeerId {
     return PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(id))
 }
 
-func makeUser(id: Int64) -> TelegramUser {
-    return TelegramUser(
+func makeUser(id: Int64) -> PhnogramUser {
+    return PhnogramUser(
         id: makeUserPeerId(id),
         accessHash: nil,
         firstName: "U\(id)",
@@ -32,8 +32,8 @@ func makeUser(id: Int64) -> TelegramUser {
     )
 }
 
-func makeBot(id: Int64) -> TelegramUser {
-    return TelegramUser(
+func makeBot(id: Int64) -> PhnogramUser {
+    return PhnogramUser(
         id: makeUserPeerId(id),
         accessHash: nil,
         firstName: "B\(id)",
@@ -56,12 +56,12 @@ func makeBot(id: Int64) -> TelegramUser {
     )
 }
 
-func makeSecretChat(id: Int64, with userId: Int64) -> TelegramSecretChat {
-    return TelegramSecretChat(id: PeerId(namespace: Namespaces.Peer.SecretChat, id: PeerId.Id._internalFromInt64Value(id)), creationDate: 0, regularPeerId: makeUserPeerId(userId), accessHash: 0, role: .creator, embeddedState: .active, messageAutoremoveTimeout: nil)
+func makeSecretChat(id: Int64, with userId: Int64) -> PhnogramSecretChat {
+    return PhnogramSecretChat(id: PeerId(namespace: Namespaces.Peer.SecretChat, id: PeerId.Id._internalFromInt64Value(id)), creationDate: 0, regularPeerId: makeUserPeerId(userId), accessHash: 0, role: .creator, embeddedState: .active, messageAutoremoveTimeout: nil)
 }
 
-func makeChannel(id: Int64, info: TelegramChannelInfo, flags: TelegramChannelFlags = TelegramChannelFlags(), adminRights: TelegramChatAdminRights? = nil, defaultBannedRights: TelegramChatBannedRights? = nil, linkedMonoforumId: PeerId? = nil) -> TelegramChannel {
-    return TelegramChannel(
+func makeChannel(id: Int64, info: PhnogramChannelInfo, flags: PhnogramChannelFlags = PhnogramChannelFlags(), adminRights: PhnogramChatAdminRights? = nil, defaultBannedRights: PhnogramChatBannedRights? = nil, linkedMonoforumId: PeerId? = nil) -> PhnogramChannel {
+    return PhnogramChannel(
         id: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(id)),
         accessHash: nil,
         title: "C\(id)",
@@ -91,20 +91,20 @@ func makeChannel(id: Int64, info: TelegramChannelInfo, flags: TelegramChannelFla
     )
 }
 
-func makeGroupChannel(id: Int64, isMonoforum: Bool = false) -> TelegramChannel {
-    var flags = TelegramChannelFlags()
+func makeGroupChannel(id: Int64, isMonoforum: Bool = false) -> PhnogramChannel {
+    var flags = PhnogramChannelFlags()
     if isMonoforum {
         flags.insert(.isMonoforum)
     }
-    return makeChannel(id: id, info: .group(TelegramChannelGroupInfo(flags: TelegramChannelGroupFlags())), flags: flags)
+    return makeChannel(id: id, info: .group(PhnogramChannelGroupInfo(flags: PhnogramChannelGroupFlags())), flags: flags)
 }
 
-func makeBroadcastChannel(id: Int64, messagesShouldHaveProfiles: Bool) -> TelegramChannel {
-    var broadcastFlags = TelegramChannelBroadcastFlags()
+func makeBroadcastChannel(id: Int64, messagesShouldHaveProfiles: Bool) -> PhnogramChannel {
+    var broadcastFlags = PhnogramChannelBroadcastFlags()
     if messagesShouldHaveProfiles {
         broadcastFlags.insert(.messagesShouldHaveProfiles)
     }
-    return makeChannel(id: id, info: .broadcast(TelegramChannelBroadcastInfo(flags: broadcastFlags)))
+    return makeChannel(id: id, info: .broadcast(PhnogramChannelBroadcastInfo(flags: broadcastFlags)))
 }
 
 func makeForwardInfo(author: Peer?, authorSignature: String?, date: Int32, isImported: Bool) -> MessageForwardInfo {

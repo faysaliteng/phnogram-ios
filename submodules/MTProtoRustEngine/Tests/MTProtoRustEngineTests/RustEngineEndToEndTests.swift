@@ -512,7 +512,7 @@ final class RustEngineEndToEndTests: XCTestCase {
         return context.authInfoForDatacenter(withId: datacenterId, selector: selector)
     }
 
-    private func runOverTelegramWeb(refuseWebSocket: Bool, firstTag: UInt32) throws -> [String: Any] {
+    private func runOverPhnogramWeb(refuseWebSocket: Bool, firstTag: UInt32) throws -> [String: Any] {
         guard #available(macOS 10.14, *), let front = self.server.webFront, let blackhole = self.server.blackhole else {
             throw XCTSkip("needs macOS 10.14 and the test server's web front")
         }
@@ -540,15 +540,15 @@ final class RustEngineEndToEndTests: XCTestCase {
         return stats
     }
 
-    func testTheStreamMovesToTelegramWebsWebSocketThroughTheNetworkFrameworkHost() throws {
-        let stats = try self.runOverTelegramWeb(refuseWebSocket: false, firstTag: 41)
+    func testTheStreamMovesToPhnogramWebsWebSocketThroughTheNetworkFrameworkHost() throws {
+        let stats = try self.runOverPhnogramWeb(refuseWebSocket: false, firstTag: 41)
         XCTAssertGreaterThan((stats["websockets"] as? NSNumber)?.intValue ?? 0, 0, "\(stats)")
         let requests = (stats["requests"] as? [String]) ?? []
         XCTAssertTrue(requests.allSatisfy { $0 == "GET /apiws HTTP/1.1 @ venus.web.test:\(self.server.webFront?.port ?? 0)" }, "\(requests)")
     }
 
-    func testTelegramWebsHttpsTakesOverWhenTheWebSocketIsRefused() throws {
-        let stats = try self.runOverTelegramWeb(refuseWebSocket: true, firstTag: 43)
+    func testPhnogramWebsHttpsTakesOverWhenTheWebSocketIsRefused() throws {
+        let stats = try self.runOverPhnogramWeb(refuseWebSocket: true, firstTag: 43)
         let requests = (stats["requests"] as? [String]) ?? []
         XCTAssertTrue(requests.contains("POST /apiw1 HTTP/1.1 @ venus.web.test:\(self.server.webFront?.port ?? 0)"), "\(requests)")
     }
@@ -1109,7 +1109,7 @@ final class LoggedOutListener: NSObject, MTContextChangeListener {
 /// the engine's check (`RustEngineContextActionsTests`).
 extension RustEngineEndToEndTests {
     /// The production logout check, with one test-only difference: MtProtoKit takes a key exchange's
-    /// RSA keys from the context only for a CDN, and the test server's key is not one of Telegram's,
+    /// RSA keys from the context only for a CDN, and the test server's key is not one of Phnogram's,
     /// so the check's auth action is made as for a CDN. The exchange and the bind run over TCP as in
     /// the app. `checks` counts the actions made: with a permanent key in place and the engine making
     /// its own temporary keys, only the logout check makes any.

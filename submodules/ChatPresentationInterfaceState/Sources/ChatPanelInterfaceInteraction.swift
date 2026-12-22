@@ -123,7 +123,7 @@ public final class ChatPanelInterfaceInteraction {
     public let switchMediaRecordingMode: () -> Void
     public let setupMessageAutoremoveTimeout: () -> Void
     public let sendSticker: (FileMediaReference, Bool, UIView?, CGRect?, CALayer?, [EngineItemCollectionId]) -> Bool
-    public let editSticker: (TelegramMediaFile) -> Void
+    public let editSticker: (PhnogramMediaFile) -> Void
     public let unblockPeer: () -> Void
     public let pinMessage: (EngineMessage.Id, ContextControllerProtocol?) -> Void
     public let unpinMessage: (EngineMessage.Id, Bool, ContextControllerProtocol?) -> Void
@@ -257,7 +257,7 @@ public final class ChatPanelInterfaceInteraction {
         switchMediaRecordingMode: @escaping () -> Void,
         setupMessageAutoremoveTimeout: @escaping () -> Void,
         sendSticker: @escaping (FileMediaReference, Bool, UIView?, CGRect?, CALayer?, [EngineItemCollectionId]) -> Bool,
-        editSticker: @escaping (TelegramMediaFile) -> Void,
+        editSticker: @escaping (PhnogramMediaFile) -> Void,
         unblockPeer: @escaping () -> Void,
         pinMessage: @escaping (EngineMessage.Id, ContextControllerProtocol?) -> Void,
         unpinMessage: @escaping (EngineMessage.Id, Bool, ContextControllerProtocol?) -> Void,

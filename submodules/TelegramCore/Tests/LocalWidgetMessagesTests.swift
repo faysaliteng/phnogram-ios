@@ -19,7 +19,7 @@ final class LocalWidgetMessagesTests: XCTestCase {
     func testAPostsStateReachesItsMedia() {
         let post = EngineLocalWidgetPost(html: "<p>s</p>", width: 0, height: 0, caption: "", photos: [], isCopy: true, canQuery: true, backgroundQuery: false, chatData: Data("c".utf8), publicData: Data("p".utf8))
         let messages = _internal_localWidgetStoreMessages(posts: [post], photoResources: [[]], peerId: self.account, accountPeerId: self.account, lastTimestamp: 1_000)
-        let widget = messages.first?.media.first as? TelegramMediaWidget
+        let widget = messages.first?.media.first as? PhnogramMediaWidget
         XCTAssertEqual(widget?.html(), "<p>s</p>")
         XCTAssertEqual(widget?.isCopy, true)
         XCTAssertEqual(widget?.canQuery, true)
@@ -44,14 +44,14 @@ final class LocalWidgetMessagesTests: XCTestCase {
         guard messages.count == 3 else {
             return
         }
-        let first = messages[0].media.first as? TelegramMediaWidget
+        let first = messages[0].media.first as? PhnogramMediaWidget
         XCTAssertEqual(first?.html(), "<p>one</p>")
         XCTAssertEqual(messages[0].text, "visual/01 · boxes")
-        let second = messages[1].media.first as? TelegramMediaWidget
+        let second = messages[1].media.first as? PhnogramMediaWidget
         XCTAssertEqual(second?.width, 300)
         XCTAssertEqual(second?.height, 0)
         XCTAssertEqual(second?.html(), "<p>two</p>")
-        let image = messages[2].media.first as? TelegramMediaImage
+        let image = messages[2].media.first as? PhnogramMediaImage
         XCTAssertEqual(image?.imageId.namespace, Namespaces.Media.LocalImage)
         XCTAssertEqual(image?.representations.first?.dimensions, PixelDimensions(width: 780, height: 420))
         XCTAssertEqual(messages.map(\.timestamp), [998, 999, 1_000])

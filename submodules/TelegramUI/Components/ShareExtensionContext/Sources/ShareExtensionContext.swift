@@ -92,7 +92,7 @@ private final class ShareControllerExtensionEnvironment: ShareControllerEnvironm
 
 public struct ShareRootControllerInitializationData {
     public let appBundleId: String
-    public let appBuildType: TelegramAppBuildType
+    public let appBuildType: PhnogramAppBuildType
     public let appGroupPath: String
     public let apiId: Int32
     public let apiHash: String
@@ -101,9 +101,9 @@ public struct ShareRootControllerInitializationData {
     public let appVersion: String
     public let bundleData: Data?
     public let useBetaFeatures: Bool
-    public let makeTempContext: (AccountManager<TelegramAccountManagerTypes>, AppLockContext, TelegramApplicationBindings, InitialPresentationDataAndSettings, NetworkInitializationArguments) -> Signal<AccountContext, NoError>
+    public let makeTempContext: (AccountManager<PhnogramAccountManagerTypes>, AppLockContext, PhnogramApplicationBindings, InitialPresentationDataAndSettings, NetworkInitializationArguments) -> Signal<AccountContext, NoError>
     
-    public init(appBundleId: String, appBuildType: TelegramAppBuildType, appGroupPath: String, apiId: Int32, apiHash: String, languagesCategory: String, encryptionParameters: (Data, Data), appVersion: String, bundleData: Data?, useBetaFeatures: Bool, makeTempContext: @escaping (AccountManager<TelegramAccountManagerTypes>, AppLockContext, TelegramApplicationBindings, InitialPresentationDataAndSettings, NetworkInitializationArguments) -> Signal<AccountContext, NoError>) {
+    public init(appBundleId: String, appBuildType: PhnogramAppBuildType, appGroupPath: String, apiId: Int32, apiHash: String, languagesCategory: String, encryptionParameters: (Data, Data), appVersion: String, bundleData: Data?, useBetaFeatures: Bool, makeTempContext: @escaping (AccountManager<PhnogramAccountManagerTypes>, AppLockContext, PhnogramApplicationBindings, InitialPresentationDataAndSettings, NetworkInitializationArguments) -> Signal<AccountContext, NoError>) {
         self.appBundleId = appBundleId
         self.appBuildType = appBuildType
         self.appGroupPath = appGroupPath
@@ -198,7 +198,7 @@ public class ShareRootControllerImpl {
     }
     
     public func loadView() {
-        telegramUIDeclareEncodables()
+        phnogramUIDeclareEncodables()
     }
     
     public func viewWillAppear() {
@@ -234,7 +234,7 @@ public class ShareRootControllerImpl {
             
             setupSharedLogger(rootPath: rootPath, path: logsPath)
             
-            let applicationBindings = TelegramApplicationBindings(isMainApp: false, appBundleId: self.initializationData.appBundleId, appBuildType: self.initializationData.appBuildType, containerPath: self.initializationData.appGroupPath, appSpecificScheme: "tg", openUrl: { [weak self] url in
+            let applicationBindings = PhnogramApplicationBindings(isMainApp: false, appBundleId: self.initializationData.appBundleId, appBuildType: self.initializationData.appBuildType, containerPath: self.initializationData.appGroupPath, appSpecificScheme: "tg", openUrl: { [weak self] url in
                 self?.openUrl(url)
             }, openUniversalUrl: { _, completion in
                 completion.completion(false)
@@ -264,7 +264,7 @@ public class ShareRootControllerImpl {
             }, forceOrientation: { _ in
             })
             
-            let accountManager: AccountManager<TelegramAccountManagerTypes> = setupAccountManager(basePath: rootPath + "/accounts-metadata", isTemporary: true, isReadOnly: false, useCaches: false, removeDatabaseOnError: false)
+            let accountManager: AccountManager<PhnogramAccountManagerTypes> = setupAccountManager(basePath: rootPath + "/accounts-metadata", isTemporary: true, isReadOnly: false, useCaches: false, removeDatabaseOnError: false)
             initializeAccountManagement()
             
             do {
@@ -408,7 +408,7 @@ public class ShareRootControllerImpl {
                     let contexts = accounts.accounts.map { $0.1 }
                     let environment = ShareControllerExtensionEnvironment(sharedContext: primary.sharedContext, accounts: contexts)
                     return combineLatest(contexts.map { accountContext in
-                        accountContext.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: accountContext.account.peerId))
+                        accountContext.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: accountContext.account.peerId))
                         |> map { peer -> ShareControllerSwitchableAccount? in
                             guard let peer else { return nil }
                             return ShareControllerSwitchableAccount(account: ShareControllerAppAccountContext(context: accountContext), peer: peer)
@@ -425,10 +425,10 @@ public class ShareRootControllerImpl {
             |> mapToSignal { data -> Signal<(ShareControllerEnvironment, ShareControllerAccountContext, PostboxAccessChallengeData, [ShareControllerSwitchableAccount]), ShareAuthorizationError> in
                 let (environment, context, otherAccounts) = data
                 
-                let limitsConfigurationAndContentSettings = TelegramEngine.EngineData(accountPeerId: context.stateManager.accountPeerId, postbox: context.stateManager.postbox).get(
-                    TelegramEngine.EngineData.Item.Configuration.Limits(),
-                    TelegramEngine.EngineData.Item.Configuration.ContentSettings(),
-                    TelegramEngine.EngineData.Item.Configuration.App()
+                let limitsConfigurationAndContentSettings = PhnogramEngine.EngineData(accountPeerId: context.stateManager.accountPeerId, postbox: context.stateManager.postbox).get(
+                    PhnogramEngine.EngineData.Item.Configuration.Limits(),
+                    PhnogramEngine.EngineData.Item.Configuration.ContentSettings(),
+                    PhnogramEngine.EngineData.Item.Configuration.App()
                 )
                 
                 return combineLatest(accountManager.sharedData(keys: [ApplicationSpecificSharedDataKeys.presentationPasscodeSettings]), limitsConfigurationAndContentSettings, accountManager.accessChallengeData())
@@ -460,7 +460,7 @@ public class ShareRootControllerImpl {
                                         let controller = deviceContactInfoController(context: context, environment: environment, subject: .filter(peer: nil, contactId: nil, contactData: data, completion: { peer, contactData in
                                             let phone = contactData.basicData.phoneNumbers[0].value
                                             if let vCardData = contactData.serializedVCard() {
-                                                subscriber.putNext([.media(.media(.standalone(media: TelegramMediaContact(firstName: contactData.basicData.firstName, lastName: contactData.basicData.lastName, phoneNumber: phone, peerId: nil, vCardData: vCardData))))])
+                                                subscriber.putNext([.media(.media(.standalone(media: PhnogramMediaContact(firstName: contactData.basicData.firstName, lastName: contactData.basicData.lastName, phoneNumber: phone, peerId: nil, vCardData: vCardData))))])
                                             }
                                             subscriber.putCompletion()
                                         }), completed: nil, cancelled: {
@@ -478,7 +478,7 @@ public class ShareRootControllerImpl {
                         }
                         
                         let sentItems: ([EnginePeer.Id], [EnginePeer.Id: Int64], [EnginePeer.Id: StarsAmount], [PreparedShareItemContent], ShareControllerAccountContext, Bool, String) -> Signal<ShareControllerExternalStatus, NoError> = { peerIds, threadIds, requireStars, contents, account, silently, additionalText in
-                            let sentItems = sentShareItems(accountPeerId: account.accountPeerId, postbox: account.stateManager.postbox, network: account.stateManager.network, stateManager: account.stateManager, auxiliaryMethods: makeTelegramAccountAuxiliaryMethods(uploadInBackground: nil), to: peerIds, threadIds: threadIds, requireStars: requireStars, items: contents, silently: silently, additionalText: additionalText)
+                            let sentItems = sentShareItems(accountPeerId: account.accountPeerId, postbox: account.stateManager.postbox, network: account.stateManager.network, stateManager: account.stateManager, auxiliaryMethods: makePhnogramAccountAuxiliaryMethods(uploadInBackground: nil), to: peerIds, threadIds: threadIds, requireStars: requireStars, items: contents, silently: silently, additionalText: additionalText)
                             |> `catch` { _ -> Signal<
                                 Float, NoError> in
                                 return .complete()
@@ -666,7 +666,7 @@ public class ShareRootControllerImpl {
                                         
                                         var archivePathValue: String?
                                         let _ = archivePathValue
-                                        var otherEntries: [(SSZipEntry, String, TelegramEngine.HistoryImport.MediaType)] = []
+                                        var otherEntries: [(SSZipEntry, String, PhnogramEngine.HistoryImport.MediaType)] = []
                                         var mainFile: EngineTempBoxFile?
                                         
                                         let appConfiguration = context.appConfiguration
@@ -734,7 +734,7 @@ public class ShareRootControllerImpl {
                                                     } else {
                                                         let entryFileName = (entryPath as NSString).lastPathComponent
                                                         if !entryFileName.isEmpty {
-                                                            let mediaType: TelegramEngine.HistoryImport.MediaType
+                                                            let mediaType: PhnogramEngine.HistoryImport.MediaType
                                                             let fullRange = NSRange(entryFileName.startIndex ..< entryFileName.endIndex, in: entryFileName)
                                                             if photoRegex.firstMatch(in: entryFileName, options: [], range: fullRange) != nil {
                                                                 mediaType = .photo
@@ -936,19 +936,19 @@ public class ShareRootControllerImpl {
 private func attemptChatImport(
     context: ShareControllerAccountContext,
     getExtensionContext: @escaping () -> NSExtensionContext?,
-    accountManager: AccountManager<TelegramAccountManagerTypes>,
+    accountManager: AccountManager<PhnogramAccountManagerTypes>,
     appLockContext: AppLockContext,
-    applicationBindings: TelegramApplicationBindings,
+    applicationBindings: PhnogramApplicationBindings,
     initialPresentationDataAndSettings: InitialPresentationDataAndSettings,
     networkInitializationArguments: NetworkInitializationArguments,
     presentationData: PresentationData,
-    makeTempContext: @escaping (AccountManager<TelegramAccountManagerTypes>, AppLockContext, TelegramApplicationBindings, InitialPresentationDataAndSettings, NetworkInitializationArguments) -> Signal<AccountContext, NoError>,
+    makeTempContext: @escaping (AccountManager<PhnogramAccountManagerTypes>, AppLockContext, PhnogramApplicationBindings, InitialPresentationDataAndSettings, NetworkInitializationArguments) -> Signal<AccountContext, NoError>,
     mainWindow: Window1,
     navigationController: NavigationController,
     archivePathValue: String?,
     mainFileHeader: String,
     mainFile: EngineTempBoxFile,
-    otherEntries: [(SSZipEntry, String, TelegramEngine.HistoryImport.MediaType)],
+    otherEntries: [(SSZipEntry, String, PhnogramEngine.HistoryImport.MediaType)],
     beginShare: @escaping () -> Void
 ) {
     let _ = (makeTempContext(
@@ -962,7 +962,7 @@ private func attemptChatImport(
         context.account.resetStateManagement()
         context.account.shouldBeServiceTaskMaster.set(.single(.now))
         
-        let _ = (TelegramEngine.HistoryImport(postbox: context.account.stateManager.postbox, network: context.account.stateManager.network).getInfo(header: mainFileHeader)
+        let _ = (PhnogramEngine.HistoryImport(postbox: context.account.stateManager.postbox, network: context.account.stateManager.network).getInfo(header: mainFileHeader)
         |> deliverOnMainQueue).start(next: { [weak mainWindow] parseInfo in
             switch parseInfo {
             case let .group(groupTitle):

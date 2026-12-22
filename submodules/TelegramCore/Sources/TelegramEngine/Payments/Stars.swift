@@ -753,7 +753,7 @@ private extension StarsContext.State.Transaction {
             
             let media = extendedMedia.flatMap({ $0.compactMap { textMediaAndExpirationTimerFromApiMedia($0, PeerId(0)).media } }) ?? []
                         
-            self.init(flags: flags, id: id, count: CurrencyAmount(apiAmount: stars), date: date, peer: parsedPeer, title: title, description: description, photo: photo.flatMap(TelegramMediaWebFile.init), transactionDate: transactionDate, transactionUrl: transactionUrl, paidMessageId: paidMessageId, giveawayMessageId: giveawayMessageId, media: media, subscriptionPeriod: subscriptionPeriod, starGift: starGift.flatMap { StarGift(apiStarGift: $0) }, floodskipNumber: floodskipNumber, starrefCommissionPermille: starrefCommissionPermille, starrefPeerId: starrefPeer?.peerId, starrefAmount: starrefAmount.flatMap(StarsAmount.init(apiAmount:)), paidMessageCount: paidMessageCount, premiumGiftMonths: premiumGiftMonths, adsProceedsFromDate: adsProceedsFromDate, adsProceedsToDate: adsProceedsToDate)
+            self.init(flags: flags, id: id, count: CurrencyAmount(apiAmount: stars), date: date, peer: parsedPeer, title: title, description: description, photo: photo.flatMap(PhnogramMediaWebFile.init), transactionDate: transactionDate, transactionUrl: transactionUrl, paidMessageId: paidMessageId, giveawayMessageId: giveawayMessageId, media: media, subscriptionPeriod: subscriptionPeriod, starGift: starGift.flatMap { StarGift(apiStarGift: $0) }, floodskipNumber: floodskipNumber, starrefCommissionPermille: starrefCommissionPermille, starrefPeerId: starrefPeer?.peerId, starrefAmount: starrefAmount.flatMap(StarsAmount.init(apiAmount:)), paidMessageCount: paidMessageCount, premiumGiftMonths: premiumGiftMonths, adsProceedsFromDate: adsProceedsFromDate, adsProceedsToDate: adsProceedsToDate)
         }
     }
 }
@@ -779,7 +779,7 @@ private extension StarsContext.State.Subscription {
             if (apiFlags & (1 << 7)) != 0 {
                 flags.insert(.isCancelledByBot)
             }
-            self.init(flags: flags, id: id, peer: EnginePeer(peer), untilDate: untilDate, pricing: StarsSubscriptionPricing(apiStarsSubscriptionPricing: pricing), inviteHash: inviteHash, title: title, photo: photo.flatMap(TelegramMediaWebFile.init), invoiceSlug: invoiceSlug)
+            self.init(flags: flags, id: id, peer: EnginePeer(peer), untilDate: untilDate, pricing: StarsSubscriptionPricing(apiStarsSubscriptionPricing: pricing), inviteHash: inviteHash, title: title, photo: photo.flatMap(PhnogramMediaWebFile.init), invoiceSlug: invoiceSlug)
         }
     }
 }
@@ -830,7 +830,7 @@ public final class StarsContext {
             public let peer: Peer
             public let title: String?
             public let description: String?
-            public let photo: TelegramMediaWebFile?
+            public let photo: PhnogramMediaWebFile?
             public let transactionDate: Int32?
             public let transactionUrl: String?
             public let paidMessageId: MessageId?
@@ -855,7 +855,7 @@ public final class StarsContext {
                 peer: Peer,
                 title: String?,
                 description: String?,
-                photo: TelegramMediaWebFile?,
+                photo: PhnogramMediaWebFile?,
                 transactionDate: Int32?,
                 transactionUrl: String?,
                 paidMessageId: MessageId?,
@@ -992,7 +992,7 @@ public final class StarsContext {
             public let pricing: StarsSubscriptionPricing
             public let inviteHash: String?
             public let title: String?
-            public let photo: TelegramMediaWebFile?
+            public let photo: PhnogramMediaWebFile?
             public let invoiceSlug: String?
             
             public init(
@@ -1003,7 +1003,7 @@ public final class StarsContext {
                 pricing: StarsSubscriptionPricing,
                 inviteHash: String?,
                 title: String?,
-                photo: TelegramMediaWebFile?,
+                photo: PhnogramMediaWebFile?,
                 invoiceSlug: String?
             ) {
                 self.flags = flags
@@ -1610,7 +1610,7 @@ func _internal_sendStarsPaymentForm(account: Account, formId: Int64, source: Bot
                 
                     switch source {
                     case .starsChatSubscription:
-                        let chats = updates.chats.compactMap { parseTelegramGroupOrChannel(chat: $0) }
+                        let chats = updates.chats.compactMap { parsePhnogramGroupOrChannel(chat: $0) }
                         if let first = chats.first {
                             return .done(receiptMessageId: nil, subscriptionPeerId: first.id, uniqueStarGift: nil)
                         }
@@ -1622,12 +1622,12 @@ func _internal_sendStarsPaymentForm(account: Account, formId: Int64, source: Bot
                     for apiMessage in updates.messages {
                         if let message = StoreMessage(apiMessage: apiMessage, accountPeerId: account.peerId, peerIsForum: false) {
                             for media in message.media {
-                                if let action = media as? TelegramMediaAction {
+                                if let action = media as? PhnogramMediaAction {
                                     if case .paymentSent = action.action {
                                         switch source {
                                         case let .slug(slug):
                                             for media in message.media {
-                                                if let action = media as? TelegramMediaAction, case let .paymentSent(_, _, invoiceSlug?, _, _) = action.action, invoiceSlug == slug {
+                                                if let action = media as? PhnogramMediaAction, case let .paymentSent(_, _, invoiceSlug?, _, _) = action.action, invoiceSlug == slug {
                                                     if case let .Id(id) = message.id {
                                                         receiptMessageId = id
                                                     }

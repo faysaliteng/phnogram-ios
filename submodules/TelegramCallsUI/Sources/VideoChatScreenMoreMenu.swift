@@ -406,7 +406,7 @@ extension VideoChatScreenComponent.View {
                                 let context = currentCall.accountContext
                                 environment.controller()?.dismiss(completion: { [weak navigationController] in
                                     Queue.mainQueue().justDispatch {
-                                        let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+                                        let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
                                         |> deliverOnMainQueue).start(next: { peer in
                                             guard let peer, let navigationController else {
                                                 return

@@ -41,8 +41,8 @@ public final class PasscodeEntryController: ViewController {
         return self.displayNode as! PasscodeEntryControllerNode
     }
     
-    private let applicationBindings: TelegramApplicationBindings
-    private let accountManager: AccountManager<TelegramAccountManagerTypes>
+    private let applicationBindings: PhnogramApplicationBindings
+    private let accountManager: AccountManager<PhnogramAccountManagerTypes>
     private var energyUsageSettings: EnergyUsageSettings?
     private let appLockContext: AppLockContext
     private let presentationDataSignal: Signal<PresentationData, NoError>
@@ -80,7 +80,7 @@ public final class PasscodeEntryController: ViewController {
     
     private var inBackgroundDisposable: Disposable?
     
-    public init(applicationBindings: TelegramApplicationBindings, accountManager: AccountManager<TelegramAccountManagerTypes>, appLockContext: AppLockContext, presentationData: PresentationData, presentationDataSignal: Signal<PresentationData, NoError>, statusBarHost: StatusBarHost?, challengeData: PostboxAccessChallengeData, biometrics: PasscodeEntryControllerBiometricsMode, arguments: PasscodeEntryControllerPresentationArguments, authenticationScope: PasscodeSession.Scope = .appUnlock, authenticationLifetime: PasscodeSession.Lifetime = .standard, biometricReason: String = "", authenticateBiometrics: ((LAContext) throws -> PasscodeSession)? = nil) {
+    public init(applicationBindings: PhnogramApplicationBindings, accountManager: AccountManager<PhnogramAccountManagerTypes>, appLockContext: AppLockContext, presentationData: PresentationData, presentationDataSignal: Signal<PresentationData, NoError>, statusBarHost: StatusBarHost?, challengeData: PostboxAccessChallengeData, biometrics: PasscodeEntryControllerBiometricsMode, arguments: PasscodeEntryControllerPresentationArguments, authenticationScope: PasscodeSession.Scope = .appUnlock, authenticationLifetime: PasscodeSession.Lifetime = .standard, biometricReason: String = "", authenticateBiometrics: ((LAContext) throws -> PasscodeSession)? = nil) {
         self.applicationBindings = applicationBindings
         self.accountManager = accountManager
         self.appLockContext = appLockContext
@@ -592,8 +592,8 @@ public func passcodeEntryController(
 }
 
 public func passcodeEntryController(
-    accountManager: AccountManager<TelegramAccountManagerTypes>,
-    applicationBindings: TelegramApplicationBindings,
+    accountManager: AccountManager<PhnogramAccountManagerTypes>,
+    applicationBindings: PhnogramApplicationBindings,
     presentationData: PresentationData,
     updatedPresentationData: Signal<PresentationData, NoError>,
     statusBarHost: StatusBarHost?,

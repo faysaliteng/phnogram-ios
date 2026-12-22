@@ -9,10 +9,10 @@
 #import <UIKit/UIKit.h>
 
 //! Project version number for TelegramUIPreferences.
-FOUNDATION_EXPORT double TelegramUIPreferencesVersionNumber;
+FOUNDATION_EXPORT double PhnogramUIPreferencesVersionNumber;
 
 //! Project version string for TelegramUIPreferences.
-FOUNDATION_EXPORT const unsigned char TelegramUIPreferencesVersionString[];
+FOUNDATION_EXPORT const unsigned char PhnogramUIPreferencesVersionString[];
 
 // In this header, you should import all the public headers of your framework using statements like #import <TelegramUIPreferences/PublicHeader.h>
 

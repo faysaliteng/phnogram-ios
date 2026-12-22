@@ -4,7 +4,7 @@ import Postbox
 
 public typealias EnginePreferencesEntry = PreferencesEntry
 
-public extension TelegramEngine {
+public extension PhnogramEngine {
     final class Preferences {
         private let account: Account
 

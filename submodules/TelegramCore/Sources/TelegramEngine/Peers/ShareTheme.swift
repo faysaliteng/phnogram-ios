@@ -3,13 +3,13 @@ import Postbox
 import SwiftSignalKit
 internal import TelegramApi
 
-public enum TelegramShareTheme: Equatable {
+public enum PhnogramShareTheme: Equatable {
     case `default`
     case emojiBackdrop(emojis: [MessageReaction.Reaction]?, backdropId: Int32?)
     case gift(StarGift)
 }
 
-public enum TelegramShareThemeUpdate: Equatable {
+public enum PhnogramShareThemeUpdate: Equatable {
     case `default`
     case emojiBackdrop(emojis: [MessageReaction.Reaction]?, backdropId: Int32?)
     case gift(gift: StarGift.UniqueGift, reference: StarGiftReference)
@@ -19,7 +19,7 @@ public enum SetShareThemeError {
     case generic
 }
 
-public struct TelegramShareThemeBackdrop: Codable, Equatable {
+public struct PhnogramShareThemeBackdrop: Codable, Equatable {
     public let id: Int32
     public let name: String
     public let centerColor: Int32
@@ -39,7 +39,7 @@ public struct TelegramShareThemeBackdrop: Codable, Equatable {
 
 private struct CachedShareThemeBackdrops: Codable {
     let hash: Int32
-    let backdrops: [TelegramShareThemeBackdrop]
+    let backdrops: [PhnogramShareThemeBackdrop]
 }
 
 private let cachedShareThemeBackdropsEntryId = ItemCacheEntryId(collectionId: Namespaces.CachedItemCollection.shareThemeBackdrops, key: ValueBoxKey(length: 0))
@@ -49,7 +49,7 @@ private struct CodedShareTheme: Codable {
     let backdropId: Int32?
     let gift: StarGift?
 
-    init(_ theme: TelegramShareTheme) {
+    init(_ theme: PhnogramShareTheme) {
         switch theme {
         case .default:
             self.emojis = nil
@@ -66,7 +66,7 @@ private struct CodedShareTheme: Codable {
         }
     }
 
-    var theme: TelegramShareTheme {
+    var theme: PhnogramShareTheme {
         if let gift = self.gift {
             return .gift(gift)
         }
@@ -77,7 +77,7 @@ private struct CodedShareTheme: Codable {
     }
 }
 
-extension TelegramShareTheme: Codable {
+extension PhnogramShareTheme: Codable {
     public init(from decoder: Decoder) throws {
         self = try CodedShareTheme(from: decoder).theme
     }
@@ -87,7 +87,7 @@ extension TelegramShareTheme: Codable {
     }
 }
 
-extension TelegramShareTheme {
+extension PhnogramShareTheme {
     init?(apiShareTheme: Api.ShareTheme) {
         switch apiShareTheme {
         case .shareThemeDefault:
@@ -111,10 +111,10 @@ extension TelegramShareTheme {
     }
 }
 
-func _internal_localShareTheme(postbox: Postbox, peerId: PeerId) -> Signal<TelegramShareTheme?, NoError> {
+func _internal_localShareTheme(postbox: Postbox, peerId: PeerId) -> Signal<PhnogramShareTheme?, NoError> {
     let key = PostboxViewKey.cachedPeerData(peerId: peerId)
     return postbox.combinedView(keys: [key])
-    |> map { views -> TelegramShareTheme? in
+    |> map { views -> PhnogramShareTheme? in
         guard let cachedData = (views.views[key] as? CachedPeerDataView)?.cachedPeerData else {
             return nil
         }
@@ -129,7 +129,7 @@ func _internal_localShareTheme(postbox: Postbox, peerId: PeerId) -> Signal<Teleg
     |> distinctUntilChanged
 }
 
-func _internal_getShareTheme(account: Account, peerId: PeerId) -> Signal<TelegramShareTheme?, NoError> {
+func _internal_getShareTheme(account: Account, peerId: PeerId) -> Signal<PhnogramShareTheme?, NoError> {
     let local = _internal_localShareTheme(postbox: account.postbox, peerId: peerId)
     let fetched: Signal<Bool, NoError> = .single(false)
     |> then(
@@ -139,7 +139,7 @@ func _internal_getShareTheme(account: Account, peerId: PeerId) -> Signal<Telegra
         }
     )
     return combineLatest(local, fetched)
-    |> mapToSignal { theme, fetched -> Signal<TelegramShareTheme?, NoError> in
+    |> mapToSignal { theme, fetched -> Signal<PhnogramShareTheme?, NoError> in
         if let theme {
             return .single(theme)
         }
@@ -153,7 +153,7 @@ func _internal_getShareTheme(account: Account, peerId: PeerId) -> Signal<Telegra
 
 func _internal_preloadShareTheme(account: Account, peerId: PeerId) -> Signal<Never, NoError> {
     let files = _internal_localShareTheme(postbox: account.postbox, peerId: peerId)
-    |> mapToSignal { theme -> Signal<[TelegramMediaFile], NoError> in
+    |> mapToSignal { theme -> Signal<[PhnogramMediaFile], NoError> in
         guard let theme else {
             return .single([])
         }
@@ -171,14 +171,14 @@ func _internal_preloadShareTheme(account: Account, peerId: PeerId) -> Signal<Nev
                 return .single([])
             }
             return _internal_resolveInlineStickers(postbox: account.postbox, network: account.network, fileIds: fileIds)
-            |> map { files -> [TelegramMediaFile] in
+            |> map { files -> [PhnogramMediaFile] in
                 return fileIds.compactMap { files[$0] }
             }
         case let .gift(gift):
             guard case let .unique(uniqueGift) = gift else {
                 return .single([])
             }
-            var files: [TelegramMediaFile] = []
+            var files: [PhnogramMediaFile] = []
             for attribute in uniqueGift.attributes {
                 switch attribute {
                 case let .model(_, file, _, _), let .pattern(_, file, _):
@@ -207,7 +207,7 @@ func _internal_preloadShareTheme(account: Account, peerId: PeerId) -> Signal<Nev
     |> ignoreValues
 }
 
-private func _internal_updateCachedShareTheme(transaction: Transaction, peerId: PeerId, update: (TelegramShareTheme?) -> TelegramShareTheme?) {
+private func _internal_updateCachedShareTheme(transaction: Transaction, peerId: PeerId, update: (PhnogramShareTheme?) -> PhnogramShareTheme?) {
     transaction.updatePeerCachedData(peerIds: [peerId], update: { _, current in
         if let current = current as? CachedUserData {
             return current.withUpdatedShareTheme(update(current.shareTheme))
@@ -219,13 +219,13 @@ private func _internal_updateCachedShareTheme(transaction: Transaction, peerId: 
     })
 }
 
-func _internal_setShareTheme(account: Account, peerId: PeerId, theme: TelegramShareThemeUpdate) -> Signal<Never, SetShareThemeError> {
-    return account.postbox.transaction { transaction -> (Api.InputPeer, Api.ShareTheme, TelegramShareTheme, TelegramShareTheme?)? in
+func _internal_setShareTheme(account: Account, peerId: PeerId, theme: PhnogramShareThemeUpdate) -> Signal<Never, SetShareThemeError> {
+    return account.postbox.transaction { transaction -> (Api.InputPeer, Api.ShareTheme, PhnogramShareTheme, PhnogramShareTheme?)? in
         guard let inputPeer = transaction.getPeer(peerId).flatMap(apiInputPeer) else {
             return nil
         }
         let apiTheme: Api.ShareTheme
-        let localTheme: TelegramShareTheme
+        let localTheme: PhnogramShareTheme
         switch theme {
         case .default:
             apiTheme = .shareThemeDefault
@@ -253,7 +253,7 @@ func _internal_setShareTheme(account: Account, peerId: PeerId, theme: TelegramSh
             apiTheme = .inputShareThemeGift(.init(stargift: input))
             localTheme = .gift(.unique(gift))
         }
-        var previousTheme: TelegramShareTheme?
+        var previousTheme: PhnogramShareTheme?
         _internal_updateCachedShareTheme(transaction: transaction, peerId: peerId, update: { current in
             previousTheme = current
             return localTheme
@@ -287,19 +287,19 @@ func _internal_setShareTheme(account: Account, peerId: PeerId, theme: TelegramSh
     }
 }
 
-func _internal_shareThemeBackdrops(account: Account) -> Signal<[TelegramShareThemeBackdrop], NoError> {
+func _internal_shareThemeBackdrops(account: Account) -> Signal<[PhnogramShareThemeBackdrop], NoError> {
     let postbox = account.postbox
     let network = account.network
     return postbox.transaction { transaction -> CachedShareThemeBackdrops? in
         return transaction.retrieveItemCacheEntry(id: cachedShareThemeBackdropsEntryId)?.get(CachedShareThemeBackdrops.self)
     }
-    |> mapToSignal { cached -> Signal<[TelegramShareThemeBackdrop], NoError> in
+    |> mapToSignal { cached -> Signal<[PhnogramShareThemeBackdrop], NoError> in
         let remote = network.request(Api.functions.messages.getShareThemeBackdrops(hash: cached?.hash ?? 0))
         |> map(Optional.init)
         |> `catch` { _ -> Signal<Api.ShareThemeBackdrops?, NoError> in
             return .single(nil)
         }
-        |> mapToSignal { result -> Signal<[TelegramShareThemeBackdrop], NoError> in
+        |> mapToSignal { result -> Signal<[PhnogramShareThemeBackdrop], NoError> in
             guard let result else {
                 return .complete()
             }
@@ -307,14 +307,14 @@ func _internal_shareThemeBackdrops(account: Account) -> Signal<[TelegramShareThe
             case .shareThemeBackdropsNotModified:
                 return .complete()
             case let .shareThemeBackdrops(data):
-                let backdrops = data.backdrops.map { option -> TelegramShareThemeBackdrop in
+                let backdrops = data.backdrops.map { option -> PhnogramShareThemeBackdrop in
                     switch option {
                     case let .shareThemeBackdropOption(option):
-                        return TelegramShareThemeBackdrop(id: option.backdropId, name: option.name, centerColor: option.centerColor, edgeColor: option.edgeColor, patternColor: option.patternColor, textColor: option.textColor)
+                        return PhnogramShareThemeBackdrop(id: option.backdropId, name: option.name, centerColor: option.centerColor, edgeColor: option.edgeColor, patternColor: option.patternColor, textColor: option.textColor)
                     }
                 }
                 let hash = data.hash
-                return postbox.transaction { transaction -> [TelegramShareThemeBackdrop] in
+                return postbox.transaction { transaction -> [PhnogramShareThemeBackdrop] in
                     if let entry = CodableEntry(CachedShareThemeBackdrops(hash: hash, backdrops: backdrops)) {
                         transaction.putItemCacheEntry(id: cachedShareThemeBackdropsEntryId, entry: entry)
                     }

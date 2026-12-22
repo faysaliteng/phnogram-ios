@@ -104,7 +104,7 @@ func _internal_peerSendAsAvailablePeers(accountPeerId: PeerId, network: Network,
             return .single([])
         }
         
-        if let channel = peer as? TelegramChannel {
+        if let channel = peer as? PhnogramChannel {
             if case .group = channel.info {
                 
             } else if channel.adminRights != nil || channel.flags.contains(.isCreator) {

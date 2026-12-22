@@ -8,7 +8,7 @@ import WebKit
 /// of its own before the provider's script runs. The shims below are surface reduction —
 /// WebKit's CSP and the native delegates are the security boundary.
 ///
-/// None of this may be retrofitted onto Telegram's other web views (Mini Apps, payments,
+/// None of this may be retrofitted onto Phnogram's other web views (Mini Apps, payments,
 /// 3-D Secure, Instant View embeds, the location picker). The carrier gets its own
 /// `WKWebViewConfiguration`, `WKProcessPool` and nonpersistent data store for its lifetime.
 enum WebProxyWebViewHardening {

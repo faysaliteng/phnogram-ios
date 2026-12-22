@@ -7,10 +7,10 @@ import RichTextInputDecObjC
 /// # Why these eight members left `IDTextEditorBackend.swift`
 ///
 /// Task C5 routed them into `kernelInput`, one bare forward each. That was wrong on two independent
-/// axes, and the second one crashed the app on the very first tap (`Telegram-2026-08-26-171558.ips`,
+/// axes, and the second one crashed the app on the very first tap (`Phnogram-2026-08-26-171558.ips`,
 /// `EXC_BREAKPOINT`; see `IDBackendCaretPlacementGeometryTests` for the reproduction):
 ///
-///  1. **The kernel is not the geometry authority — Telegram is.** The vendored kernel lays out
+///  1. **The kernel is not the geometry authority — Phnogram is.** The vendored kernel lays out
 ///     through its OWN synthetic, unstyled `NSTextContainer` and has never been told anything about
 ///     this editor's blocks, fonts, page margins, table scrolling or viewport offsets. R8 instrumented
 ///     the `id_` geometry bridge and measured ZERO calls through it for point hit-testing; the
@@ -37,7 +37,7 @@ import RichTextInputDecObjC
 /// Both identity types carry the SAME number: a canvas-global UTF-16 offset.
 /// `IDTextEditorBackendClientBridge.caretGeometry(atOffset:…)` already hands
 /// `TGRichTextInputDecPosition.utf16Offset` straight to `RichTextInputGeometryClient` untranslated,
-/// and `TelegramGeometryInputClient` feeds it to `canvas.clampGlobal(_:)`/`legacyCaretRect(globalOffset:)`
+/// and `PhnogramGeometryInputClient` feeds it to `canvas.clampGlobal(_:)`/`legacyCaretRect(globalOffset:)`
 /// — the same axis `LegacyTextPosition.offset` is on. So `resolvedGlobalOffset(of:)` below accepts
 /// EITHER and rejects everything else.
 ///

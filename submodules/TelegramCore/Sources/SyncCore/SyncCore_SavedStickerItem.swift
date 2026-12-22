@@ -4,11 +4,11 @@ import FlatBuffers
 import FlatSerialization
 
 public final class SavedStickerItem: Codable, Equatable {
-    public let file: TelegramMediaFile.Accessor
+    public let file: PhnogramMediaFile.Accessor
     public let stringRepresentations: [String]
     
-    public init(file: TelegramMediaFile, stringRepresentations: [String]) {
-        self.file = TelegramMediaFile.Accessor(file)
+    public init(file: PhnogramMediaFile, stringRepresentations: [String]) {
+        self.file = PhnogramMediaFile.Accessor(file)
         self.stringRepresentations = stringRepresentations
     }
     
@@ -17,10 +17,10 @@ public final class SavedStickerItem: Codable, Equatable {
 
         if let serializedFileData = try container.decodeIfPresent(Data.self, forKey: "fd") {
             var byteBuffer = ByteBuffer(data: serializedFileData)
-            self.file = TelegramMediaFile.Accessor(FlatBuffers_getRoot(byteBuffer: &byteBuffer) as TelegramCore_TelegramMediaFile, serializedFileData)
+            self.file = PhnogramMediaFile.Accessor(FlatBuffers_getRoot(byteBuffer: &byteBuffer) as TelegramCore_PhnogramMediaFile, serializedFileData)
         } else {
-            let file = TelegramMediaFile(decoder: PostboxDecoder(buffer: MemoryBuffer(data: (try container.decode(AdaptedPostboxDecoder.RawObjectData.self, forKey: "f")).data)))
-            self.file = TelegramMediaFile.Accessor(file)
+            let file = PhnogramMediaFile(decoder: PostboxDecoder(buffer: MemoryBuffer(data: (try container.decode(AdaptedPostboxDecoder.RawObjectData.self, forKey: "f")).data)))
+            self.file = PhnogramMediaFile.Accessor(file)
         }
         
         self.stringRepresentations = try container.decode([String].self, forKey: "sr")

@@ -26,7 +26,7 @@ import UndoUI
 private final class GiftMessagePublicToggleComponent: Component {
     let context: AccountContext
     let theme: PresentationTheme
-    let wallpaper: TelegramWallpaper
+    let wallpaper: PhnogramWallpaper
     let title: String
     let isSelected: Bool
     let action: () -> Void
@@ -34,7 +34,7 @@ private final class GiftMessagePublicToggleComponent: Component {
     init(
         context: AccountContext,
         theme: PresentationTheme,
-        wallpaper: TelegramWallpaper,
+        wallpaper: PhnogramWallpaper,
         title: String,
         isSelected: Bool,
         action: @escaping () -> Void
@@ -306,7 +306,7 @@ private final class GiftMessageScreenComponent: Component {
 
         private func setup(component: GiftMessageScreenComponent) {
             self.accountPeerDisposable = (component.context.engine.data.get(
-                TelegramEngine.EngineData.Item.Peer.Peer(id: component.context.account.peerId)
+                PhnogramEngine.EngineData.Item.Peer.Peer(id: component.context.account.peerId)
             )
             |> deliverOnMainQueue).start(next: { [weak self] peer in
                 guard let self, let peer else {

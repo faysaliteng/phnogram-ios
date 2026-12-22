@@ -51,7 +51,7 @@ NSString *IDEngineSourceFile(NSString *upstreamRelativePath) {
     }
     // Not the engine at all. `App/` and `Tests/` keep their upstream-relative shape under
     // Host/Engine; the IDTextView family is the exception, upstream-filed under TextView/ and
-    // PrivateUIKit/ but living in Host/Engine/Sources here because nothing in Telegram uses it and
+    // PrivateUIKit/ but living in Host/Engine/Sources here because nothing in Phnogram uses it and
     // it must stay out of the shipped module.
     NSString *beside = [IDEngineTestRoot() stringByAppendingPathComponent:upstreamRelativePath];
     if ([files fileExistsAtPath:beside]) {

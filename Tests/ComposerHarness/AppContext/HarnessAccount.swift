@@ -23,9 +23,9 @@ public final class HarnessAccount {
     /// The manager the account was opened through. `SharedAccountContext.accountManager` hands
     /// out this one, so shared-data reads (emoji suggestions read theirs on every keystroke that
     /// produces an emoji) go to the same store the account lives in.
-    public let accountManager: AccountManager<TelegramAccountManagerTypes>
+    public let accountManager: AccountManager<PhnogramAccountManagerTypes>
 
-    private init(rootPath: String, account: Account, accountManager: AccountManager<TelegramAccountManagerTypes>) {
+    private init(rootPath: String, account: Account, accountManager: AccountManager<PhnogramAccountManagerTypes>) {
         self.rootPath = rootPath
         self.account = account
         self.accountManager = accountManager
@@ -57,7 +57,7 @@ public final class HarnessAccount {
         HarnessProcessRetainer.retain(logger)
 
         initializeAccountManagement()
-        let accountManager: AccountManager<TelegramAccountManagerTypes> = setupAccountManager(
+        let accountManager: AccountManager<PhnogramAccountManagerTypes> = setupAccountManager(
             basePath: rootPath + "/accounts-metadata",
             isTemporary: true,
             isReadOnly: false,

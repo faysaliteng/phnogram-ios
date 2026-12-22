@@ -232,7 +232,7 @@ extension RichTextEngineEditorView {
     }
 
     // CONSUMED BY: R9-inline — DONE. `+EditMenu.swift` hands the system's suggested actions to this provider
-    // and returns the superset, which is how Telegram's Format menu reaches the engine editor at
+    // and returns the superset, which is how Phnogram's Format menu reaches the engine editor at
     // all. Note the seam UIKit actually uses is `-editMenuForTextRange:suggestedActions:` on the
     // VIEW; a host-attached `UIEditMenuInteraction` is never consulted.
     public var contextMenuItemsProvider: ((_ defaultElements: [UIMenuElement]) -> [UIMenuElement])? {

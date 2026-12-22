@@ -264,7 +264,7 @@ public final class CachedChannelData: CachedPeerData {
     public let statsDatacenterId: Int32
     public let invitedBy: PeerId?
     public let invitedOn: Int32?
-    public let photo: TelegramMediaImage?
+    public let photo: PhnogramMediaImage?
     public let activeCall: ActiveCall?
     public let callJoinPeerId: PeerId?
     public let pendingSuggestions: [String]
@@ -274,16 +274,16 @@ public final class CachedChannelData: CachedPeerData {
     public let reactionSettings: EnginePeerCachedInfoItem<PeerReactionSettings>
     public let membersHidden: EnginePeerCachedInfoItem<PeerMembersHidden>
     public let viewForumAsMessages: EnginePeerCachedInfoItem<Bool>
-    public let wallpaper: TelegramWallpaper?
+    public let wallpaper: PhnogramWallpaper?
     public let boostsToUnrestrict: Int32?
     public let appliedBoosts: Int32?
     public let emojiPack: StickerPackCollectionInfo?
     public let verification: PeerVerification?
     public let starGiftsCount: Int32?
     public let sendPaidMessageStars: StarsAmount?
-    public let mainProfileTab: TelegramProfileTab?
+    public let mainProfileTab: PhnogramProfileTab?
     public let guardBotId: EnginePeer.Id?
-    public let shareTheme: TelegramShareTheme?
+    public let shareTheme: PhnogramShareTheme?
     
     public let peerIds: Set<PeerId>
     public let messageIds: Set<MessageId>
@@ -356,7 +356,7 @@ public final class CachedChannelData: CachedPeerData {
         statsDatacenterId: Int32,
         invitedBy: PeerId?,
         invitedOn: Int32?,
-        photo: TelegramMediaImage?,
+        photo: PhnogramMediaImage?,
         activeCall: ActiveCall?,
         callJoinPeerId: PeerId?,
         autoremoveTimeout: CachedPeerAutoremoveTimeout,
@@ -367,16 +367,16 @@ public final class CachedChannelData: CachedPeerData {
         reactionSettings: EnginePeerCachedInfoItem<PeerReactionSettings>,
         membersHidden: EnginePeerCachedInfoItem<PeerMembersHidden>,
         viewForumAsMessages: EnginePeerCachedInfoItem<Bool>,
-        wallpaper: TelegramWallpaper?,
+        wallpaper: PhnogramWallpaper?,
         boostsToUnrestrict: Int32?,
         appliedBoosts: Int32?,
         emojiPack: StickerPackCollectionInfo?,
         verification: PeerVerification?,
         starGiftsCount: Int32?,
         sendPaidMessageStars: StarsAmount?,
-        mainProfileTab: TelegramProfileTab?,
+        mainProfileTab: PhnogramProfileTab?,
         guardBotId: EnginePeer.Id?,
-        shareTheme: TelegramShareTheme? = nil
+        shareTheme: PhnogramShareTheme? = nil
     ) {
         self.isNotAccessible = isNotAccessible
         self.flags = flags
@@ -524,7 +524,7 @@ public final class CachedChannelData: CachedPeerData {
         return CachedChannelData(isNotAccessible: self.isNotAccessible, flags: self.flags, about: self.about, participantsSummary: self.participantsSummary, exportedInvitation: self.exportedInvitation, botInfos: self.botInfos, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, stickerPack: self.stickerPack, minAvailableMessageId: self.minAvailableMessageId, migrationReference: self.migrationReference, linkedDiscussionPeerId: self.linkedDiscussionPeerId, peerGeoLocation: self.peerGeoLocation, slowModeTimeout: self.slowModeTimeout, slowModeValidUntilTimestamp: self.slowModeValidUntilTimestamp, hasScheduledMessages: self.hasScheduledMessages, statsDatacenterId: self.statsDatacenterId, invitedBy: self.invitedBy, invitedOn: invitedOn, photo: self.photo, activeCall: self.activeCall, callJoinPeerId: self.callJoinPeerId, autoremoveTimeout: self.autoremoveTimeout, pendingSuggestions: self.pendingSuggestions, chatTheme: self.chatTheme, inviteRequestsPending: self.inviteRequestsPending, sendAsPeerId: self.sendAsPeerId, reactionSettings: self.reactionSettings, membersHidden: self.membersHidden, viewForumAsMessages: self.viewForumAsMessages, wallpaper: self.wallpaper, boostsToUnrestrict: self.boostsToUnrestrict, appliedBoosts: self.appliedBoosts, emojiPack: self.emojiPack, verification: self.verification, starGiftsCount: self.starGiftsCount, sendPaidMessageStars: self.sendPaidMessageStars, mainProfileTab: self.mainProfileTab, guardBotId: self.guardBotId, shareTheme: self.shareTheme)
     }
     
-    public func withUpdatedPhoto(_ photo: TelegramMediaImage?) -> CachedChannelData {
+    public func withUpdatedPhoto(_ photo: PhnogramMediaImage?) -> CachedChannelData {
         return CachedChannelData(isNotAccessible: self.isNotAccessible, flags: self.flags, about: self.about, participantsSummary: self.participantsSummary, exportedInvitation: self.exportedInvitation, botInfos: self.botInfos, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, stickerPack: self.stickerPack, minAvailableMessageId: self.minAvailableMessageId, migrationReference: self.migrationReference, linkedDiscussionPeerId: self.linkedDiscussionPeerId, peerGeoLocation: self.peerGeoLocation, slowModeTimeout: self.slowModeTimeout, slowModeValidUntilTimestamp: self.slowModeValidUntilTimestamp, hasScheduledMessages: self.hasScheduledMessages, statsDatacenterId: self.statsDatacenterId, invitedBy: self.invitedBy, invitedOn: self.invitedOn, photo: photo, activeCall: self.activeCall, callJoinPeerId: self.callJoinPeerId, autoremoveTimeout: self.autoremoveTimeout, pendingSuggestions: self.pendingSuggestions, chatTheme: self.chatTheme, inviteRequestsPending: self.inviteRequestsPending, sendAsPeerId: self.sendAsPeerId, reactionSettings: self.reactionSettings, membersHidden: self.membersHidden, viewForumAsMessages: self.viewForumAsMessages, wallpaper: self.wallpaper, boostsToUnrestrict: self.boostsToUnrestrict, appliedBoosts: self.appliedBoosts, emojiPack: self.emojiPack, verification: self.verification, starGiftsCount: self.starGiftsCount, sendPaidMessageStars: self.sendPaidMessageStars, mainProfileTab: self.mainProfileTab, guardBotId: self.guardBotId, shareTheme: self.shareTheme)
     }
     
@@ -568,7 +568,7 @@ public final class CachedChannelData: CachedPeerData {
         return CachedChannelData(isNotAccessible: self.isNotAccessible, flags: self.flags, about: self.about, participantsSummary: self.participantsSummary, exportedInvitation: self.exportedInvitation, botInfos: self.botInfos, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, stickerPack: self.stickerPack, minAvailableMessageId: self.minAvailableMessageId, migrationReference: self.migrationReference, linkedDiscussionPeerId: self.linkedDiscussionPeerId, peerGeoLocation: self.peerGeoLocation, slowModeTimeout: self.slowModeTimeout, slowModeValidUntilTimestamp: self.slowModeValidUntilTimestamp, hasScheduledMessages: self.hasScheduledMessages, statsDatacenterId: self.statsDatacenterId, invitedBy: self.invitedBy, invitedOn: self.invitedOn, photo: self.photo, activeCall: self.activeCall, callJoinPeerId: self.callJoinPeerId, autoremoveTimeout: self.autoremoveTimeout, pendingSuggestions: pendingSuggestions, chatTheme: self.chatTheme, inviteRequestsPending: self.inviteRequestsPending, sendAsPeerId: self.sendAsPeerId, reactionSettings: self.reactionSettings, membersHidden: self.membersHidden, viewForumAsMessages: viewForumAsMessages, wallpaper: self.wallpaper, boostsToUnrestrict: self.boostsToUnrestrict, appliedBoosts: self.appliedBoosts, emojiPack: self.emojiPack, verification: self.verification, starGiftsCount: self.starGiftsCount, sendPaidMessageStars: self.sendPaidMessageStars, mainProfileTab: self.mainProfileTab, guardBotId: self.guardBotId, shareTheme: self.shareTheme)
     }
     
-    public func withUpdatedWallpaper(_ wallpaper: TelegramWallpaper?) -> CachedChannelData {
+    public func withUpdatedWallpaper(_ wallpaper: PhnogramWallpaper?) -> CachedChannelData {
         return CachedChannelData(isNotAccessible: self.isNotAccessible, flags: self.flags, about: self.about, participantsSummary: self.participantsSummary, exportedInvitation: self.exportedInvitation, botInfos: self.botInfos, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, stickerPack: self.stickerPack, minAvailableMessageId: self.minAvailableMessageId, migrationReference: self.migrationReference, linkedDiscussionPeerId: self.linkedDiscussionPeerId, peerGeoLocation: self.peerGeoLocation, slowModeTimeout: self.slowModeTimeout, slowModeValidUntilTimestamp: self.slowModeValidUntilTimestamp, hasScheduledMessages: self.hasScheduledMessages, statsDatacenterId: self.statsDatacenterId, invitedBy: self.invitedBy, invitedOn: self.invitedOn, photo: self.photo, activeCall: self.activeCall, callJoinPeerId: self.callJoinPeerId, autoremoveTimeout: self.autoremoveTimeout, pendingSuggestions: pendingSuggestions, chatTheme: self.chatTheme, inviteRequestsPending: self.inviteRequestsPending, sendAsPeerId: self.sendAsPeerId, reactionSettings: self.reactionSettings, membersHidden: self.membersHidden, viewForumAsMessages: self.viewForumAsMessages, wallpaper: wallpaper, boostsToUnrestrict: self.boostsToUnrestrict, appliedBoosts: self.appliedBoosts, emojiPack: self.emojiPack, verification: self.verification, starGiftsCount: self.starGiftsCount, sendPaidMessageStars: self.sendPaidMessageStars, mainProfileTab: self.mainProfileTab, guardBotId: self.guardBotId, shareTheme: self.shareTheme)
     }
     
@@ -596,7 +596,7 @@ public final class CachedChannelData: CachedPeerData {
         return CachedChannelData(isNotAccessible: self.isNotAccessible, flags: self.flags, about: self.about, participantsSummary: self.participantsSummary, exportedInvitation: self.exportedInvitation, botInfos: self.botInfos, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, stickerPack: self.stickerPack, minAvailableMessageId: self.minAvailableMessageId, migrationReference: self.migrationReference, linkedDiscussionPeerId: self.linkedDiscussionPeerId, peerGeoLocation: self.peerGeoLocation, slowModeTimeout: self.slowModeTimeout, slowModeValidUntilTimestamp: self.slowModeValidUntilTimestamp, hasScheduledMessages: self.hasScheduledMessages, statsDatacenterId: self.statsDatacenterId, invitedBy: self.invitedBy, invitedOn: self.invitedOn, photo: self.photo, activeCall: self.activeCall, callJoinPeerId: self.callJoinPeerId, autoremoveTimeout: self.autoremoveTimeout, pendingSuggestions: pendingSuggestions, chatTheme: self.chatTheme, inviteRequestsPending: self.inviteRequestsPending, sendAsPeerId: self.sendAsPeerId, reactionSettings: self.reactionSettings, membersHidden: self.membersHidden, viewForumAsMessages: self.viewForumAsMessages, wallpaper: self.wallpaper, boostsToUnrestrict: self.boostsToUnrestrict, appliedBoosts: self.appliedBoosts, emojiPack: self.emojiPack, verification: self.verification, starGiftsCount: self.starGiftsCount, sendPaidMessageStars: sendPaidMessageStars, mainProfileTab: self.mainProfileTab, guardBotId: self.guardBotId, shareTheme: self.shareTheme)
     }
 
-    public func withUpdatedMainProfileTab(_ mainProfileTab: TelegramProfileTab?) -> CachedChannelData {
+    public func withUpdatedMainProfileTab(_ mainProfileTab: PhnogramProfileTab?) -> CachedChannelData {
         return CachedChannelData(isNotAccessible: self.isNotAccessible, flags: self.flags, about: self.about, participantsSummary: self.participantsSummary, exportedInvitation: self.exportedInvitation, botInfos: self.botInfos, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, stickerPack: self.stickerPack, minAvailableMessageId: self.minAvailableMessageId, migrationReference: self.migrationReference, linkedDiscussionPeerId: self.linkedDiscussionPeerId, peerGeoLocation: self.peerGeoLocation, slowModeTimeout: self.slowModeTimeout, slowModeValidUntilTimestamp: self.slowModeValidUntilTimestamp, hasScheduledMessages: self.hasScheduledMessages, statsDatacenterId: self.statsDatacenterId, invitedBy: self.invitedBy, invitedOn: self.invitedOn, photo: self.photo, activeCall: self.activeCall, callJoinPeerId: self.callJoinPeerId, autoremoveTimeout: self.autoremoveTimeout, pendingSuggestions: pendingSuggestions, chatTheme: self.chatTheme, inviteRequestsPending: self.inviteRequestsPending, sendAsPeerId: self.sendAsPeerId, reactionSettings: self.reactionSettings, membersHidden: self.membersHidden, viewForumAsMessages: self.viewForumAsMessages, wallpaper: self.wallpaper, boostsToUnrestrict: self.boostsToUnrestrict, appliedBoosts: self.appliedBoosts, emojiPack: self.emojiPack, verification: self.verification, starGiftsCount: self.starGiftsCount, sendPaidMessageStars: self.sendPaidMessageStars, mainProfileTab: mainProfileTab, guardBotId: self.guardBotId, shareTheme: self.shareTheme)
     }
     
@@ -604,7 +604,7 @@ public final class CachedChannelData: CachedPeerData {
         return CachedChannelData(isNotAccessible: self.isNotAccessible, flags: self.flags, about: self.about, participantsSummary: self.participantsSummary, exportedInvitation: self.exportedInvitation, botInfos: self.botInfos, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, stickerPack: self.stickerPack, minAvailableMessageId: self.minAvailableMessageId, migrationReference: self.migrationReference, linkedDiscussionPeerId: self.linkedDiscussionPeerId, peerGeoLocation: self.peerGeoLocation, slowModeTimeout: self.slowModeTimeout, slowModeValidUntilTimestamp: self.slowModeValidUntilTimestamp, hasScheduledMessages: self.hasScheduledMessages, statsDatacenterId: self.statsDatacenterId, invitedBy: self.invitedBy, invitedOn: self.invitedOn, photo: self.photo, activeCall: self.activeCall, callJoinPeerId: self.callJoinPeerId, autoremoveTimeout: self.autoremoveTimeout, pendingSuggestions: pendingSuggestions, chatTheme: self.chatTheme, inviteRequestsPending: self.inviteRequestsPending, sendAsPeerId: self.sendAsPeerId, reactionSettings: self.reactionSettings, membersHidden: self.membersHidden, viewForumAsMessages: self.viewForumAsMessages, wallpaper: self.wallpaper, boostsToUnrestrict: self.boostsToUnrestrict, appliedBoosts: self.appliedBoosts, emojiPack: self.emojiPack, verification: self.verification, starGiftsCount: self.starGiftsCount, sendPaidMessageStars: self.sendPaidMessageStars, mainProfileTab: self.mainProfileTab, guardBotId: guardBotId, shareTheme: self.shareTheme)
     }
 
-    public func withUpdatedShareTheme(_ shareTheme: TelegramShareTheme?) -> CachedChannelData {
+    public func withUpdatedShareTheme(_ shareTheme: PhnogramShareTheme?) -> CachedChannelData {
         return CachedChannelData(isNotAccessible: self.isNotAccessible, flags: self.flags, about: self.about, participantsSummary: self.participantsSummary, exportedInvitation: self.exportedInvitation, botInfos: self.botInfos, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, stickerPack: self.stickerPack, minAvailableMessageId: self.minAvailableMessageId, migrationReference: self.migrationReference, linkedDiscussionPeerId: self.linkedDiscussionPeerId, peerGeoLocation: self.peerGeoLocation, slowModeTimeout: self.slowModeTimeout, slowModeValidUntilTimestamp: self.slowModeValidUntilTimestamp, hasScheduledMessages: self.hasScheduledMessages, statsDatacenterId: self.statsDatacenterId, invitedBy: self.invitedBy, invitedOn: self.invitedOn, photo: self.photo, activeCall: self.activeCall, callJoinPeerId: self.callJoinPeerId, autoremoveTimeout: self.autoremoveTimeout, pendingSuggestions: pendingSuggestions, chatTheme: self.chatTheme, inviteRequestsPending: self.inviteRequestsPending, sendAsPeerId: self.sendAsPeerId, reactionSettings: self.reactionSettings, membersHidden: self.membersHidden, viewForumAsMessages: self.viewForumAsMessages, wallpaper: self.wallpaper, boostsToUnrestrict: self.boostsToUnrestrict, appliedBoosts: self.appliedBoosts, emojiPack: self.emojiPack, verification: self.verification, starGiftsCount: self.starGiftsCount, sendPaidMessageStars: self.sendPaidMessageStars, mainProfileTab: self.mainProfileTab, guardBotId: self.guardBotId, shareTheme: shareTheme)
     }
 
@@ -691,7 +691,7 @@ public final class CachedChannelData: CachedPeerData {
             self.chatTheme = nil
         }
         
-        if let photo = decoder.decodeObjectForKey("ph", decoder: { TelegramMediaImage(decoder: $0) }) as? TelegramMediaImage {
+        if let photo = decoder.decodeObjectForKey("ph", decoder: { PhnogramMediaImage(decoder: $0) }) as? PhnogramMediaImage {
             self.photo = photo
         } else {
             self.photo = nil
@@ -725,7 +725,7 @@ public final class CachedChannelData: CachedPeerData {
             self.viewForumAsMessages = .unknown
         }
         
-        self.wallpaper = decoder.decode(TelegramWallpaperNativeCodable.self, forKey: "wp")?.value
+        self.wallpaper = decoder.decode(PhnogramWallpaperNativeCodable.self, forKey: "wp")?.value
         
         if case let .known(linkedDiscussionPeerIdValue) = self.linkedDiscussionPeerId {
             if let linkedDiscussionPeerIdValue = linkedDiscussionPeerIdValue {
@@ -749,10 +749,10 @@ public final class CachedChannelData: CachedPeerData {
         
         self.verification = decoder.decodeCodable(PeerVerification.self, forKey: "vf")
         
-        self.mainProfileTab = decoder.decodeCodable(TelegramProfileTab.self, forKey: "mainProfileTab")
+        self.mainProfileTab = decoder.decodeCodable(PhnogramProfileTab.self, forKey: "mainProfileTab")
                 
         self.guardBotId = decoder.decodeOptionalInt64ForKey("guardBotId").flatMap(EnginePeer.Id.init)
-        self.shareTheme = decoder.decodeCodable(TelegramShareTheme.self, forKey: "shareTheme")
+        self.shareTheme = decoder.decodeCodable(PhnogramShareTheme.self, forKey: "shareTheme")
         if let guardBotId = self.guardBotId {
             peerIds.insert(guardBotId)
         }
@@ -918,7 +918,7 @@ public final class CachedChannelData: CachedPeerData {
         }
         
         if let wallpaper = self.wallpaper {
-            encoder.encode(TelegramWallpaperNativeCodable(wallpaper), forKey: "wp")
+            encoder.encode(PhnogramWallpaperNativeCodable(wallpaper), forKey: "wp")
         } else {
             encoder.encodeNil(forKey: "wp")
         }

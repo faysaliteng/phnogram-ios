@@ -23,7 +23,7 @@ public enum LocalRequirementToContact {
 /// arrive with every update, so either saying "gated" counts. Mutual contacts are exempt from
 /// the flag gate, as the server exempts them.
 public func localRequirementToContact(peer: Peer, cachedData: CachedPeerData?) -> LocalRequirementToContact? {
-    guard let user = peer as? TelegramUser else {
+    guard let user = peer as? PhnogramUser else {
         return nil
     }
     if let cachedData = cachedData as? CachedUserData {

@@ -88,7 +88,7 @@ func walletTransferMessageMatches(_ message: StoreMessage, peerId: PeerId, trans
         return false
     }
     return message.media.contains(where: { media in
-        guard let action = media as? TelegramMediaAction,
+        guard let action = media as? PhnogramMediaAction,
               case let .gramTransfer(_, _, id, _, _) = action.action else {
             return false
         }
@@ -109,7 +109,7 @@ func walletTransferMessageMatches(_ message: StoreMessage, peerId: PeerId, pendi
               id == MessageId(peerId: peerId, namespace: Namespaces.Message.Cloud, id: serverMessageId),
               !message.flags.contains(.Incoming), message.forwardInfo == nil else { return false }
         return message.media.contains { media in
-            guard let action = media as? TelegramMediaAction, case .gramTransfer = action.action else { return false }
+            guard let action = media as? PhnogramMediaAction, case .gramTransfer = action.action else { return false }
             return true
         }
     }
@@ -179,7 +179,7 @@ func _internal_createPendingWalletTransferMessage(account: Account, peerId: Peer
 
 func createPendingWalletTransferMessage(transaction: Transaction, accountPeerId: PeerId, peerId: PeerId, operationId: String, randomId: Int64, amount: Int64, address: String, comment: String?, commentEncrypted: Bool, timestamp: Int32) -> WalletPendingTransferMessageReference? {
     guard peerId.namespace == Namespaces.Peer.CloudUser, amount > 0,
-          let peer = transaction.getPeer(peerId) as? TelegramUser, peer.botInfo == nil else {
+          let peer = transaction.getPeer(peerId) as? PhnogramUser, peer.botInfo == nil else {
         return nil
     }
     let attribute = PendingWalletTransferMessageAttribute(
@@ -188,7 +188,7 @@ func createPendingWalletTransferMessage(transaction: Transaction, accountPeerId:
         previousMessageId: transaction.getTopPeerMessageId(peerId: peerId, namespace: Namespaces.Message.Cloud)?.id ?? 0
     )
     let message = StoreMessage(peerId: peerId, namespace: Namespaces.Message.Local, customStableId: nil, globallyUniqueId: randomId, groupingKey: nil, threadId: nil, timestamp: timestamp, flags: [], tags: [], globalTags: [], localTags: [], forwardInfo: nil, authorId: accountPeerId, text: "", attributes: [attribute], media: [
-        TelegramMediaAction(action: .gramTransfer(amount: amount, peerAddress: address, transactionId: "", comment: comment, commentEncrypted: commentEncrypted))
+        PhnogramMediaAction(action: .gramTransfer(amount: amount, peerAddress: address, transactionId: "", comment: comment, commentEncrypted: commentEncrypted))
     ])
     guard let id = transaction.addMessages([message], location: .Random)[randomId] else {
         return nil
@@ -214,7 +214,7 @@ func _internal_updatePendingWalletTransferMessage(postbox: Postbox, reference: W
               message.attributes.contains(where: { ($0 as? PendingWalletTransferMessageAttribute)?.operationId == reference.operationId }) else { return }
         let renewed = pending.renewingPreparation(expiresAt: expiresAt)
         let attributes = message.attributes.filter { !($0 is PendingWalletTransferMessageAttribute) } + [renewed]
-        let media: [Media] = [TelegramMediaAction(action: .gramTransfer(amount: amount, peerAddress: address, transactionId: "", comment: comment, commentEncrypted: commentEncrypted))]
+        let media: [Media] = [PhnogramMediaAction(action: .gramTransfer(amount: amount, peerAddress: address, transactionId: "", comment: comment, commentEncrypted: commentEncrypted))]
         transaction.updateMessage(reference.messageId, update: { _ in
             return .update(walletStoreMessage(message).withUpdatedAttributes(attributes).withUpdatedMedia(media))
         })

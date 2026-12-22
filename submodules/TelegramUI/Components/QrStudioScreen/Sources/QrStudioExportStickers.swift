@@ -73,7 +73,7 @@ func qrStudioExportCGImage(rgba data: Data, width: Int, height: Int, bytesPerRow
 
 private let qrStudioExportDecodeQueue = Queue(name: "com.phnogram.QrStudioExportDecode", qos: .userInitiated)
 
-func qrStudioDecodeExportSticker(context: AccountContext, file: TelegramMediaFile, pixelSide: Int, tint: UIColor?, firstFrameOnly: Bool) -> Signal<QrStudioExportSticker?, NoError> {
+func qrStudioDecodeExportSticker(context: AccountContext, file: PhnogramMediaFile, pixelSide: Int, tint: UIColor?, firstFrameOnly: Bool) -> Signal<QrStudioExportSticker?, NoError> {
     let size = CGSize(width: CGFloat(pixelSide), height: CGFloat(pixelSide))
     let customColor: UIColor? = (tint != nil || file.isCustomTemplateEmoji) ? .white : nil
     let fetch = animationCacheFetchFile(context: context, userLocation: .other, userContentType: .sticker, resource: .media(media: .standalone(media: file), resource: file.resource), type: AnimationCacheAnimationType(file: file), keyframeOnly: false, customColor: customColor)

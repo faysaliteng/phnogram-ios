@@ -41,7 +41,7 @@ private struct ChatContextResultStableId: Hashable {
 /// widget-sandbox v0.2 (v0.2 W3): a widget result's preview in the strip: the widget, how it draws, and the chat's width
 /// (its sent bubble's width follows it).
 private struct HorizontalListWidgetPreview: Equatable {
-    let widget: TelegramMediaWidget
+    let widget: PhnogramMediaWidget
     let appearance: ChatContextResultWidgetAppearance
     let chatWidth: CGFloat
     

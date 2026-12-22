@@ -165,13 +165,13 @@ private func isOnDisk(_ keys: Set<String>) -> (AvatarGalleryEntry) -> Bool {
 }
 
 /// An entry drawn from the photo's own sizes, as the list shows every photo but the first.
-private func makeListEntry(_ photo: TelegramPeerPhoto) -> AvatarGalleryEntry {
+private func makeListEntry(_ photo: PhnogramPeerPhoto) -> AvatarGalleryEntry {
     let representations = photo.image.representations.map { ImageRepresentationWithReference(representation: $0, reference: .standalone(resource: $0.resource)) }
     return .image(photo.image.imageId, photo.image.reference, representations, [], peer, photo.date, nil, nil, nil, nil, false, nil)
 }
 
 /// An entry drawn from the account record's peer-photo resources, as the list shows its first photo.
-private func makeRecordEntry(_ photo: TelegramPeerPhoto) -> AvatarGalleryEntry {
+private func makeRecordEntry(_ photo: PhnogramPeerPhoto) -> AvatarGalleryEntry {
     return .image(photo.image.imageId, photo.image.reference, makePeerRecordEntry(photoId: photo.image.imageId.id).representations, [], peer, photo.date, nil, nil, nil, nil, false, nil)
 }
 
@@ -181,7 +181,7 @@ private enum ImageSource: Equatable {
     case other
 }
 
-private let peer: EnginePeer = .user(TelegramUser(
+private let peer: EnginePeer = .user(PhnogramUser(
     id: EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: EnginePeer.Id.Id._internalFromInt64Value(1)),
     accessHash: nil,
     firstName: "U",
@@ -203,16 +203,16 @@ private let peer: EnginePeer = .user(TelegramUser(
     verificationIconFileId: nil
 ))
 
-private func makeEntries(photos: [TelegramPeerPhoto], firstEntry: AvatarGalleryEntry, secondEntry: TelegramMediaImage? = nil, lastEntry: TelegramMediaImage? = nil) -> [AvatarGalleryEntry] {
+private func makeEntries(photos: [PhnogramPeerPhoto], firstEntry: AvatarGalleryEntry, secondEntry: PhnogramMediaImage? = nil, lastEntry: PhnogramMediaImage? = nil) -> [AvatarGalleryEntry] {
     return avatarGalleryUserEntries(peer: peer, peerReference: .user(id: 1, accessHash: 1), photos: photos, firstEntry: firstEntry, secondEntry: secondEntry, lastEntry: lastEntry)
 }
 
-/// A list photo as `telegramMediaImageFromApiPhoto` makes it: cloud photo-size resources.
-private func makePhoto(id: Int64) -> TelegramPeerPhoto {
+/// A list photo as `phnogramMediaImageFromApiPhoto` makes it: cloud photo-size resources.
+private func makePhoto(id: Int64) -> PhnogramPeerPhoto {
     let representations = [(160, "a"), (640, "c")].map { side, sizeSpec in
-        return TelegramMediaImageRepresentation(dimensions: PixelDimensions(width: Int32(side), height: Int32(side)), resource: CloudPhotoSizeMediaResource(datacenterId: 2, photoId: id, accessHash: 1, sizeSpec: sizeSpec, size: nil, fileReference: nil), progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)
+        return PhnogramMediaImageRepresentation(dimensions: PixelDimensions(width: Int32(side), height: Int32(side)), resource: CloudPhotoSizeMediaResource(datacenterId: 2, photoId: id, accessHash: 1, sizeSpec: sizeSpec, size: nil, fileReference: nil), progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)
     }
-    let image = TelegramMediaImage(
+    let image = PhnogramMediaImage(
         imageId: EngineMedia.Id(namespace: Namespaces.Media.CloudImage, id: id),
         representations: representations,
         immediateThumbnailData: nil,
@@ -220,11 +220,11 @@ private func makePhoto(id: Int64) -> TelegramPeerPhoto {
         partialReference: nil,
         flags: []
     )
-    return TelegramPeerPhoto(image: image, reference: image.reference, date: Int32(id), index: 0, totalCount: 0, messageId: nil)
+    return PhnogramPeerPhoto(image: image, reference: image.reference, date: Int32(id), index: 0, totalCount: 0, messageId: nil)
 }
 
-/// The entry `initialAvatarGalleryEntries` makes from the peer record: `TelegramUser.photo`, i.e. the
-/// peer-photo resources `parsedTelegramProfilePhoto` builds from `userProfilePhoto`.
+/// The entry `initialAvatarGalleryEntries` makes from the peer record: `PhnogramUser.photo`, i.e. the
+/// peer-photo resources `parsedPhnogramProfilePhoto` builds from `userProfilePhoto`.
 private func makePeerRecordEntry(photoId: Int64?, isPersonal: Bool = false) -> AvatarGalleryEntry {
     let representations = [
         (PixelDimensions(width: 80, height: 80), CloudPeerPhotoSizeSpec.small),
@@ -232,7 +232,7 @@ private func makePeerRecordEntry(photoId: Int64?, isPersonal: Bool = false) -> A
     ].map { dimensions, sizeSpec -> ImageRepresentationWithReference in
         let resource = CloudPeerPhotoSizeMediaResource(datacenterId: 2, photoId: photoId, sizeSpec: sizeSpec, volumeId: nil, localId: nil)
         return ImageRepresentationWithReference(
-            representation: TelegramMediaImageRepresentation(dimensions: dimensions, resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: isPersonal),
+            representation: PhnogramMediaImageRepresentation(dimensions: dimensions, resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: isPersonal),
             reference: .standalone(resource: resource)
         )
     }

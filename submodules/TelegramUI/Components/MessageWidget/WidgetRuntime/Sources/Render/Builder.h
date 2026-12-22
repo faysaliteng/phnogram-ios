@@ -282,7 +282,7 @@ struct RenderSubtreeTotals : RenderCutState {
 };
 
 /// The build's steps up to layout: set_document_mode from the DOM's mode, beginBuild, the walk, then
-/// finalize_from_external_root with litehtml::telegram_master_css() and the options' host CSS. The caller runs
+/// finalize_from_external_root with litehtml::phnogram_master_css() and the options' host CSS. The caller runs
 /// endBuild after layout and recording (Ruling E10), so what they ask for counts for this build. Fills `build`, which
 /// must be empty. Throws Thrown (a name's conversion at the memory limit), std::bad_alloc, or Aborted (a strict cap);
 /// `build` is then to be dropped.

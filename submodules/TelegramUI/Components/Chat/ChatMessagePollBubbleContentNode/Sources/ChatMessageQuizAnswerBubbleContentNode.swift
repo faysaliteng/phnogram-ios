@@ -48,8 +48,8 @@ public final class ChatMessageQuizAnswerBubbleContentNode: ChatMessageBubbleCont
             var text: String = ""
             var entities: [MessageTextEntity] = []
             var mediaAndFlags: ([EngineRawMedia], ChatMessageAttachedContentNodeMediaFlags)? = nil
-            var solution: TelegramMediaPollResults.Solution?
-            if let poll = item.message.media.first(where: { $0 is TelegramMediaPoll }) as? TelegramMediaPoll, let solutionValue = poll.results.solution {
+            var solution: PhnogramMediaPollResults.Solution?
+            if let poll = item.message.media.first(where: { $0 is PhnogramMediaPoll }) as? PhnogramMediaPoll, let solutionValue = poll.results.solution {
                 text = solutionValue.text
                 entities = solutionValue.entities
                 mediaAndFlags = solutionValue.media.flatMap { ([$0], []) }

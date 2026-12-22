@@ -13,7 +13,7 @@ private final class AccountEmojiStatusRequestDependencyTag: NetworkRequestDepend
     }
 }
 
-private func _internal_setAccountEmojiStatus(account: Account, apiEmojiStatus: Api.EmojiStatus, emojiStatus: PeerEmojiStatus?, files: [TelegramMediaFile], recentFile: TelegramMediaFile?) -> Signal<Never, SetEmojiStatusError> {
+private func _internal_setAccountEmojiStatus(account: Account, apiEmojiStatus: Api.EmojiStatus, emojiStatus: PeerEmojiStatus?, files: [PhnogramMediaFile], recentFile: PhnogramMediaFile?) -> Signal<Never, SetEmojiStatusError> {
     let peerId = account.peerId
     let postbox = account.postbox
     return account.network.request(Api.functions.account.updateEmojiStatus(emojiStatus: apiEmojiStatus), tag: AccountEmojiStatusRequestDependencyTag())
@@ -32,7 +32,7 @@ private func _internal_setAccountEmojiStatus(account: Account, apiEmojiStatus: A
                 let itemEntry = OrderedItemListEntry(id: RecentMediaItemId(recentFile.fileId).rawValue, contents: entry)
                 transaction.addOrMoveToFirstPositionOrderedItemListItem(collectionId: Namespaces.OrderedItemList.CloudRecentStatusEmoji, item: itemEntry, removeTailIfCountExceeds: 32)
             }
-            if let peer = transaction.getPeer(peerId) as? TelegramUser {
+            if let peer = transaction.getPeer(peerId) as? PhnogramUser {
                 updatePeersCustom(transaction: transaction, peers: [peer.withUpdatedEmojiStatus(emojiStatus)], update: { _, updated in updated })
             }
         }
@@ -41,7 +41,7 @@ private func _internal_setAccountEmojiStatus(account: Account, apiEmojiStatus: A
     }
 }
 
-public extension TelegramEngine {
+public extension PhnogramEngine {
     final class AccountData {
         private let account: Account
 
@@ -96,7 +96,7 @@ public extension TelegramEngine {
             return _internal_updateAbout(account: self.account, about: about)
         }
         
-        public func updateBirthday(birthday: TelegramBirthday?) -> Signal<Never, UpdateBirthdayError> {
+        public func updateBirthday(birthday: PhnogramBirthday?) -> Signal<Never, UpdateBirthdayError> {
             return _internal_updateBirthday(account: self.account, birthday: birthday)
         }
         
@@ -116,7 +116,7 @@ public extension TelegramEngine {
             return _internal_registerNotificationToken(account: self.account, token: token, type: type, sandbox: sandbox, otherAccountUserIds: otherAccountUserIds, excludeMutedChats: excludeMutedChats)
         }
 
-        public func updateAccountPhoto(resource: EngineMediaResource?, videoResource: EngineMediaResource?, videoStartTimestamp: Double?, markup: UploadPeerPhotoMarkup?, mapResourceToAvatarSizes: @escaping (EngineMediaResource, [TelegramMediaImageRepresentation]) -> Signal<[Int: Data], NoError>) -> Signal<UpdatePeerPhotoStatus, UploadPeerPhotoError> {
+        public func updateAccountPhoto(resource: EngineMediaResource?, videoResource: EngineMediaResource?, videoStartTimestamp: Double?, markup: UploadPeerPhotoMarkup?, mapResourceToAvatarSizes: @escaping (EngineMediaResource, [PhnogramMediaImageRepresentation]) -> Signal<[Int: Data], NoError>) -> Signal<UpdatePeerPhotoStatus, UploadPeerPhotoError> {
             return _internal_updateAccountPhoto(account: self.account, resource: resource?._asResource(), videoResource: videoResource?._asResource(), videoStartTimestamp: videoStartTimestamp, markup: markup, fallback: false, mapResourceToAvatarSizes: { rawResource, representations in
                 return mapResourceToAvatarSizes(EngineMediaResource(rawResource), representations)
             })
@@ -124,21 +124,21 @@ public extension TelegramEngine {
 
         /// `representations` and `videoRepresentations` are the photo's own sizes; the downloaded
         /// ones are reused for the photo the server returns instead of being downloaded again.
-        public func updatePeerPhotoExisting(reference: TelegramMediaImageReference, representations: [TelegramMediaImageRepresentation] = [], videoRepresentations: [TelegramMediaImage.VideoRepresentation] = []) -> Signal<TelegramMediaImage?, NoError> {
+        public func updatePeerPhotoExisting(reference: PhnogramMediaImageReference, representations: [PhnogramMediaImageRepresentation] = [], videoRepresentations: [PhnogramMediaImage.VideoRepresentation] = []) -> Signal<PhnogramMediaImage?, NoError> {
             return _internal_updatePeerPhotoExisting(account: self.account, reference: reference, representations: representations, videoRepresentations: videoRepresentations)
         }
 
-        public func removeAccountPhoto(reference: TelegramMediaImageReference?) -> Signal<Void, NoError> {
+        public func removeAccountPhoto(reference: PhnogramMediaImageReference?) -> Signal<Void, NoError> {
             return _internal_removeAccountPhoto(account: self.account, reference: reference, fallback: false)
         }
         
-        public func updateFallbackPhoto(resource: EngineMediaResource?, videoResource: EngineMediaResource?, videoStartTimestamp: Double?, markup: UploadPeerPhotoMarkup?, mapResourceToAvatarSizes: @escaping (EngineMediaResource, [TelegramMediaImageRepresentation]) -> Signal<[Int: Data], NoError>) -> Signal<UpdatePeerPhotoStatus, UploadPeerPhotoError> {
+        public func updateFallbackPhoto(resource: EngineMediaResource?, videoResource: EngineMediaResource?, videoStartTimestamp: Double?, markup: UploadPeerPhotoMarkup?, mapResourceToAvatarSizes: @escaping (EngineMediaResource, [PhnogramMediaImageRepresentation]) -> Signal<[Int: Data], NoError>) -> Signal<UpdatePeerPhotoStatus, UploadPeerPhotoError> {
             return _internal_updateAccountPhoto(account: self.account, resource: resource?._asResource(), videoResource: videoResource?._asResource(), videoStartTimestamp: videoStartTimestamp, markup: markup, fallback: true, mapResourceToAvatarSizes: { rawResource, representations in
                 return mapResourceToAvatarSizes(EngineMediaResource(rawResource), representations)
             })
         }
 
-        public func removeFallbackPhoto(reference: TelegramMediaImageReference?) -> Signal<Void, NoError> {
+        public func removeFallbackPhoto(reference: PhnogramMediaImageReference?) -> Signal<Void, NoError> {
             return _internal_removeAccountPhoto(account: self.account, reference: reference, fallback: true)
         }
         
@@ -147,8 +147,8 @@ public extension TelegramEngine {
             if let _ = expirationDate {
                 flags |= (1 << 0)
             }
-            var file: TelegramMediaFile?
-            var patternFile: TelegramMediaFile?
+            var file: PhnogramMediaFile?
+            var patternFile: PhnogramMediaFile?
             var innerColor: Int32?
             var outerColor: Int32?
             var patternColor: Int32?
@@ -181,7 +181,7 @@ public extension TelegramEngine {
             |> `catch` { _ in .complete() }
         }
 
-        public func setEmojiStatusWithResult(file: TelegramMediaFile?, expirationDate: Int32?) -> Signal<Never, SetEmojiStatusError> {
+        public func setEmojiStatusWithResult(file: PhnogramMediaFile?, expirationDate: Int32?) -> Signal<Never, SetEmojiStatusError> {
             let apiEmojiStatus = file.map { file -> Api.EmojiStatus in
                 let flags: Int32 = expirationDate == nil ? 0 : 1
                 return .emojiStatus(.init(flags: flags, documentId: file.fileId.id, until: expirationDate))
@@ -190,12 +190,12 @@ public extension TelegramEngine {
             return _internal_setAccountEmojiStatus(account: self.account, apiEmojiStatus: apiEmojiStatus, emojiStatus: emojiStatus, files: file.map { [$0] } ?? [], recentFile: file)
         }
 
-        public func setEmojiStatus(file: TelegramMediaFile?, expirationDate: Int32?) -> Signal<Never, NoError> {
+        public func setEmojiStatus(file: PhnogramMediaFile?, expirationDate: Int32?) -> Signal<Never, NoError> {
             return self.setEmojiStatusWithResult(file: file, expirationDate: expirationDate)
             |> `catch` { _ in .complete() }
         }
         
-        public func updateAccountBusinessHours(businessHours: TelegramBusinessHours?) -> Signal<Never, NoError> {
+        public func updateAccountBusinessHours(businessHours: PhnogramBusinessHours?) -> Signal<Never, NoError> {
             let peerId = self.account.peerId
             
             var flags: Int32 = 0
@@ -218,7 +218,7 @@ public extension TelegramEngine {
             |> then(remoteApply)
         }
         
-        public func updateAccountBusinessLocation(businessLocation: TelegramBusinessLocation?) -> Signal<Never, NoError> {
+        public func updateAccountBusinessLocation(businessLocation: PhnogramBusinessLocation?) -> Signal<Never, NoError> {
             let peerId = self.account.peerId
             
             var flags: Int32 = 0
@@ -283,15 +283,15 @@ public extension TelegramEngine {
             return _internal_keepCachedTimeZoneListUpdated(account: self.account)
         }
         
-        public func updateBusinessGreetingMessage(greetingMessage: TelegramBusinessGreetingMessage?) -> Signal<Never, NoError> {
+        public func updateBusinessGreetingMessage(greetingMessage: PhnogramBusinessGreetingMessage?) -> Signal<Never, NoError> {
             return _internal_updateBusinessGreetingMessage(account: self.account, greetingMessage: greetingMessage)
         }
         
-        public func updateBusinessAwayMessage(awayMessage: TelegramBusinessAwayMessage?) -> Signal<Never, NoError> {
+        public func updateBusinessAwayMessage(awayMessage: PhnogramBusinessAwayMessage?) -> Signal<Never, NoError> {
             return _internal_updateBusinessAwayMessage(account: self.account, awayMessage: awayMessage)
         }
         
-        public func setAccountConnectedBot(bot: TelegramAccountConnectedBot?) -> Signal<Never, NoError> {
+        public func setAccountConnectedBot(bot: PhnogramAccountConnectedBot?) -> Signal<Never, NoError> {
             return _internal_setAccountConnectedBot(account: self.account, bot: bot)
         }
         
@@ -299,15 +299,15 @@ public extension TelegramEngine {
             return _internal_confirmBotConnectionReview(account: self.account, botId: botId)
         }
         
-        public func updateBusinessIntro(intro: TelegramBusinessIntro?) -> Signal<Never, NoError> {
+        public func updateBusinessIntro(intro: PhnogramBusinessIntro?) -> Signal<Never, NoError> {
             return _internal_updateBusinessIntro(account: self.account, intro: intro)
         }
         
-        public func createBusinessChatLink(message: String, entities: [MessageTextEntity], title: String?) -> Signal<TelegramBusinessChatLinks.Link, AddBusinessChatLinkError> {
+        public func createBusinessChatLink(message: String, entities: [MessageTextEntity], title: String?) -> Signal<PhnogramBusinessChatLinks.Link, AddBusinessChatLinkError> {
             return _internal_createBusinessChatLink(account: self.account, message: message, entities: entities, title: title)
         }
         
-        public func editBusinessChatLink(url: String, message: String, entities: [MessageTextEntity], title: String?) -> Signal<TelegramBusinessChatLinks.Link, AddBusinessChatLinkError> {
+        public func editBusinessChatLink(url: String, message: String, entities: [MessageTextEntity], title: String?) -> Signal<PhnogramBusinessChatLinks.Link, AddBusinessChatLinkError> {
             return _internal_editBusinessChatLink(account: self.account, url: url, message: message, entities: entities, title: title)
         }
         
@@ -319,7 +319,7 @@ public extension TelegramEngine {
             return _internal_refreshBusinessChatLinks(postbox: self.account.postbox, network: self.account.network, accountPeerId: self.account.peerId)
         }
         
-        public func updatePersonalChannel(personalChannel: TelegramPersonalChannel?) -> Signal<Never, NoError> {
+        public func updatePersonalChannel(personalChannel: PhnogramPersonalChannel?) -> Signal<Never, NoError> {
             return _internal_updatePersonalChannel(account: self.account, personalChannel: personalChannel)
         }
         

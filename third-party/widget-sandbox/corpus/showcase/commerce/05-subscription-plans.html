@@ -40,8 +40,8 @@
 </div>
 <script>
   // SDK v1: no sendMessage. The plan and the billing period are local state in localStorage (kept by the client per
-  // message, restored on load); Start opens the service's page. window.TelegramWidget is absent in reference mode.
-  const tw = window.TelegramWidget, KEY = 'plan-choice';
+  // message, restored on load); Start opens the service's page. window.PhnogramWidget is absent in reference mode.
+  const tw = window.PhnogramWidget, KEY = 'plan-choice';
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const PLANS = [
     { k: 'basic', nm: 'Basic', m: 3.99, f: ['1 device', '720p streaming', 'Ads between episodes'] },

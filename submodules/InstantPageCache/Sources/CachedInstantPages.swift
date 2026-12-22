@@ -6,10 +6,10 @@ import TelegramUIPreferences
 import PersistentStringHash
 
 public final class CachedInstantPage: Codable {
-    public let webPage: TelegramMediaWebpage
+    public let webPage: PhnogramMediaWebpage
     public let timestamp: Int32
 
-    public init(webPage: TelegramMediaWebpage, timestamp: Int32) {
+    public init(webPage: PhnogramMediaWebpage, timestamp: Int32) {
         self.webPage = webPage
         self.timestamp = timestamp
     }
@@ -18,7 +18,7 @@ public final class CachedInstantPage: Codable {
         let container = try decoder.container(keyedBy: StringCodingKey.self)
 
         let webPageData = try container.decode(EngineAdaptedPostboxDecoder.RawObjectData.self, forKey: "webpage")
-        self.webPage = TelegramMediaWebpage(decoder: EnginePostboxDecoder(buffer: EngineMemoryBuffer(data: webPageData.data)))
+        self.webPage = PhnogramMediaWebpage(decoder: EnginePostboxDecoder(buffer: EngineMemoryBuffer(data: webPageData.data)))
 
         self.timestamp = try container.decode(Int32.self, forKey: "timestamp")
     }
@@ -31,17 +31,17 @@ public final class CachedInstantPage: Codable {
     }
 }
 
-public func cachedInstantPage(engine: TelegramEngine, url: String) -> Signal<CachedInstantPage?, NoError> {
+public func cachedInstantPage(engine: PhnogramEngine, url: String) -> Signal<CachedInstantPage?, NoError> {
     let key = EngineDataBuffer(length: 8)
     key.setInt64(0, value: Int64(bitPattern: url.persistentHashValue))
 
-    return engine.data.get(TelegramEngine.EngineData.Item.ItemCache.Item(collectionId: ApplicationSpecificItemCacheCollectionId.cachedInstantPages, id: key))
+    return engine.data.get(PhnogramEngine.EngineData.Item.ItemCache.Item(collectionId: ApplicationSpecificItemCacheCollectionId.cachedInstantPages, id: key))
     |> map { entry -> CachedInstantPage? in
         return entry?.get(CachedInstantPage.self)
     }
 }
 
-public func updateCachedInstantPage(engine: TelegramEngine, url: String, webPage: TelegramMediaWebpage?) -> Signal<Never, NoError> {
+public func updateCachedInstantPage(engine: PhnogramEngine, url: String, webPage: PhnogramMediaWebpage?) -> Signal<Never, NoError> {
     let key = EngineDataBuffer(length: 8)
     key.setInt64(0, value: Int64(bitPattern: url.persistentHashValue))
     

@@ -285,7 +285,7 @@ public func archivedStickerPacksController(context: AccountContext, mode: Archiv
     }))
     
     let installedStickerPacks = Promise<[EngineItemCollectionId]>()
-    installedStickerPacks.set(context.engine.data.subscribe(TelegramEngine.EngineData.Item.ItemCollections.InstalledPackIds(namespace: Namespaces.ItemCollection.CloudStickerPacks)))
+    installedStickerPacks.set(context.engine.data.subscribe(PhnogramEngine.EngineData.Item.ItemCollections.InstalledPackIds(namespace: Namespaces.ItemCollection.CloudStickerPacks)))
     
     var presentationData = context.sharedContext.currentPresentationData.with { $0 }
     if let forceTheme {

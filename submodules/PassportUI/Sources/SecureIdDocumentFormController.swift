@@ -153,7 +153,7 @@ final class SecureIdDocumentFormController: FormController<SecureIdDocumentFormS
     }
 
     
-    func addDocuments(type: SecureIdAddFileTarget, resources: [TelegramMediaResource], recognizedData: SecureIdRecognizedDocumentData?, removeDocumentId: SecureIdVerificationDocumentId?) {
+    func addDocuments(type: SecureIdAddFileTarget, resources: [PhnogramMediaResource], recognizedData: SecureIdRecognizedDocumentData?, removeDocumentId: SecureIdVerificationDocumentId?) {
         self.controllerNode.addDocuments(type: type, resources: resources, recognizedData: recognizedData, removeDocumentId: removeDocumentId)
     }
 }

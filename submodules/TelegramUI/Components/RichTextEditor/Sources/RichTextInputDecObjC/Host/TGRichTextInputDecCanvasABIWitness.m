@@ -56,7 +56,7 @@
 }
 
 - (void)tgpn_startAutoscroll:(CGPoint)point {
-    // The `autoscrollEntry` capability is never requested (Telegram's canvas is a UIView inside
+    // The `autoscrollEntry` capability is never requested (Phnogram's canvas is a UIView inside
     // a separate scroll view, not the scroll view itself), so this exists only to give the
     // manifest row a real ABI to validate against.
 }

@@ -1,14 +1,14 @@
 #if canImport(UIKit)
 import UIKit
 
-/// Clipboard and structural actions remain Telegram-owned.
+/// Clipboard and structural actions remain Phnogram-owned.
 ///
 /// The backend decides WHEN UIKit requests an action; this client decides WHAT the action means for
-/// document fragments, tables, media, structural selections, and Telegram paste hooks. Results are
+/// document fragments, tables, media, structural selections, and Phnogram paste hooks. Results are
 /// adopted and published using the same prepare/notify/commit/publish ordering as mutations. A ready
 /// command is single-use, belongs to its creating client, and must be committed before returning to
 /// the run loop. Copy or an unavailable action normally returns a terminal no-change result. Undo/redo
-/// initiated through the responder chain is a command; undo/redo initiated directly by a Telegram host
+/// initiated through the responder chain is a command; undo/redo initiated directly by a Phnogram host
 /// is an external change synchronized afterward.
 @MainActor
 @available(iOS 13.0, *)
@@ -54,7 +54,7 @@ protocol RichTextInputCommandClient: AnyObject {
     /// the responder chain — kept working. Two buffers, one of them invisible, and nothing red.
     /// **D14 is what makes it possible to get wrong**: undo OWNERSHIP is deliberately elsewhere, so
     /// this member is a read ACROSS an ownership boundary and a conformer has to go and find the right
-    /// instance rather than being handed it. `TelegramCommandInputClient` satisfies it by returning
+    /// instance rather than being handed it. `PhnogramCommandInputClient` satisfies it by returning
     /// `canvas.effectiveUndoManager`, which is literally the store every `registerUndo` uses; stage 2's
     /// conformer must make the equivalent identification against ITS editor's manager, not mint one.
     var undoManager: UndoManager? { get }

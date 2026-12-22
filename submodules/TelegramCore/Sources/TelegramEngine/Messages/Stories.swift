@@ -4,11 +4,11 @@ import Postbox
 internal import TelegramApi
 
 public enum EngineStoryInputMedia {
-    case image(dimensions: PixelDimensions, data: Data, stickers: [TelegramMediaFile])
-    case video(dimensions: PixelDimensions, duration: Double, resource: TelegramMediaResource, firstFrameFile: TempBoxFile?, stickers: [TelegramMediaFile], coverTime: Double?)
+    case image(dimensions: PixelDimensions, data: Data, stickers: [PhnogramMediaFile])
+    case video(dimensions: PixelDimensions, duration: Double, resource: PhnogramMediaResource, firstFrameFile: TempBoxFile?, stickers: [PhnogramMediaFile], coverTime: Double?)
     case existing(media: Media)
     
-    var embeddedStickers: [TelegramMediaFile] {
+    var embeddedStickers: [PhnogramMediaFile] {
         switch self {
         case let .image(_, _, stickers), let .video(_, _, _, _, stickers, _):
             return stickers
@@ -288,12 +288,12 @@ public enum Stories {
         public let isMy: Bool
         public let myReaction: MessageReaction.Reaction?
         public let forwardInfo: ForwardInfo?
-        public let music: TelegramMediaFile?
+        public let music: PhnogramMediaFile?
         public let authorId: PeerId?
         public let folderIds: [Int64]?
         
         public var isLiveStream: Bool {
-            return self.media is TelegramMediaLiveStream
+            return self.media is PhnogramMediaLiveStream
         }
         
         public init(
@@ -318,7 +318,7 @@ public enum Stories {
             isMy: Bool,
             myReaction: MessageReaction.Reaction?,
             forwardInfo: ForwardInfo?,
-            music: TelegramMediaFile?,
+            music: PhnogramMediaFile?,
             authorId: PeerId?,
             folderIds: [Int64]?
         ) {
@@ -394,7 +394,7 @@ public enum Stories {
             self.forwardInfo = try container.decodeIfPresent(ForwardInfo.self, forKey: .forwardInfo)
             
             if let musicData = try container.decodeIfPresent(Data.self, forKey: .music) {
-                self.music = PostboxDecoder(buffer: MemoryBuffer(data: musicData)).decodeRootObject() as? TelegramMediaFile
+                self.music = PostboxDecoder(buffer: MemoryBuffer(data: musicData)).decodeRootObject() as? PhnogramMediaFile
             } else {
                 self.music = nil
             }
@@ -664,7 +664,7 @@ public enum Stories {
         public var isLiveStream: Bool {
             switch self {
             case let .item(item):
-                return item.media is TelegramMediaLiveStream
+                return item.media is PhnogramMediaLiveStream
             case let .placeholder(placeholder):
                 return placeholder.isLiveItem
             }
@@ -918,9 +918,9 @@ private func prepareUploadStoryContent(account: Account, media: EngineStoryInput
         let resource = LocalFileMediaResource(fileId: Int64.random(in: Int64.min ... Int64.max))
         account.postbox.mediaBox.storeResourceData(resource.id, data: data)
         
-        let imageMedia = TelegramMediaImage(
+        let imageMedia = PhnogramMediaImage(
             imageId: MediaId(namespace: Namespaces.Media.LocalImage, id: MediaId.Id.random(in: MediaId.Id.min ... MediaId.Id.max)),
-            representations: [TelegramMediaImageRepresentation(dimensions: dimensions, resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)],
+            representations: [PhnogramMediaImageRepresentation(dimensions: dimensions, resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)],
             immediateThumbnailData: nil,
             reference: nil,
             partialReference: nil,
@@ -928,18 +928,18 @@ private func prepareUploadStoryContent(account: Account, media: EngineStoryInput
         )
         return imageMedia
     case let .video(dimensions, duration, resource, firstFrameFile, _, coverTime):
-        var previewRepresentations: [TelegramMediaImageRepresentation] = []
+        var previewRepresentations: [PhnogramMediaImageRepresentation] = []
         if let firstFrameFile = firstFrameFile {
             account.postbox.mediaBox.storeCachedResourceRepresentation(resource.id.stringRepresentation, representationId: "first-frame", keepDuration: .general, tempFile: firstFrameFile)
             
             if let data = try? Data(contentsOf: URL(fileURLWithPath: firstFrameFile.path), options: .mappedIfSafe) {
                 let localResource = LocalFileMediaResource(fileId: Int64.random(in: Int64.min ... Int64.max), size: nil, isSecretRelated: false)
                 account.postbox.mediaBox.storeResourceData(localResource.id, data: data)
-                previewRepresentations.append(TelegramMediaImageRepresentation(dimensions: dimensions, resource: localResource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false))
+                previewRepresentations.append(PhnogramMediaImageRepresentation(dimensions: dimensions, resource: localResource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false))
             }
         }
         
-        let fileMedia = TelegramMediaFile(
+        let fileMedia = PhnogramMediaFile(
             fileId: MediaId(namespace: Namespaces.Media.LocalFile, id: MediaId.Id.random(in: MediaId.Id.min ... MediaId.Id.max)),
             partialReference: nil,
             resource: resource,
@@ -949,7 +949,7 @@ private func prepareUploadStoryContent(account: Account, media: EngineStoryInput
             mimeType: "video/mp4",
             size: nil,
             attributes: [
-                TelegramMediaFileAttribute.Video(duration: duration, size: dimensions, flags: .supportsStreaming, preloadSize: nil, coverTime: coverTime, videoCodec: nil)
+                PhnogramMediaFileAttribute.Video(duration: duration, size: dimensions, flags: .supportsStreaming, preloadSize: nil, coverTime: coverTime, videoCodec: nil)
             ],
             alternativeRepresentations: []
         )
@@ -960,7 +960,7 @@ private func prepareUploadStoryContent(account: Account, media: EngineStoryInput
     }
 }
 
-private func uploadedStoryContent(postbox: Postbox, network: Network, media: Media, mediaReference: AnyMediaReference?, embeddedStickers: [TelegramMediaFile], accountPeerId: PeerId, messageMediaPreuploadManager: MessageMediaPreuploadManager, revalidationContext: MediaReferenceRevalidationContext, auxiliaryMethods: AccountAuxiliaryMethods, passFetchProgress: Bool) -> (signal: Signal<PendingMessageUploadedContentResult?, NoError>, media: Media) {
+private func uploadedStoryContent(postbox: Postbox, network: Network, media: Media, mediaReference: AnyMediaReference?, embeddedStickers: [PhnogramMediaFile], accountPeerId: PeerId, messageMediaPreuploadManager: MessageMediaPreuploadManager, revalidationContext: MediaReferenceRevalidationContext, auxiliaryMethods: AccountAuxiliaryMethods, passFetchProgress: Bool) -> (signal: Signal<PendingMessageUploadedContentResult?, NoError>, media: Media) {
     let originalMedia: Media = media
     let contentToUpload: MessageContentToUpload
     
@@ -1015,14 +1015,14 @@ private func apiInputPrivacyRules(privacy: EngineStoryPrivacy, transaction: Tran
         guard let peer = transaction.getPeer(peerId) else {
             return nil
         }
-        if peer is TelegramUser {
+        if peer is PhnogramUser {
             guard let inputUser = apiInputUser(peer) else {
                 return nil
             }
             privacyUsers.append(inputUser)
-        } else if peer is TelegramGroup {
+        } else if peer is PhnogramGroup {
             privacyChats.append(peer.id.id._internalGetInt64Value())
-        } else if let channel = peer as? TelegramChannel, case .group = channel.info {
+        } else if let channel = peer as? PhnogramChannel, case .group = channel.info {
             privacyChats.append(peer.id.id._internalGetInt64Value())
         } else {
             return nil
@@ -1085,7 +1085,7 @@ func _internal_uploadStory(
     randomId: Int64,
     forwardInfo: Stories.PendingForwardInfo?,
     folders: [Int64],
-    music: TelegramMediaFile?,
+    music: PhnogramMediaFile?,
     uploadInfo: StoryUploadInfo? = nil
 ) -> Signal<Int32, NoError> {
     let inputMedia = prepareUploadStoryContent(account: account, media: media)
@@ -1330,13 +1330,13 @@ func _internal_uploadStoryImpl(
     mediaAreas: [MediaArea],
     text: String,
     entities: [MessageTextEntity],
-    embeddedStickers: [TelegramMediaFile],
+    embeddedStickers: [PhnogramMediaFile],
     pin: Bool,
     privacy: EngineStoryPrivacy,
     isForwardingDisabled: Bool,
     period: Int,
     folders: [Int64],
-    music: TelegramMediaFile?,
+    music: PhnogramMediaFile?,
     randomId: Int64,
     forwardInfo: Stories.PendingForwardInfo?
 ) -> Signal<PendingStoryUploadResult, NoError> {
@@ -1360,7 +1360,7 @@ func _internal_uploadStoryImpl(
             mediaReference = .story(peer: forwardInfoPeer, id: forwardInfo.storyId, media: media)
         }
         
-        let passFetchProgress = media is TelegramMediaFile
+        let passFetchProgress = media is PhnogramMediaFile
         let (contentSignal, originalMedia) = uploadedStoryContent(postbox: postbox, network: network, media: media, mediaReference: mediaReference, embeddedStickers: embeddedStickers, accountPeerId: accountPeerId, messageMediaPreuploadManager: messageMediaPreuploadManager, revalidationContext: revalidationContext, auxiliaryMethods: auxiliaryMethods, passFetchProgress: passFetchProgress)
         return contentSignal
         |> mapToSignal { result -> Signal<PendingStoryUploadResult, NoError> in
@@ -1516,7 +1516,7 @@ func _internal_uploadStoryImpl(
                                                     }
                                                     transaction.setStoryItems(peerId: toPeerId, items: items)
                                                     
-                                                    if let peer = transaction.getPeer(toPeerId) as? TelegramChannel, let storiesHidden = peer.storiesHidden {
+                                                    if let peer = transaction.getPeer(toPeerId) as? PhnogramChannel, let storiesHidden = peer.storiesHidden {
                                                         let subscriptionsKey: PostboxStorySubscriptionsKey = storiesHidden ? .hidden : .filtered
                                                         var (state, peerIds) = transaction.getAllStorySubscriptions(key: subscriptionsKey)
                                                         if !peerIds.contains(toPeerId) {
@@ -1529,7 +1529,7 @@ func _internal_uploadStoryImpl(
                                                 id = idValue
                                                 let parsedMedia = textMediaAndExpirationTimerFromApiMedia(media, toPeerId).media
                                                 if let parsedMedia = parsedMedia {
-                                                    applyMediaResourceChanges(from: originalMedia, to: parsedMedia, postbox: postbox, force: originalMedia is TelegramMediaFile && parsedMedia is TelegramMediaFile)
+                                                    applyMediaResourceChanges(from: originalMedia, to: parsedMedia, postbox: postbox, force: originalMedia is PhnogramMediaFile && parsedMedia is PhnogramMediaFile)
                                                 }
                                             default:
                                                 break
@@ -1574,7 +1574,7 @@ func _internal_uploadBotPreviewImpl(
     mediaAreas: [MediaArea],
     text: String,
     entities: [MessageTextEntity],
-    embeddedStickers: [TelegramMediaFile],
+    embeddedStickers: [PhnogramMediaFile],
     randomId: Int64
 ) -> Signal<PendingStoryUploadResult, NoError> {
     return postbox.transaction { transaction -> Api.InputUser? in
@@ -1588,7 +1588,7 @@ func _internal_uploadBotPreviewImpl(
             return .single(.completed(nil))
         }
         
-        let passFetchProgress = media is TelegramMediaFile
+        let passFetchProgress = media is PhnogramMediaFile
         let (contentSignal, originalMedia) = uploadedStoryContent(postbox: postbox, network: network, media: media, mediaReference: nil, embeddedStickers: embeddedStickers, accountPeerId: accountPeerId, messageMediaPreuploadManager: messageMediaPreuploadManager, revalidationContext: revalidationContext, auxiliaryMethods: auxiliaryMethods, passFetchProgress: passFetchProgress)
         return contentSignal
         |> mapToSignal { result -> Signal<PendingStoryUploadResult, NoError> in
@@ -1631,7 +1631,7 @@ func _internal_uploadBotPreviewImpl(
                                     }
                                     
                                     if let resultMediaValue = textMediaAndExpirationTimerFromApiMedia(resultMedia, toPeerId).media {
-                                        applyMediaResourceChanges(from: originalMedia, to: resultMediaValue, postbox: postbox, force: originalMedia is TelegramMediaFile && resultMediaValue is TelegramMediaFile)
+                                        applyMediaResourceChanges(from: originalMedia, to: resultMediaValue, postbox: postbox, force: originalMedia is PhnogramMediaFile && resultMediaValue is PhnogramMediaFile)
                                         
                                         let addedItem = CachedUserData.BotPreview.Item(media: resultMediaValue, timestamp: date)
                                         
@@ -1686,10 +1686,10 @@ func _internal_deleteBotPreviews(account: Account, peerId: PeerId, language: Str
         
         var inputMedia: [Api.InputMedia] = []
         for item in media {
-            if let image = item as? TelegramMediaImage, let resource = image.representations.last?.resource as? CloudPhotoSizeMediaResource {
+            if let image = item as? PhnogramMediaImage, let resource = image.representations.last?.resource as? CloudPhotoSizeMediaResource {
                 inputMedia.append(.inputMediaPhoto(.init(flags: 0, id: .inputPhoto(.init(id: resource.photoId, accessHash: resource.accessHash, fileReference: Buffer(data: resource.fileReference))), ttlSeconds: nil, video: nil)))
                 inputMedia.append(Api.InputMedia.inputMediaPhoto(.init(flags: 0, id: Api.InputPhoto.inputPhoto(.init(id: resource.photoId, accessHash: resource.accessHash, fileReference: Buffer(data: resource.fileReference))), ttlSeconds: nil, video: nil)))
-            } else if let file = item as? TelegramMediaFile, let resource = file.resource as? CloudDocumentMediaResource {
+            } else if let file = item as? PhnogramMediaFile, let resource = file.resource as? CloudDocumentMediaResource {
                 inputMedia.append(.inputMediaDocument(.init(flags: 0, id: .inputDocument(.init(id: resource.fileId, accessHash: resource.accessHash, fileReference: Buffer(data: resource.fileReference ?? Data()))), videoCover: nil, videoTimestamp: nil, ttlSeconds: nil, query: nil)))
             }
         }
@@ -1744,10 +1744,10 @@ func _internal_deleteBotPreviewsLanguage(account: Account, peerId: PeerId, langu
         
         var inputMedia: [Api.InputMedia] = []
         for item in media {
-            if let image = item as? TelegramMediaImage, let resource = image.representations.last?.resource as? CloudPhotoSizeMediaResource {
+            if let image = item as? PhnogramMediaImage, let resource = image.representations.last?.resource as? CloudPhotoSizeMediaResource {
                 inputMedia.append(.inputMediaPhoto(.init(flags: 0, id: .inputPhoto(.init(id: resource.photoId, accessHash: resource.accessHash, fileReference: Buffer(data: resource.fileReference))), ttlSeconds: nil, video: nil)))
                 inputMedia.append(Api.InputMedia.inputMediaPhoto(.init(flags: 0, id: Api.InputPhoto.inputPhoto(.init(id: resource.photoId, accessHash: resource.accessHash, fileReference: Buffer(data: resource.fileReference))), ttlSeconds: nil, video: nil)))
-            } else if let file = item as? TelegramMediaFile, let resource = file.resource as? CloudDocumentMediaResource {
+            } else if let file = item as? PhnogramMediaFile, let resource = file.resource as? CloudDocumentMediaResource {
                 inputMedia.append(.inputMediaDocument(.init(flags: 0, id: .inputDocument(.init(id: resource.fileId, accessHash: resource.accessHash, fileReference: Buffer(data: resource.fileReference ?? Data()))), videoCover: nil, videoTimestamp: nil, ttlSeconds: nil, query: nil)))
             }
         }
@@ -1812,7 +1812,7 @@ func _internal_editStory(account: Account, peerId: PeerId, id: Int32, media: Eng
         let inputMedia: Api.InputMedia?
         if let result = result, case let .content(uploadedContent) = result, case let .media(media, _) = uploadedContent.content {
             inputMedia = media
-        } else if case let .existing(media) = media, let file = media as? TelegramMediaFile, let resource = file.resource as? CloudDocumentMediaResource {
+        } else if case let .existing(media) = media, let file = media as? PhnogramMediaFile, let resource = file.resource as? CloudDocumentMediaResource {
             inputMedia = .inputMediaUploadedDocument(.init(flags: 0, file: .inputFileStoryDocument(.init(id: .inputDocument(.init(id: resource.fileId, accessHash: resource.accessHash, fileReference: Buffer(data: resource.fileReference))))), thumb: nil, mimeType: file.mimeType, attributes: inputDocumentAttributesFromFileAttributes(file.attributes), stickers: nil, videoCover: nil, videoTimestamp: nil, ttlSeconds: nil))
             updatingCoverTime = true
         } else {
@@ -2444,16 +2444,16 @@ extension Stories.StoredItem {
                 case let .messageMediaDocument(messageMediaDocumentData):
                     let altDocuments = messageMediaDocumentData.altDocuments
                     if let altDocuments {
-                        parsedAlternativeMedia = altDocuments.compactMap { telegramMediaFileFromApiDocument($0, altDocuments: []) }
+                        parsedAlternativeMedia = altDocuments.compactMap { phnogramMediaFileFromApiDocument($0, altDocuments: []) }
                     }
                 default:
                     break
                 }
                 
                 
-                var parsedMusic: TelegramMediaFile?
+                var parsedMusic: PhnogramMediaFile?
                 if let music {
-                    parsedMusic = telegramMediaFileFromApiDocument(music, altDocuments: nil)
+                    parsedMusic = phnogramMediaFileFromApiDocument(music, altDocuments: nil)
                 }
                 
                 let item = Stories.Item(
@@ -2836,7 +2836,7 @@ func _internal_updatePeerStoriesHidden(account: Account, id: PeerId, isHidden: B
             return nil
         }
         
-        if let user = peer as? TelegramUser {
+        if let user = peer as? PhnogramUser {
             updatePeersCustom(transaction: transaction, peers: [user.withUpdatedStoriesHidden(isHidden)], update: { _, updated in
                 return updated
             })
@@ -2845,7 +2845,7 @@ func _internal_updatePeerStoriesHidden(account: Account, id: PeerId, isHidden: B
                     let _ = _internal_removeRecentPeer(account: account, peerId: id).startStandalone()
                 }
             }
-        } else if let channel = peer as? TelegramChannel {
+        } else if let channel = peer as? PhnogramChannel {
             updatePeersCustom(transaction: transaction, peers: [channel.withUpdatedStoriesHidden(isHidden)], update: { _, updated in
                 return updated
             })

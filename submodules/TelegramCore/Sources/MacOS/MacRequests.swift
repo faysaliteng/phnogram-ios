@@ -8,7 +8,7 @@ public enum AppConfigurationRequestResult {
     case updated(data: JSON, hash: Int32)
 }
 
-/// One `help.getAppConfig` call for a caller that stores the configuration itself (Telegram-Mac
+/// One `help.getAppConfig` call for a caller that stores the configuration itself (Phnogram-Mac
 /// keeps one for unauthorized networks in the account manager). An unparsable config is `notModified`.
 public func requestAppConfiguration(network: Network, hash: Int32) -> Signal<AppConfigurationRequestResult, MTRpcError> {
     return network.request(Api.functions.help.getAppConfig(hash: hash))

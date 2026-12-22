@@ -29,7 +29,7 @@ import UnsupportedContentPill
 /// interaction closures, which record what the bubble asks for in `events`.
 public final class WidgetHarnessListHost {
     /// The other side of the chat (as the composer harness's), and the account's own peer for outgoing messages.
-    public static let chatPeer = TelegramUser(
+    public static let chatPeer = PhnogramUser(
         id: EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: EnginePeer.Id.Id._internalFromInt64Value(777001)),
         accessHash: nil, firstName: "Harness", lastName: "Chat", username: nil, phone: nil,
         photo: [], botInfo: nil, restrictionInfo: nil, flags: [], emojiStatus: nil, usernames: [],
@@ -38,7 +38,7 @@ public final class WidgetHarnessListHost {
 
     /// `-harness-chat bot`: the same chat with a bot, as widgets mostly come from (a bot's incoming media gets the
     /// chat's share button beside its bubble).
-    public static let botChatPeer = TelegramUser(
+    public static let botChatPeer = PhnogramUser(
         id: WidgetHarnessListHost.chatPeer.id,
         accessHash: nil, firstName: "Harness", lastName: "Bot", username: "harness_bot", phone: nil,
         photo: [], botInfo: BotUserInfo(flags: [], inlinePlaceholder: nil), restrictionInfo: nil, flags: [], emojiStatus: nil, usernames: [],
@@ -92,7 +92,7 @@ public final class WidgetHarnessListHost {
     /// `-harness-chat bot`: the chat is with a bot (`botChatPeer`). Set before `load`.
     public var botChat = false
     /// The other side of the chat: `chatPeer`, or `botChatPeer` under `botChat`.
-    private var otherPeer: TelegramUser {
+    private var otherPeer: PhnogramUser {
         return self.botChat ? WidgetHarnessListHost.botChatPeer : WidgetHarnessListHost.chatPeer
     }
     /// The stand-in context menu opened (true) or ended.
@@ -144,7 +144,7 @@ public final class WidgetHarnessListHost {
         return Int32(hash & 0x3fffffff) | 1
     }
 
-    /// The account's own user id, a widget's `TelegramWidget.viewer.id` (widget-sandbox v0.2).
+    /// The account's own user id, a widget's `PhnogramWidget.viewer.id` (widget-sandbox v0.2).
     public var accountPeerIdValue: Int64 {
         return self.context.account.peerId.id._internalGetInt64Value()
     }
@@ -157,10 +157,10 @@ public final class WidgetHarnessListHost {
             return
         }
         let message = self.messages[index]
-        guard let widget = message.media.first(where: { $0 is TelegramMediaWidget }) as? TelegramMediaWidget else {
+        guard let widget = message.media.first(where: { $0 is PhnogramMediaWidget }) as? PhnogramMediaWidget else {
             return
         }
-        let updated = TelegramMediaWidget(width: widget.width, height: widget.height, payload: widget.payload, isCopy: widget.isCopy, canQuery: canQuery, backgroundQuery: widget.backgroundQuery, chatData: chatData.map { Data($0.utf8) }, publicData: publicData.map { Data($0.utf8) }, widgetId: widgetId ?? widget.widgetId)
+        let updated = PhnogramMediaWidget(width: widget.width, height: widget.height, payload: widget.payload, isCopy: widget.isCopy, canQuery: canQuery, backgroundQuery: widget.backgroundQuery, chatData: chatData.map { Data($0.utf8) }, publicData: publicData.map { Data($0.utf8) }, widgetId: widgetId ?? widget.widgetId)
         self.messages[index] = message.withUpdatedMedia([updated])
         self.requestUpdate(id)
     }
@@ -178,7 +178,7 @@ public final class WidgetHarnessListHost {
 
     public func load(posts: [WidgetHarnessPost], incoming: Bool = false) {
         self.pinnedToTop = []
-        let accountPeer = TelegramUser(
+        let accountPeer = PhnogramUser(
             id: self.context.account.peerId, accessHash: nil, firstName: "Harness", lastName: "Account", username: nil, phone: nil,
             photo: [], botInfo: nil, restrictionInfo: nil, flags: [], emojiStatus: nil, usernames: [], storiesHidden: nil,
             nameColor: nil, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, subscriberCount: nil,
@@ -208,16 +208,16 @@ public final class WidgetHarnessListHost {
             paths[id] = path
         }
         for post in posts {
-            guard let compressed = TelegramMediaWidget(html: post.html, width: post.width, height: post.height) else {
+            guard let compressed = PhnogramMediaWidget(html: post.html, width: post.width, height: post.height) else {
                 continue
             }
-            let widget = TelegramMediaWidget(width: compressed.width, height: compressed.height, payload: compressed.payload, isCopy: false, canQuery: self.canQuery, backgroundQuery: self.backgroundQuery, chatData: nil, publicData: nil, widgetId: nil)
+            let widget = PhnogramMediaWidget(width: compressed.width, height: compressed.height, payload: compressed.payload, isCopy: false, canQuery: self.canQuery, backgroundQuery: self.backgroundQuery, chatData: nil, publicData: nil, widgetId: nil)
             append(text: post.caption, media: widget, path: post.path, captionAbove: post.captionAbove)
             for photo in post.photos {
                 let resource = LocalFileMediaResource(fileId: Int64.random(in: 1 ... Int64.max), size: Int64(photo.png.count))
                 self.context.engine.resources.storeResourceData(id: EngineMediaResource.Id(resource.id), data: photo.png, synchronous: true)
-                let representation = TelegramMediaImageRepresentation(dimensions: PixelDimensions(width: photo.width, height: photo.height), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)
-                let image = TelegramMediaImage(imageId: EngineMedia.Id(namespace: Namespaces.Media.LocalImage, id: Int64.random(in: 1 ... Int64.max)), representations: [representation], immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [])
+                let representation = PhnogramMediaImageRepresentation(dimensions: PixelDimensions(width: photo.width, height: photo.height), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)
+                let image = PhnogramMediaImage(imageId: EngineMedia.Id(namespace: Namespaces.Media.LocalImage, id: Int64.random(in: 1 ... Int64.max)), representations: [representation], immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [])
                 append(text: "", media: image, path: post.path + "#picture")
             }
         }
@@ -467,7 +467,7 @@ public final class WidgetHarnessListHost {
     /// the lifted bubble, not the long press, starts from.
     public func openContextMenuOnNewestWidget() {
         guard let message = self.messages.last(where: { message in
-            message.media.contains(where: { $0 is TelegramMediaWidget })
+            message.media.contains(where: { $0 is PhnogramMediaWidget })
         }) else {
             return
         }

@@ -119,7 +119,7 @@ public enum VideoLibraryMediaResourceConversion: EnginePostboxCoding, Equatable 
     }
 }
 
-public final class VideoLibraryMediaResource: TelegramMediaResource {
+public final class VideoLibraryMediaResource: PhnogramMediaResource {
     public let localIdentifier: String
     public let conversion: VideoLibraryMediaResourceConversion
     
@@ -178,7 +178,7 @@ public struct LocalFileVideoMediaResourceId {
     }
 }
 
-public final class LocalFileVideoMediaResource: TelegramMediaResource {
+public final class LocalFileVideoMediaResource: PhnogramMediaResource {
     public var size: Int64? {
         return nil
     }
@@ -249,7 +249,7 @@ public struct LocalFileAudioMediaResourceId {
     }
 }
 
-public final class LocalFileAudioMediaResource: TelegramMediaResource {
+public final class LocalFileAudioMediaResource: PhnogramMediaResource {
     public var size: Int64? {
         return nil
     }
@@ -327,7 +327,7 @@ public enum MediaImageFormat: Int32 {
     case jxl
 }
 
-public class PhotoLibraryMediaResource: TelegramMediaResource {
+public class PhotoLibraryMediaResource: PhnogramMediaResource {
     public var size: Int64? {
         return nil
     }
@@ -432,7 +432,7 @@ public struct LocalFileGifMediaResourceId {
     }
 }
 
-public final class LocalFileGifMediaResource: TelegramMediaResource {
+public final class LocalFileGifMediaResource: PhnogramMediaResource {
     public var size: Int64? {
         return nil
     }
@@ -485,7 +485,7 @@ public struct BundleResourceId {
     }
 }
 
-public class BundleResource: TelegramMediaResource {
+public class BundleResource: PhnogramMediaResource {
     public var size: Int64? {
         return nil
     }

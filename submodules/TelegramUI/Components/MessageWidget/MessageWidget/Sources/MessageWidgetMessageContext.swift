@@ -42,7 +42,7 @@ public struct MessageWidgetContext: Hashable {
     /// An inline result shown before it is sent (sdk-v1 §2.16).
     public var isPreview: Bool
     /// The client has Gram Wallet for this user (sdk-v1 §2.18, §5.13; widget-sandbox v0.5.0): the widget gets
-    /// `TelegramWidget.wallet` where it may ask the bot.
+    /// `PhnogramWidget.wallet` where it may ask the bot.
     public var wallet: Bool
 
     public init(isCopy: Bool = false, canQuery: Bool = false, backgroundQuery: Bool = false, chatType: MessageWidgetChatType? = nil, viewer: MessageWidgetViewer? = nil, isPreview: Bool = false, wallet: Bool = false) {

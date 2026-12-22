@@ -34,7 +34,7 @@ func _internal_updateGlobalPrivacySettings(account: Account) -> Signal<Never, No
                     nonContactChatsPrivacy = .everybody
                 }
                 
-                let disallowedGifts = TelegramDisallowedGifts(apiDisallowedGifts: disallowedStarGifts)
+                let disallowedGifts = PhnogramDisallowedGifts(apiDisallowedGifts: disallowedStarGifts)
                 
                 globalSettings = GlobalPrivacySettings(
                     automaticallyArchiveAndMuteNonContacts: automaticallyArchiveAndMuteNonContacts,
@@ -230,10 +230,10 @@ func _internal_requestAccountPrivacySettings(account: Account) -> Signal<Account
         
         var peers: [SelectivePrivacyPeer] = []
         for user in apiUsers {
-            peers.append(SelectivePrivacyPeer(peer: TelegramUser(user: user), participantCount: nil))
+            peers.append(SelectivePrivacyPeer(peer: PhnogramUser(user: user), participantCount: nil))
         }
         for chat in apiChats {
-            if let peer = parseTelegramGroupOrChannel(chat: chat) {
+            if let peer = parsePhnogramGroupOrChannel(chat: chat) {
                 var participantCount: Int32? = nil
                 switch chat {
                     case let .channel(channelData):
@@ -270,7 +270,7 @@ func _internal_requestAccountPrivacySettings(account: Account) -> Signal<Account
                 nonContactChatsPrivacy = .everybody
             }
             
-            let disallowedGifts = TelegramDisallowedGifts(apiDisallowedGifts: disallowedStarGifts)
+            let disallowedGifts = PhnogramDisallowedGifts(apiDisallowedGifts: disallowedStarGifts)
             
             globalSettings = GlobalPrivacySettings(
                 automaticallyArchiveAndMuteNonContacts: automaticallyArchiveAndMuteNonContacts,

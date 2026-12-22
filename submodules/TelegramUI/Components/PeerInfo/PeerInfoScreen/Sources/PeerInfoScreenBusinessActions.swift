@@ -17,7 +17,7 @@ extension PeerInfoScreenNode {
             return
         }
         
-        var businessHours: TelegramBusinessHours?
+        var businessHours: PhnogramBusinessHours?
         if let cachedData = cachedData as? CachedUserData {
             businessHours = cachedData.businessHours
         }
@@ -97,7 +97,7 @@ extension PeerInfoScreenNode {
             return
         }
         
-        var businessLocation: TelegramBusinessLocation?
+        var businessLocation: PhnogramBusinessLocation?
         if let cachedData = cachedData as? CachedUserData {
             businessLocation = cachedData.businessLocation
         }

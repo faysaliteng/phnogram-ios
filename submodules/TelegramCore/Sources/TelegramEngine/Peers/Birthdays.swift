@@ -4,7 +4,7 @@ import SwiftSignalKit
 internal import TelegramApi
 import MtProtoKit
 
-public final class TelegramBirthday: Codable, Equatable {
+public final class PhnogramBirthday: Codable, Equatable {
     private enum CodingKeys: String, CodingKey {
         case day
         case month
@@ -37,7 +37,7 @@ public final class TelegramBirthday: Codable, Equatable {
         try container.encodeIfPresent(self.year, forKey: .year)
     }
     
-    public static func ==(lhs: TelegramBirthday, rhs: TelegramBirthday) -> Bool {
+    public static func ==(lhs: PhnogramBirthday, rhs: PhnogramBirthday) -> Bool {
         if lhs === rhs {
             return true
         }
@@ -56,7 +56,7 @@ public final class TelegramBirthday: Codable, Equatable {
     }
 }
 
-extension TelegramBirthday {
+extension PhnogramBirthday {
     convenience init(apiBirthday: Api.Birthday) {
         switch apiBirthday {
         case let .birthday(birthdayData):
@@ -89,7 +89,7 @@ private final class AccountBirthdayRequestDependencyTag: NetworkRequestDependenc
     }
 }
 
-func _internal_updateBirthday(account: Account, birthday: TelegramBirthday?) -> Signal<Never, UpdateBirthdayError> {
+func _internal_updateBirthday(account: Account, birthday: PhnogramBirthday?) -> Signal<Never, UpdateBirthdayError> {
     var flags: Int32 = 0
     if let _ = birthday {
         flags |= (1 << 0)
@@ -131,7 +131,7 @@ func managedContactBirthdays(stateManager: AccountStateManager) -> Signal<Never,
                 let (contactBirthdays, users) = (contactBirthdaysData.contacts, contactBirthdaysData.users)
                 updatePeers(transaction: transaction, accountPeerId: stateManager.accountPeerId, peers: AccumulatedPeers(users: users))
                 
-                var birthdays: [EnginePeer.Id: TelegramBirthday] = [:]
+                var birthdays: [EnginePeer.Id: PhnogramBirthday] = [:]
                 for contactBirthday in contactBirthdays {
                     if case let .contactBirthday(contactBirthdayData) = contactBirthday {
                         let (contactId, birthday) = (contactBirthdayData.contactId, contactBirthdayData.birthday)
@@ -139,7 +139,7 @@ func managedContactBirthdays(stateManager: AccountStateManager) -> Signal<Never,
                         if peerId == stateManager.accountPeerId {
                             continue
                         }
-                        birthdays[peerId] = TelegramBirthday(apiBirthday: birthday)
+                        birthdays[peerId] = PhnogramBirthday(apiBirthday: birthday)
                     }
                 }
                 stateManager.modifyContactBirthdays({ _ in

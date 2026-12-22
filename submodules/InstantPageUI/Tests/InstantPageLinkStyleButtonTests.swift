@@ -32,7 +32,7 @@ final class InstantPageLinkStyleButtonTests: XCTestCase {
         let result = attributedStringForRichText(linkButton(action: .url("https://phnogram.com")), styleStack: makeParagraphStyleStack())
 
         XCTAssertEqual(result.string, "Open")
-        let url = attribute(result, TelegramTextAttributes.URL) as? InstantPageUrlItem
+        let url = attribute(result, PhnogramTextAttributes.URL) as? InstantPageUrlItem
         XCTAssertEqual(url?.url, "https://phnogram.com")
         XCTAssertNil(attribute(result, InstantPageButtonActionAttribute))
         XCTAssertNil(attribute(result, InstantPageInlineButtonAttribute))
@@ -48,7 +48,7 @@ final class InstantPageLinkStyleButtonTests: XCTestCase {
         XCTAssertEqual(result.string, "Open")
         let item = attribute(result, InstantPageButtonActionAttribute) as? InstantPageButtonActionItem
         XCTAssertEqual(item?.button.action, action)
-        XCTAssertNil(attribute(result, TelegramTextAttributes.URL))
+        XCTAssertNil(attribute(result, PhnogramTextAttributes.URL))
         XCTAssertNil(attribute(result, InstantPageInlineButtonAttribute))
     }
 
@@ -58,7 +58,7 @@ final class InstantPageLinkStyleButtonTests: XCTestCase {
         let result = attributedStringForRichText(linkButton(action: .disabled), styleStack: makeParagraphStyleStack())
 
         XCTAssertEqual(result.string, "Open")
-        XCTAssertNil(attribute(result, TelegramTextAttributes.URL))
+        XCTAssertNil(attribute(result, PhnogramTextAttributes.URL))
         XCTAssertNil(attribute(result, InstantPageButtonActionAttribute))
         // Body colour, not link colour: `.link(false)` was never pushed.
         XCTAssertEqual(result.attribute(.foregroundColor, at: 0, effectiveRange: nil) as? UIColor, UIColor.black)
@@ -158,7 +158,7 @@ final class InstantPageLinkStyleButtonTests: XCTestCase {
             styleStack: makeAccentEqualsTextStyleStack()
         )
         XCTAssertNil(self.underlineStyle(result))
-        XCTAssertNotNil(attribute(result, TelegramTextAttributes.URL))
+        XCTAssertNotNil(attribute(result, PhnogramTextAttributes.URL))
     }
 
     /// Several emoji, and the whitespace between them, still count as emoji-only.

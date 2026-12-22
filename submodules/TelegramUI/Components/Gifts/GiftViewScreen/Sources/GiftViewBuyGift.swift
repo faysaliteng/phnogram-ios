@@ -230,7 +230,7 @@ public func buyStarGiftImpl(
     if skipConfirmation {
         action(acceptedPrice?.currency ?? .stars, message ?? GiftMessageScreen.Result(hideName: true, text: nil, entities: nil), {})
     } else {
-        let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: recipientPeerId))
+        let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: recipientPeerId))
         |> deliverOnMainQueue).start(next: { peer in
             guard let peer, let controller = getController() else {
                 return

@@ -18,7 +18,7 @@ func secureIdPassportCaptureIntent(_ type: SecureIdAttachmentMenuType) -> Passpo
     }
 }
 
-func presentSecureIdAttachmentMenu(context: AccountContext, present: @escaping (ViewController) -> Void, validLayout: ContainerViewLayout, type: SecureIdAttachmentMenuType, recognizeDocumentData: Bool, completion: @escaping ([TelegramMediaResource], SecureIdRecognizedDocumentData?) -> Void) {
+func presentSecureIdAttachmentMenu(context: AccountContext, present: @escaping (ViewController) -> Void, validLayout: ContainerViewLayout, type: SecureIdAttachmentMenuType, recognizeDocumentData: Bool, completion: @escaping ([PhnogramMediaResource], SecureIdRecognizedDocumentData?) -> Void) {
     guard context.routesToChatMediaEditorV2(.passport) else {
         presentLegacySecureIdAttachmentMenu(context: context, present: present, validLayout: validLayout, type: type, recognizeDocumentData: recognizeDocumentData, completion: completion)
         return

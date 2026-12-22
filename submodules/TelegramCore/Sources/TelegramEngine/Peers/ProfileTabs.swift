@@ -4,7 +4,7 @@ import SwiftSignalKit
 internal import TelegramApi
 import MtProtoKit
 
-func _internal_setMainProfileTab(account: Account, peerId: PeerId, tab: TelegramProfileTab) -> Signal<Never, NoError> {
+func _internal_setMainProfileTab(account: Account, peerId: PeerId, tab: PhnogramProfileTab) -> Signal<Never, NoError> {
     return account.postbox.loadedPeerWithId(peerId)
     |> mapToSignal { peer in
         return account.postbox.transaction { transaction -> Signal<Never, NoError> in

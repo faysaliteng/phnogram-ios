@@ -28,7 +28,7 @@ final class PeerInfoNavigationItemsTests: XCTestCase {
         XCTAssertTrue(zip(first, navigationItem.rightBarButtonItems ?? []).allSatisfy { $0 === $1 })
     }
 
-    // Telegram's bar draws `rightBarButtonItems[0]` leftmost (`navigationBarContent` reverses them; ItemList's
+    // Phnogram's bar draws `rightBarButtonItems[0]` leftmost (`navigationBarContent` reverses them; ItemList's
     // [search, Edit] keeps Edit outermost): [post story][Edit] is listed as the profile lists it.
     func test_rightItems_leftmostFirst_asTheBarDrawsThem() {
         let items = PeerInfoNavigationItems(slotNode: ASDisplayNode())

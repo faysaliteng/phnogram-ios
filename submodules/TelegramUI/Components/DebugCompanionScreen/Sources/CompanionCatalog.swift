@@ -7,7 +7,7 @@ import CompanionRenderer
 
 struct CompanionOption {
     let name: String
-    let file: TelegramMediaFile
+    let file: PhnogramMediaFile
     let message: Message
 
     var title: String {
@@ -86,7 +86,7 @@ final class CompanionCatalog {
             var files: [String: CompanionOption] = [:]
             for message in self.messages.values.sorted(by: { $0.id.id > $1.id.id }) {
                 for media in message.media {
-                    guard let file = media as? TelegramMediaFile, let name = file.fileName,
+                    guard let file = media as? PhnogramMediaFile, let name = file.fileName,
                         name.lowercased().hasSuffix(".glb"), files[name] == nil else { continue }
                     files[name] = CompanionOption(name: name, file: file, message: message)
                 }

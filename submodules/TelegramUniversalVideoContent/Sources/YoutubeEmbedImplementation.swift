@@ -413,7 +413,7 @@ public struct YoutubeEmbedStoryboardMediaResourceId {
     }
 }
 
-public class YoutubeEmbedStoryboardMediaResource: TelegramMediaResource {
+public class YoutubeEmbedStoryboardMediaResource: PhnogramMediaResource {
     public let videoId: String
     public let storyboardId: Int32
     public let url: String
@@ -495,7 +495,7 @@ public func fetchYoutubeEmbedStoryboardResource(resource: YoutubeEmbedStoryboard
 
 private func youtubeEmbedStoryboardData(account: Account, resource: YoutubeEmbedStoryboardMediaResource) -> Signal<Data?, NoError> {
     return Signal<Data?, NoError> { subscriber in
-        let dataDisposable = TelegramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(resource), representation: YoutubeEmbedStoryboardMediaResourceRepresentation(), complete: true).start(next: { next in
+        let dataDisposable = PhnogramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(resource), representation: YoutubeEmbedStoryboardMediaResourceRepresentation(), complete: true).start(next: { next in
             if next.availableSize != 0 {
                 subscriber.putNext(next.availableSize == 0 ? nil : try? Data(contentsOf: URL(fileURLWithPath: next.path), options: []))
             }

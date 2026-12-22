@@ -119,17 +119,17 @@ private final class VisualMediaItemNode: ASDisplayNode {
                     if let (item, _, _, _) = self.item {
                         var media: EngineRawMedia?
                         for value in item.message.effectiveMedia {
-                            if let image = value as? TelegramMediaImage {
+                            if let image = value as? PhnogramMediaImage {
                                 media = image
                                 break
-                            } else if let file = value as? TelegramMediaFile {
+                            } else if let file = value as? PhnogramMediaFile {
                                 media = file
                                 break
                             }
                         }
                         
                         if let media = media {
-                            if let file = media as? TelegramMediaFile {
+                            if let file = media as? PhnogramMediaFile {
                                 if isMediaStreamable(message: EngineMessage(item.message), media: file) {
                                     self.interaction.openMessage(item.message)
                                 } else {
@@ -152,16 +152,16 @@ private final class VisualMediaItemNode: ASDisplayNode {
 
         var media: EngineRawMedia?
         for value in message.effectiveMedia {
-            if let image = value as? TelegramMediaImage {
+            if let image = value as? PhnogramMediaImage {
                 media = image
                 break
-            } else if let file = value as? TelegramMediaFile {
+            } else if let file = value as? PhnogramMediaFile {
                 media = file
                 break
             }
         }
         
-        if let resourceStatus = self.resourceStatus, let file = media as? TelegramMediaFile {
+        if let resourceStatus = self.resourceStatus, let file = media as? PhnogramMediaFile {
             switch resourceStatus {
             case .Fetching:
                 messageMediaFileCancelInteractiveFetch(context: self.context, messageId: message.id, file: file)
@@ -184,16 +184,16 @@ private final class VisualMediaItemNode: ASDisplayNode {
         self.theme = theme
         var media: EngineRawMedia?
         for value in item.message.effectiveMedia {
-            if let image = value as? TelegramMediaImage {
+            if let image = value as? PhnogramMediaImage {
                 media = image
                 break
-            } else if let file = value as? TelegramMediaFile {
+            } else if let file = value as? PhnogramMediaFile {
                 media = file
                 break
             }
         }
         
-        if let file = media as? TelegramMediaFile, file.isAnimated, self.context.sharedContext.energyUsageSettings.autoplayGif {
+        if let file = media as? PhnogramMediaFile, file.isAnimated, self.context.sharedContext.energyUsageSettings.autoplayGif {
             if self.gifVideoLayer == nil {
                 let gifVideoLayer = GifVideoLayer(context: self.context, batchVideoContext: self.videoContext, userLocation: .peer(item.message.id.peerId), file: FileMediaReference.message(message: MessageReference(item.message), media: file), synchronousLoad: false)
                 self.gifVideoLayer = gifVideoLayer
@@ -208,7 +208,7 @@ private final class VisualMediaItemNode: ASDisplayNode {
         
         if let media = media, (self.item?.1 == nil || !media.isEqual(to: self.item!.1!)) {
             var mediaDimensions: CGSize?
-            if let image = media as? TelegramMediaImage, let largestSize = largestImageRepresentation(image.representations)?.dimensions {
+            if let image = media as? PhnogramMediaImage, let largestSize = largestImageRepresentation(image.representations)?.dimensions {
                 mediaDimensions = largestSize.cgSize
                
                 self.imageNode.setSignal(mediaGridMessagePhoto(account: context.account, userLocation: .peer(item.message.id.peerId), photoReference: .message(message: MessageReference(item.message), media: image), fullRepresentationSize: CGSize(width: 300.0, height: 300.0), synchronousLoad: synchronousLoad), attemptSynchronously: synchronousLoad, dispatchOnDisplayLink: true)
@@ -219,7 +219,7 @@ private final class VisualMediaItemNode: ASDisplayNode {
                 })
                 self.mediaBadgeNode.isHidden = true
                 self.resourceStatus = nil
-            } else if let file = media as? TelegramMediaFile, file.isVideo {
+            } else if let file = media as? PhnogramMediaFile, file.isVideo {
                 mediaDimensions = file.dimensions?.cgSize
                 self.imageNode.setSignal(mediaGridMessageVideo(postbox: context.account.postbox, userLocation: .peer(item.message.id.peerId), videoReference: .message(message: MessageReference(item.message), media: file), synchronousLoad: synchronousLoad, autoFetchFullSizeThumbnail: true), attemptSynchronously: synchronousLoad)
                 
@@ -426,7 +426,7 @@ private final class VisualMediaItem {
         var aspectRatio: CGFloat = 1.0
         var dimensions = CGSize(width: 100.0, height: 100.0)
         for media in message.effectiveMedia {
-            if let file = media as? TelegramMediaFile {
+            if let file = media as? PhnogramMediaFile {
                 if let dimensionsValue = file.dimensions, dimensions.height > 1 {
                     dimensions = dimensionsValue.cgSize
                     aspectRatio = CGFloat(dimensionsValue.width) / CGFloat(dimensionsValue.height)
@@ -727,7 +727,7 @@ final class PeerInfoGifPaneNode: ASDisplayNode, PeerInfoPaneNode, ASScrollViewDe
         })
 
         self.statusPromise.set(context.engine.data.subscribe(
-            TelegramEngine.EngineData.Item.Messages.MessageCount(peerId: peerId, threadId: chatLocation.threadId, tag: tagMaskForType(self.contentType))
+            PhnogramEngine.EngineData.Item.Messages.MessageCount(peerId: peerId, threadId: chatLocation.threadId, tag: tagMaskForType(self.contentType))
         )
         |> map { count -> PeerInfoStatusData? in
             let count: Int = count ?? 0

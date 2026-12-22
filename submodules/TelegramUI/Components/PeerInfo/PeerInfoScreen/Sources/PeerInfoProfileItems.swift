@@ -236,7 +236,7 @@ func infoItems(
                     birthdayAction = { node, _ in
                         birthdayContextAction(node, nil, nil)
                     }
-                } else if isBirthdayToday && cachedData.disallowedGifts != TelegramDisallowedGifts.All {
+                } else if isBirthdayToday && cachedData.disallowedGifts != PhnogramDisallowedGifts.All {
                     birthdayAction = { _, _ in
                         interaction.openPremiumGift()
                     }
@@ -1125,7 +1125,7 @@ func editingItems(data: PeerInfoScreenData?, boostStatus: ChannelBoostStatus?, s
                 }))
                 
                 if user.photo.first?.isPersonal == true || state.updatingAvatar != nil {
-                    var representation: TelegramMediaImageRepresentation?
+                    var representation: PhnogramMediaImageRepresentation?
                     var originalIsVideo: Bool?
                     if let cachedData = data.cachedData as? CachedUserData, case let .known(photo) = cachedData.photo {
                         representation = photo?.representationForDisplayAtSize(PixelDimensions(width: 28, height: 28))

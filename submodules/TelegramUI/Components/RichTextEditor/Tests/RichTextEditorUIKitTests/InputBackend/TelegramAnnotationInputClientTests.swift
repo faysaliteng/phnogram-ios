@@ -9,15 +9,15 @@ import RichTextEditorCore
 /// exercises the `iOS 13.0` client/canvas.
 @available(iOS 16.0, *)
 @MainActor
-final class TelegramAnnotationInputClientTests: XCTestCase {
+final class PhnogramAnnotationInputClientTests: XCTestCase {
     private func makeClient(_ texts: [String] = ["hello wrold today"], width: CGFloat = 300)
-        -> (DocumentCanvasView, TelegramAnnotationInputClient) {
+        -> (DocumentCanvasView, PhnogramAnnotationInputClient) {
         let v = DocumentCanvasView()
         v.setParagraphs(texts.enumerated().map {
             ParagraphBlock(id: BlockID("p\($0.offset)"), runs: [TextRun(text: $0.element)])
         }, width: width)
         v.frame = CGRect(x: 0, y: 0, width: width, height: 400); v.layoutIfNeeded()
-        return (v, TelegramAnnotationInputClient(canvas: v))
+        return (v, PhnogramAnnotationInputClient(canvas: v))
     }
 
     // MARK: annotatedSubstring
@@ -406,7 +406,7 @@ final class TelegramAnnotationInputClientTests: XCTestCase {
     /// observable presentation pass that does not exist.
     ///
     /// HONEST NOTE on what `recorder.invalidations.isEmpty` actually proves: it is a STRUCTURAL
-    /// guarantee, not a runtime one. `TelegramAnnotationInputClient.init(canvas:)` takes no
+    /// guarantee, not a runtime one. `PhnogramAnnotationInputClient.init(canvas:)` takes no
     /// `RichTextInputPresentationClient`, and nothing on `DocumentCanvasView` holds or forwards to one
     /// (grepped: zero hits for `presentationClient` under `Canvas/` or `InputBackend/Clients/`) — so no
     /// change to any of the seven method bodies could ever make this recorder non-empty; the client has

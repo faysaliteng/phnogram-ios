@@ -2,10 +2,10 @@
 import XCTest
 import RichTextEditorDifferentialHarness
 
-/// Task 9a, Step 5 — **the vendored decoder and the vendored corpus agree, before any Telegram code
+/// Task 9a, Step 5 — **the vendored decoder and the vendored corpus agree, before any Phnogram code
 /// exists.**
 ///
-/// Nothing in this file is Telegram-specific and nothing in it touches the editor. It exists to
+/// Nothing in this file is Phnogram-specific and nothing in it touches the editor. It exists to
 /// prove three things at once, all of which are prerequisites for Tasks 9b-9d:
 ///
 /// 1. The Objective-C harness target **compiles, links and is callable from Swift** on the

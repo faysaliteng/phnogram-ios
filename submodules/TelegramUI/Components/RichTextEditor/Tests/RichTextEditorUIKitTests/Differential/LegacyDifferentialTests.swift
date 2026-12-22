@@ -9,7 +9,7 @@ import RichTextEditorDifferentialHarness
 ///
 /// Each test takes one corpus file, runs every scenario in it through the vendored
 /// `IDTextInputDifferentialRunner` (which builds three hosts — stock `UITextView`, and two
-/// independently constructed Telegram editors — and drives all three through the vendored
+/// independently constructed Phnogram editors — and drives all three through the vendored
 /// transaction list), and compares the resulting snapshots with the vendored comparator.
 ///
 /// Four things about how the comparison is invoked are load-bearing and none of them is cosmetic.
@@ -19,8 +19,8 @@ import RichTextEditorDifferentialHarness
 /// `leftValue == rightValue || [leftValue isEqual:rightValue]`, and **`nil == nil` is TRUE** — so a
 /// field absent from BOTH snapshots is reported as agreement on something nobody measured. A field
 /// absent from only one side is not safe either: the comparator returns on the FIRST inequality, so
-/// one permanently-differing field at snapshot 0 masks every later snapshot. `IDTelegramComparable-
-/// Fields()` subtracts the two fields a Telegram host cannot sample (`storageMutationTrace`,
+/// one permanently-differing field at snapshot 0 masks every later snapshot. `IDPhnogramComparable-
+/// Fields()` subtracts the two fields a Phnogram host cannot sample (`storageMutationTrace`,
 /// `traits`), each of which carries a stated reason. Passing the unfiltered list makes the run fail
 /// immediately and confusingly — pinned by `test_theUnfilteredFieldListFailsAtTheFirstSnapshotOnADeclinedField`.
 ///
@@ -41,11 +41,11 @@ final class LegacyDifferentialTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        TelegramDifferentialInputFactory.install()
+        PhnogramDifferentialInputFactory.install()
     }
 
     override func tearDown() {
-        TelegramDifferentialInputFactory.uninstall()
+        PhnogramDifferentialInputFactory.uninstall()
         super.tearDown()
     }
 
@@ -83,7 +83,7 @@ final class LegacyDifferentialTests: XCTestCase {
     /// from the running process's own file handles).
     ///
     /// A run on the beta would decode the corpus happily and then report **stock UIKit's** changes
-    /// as Telegram's. Every number this oracle produced would be wrong in a direction nobody would
+    /// as Phnogram's. Every number this oracle produced would be wrong in a direction nobody would
     /// question.
     ///
     /// So it is asserted from INSIDE the process, where the truth is available, and it **fails
@@ -116,7 +116,7 @@ final class LegacyDifferentialTests: XCTestCase {
             Two iOS 26.5 runtimes share the identifier com.apple.CoreSimulator.SimRuntime.iOS-26-5 on \
             this host (23F73 and the beta 23F5069b), and a device.plist records only the identifier, \
             so the wrong one can be booted without any outward sign. On the wrong build this oracle \
-            reports STOCK UIKIT's behaviour changes as Telegram's.
+            reports STOCK UIKIT's behaviour changes as Phnogram's.
             """)
     }
 
@@ -228,7 +228,7 @@ final class LegacyDifferentialTests: XCTestCase {
     // MARK: - Step 2b, proved rather than asserted
 
     /// The unfiltered field list is not merely untidy — it fails, at snapshot 0, on `traits`, and
-    /// masks every later field of the scenario. This pins the reason `IDTelegramComparableFields()`
+    /// masks every later field of the scenario. This pins the reason `IDPhnogramComparableFields()`
     /// exists, so that a future reader who "simplifies" the call site sees what they are undoing.
     func test_theUnfilteredFieldListFailsAtTheFirstSnapshotOnADeclinedField() throws {
         let scenario = try DifferentialCorpus.firstScenario(inFile: "ime-ios26.5-v1")
@@ -236,7 +236,7 @@ final class LegacyDifferentialTests: XCTestCase {
             .run(scenario, order: .stockReferenceMinimal)
 
         XCTAssertTrue(scenario.comparisonFields.contains("traits"))
-        XCTAssertFalse(IDTelegramComparableFields(scenario.comparisonFields).contains("traits"))
+        XCTAssertFalse(IDPhnogramComparableFields(scenario.comparisonFields).contains("traits"))
 
         let unfiltered = IDCompareTextInputSnapshots(result.stockSnapshots,
                                                      result.referenceSnapshots,
@@ -275,7 +275,7 @@ final class LegacyDifferentialTests: XCTestCase {
             }
             checkpointCount += result.stockSnapshots.count
 
-            let fields = IDTelegramComparableFields(scenario.comparisonFields)
+            let fields = IDPhnogramComparableFields(scenario.comparisonFields)
             for field in fields {
                 comparedTriples += 3
                 let differences = IDCompareTextInputSnapshotTriplet(
@@ -318,7 +318,7 @@ final class LegacyDifferentialTests: XCTestCase {
                   actual   : \(actual.isEmpty ? "<unreadable>" : actual)
                 \(Self.runtimeBuildDiagnostics())
                 This is a hard failure and never a skip: on the wrong build the oracle reports stock \
-                UIKit's own behaviour changes as Telegram's, and a skipped differential run reads as \
+                UIKit's own behaviour changes as Phnogram's, and a skipped differential run reads as \
                 a pass in every summary that matters.
                 """)
             throw NSError(domain: "RichTextEditorDifferentialTests", code: 6, userInfo: [
@@ -336,12 +336,12 @@ final class LegacyDifferentialTests: XCTestCase {
                         comparedTriples: Int,
                         observed: [ObservedDifference],
                         executionFailures: [String]) {
-        let family = scenarios.first.map { TelegramDifferentialExpectations.name(of: $0.family) } ?? "?"
+        let family = scenarios.first.map { PhnogramDifferentialExpectations.name(of: $0.family) } ?? "?"
 
-        var explained: [(ObservedDifference, TelegramDifferentialExpectation)] = []
+        var explained: [(ObservedDifference, PhnogramDifferentialExpectation)] = []
         var unexplained: [ObservedDifference] = []
         for difference in observed {
-            if let entry = TelegramDifferentialExpectations.expectation(for: difference) {
+            if let entry = PhnogramDifferentialExpectations.expectation(for: difference) {
                 explained.append((difference, entry))
             } else {
                 unexplained.append(difference)

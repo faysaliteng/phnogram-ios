@@ -98,29 +98,29 @@ private func matchPhoneNumbers(_ lhs: String, _ rhs: String) -> Bool {
     }
 }
 
-func matchingCloudContacts(postbox: Postbox, contacts: [MatchingDeviceContact]) -> Signal<[(String, TelegramUser)], NoError> {
-    return postbox.transaction { transaction -> [(String, TelegramUser)] in
+func matchingCloudContacts(postbox: Postbox, contacts: [MatchingDeviceContact]) -> Signal<[(String, PhnogramUser)], NoError> {
+    return postbox.transaction { transaction -> [(String, PhnogramUser)] in
         return matchingCloudContacts(transaction: transaction, contacts: contacts)
     }
 }
 
-/// The Telegram users a device contact Siri picked stands for, strongest link first: the
-/// contact's own Telegram link, then whom contact sync imported each of its numbers as, then the
+/// The Phnogram users a device contact Siri picked stands for, strongest link first: the
+/// contact's own Phnogram link, then whom contact sync imported each of its numbers as, then the
 /// contacts whose phone matches one of its numbers by digits.
 ///
 /// The import record is the only way to place a number saved in national format ("600 00 00 00"
 /// for +34 600 00 00 00): it carries no country code, so the comparison of digits can never match
-/// it to the international number a Telegram user has. The digits still run on every number: they
+/// it to the international number a Phnogram user has. The digits still run on every number: they
 /// are all there is when sync has no record (sync off, not run yet), and they follow a number's
 /// current owner, while a record is rewritten only when the device contact changes. When the two
 /// disagree (the person the contact was imported as has moved to another number and someone else
 /// now holds this one) both are offered and Siri asks. Deleting a contact leaves its record
 /// behind, so a record counts only while its user is still a contact, the same bound the digits
 /// have.
-func matchingCloudContacts(transaction: Transaction, contacts: [MatchingDeviceContact]) -> [(String, TelegramUser)] {
-    var result: [(String, TelegramUser)] = []
+func matchingCloudContacts(transaction: Transaction, contacts: [MatchingDeviceContact]) -> [(String, PhnogramUser)] {
+    var result: [(String, PhnogramUser)] = []
     var matchingIds = Set<EnginePeer.Id>()
-    func add(_ stableId: String, _ peer: TelegramUser) {
+    func add(_ stableId: String, _ peer: PhnogramUser) {
         if matchingIds.insert(peer.id).inserted {
             result.append((stableId, peer))
         }
@@ -128,20 +128,20 @@ func matchingCloudContacts(transaction: Transaction, contacts: [MatchingDeviceCo
     let contactPeerIds = transaction.getContactPeerIds()
 
     for contact in contacts {
-        if let peerId = contact.peerId, let peer = transaction.getPeer(peerId) as? TelegramUser {
+        if let peerId = contact.peerId, let peer = transaction.getPeer(peerId) as? PhnogramUser {
             add(contact.stableId, peer)
         }
     }
     for contact in contacts {
         for phoneNumber in contact.phoneNumbers {
-            if let peerId = deviceContactImportedPeerId(transaction: transaction, number: DeviceContactNormalizedPhoneNumber(rawValue: phoneNumber)), contactPeerIds.contains(peerId), let peer = transaction.getPeer(peerId) as? TelegramUser {
+            if let peerId = deviceContactImportedPeerId(transaction: transaction, number: DeviceContactNormalizedPhoneNumber(rawValue: phoneNumber)), contactPeerIds.contains(peerId), let peer = transaction.getPeer(peerId) as? PhnogramUser {
                 add(contact.stableId, peer)
             }
         }
     }
     let cleanPhoneNumbers = contacts.map { $0.phoneNumbers.map(cleanPhoneNumber) }
     outer: for peerId in contactPeerIds {
-        if let peer = transaction.getPeer(peerId) as? TelegramUser, let peerPhoneNumber = peer.phone {
+        if let peer = transaction.getPeer(peerId) as? PhnogramUser, let peerPhoneNumber = peer.phone {
             for (contact, phoneNumbers) in zip(contacts, cleanPhoneNumbers) {
                 for phoneNumber in phoneNumbers {
                     if matchPhoneNumbers(phoneNumber, peerPhoneNumber) {
@@ -156,9 +156,9 @@ func matchingCloudContacts(transaction: Transaction, contacts: [MatchingDeviceCo
     return result
 }
 
-func matchingCloudContact(postbox: Postbox, peerId: PeerId) -> Signal<TelegramUser?, NoError> {
-    return postbox.transaction { transaction -> TelegramUser? in
-        if let user = transaction.getPeer(peerId) as? TelegramUser {
+func matchingCloudContact(postbox: Postbox, peerId: PeerId) -> Signal<PhnogramUser?, NoError> {
+    return postbox.transaction { transaction -> PhnogramUser? in
+        if let user = transaction.getPeer(peerId) as? PhnogramUser {
             return user
         } else {
             return nil
@@ -167,7 +167,7 @@ func matchingCloudContact(postbox: Postbox, peerId: PeerId) -> Signal<TelegramUs
 }
 
 @available(iOSApplicationExtension 10.0, iOS 10.0, *)
-func personWithUser(stableId: String, user: TelegramUser) -> INPerson {
+func personWithUser(stableId: String, user: PhnogramUser) -> INPerson {
     var nameComponents = PersonNameComponents()
     nameComponents.givenName = user.firstName
     nameComponents.familyName = user.lastName
@@ -187,7 +187,7 @@ func personWithUser(stableId: String, user: TelegramUser) -> INPerson {
 /// group or channel by its title (its handle is the public @username when it has one).
 @available(iOSApplicationExtension 10.0, iOS 10.0, *)
 func personWithPeer(stableId: String, peer: Peer) -> INPerson {
-    if let user = peer as? TelegramUser {
+    if let user = peer as? PhnogramUser {
         return personWithUser(stableId: stableId, user: user)
     }
     let personHandle = INPersonHandle(value: peer.addressName.flatMap { "@\($0)" } ?? peer.debugDisplayTitle, type: .unknown)

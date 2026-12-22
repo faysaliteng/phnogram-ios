@@ -1371,7 +1371,7 @@ ID_DEFINE_SCALAR_TRAIT_SETTER(BOOL, AllowsNumberPadPopover, _allowsNumberPadPopo
 /// `-[UITextSelectionDisplayInteraction _trackingViewportDidLayout:]` observes and answers with
 /// `_updateSelectionIfNeeded`, inside the commit. A text input that draws its own canvas posts
 /// nothing, so only the timer is left. (The classes and selectors on that rescue path are named in
-/// the test and in the telegram-ios notes; this file is source-scanned and may not spell them.)
+/// the test and in the phnogram-ios notes; this file is source-scanned and may not spell them.)
 ///
 /// Measured before this call existed: a synchronous `-insertText:` advanced `caretRectForPosition:`
 /// by 16pt and left the cursor view's frame exactly where it was, and one `-layoutManagedSubviews`

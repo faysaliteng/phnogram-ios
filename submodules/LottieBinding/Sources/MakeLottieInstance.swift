@@ -2,7 +2,7 @@ import Foundation
 import CoreGraphics
 import TLottieBinding
 
-/// Telegram's accept/reject policy for a Lottie animation.
+/// Phnogram's accept/reject policy for a Lottie animation.
 ///
 /// These limits are the app's, not the renderer's, so they live here rather than
 /// in the binding. The values are the ones the app has always enforced.

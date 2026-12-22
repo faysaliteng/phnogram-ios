@@ -124,7 +124,7 @@ final class BubblelessPresentationThemeTests: XCTestCase {
         XCTAssertEqual(bubble.stroke, .clear)
     }
 
-    func testBubblelessNightGetsTelegramBlue() {
+    func testBubblelessNightGetsPhnogramBlue() {
         var settings = self.off
         settings.chatBubbleSettings.bubblelessAutomaticTheme = .builtin(.night)
         let theme = self.build(settings, autoNight: true)

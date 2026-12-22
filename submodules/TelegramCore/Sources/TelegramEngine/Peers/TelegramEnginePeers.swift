@@ -30,7 +30,7 @@ public final class OpaqueChatInterfaceState {
     }
 }
 
-public final class TelegramCollectibleItemInfo: Equatable {
+public final class PhnogramCollectibleItemInfo: Equatable {
     public enum Subject: Equatable {
         case username(String)
         case phoneNumber(String)
@@ -54,7 +54,7 @@ public final class TelegramCollectibleItemInfo: Equatable {
         self.url = url
     }
     
-    public static func ==(lhs: TelegramCollectibleItemInfo, rhs: TelegramCollectibleItemInfo) -> Bool {
+    public static func ==(lhs: PhnogramCollectibleItemInfo, rhs: PhnogramCollectibleItemInfo) -> Bool {
         if lhs === rhs {
             return true
         }
@@ -83,7 +83,7 @@ public final class TelegramCollectibleItemInfo: Equatable {
     }
 }
 
-public final class TelegramResolvedMessageLink {
+public final class PhnogramResolvedMessageLink {
     public let peer: EnginePeer
     public let message: String
     public let entities: [MessageTextEntity]
@@ -95,7 +95,7 @@ public final class TelegramResolvedMessageLink {
     }
 }
 
-public enum TelegramPaidReactionPrivacy: Equatable, Codable {
+public enum PhnogramPaidReactionPrivacy: Equatable, Codable {
     case `default`
     case anonymous
     case peer(PeerId)
@@ -131,7 +131,7 @@ public enum TelegramPaidReactionPrivacy: Equatable, Codable {
     }
 }
 
-public extension TelegramEngine {
+public extension PhnogramEngine {
     enum NextUnreadChannelLocation: Equatable {
         case same
         case archived
@@ -186,7 +186,7 @@ public extension TelegramEngine {
             return _internal_toggleAddressNameActive(account: self.account, domain: domain, name: name, active: active)
         }
         
-        public func reorderAddressNames(domain: AddressNameDomain, names: [TelegramPeerUsername]) -> Signal<Void, ReorderAddressNamesError> {
+        public func reorderAddressNames(domain: AddressNameDomain, names: [PhnogramPeerUsername]) -> Signal<Void, ReorderAddressNamesError> {
             return _internal_reorderAddressNames(account: self.account, domain: domain, names: names)
         }
         
@@ -194,7 +194,7 @@ public extension TelegramEngine {
             return _internal_checkPublicChannelCreationAvailability(account: self.account, location: location)
         }
 
-        public func adminedPublicChannels(scope: AdminedPublicChannelsScope = .all) -> Signal<[TelegramAdminedPublicChannel], NoError> {
+        public func adminedPublicChannels(scope: AdminedPublicChannelsScope = .all) -> Signal<[PhnogramAdminedPublicChannel], NoError> {
             return _internal_adminedPublicChannels(account: self.account, scope: scope)
         }
         
@@ -366,15 +366,15 @@ public extension TelegramEngine {
                         guard let peer = transaction.getPeer(peerId) else {
                             continue
                         }
-                        if let user = peer as? TelegramUser {
+                        if let user = peer as? PhnogramUser {
                             if user.botInfo == nil {
                                 canManage = true
                             }
-                        } else if let _ = peer as? TelegramSecretChat {
+                        } else if let _ = peer as? PhnogramSecretChat {
                             canManage = true
-                        } else if let group = peer as? TelegramGroup {
+                        } else if let group = peer as? PhnogramGroup {
                             canManage = !group.hasBannedPermission(.banChangeInfo)
-                        } else if let channel = peer as? TelegramChannel {
+                        } else if let channel = peer as? PhnogramChannel {
                             canManage = channel.hasPermission(.changeInfo)
                         }
                         
@@ -525,11 +525,11 @@ public extension TelegramEngine {
             return ChannelAdminEventLogContext(postbox: self.account.postbox, network: self.account.network, peerId: peerId, accountPeerId: self.account.peerId)
         }
 
-        public func updateChannelMemberBannedRights(peerId: PeerId, memberId: PeerId, rights: TelegramChatBannedRights?) -> Signal<(ChannelParticipant?, RenderedChannelParticipant?, Bool), NoError> {
+        public func updateChannelMemberBannedRights(peerId: PeerId, memberId: PeerId, rights: PhnogramChatBannedRights?) -> Signal<(ChannelParticipant?, RenderedChannelParticipant?, Bool), NoError> {
             return _internal_updateChannelMemberBannedRights(account: self.account, peerId: peerId, memberId: memberId, rights: rights)
         }
 
-        public func updateDefaultChannelMemberBannedRights(peerId: PeerId, rights: TelegramChatBannedRights) -> Signal<Never, NoError> {
+        public func updateDefaultChannelMemberBannedRights(peerId: PeerId, rights: PhnogramChatBannedRights) -> Signal<Never, NoError> {
             return _internal_updateDefaultChannelMemberBannedRights(account: self.account, peerId: peerId, rights: rights)
         }
         
@@ -600,7 +600,7 @@ public extension TelegramEngine {
             return _internal_reportAntiSpamFalsePositive(account: self.account, peerId: peerId, messageId: messageId)
         }
 
-        public func requestPeerPhotos(peerId: PeerId) -> Signal<[TelegramPeerPhoto], NoError> {
+        public func requestPeerPhotos(peerId: PeerId) -> Signal<[PhnogramPeerPhoto], NoError> {
             return _internal_requestPeerPhotos(accountPeerId: self.account.peerId, postbox: self.account.postbox, network: self.account.network, peerId: peerId)
         }
 
@@ -647,7 +647,7 @@ public extension TelegramEngine {
             return _internal_fetchChannelParticipant(account: self.account, peerId: peerId, participantId: participantId)
         }
 
-        public func updateChannelAdminRights(peerId: PeerId, adminId: PeerId, rights: TelegramChatAdminRights?, rank: String?) -> Signal<(ChannelParticipant?, RenderedChannelParticipant), UpdateChannelAdminRightsError> {
+        public func updateChannelAdminRights(peerId: PeerId, adminId: PeerId, rights: PhnogramChatAdminRights?, rank: String?) -> Signal<(ChannelParticipant?, RenderedChannelParticipant), UpdateChannelAdminRightsError> {
             return _internal_updateChannelAdminRights(account: self.account, peerId: peerId, adminId: adminId, rights: rights, rank: rank)
         }
 
@@ -731,7 +731,7 @@ public extension TelegramEngine {
             return _internal_getRequestedWebViewButton(account: self.account, botId: botId, requestId: requestId)
         }
 
-        public func addChannelMembers(peerId: PeerId, memberIds: [PeerId]) -> Signal<TelegramInvitePeersResult, AddChannelMemberError> {
+        public func addChannelMembers(peerId: PeerId, memberIds: [PeerId]) -> Signal<PhnogramInvitePeersResult, AddChannelMemberError> {
             return _internal_addChannelMembers(account: self.account, peerId: peerId, memberIds: memberIds)
         }
 
@@ -788,7 +788,7 @@ public extension TelegramEngine {
             return _internal_uploadedPeerVideo(postbox: self.account.postbox, network: self.account.network, messageMediaPreuploadManager: self.account.messageMediaPreuploadManager, resource: resource._asResource())
         }
 
-        public func updatePeerPhoto(peerId: PeerId, photo: Signal<UploadedPeerPhotoData, NoError>?, video: Signal<UploadedPeerPhotoData?, NoError>? = nil, videoStartTimestamp: Double? = nil, markup: UploadPeerPhotoMarkup? = nil, mapResourceToAvatarSizes: @escaping (EngineMediaResource, [TelegramMediaImageRepresentation]) -> Signal<[Int: Data], NoError>) -> Signal<UpdatePeerPhotoStatus, UploadPeerPhotoError> {
+        public func updatePeerPhoto(peerId: PeerId, photo: Signal<UploadedPeerPhotoData, NoError>?, video: Signal<UploadedPeerPhotoData?, NoError>? = nil, videoStartTimestamp: Double? = nil, markup: UploadPeerPhotoMarkup? = nil, mapResourceToAvatarSizes: @escaping (EngineMediaResource, [PhnogramMediaImageRepresentation]) -> Signal<[Int: Data], NoError>) -> Signal<UpdatePeerPhotoStatus, UploadPeerPhotoError> {
             return _internal_updatePeerPhoto(postbox: self.account.postbox, network: self.account.network, stateManager: self.account.stateManager, accountPeerId: self.account.peerId, peerId: peerId, photo: photo, video: video, videoStartTimestamp: videoStartTimestamp, markup: markup, mapResourceToAvatarSizes: { rawResource, representations in
                 return mapResourceToAvatarSizes(EngineMediaResource(rawResource), representations)
             })
@@ -1019,7 +1019,7 @@ public extension TelegramEngine {
             }
         }
         
-        public func setMainProfileTab(peerId: EnginePeer.Id, tab: TelegramProfileTab) -> Signal<Never, NoError> {
+        public func setMainProfileTab(peerId: EnginePeer.Id, tab: PhnogramProfileTab) -> Signal<Never, NoError> {
             return _internal_setMainProfileTab(account: self.account, peerId: peerId, tab: tab)
         }
         
@@ -1035,7 +1035,7 @@ public extension TelegramEngine {
             return _internal_removeSavedMusic(account: self.account, file: file)
         }
         
-        public func suggestBirthday(peerId: EnginePeer.Id, birthday: TelegramBirthday) -> Signal<Never, SuggestBirthdayError> {
+        public func suggestBirthday(peerId: EnginePeer.Id, birthday: PhnogramBirthday) -> Signal<Never, SuggestBirthdayError> {
             return _internal_suggestBirthday(account: self.account, peerId: peerId, birthday: birthday)
         }
 
@@ -1044,7 +1044,7 @@ public extension TelegramEngine {
             return self.account.postbox.transaction { transaction -> (peer: EnginePeer, unreadCount: Int, location: NextUnreadChannelLocation)? in
                 func getForFilter(predicate: ChatListFilterPredicate?, isArchived: Bool) -> (peer: EnginePeer, unreadCount: Int)? {
                     let additionalFilter: (Peer) -> Bool = { peer in
-                        if let channel = peer as? TelegramChannel, case .broadcast = channel.info {
+                        if let channel = peer as? PhnogramChannel, case .broadcast = channel.info {
                             return true
                         } else {
                             return false
@@ -1069,7 +1069,7 @@ public extension TelegramEngine {
                         guard let peer = transaction.getPeer(listId) else {
                             continue
                         }
-                        guard let channel = peer as? TelegramChannel, case .broadcast = channel.info else {
+                        guard let channel = peer as? PhnogramChannel, case .broadcast = channel.info else {
                             continue
                         }
                         if channel.id == peerId {
@@ -1333,7 +1333,7 @@ public extension TelegramEngine {
                 let filteredPeerIds = Array(transaction.getAssociatedPeerIds(id)).filter { $0.namespace == Namespaces.Peer.SecretChat }
                 var activeIndices: [ChatListIndex] = []
                 for associatedId in filteredPeerIds {
-                    if let state = (transaction.getPeer(associatedId) as? TelegramSecretChat)?.embeddedState {
+                    if let state = (transaction.getPeer(associatedId) as? PhnogramSecretChat)?.embeddedState {
                         switch state {
                         case .active, .handshake:
                             if let (_, index) = transaction.getPeerChatListIndex(associatedId) {
@@ -1364,7 +1364,7 @@ public extension TelegramEngine {
         
         public func resetAllPeerNotificationSettings() -> Signal<Never, NoError> {
             return self.account.postbox.transaction { transaction -> Void in
-                transaction.resetAllPeerNotificationSettings(TelegramPeerNotificationSettings.defaultSettings)
+                transaction.resetAllPeerNotificationSettings(PhnogramPeerNotificationSettings.defaultSettings)
             }
             |> ignoreValues
         }
@@ -1475,11 +1475,11 @@ public extension TelegramEngine {
             return _internal_exportContactToken(account: self.account)
         }
 
-        public func getShareTheme(peerId: EnginePeer.Id) -> Signal<TelegramShareTheme?, NoError> {
+        public func getShareTheme(peerId: EnginePeer.Id) -> Signal<PhnogramShareTheme?, NoError> {
             return _internal_getShareTheme(account: self.account, peerId: peerId)
         }
 
-        public func localShareTheme(peerId: EnginePeer.Id) -> Signal<TelegramShareTheme?, NoError> {
+        public func localShareTheme(peerId: EnginePeer.Id) -> Signal<PhnogramShareTheme?, NoError> {
             return _internal_localShareTheme(postbox: self.account.postbox, peerId: peerId)
         }
 
@@ -1487,11 +1487,11 @@ public extension TelegramEngine {
             return _internal_preloadShareTheme(account: self.account, peerId: peerId)
         }
 
-        public func setShareTheme(peerId: EnginePeer.Id, theme: TelegramShareThemeUpdate) -> Signal<Never, SetShareThemeError> {
+        public func setShareTheme(peerId: EnginePeer.Id, theme: PhnogramShareThemeUpdate) -> Signal<Never, SetShareThemeError> {
             return _internal_setShareTheme(account: self.account, peerId: peerId, theme: theme)
         }
 
-        public func shareThemeBackdrops() -> Signal<[TelegramShareThemeBackdrop], NoError> {
+        public func shareThemeBackdrops() -> Signal<[PhnogramShareThemeBackdrop], NoError> {
             return _internal_shareThemeBackdrops(account: self.account)
         }
 
@@ -1734,7 +1734,7 @@ public extension TelegramEngine {
                 guard let basicPeerView = views.views[PostboxViewKey.basicPeer(id)] as? BasicPeerView else {
                     return false
                 }
-                guard let user = basicPeerView.peer as? TelegramUser else {
+                guard let user = basicPeerView.peer as? PhnogramUser else {
                     return false
                 }
                 guard let cachedDataView = views.views[PostboxViewKey.cachedPeerData(peerId: id)] as? CachedPeerDataView else {
@@ -1787,20 +1787,20 @@ public extension TelegramEngine {
             }).start()
         }
         
-        public func getCollectibleUsernameInfo(username: String) -> Signal<TelegramCollectibleItemInfo?, NoError> {
+        public func getCollectibleUsernameInfo(username: String) -> Signal<PhnogramCollectibleItemInfo?, NoError> {
             return self.account.network.request(Api.functions.fragment.getCollectibleInfo(collectible: .inputCollectibleUsername(.init(username: username))))
             |> map(Optional.init)
             |> `catch` { _ -> Signal<Api.fragment.CollectibleInfo?, NoError> in
                 return .single(nil)
             }
-            |> map { result -> TelegramCollectibleItemInfo? in
+            |> map { result -> PhnogramCollectibleItemInfo? in
                 guard let result else {
                     return nil
                 }
                 switch result {
                 case let .collectibleInfo(collectibleInfoData):
                     let (purchaseDate, currency, amount, cryptoCurrency, cryptoAmount, url) = (collectibleInfoData.purchaseDate, collectibleInfoData.currency, collectibleInfoData.amount, collectibleInfoData.cryptoCurrency, collectibleInfoData.cryptoAmount, collectibleInfoData.url)
-                    return TelegramCollectibleItemInfo(
+                    return PhnogramCollectibleItemInfo(
                         subject: .username(username),
                         purchaseDate: purchaseDate,
                         currency: currency,
@@ -1813,20 +1813,20 @@ public extension TelegramEngine {
             }
         }
         
-        public func getCollectiblePhoneNumberInfo(phoneNumber: String) -> Signal<TelegramCollectibleItemInfo?, NoError> {
+        public func getCollectiblePhoneNumberInfo(phoneNumber: String) -> Signal<PhnogramCollectibleItemInfo?, NoError> {
             return self.account.network.request(Api.functions.fragment.getCollectibleInfo(collectible: .inputCollectiblePhone(.init(phone: phoneNumber))))
             |> map(Optional.init)
             |> `catch` { _ -> Signal<Api.fragment.CollectibleInfo?, NoError> in
                 return .single(nil)
             }
-            |> map { result -> TelegramCollectibleItemInfo? in
+            |> map { result -> PhnogramCollectibleItemInfo? in
                 guard let result else {
                     return nil
                 }
                 switch result {
                 case let .collectibleInfo(collectibleInfoData):
                     let (purchaseDate, currency, amount, cryptoCurrency, cryptoAmount, url) = (collectibleInfoData.purchaseDate, collectibleInfoData.currency, collectibleInfoData.amount, collectibleInfoData.cryptoCurrency, collectibleInfoData.cryptoAmount, collectibleInfoData.url)
-                    return TelegramCollectibleItemInfo(
+                    return PhnogramCollectibleItemInfo(
                         subject: .phoneNumber(phoneNumber),
                         purchaseDate: purchaseDate,
                         currency: currency,
@@ -1839,7 +1839,7 @@ public extension TelegramEngine {
             }
         }
         
-        public func updateBotBiometricsState(peerId: EnginePeer.Id, update: @escaping (TelegramBotBiometricsState?) -> TelegramBotBiometricsState) {
+        public func updateBotBiometricsState(peerId: EnginePeer.Id, update: @escaping (PhnogramBotBiometricsState?) -> PhnogramBotBiometricsState) {
             let _ = _internal_updateBotBiometricsState(account: self.account, peerId: peerId, update: update).startStandalone()
         }
         
@@ -1871,17 +1871,17 @@ public extension TelegramEngine {
             return _internal_toggleAutoTranslation(account: self.account, peerId: peerId, enabled: enabled)
         }
         
-        public func resolveMessageLink(slug: String) -> Signal<TelegramResolvedMessageLink?, NoError> {
+        public func resolveMessageLink(slug: String) -> Signal<PhnogramResolvedMessageLink?, NoError> {
             return self.account.network.request(Api.functions.account.resolveBusinessChatLink(slug: slug))
             |> map(Optional.init)
             |> `catch` { _ -> Signal<Api.account.ResolvedBusinessChatLinks?, NoError> in
                 return .single(nil)
             }
-            |> mapToSignal { result -> Signal<TelegramResolvedMessageLink?, NoError> in
+            |> mapToSignal { result -> Signal<PhnogramResolvedMessageLink?, NoError> in
                 guard let result else {
                     return .single(nil)
                 }
-                return self.account.postbox.transaction { transaction -> TelegramResolvedMessageLink? in
+                return self.account.postbox.transaction { transaction -> PhnogramResolvedMessageLink? in
                     switch result {
                     case let .resolvedBusinessChatLinks(resolvedBusinessChatLinksData):
                         let (peer, message, entities, chats, users) = (resolvedBusinessChatLinksData.peer, resolvedBusinessChatLinksData.message, resolvedBusinessChatLinksData.entities, resolvedBusinessChatLinksData.chats, resolvedBusinessChatLinksData.users)
@@ -1891,7 +1891,7 @@ public extension TelegramEngine {
                             return nil
                         }
                         
-                        return TelegramResolvedMessageLink(
+                        return PhnogramResolvedMessageLink(
                             peer: EnginePeer(peer),
                             message: message,
                             entities: messageTextEntitiesFromApiEntities(entities ?? [])
@@ -1901,7 +1901,7 @@ public extension TelegramEngine {
             }
         }
         
-        public func setStarsReactionDefaultPrivacy(privacy: TelegramPaidReactionPrivacy) {
+        public func setStarsReactionDefaultPrivacy(privacy: PhnogramPaidReactionPrivacy) {
             let _ = self.account.postbox.transaction({ transaction in
                 _internal_setStarsReactionDefaultPrivacy(privacy: privacy, transaction: transaction)
             }).startStandalone()

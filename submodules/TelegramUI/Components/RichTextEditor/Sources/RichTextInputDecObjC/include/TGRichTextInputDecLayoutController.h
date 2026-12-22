@@ -1,4 +1,4 @@
-// AUTHORED telegram-ios-side — NOT part of the vendored snapshot. See Vendor/VENDOR.md.
+// AUTHORED phnogram-ios-side — NOT part of the vendored snapshot. See Vendor/VENDOR.md.
 #import <TargetConditionals.h>
 #if TARGET_OS_IOS
 
@@ -11,7 +11,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// incoming private callbacks that UIKit's private text-input controller sends, each as a
 /// one-line forward to a neutral `id_`-prefixed method that talks to `bridge`.
 ///
-/// Document-neutral by construction: it holds no Telegram type and no InputDec document type,
+/// Document-neutral by construction: it holds no Phnogram type and no InputDec document type,
 /// only the bridge. This is the class InputDec's `IDRichTextLayoutController` would be if it
 /// had not been written against `IDBlockDocument` — it is a rewrite, not a port.
 ///

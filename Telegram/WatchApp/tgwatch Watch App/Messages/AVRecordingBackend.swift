@@ -12,7 +12,7 @@ import OpusKit
 /// `rms`, and `totalSamples` are touched ONLY on `queue`. The cross-thread handoff
 /// is the `[Float]` mono array dispatched from the audio thread to `queue`.
 final class OpusOggRecordingSink {
-    private let queue = DispatchQueue(label: "com.phnogram.TelegramWatch.opusEncode")
+    private let queue = DispatchQueue(label: "com.phnogram.PhnogramWatch.opusEncode")
     private let encoder: OpusEncoder
     private let writer: OggOpusWriter
     private let converter: AVAudioConverter

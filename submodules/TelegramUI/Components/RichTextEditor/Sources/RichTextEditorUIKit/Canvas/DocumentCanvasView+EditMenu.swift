@@ -113,7 +113,7 @@ extension DocumentCanvasView {
     /// full stop. `UIResponder.canPerformAction(_:withSender:)`'s default returns `true` if the RECEIVER
     /// implements the action and **otherwise asks the next responder**, so the pre-seam answer was the
     /// responder CHAIN's, not the canvas's — `false` in a unit test (nil next responder) and, in the
-    /// app, dependent on whatever sits above `DocumentCanvasView`. Nothing in Telegram's chain plausibly
+    /// app, dependent on whatever sits above `DocumentCanvasView`. Nothing in Phnogram's chain plausibly
     /// implements `delete:`, and the new unconditional `false` is if anything SAFER (the old
     /// composition could have made the canvas the `target(forAction:)` for an action it cannot
     /// perform). Stated this way so nobody later "verifies" the disclosure by re-reading the canvas

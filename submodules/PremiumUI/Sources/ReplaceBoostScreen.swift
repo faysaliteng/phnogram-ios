@@ -71,7 +71,7 @@ private final class ReplaceBoostSheetContent: CombinedComponent {
             
             super.init()
             
-            self.disposable.set((context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+            self.disposable.set((context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
             |> deliverOnMainQueue).startStrict(next: { [weak self] peer in
                 guard let self else {
                     return
@@ -155,7 +155,7 @@ private final class ReplaceBoostSheetContent: CombinedComponent {
             let textColor = theme.list.itemPrimaryTextColor
             let linkColor = theme.list.itemAccentColor
             let markdownAttributes = MarkdownAttributes(body: MarkdownAttributeSet(font: textFont, textColor: textColor), bold: MarkdownAttributeSet(font: boldTextFont, textColor: textColor), link: MarkdownAttributeSet(font: textFont, textColor: linkColor), linkAttribute: { contents in
-                return (TelegramTextAttributes.URL, contents)
+                return (PhnogramTextAttributes.URL, contents)
             })
             
             let premiumConfiguration = PremiumConfiguration.with(appConfiguration: component.context.currentAppConfiguration.with({ $0 }))
@@ -175,8 +175,8 @@ private final class ReplaceBoostSheetContent: CombinedComponent {
                     lineSpacing: 0.1,
                     highlightColor: theme.list.itemAccentColor.withAlphaComponent(0.2),
                     highlightAction: { attributes in
-                        if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] {
-                            return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+                        if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] {
+                            return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
                         } else {
                             return nil
                         }

@@ -8,7 +8,7 @@ import EncryptionProvider
 /// Account settings: notification settings, installed sticker packs and saved GIFs, language packs, themes, the app
 /// config, authorizations, bot connections and the in-app browser.
 extension ReplayContext {
-    func applyUpdateNotificationSettings(_ subject: AccountStateNotificationSettingsSubject, _ notificationSettings: TelegramPeerNotificationSettings) {
+    func applyUpdateNotificationSettings(_ subject: AccountStateNotificationSettingsSubject, _ notificationSettings: PhnogramPeerNotificationSettings) {
         switch subject {
         case let .peer(peerId, threadId):
             if let threadId = threadId {
@@ -89,7 +89,7 @@ extension ReplayContext {
         }
     }
     
-    func applyUpdateTheme(_ theme: TelegramTheme) {
+    func applyUpdateTheme(_ theme: PhnogramTheme) {
         updatedThemes[theme.id] = theme
     }
     

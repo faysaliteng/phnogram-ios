@@ -3,7 +3,7 @@ import UIKit
 
 /// One highlighted token range in a code block. A package-local value type on purpose: the editor cannot
 /// see `TextFormat`/`TelegramCore`/libprisma (its deps are `RichTextEditorCore`, `AppBundle`,
-/// `MosaicLayout`, and must stay that way for `swift test` and the Demo app), so no Telegram type may
+/// `MosaicLayout`, and must stay that way for `swift test` and the Demo app), so no Phnogram type may
 /// cross this boundary. The HOST turns (language, text) into these.
 public struct RichTextSyntaxToken: Equatable {
     /// A range in the code block's text, in UTF-16 units.

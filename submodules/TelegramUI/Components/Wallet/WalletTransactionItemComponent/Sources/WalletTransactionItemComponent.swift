@@ -787,7 +787,7 @@ public final class WalletTransactionItemComponent: Component {
                 if case let .onramp(_, _, providerName) = transaction.peer {
                     subtitleText = providerName
                 }
-                if case .telegramGift(true) = transaction.peer {
+                if case .phnogramGift(true) = transaction.peer {
                     switch displayedDirection {
                     case .incoming:
                         subtitleText = component.strings.Wallet_Transaction_MovedFromProfile
@@ -1088,8 +1088,8 @@ public final class WalletTransactionItemComponent: Component {
             switch transaction.peer {
             case let .user(peer, _, _), let .channel(peer, _, _):
                 peerTitle = peer.debugDisplayTitle
-            case .telegramGift:
-                peerTitle = component.strings.Wallet_Transaction_Telegram
+            case .phnogramGift:
+                peerTitle = component.strings.Wallet_Transaction_Phnogram
             case let .address(address, domain):
                 if let domain = domain?.trimmingCharacters(in: .whitespacesAndNewlines), !domain.isEmpty {
                     peerTitle = domain

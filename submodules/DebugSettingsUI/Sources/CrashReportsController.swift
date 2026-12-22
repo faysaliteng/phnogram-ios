@@ -231,7 +231,7 @@ private final class CrashReportActions {
             let progress = OverlayStatusController(theme: self.sharedContext.currentPresentationData.with { $0 }.theme, type: .loading(cancelled: nil))
             self.progress = progress
             self.present(progress)
-            self.enqueue(report, context: context, peerId: peer.id, threadId: threadId, toTelegramTeam: false)
+            self.enqueue(report, context: context, peerId: peer.id, threadId: threadId, toPhnogramTeam: false)
         }
         self.push(controller)
     }
@@ -243,7 +243,7 @@ private final class CrashReportActions {
             return
         }
         self.busy = true
-        self.disposable.set((context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+        self.disposable.set((context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
         |> deliverOnMainQueue).start(next: { [weak self] peer in
             guard let self else { return }
             self.busy = false
@@ -294,7 +294,7 @@ private final class CrashReportActions {
 
     private func checkBlockedAndEnqueue(_ report: CrashReport, context: AccountContext, peer: EnginePeer) {
         let peerId = peer.id
-        self.disposable.set((context.engine.data.get(TelegramEngine.EngineData.Item.Peer.IsBlocked(id: peerId))
+        self.disposable.set((context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.IsBlocked(id: peerId))
         |> deliverOnMainQueue).start(next: { [weak self] blocked in
             guard let self else { return }
             if case .known(true) = blocked {
@@ -302,11 +302,11 @@ private final class CrashReportActions {
                 self.alert("Crash Log Bot Is Blocked", "Open @\(crashReportBot) and unblock it before sending the log.")
                 return
             }
-            self.enqueue(report, context: context, peerId: peerId, threadId: nil, toTelegramTeam: true)
+            self.enqueue(report, context: context, peerId: peerId, threadId: nil, toPhnogramTeam: true)
         }))
     }
 
-    private func enqueue(_ report: CrashReport, context: AccountContext, peerId: EnginePeer.Id, threadId: Int64?, toTelegramTeam: Bool) {
+    private func enqueue(_ report: CrashReport, context: AccountContext, peerId: EnginePeer.Id, threadId: Int64?, toPhnogramTeam: Bool) {
         crashReportWorkQueue.async { [self] in
             let archive = Result {
                 let data = try crashReportArchive(report)
@@ -320,7 +320,7 @@ private final class CrashReportActions {
                     let id = Int64.random(in: Int64.min ... Int64.max)
                     let resource = LocalFileMediaResource(fileId: id, size: Int64(data.count), isSecretRelated: false)
                     context.engine.resources.storeResourceData(id: EngineMediaResource.Id(resource.id), data: data)
-                    let file = TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: id), partialReference: nil, resource: resource, previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "application/zip", size: Int64(data.count), attributes: [.FileName(fileName: "CrashReport-\(report.id.prefix(12)).zip")], alternativeRepresentations: [])
+                    let file = PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: id), partialReference: nil, resource: resource, previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "application/zip", size: Int64(data.count), attributes: [.FileName(fileName: "CrashReport-\(report.id.prefix(12)).zip")], alternativeRepresentations: [])
                     let instantPage = InstantPage(
                         blocks: [
                             .document(id: file.fileId, caption: InstantPageCaption(text: .empty, credit: .empty)),
@@ -343,7 +343,7 @@ private final class CrashReportActions {
                             self.alert("Could Not Queue Log", "Please try again. The log remains saved on this device.")
                             return
                         }
-                        self.show(UndoOverlayController(presentationData: self.sharedContext.currentPresentationData.with { $0 }, content: .succeed(text: toTelegramTeam ? "Thank you for helping make Phnogram better!" : "Log shared", timeout: nil, customUndoText: nil), action: { _ in
+                        self.show(UndoOverlayController(presentationData: self.sharedContext.currentPresentationData.with { $0 }, content: .succeed(text: toPhnogramTeam ? "Thank you for helping make Phnogram better!" : "Log shared", timeout: nil, customUndoText: nil), action: { _ in
                             return false
                         }))
                     }))

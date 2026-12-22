@@ -18,8 +18,8 @@ public final class LocationInfoListItem: ListViewItem {
     }
 
     let presentationData: ItemListPresentationData
-    let engine: TelegramEngine
-    let location: TelegramMediaMap
+    let engine: PhnogramEngine
+    let location: PhnogramMediaMap
     let address: String?
     let distance: String?
     let drivingTime: ExpectedTravelTime
@@ -31,8 +31,8 @@ public final class LocationInfoListItem: ListViewItem {
     
     public init(
         presentationData: ItemListPresentationData,
-        engine: TelegramEngine,
-        location: TelegramMediaMap,
+        engine: PhnogramEngine,
+        location: PhnogramMediaMap,
         address: String?,
         distance: String?,
         drivingTime: ExpectedTravelTime,
@@ -201,7 +201,7 @@ public final class LocationInfoListItemNode: ListViewItemNode {
                     updatedTheme = item.presentationData.theme
                 }
                 
-                var updatedLocation: TelegramMediaMap?
+                var updatedLocation: PhnogramMediaMap?
                 if currentItem?.location.venue?.id != item.location.venue?.id || updatedTheme != nil {
                     updatedLocation = item.location
                 }

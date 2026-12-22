@@ -56,7 +56,7 @@ private final class PremiumLimitsSheetComponent: Component {
     }
 
     final class State: ComponentState {
-        var stickers: [TelegramMediaFile]?
+        var stickers: [PhnogramMediaFile]?
         var appIcons: [PresentationAppIcon]?
         var isPremium: Bool?
         var promoConfiguration: PremiumPromoConfiguration?
@@ -72,50 +72,50 @@ private final class PremiumLimitsSheetComponent: Component {
                 accountSpecificStickerOverrides = []
             }
             let stickerOverrideMessages = context.engine.data.get(
-                EngineDataMap(accountSpecificStickerOverrides.map(\.messageId).map(TelegramEngine.EngineData.Item.Messages.Message.init))
+                EngineDataMap(accountSpecificStickerOverrides.map(\.messageId).map(PhnogramEngine.EngineData.Item.Messages.Message.init))
             )
             
             self.appIcons = context.sharedContext.applicationBindings.getAvailableAlternateIcons()
             
             self.disposable = (combineLatest(
                 queue: Queue.mainQueue(),
-                context.engine.data.subscribe(TelegramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudPremiumStickers))
+                context.engine.data.subscribe(PhnogramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudPremiumStickers))
                 |> take(1),
                 context.engine.data.get(
-                    TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId),
-                    TelegramEngine.EngineData.Item.Configuration.PremiumPromo()
+                    PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId),
+                    PhnogramEngine.EngineData.Item.Configuration.PremiumPromo()
                 ),
                 stickerOverrideMessages
             )
-            |> map { items, data, stickerOverrideMessages -> ([TelegramMediaFile], Bool?, PremiumPromoConfiguration?) in
-                var stickerOverrides: [MessageReaction.Reaction: TelegramMediaFile] = [:]
+            |> map { items, data, stickerOverrideMessages -> ([PhnogramMediaFile], Bool?, PremiumPromoConfiguration?) in
+                var stickerOverrides: [MessageReaction.Reaction: PhnogramMediaFile] = [:]
                 for item in accountSpecificStickerOverrides {
                     if let maybeMessage = stickerOverrideMessages[item.messageId], let message = maybeMessage {
                         for media in message.media {
-                            if let file = media as? TelegramMediaFile, file.fileId == item.mediaId {
+                            if let file = media as? PhnogramMediaFile, file.fileId == item.mediaId {
                                 stickerOverrides[item.key] = file
                             }
                         }
                     }
                 }
                 
-                var result: [TelegramMediaFile.Accessor] = []
+                var result: [PhnogramMediaFile.Accessor] = []
                 for item in items {
                     if let mediaItem = item.contents.get(RecentMediaItem.self) {
                         result.append(mediaItem.media)
                     }
                 }
-                return (result.map { file -> TelegramMediaFile in
+                return (result.map { file -> PhnogramMediaFile in
                     let file = file._parse()
-                    if let displayText = TelegramMediaFile.Accessor(file).stickerDisplayText {
+                    if let displayText = PhnogramMediaFile.Accessor(file).stickerDisplayText {
                         if let replacementFile = stickerOverrides[.builtin(displayText)], let dimensions = replacementFile.dimensions {
                             let _ = dimensions
-                            return TelegramMediaFile(
+                            return PhnogramMediaFile(
                                 fileId: file.fileId,
                                 partialReference: file.partialReference,
                                 resource: file.resource,
                                 previewRepresentations: file.previewRepresentations,
-                                videoThumbnails: [TelegramMediaFile.VideoThumbnail(dimensions: dimensions, resource: replacementFile.resource)],
+                                videoThumbnails: [PhnogramMediaFile.VideoThumbnail(dimensions: dimensions, resource: replacementFile.resource)],
                                 immediateThumbnailData: file.immediateThumbnailData,
                                 mimeType: file.mimeType,
                                 size: file.size,

@@ -166,7 +166,7 @@ public func attributedString(from content: ChatInputContent, renderListMarkers: 
 /// rich-only layout so it can be sent on the normal text/entities path.
 public func entityPreservingFallbackAttributedString(
     from content: ChatInputContent,
-    preserveCustomEmoji: (Int64, TelegramMediaFile?) -> Bool
+    preserveCustomEmoji: (Int64, PhnogramMediaFile?) -> Bool
 ) -> NSAttributedString {
     let result = NSMutableAttributedString()
     let marker = true as NSNumber

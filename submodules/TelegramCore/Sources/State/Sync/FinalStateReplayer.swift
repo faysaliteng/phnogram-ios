@@ -7,7 +7,7 @@ import EncryptionProvider
 /// (`replayer`). It holds no reference to the manager, nor to the `Network` (it keeps the network's encryption
 /// provider itself), so a transaction closure that captures it captures only the account objects below.
 struct FinalStateReplayer {
-    let accountManager: AccountManager<TelegramAccountManagerTypes>
+    let accountManager: AccountManager<PhnogramAccountManagerTypes>
     let postbox: Postbox
     let accountPeerId: PeerId
     let encryptionProvider: EncryptionProvider

@@ -125,7 +125,7 @@ public final class UnsupportedContentPillView: UIView {
             self.buttonTitleNode = buttonTitleNode
             // LOAD-BEARING for the tap, not just a tidiness flag. An `ASDisplayNode`'s view is
             // interactive by default, so an interactive label would be the deepest hit-test result
-            // inside the button — and Telegram's bubble-wide tap recognizer only steps aside when
+            // inside the button — and Phnogram's bubble-wide tap recognizer only steps aside when
             // the hit-test result IS a `UIButton`
             // (`TapLongTapOrDoubleTapGestureRecognizer.touchesBegan`). With the label winning the
             // hit test the recognizer claims the touch instead and cancels the button's tracking,

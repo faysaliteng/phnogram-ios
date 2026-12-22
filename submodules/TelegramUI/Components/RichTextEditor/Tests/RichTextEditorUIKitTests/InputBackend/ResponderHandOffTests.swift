@@ -179,7 +179,7 @@ final class ResponderHandOffTests: XCTestCase {
     /// It now drives **`LegacyRichTextInputBackend` itself**, and observes the effect a reader
     /// actually cares about: `backendDidBeginEditing()` / `backendDidEndEditing()` reach the host as
     /// `DocumentCanvasView.onBecameFirstResponder` / `onResignedFirstResponder`
-    /// (`TelegramLifecycleInputClient`), which is the chat composer's focus callback. **The control is
+    /// (`PhnogramLifecycleInputClient`), which is the chat composer's focus callback. **The control is
     /// the half that makes it able to fail**: the same two closures are shown firing for a genuine
     /// `becomeFirstResponder()` / `resignFirstResponder()` on the same canvas, in the same test, so
     /// "no callback" is a measurement rather than an absence of wiring.

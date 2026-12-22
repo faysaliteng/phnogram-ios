@@ -6,7 +6,7 @@ import RichTextEditorMessageConversion
 
 /// The icon provider an editor host registers with `RichTextEditorView.registerButtonIconProvider`.
 ///
-/// The editor's own `ButtonAction` can name only the actions its Telegram-free model has words for
+/// The editor's own `ButtonAction` can name only the actions its Phnogram-free model has words for
 /// (`url`, `copyText`, `disabled`); everything else — callback, payment, web view, profile — travels
 /// as an opaque `.unsupported(kind:payload:)`. Resolving the icon therefore has to go back through
 /// `replyMarkupButtonAction(from:)`, the one place that blob is decoded, or a `.openUserProfile`

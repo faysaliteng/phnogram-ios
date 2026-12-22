@@ -96,7 +96,7 @@ struct ReplayPrepass {
 
                                 if id.namespace == Namespaces.Message.Cloud && id.peerId.namespace == Namespaces.Peer.CloudUser {
                                     inner: for media in message.media {
-                                        if let action = media as? TelegramMediaAction, case .conferenceCall = action.action {
+                                        if let action = media as? PhnogramMediaAction, case .conferenceCall = action.action {
                                             addedConferenceInvitationMessagesIds.append(id)
                                             break inner
                                         }

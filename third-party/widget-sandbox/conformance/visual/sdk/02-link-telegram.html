@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- conformance {"title":"openTelegramLink: t.me links open inside the client","hint":"Tap each button: the link opens inside Telegram (a channel, a post, a user), never in a browser.","expect":"The client's own t.me handling, with its usual confirmations; no external browser.","contract":"docs/sdk-v1.md §2.5, §5.2","covers":["tw.open-telegram-link"]} -->
+<!-- conformance {"title":"openPhnogramLink: t.me links open inside the client","hint":"Tap each button: the link opens inside Telegram (a channel, a post, a user), never in a browser.","expect":"The client's own t.me handling, with its usual confirmations; no external browser.","contract":"docs/sdk-v1.md §2.5, §5.2","covers":["tw.open-telegram-link"]} -->
 <!-- conformance:mini --><style>html,body{margin:0;padding:0}body{font:14px/1.4 system-ui,sans-serif;color:var(--tg-theme-text-color,#111)}@media (prefers-color-scheme:dark){body{color:var(--tg-theme-text-color,#eee)}}.h{font-weight:600;font-size:15px;margin:10px 12px 2px}.i{margin:0 12px 8px;font-size:13px;color:var(--tg-theme-hint-color,#888)}.r{display:flex;flex-wrap:wrap;gap:6px;margin:6px 12px}.big{font-size:22px;font-weight:600;margin:4px 12px}#log{margin:8px 12px 10px;font:12px/1.45 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}</style><script>var S = (function () {
   var r = document.documentElement, c = [], tg = {}, st = 'running';
   function rc(e) { var b = e.getBoundingClientRect(); return [b.left, b.top, b.width, b.height].map(function (v) { return Math.round(v * 10) / 10; }); }
@@ -20,7 +20,7 @@
     l.appendChild(d);
   }
   return {
-    TW: typeof TelegramWidget !== 'undefined' ? TelegramWidget : null,
+    TW: typeof PhnogramWidget !== 'undefined' ? PhnogramWidget : null,
     check: function (id, name, ok, d) { c.push([id, name, ok ? 'pass' : 'fail', d || '']); log(name + (d ? ' (' + d + ')' : ''), !!ok); pub(); },
     log: log,
     target: function (n, id) { tg[n] = id; },
@@ -39,10 +39,10 @@ var U = { a: 'https://t.me/telegram', b: 'https://t.me/durov/1', c: 'https://tel
 ['a', 'b', 'c', 'd'].forEach(function (k) { S.target(k, k); });
 Object.keys(U).forEach(function (k) {
   document.getElementById(k).onclick = function () {
-    try { S.TW.openTelegramLink(U[k]); S.log('asked the client for ' + U[k]); } catch (e) { S.log(U[k] + ': ' + e.name + ' ' + e.message, false); }
+    try { S.TW.openPhnogramLink(U[k]); S.log('asked the client for ' + U[k]); } catch (e) { S.log(U[k] + ': ' + e.name + ' ' + e.message, false); }
   };
 });
-if (!S.TW || typeof S.TW.openTelegramLink !== 'function') S.log('openTelegramLink is missing (SDK v1)', false);
+if (!S.TW || typeof S.TW.openPhnogramLink !== 'function') S.log('openPhnogramLink is missing (SDK v1)', false);
 S.start();
 </script>
 </body>

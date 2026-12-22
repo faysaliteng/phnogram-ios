@@ -52,17 +52,17 @@ public enum EngineAgentError: Error, Equatable {
     case generic
 }
 
-/// Whether this build talks the agent API (`TELEGRAM_AGENT_API`). Layer 233 as the server serves it has no agent.*:
+/// Whether this build talks the agent API (`PHNOGRAM_AGENT_API`). Layer 233 as the server serves it has no agent.*:
 /// while this is false nothing is sent, every request fails with `.notAvailable`, `updateAgentSettings` is not decoded,
 /// and the app shows no agent bot's provider rows (`peerInfoScreenData`; `submodules/TelegramApi/CLAUDE.md`, "Parked
 /// APIs").
-#if TELEGRAM_AGENT_API
+#if PHNOGRAM_AGENT_API
 public let agentApiIsAvailable = true
 #else
 public let agentApiIsAvailable = false
 #endif
 
-#if TELEGRAM_AGENT_API
+#if PHNOGRAM_AGENT_API
 extension EngineAgentProvider {
     init(apiProvider: Api.agent.Provider) {
         switch apiProvider {
@@ -137,7 +137,7 @@ private enum AgentSettingsRequest {
 }
 
 private func agentSettingsRequest(account: Account, _ request: AgentSettingsRequest) -> Signal<EngineAgentSettings, EngineAgentError> {
-#if TELEGRAM_AGENT_API
+#if PHNOGRAM_AGENT_API
     let function: (FunctionDescription, Buffer, DeserializeFunctionResponse<Api.agent.Settings>)
     switch request {
     case .getSettings:
@@ -168,7 +168,7 @@ private func agentSettingsRequest(account: Account, _ request: AgentSettingsRequ
 }
 
 private func refreshAgentProviders(account: Account) -> Signal<Never, NoError> {
-#if TELEGRAM_AGENT_API
+#if PHNOGRAM_AGENT_API
     let postbox = account.postbox
     return postbox.transaction { transaction -> CachedAgentProviders? in
         return transaction.retrieveItemCacheEntry(id: agentProvidersCacheKey())?.get(CachedAgentProviders.self)
@@ -267,7 +267,7 @@ public final class AgentSettingsContext {
     }
 }
 
-public extension TelegramEngine {
+public extension PhnogramEngine {
     final class Agent {
         private let account: Account
         private let cachedProviders = Atomic<(hash: Int64, providers: [EngineAgentProvider])?>(value: nil)
@@ -281,7 +281,7 @@ public extension TelegramEngine {
         }
 
         public func providers() -> Signal<[EngineAgentProvider], EngineAgentError> {
-#if TELEGRAM_AGENT_API
+#if PHNOGRAM_AGENT_API
             let cache = self.cachedProviders
             let hash = cache.with { $0?.hash } ?? 0
             return self.account.network.request(Api.functions.agent.getProviders(hash: hash))

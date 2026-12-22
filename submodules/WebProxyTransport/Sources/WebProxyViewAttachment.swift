@@ -6,7 +6,7 @@ import WebKit
 /// WebKit throttles off-screen views, and a throttled carrier stalls its long poll
 /// with no error, so the view must be in a real hierarchy while the carrier runs.
 /// The transport cannot reach the hierarchy itself: `TelegramCore` depends on this
-/// module and is shared with Telegram-Mac, so nothing here may import UIKit. This
+/// module and is shared with Phnogram-Mac, so nothing here may import UIKit. This
 /// protocol is therefore typed in WebKit — `WKWebView` is a `UIView` on iOS and an
 /// `NSView` on macOS — and the app supplies the platform half.
 public protocol WebProxyCarrierViewHost: AnyObject {

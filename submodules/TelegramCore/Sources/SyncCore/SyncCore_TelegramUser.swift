@@ -90,7 +90,7 @@ public struct BotUserInfo: PostboxCoding, Equatable {
     }
 }
 
-public struct TelegramPeerUsername: PostboxCoding, Equatable {
+public struct PhnogramPeerUsername: PostboxCoding, Equatable {
     public struct Flags: OptionSet {
         public var rawValue: Int32
         
@@ -124,7 +124,7 @@ public struct TelegramPeerUsername: PostboxCoding, Equatable {
         encoder.encodeString(self.username, forKey: "un")
     }
     
-    public init(flatBuffersObject: TelegramCore_TelegramPeerUsername) throws {
+    public init(flatBuffersObject: TelegramCore_PhnogramPeerUsername) throws {
         self.flags = Flags(rawValue: flatBuffersObject.flags)
         self.username = flatBuffersObject.username
     }
@@ -132,10 +132,10 @@ public struct TelegramPeerUsername: PostboxCoding, Equatable {
     public func encodeToFlatBuffers(builder: inout FlatBufferBuilder) -> Offset {
         let usernameOffset = builder.create(string: self.username)
         
-        let start = TelegramCore_TelegramPeerUsername.startTelegramPeerUsername(&builder)
-        TelegramCore_TelegramPeerUsername.add(flags: self.flags.rawValue, &builder)
-        TelegramCore_TelegramPeerUsername.add(username: usernameOffset, &builder)
-        return TelegramCore_TelegramPeerUsername.endTelegramPeerUsername(&builder, start: start)
+        let start = TelegramCore_PhnogramPeerUsername.startPhnogramPeerUsername(&builder)
+        TelegramCore_PhnogramPeerUsername.add(flags: self.flags.rawValue, &builder)
+        TelegramCore_PhnogramPeerUsername.add(username: usernameOffset, &builder)
+        return TelegramCore_PhnogramPeerUsername.endPhnogramPeerUsername(&builder, start: start)
     }
 }
 
@@ -158,19 +158,19 @@ public struct PeerVerification: Codable, Equatable {
     }
 }
 
-public final class TelegramUser: Peer, Equatable {
+public final class PhnogramUser: Peer, Equatable {
     public let id: PeerId
-    public let accessHash: TelegramPeerAccessHash?
+    public let accessHash: PhnogramPeerAccessHash?
     public let firstName: String?
     public let lastName: String?
     public let username: String?
     public let phone: String?
-    public let photo: [TelegramMediaImageRepresentation]
+    public let photo: [PhnogramMediaImageRepresentation]
     public let botInfo: BotUserInfo?
     public let restrictionInfo: PeerAccessRestrictionInfo?
     public let flags: UserInfoFlags
     public let emojiStatus: PeerEmojiStatus?
-    public let usernames: [TelegramPeerUsername]
+    public let usernames: [PhnogramPeerUsername]
     public let storiesHidden: Bool?
     public let nameColor: PeerColor?
     public let backgroundEmojiId: Int64?
@@ -260,17 +260,17 @@ public final class TelegramUser: Peer, Equatable {
     
     public init(
         id: PeerId,
-        accessHash: TelegramPeerAccessHash?,
+        accessHash: PhnogramPeerAccessHash?,
         firstName: String?,
         lastName: String?,
         username: String?,
         phone: String?,
-        photo: [TelegramMediaImageRepresentation], 
+        photo: [PhnogramMediaImageRepresentation], 
         botInfo: BotUserInfo?,
         restrictionInfo: PeerAccessRestrictionInfo?,
         flags: UserInfoFlags,
         emojiStatus: PeerEmojiStatus?,
-        usernames: [TelegramPeerUsername],
+        usernames: [PhnogramPeerUsername],
         storiesHidden: Bool?,
         nameColor: PeerColor?,
         backgroundEmojiId: Int64?,
@@ -360,8 +360,8 @@ public final class TelegramUser: Peer, Equatable {
         builder.finish(offset: offset)
         let serializedData = builder.data
         var byteBuffer = ByteBuffer(data: serializedData)
-        let deserializedValue = FlatBuffers_getRoot(byteBuffer: &byteBuffer) as TelegramCore_TelegramUser
-        let parsedValue = try! TelegramUser(flatBuffersObject: deserializedValue)
+        let deserializedValue = FlatBuffers_getRoot(byteBuffer: &byteBuffer) as TelegramCore_PhnogramUser
+        let parsedValue = try! PhnogramUser(flatBuffersObject: deserializedValue)
         assert(self == parsedValue)
         #endif
     }
@@ -476,14 +476,14 @@ public final class TelegramUser: Peer, Equatable {
     }
     
     public func isEqual(_ other: Peer) -> Bool {
-        if let other = other as? TelegramUser {
+        if let other = other as? PhnogramUser {
             return self == other
         } else {
             return false
         }
     }
 
-    public static func ==(lhs: TelegramUser, rhs: TelegramUser) -> Bool {
+    public static func ==(lhs: PhnogramUser, rhs: PhnogramUser) -> Bool {
         if lhs === rhs {
             return true
         }
@@ -552,67 +552,67 @@ public final class TelegramUser: Peer, Equatable {
         return true
     }
     
-    public func withUpdatedUsername(_ username: String?) -> TelegramUser {
-        return TelegramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: username, phone: self.phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: self.emojiStatus, usernames: self.usernames, storiesHidden: self.storiesHidden, nameColor: self.nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
+    public func withUpdatedUsername(_ username: String?) -> PhnogramUser {
+        return PhnogramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: username, phone: self.phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: self.emojiStatus, usernames: self.usernames, storiesHidden: self.storiesHidden, nameColor: self.nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
     }
     
-    public func withUpdatedUsernames(_ usernames: [TelegramPeerUsername]) -> TelegramUser {
-        return TelegramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: self.username, phone: self.phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: self.emojiStatus, usernames: usernames, storiesHidden: self.storiesHidden, nameColor: self.nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
+    public func withUpdatedUsernames(_ usernames: [PhnogramPeerUsername]) -> PhnogramUser {
+        return PhnogramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: self.username, phone: self.phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: self.emojiStatus, usernames: usernames, storiesHidden: self.storiesHidden, nameColor: self.nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
     }
     
-    public func withUpdatedNames(firstName: String?, lastName: String?) -> TelegramUser {
-        return TelegramUser(id: self.id, accessHash: self.accessHash, firstName: firstName, lastName: lastName, username: self.username, phone: self.phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: self.emojiStatus, usernames: self.usernames, storiesHidden: self.storiesHidden, nameColor: self.nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
+    public func withUpdatedNames(firstName: String?, lastName: String?) -> PhnogramUser {
+        return PhnogramUser(id: self.id, accessHash: self.accessHash, firstName: firstName, lastName: lastName, username: self.username, phone: self.phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: self.emojiStatus, usernames: self.usernames, storiesHidden: self.storiesHidden, nameColor: self.nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
     }
     
-    public func withUpdatedPhone(_ phone: String?) -> TelegramUser {
-        return TelegramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: self.username, phone: phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: self.emojiStatus, usernames: self.usernames, storiesHidden: self.storiesHidden, nameColor: self.nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
+    public func withUpdatedPhone(_ phone: String?) -> PhnogramUser {
+        return PhnogramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: self.username, phone: phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: self.emojiStatus, usernames: self.usernames, storiesHidden: self.storiesHidden, nameColor: self.nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
     }
     
-    public func withUpdatedPhoto(_ representations: [TelegramMediaImageRepresentation]) -> TelegramUser {
-        return TelegramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: self.username, phone: phone, photo: representations, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: self.emojiStatus, usernames: self.usernames, storiesHidden: self.storiesHidden, nameColor: self.nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
+    public func withUpdatedPhoto(_ representations: [PhnogramMediaImageRepresentation]) -> PhnogramUser {
+        return PhnogramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: self.username, phone: phone, photo: representations, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: self.emojiStatus, usernames: self.usernames, storiesHidden: self.storiesHidden, nameColor: self.nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
     }
     
-    public func withUpdatedEmojiStatus(_ emojiStatus: PeerEmojiStatus?) -> TelegramUser {
-        return TelegramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: self.username, phone: phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: emojiStatus, usernames: self.usernames, storiesHidden: self.storiesHidden, nameColor: self.nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
+    public func withUpdatedEmojiStatus(_ emojiStatus: PeerEmojiStatus?) -> PhnogramUser {
+        return PhnogramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: self.username, phone: phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: emojiStatus, usernames: self.usernames, storiesHidden: self.storiesHidden, nameColor: self.nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
     }
     
-    public func withUpdatedFlags(_ flags: UserInfoFlags) -> TelegramUser {
-        return TelegramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: self.username, phone: self.phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: flags, emojiStatus: self.emojiStatus, usernames: self.usernames, storiesHidden: self.storiesHidden, nameColor: self.nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
+    public func withUpdatedFlags(_ flags: UserInfoFlags) -> PhnogramUser {
+        return PhnogramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: self.username, phone: self.phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: flags, emojiStatus: self.emojiStatus, usernames: self.usernames, storiesHidden: self.storiesHidden, nameColor: self.nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
     }
     
-    public func withUpdatedStoriesHidden(_ storiesHidden: Bool?) -> TelegramUser {
-        return TelegramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: self.username, phone: self.phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: self.emojiStatus, usernames: self.usernames, storiesHidden: storiesHidden, nameColor: self.nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
+    public func withUpdatedStoriesHidden(_ storiesHidden: Bool?) -> PhnogramUser {
+        return PhnogramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: self.username, phone: self.phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: self.emojiStatus, usernames: self.usernames, storiesHidden: storiesHidden, nameColor: self.nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
     }
     
-    public func withUpdatedNameColor(_ nameColor: PeerColor) -> TelegramUser {
-        return TelegramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: self.username, phone: self.phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: self.emojiStatus, usernames: self.usernames, storiesHidden: self.storiesHidden, nameColor: nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
+    public func withUpdatedNameColor(_ nameColor: PeerColor) -> PhnogramUser {
+        return PhnogramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: self.username, phone: self.phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: self.emojiStatus, usernames: self.usernames, storiesHidden: self.storiesHidden, nameColor: nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
     }
     
-    public func withUpdatedBackgroundEmojiId(_ backgroundEmojiId: Int64?) -> TelegramUser {
-        return TelegramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: self.username, phone: self.phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: self.emojiStatus, usernames: self.usernames, storiesHidden: self.storiesHidden, nameColor: self.nameColor, backgroundEmojiId: backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
+    public func withUpdatedBackgroundEmojiId(_ backgroundEmojiId: Int64?) -> PhnogramUser {
+        return PhnogramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: self.username, phone: self.phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: self.emojiStatus, usernames: self.usernames, storiesHidden: self.storiesHidden, nameColor: self.nameColor, backgroundEmojiId: backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
     }
     
-    public func withUpdatedProfileColor(_ profileColor: PeerNameColor?) -> TelegramUser {
-        return TelegramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: self.username, phone: self.phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: self.emojiStatus, usernames: self.usernames, storiesHidden: self.storiesHidden, nameColor: self.nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
+    public func withUpdatedProfileColor(_ profileColor: PeerNameColor?) -> PhnogramUser {
+        return PhnogramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: self.username, phone: self.phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: self.emojiStatus, usernames: self.usernames, storiesHidden: self.storiesHidden, nameColor: self.nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: profileColor, profileBackgroundEmojiId: self.profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
     }
     
-    public func withUpdatedProfileBackgroundEmojiId(_ profileBackgroundEmojiId: Int64?) -> TelegramUser {
-        return TelegramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: self.username, phone: self.phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: self.emojiStatus, usernames: self.usernames, storiesHidden: self.storiesHidden, nameColor: self.nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
+    public func withUpdatedProfileBackgroundEmojiId(_ profileBackgroundEmojiId: Int64?) -> PhnogramUser {
+        return PhnogramUser(id: self.id, accessHash: self.accessHash, firstName: self.firstName, lastName: self.lastName, username: self.username, phone: self.phone, photo: self.photo, botInfo: self.botInfo, restrictionInfo: self.restrictionInfo, flags: self.flags, emojiStatus: self.emojiStatus, usernames: self.usernames, storiesHidden: self.storiesHidden, nameColor: self.nameColor, backgroundEmojiId: self.backgroundEmojiId, profileColor: self.profileColor, profileBackgroundEmojiId: profileBackgroundEmojiId, subscriberCount: self.subscriberCount, verificationIconFileId: self.verificationIconFileId, linkedCommunityId: self.linkedCommunityId)
     }
     
-    public init(flatBuffersObject: TelegramCore_TelegramUser) throws {
+    public init(flatBuffersObject: TelegramCore_PhnogramUser) throws {
         self.id = PeerId(flatBuffersObject.id)
-        self.accessHash = try flatBuffersObject.accessHash.flatMap(TelegramPeerAccessHash.init)
+        self.accessHash = try flatBuffersObject.accessHash.flatMap(PhnogramPeerAccessHash.init)
         self.firstName = flatBuffersObject.firstName
         self.lastName = flatBuffersObject.lastName
         self.username = flatBuffersObject.username
         self.phone = flatBuffersObject.phone
-        self.photo = try (0 ..< flatBuffersObject.photoCount).map { try TelegramMediaImageRepresentation(flatBuffersObject: flatBuffersObject.photo(at: $0)!) }
+        self.photo = try (0 ..< flatBuffersObject.photoCount).map { try PhnogramMediaImageRepresentation(flatBuffersObject: flatBuffersObject.photo(at: $0)!) }
         self.botInfo = try flatBuffersObject.botInfo.flatMap { try BotUserInfo(flatBuffersObject: $0) }
         self.restrictionInfo = try flatBuffersObject.restrictionInfo.flatMap { try PeerAccessRestrictionInfo(flatBuffersObject: $0) }
         self.flags = UserInfoFlags(rawValue: flatBuffersObject.flags)
         self.emojiStatus = try flatBuffersObject.emojiStatus.flatMap { try PeerEmojiStatus(flatBuffersObject: $0) }
-        self.usernames = try (0 ..< flatBuffersObject.usernamesCount).map { try TelegramPeerUsername(flatBuffersObject: flatBuffersObject.usernames(at: $0)!) }
+        self.usernames = try (0 ..< flatBuffersObject.usernamesCount).map { try PhnogramPeerUsername(flatBuffersObject: flatBuffersObject.usernames(at: $0)!) }
         self.storiesHidden = flatBuffersObject.storiesHidden?.value
         if let collectibleColor = try flatBuffersObject.collectibleColor.flatMap(PeerCollectibleColor.init) {
             self.nameColor = .collectible(collectibleColor)
@@ -661,57 +661,57 @@ public final class TelegramUser: Peer, Equatable {
         let profileColorOffset = self.profileColor.flatMap { $0.encodeToFlatBuffers(builder: &builder) }
         let emojiStatusOffset = self.emojiStatus?.encodeToFlatBuffers(builder: &builder)
         
-        let start = TelegramCore_TelegramUser.startTelegramUser(&builder)
+        let start = TelegramCore_PhnogramUser.startPhnogramUser(&builder)
         
-        TelegramCore_TelegramUser.add(id: self.id.asFlatBuffersObject(), &builder)
+        TelegramCore_PhnogramUser.add(id: self.id.asFlatBuffersObject(), &builder)
         if let accessHashOffset {
-            TelegramCore_TelegramUser.add(accessHash: accessHashOffset, &builder)
+            TelegramCore_PhnogramUser.add(accessHash: accessHashOffset, &builder)
         }
         if let firstNameOffset {
-            TelegramCore_TelegramUser.add(firstName: firstNameOffset, &builder)
+            TelegramCore_PhnogramUser.add(firstName: firstNameOffset, &builder)
         }
         if let lastNameOffset {
-            TelegramCore_TelegramUser.add(lastName: lastNameOffset, &builder)
+            TelegramCore_PhnogramUser.add(lastName: lastNameOffset, &builder)
         }
         if let usernameOffset {
-            TelegramCore_TelegramUser.add(username: usernameOffset, &builder)
+            TelegramCore_PhnogramUser.add(username: usernameOffset, &builder)
         }
         if let phoneOffset {
-            TelegramCore_TelegramUser.add(phone: phoneOffset, &builder)
+            TelegramCore_PhnogramUser.add(phone: phoneOffset, &builder)
         }
-        TelegramCore_TelegramUser.addVectorOf(photo: photoOffset, &builder)
+        TelegramCore_PhnogramUser.addVectorOf(photo: photoOffset, &builder)
         if let botInfoOffset {
-            TelegramCore_TelegramUser.add(botInfo: botInfoOffset, &builder)
+            TelegramCore_PhnogramUser.add(botInfo: botInfoOffset, &builder)
         }
         if let restrictionInfoOffset {
-            TelegramCore_TelegramUser.add(restrictionInfo: restrictionInfoOffset, &builder)
+            TelegramCore_PhnogramUser.add(restrictionInfo: restrictionInfoOffset, &builder)
         }
-        TelegramCore_TelegramUser.add(flags: self.flags.rawValue, &builder)
+        TelegramCore_PhnogramUser.add(flags: self.flags.rawValue, &builder)
         if let emojiStatusOffset {
-            TelegramCore_TelegramUser.add(emojiStatus: emojiStatusOffset, &builder)
+            TelegramCore_PhnogramUser.add(emojiStatus: emojiStatusOffset, &builder)
         }
-        TelegramCore_TelegramUser.addVectorOf(usernames: usernamesOffset, &builder)
+        TelegramCore_PhnogramUser.addVectorOf(usernames: usernamesOffset, &builder)
         
         if let storiesHidden = self.storiesHidden {
-            TelegramCore_TelegramUser.add(storiesHidden: TelegramCore_OptionalBool(value: storiesHidden), &builder)
+            TelegramCore_PhnogramUser.add(storiesHidden: TelegramCore_OptionalBool(value: storiesHidden), &builder)
         }
         if let nameColorOffset {
-            TelegramCore_TelegramUser.add(nameColor: nameColorOffset, &builder)
+            TelegramCore_PhnogramUser.add(nameColor: nameColorOffset, &builder)
         }
         if let collectibleColorOffset {
-            TelegramCore_TelegramUser.add(collectibleColor: collectibleColorOffset, &builder)
+            TelegramCore_PhnogramUser.add(collectibleColor: collectibleColorOffset, &builder)
         }
-        TelegramCore_TelegramUser.add(backgroundEmojiId: self.backgroundEmojiId ?? Int64.min, &builder)
+        TelegramCore_PhnogramUser.add(backgroundEmojiId: self.backgroundEmojiId ?? Int64.min, &builder)
         if let profileColorOffset {
-            TelegramCore_TelegramUser.add(profileColor: profileColorOffset, &builder)
+            TelegramCore_PhnogramUser.add(profileColor: profileColorOffset, &builder)
         }
-        TelegramCore_TelegramUser.add(profileBackgroundEmojiId: self.profileBackgroundEmojiId ?? Int64.min, &builder)
-        TelegramCore_TelegramUser.add(subscriberCount: self.subscriberCount ?? Int32.min, &builder)
-        TelegramCore_TelegramUser.add(verificationIconFileId: self.verificationIconFileId ?? Int64.min, &builder)
+        TelegramCore_PhnogramUser.add(profileBackgroundEmojiId: self.profileBackgroundEmojiId ?? Int64.min, &builder)
+        TelegramCore_PhnogramUser.add(subscriberCount: self.subscriberCount ?? Int32.min, &builder)
+        TelegramCore_PhnogramUser.add(verificationIconFileId: self.verificationIconFileId ?? Int64.min, &builder)
         if let linkedCommunityId = self.linkedCommunityId {
-            TelegramCore_TelegramUser.add(linkedCommunityId: linkedCommunityId.asFlatBuffersObject(), &builder)
+            TelegramCore_PhnogramUser.add(linkedCommunityId: linkedCommunityId.asFlatBuffersObject(), &builder)
         }
         
-        return TelegramCore_TelegramUser.endTelegramUser(&builder, start: start)
+        return TelegramCore_PhnogramUser.endPhnogramUser(&builder, start: start)
     }
 }

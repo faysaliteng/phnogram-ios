@@ -6,7 +6,7 @@ import TextFormat
 
 /// A `RichText.textDate` is the InstantPage twin of a `FormattedDate` message entity. In a regular
 /// text message `StringWithAppliedEntities` paints that range in the link colour AND stamps
-/// `TelegramTextAttributes.Date`; in a rich bubble only the stamp was applied, so the date was a
+/// `PhnogramTextAttributes.Date`; in a rich bubble only the stamp was applied, so the date was a
 /// tappable hot zone rendered in ordinary body colour — invisible as an affordance.
 final class InstantPageDateEntityTests: XCTestCase {
     private let linkColor = UIColor.blue
@@ -41,7 +41,7 @@ final class InstantPageDateEntityTests: XCTestCase {
         XCTAssertEqual(text, "FORMATTED", "the host-supplied formatter produces the displayed text")
         XCTAssertEqual(attributes[.foregroundColor] as? UIColor, self.linkColor,
                        "a formatted date must read as a link, like a FormattedDate entity does")
-        XCTAssertEqual(attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.Date)] as? Int32,
+        XCTAssertEqual(attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.Date)] as? Int32,
                        1_776_000_000, "the timestamp drives the tap action")
     }
 
@@ -57,7 +57,7 @@ final class InstantPageDateEntityTests: XCTestCase {
         XCTAssertEqual(text, "2026-08-17", "with no format there is nothing to autoformat: the literal text stands")
         XCTAssertEqual(attributes[.foregroundColor] as? UIColor, self.linkColor,
                        "a format-less date is still a link, exactly as in a plain text message")
-        XCTAssertEqual(attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.Date)] as? Int32,
+        XCTAssertEqual(attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.Date)] as? Int32,
                        1_776_000_000, "the timestamp must still drive the tap action")
     }
 
@@ -74,7 +74,7 @@ final class InstantPageDateEntityTests: XCTestCase {
         let (text, attributes) = self.attributes(self.dateText, formatDate: nil)
         XCTAssertEqual(text, "2026-08-17")
         XCTAssertEqual(attributes[.foregroundColor] as? UIColor, self.bodyColor)
-        XCTAssertNil(attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.Date)])
+        XCTAssertNil(attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.Date)])
     }
 
     /// A date inside a link keeps the link's own destination — pushing `.link(false)` for the colour
@@ -84,7 +84,7 @@ final class InstantPageDateEntityTests: XCTestCase {
         let string = attributedStringForRichText(self.dateText, styleStack: self.stack(), url: url,
                                                  formatDate: self.format)
         let attributes = string.attributes(at: 0, effectiveRange: nil)
-        XCTAssertEqual((attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? InstantPageUrlItem)?.url,
+        XCTAssertEqual((attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? InstantPageUrlItem)?.url,
                        "https://phnogram.com")
     }
 }

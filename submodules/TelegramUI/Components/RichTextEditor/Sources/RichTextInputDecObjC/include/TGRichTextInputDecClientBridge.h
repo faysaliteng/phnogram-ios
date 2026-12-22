@@ -73,7 +73,7 @@ typedef NS_ENUM(NSInteger, TGRichTextInputDecSelectionReason) {
 /// See `DIVERGENCES.md` entry 9.
 @protocol TGRichTextInputDecClientBridging <NSObject>
 
-/// The NSTextStorage the private input controller mutates through. Never Telegram's model.
+/// The NSTextStorage the private input controller mutates through. Never Phnogram's model.
 - (NSTextStorage *)textStorageFacade;
 
 /// The canvas-side `keyboardInputShouldDelete:` preflight.
@@ -152,7 +152,7 @@ typedef NS_ENUM(NSInteger, TGRichTextInputDecSelectionReason) {
 /// invoked exactly once, only on the PREPARE-succeeded path (never for a terminal rejection/no-
 /// change), strictly AFTER `prepareMutation` returns `.ready` but BEFORE `commitPreparedMutation`
 /// runs — i.e. while the document is STILL in its pre-mutation state
-/// (`TelegramDocumentInputClient.prepareMutation`'s own body performs no mutation;
+/// (`PhnogramDocumentInputClient.prepareMutation`'s own body performs no mutation;
 /// `commitPreparedMutation` is where the real edit actually applies). Exists so a caller needing
 /// PRE-mutation document state (the facade's own structural→plain-text range conversion — see
 /// `TGRichTextInputDecTextStorageFacade.m`) can compute it at ZERO extra cost on the terminal path,
@@ -202,7 +202,7 @@ typedef NS_ENUM(NSInteger, TGRichTextInputDecSelectionReason) {
 // THAT through here — deliberately NOT the bridge's current `documentRevision()` and deliberately
 // NOT run through the Family-1 `TGResolvePosition` rebase helper. DIVERGENCES.md entry 14 records
 // why: annotation ranges are the one family that must not silently rebase (D17's pre-existing
-// "ranges deliberately do not shift" behavior), and `TelegramAnnotationInputClient`'s own
+// "ranges deliberately do not shift" behavior), and `PhnogramAnnotationInputClient`'s own
 // `guard revision == canvas.documentRevision` is the real staleness gate — passing a rebased,
 // always-current revision here would make that gate vacuous.
 
@@ -233,7 +233,7 @@ typedef NS_ENUM(NSInteger, TGRichTextInputDecSelectionReason) {
                     revision:(uint64_t)revision;
 
 /// Backs `id_addRenderingAttributes:forRange:` (row 45). `attributes` carries display-only
-/// rendering keys (ghost foreground / spoiler-hidden — see `TelegramAnnotationInputClient`'s own
+/// rendering keys (ghost foreground / spoiler-hidden — see `PhnogramAnnotationInputClient`'s own
 /// header for the exact two the canvas recognizes); anything else is refused.
 - (BOOL)addRenderingAttributes:(NSDictionary<NSAttributedStringKey, id> *)attributes
                           range:(NSRange)range

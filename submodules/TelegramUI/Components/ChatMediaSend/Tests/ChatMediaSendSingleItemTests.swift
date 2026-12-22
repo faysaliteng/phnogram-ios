@@ -39,7 +39,7 @@ final class ChatMediaEditorSendItemTests: XCTestCase {
     }
 
     private func track(_ media: EngineRawMedia?) {
-        if let image = media as? TelegramMediaImage {
+        if let image = media as? PhnogramMediaImage {
             for representation in image.representations {
                 if let resource = representation.resource as? LocalFileReferenceMediaResource {
                     self.writtenPaths.append(resource.localFilePath)
@@ -89,7 +89,7 @@ final class ChatMediaEditorSendItemTests: XCTestCase {
         let nominal = chatMediaEditorCroppedNominalDimensions(values: cropped)
         let result = ChatMediaEditorResult(media: .image(image: testImage(1008, 756), nominalDimensions: nominal), thumbnail: nil, caption: NSAttributedString(), stickers: [])
         let built = try self.build(result)
-        let image = try XCTUnwrap(built.media as? TelegramMediaImage)
+        let image = try XCTUnwrap(built.media as? PhnogramMediaImage)
         XCTAssertEqual(image.representations.last?.dimensions, PixelDimensions(width: 1008, height: 756))
     }
 
@@ -136,13 +136,13 @@ final class ChatMediaEditorSendItemTests: XCTestCase {
         XCTAssertFalse(message.isFile)
         let entities = try XCTUnwrap(attributes.compactMap { $0 as? TextEntitiesMessageAttribute }.first)
         XCTAssertTrue(entities.entities.contains(where: { $0.range == 6 ..< 10 && $0.type == .Bold }))
-        let image = try XCTUnwrap(mediaReference?.media as? TelegramMediaImage)
+        let image = try XCTUnwrap(mediaReference?.media as? PhnogramMediaImage)
         XCTAssertEqual(image.representations.last?.dimensions, PixelDimensions(width: 400, height: 300))
         XCTAssertEqual(image.representations.first?.dimensions, PixelDimensions(width: 320, height: 240))
     }
 
     func testStickersAttribute() throws {
-        let sticker = TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: 1), partialReference: nil, resource: LocalFileMediaResource(fileId: 1), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "image/webp", size: nil, attributes: [], alternativeRepresentations: [])
+        let sticker = PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: 1), partialReference: nil, resource: LocalFileMediaResource(fileId: 1), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "image/webp", size: nil, attributes: [], alternativeRepresentations: [])
         let result = ChatMediaEditorResult(media: .image(image: testImage(400, 300), nominalDimensions: PixelDimensions(width: 400, height: 300)), thumbnail: nil, caption: NSAttributedString(), stickers: [sticker])
         let message = try XCTUnwrap(chatMediaEditorEnqueueMessage(result: result, forceHd: false, storeResourceData: { _, _ in }))
         guard case let .message(_, attributes, _, mediaReference, _, _, _, _, _, _) = message.message else {
@@ -150,7 +150,7 @@ final class ChatMediaEditorSendItemTests: XCTestCase {
         }
         self.track(mediaReference?.media)
         XCTAssertTrue(attributes.contains(where: { $0 is EmbeddedMediaStickersMessageAttribute }))
-        XCTAssertTrue((mediaReference?.media as? TelegramMediaImage)?.flags.contains(.hasStickers) == true)
+        XCTAssertTrue((mediaReference?.media as? PhnogramMediaImage)?.flags.contains(.hasStickers) == true)
     }
 
     func testVideoMessage() throws {
@@ -160,7 +160,7 @@ final class ChatMediaEditorSendItemTests: XCTestCase {
         guard case let .message(_, _, _, mediaReference, _, _, _, _, _, _) = message.message else {
             return XCTFail()
         }
-        let file = try XCTUnwrap(mediaReference?.media as? TelegramMediaFile)
+        let file = try XCTUnwrap(mediaReference?.media as? PhnogramMediaFile)
         XCTAssertEqual(file.mimeType, "video/mp4")
         XCTAssertTrue(file.resource is LocalFileVideoMediaResource)
         XCTAssertEqual(file.duration, 12.0)
@@ -168,7 +168,7 @@ final class ChatMediaEditorSendItemTests: XCTestCase {
 
     func testCustomEmojiBubbleUp() throws {
         let packId = EngineItemCollectionId(namespace: Namespaces.ItemCollection.CloudEmojiPacks, id: 77)
-        let emojiFile = TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: 555), partialReference: nil, resource: LocalFileMediaResource(fileId: 555), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "application/x-tgsticker", size: nil, attributes: [], alternativeRepresentations: [])
+        let emojiFile = PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: 555), partialReference: nil, resource: LocalFileMediaResource(fileId: 555), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "application/x-tgsticker", size: nil, attributes: [], alternativeRepresentations: [])
         let caption = NSMutableAttributedString(string: "a b")
         caption.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: packId, fileId: 555, file: emojiFile), range: NSRange(location: 1, length: 1))
         let result = ChatMediaEditorResult(media: .image(image: testImage(400, 300), nominalDimensions: PixelDimensions(width: 400, height: 300)), thumbnail: nil, caption: caption, stickers: [])
@@ -186,7 +186,7 @@ final class ChatMediaEditorSendItemTests: XCTestCase {
     func testForceHdImageRepresentation() throws {
         let result = ChatMediaEditorResult(media: .image(image: testImage(4032, 3024), nominalDimensions: PixelDimensions(width: 4032, height: 3024)), thumbnail: nil, caption: NSAttributedString(), stickers: [])
         let built = try self.build(result, forceHd: true)
-        let image = try XCTUnwrap(built.media as? TelegramMediaImage)
+        let image = try XCTUnwrap(built.media as? PhnogramMediaImage)
         XCTAssertEqual(image.representations.last?.dimensions, PixelDimensions(width: 2560, height: 1920))
     }
 
@@ -194,7 +194,7 @@ final class ChatMediaEditorSendItemTests: XCTestCase {
         let values = chatMediaEditorValues(peerId: testPeerId, originalDimensions: PixelDimensions(width: 1080, height: 1920), qualityPreset: .compressedMedium)
         let result = ChatMediaEditorResult(media: .video(path: "/tmp/v.mp4", values: values, duration: 8.0), thumbnail: nil, caption: NSAttributedString(), stickers: [])
         let built = try self.build(result)
-        let file = try XCTUnwrap(built.media as? TelegramMediaFile)
+        let file = try XCTUnwrap(built.media as? PhnogramMediaFile)
         let size = try XCTUnwrap(file.dimensions)
         XCTAssertGreaterThan(size.height, size.width)
         let resource = try XCTUnwrap(file.resource as? LocalFileVideoMediaResource)
@@ -206,8 +206,8 @@ final class ChatMediaEditorSendItemTests: XCTestCase {
         return chatMediaEditorValues(peerId: testPeerId, originalDimensions: PixelDimensions(width: 480, height: 272), qualityPreset: .animation)
     }
 
-    private func originalGif() -> TelegramMediaFile {
-        return TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: 4242), partialReference: nil, resource: LocalFileMediaResource(fileId: 4242), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "video/mp4", size: nil, attributes: [.Animated, .Video(duration: 2.0, size: PixelDimensions(width: 480, height: 272), flags: [], preloadSize: nil, coverTime: nil, videoCodec: nil)], alternativeRepresentations: [])
+    private func originalGif() -> PhnogramMediaFile {
+        return PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: 4242), partialReference: nil, resource: LocalFileMediaResource(fileId: 4242), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "video/mp4", size: nil, attributes: [.Animated, .Video(duration: 2.0, size: PixelDimensions(width: 480, height: 272), flags: [], preloadSize: nil, coverTime: nil, videoCodec: nil)], alternativeRepresentations: [])
     }
 
     func testEditedGifRendersAnimatedMp4() throws {
@@ -223,7 +223,7 @@ final class ChatMediaEditorSendItemTests: XCTestCase {
         guard case let .message(_, _, _, mediaReference, _, _, _, _, _, _) = message.message else {
             return XCTFail()
         }
-        let file = try XCTUnwrap(mediaReference?.media as? TelegramMediaFile)
+        let file = try XCTUnwrap(mediaReference?.media as? PhnogramMediaFile)
         XCTAssertNotEqual(file.fileId, original.fileId)
         XCTAssertEqual(file.mimeType, "video/mp4")
         XCTAssertTrue(file.isAnimated)
@@ -238,7 +238,7 @@ final class ChatMediaEditorSendItemTests: XCTestCase {
 
     func testGifStickersCountAsChange() throws {
         XCTAssertFalse(chatMediaEditorGifSendsOriginal(values: self.gifValues(), hasStickers: true))
-        let sticker = TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: 7), partialReference: nil, resource: LocalFileMediaResource(fileId: 7), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "image/webp", size: nil, attributes: [], alternativeRepresentations: [])
+        let sticker = PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: 7), partialReference: nil, resource: LocalFileMediaResource(fileId: 7), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "image/webp", size: nil, attributes: [], alternativeRepresentations: [])
         let withEntity = self.gifValues().withUpdatedEntities([CodableDrawingEntity(entity: DrawingStickerEntity(content: .file(.standalone(media: sticker), .sticker)))!])
         XCTAssertFalse(chatMediaEditorGifSendsOriginal(values: withEntity, hasStickers: false))
 
@@ -248,7 +248,7 @@ final class ChatMediaEditorSendItemTests: XCTestCase {
         guard case let .message(_, attributes, _, mediaReference, _, _, _, _, _, _) = message.message else {
             return XCTFail()
         }
-        let file = try XCTUnwrap(mediaReference?.media as? TelegramMediaFile)
+        let file = try XCTUnwrap(mediaReference?.media as? PhnogramMediaFile)
         XCTAssertNotEqual(file.fileId, original.fileId)
         XCTAssertTrue(file.isAnimated)
         XCTAssertTrue(attributes.contains(where: { $0 is EmbeddedMediaStickersMessageAttribute }))

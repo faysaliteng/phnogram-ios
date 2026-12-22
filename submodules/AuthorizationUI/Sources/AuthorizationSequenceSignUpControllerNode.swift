@@ -113,7 +113,7 @@ final class AuthorizationSequenceSignUpControllerNode: ASDisplayNode, UITextFiel
         self.termsNode.maximumNumberOfLines = 0
         self.termsNode.displaysAsynchronously = false
         let body = MarkdownAttributeSet(font: Font.regular(13.0), textColor: theme.list.itemSecondaryTextColor)
-        let link = MarkdownAttributeSet(font: Font.regular(13.0), textColor: theme.list.itemAccentColor, additionalAttributes: [TelegramTextAttributes.URL: ""])
+        let link = MarkdownAttributeSet(font: Font.regular(13.0), textColor: theme.list.itemAccentColor, additionalAttributes: [PhnogramTextAttributes.URL: ""])
         self.termsNode.attributedText = parseMarkdownIntoAttributedString(strings.Login_TermsOfServiceLabel.replacingOccurrences(of: "\n", with: " ").replacingOccurrences(of: "]", with: "]()"), attributes: MarkdownAttributes(body: body, bold: body, link: link, linkAttribute: { _ in nil }), textAlignment: .center)
         
         // VoiceOver: one link element over the text; activating it opens the Terms of Service, as a tap on the link does.
@@ -201,7 +201,7 @@ final class AuthorizationSequenceSignUpControllerNode: ASDisplayNode, UITextFiel
         self.addSubnode(self.titleActivateAreaNode)
         self.addSubnode(self.currentOptionActivateAreaNode)
         self.termsActivateAreaNode.isHidden = true
-        self.termsActivateAreaNode.applyAccessibilityText(self.termsNode.attributedText ?? NSAttributedString(), linkAttribute: NSAttributedString.Key(rawValue: TelegramTextAttributes.URL), open: { [weak self] _ in
+        self.termsActivateAreaNode.applyAccessibilityText(self.termsNode.attributedText ?? NSAttributedString(), linkAttribute: NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL), open: { [weak self] _ in
             self?.openTermsOfService?()
         })
         self.addSubnode(self.addPhotoButton)
@@ -211,14 +211,14 @@ final class AuthorizationSequenceSignUpControllerNode: ASDisplayNode, UITextFiel
         
         self.termsNode.linkHighlightColor = self.theme.list.itemAccentColor.withAlphaComponent(0.2)
         self.termsNode.highlightAttributeAction = { attributes in
-            if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] {
-                return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+            if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] {
+                return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
             } else {
                 return nil
             }
         }
         self.termsNode.tapAttributeAction = { [weak self] attributes, _ in
-            if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] {
+            if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] {
                 self?.openTermsOfService?()
             }
         }

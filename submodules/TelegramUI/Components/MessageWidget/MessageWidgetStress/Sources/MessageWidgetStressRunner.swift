@@ -177,7 +177,7 @@ public final class MessageWidgetStressRunner {
             "client": "Phnogram for iOS",
             "clientBuild": "\(version) (\(build)), \(configuration)",
             "framework": "v0.5.0",
-            "renderer": "telegram-native",
+            "renderer": "phnogram-native",
             "rendererKind": "own",
             "engine": "WidgetRuntime: a C++ DOM on QuickJS (quickjs-ng fork), laid out by twidget's litehtml fork, drawn by CoreGraphics",
             "device": [
@@ -198,7 +198,7 @@ public final class MessageWidgetStressRunner {
 
     /// The display link's rate: the screen's maximum, which CLIENTS.md measures frames against (a link left at its
     /// default runs at 60 Hz on a ProMotion iPhone). The app's Info.plist must also carry
-    /// `CADisableMinimumFrameDurationOnPhone`, as Telegram's and the widget harness's do.
+    /// `CADisableMinimumFrameDurationOnPhone`, as Phnogram's and the widget harness's do.
     public static func frameRateRange(screen: UIScreen) -> CAFrameRateRange {
         let rate = Float(screen.maximumFramesPerSecond)
         return CAFrameRateRange(minimum: rate, maximum: rate, preferred: rate)

@@ -48,7 +48,7 @@ function draw() {
   bars.forEach(function (b, c) { var v = MIN + c * STEP; b.style.opacity = v >= lo && v < hi ? 1 : 0.25; });
 }
 draw();
-function hap() { try { TelegramWidget.HapticFeedback.selectionChanged(); } catch (_) {} }
+function hap() { try { PhnogramWidget.HapticFeedback.selectionChanged(); } catch (_) {} }
 function set(e) {
   var v = Math.round((MIN + (e.clientX - press.r.left) / press.r.width * (MAX - MIN)) / STEP) * STEP;
   if (press.th === 'a') v = Math.max(MIN, Math.min(hi - STEP, v));

@@ -2,7 +2,7 @@ import Foundation
 import Postbox
 internal import TelegramApi
 
-extension TelegramExtendedMedia {
+extension PhnogramExtendedMedia {
     init?(apiExtendedMedia: Api.MessageExtendedMedia, peerId: PeerId) {
         switch apiExtendedMedia {
         case let .messageExtendedMediaPreview(messageExtendedMediaPreviewData):

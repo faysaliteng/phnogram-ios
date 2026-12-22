@@ -16,8 +16,8 @@ import TelegramCore
 /// really does see through it — so that tightening either one fails here rather than silently
 /// re-arming a swallowed tap.
 final class InstantPageMediaIdentityTests: XCTestCase {
-    private func representation(width: Int32, height: Int32, fileId: Int64) -> TelegramMediaImageRepresentation {
-        return TelegramMediaImageRepresentation(
+    private func representation(width: Int32, height: Int32, fileId: Int64) -> PhnogramMediaImageRepresentation {
+        return PhnogramMediaImageRepresentation(
             dimensions: PixelDimensions(width: width, height: height),
             resource: LocalFileMediaResource(fileId: fileId),
             progressiveSizes: [],
@@ -27,10 +27,10 @@ final class InstantPageMediaIdentityTests: XCTestCase {
 
     private func image(
         id: Int64,
-        representations: [TelegramMediaImageRepresentation],
+        representations: [PhnogramMediaImageRepresentation],
         immediateThumbnailData: Data? = nil
-    ) -> TelegramMediaImage {
-        return TelegramMediaImage(
+    ) -> PhnogramMediaImage {
+        return PhnogramMediaImage(
             imageId: EngineMedia.Id(namespace: Namespaces.Media.CloudImage, id: id),
             representations: representations,
             immediateThumbnailData: immediateThumbnailData,
@@ -40,7 +40,7 @@ final class InstantPageMediaIdentityTests: XCTestCase {
         )
     }
 
-    private func media(index: Int, image: TelegramMediaImage) -> InstantPageMedia {
+    private func media(index: Int, image: PhnogramMediaImage) -> InstantPageMedia {
         return InstantPageMedia(index: index, media: .image(image), url: nil, caption: nil, credit: nil)
     }
 
@@ -76,7 +76,7 @@ final class InstantPageMediaIdentityTests: XCTestCase {
         )
     }
 
-    /// `TelegramMediaImage.isEqual` compares `immediateThumbnailData` too, and a message update can
+    /// `PhnogramMediaImage.isEqual` compares `immediateThumbnailData` too, and a message update can
     /// fill it in without the media becoming a different medium.
     func testThumbnailDataDriftBreaksEqualityButNotIdentity() {
         let reps = [self.representation(width: 100, height: 100, fileId: 1)]

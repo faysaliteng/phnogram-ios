@@ -32,7 +32,7 @@ private func pendingWebpages(entries: [MessageHistoryEntry]) -> (Set<MessageId>,
     var localWebpages: [MessageId: (MediaId, String)] = [:]
     for entry in entries {
         for media in entry.message.media {
-            if let media = media as? TelegramMediaWebpage {
+            if let media = media as? PhnogramMediaWebpage {
                 if case let .Pending(_, url) = media.content {
                     messageIds.insert(entry.message.id)
                     if let url = url, media.webpageId.namespace == Namespaces.Media.LocalWebpage {
@@ -51,7 +51,7 @@ private func pollMessages(entries: [MessageHistoryEntry]) -> (Set<MessageId>, [M
     var messages: [MessageId: Message] = [:]
     for entry in entries {
         for media in entry.message.media {
-            if let poll = media as? TelegramMediaPoll, poll.pollId.namespace == Namespaces.Media.CloudPoll, entry.message.id.namespace == Namespaces.Message.Cloud, !poll.isClosed {
+            if let poll = media as? PhnogramMediaPoll, poll.pollId.namespace == Namespaces.Media.CloudPoll, entry.message.id.namespace == Namespaces.Message.Cloud, !poll.isClosed {
                 messageIds.insert(entry.message.id)
                 messages[entry.message.id] = entry.message
                 break
@@ -130,9 +130,9 @@ private func fetchWebpage(account: Account, messageId: MessageId, threadId: Int6
                     
                     for message in messages {
                         if let storeMessage = StoreMessage(apiMessage: message, accountPeerId: accountPeerId, peerIsForum: peer.isForumOrMonoForum, namespace: targetMessageNamespace) {
-                            var webpage: TelegramMediaWebpage?
+                            var webpage: PhnogramMediaWebpage?
                             for media in storeMessage.media {
-                                if let media = media as? TelegramMediaWebpage {
+                                if let media = media as? PhnogramMediaWebpage {
                                     webpage = media
                                 }
                             }
@@ -142,7 +142,7 @@ private func fetchWebpage(account: Account, messageId: MessageId, threadId: Int6
                             } else {
                                 if let previousMessage = transaction.getMessage(messageId) {
                                     for media in previousMessage.media {
-                                        if let media = media as? TelegramMediaWebpage {
+                                        if let media = media as? PhnogramMediaWebpage {
                                             updateMessageMedia(transaction: transaction, id: media.webpageId, media: nil)
                                             
                                             break
@@ -169,7 +169,7 @@ private func fetchPoll(account: Account, messageId: MessageId) -> Signal<Void, N
             return .complete()
         }
         var pollHash: Int64 = 0
-        if let message = transaction.getMessage(messageId), let poll = message.media.first(where: { $0 is TelegramMediaPoll }) as? TelegramMediaPoll {
+        if let message = transaction.getMessage(messageId), let poll = message.media.first(where: { $0 is PhnogramMediaPoll }) as? PhnogramMediaPoll {
             pollHash = poll.pollHash
         }
         return account.network.request(Api.functions.messages.getPollResults(peer: inputPeer, msgId: messageId.id, pollHash: pollHash))
@@ -470,7 +470,7 @@ public final class AccountViewTracker {
                                             let storeForwardInfo = currentMessage.forwardInfo.flatMap(StoreMessageForwardInfo.init)
                                             var media = currentMessage.media
                                             for i in 0 ..< media.count {
-                                                if let _ = media[i] as? TelegramMediaWebpage {
+                                                if let _ = media[i] as? PhnogramMediaWebpage {
                                                     media[i] = webpageResult.webpage
                                                     break
                                                 }
@@ -553,7 +553,7 @@ public final class AccountViewTracker {
                         
                         if let message = messages[messageId] {
                             for media in message.media {
-                                if let poll = media as? TelegramMediaPoll {
+                                if let poll = media as? PhnogramMediaPoll {
                                     if let _ = poll.deadlineTimeout, message.id.namespace == Namespaces.Message.Cloud {
                                         let startDate: Int32
                                         if let forwardInfo = message.forwardInfo {
@@ -1190,12 +1190,12 @@ public final class AccountViewTracker {
                     self.nextUpdatedUnsupportedMediaDisposableId += 1
                     
                     if let account = self.account {
-                        let signal = account.postbox.transaction { transaction -> [TelegramMediaFile] in
-                            var result: [TelegramMediaFile] = []
+                        let signal = account.postbox.transaction { transaction -> [PhnogramMediaFile] in
+                            var result: [PhnogramMediaFile] = []
                             for id in messageIds {
                                 if let message = transaction.getMessage(id) {
                                     for media in message.media {
-                                        if let file = media as? TelegramMediaFile, file.isAnimatedSticker {
+                                        if let file = media as? PhnogramMediaFile, file.isAnimatedSticker {
                                             result.append(file)
                                         }
                                     }
@@ -1241,7 +1241,7 @@ public final class AccountViewTracker {
                                         case let .stickerSet(stickerSetData)?:
                                             let documents = stickerSetData.documents
                                             for document in documents {
-                                                if let file = telegramMediaFileFromApiDocument(document, altDocuments: []) {
+                                                if let file = phnogramMediaFileFromApiDocument(document, altDocuments: []) {
                                                     if transaction.getMedia(file.fileId) != nil {
                                                         let _ = transaction.updateMedia(file.fileId, update: file)
                                                     }
@@ -1295,9 +1295,9 @@ public final class AccountViewTracker {
                             for id in messageIds {
                                 if let message = transaction.getMessage(id) {
                                     for media in message.media {
-                                        if let storyMedia = media as? TelegramMediaStory {
+                                        if let storyMedia = media as? PhnogramMediaStory {
                                             result.insert(storyMedia.storyId)
-                                        } else if let webpage = media as? TelegramMediaWebpage, case let .Loaded(content)  = webpage.content, let story = content.story {
+                                        } else if let webpage = media as? PhnogramMediaWebpage, case let .Loaded(content)  = webpage.content, let story = content.story {
                                             result.insert(story.storyId)
                                         }
                                     }
@@ -1375,7 +1375,7 @@ public final class AccountViewTracker {
                             for id in messageIds {
                                 if let message = transaction.getMessage(id) {
                                     for media in message.media {
-                                        if let _ = media as? TelegramMediaAction {
+                                        if let _ = media as? PhnogramMediaAction {
                                             result.append(id)
                                             break
                                         }
@@ -1731,7 +1731,7 @@ public final class AccountViewTracker {
                         }
                         var media = currentMessage.media
                         for i in 0 ..< media.count {
-                            if let poll = media[i] as? TelegramMediaPoll {
+                            if let poll = media[i] as? PhnogramMediaPoll {
                                 media[i] = poll.withoutUnreadResults()
                             }
                         }
@@ -1789,7 +1789,7 @@ public final class AccountViewTracker {
                                     }
                                     var media = currentMessage.media
                                     loop: for j in 0 ..< media.count {
-                                        if let poll = media[j] as? TelegramMediaPoll {
+                                        if let poll = media[j] as? PhnogramMediaPoll {
                                             media[j] = poll.withoutUnreadResults()
                                             break loop
                                         }
@@ -2457,7 +2457,7 @@ public final class AccountViewTracker {
                 var lhsOther = false
                 var lhsConferenceId: Int64?
                 inner: for media in lhs.media {
-                    if let action = media as? TelegramMediaAction {
+                    if let action = media as? PhnogramMediaAction {
                         if case let .phoneCall(_, discardReason, _, video) = action.action {
                             lhsVideo = video
                             if lhs.flags.contains(.Incoming), let discardReason = discardReason, case .missed = discardReason {
@@ -2477,7 +2477,7 @@ public final class AccountViewTracker {
                 var rhsOther = false
                 var rhsConferenceId: Int64?
                 inner: for media in rhs.media {
-                    if let action = media as? TelegramMediaAction {
+                    if let action = media as? PhnogramMediaAction {
                         if case let .phoneCall(_, discardReason, _, video) = action.action {
                             rhsVideo = video
                             if rhs.flags.contains(.Incoming), let discardReason = discardReason, case .missed = discardReason {

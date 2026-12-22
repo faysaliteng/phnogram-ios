@@ -3,7 +3,7 @@ import UIKit
 
 /// The geometry boundary is TextKit-neutral. All rectangles are in
 /// `RichTextInputHost.hostInputView` coordinates (deviation D23 renames the spec's `inputView`).
-/// Telegram accounts for page margins, nested blocks, table horizontal scrolling, and viewport offsets
+/// Phnogram accounts for page margins, nested blocks, table horizontal scrolling, and viewport offsets
 /// before returning them.
 ///
 /// Authority: caret, point, range, line, and navigation geometry are the sole authority of this
@@ -37,7 +37,7 @@ protocol RichTextInputGeometryClient: AnyObject {
         revision: UInt64
     ) -> (range: NSRange, resolvedAffinity: RichTextInputAffinity)?
 
-    /// Telegram resolves horizontal and vertical visual navigation; the backend does not substitute
+    /// Phnogram resolves horizontal and vertical visual navigation; the backend does not substitute
     /// UTF-16 arithmetic for visual navigation. `anchorPositionOffset` is preserved through vertical
     /// navigation.
     func navigate(

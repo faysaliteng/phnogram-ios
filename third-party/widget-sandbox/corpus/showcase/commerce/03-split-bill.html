@@ -43,8 +43,8 @@
 <script>
   // SDK v1: no sendMessage. The split (who shared what, the tip, whether it was requested) is local state in
   // localStorage, kept by the client per message; "Request" opens Telegram's share sheet with the amounts.
-  // window.TelegramWidget is absent when the dev app renders the file natively (reference mode).
-  const tw = window.TelegramWidget, KEY = 'bill-barbarestan';
+  // window.PhnogramWidget is absent when the dev app renders the file natively (reference mode).
+  const tw = window.PhnogramWidget, KEY = 'bill-barbarestan';
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const PEOPLE = [{ n: 'You', c: '#007aff' }, { n: 'Nino', c: '#af52de' }, { n: 'Dato', c: '#ff9500' }, { n: 'Mira', c: '#34c759' }];
   const DISHES = [{ n: 'Chakapuli (lamb)', p: 38 }, { n: 'Pkhali platter', p: 22 }, { n: 'Khinkali ×10', p: 28 }, { n: 'Saperavi, bottle', p: 46 }, { n: 'Churchkhela dessert', p: 14 }];
@@ -98,7 +98,7 @@
     // The amounts as they will be once the tweens land, not as they are drawn this frame.
     const per = [0, 0, 0, 0]; DISHES.forEach((d, i) => { for (const p of share[i]) per[p] += d.p / share[i].size; });
     const text = 'Barbarestan, tip ' + tip + '%: ' + PEOPLE.slice(1).map((p, i) => p.n + ' ' + (per[i + 1] * (1 + tip / 100)).toFixed(2)).join(', ') + ' GEL';
-    tw?.openTelegramLink?.('https://t.me/share/url?url=' + encodeURIComponent('https://pay.example.com/split/b7q2') + '&text=' + encodeURIComponent(text));
+    tw?.openPhnogramLink?.('https://t.me/share/url?url=' + encodeURIComponent('https://pay.example.com/split/b7q2') + '&text=' + encodeURIComponent(text));
     saved.requested = true; save(); requested(false);
   });
   calc();

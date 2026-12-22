@@ -12,7 +12,7 @@ namespace wr {
 
 namespace {
 
-constexpr std::string_view kTelegramHosts[] = {"phog.live"};
+constexpr std::string_view kPhnogramHosts[] = {"phog.live"};
 /// ASCII that may stand unescaped after the authority: RFC 3986 unreserved, reserved and `%`.
 constexpr std::string_view kUrlAscii = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~:/?#[]@!$&'()*+,;=%";
 constexpr char kHex[] = "0123456789ABCDEF";
@@ -25,8 +25,8 @@ bool isHex(char16_t c) {
     return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'F') || (c >= 'a' && c <= 'f');
 }
 
-bool isTelegramHost(std::string_view host) {
-    for (std::string_view t : kTelegramHosts) {
+bool isPhnogramHost(std::string_view host) {
+    for (std::string_view t : kPhnogramHosts) {
         if (host == t || (host.size() > t.size() && host.ends_with(t) && host[host.size() - t.size() - 1] == '.')) {
             return true;
         }
@@ -80,7 +80,7 @@ String trimmed(JSContext* ctx, const String& s) {
 }
 
 void postLink(JSContext* ctx, LinkMethod method, const std::string& url) {
-    const char* name = method == LinkMethod::OpenLink ? "openLink" : "openTelegramLink";
+    const char* name = method == LinkMethod::OpenLink ? "openLink" : "openPhnogramLink";
     // The glue's order: the URL's check, then a preview's refusal, then the press.
     if (refusedInPreview(ctx, name)) {
         return;
@@ -157,7 +157,7 @@ std::optional<std::string> checkLink(LinkMethod method, const String& url) {
         }
         labelStart = dot + 1;
     }
-    if (isTelegramHost(host) != (method == LinkMethod::OpenTelegramLink)) {
+    if (isPhnogramHost(host) != (method == LinkMethod::OpenPhnogramLink)) {
         return std::nullopt;
     }
     std::string out = "https://" + host;
@@ -212,8 +212,8 @@ void openLinkFromWidget(JSContext* ctx, LinkMethod method, const std::optional<V
     if (!checked) {
         throw TypeError{method == LinkMethod::OpenLink
                             ? "openLink: expected an absolute https: URL of at most 256 characters, without a user name, "
-                              "not on phog.live (use openTelegramLink)"
-                            : "openTelegramLink: expected https://phog.live/… of at most 256 "
+                              "not on phog.live (use openPhnogramLink)"
+                            : "openPhnogramLink: expected https://phog.live/… of at most 256 "
                               "characters"};
     }
     postLink(ctx, method, *checked);
@@ -227,7 +227,7 @@ void followLink(JSContext* ctx, const String& url) {
         state.reportLinkDiagnostic(ctx, "navigation-blocked", "javascript: link ignored");
         return;
     }
-    for (LinkMethod method : {LinkMethod::OpenTelegramLink, LinkMethod::OpenLink}) {
+    for (LinkMethod method : {LinkMethod::OpenPhnogramLink, LinkMethod::OpenLink}) {
         if (std::optional<std::string> checked = checkLink(method, link)) {
             postLink(ctx, method, *checked);
             return;

@@ -77,7 +77,7 @@ private func generateHeadingArrowImage() -> UIImage? {
 public final class ChatMessageLiveLocationPositionNode: ASDisplayNode {
     public enum Mode {
         case liveLocation(peer: EnginePeer, active: Bool, latitude: Double, longitude: Double, heading: Int32?)
-        case location(TelegramMediaMap?)
+        case location(PhnogramMediaMap?)
     }
     
     private let backgroundNode: ASImageNode

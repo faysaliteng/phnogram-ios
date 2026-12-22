@@ -5,17 +5,17 @@ import UIKit
 /// prepare/notify/commit/publish ordering as document mutations, and the transaction discipline is
 /// identical: a `.ready` preparation is single-use, belongs to its creating client, and must be
 /// committed before returning to the run loop; a foreign or repeated commit is a programmer contract
-/// violation reported through `RichTextInputContractViolation` (mirrors `TelegramDocumentInputClient`
+/// violation reported through `RichTextInputContractViolation` (mirrors `PhnogramDocumentInputClient`
 /// exactly — see that type's doc comment for the full rationale).
 ///
 /// DEVIATION D14 (plan's deviations table): undo OWNERSHIP stays with the document client —
 /// `openUndoRun`, `undoRegistrationCount`, `undoManagerOverride`, and `breakUndoCoalescing()` are
-/// `TelegramDocumentInputClient`'s / the canvas's, not this client's. This client only INVOKES undo/
+/// `PhnogramDocumentInputClient`'s / the canvas's, not this client's. This client only INVOKES undo/
 /// redo (via the facade's `undo()`/`redo()`, or directly on the canvas's own undo manager when there is
 /// no facade); it owns no undo state of its own.
 ///
 /// Undo/redo initiated through the responder chain (this client, reached via `richTextInputCommand(for:)`
-/// below) is a COMMAND. Undo/redo initiated directly by a Telegram host is an EXTERNAL CHANGE
+/// below) is a COMMAND. Undo/redo initiated directly by a Phnogram host is an EXTERNAL CHANGE
 /// synchronized afterward (Task 39b) — this file adds no external-synchronization plumbing.
 ///
 /// Selection-changing commands route through the SAME sanctioned canvas primitives the legacy
@@ -33,7 +33,7 @@ import UIKit
 /// `LegacyRichTextInputBackend+Commands.swift`'s header for the full measurement and the same finding
 /// for `.paste`. These two cases therefore have **no production caller today**; they remain the
 /// client-level definition of the commands (a keyboard-toolbar Select All, stage 2) and stay pinned by
-/// `TelegramCommandInputClientTests`.
+/// `PhnogramCommandInputClientTests`.
 ///
 /// **TASK 30 — three call sites in this file were repointed at renamed canvas bodies**
 /// (`canvas.copy`/`cut`/`paste` → `canvas.legacyCopy`/`legacyCut`/`legacyPaste`, at `prepare`'s
@@ -45,17 +45,17 @@ import UIKit
 /// so no token exists on that path at all and no token discipline could ever have broken the loop.
 @MainActor
 @available(iOS 13.0, *)
-final class TelegramCommandInputClient: RichTextInputCommandClient {
-    /// `unowned`, deliberately, not `weak` — see `TelegramDocumentInputClient`'s doc comment for the
+final class PhnogramCommandInputClient: RichTextInputCommandClient {
+    /// `unowned`, deliberately, not `weak` — see `PhnogramDocumentInputClient`'s doc comment for the
     /// full rationale (the canvas strictly outlives its clients). A test discarding the canvas via `_`
     /// traps; bind it and use `withExtendedLifetime` instead.
     private unowned let canvas: DocumentCanvasView
-    /// `weak`, NOT `unowned` — mirrors `TelegramPresentationInputClient.facade`: the facade does not
+    /// `weak`, NOT `unowned` — mirrors `PhnogramPresentationInputClient.facade`: the facade does not
     /// strictly outlive this client in every host configuration (`facade: RichTextEditorView?`), and
     /// undo/redo must tolerate a nil/deallocated facade rather than trap (see `performUndo`/`performRedo`).
     private weak var facade: RichTextEditorView?
 
-    /// The single outstanding preparation, if any — mirrors `TelegramDocumentInputClient.outstanding`.
+    /// The single outstanding preparation, if any — mirrors `PhnogramDocumentInputClient.outstanding`.
     private var outstanding: RichTextInputPreparedCommand?
     /// The command `outstanding` was prepared from, plus the `sender` it was prepared with (unused by
     /// every canvas responder action today, but carried through rather than silently dropped). Always
@@ -69,7 +69,7 @@ final class TelegramCommandInputClient: RichTextInputCommandClient {
     }
 
     /// The current selection, in the seam's canonical shape. Read-through, like every other client —
-    /// duplicated per-client rather than shared, matching `TelegramDocumentInputClient.currentSelection()`.
+    /// duplicated per-client rather than shared, matching `PhnogramDocumentInputClient.currentSelection()`.
     private func currentSelection() -> RichTextCanonicalSelection {
         RichTextCanonicalSelection(anchor: .downstream(canvas.anchor), head: .downstream(canvas.head))
     }
@@ -82,7 +82,7 @@ final class TelegramCommandInputClient: RichTextInputCommandClient {
     }
 
     /// INVENTED policy (not dictated by the brief — pinned by
-    /// `TelegramCommandInputClientTests.test_undoAndRedoRouteThroughTheFacade` /
+    /// `PhnogramCommandInputClientTests.test_undoAndRedoRouteThroughTheFacade` /
     /// `…_withoutFacade_fallsBackToDirectCanvasInvocation`): prefer the facade's `undo()`/`redo()` (which
     /// finalizes marked text, drives the undo manager, AND fires a trailing `onChange` once the manager
     /// settles — `RichTextEditorView.swift:440-441`), so a host watching `onChange` sees the same
@@ -131,7 +131,7 @@ final class TelegramCommandInputClient: RichTextInputCommandClient {
 }
 
 @available(iOS 13.0, *)
-extension TelegramCommandInputClient {
+extension PhnogramCommandInputClient {
     /// Consults the existing predicates directly (never `canvas.canPerformAction(_:withSender:)`
     /// itself — that is Task 30's ROUTING TARGET, calling INTO this client; consulting it here would be
     /// circular). The clipboard trio defers to `clipboardCanPerformAction(_:)`
@@ -174,7 +174,7 @@ extension TelegramCommandInputClient {
     /// returns `true` if the RECEIVER implements the action and **otherwise asks the next responder**,
     /// so the pre-seam answer was the responder CHAIN's, not the canvas's. In a unit test (nil next
     /// responder) it is `false`; in the app it depends on whatever sits above `DocumentCanvasView`, and
-    /// nothing in Telegram's chain plausibly implements `delete:`. Stated chain-dependently so nobody
+    /// nothing in Phnogram's chain plausibly implements `delete:`. Stated chain-dependently so nobody
     /// later "verifies" it by re-reading the canvas alone and concludes the disclosure is settled.
     /// **This also corrects the Task-30 coordinator supplement §5**, which asserted the same
     /// chain-independent reason ("nothing implements `delete(_:)`, so `super` says false too") — the
@@ -252,7 +252,7 @@ extension TelegramCommandInputClient {
     /// `cut`/`paste`/`selectWord(at:)`/`selectAllText()`/undo/redo return a structured before/after —
     /// pinned by every commit test below that asserts `contentChanged`/`selectionChanged`.
     ///
-    /// Token discipline mirrors `TelegramDocumentInputClient.commitPreparedMutation` exactly: a foreign
+    /// Token discipline mirrors `PhnogramDocumentInputClient.commitPreparedMutation` exactly: a foreign
     /// or already-consumed token reports a contract violation and a `performed: false`, no-change result.
     func commit(_ prepared: RichTextInputPreparedCommand) -> RichTextInputCommandResult {
         guard let outstanding, outstanding == prepared, let command = pending else {

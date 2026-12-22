@@ -410,7 +410,7 @@ private final class FetchImpl {
         private let postbox: Postbox
         private let network: Network
         private let mediaReferenceRevalidationContext: MediaReferenceRevalidationContext?
-        private var resource: TelegramMediaResource
+        private var resource: PhnogramMediaResource
         private let datacenterId: Int
         private let size: Int64?
         private let parameters: MediaResourceFetchParameters?
@@ -452,7 +452,7 @@ private final class FetchImpl {
             postbox: Postbox,
             network: Network,
             mediaReferenceRevalidationContext: MediaReferenceRevalidationContext?,
-            resource: TelegramMediaResource,
+            resource: PhnogramMediaResource,
             datacenterId: Int,
             size: Int64?,
             intervals: Signal<[(Range<Int64>, MediaBoxFetchPriority)], NoError>,
@@ -491,7 +491,7 @@ private final class FetchImpl {
             #endif*/
             
             var isStory = false
-            if let info = parameters?.info as? TelegramCloudMediaResourceFetchInfo {
+            if let info = parameters?.info as? PhnogramCloudMediaResourceFetchInfo {
                 switch info.reference {
                 case let .media(media, _):
                     if case .story = media {
@@ -815,7 +815,7 @@ private final class FetchImpl {
                     }
                     Logger.shared.log("FetchV2", "\(self.loggingIdentifier): refreshing file reference\(isRepeat ? " again in this process" : "")")
                     
-                    if let info = self.parameters?.info as? TelegramCloudMediaResourceFetchInfo, let mediaReferenceRevalidationContext = self.mediaReferenceRevalidationContext {
+                    if let info = self.parameters?.info as? PhnogramCloudMediaResourceFetchInfo, let mediaReferenceRevalidationContext = self.mediaReferenceRevalidationContext {
                         let fetchLocation = state.fetchLocation
                         
                         state.disposable = (revalidateMediaResourceReference(
@@ -831,7 +831,7 @@ private final class FetchImpl {
                                 return
                             }
                             
-                            if let validatedResource = validationResult.updatedResource as? TelegramCloudMediaResourceWithFileReference, let reference = validatedResource.fileReference {
+                            if let validatedResource = validationResult.updatedResource as? PhnogramCloudMediaResourceWithFileReference, let reference = validatedResource.fileReference {
                                 self.updatedFileReference = reference
                             }
                             self.resource = validationResult.updatedResource
@@ -956,11 +956,11 @@ private final class FetchImpl {
                     return .single(.failure)
                 }
             case let .datacenter(sourceDatacenterId):
-                if let cloudResource = self.resource as? TelegramCloudMediaResource {
+                if let cloudResource = self.resource as? PhnogramCloudMediaResource {
                     var fileReference: Data?
                     if let updatedFileReference = self.updatedFileReference {
                         fileReference = updatedFileReference
-                    } else if let info = self.parameters?.info as? TelegramCloudMediaResourceFetchInfo {
+                    } else if let info = self.parameters?.info as? PhnogramCloudMediaResourceFetchInfo {
                         fileReference = info.reference.apiFileReference
                     }
                     if let inputLocation = cloudResource.apiInputLocation(fileReference: fileReference) {
@@ -1404,7 +1404,7 @@ private final class FetchImpl {
         postbox: Postbox,
         network: Network,
         mediaReferenceRevalidationContext: MediaReferenceRevalidationContext?,
-        resource: TelegramMediaResource,
+        resource: PhnogramMediaResource,
         datacenterId: Int,
         size: Int64?,
         intervals: Signal<[(Range<Int64>, MediaBoxFetchPriority)], NoError>,
@@ -1446,7 +1446,7 @@ func multipartFetchV2(
     postbox: Postbox,
     network: Network,
     mediaReferenceRevalidationContext: MediaReferenceRevalidationContext?,
-    resource: TelegramMediaResource,
+    resource: PhnogramMediaResource,
     datacenterId: Int,
     size: Int64?,
     intervals: Signal<[(Range<Int64>, MediaBoxFetchPriority)], NoError>,

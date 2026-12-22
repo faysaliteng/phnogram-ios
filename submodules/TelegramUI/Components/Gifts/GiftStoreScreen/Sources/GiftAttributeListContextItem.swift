@@ -60,7 +60,7 @@ private func actionForAttribute(attribute: StarGift.UniqueGift.Attribute, presen
         let isSelected = selectedAttributes.isEmpty || selectedAttributes.contains(attributeId)
         
         var entities: [MessageTextEntity] = []
-        var entityFiles: [Int64: TelegramMediaFile] = [:]
+        var entityFiles: [Int64: PhnogramMediaFile] = [:]
         entities = [
             MessageTextEntity(
                 range: 0..<1,

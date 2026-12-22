@@ -370,7 +370,7 @@ final class IDBlockSpellingIntegrationParityTests: XCTestCase {
     /// The host arms cannot be read the same way — a `DocumentCanvasView` has no
     /// `NSTextLayoutManager` spanning the document. Their equivalent state is
     /// `DocumentCanvasView.spellResults`, the BlockID-keyed side table
-    /// `TelegramAnnotationInputClient.addAnnotation` writes into. Both arms answer the same
+    /// `PhnogramAnnotationInputClient.addAnnotation` writes into. Both arms answer the same
     /// PREDICATE — *is this word flagged as a transient annotation?* — through the mechanism each
     /// one has, which is what the pixel test above was doing when a pixel was available.
     ///

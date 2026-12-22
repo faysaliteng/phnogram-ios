@@ -233,7 +233,7 @@ private final class QuickShareScreenComponent: Component {
                 
                 self.disposable = combineLatest(queue: Queue.mainQueue(),
                     peers,
-                    component.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: component.context.account.peerId))
+                    component.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: component.context.account.peerId))
                 ).start(next: { [weak self] peers, accountPeer in
                     guard let self else {
                         return

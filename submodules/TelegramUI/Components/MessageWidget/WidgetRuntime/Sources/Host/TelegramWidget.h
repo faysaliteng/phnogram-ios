@@ -1,4 +1,4 @@
-// The bridge to the chat (M1d plan, Task 4): window.TelegramWidget, and Navigator's clipboard, which today's sandbox
+// The bridge to the chat (M1d plan, Task 4): window.PhnogramWidget, and Navigator's clipboard, which today's sandbox
 // routes through the same bridge. A call is posted to the host (Host::bridgeCall) as its method name and its arguments
 // as a JSON array of strings. The host sends the chat's theme (HostState::themeChanged) and visibility
 // (HostState::setVisible) back in, each run as a task.
@@ -33,9 +33,9 @@ public:
 };
 
 /// SDK v1 §2.1 (V2a plan, Task 3).
-class TelegramWidget : public PlatformObject {
+class PhnogramWidget : public PlatformObject {
 public:
-    explicit TelegramWidget(JSContext* ctx);
+    explicit PhnogramWidget(JSContext* ctx);
 
     int32_t profile(JSContext*) const { return profile::kVersion; }
     /// False for anything but a number.
@@ -53,7 +53,7 @@ public:
     /// Removes the first handler of `type` that is `handler`.
     void offEvent(JSContext* ctx, std::optional<Value> type, std::optional<Value> handler);
     void openLink(JSContext* ctx, std::optional<Value> url);
-    void openTelegramLink(JSContext* ctx, std::optional<Value> url);
+    void openPhnogramLink(JSContext* ctx, std::optional<Value> url);
     /// SDK v1 §2.12, §5.6 (widget-sandbox v0.1.3): which edge of the bubble stays put when the widget's height changes,
     /// kept for the host (HostState::resizeAnchor); exactly 'top' or 'bottom' (the SDK policy's checkResizeAnchor), else
     /// a TypeError. No tap needed, and nothing reaches the bridge: it is no action.
@@ -114,7 +114,7 @@ public:
     void settleRequest(JSContext* ctx, int64_t id, const twidget::WidgetRequestOutcome& outcome);
     /// Rejects request `id`, refused before it went out, with `code`, its message worded for the glue's `reason`.
     void refuseRequest(JSContext* ctx, int64_t id, const std::string& code, const std::string& reason);
-    /// Runs the handlers of `event` in the order added, `this` the TelegramWidget and no arguments, then for
+    /// Runs the handlers of `event` in the order added, `this` the PhnogramWidget and no arguments, then for
     /// ThemeChanged onTheme's callbacks with the colour scheme; each is reported on its own.
     void runEvent(JSContext* ctx, Event event);
 

@@ -302,7 +302,7 @@ public class ContactsController: ViewController {
                     let controller = QrCodeScanScreen(context: strongSelf.context, subject: .peer)
                     controller.showMyCode = { [weak self, weak controller] in
                         if let strongSelf = self {
-                            let _ = (strongSelf.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: strongSelf.context.account.peerId))
+                            let _ = (strongSelf.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: strongSelf.context.account.peerId))
                             |> mapToSignal { peer -> Signal<EnginePeer, NoError> in
                                 if let peer {
                                     return .single(peer)

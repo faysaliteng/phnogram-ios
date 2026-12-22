@@ -23,7 +23,7 @@ public struct ICloudFileResourceId {
     }
 }
 
-public class ICloudFileResource: TelegramMediaResource {
+public class ICloudFileResource: PhnogramMediaResource {
     public let urlData: String
     public let thumbnail: Bool
     

@@ -253,15 +253,15 @@ public func chatMediaSendLivePhotoVideoValues(photoValues: MediaEditorValues?, v
     return chatMediaSendLivePhotoValues(base: photoValues, originalDimensions: video.dimensions, cropOffset: cropOffset, cropRect: cropRect, mode: mode)
 }
 
-func chatMediaSendLivePhotoVideoFile(resource: TelegramMediaResource, values: MediaEditorValues, duration: Double) -> TelegramMediaFile {
+func chatMediaSendLivePhotoVideoFile(resource: PhnogramMediaResource, values: MediaEditorValues, duration: Double) -> PhnogramMediaFile {
     let dimensions = chatMediaEditorVideoFileDimensions(values: values, duration: duration)
     let estimatedSize = TGMediaVideoConverter.estimatedSize(for: TGMediaVideoConversionPresetCompressedMedium, duration: duration, hasAudio: true)
-    var fileAttributes: [TelegramMediaFileAttribute] = []
+    var fileAttributes: [PhnogramMediaFileAttribute] = []
     fileAttributes.append(.Video(duration: duration, size: dimensions, flags: [], preloadSize: nil, coverTime: nil, videoCodec: nil))
     if estimatedSize > 10 * 1024 * 1024 {
         fileAttributes.append(.hintFileIsLarge)
     }
-    return TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: Int64.random(in: Int64.min ... Int64.max)), partialReference: nil, resource: resource, previewRepresentations: [], videoThumbnails: [], videoCover: nil, immediateThumbnailData: nil, mimeType: "video/mp4", size: nil, attributes: fileAttributes, alternativeRepresentations: [])
+    return PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: Int64.random(in: Int64.min ... Int64.max)), partialReference: nil, resource: resource, previewRepresentations: [], videoThumbnails: [], videoCover: nil, immediateThumbnailData: nil, mimeType: "video/mp4", size: nil, attributes: fileAttributes, alternativeRepresentations: [])
 }
 
 func chatMediaSendLivePhotoMedia(item: ChatMediaSendItem, pixelSize: CGSize, mode: ChatMediaSendLivePhotoMode, storeResourceData: (EngineMediaResource.Id, Data) -> Void) -> EngineRawMedia? {

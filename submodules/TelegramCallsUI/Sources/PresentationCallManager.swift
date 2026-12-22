@@ -50,7 +50,7 @@ public final class PresentationCallManagerImpl: PresentationCallManager {
     private let isMediaPlaying: () -> Bool
     private let resumeMediaPlayback: () -> Void
 
-    private let accountManager: AccountManager<TelegramAccountManagerTypes>
+    private let accountManager: AccountManager<PhnogramAccountManagerTypes>
     private let audioSession: ManagedAudioSession
     private let callKitIntegration: CallKitIntegration?
     
@@ -122,7 +122,7 @@ public final class PresentationCallManagerImpl: PresentationCallManager {
     }
     
     public init(
-        accountManager: AccountManager<TelegramAccountManagerTypes>,
+        accountManager: AccountManager<PhnogramAccountManagerTypes>,
         getDeviceAccessData: @escaping () -> (presentationData: PresentationData, present: (ViewController, Any?) -> Void, openSettings: () -> Void),
         isMediaPlaying: @escaping () -> Bool,
         resumeMediaPlayback: @escaping () -> Void,
@@ -203,8 +203,8 @@ public final class PresentationCallManagerImpl: PresentationCallManager {
             } else {
                 return combineLatest(ringingStatesByAccount.map { context, state, networkType -> Signal<(AccountContext, EnginePeer, CallSessionRingingState, Bool, NetworkType)?, NoError> in
                     return context.engine.data.get(
-                        TelegramEngine.EngineData.Item.Peer.Peer(id: state.peerId),
-                        TelegramEngine.EngineData.Item.Peer.IsContact(id: state.peerId)
+                        PhnogramEngine.EngineData.Item.Peer.Peer(id: state.peerId),
+                        PhnogramEngine.EngineData.Item.Peer.IsContact(id: state.peerId)
                     )
                     |> map { peer, isContact -> (AccountContext, EnginePeer, CallSessionRingingState, Bool, NetworkType)? in
                         if let peer = peer {
@@ -321,8 +321,8 @@ public final class PresentationCallManagerImpl: PresentationCallManager {
             if self.currentCall == nil && self.currentGroupCall == nil {
                 self.currentCallDisposable.set((combineLatest(
                     firstState.0.engine.data.subscribe(
-                        TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.voipConfiguration),
-                        TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.appConfiguration)
+                        PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.voipConfiguration),
+                        PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.appConfiguration)
                     ) |> take(1),
                     accountManager.sharedData(keys: [SharedDataKeys.autodownloadSettings, ApplicationSpecificSharedDataKeys.experimentalUISettings]) |> take(1)
                 )
@@ -370,8 +370,8 @@ public final class PresentationCallManagerImpl: PresentationCallManager {
                 
                 self.currentCallDisposable.set((combineLatest(
                     firstState.0.engine.data.subscribe(
-                        TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.voipConfiguration),
-                        TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.appConfiguration)
+                        PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.voipConfiguration),
+                        PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.appConfiguration)
                     ) |> take(1),
                     accountManager.sharedData(keys: [SharedDataKeys.autodownloadSettings, ApplicationSpecificSharedDataKeys.experimentalUISettings]) |> take(1)
                 )
@@ -487,7 +487,7 @@ public final class PresentationCallManagerImpl: PresentationCallManager {
                     return postbox.transaction { transaction -> (EnginePeer?, String?) in
                         var foundLocalId: String?
                         transaction.enumerateDeviceContactImportInfoItems({ _, value in
-                            if let value = value as? TelegramDeviceContactImportedData {
+                            if let value = value as? PhnogramDeviceContactImportedData {
                                 switch value {
                                 case let .imported(data, _, importedPeerId):
                                     if importedPeerId == peerId {
@@ -628,7 +628,7 @@ public final class PresentationCallManagerImpl: PresentationCallManager {
                 return .single(false)
             }
             
-            let areVideoCallsAvailable = context.engine.data.get(TelegramEngine.EngineData.Item.Peer.AreVideoCallsAvailable(id: peerId))
+            let areVideoCallsAvailable = context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.AreVideoCallsAvailable(id: peerId))
             
             let request = areVideoCallsAvailable
             |> mapToSignal { areVideoCallsAvailable -> Signal<CallSessionInternalId, NoError> in
@@ -646,8 +646,8 @@ public final class PresentationCallManagerImpl: PresentationCallManager {
                 }
                 |> take(1),
                 context.engine.data.subscribe(
-                    TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.voipConfiguration),
-                    TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.appConfiguration)
+                    PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.voipConfiguration),
+                    PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.appConfiguration)
                 ) |> take(1),
                 accountManager.sharedData(keys: [SharedDataKeys.autodownloadSettings, ApplicationSpecificSharedDataKeys.experimentalUISettings]) |> take(1),
                 areVideoCallsAvailable
@@ -876,7 +876,7 @@ public final class PresentationCallManagerImpl: PresentationCallManager {
         
         return combineLatest(queue: .mainQueue(),
             accessEnabledSignal,
-            accountContext.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+            accountContext.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
         )
         |> deliverOnMainQueue
         |> mapToSignal { [weak self, weak parentController] accessEnabled, peer -> Signal<Bool, NoError> in
@@ -1050,7 +1050,7 @@ public final class PresentationCallManagerImpl: PresentationCallManager {
     ) -> Signal<Bool, NoError> {
         // Joining must not require the microphone: a video chat is joined muted and a live stream never records.
         // Asking for it belongs to unmuting, so a denied or undetermined microphone does not stop the join here.
-        return accountContext.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+        return accountContext.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
         |> deliverOnMainQueue
         |> mapToSignal { [weak self] peer -> Signal<Bool, NoError> in
             guard let strongSelf = self else {
@@ -1121,8 +1121,8 @@ public final class PresentationCallManagerImpl: PresentationCallManager {
                 return
             }
             
-            let keyPair: TelegramKeyPair
-            guard let keyPairValue = TelegramE2EEncryptionProviderImpl.shared.generateKeyPair() else {
+            let keyPair: PhnogramKeyPair
+            guard let keyPairValue = PhnogramE2EEncryptionProviderImpl.shared.generateKeyPair() else {
                 return
             }
             keyPair = keyPairValue

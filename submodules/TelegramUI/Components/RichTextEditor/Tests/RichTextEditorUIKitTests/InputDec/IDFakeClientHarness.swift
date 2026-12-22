@@ -9,7 +9,7 @@ import RichTextEditorCore
 
 /// The ID backend attached to the seam plan's seven fake clients, all sharing one ordered log.
 ///
-/// Distinct from `makeBackendHarness(backend: .inputDec)`, which attaches the REAL Telegram
+/// Distinct from `makeBackendHarness(backend: .inputDec)`, which attaches the REAL Phnogram
 /// clients to a real canvas. Use this one when the assertion is about the client boundary
 /// (call counts, argument values, interleaving); use that one when the assertion is about
 /// canvas-visible behavior.

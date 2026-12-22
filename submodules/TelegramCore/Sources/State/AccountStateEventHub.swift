@@ -4,7 +4,7 @@ import SwiftSignalKit
 internal import TelegramApi
 
 private final class UpdatedWebpageSubscriberContext {
-    let subscribers = Bag<(TelegramMediaWebpage?) -> Void>()
+    let subscribers = Bag<(PhnogramMediaWebpage?) -> Void>()
 }
 
 private final class UpdatedStarsBalanceSubscriberContext {
@@ -97,9 +97,9 @@ final class AccountStateEventHub {
         return self.appUpdateInfoPromise.get()
     }
 
-    private let contactBirthdaysValue = Atomic<[EnginePeer.Id: TelegramBirthday]>(value: [:])
-    private let contactBirthdaysPromise = Promise<[EnginePeer.Id: TelegramBirthday]>([:])
-    var contactBirthdays: Signal<[EnginePeer.Id: TelegramBirthday], NoError> {
+    private let contactBirthdaysValue = Atomic<[EnginePeer.Id: PhnogramBirthday]>(value: [:])
+    private let contactBirthdaysPromise = Promise<[EnginePeer.Id: PhnogramBirthday]>([:])
+    var contactBirthdays: Signal<[EnginePeer.Id: PhnogramBirthday], NoError> {
         return self.contactBirthdaysPromise.get()
     }
 
@@ -395,7 +395,7 @@ final class AccountStateEventHub {
         }
     }
 
-    func updatedWebpage(_ webpageId: MediaId) -> Signal<TelegramMediaWebpage?, NoError> {
+    func updatedWebpage(_ webpageId: MediaId) -> Signal<PhnogramMediaWebpage?, NoError> {
         let queue = self.queue
         return Signal { [weak self] subscriber in
             let disposable = MetaDisposable()
@@ -429,7 +429,7 @@ final class AccountStateEventHub {
         }
     }
 
-    private func notifyUpdatedWebpages(_ updatedWebpages: [MediaId: TelegramMediaWebpage?]) {
+    private func notifyUpdatedWebpages(_ updatedWebpages: [MediaId: PhnogramMediaWebpage?]) {
         for (id, context) in self.updatedWebpageContexts {
             // Unwraps the lookup only: a key holding nil is a removal and is delivered.
             if let media = updatedWebpages[id] {
@@ -466,7 +466,7 @@ final class AccountStateEventHub {
         }
     }
 
-    func modifyContactBirthdays(_ f: @escaping ([EnginePeer.Id: TelegramBirthday]) -> ([EnginePeer.Id: TelegramBirthday])) {
+    func modifyContactBirthdays(_ f: @escaping ([EnginePeer.Id: PhnogramBirthday]) -> ([EnginePeer.Id: PhnogramBirthday])) {
         self.queue.async {
             let current = self.contactBirthdaysValue.with { $0 }
             let updated = f(current)

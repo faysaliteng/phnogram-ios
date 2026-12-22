@@ -84,7 +84,7 @@ public:
     /// The newest press's down task has not run yet (TapState::downPending).
     bool pressDownPending() const { return m_taps.downPending(); }
     /// SDK v1 §5.6 (widget-sandbox v0.1.3): the edge of the bubble the widget asked to stay put when its height changes
-    /// (TelegramWidget::setResizeAnchor), reported with the height; Top until it asks.
+    /// (PhnogramWidget::setResizeAnchor), reported with the height; Top until it asks.
     ResizeAnchor resizeAnchor() const { return m_resizeAnchor; }
     void setResizeAnchor(ResizeAnchor anchor) { m_resizeAnchor = anchor; }
     /// The press's pointer state, for Pointer Events' capture (Element::setPointerCapture).
@@ -124,7 +124,7 @@ public:
         bool canQuery = false;
         bool backgroundQuery = false;
         bool preview = false;
-        /// SDK v1 §2.18: the client has Gram Wallet for this user and the widget may ask the bot (`TelegramWidget.wallet`).
+        /// SDK v1 §2.18: the client has Gram Wallet for this user and the widget may ask the bot (`PhnogramWidget.wallet`).
         bool wallet = false;
         std::optional<std::string> chatType;
         std::optional<twidget::WidgetViewer> viewer;
@@ -141,12 +141,12 @@ public:
     /// load, as upstream's inputs wait for its boot. Never throws, and a stopped widget queues nothing.
     void setData(JSContext* ctx, const twidget::WidgetData& data);
     /// The host's, before the boot's first layout (SDK v1 §2.17, §5.12): what the client draws over the widget, checked
-    /// (checkContentSafeArea), in the root's variables and TelegramWidget.contentSafeAreaInset, with no event.
+    /// (checkContentSafeArea), in the root's variables and PhnogramWidget.contentSafeAreaInset, with no event.
     void setInitialContentSafeArea(JSContext* ctx, const ContentSafeArea& area);
     /// The host's, after the boot (SDK v1 §2.17, §5.12): what the client draws over the widget changed with the bubble's
     /// layout. Checked; an equal value is nothing. The root's variables change and the document lays out at the call
     /// (EventLoop::flushForHostChange, a `safeArea` step); then a `safeArea` task, never deferred, gives
-    /// TelegramWidget.contentSafeAreaInset a fresh object and fires contentSafeAreaChanged (held for the load as
+    /// PhnogramWidget.contentSafeAreaInset a fresh object and fires contentSafeAreaChanged (held for the load as
     /// setData's are). Never throws, and a stopped widget takes nothing.
     void setContentSafeArea(JSContext* ctx, const ContentSafeArea& area);
     /// The boot's: its tasks are queued, and the host's inputs (setData, setContentSafeArea) wait until releaseHeldInputs.
@@ -157,7 +157,7 @@ public:
     bool isPreview() const { return m_widgetContext.preview; }
     const std::optional<std::string>& chatData() const { return m_chatData; }
     const std::optional<std::string>& publicData() const { return m_publicData; }
-    /// Counts the changes of the context, so TelegramWidget keeps one viewer object between them.
+    /// Counts the changes of the context, so PhnogramWidget keeps one viewer object between them.
     uint64_t contextGeneration() const { return m_contextGeneration; }
     /// SDK v1 §2.14: the request gate (the SDK policy's RequestGate) on the step's clock (EventLoop::currentTime), with
     /// this context's flags and `gesture` as activationAvailable. The caller consumes the press on Foreground.
@@ -172,7 +172,7 @@ public:
     /// The next request's number, 1 … MAX_REQUEST_ID (then 1 again); every call gets one, refused or not.
     int64_t nextRequestId();
     /// The host's: the client's outcome for request `id` (sdk-v1 §2.14; HostState's only way in for it). Queues the task
-    /// that settles its promise (TelegramWidget::settleRequest); an id that is not an outgoing request still pending
+    /// that settles its promise (PhnogramWidget::settleRequest); an id that is not an outgoing request still pending
     /// changes nothing. Never throws, and a stopped widget queues nothing.
     void completeRequest(JSContext* ctx, int64_t id, const twidget::WidgetRequestOutcome& outcome);
     /// Queues the task that rejects refused request `id` with `code` and the glue's `reason` (the gate's verdict,
@@ -220,7 +220,7 @@ public:
     void setReducedMotion(JSContext* ctx, bool reduced);
     /// The chat's theme as the host last reported it (installRender's options first).
     Theme theme() const { return m_theme; }
-    /// TelegramWidget.themeParams' values: the palette completed for the scheme.
+    /// PhnogramWidget.themeParams' values: the palette completed for the scheme.
     const ThemeParams& themeParams() const { return m_themeParams; }
     /// The button tokens as checked, for the root's --tg-button-* variables.
     const ThemeButtonTokens& buttonTokens() const { return m_buttonTokens; }
@@ -229,11 +229,11 @@ public:
     /// What the client draws over the widget, checked (SDK v1 §2.17): the renderer's (the root's variables), from the
     /// call on.
     const ContentSafeArea& contentSafeArea() const { return m_contentSafeArea; }
-    /// The same for script (TelegramWidget.contentSafeAreaInset): the boot's, then each change from its task on, and the
+    /// The same for script (PhnogramWidget.contentSafeAreaInset): the boot's, then each change from its task on, and the
     /// generation it was set in.
     const ContentSafeArea& sdkContentSafeArea() const { return m_sdkContentSafeArea; }
     uint64_t contentSafeAreaGeneration() const { return m_contentSafeAreaGeneration; }
-    /// Counts the changes of themeParams, so TelegramWidget keeps one object between them.
+    /// Counts the changes of themeParams, so PhnogramWidget keeps one object between them.
     uint64_t themeGeneration() const { return m_themeGeneration; }
     /// The main document's focus, hover and active state (Sources/Events/UserActions.h), installed as its ElementState.
     UserActions& userActions() { return m_userActions; }

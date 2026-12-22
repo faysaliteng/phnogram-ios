@@ -30,7 +30,7 @@ public final class WalletConnectAppIconComponent: Component {
     let icon: WalletTonConnectIcon?
     let size: CGFloat
     let cornerRadius: CGFloat?
-    /// A Telegram peer that asks instead of a dApp (a message widget's bot, widget-sandbox v0.5.0): its avatar replaces
+    /// A Phnogram peer that asks instead of a dApp (a message widget's bot, widget-sandbox v0.5.0): its avatar replaces
     /// the manifest's icon.
     let peer: EnginePeer?
 
@@ -212,7 +212,7 @@ private final class WalletConnectSheetContent: CombinedComponent {
             }))
 
             self.disposables.add((context.engine.data.subscribe(
-                TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId)
+                PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId)
             )
             |> deliverOnMainQueue).start(next: { [weak self] peer in
                 guard let self else {

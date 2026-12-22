@@ -77,6 +77,6 @@ document.getElementById('lines').addEventListener('click', e => {
   recalc();
 });
 document.getElementById('checkout').addEventListener('click', () => {
-  if (typeof TelegramWidget !== 'undefined') TelegramWidget.openLink('https://example.com/checkout?cart=' + qtys().join('-'));
+  if (typeof PhnogramWidget !== 'undefined') PhnogramWidget.openLink('https://example.com/checkout?cart=' + qtys().join('-'));
 });
 </script>

@@ -296,7 +296,7 @@ final class IDTextEditorBackendClientBridge: NSObject, TGRichTextInputDecClientB
     //
     // The façade's ONE crossing point: `TGRichTextInputDecTextStorageFacade.replaceCharactersInRange:
     // withString:` calls this, and only this, to run the two-phase (prepare/commit) transaction
-    // against Telegram's real document client. This method itself never touches `inputDelegate` —
+    // against Phnogram's real document client. This method itself never touches `inputDelegate` —
     // it forwards the WILL/DID brackets to `backend`'s Task C7 overloads (`emitWillChange(_
     // prepared:)`/`adoptAndEmitDidChange(_ result:)`), which route through the private,
     // `NotificationKind`-taking originals — the file's sole `inputDelegate` senders (hard
@@ -411,7 +411,7 @@ final class IDTextEditorBackendClientBridge: NSObject, TGRichTextInputDecClientB
 
     /// `host?.presentationClient.interactionContainerView` — NOT `canvas.selectionChromeContainer`
     /// directly: this bridge has no canvas reference of its own, only `host`, and the two must
-    /// agree regardless (`TelegramPresentationInputClient.interactionContainerView` forwards to
+    /// agree regardless (`PhnogramPresentationInputClient.interactionContainerView` forwards to
     /// exactly that canvas property). See `IDTextEditorBackend.swift`'s Step-4 doc comment for why
     /// this container's identity is already stable by the time ANY backend attaches.
     func interactionContainerView() -> UIView? {
@@ -421,7 +421,7 @@ final class IDTextEditorBackendClientBridge: NSObject, TGRichTextInputDecClientB
     // MARK: Task C14 — spellchecking and annotations (Family 11)
     //
     // The seven annotation methods forward straight to `host?.annotationClient`
-    // (`TelegramAnnotationInputClient` for the real Telegram host) — the client the LEGACY backend
+    // (`PhnogramAnnotationInputClient` for the real Phnogram host) — the client the LEGACY backend
     // already calls through `LegacyRichTextInputBackend.annotation`; this bridge adds no new
     // business logic of its own, only the ObjC-primitive ↔ Swift-client reshaping every other
     // group in this file performs. `revision`/`range` arrive from the layout controller already
@@ -457,7 +457,7 @@ final class IDTextEditorBackendClientBridge: NSObject, TGRichTextInputDecClientB
 
     /// `key` crosses the bridge as plain `id`/`Any` (mirrors `RichTextInputAnnotationClient`'s own
     /// `AnyHashable` — see this header's opaque-annotation-key rule); `AnyHashable`'s dynamic-cast
-    /// initializer handles every real ObjC key type sent today (`TelegramAnnotationInputClient`'s
+    /// initializer handles every real ObjC key type sent today (`PhnogramAnnotationInputClient`'s
     /// three consumers all ignore `key` outright — see its own doc comment — so this coercion is
     /// never on a load-bearing path, only a defensive "never crash on a foreign key type" fallback).
     private static func hashableAnnotationKey(_ key: Any) -> AnyHashable {
@@ -491,11 +491,11 @@ final class IDTextEditorBackendClientBridge: NSObject, TGRichTextInputDecClientB
     //       file, so the REAL system continuous-checking flag moves when the contract is accepted;
     //   (b) mirrors the value onto `(host?.hostInputView as? DocumentCanvasView)?
     //       .isSpellCheckingEnabled` — the SAME cast pattern `IDTextEditorBackend.swift`'s own
-    //       `attach(to:)` and `+Responder.swift` already use — so Telegram's own model flag stays
+    //       `attach(to:)` and `+Responder.swift` already use — so Phnogram's own model flag stays
     //       in step with whatever toggled continuous checking, matching what the manifest's
     //       `legacyCanvas` reference group documents the REAL system canvas class doing for this
     //       exact selector pair.
-    // The getter reads (b) only: `isSpellCheckingEnabled` is Telegram's own single source of
+    // The getter reads (b) only: `isSpellCheckingEnabled` is Phnogram's own single source of
     // truth for "is checking on" (the kernel's own flag is a mirror, not authoritative — the
     // native-checking driver `installCheckingIfNeeded()`/`checkOnSelectionChange()` this backend
     // implements as no-ops read (b) too, via the canvas's own `isSpellCheckingEnabled` `didSet` —

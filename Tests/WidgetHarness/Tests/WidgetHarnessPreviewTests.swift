@@ -35,18 +35,18 @@ final class WidgetHarnessPreviewTests: XCTestCase {
         return node
     }
 
-    private func widget(_ name: String, height: Int32 = 0, chatData: String? = nil, publicData: String? = nil) throws -> TelegramMediaWidget {
+    private func widget(_ name: String, height: Int32 = 0, chatData: String? = nil, publicData: String? = nil) throws -> PhnogramMediaWidget {
         let url = try XCTUnwrap(Bundle.main.resourceURL?.appendingPathComponent("Fixtures").appendingPathComponent(name))
         return try self.widget(html: try String(contentsOf: url, encoding: .utf8), height: height, chatData: chatData, publicData: publicData)
     }
 
-    private func widget(html: String, height: Int32 = 0, chatData: String? = nil, publicData: String? = nil) throws -> TelegramMediaWidget {
-        let compressed = try XCTUnwrap(TelegramMediaWidget(html: html, width: 0, height: height))
-        return TelegramMediaWidget(width: 0, height: height, payload: compressed.payload, chatData: chatData.map { Data($0.utf8) }, publicData: publicData.map { Data($0.utf8) })
+    private func widget(html: String, height: Int32 = 0, chatData: String? = nil, publicData: String? = nil) throws -> PhnogramMediaWidget {
+        let compressed = try XCTUnwrap(PhnogramMediaWidget(html: html, width: 0, height: height))
+        return PhnogramMediaWidget(width: 0, height: height, payload: compressed.payload, chatData: chatData.map { Data($0.utf8) }, publicData: publicData.map { Data($0.utf8) })
     }
 
     /// Laid out as a results row 350 pt wide lays it out.
-    private func update(_ node: MessageWidgetPreviewNode, _ widget: TelegramMediaWidget, owner: AnyHashable = "a", locale: String = "en") {
+    private func update(_ node: MessageWidgetPreviewNode, _ widget: PhnogramMediaWidget, owner: AnyHashable = "a", locale: String = "en") {
         let content = MessageWidgetPreviewLayout.contentSize(anchors: MessageWidgetAnchors(width: widget.width, height: widget.height), availableWidth: 350.0, reportedHeight: nil)
         let display = MessageWidgetPreviewLayout.fitted(content, in: CGSize(width: 350.0, height: MessageWidgetPreviewLayout.maximumListHeight))
         let theme = messageWidgetPreviewTheme(theme: defaultPresentationTheme, wallpaper: .builtin(WallpaperSettings()), fontSize: .regular)
@@ -205,7 +205,7 @@ final class WidgetHarnessPreviewTests: XCTestCase {
         let node = try self.node()
         var heights: [CGFloat] = []
         node.onContentHeightChange = { heights.append($0) }
-        self.update(node, TelegramMediaWidget(width: 0, height: 0, payload: Data([1, 2, 3])))
+        self.update(node, PhnogramMediaWidget(width: 0, height: 0, payload: Data([1, 2, 3])))
         self.drain(1.0)
         XCTAssertNil(node.widgetView)
         XCTAssertEqual(heights, [])

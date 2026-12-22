@@ -1,7 +1,7 @@
 #if canImport(UIKit)
 import UIKit
 
-/// The visible caret / selection-wash / handle / edit-menu surface. Telegram owns all of it — this
+/// The visible caret / selection-wash / handle / edit-menu surface. Phnogram owns all of it — this
 /// client is a thin router onto the canvas's existing, already-idempotent presentation machinery; it
 /// adds no new drawing, no new state, and no new invalidation bus.
 ///
@@ -31,8 +31,8 @@ import UIKit
 /// `ghostStyledLayout` itself.
 @MainActor
 @available(iOS 13.0, *)
-final class TelegramPresentationInputClient: RichTextInputPresentationClient {
-    /// `unowned`, deliberately, not `weak` — see `TelegramDocumentInputClient`'s doc comment for the full
+final class PhnogramPresentationInputClient: RichTextInputPresentationClient {
+    /// `unowned`, deliberately, not `weak` — see `PhnogramDocumentInputClient`'s doc comment for the full
     /// rationale (the canvas strictly outlives its clients). Tests that discard the canvas via `_` must
     /// bind it and use `withExtendedLifetime` instead.
     private unowned let canvas: DocumentCanvasView
@@ -74,7 +74,7 @@ final class TelegramPresentationInputClient: RichTextInputPresentationClient {
     /// - `.spelling` / `.annotations` → `setNeedsSpellUnderlineDisplay()`. Both bits name the SAME
     ///   observable surface in this legacy path — the spelling/grammar underline overlay
     ///   (`selectionHighlight` + each table's cell overlay) — which is exactly what that call reaches.
-    ///   (The ghost-foreground/spoiler-hidden RENDERING ATTRIBUTES `TelegramAnnotationInputClient` also
+    ///   (The ghost-foreground/spoiler-hidden RENDERING ATTRIBUTES `PhnogramAnnotationInputClient` also
     ///   writes are a separate mechanism that bypasses this client entirely — D29 — so there is no
     ///   reachable gap here today; see the `.markedText` note below for where that same rendering-attribute
     ///   mechanism DOES need more than `setNeedsSpellUnderlineDisplay()`-style handling.)

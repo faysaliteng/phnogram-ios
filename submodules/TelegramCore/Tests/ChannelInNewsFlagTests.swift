@@ -16,29 +16,29 @@ final class ChannelInNewsFlagTests: XCTestCase {
     }
 
     func testInNewsBitMapsToFlag() {
-        let channel = parseTelegramGroupOrChannel(chat: self.apiChannel(flags2: 1 << 21)) as? TelegramChannel
+        let channel = parsePhnogramGroupOrChannel(chat: self.apiChannel(flags2: 1 << 21)) as? PhnogramChannel
         XCTAssertEqual(channel?.flags.contains(.isInNews), true)
     }
 
     func testMissingBitLeavesFlagClear() {
-        let channel = parseTelegramGroupOrChannel(chat: self.apiChannel(flags2: 0)) as? TelegramChannel
+        let channel = parsePhnogramGroupOrChannel(chat: self.apiChannel(flags2: 0)) as? PhnogramChannel
         XCTAssertEqual(channel?.flags.contains(.isInNews), false)
     }
 
     func testFlagSurvivesPostboxCoding() {
-        guard let channel = parseTelegramGroupOrChannel(chat: self.apiChannel(flags2: 1 << 21)) as? TelegramChannel else {
+        guard let channel = parsePhnogramGroupOrChannel(chat: self.apiChannel(flags2: 1 << 21)) as? PhnogramChannel else {
             XCTFail("not a channel")
             return
         }
         let encoder = PostboxEncoder()
         channel.encode(encoder)
-        let decoded = TelegramChannel(decoder: PostboxDecoder(buffer: MemoryBuffer(data: encoder.makeData())))
+        let decoded = PhnogramChannel(decoder: PostboxDecoder(buffer: MemoryBuffer(data: encoder.makeData())))
         XCTAssertTrue(decoded.flags.contains(.isInNews))
     }
 
     // `in_news` is a light join: the channel is followed in News and stays out of Chats.
     func testLightJoinedChannelIsExcludedFromTheChatList() {
-        guard let channel = parseTelegramGroupOrChannel(chat: self.apiChannel(flags2: 1 << 21, left: true)) as? TelegramChannel else {
+        guard let channel = parsePhnogramGroupOrChannel(chat: self.apiChannel(flags2: 1 << 21, left: true)) as? PhnogramChannel else {
             XCTFail("not a channel")
             return
         }
@@ -48,7 +48,7 @@ final class ChannelInNewsFlagTests: XCTestCase {
 
     // A joined channel appears everywhere, in News or not.
     func testJoinedChannelInNewsStaysInTheChatList() {
-        guard let channel = parseTelegramGroupOrChannel(chat: self.apiChannel(flags2: 1 << 21)) as? TelegramChannel else {
+        guard let channel = parsePhnogramGroupOrChannel(chat: self.apiChannel(flags2: 1 << 21)) as? PhnogramChannel else {
             XCTFail("not a channel")
             return
         }
@@ -57,7 +57,7 @@ final class ChannelInNewsFlagTests: XCTestCase {
     }
 
     func testJoinedChannelStaysInTheChatList() {
-        guard let channel = parseTelegramGroupOrChannel(chat: self.apiChannel(flags2: 0)) as? TelegramChannel else {
+        guard let channel = parsePhnogramGroupOrChannel(chat: self.apiChannel(flags2: 0)) as? PhnogramChannel else {
             XCTFail("not a channel")
             return
         }
@@ -67,11 +67,11 @@ final class ChannelInNewsFlagTests: XCTestCase {
 
     // `in_news` is per-user state that a min constructor does not carry: a min update keeps the stored value.
     func testMinUpdateKeepsStoredFlag() {
-        guard let stored = parseTelegramGroupOrChannel(chat: self.apiChannel(flags2: 1 << 21)) as? TelegramChannel else {
+        guard let stored = parsePhnogramGroupOrChannel(chat: self.apiChannel(flags2: 1 << 21)) as? PhnogramChannel else {
             XCTFail("not a channel")
             return
         }
-        let merged = mergeGroupOrChannel(lhs: stored, rhs: self.apiChannel(flags2: 0, isMin: true)) as? TelegramChannel
+        let merged = mergeGroupOrChannel(lhs: stored, rhs: self.apiChannel(flags2: 0, isMin: true)) as? PhnogramChannel
         XCTAssertEqual(merged?.flags.contains(.isInNews), true)
     }
 }

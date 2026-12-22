@@ -36,7 +36,7 @@ private final class AvatarGalleryContextReferenceContentSource: ContextReference
     }
 }
 
-/// The server photo an entry drawn from the peer record (`TelegramUser.photo`) shows, when the record
+/// The server photo an entry drawn from the peer record (`PhnogramUser.photo`) shows, when the record
 /// says which one it is.
 private func avatarGalleryEntryPeerPhotoId(_ entry: AvatarGalleryEntry) -> Int64? {
     guard let entryRepresentation = largestImageRepresentation(entry.representations.map({ $0.representation })), let entryResource = entryRepresentation.resource as? CloudPeerPhotoSizeMediaResource else {
@@ -45,7 +45,7 @@ private func avatarGalleryEntryPeerPhotoId(_ entry: AvatarGalleryEntry) -> Int64
     return entryResource.photoId
 }
 
-private func avatarGalleryEntryMatchesImage(_ entry: AvatarGalleryEntry, _ image: TelegramMediaImage) -> Bool {
+private func avatarGalleryEntryMatchesImage(_ entry: AvatarGalleryEntry, _ image: PhnogramMediaImage) -> Bool {
     guard let photoId = avatarGalleryEntryPeerPhotoId(entry) else {
         return false
     }
@@ -62,7 +62,7 @@ private func avatarGalleryEntryWithVideoRepresentations(_ entry: AvatarGalleryEn
 }
 
 public func peerInfoProfilePhotos(context: AccountContext, peerId: EnginePeer.Id) -> Signal<Any, NoError> {
-    return context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+    return context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
     |> mapToSignal { peer -> Signal<[AvatarGalleryEntry]?, NoError> in
         guard let peer = peer else {
             return .single(nil)
@@ -76,8 +76,8 @@ public func peerInfoProfilePhotos(context: AccountContext, peerId: EnginePeer.Id
                 return context.account.postbox.peerView(id: peerId)
                 |> mapToSignal { peerView -> Signal<(Bool, [AvatarGalleryEntry])?, NoError>in
                     if let peer = peerViewMainPeer(peerView) {
-                        var secondEntry: TelegramMediaImage?
-                        var lastEntry: TelegramMediaImage?
+                        var secondEntry: PhnogramMediaImage?
+                        var lastEntry: PhnogramMediaImage?
                         if let cachedData = peerView.cachedData as? CachedUserData {
                             if let firstRepresentation = firstEntry.representations.first, firstRepresentation.representation.isPersonal {
                                 if firstRepresentation.representation.hasVideo, case let .known(photo) = cachedData.personalPhoto, let peerReference = PeerReference(peer) {
@@ -131,9 +131,9 @@ public func peerInfoProfilePhotosWithCache(context: AccountContext, peerId: Engi
 
 public enum AvatarGalleryEntry: Equatable {
     case topImage([ImageRepresentationWithReference], [VideoRepresentationWithReference], EnginePeer?, GalleryItemIndexData?, Data?, String?)
-    case image(EngineMedia.Id, TelegramMediaImageReference?, [ImageRepresentationWithReference], [VideoRepresentationWithReference], EnginePeer?, Int32?, GalleryItemIndexData?, EngineMessage.Id?, Data?, String?, Bool, TelegramMediaImage.EmojiMarkup?)
+    case image(EngineMedia.Id, PhnogramMediaImageReference?, [ImageRepresentationWithReference], [VideoRepresentationWithReference], EnginePeer?, Int32?, GalleryItemIndexData?, EngineMessage.Id?, Data?, String?, Bool, PhnogramMediaImage.EmojiMarkup?)
     
-    public init(representation: TelegramMediaImageRepresentation, peer: EnginePeer) {
+    public init(representation: PhnogramMediaImageRepresentation, peer: EnginePeer) {
         self = .topImage([ImageRepresentationWithReference(representation: representation, reference: MediaResourceReference.standalone(resource: representation.resource))], [], peer, nil, nil, nil)
     }
     
@@ -188,7 +188,7 @@ public enum AvatarGalleryEntry: Equatable {
         }
     }
     
-    public var emojiMarkup: TelegramMediaImage.EmojiMarkup? {
+    public var emojiMarkup: PhnogramMediaImage.EmojiMarkup? {
         switch self {
             case .topImage:
                 return nil
@@ -250,7 +250,7 @@ public func normalizeEntries(_ entries: [AvatarGalleryEntry]) -> [AvatarGalleryE
    return updatedEntries
 }
 
-public func initialAvatarGalleryEntries(account: Account, engine: TelegramEngine, peer: EnginePeer) -> Signal<[AvatarGalleryEntry]?, NoError> {
+public func initialAvatarGalleryEntries(account: Account, engine: PhnogramEngine, peer: EnginePeer) -> Signal<[AvatarGalleryEntry]?, NoError> {
     var initialEntries: [AvatarGalleryEntry] = []
     if !peer.profileImageRepresentations.isEmpty, let peerReference = PeerReference(peer) {
         initialEntries.append(.topImage(peer.profileImageRepresentations.map({ ImageRepresentationWithReference(representation: $0, reference: MediaResourceReference.avatar(peer: peerReference, resource: $0.resource)) }), [], peer, nil, nil, nil))
@@ -266,9 +266,9 @@ public func initialAvatarGalleryEntries(account: Account, engine: TelegramEngine
         return .single(initialEntries)
     }
     
-    return engine.data.get(TelegramEngine.EngineData.Item.Peer.Photo(id: peer.id))
+    return engine.data.get(PhnogramEngine.EngineData.Item.Peer.Photo(id: peer.id))
     |> map { peerPhoto in
-        var initialPhoto: TelegramMediaImage?
+        var initialPhoto: PhnogramMediaImage?
         if case let .known(value) = peerPhoto {
             initialPhoto = value
         }
@@ -304,7 +304,7 @@ public func initialAvatarGalleryEntries(account: Account, engine: TelegramEngine
 /// place of the contact's current public photo, `secondEntry`, which is moved to the front and shown
 /// again right after it; when that photo is not known, the list's first photo stands in for it.
 /// `secondEntry` is only read for a personal photo. `lastEntry` is the fallback photo.
-public func avatarGalleryUserEntries(peer: EnginePeer, peerReference: PeerReference, photos: [TelegramPeerPhoto], firstEntry: AvatarGalleryEntry?, secondEntry: TelegramMediaImage?, lastEntry: TelegramMediaImage?) -> [AvatarGalleryEntry] {
+public func avatarGalleryUserEntries(peer: EnginePeer, peerReference: PeerReference, photos: [PhnogramPeerPhoto], firstEntry: AvatarGalleryEntry?, secondEntry: PhnogramMediaImage?, lastEntry: PhnogramMediaImage?) -> [AvatarGalleryEntry] {
     let isPersonal = firstEntry?.representations.first?.representation.isPersonal == true
 
     var photos = photos
@@ -314,7 +314,7 @@ public func avatarGalleryUserEntries(peer: EnginePeer, peerReference: PeerRefere
             if let index = photos.firstIndex(where: { $0.image.imageId == secondEntry.imageId }) {
                 photos.insert(photos.remove(at: index), at: 0)
             } else {
-                photos.insert(TelegramPeerPhoto(image: secondEntry, reference: secondEntry.reference, date: photos.first?.date ?? 0, index: 0, totalCount: 0, messageId: nil), at: 0)
+                photos.insert(PhnogramPeerPhoto(image: secondEntry, reference: secondEntry.reference, date: photos.first?.date ?? 0, index: 0, totalCount: 0, messageId: nil), at: 0)
             }
         }
         if let current = photos.first {
@@ -328,7 +328,7 @@ public func avatarGalleryUserEntries(peer: EnginePeer, peerReference: PeerRefere
         }
     }
     if let lastEntry {
-        photos.append(TelegramPeerPhoto(image: lastEntry, reference: lastEntry.reference, date: 0, index: photos.count, totalCount: 0, messageId: nil))
+        photos.append(PhnogramPeerPhoto(image: lastEntry, reference: lastEntry.reference, date: 0, index: photos.count, totalCount: 0, messageId: nil))
     }
 
     var result: [AvatarGalleryEntry] = []
@@ -338,7 +338,7 @@ public func avatarGalleryUserEntries(peer: EnginePeer, peerReference: PeerRefere
     for photo in photos {
         if result.isEmpty, let first = firstEntry {
             var videoRepresentations: [VideoRepresentationWithReference] = first.videoRepresentations
-            var emojiMarkup: TelegramMediaImage.EmojiMarkup? = first.emojiMarkup
+            var emojiMarkup: PhnogramMediaImage.EmojiMarkup? = first.emojiMarkup
             if videoRepresentations.isEmpty, !isPersonal {
                 videoRepresentations = photo.image.videoRepresentations.map({ VideoRepresentationWithReference(representation: $0, reference: MediaResourceReference.avatarList(peer: peerReference, resource: $0.resource)) })
             }
@@ -396,7 +396,7 @@ public func avatarGalleryEntries(_ entries: [AvatarGalleryEntry], keepingImagesO
     }
 }
 
-public func fetchedAvatarGalleryEntries(engine: TelegramEngine, account: Account, peer: EnginePeer) -> Signal<[AvatarGalleryEntry], NoError> {
+public func fetchedAvatarGalleryEntries(engine: PhnogramEngine, account: Account, peer: EnginePeer) -> Signal<[AvatarGalleryEntry], NoError> {
     return initialAvatarGalleryEntries(account: account, engine: engine, peer: peer)
     |> map { entries -> [AvatarGalleryEntry] in
         return entries ?? []
@@ -447,7 +447,7 @@ public func fetchedAvatarGalleryEntries(engine: TelegramEngine, account: Account
     }
 }
 
-public func fetchedAvatarGalleryEntries(engine: TelegramEngine, account: Account, peer: EnginePeer, firstEntry: AvatarGalleryEntry, secondEntry: TelegramMediaImage?, lastEntry: TelegramMediaImage?) -> Signal<(Bool, [AvatarGalleryEntry]), NoError> {
+public func fetchedAvatarGalleryEntries(engine: PhnogramEngine, account: Account, peer: EnginePeer, firstEntry: AvatarGalleryEntry, secondEntry: PhnogramMediaImage?, lastEntry: PhnogramMediaImage?) -> Signal<(Bool, [AvatarGalleryEntry]), NoError> {
     let initialEntries = [firstEntry]
     return Signal<(Bool, [AvatarGalleryEntry]), NoError>.single((false, initialEntries))
     |> then(

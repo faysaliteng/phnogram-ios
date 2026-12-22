@@ -13,9 +13,9 @@ private func le32(_ value: UInt32) -> [UInt8] {
 
 private func parseLogging(_ bytes: [UInt8]) -> (Any?, [String]) {
     var lines: [String] = []
-    setTelegramApiLogger { lines.append($0) }
+    setPhnogramApiLogger { lines.append($0) }
     let result = Api.parse(Buffer(data: Data(bytes)))
-    setTelegramApiLogger { _ in }
+    setPhnogramApiLogger { _ in }
     return (result, lines)
 }
 

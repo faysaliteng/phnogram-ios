@@ -413,14 +413,14 @@ protocol RichTextInputInteractionBackend: AnyObject {
 /// **Scope — the line is sharp and it is D11's.** The backend owns *when* checking is installed,
 /// preheated and driven. It owns nothing else: the `NativeTextChecker` handle stays a canvas-owned
 /// resource so `DocumentCanvasView.deinit` keeps invalidating it; annotation STORAGE stays on the
-/// canvas behind `TelegramAnnotationInputClient` (Task 17), including D17's documented non-rebasing;
+/// canvas behind `PhnogramAnnotationInputClient` (Task 17), including D17's documented non-rebasing;
 /// and the five `@objc` private-controller client selectors plus the obfuscated resolver strings stay
 /// exactly where they are, because carving them into an Objective-C module is stage-2 work.
 ///
 /// **A brief error worth carrying here, because it inverts the picture:** the five `@objc` selectors do
 /// NOT "forward to `annotationClient`". They call canvas-internal translation
 /// (`applyNativeAnnotations` / `clearNativeAnnotations` / `spellResults`), and it is
-/// `TelegramAnnotationInputClient` that delegates INTO them ("Delegates verbatim to the existing
+/// `PhnogramAnnotationInputClient` that delegates INTO them ("Delegates verbatim to the existing
 /// controller-facing callback" — its own doc comment). Pinned by
 /// `CheckingRouterTests.test_theAnnotationClientForwardsToTheCanvasNotTheReverse`.
 ///

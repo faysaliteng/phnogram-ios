@@ -13,7 +13,7 @@ public enum GalleryMediaSubject: Hashable {
     /// A specific medium inside a rich message's `RichTextMessageAttribute` InstantPage. Rich media lives
     /// in the attribute, not `message.media`, so `effectiveMedia` can hold several and the default
     /// first-match resolution would open the wrong one. Distinct from `instantPageMedia`, whose only
-    /// consumer sits inside `GalleryData`'s `TelegramMediaWebpage` (link-preview) branch.
+    /// consumer sits inside `GalleryData`'s `PhnogramMediaWebpage` (link-preview) branch.
     case richTextMedia(EngineMedia.Id)
 }
 

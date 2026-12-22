@@ -38,8 +38,8 @@ import RichTextEditorCore
 /// | arm | marker appears | marker clears on correction | corrected red px |
 /// | --- | --- | --- | --- |
 /// | stock `UITextView` | yes, 6/6 | **yes, 6/6** | 0 every run |
-/// | Telegram + **InputDec** | yes, 6/6 | **never, 0/6** | **392 every run, zero variance** |
-/// | Telegram + legacy (control) | yes, 6/6 | **sometimes, 3/6** | 0 or 375, never in between |
+/// | Phnogram + **InputDec** | yes, 6/6 | **never, 0/6** | **392 every run, zero variance** |
+/// | Phnogram + legacy (control) | yes, 6/6 | **sometimes, 3/6** | 0 or 375, never in between |
 ///
 /// Three things follow, and the second is the one that was not expected:
 ///

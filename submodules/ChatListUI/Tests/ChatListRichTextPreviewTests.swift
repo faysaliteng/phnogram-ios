@@ -52,13 +52,13 @@ final class ChatListRichTextPreviewTests: XCTestCase {
     /// A widget message's preview text is its caption, else the localized "Widget" stub (widget-sandbox v0.1.0,
     /// integration.md "Caption and preview"): in the chat list and in the reply, pinned and notification headers.
     func testACaptionedWidgetPreviewsItsCaption() {
-        let widget = EngineMedia(TelegramMediaWidget(width: 0, height: 0, payload: Data([0x1f, 0x8b])))
+        let widget = EngineMedia(PhnogramMediaWidget(width: 0, height: 0, payload: Data([0x1f, 0x8b])))
         XCTAssertEqual(selected([message("Weekly report", media: [widget])]).0, "Weekly report")
         XCTAssertEqual(describe(message("Weekly report", media: [widget])), "Weekly report")
     }
 
     func testAWidgetWithoutCaptionIsTheWidgetStub() {
-        let widget = EngineMedia(TelegramMediaWidget(width: 0, height: 0, payload: Data([0x1f, 0x8b])))
+        let widget = EngineMedia(PhnogramMediaWidget(width: 0, height: 0, payload: Data([0x1f, 0x8b])))
         XCTAssertEqual(selected([message("", media: [widget])]).0, "Widget")
         XCTAssertEqual(describe(message("", media: [widget])), "Widget")
     }
@@ -73,7 +73,7 @@ final class ChatListRichTextPreviewTests: XCTestCase {
         for second in [message("second"), message(blocks: [.paragraph(.plain("second"))])] {
             let value = selected([rich, second])
             XCTAssertEqual(value.0, "first")
-            XCTAssertEqual(value.1?.attribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler), at: 0, effectiveRange: nil) as? Bool, true)
+            XCTAssertEqual(value.1?.attribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler), at: 0, effectiveRange: nil) as? Bool, true)
         }
         let plain = selected([message("plain"), rich])
         XCTAssertEqual(plain.0, "plain")
@@ -86,7 +86,7 @@ final class ChatListRichTextPreviewTests: XCTestCase {
     }
 
     func testOverrideDiscardsPreviewEvenWhenTextMatches() {
-        let media = EngineMedia(TelegramMediaAction(action: .customText(text: "same", entities: [], additionalAttributes: nil)))
+        let media = EngineMedia(PhnogramMediaAction(action: .customText(text: "same", entities: [], additionalAttributes: nil)))
         let result = selected([message(blocks: [.paragraph(.textSpoiler(text: .plain("same")))], media: [media])])
         XCTAssertEqual(result.0, "same")
         XCTAssertNil(result.1)
@@ -95,15 +95,15 @@ final class ChatListRichTextPreviewTests: XCTestCase {
     func testSameTextDifferentAttributesAndSpoilerOverlay() {
         let plain = NSAttributedString(string: "code 12345")
         let rich = NSMutableAttributedString(attributedString: plain)
-        rich.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler), value: true, range: NSRange(location: 0, length: 4))
+        rich.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler), value: true, range: NSRange(location: 0, length: 4))
         func compose(_ text: NSAttributedString) -> NSAttributedString {
             return chatListRichTextPreview(text, font: .systemFont(ofSize: 15), italicFont: .italicSystemFont(ofSize: 15), textColor: .black, additionalSpoilers: [NSRange(location: 5, length: 5), NSRange(location: Int.max, length: Int.max)])
         }
         let a = compose(plain)
         let b = compose(rich)
-        XCTAssertNil(a.attribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler), at: 0, effectiveRange: nil))
-        XCTAssertEqual(b.attribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler), at: 0, effectiveRange: nil) as? Bool, true)
-        XCTAssertEqual(b.attribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler), at: 5, effectiveRange: nil) as? Bool, true)
+        XCTAssertNil(a.attribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler), at: 0, effectiveRange: nil))
+        XCTAssertEqual(b.attribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler), at: 0, effectiveRange: nil) as? Bool, true)
+        XCTAssertEqual(b.attribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler), at: 5, effectiveRange: nil) as? Bool, true)
     }
 
     func testAccessibilityIconProjection() {
@@ -118,7 +118,7 @@ final class ChatListRichTextPreviewTests: XCTestCase {
         let (text, _, isPlainText) = descriptionStringForMessage(contentSettings: .default, message: message, strings: defaultPresentationStrings, nameDisplayOrder: .firstLast, dateTimeFormat: dateFormat, accountPeerId: peerId)
         XCTAssertEqual(text.string, "rich")
         XCTAssertFalse(isPlainText)
-        XCTAssertEqual(text.attribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler), at: 0, effectiveRange: nil) as? Bool, true)
+        XCTAssertEqual(text.attribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler), at: 0, effectiveRange: nil) as? Bool, true)
     }
 
     func testRestrictionOverridesRichContent() {

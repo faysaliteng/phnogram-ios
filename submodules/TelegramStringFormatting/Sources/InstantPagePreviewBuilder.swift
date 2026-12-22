@@ -10,7 +10,7 @@ struct InstantPagePreviewEnvironment {
     /// wrapped only when one of them is asked for.
     let media: (EngineMedia.Id) -> EngineMedia?
 
-    func file(_ id: EngineMedia.Id) -> TelegramMediaFile? {
+    func file(_ id: EngineMedia.Id) -> PhnogramMediaFile? {
         if case let .file(file) = self.media(id) {
             return file
         } else {
@@ -25,10 +25,10 @@ enum InstantPagePreviewLabel {
     case photos(Int32), videos(Int32)
 }
 
-let instantPagePreviewCustomEmoji = NSAttributedString.Key("TelegramInstantPagePreviewCustomEmoji")
-let instantPagePreviewIcon = NSAttributedString.Key("TelegramInstantPagePreviewIcon")
-let instantPagePreviewIconFallback = NSAttributedString.Key("TelegramInstantPagePreviewIconFallback")
-private let instantPagePreviewItalic = NSAttributedString.Key("TelegramInstantPagePreviewItalic")
+let instantPagePreviewCustomEmoji = NSAttributedString.Key("PhnogramInstantPagePreviewCustomEmoji")
+let instantPagePreviewIcon = NSAttributedString.Key("PhnogramInstantPagePreviewIcon")
+let instantPagePreviewIconFallback = NSAttributedString.Key("PhnogramInstantPagePreviewIconFallback")
+private let instantPagePreviewItalic = NSAttributedString.Key("PhnogramInstantPagePreviewItalic")
 
 // An icon/emoji is atomic even when its backing string contains several characters.
 func clipInstantPagePreview(_ text: NSAttributedString, limit: Int = 200, truncated: Bool = false) -> NSAttributedString {
@@ -136,7 +136,7 @@ private final class InstantPagePreviewBuilder {
         case let .italic(value): return self.attribute(instantPagePreviewItalic, true, self.rich(value, depth: depth + 1))
         case let .underline(value): return self.attribute(.underlineStyle, NSUnderlineStyle.single.rawValue, self.rich(value, depth: depth + 1))
         case let .strikethrough(value): return self.attribute(.strikethroughStyle, NSUnderlineStyle.single.rawValue, self.rich(value, depth: depth + 1))
-        case let .textSpoiler(value): return self.attribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler), true, self.rich(value, depth: depth + 1))
+        case let .textSpoiler(value): return self.attribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler), true, self.rich(value, depth: depth + 1))
         case let .textDate(value, date, format):
             let text: NSAttributedString
             if let format, let formatDate = self.environment.formatDate {
@@ -144,7 +144,7 @@ private final class InstantPagePreviewBuilder {
             } else {
                 text = self.rich(value, depth: depth + 1)
             }
-            return self.attribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Date), date, text)
+            return self.attribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Date), date, text)
         case let .textCustomEmoji(fileId, alt):
             let file = self.environment.file(EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: fileId))
             let text = self.text(alt.isEmpty ? (file == nil ? "�" : "\u{fffc}") : alt)

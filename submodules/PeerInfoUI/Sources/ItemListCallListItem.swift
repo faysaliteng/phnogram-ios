@@ -65,7 +65,7 @@ private func stringForCallType(message: EngineMessage, strings: PresentationStri
     var string = ""
     for media in message.media {
         switch media {
-        case let action as TelegramMediaAction:
+        case let action as PhnogramMediaAction:
             switch action.action {
             case let .phoneCall(_, discardReason, duration, isVideo):
                 let incoming = message.flags.contains(.Incoming)

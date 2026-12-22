@@ -15,7 +15,7 @@ import RichTextEditorStockParitySupport
 /// and compares it against stock's private `_internalTextLayoutController` via selectors like
 /// `cursorPositionAtPoint:inContainer:`, `positionWithOffset:affinity:`,
 /// `affinityForPosition:` and
-/// `visualSelectionRangeForExtent:point:inContainer:affinity:`. Telegram's host has no
+/// `visualSelectionRangeForExtent:point:inContainer:affinity:`. Phnogram's host has no
 /// `IDRichTextLayoutController` and no `_internalTextLayoutController`: it routes the floating
 /// cursor through `DocumentCanvasView+FloatingCursor.swift` into the input backend. So there is no
 /// object on this side that upstream's assertions could be pointed at, and Global Constraint 12
@@ -338,7 +338,7 @@ final class IDFloatingCursorParityTests: XCTestCase {
     // MARK: - 5. Lifecycle robustness
 
     /// **Not upstream.** Upstream never drives the three entry points out of order because its own
-    /// controller owns the sequencing. Telegram's host does not: `DocumentCanvasView+FloatingCursor`
+    /// controller owns the sequencing. Phnogram's host does not: `DocumentCanvasView+FloatingCursor`
     /// routes each call one line into the backend, and the file's own header records that the OS
     /// does NOT always deliver `endFloatingCursor` (it names resigning first responder and removal
     /// from the window as two cases where it does not).

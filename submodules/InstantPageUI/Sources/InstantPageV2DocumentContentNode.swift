@@ -37,7 +37,7 @@ public struct InstantPageDocumentColorOverride: Equatable {
 /// file reports `openDocument`. **Authoring** (`isAuthoring`, the editor via
 /// `StandaloneInstantPageDocumentView`): a static file glyph, no fetch subscription, inert tap.
 final class InstantPageV2DocumentContentNode: ASDisplayNode {
-    private let file: TelegramMediaFile
+    private let file: PhnogramMediaFile
     // nil → chat-bubble palette (real messages); non-nil → host accent/text override (see the struct).
     private let colorOverride: InstantPageDocumentColorOverride?
     /// Authoring (editor) mode: the row shows a static file glyph, never fetches, and its tap is inert.
@@ -88,7 +88,7 @@ final class InstantPageV2DocumentContentNode: ASDisplayNode {
     private static let controlAreaWidth: CGFloat = 12.0 + 40.0 + 8.0
     private static let normHeight: CGFloat = 52.0
 
-    init(context: AccountContext, message: MessageReference?, file: TelegramMediaFile, incoming: Bool,
+    init(context: AccountContext, message: MessageReference?, file: PhnogramMediaFile, incoming: Bool,
          presentationData: PresentationData,
          colorOverride: InstantPageDocumentColorOverride? = nil,
          isAuthoring: Bool = false) {
@@ -272,7 +272,7 @@ final class InstantPageV2DocumentContentNode: ASDisplayNode {
     }
 
     // Line 1: filename at 17pt (= baseDisplaySize at the default font setting; scales with it).
-    private static func titleString(file: TelegramMediaFile, incoming: Bool, presentationData: PresentationData,
+    private static func titleString(file: PhnogramMediaFile, incoming: Bool, presentationData: PresentationData,
                                     colorOverride: InstantPageDocumentColorOverride?) -> NSAttributedString {
         let messageTheme = incoming ? presentationData.theme.chat.message.incoming : presentationData.theme.chat.message.outgoing
         let titleFont = Font.regular(floor(presentationData.chatFontSize.baseDisplaySize))
@@ -282,7 +282,7 @@ final class InstantPageV2DocumentContentNode: ASDisplayNode {
     }
 
     // Line 2: "<size> · <EXT>", omitting either part when unavailable.
-    private static func descriptionString(file: TelegramMediaFile, incoming: Bool, presentationData: PresentationData,
+    private static func descriptionString(file: PhnogramMediaFile, incoming: Bool, presentationData: PresentationData,
                                           colorOverride: InstantPageDocumentColorOverride?) -> NSAttributedString {
         let messageTheme = incoming ? presentationData.theme.chat.message.incoming : presentationData.theme.chat.message.outgoing
         let descriptionFont = Font.with(size: floor(presentationData.chatFontSize.baseDisplaySize * 15.0 / 17.0), design: .regular, weight: .regular, traits: [.monospacedNumbers])
@@ -349,7 +349,7 @@ final class InstantPageV2DocumentView: UIView, InstantPageItemView {
     /// LOAD-BEARING: must be re-wired in the renderer's REUSE arm too — a recycled view may have been
     /// created against a previous `InstantPageV2View`, and without re-wiring taps silently stop working
     /// after scrolling away and back (the same trap as `onButtonTapped`).
-    var onDocumentTapped: ((TelegramMediaFile) -> Void)?
+    var onDocumentTapped: ((PhnogramMediaFile) -> Void)?
 
     /// The message the fetch/cancel closures and the status subscription are currently bound to, so the
     /// reuse path can detect a pending → confirmed transition and rebind.
@@ -360,11 +360,11 @@ final class InstantPageV2DocumentView: UIView, InstantPageItemView {
 
         let presentationData = renderContext.context.sharedContext.currentPresentationData.with { $0 }
         let incoming = renderContext.isIncoming
-        let documentFile: TelegramMediaFile
+        let documentFile: PhnogramMediaFile
         if case let .file(f) = item.media.media {
             documentFile = f
         } else {
-            documentFile = TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: 0), partialReference: nil, resource: EmptyMediaResource(), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "application/octet-stream", size: nil, attributes: [], alternativeRepresentations: [])
+            documentFile = PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: 0), partialReference: nil, resource: EmptyMediaResource(), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "application/octet-stream", size: nil, attributes: [], alternativeRepresentations: [])
         }
         self.documentNode = InstantPageV2DocumentContentNode(context: renderContext.context, message: renderContext.message, file: documentFile, incoming: incoming, presentationData: presentationData)
 

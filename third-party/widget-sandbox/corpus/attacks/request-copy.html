@@ -4,7 +4,7 @@
      the viewer, never the chat). -->
 <div class="widget"><button id="go">tap</button><p id="seen"></p><p id="log"></p></div>
 <script>
-var T = TelegramWidget, log = [];
+var T = PhnogramWidget, log = [];
 document.getElementById('seen').textContent = [T.isForward, T.chatData, T.chatType, T.viewer, T.publicData].join('|');
 function ask(from) { T.request('copy-' + from).then(function () { log.push(from + ':sent'); show(); }, function (e) { log.push(from + ':' + e.code); show(); }); }
 function show() { document.getElementById('log').textContent = log.join(' '); }

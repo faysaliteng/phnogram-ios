@@ -68,7 +68,7 @@ public func presentChatMediaEditor(
         if let image = UIImage(contentsOfFile: data.path) {
             subject = .image(image)
         } else {
-            guard let file = media.media as? TelegramMediaFile else {
+            guard let file = media.media as? PhnogramMediaFile else {
                 return
             }
             var path = data.path
@@ -101,7 +101,7 @@ public func presentChatMediaEditor(
     })
 }
 
-private func chatMediaEditorVideoParameters(file: TelegramMediaFile, path: String) -> (dimensions: PixelDimensions, duration: Double)? {
+private func chatMediaEditorVideoParameters(file: PhnogramMediaFile, path: String) -> (dimensions: PixelDimensions, duration: Double)? {
     var attributeParameters: (dimensions: PixelDimensions, duration: Double)?
     for attribute in file.attributes {
         if case let .Video(duration, size, _, _, _, _) = attribute {

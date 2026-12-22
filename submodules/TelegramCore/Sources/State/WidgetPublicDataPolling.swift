@@ -179,7 +179,7 @@ struct WidgetPublicDataPollingState {
 
 /// Polls the shared states of message widgets while they watch on screen (widget-sandbox v0.2): one of the two requests
 /// the app makes for a widget (design §4.A), `messages.getWidgetPublicData`, only for a registered widget id, only to
-/// Telegram's server. A new shared state is written into each registered message's stored widget, so its bubble hands it
+/// Phnogram's server. A new shared state is written into each registered message's stored widget, so its bubble hands it
 /// to the running widget (`setState`) as any edit does. Per account, held by `AccountViewTracker`; all state on `queue`.
 final class WidgetPublicDataPolling {
     private let queue: Queue
@@ -214,7 +214,7 @@ final class WidgetPublicDataPolling {
             }
             // The shared state the message carries and its hash (none for a message stored before the hash existed).
             let stored = self.postbox.transaction { transaction -> (hash: Int64?, data: Data?) in
-                guard let widget = transaction.getMessage(messageId)?.media.first(where: { $0 is TelegramMediaWidget }) as? TelegramMediaWidget, widget.widgetId == widgetId else {
+                guard let widget = transaction.getMessage(messageId)?.media.first(where: { $0 is PhnogramMediaWidget }) as? PhnogramMediaWidget, widget.widgetId == widgetId else {
                     return (nil, nil)
                 }
                 return (widget.publicDataHash, widget.publicData)
@@ -326,7 +326,7 @@ final class WidgetPublicDataPolling {
             for messageId in messageIds {
                 var edited: StoreMessage?
                 transaction.updateMessage(messageId, update: { currentMessage in
-                    guard let widget = currentMessage.media.first(where: { $0 is TelegramMediaWidget }) as? TelegramMediaWidget, widget.widgetId == widgetId else {
+                    guard let widget = currentMessage.media.first(where: { $0 is PhnogramMediaWidget }) as? PhnogramMediaWidget, widget.widgetId == widgetId else {
                         return .skip
                     }
                     let updated = widget.withUpdatedState(chatData: .unchanged, publicData: publicData, publicDataHash: hash)

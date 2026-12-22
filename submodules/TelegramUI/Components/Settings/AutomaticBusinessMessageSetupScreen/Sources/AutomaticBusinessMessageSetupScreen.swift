@@ -234,7 +234,7 @@ final class AutomaticBusinessMessageSetupScreenComponent: Component {
                 }
             }
             
-            var mappedCategories: TelegramBusinessRecipients.Categories = []
+            var mappedCategories: PhnogramBusinessRecipients.Categories = []
             if self.additionalPeerList.categories.contains(.existingChats) {
                 mappedCategories.insert(.existingChats)
             }
@@ -247,7 +247,7 @@ final class AutomaticBusinessMessageSetupScreenComponent: Component {
             if self.additionalPeerList.categories.contains(.nonContacts) {
                 mappedCategories.insert(.nonContacts)
             }
-            let recipients = TelegramBusinessRecipients(
+            let recipients = PhnogramBusinessRecipients(
                 categories: mappedCategories,
                 additionalPeers: Set(self.additionalPeerList.peers.map(\.peer.id)),
                 excludePeers: Set(),
@@ -256,9 +256,9 @@ final class AutomaticBusinessMessageSetupScreenComponent: Component {
             
             switch component.mode {
             case .greeting:
-                var greetingMessage: TelegramBusinessGreetingMessage?
+                var greetingMessage: PhnogramBusinessGreetingMessage?
                 if self.isOn, let currentShortcut = self.currentShortcut, let shortcutId = currentShortcut.id {
-                    greetingMessage = TelegramBusinessGreetingMessage(
+                    greetingMessage = PhnogramBusinessGreetingMessage(
                         shortcutId: shortcutId,
                         recipients: recipients,
                         inactivityDays: self.inactivityDays
@@ -266,9 +266,9 @@ final class AutomaticBusinessMessageSetupScreenComponent: Component {
                 }
                 let _ = component.context.engine.accountData.updateBusinessGreetingMessage(greetingMessage: greetingMessage).startStandalone()
             case .away:
-                var awayMessage: TelegramBusinessAwayMessage?
+                var awayMessage: PhnogramBusinessAwayMessage?
                 if self.isOn, let currentShortcut = self.currentShortcut, let shortcutId = currentShortcut.id {
-                    let mappedSchedule: TelegramBusinessAwayMessage.Schedule
+                    let mappedSchedule: PhnogramBusinessAwayMessage.Schedule
                     switch self.schedule {
                     case .always:
                         mappedSchedule = .always
@@ -281,7 +281,7 @@ final class AutomaticBusinessMessageSetupScreenComponent: Component {
                             return false
                         }
                     }
-                    awayMessage = TelegramBusinessAwayMessage(
+                    awayMessage = PhnogramBusinessAwayMessage(
                         shortcutId: shortcutId,
                         recipients: recipients,
                         schedule: mappedSchedule,
@@ -402,10 +402,10 @@ final class AutomaticBusinessMessageSetupScreenComponent: Component {
                 
                 let _ = (component.context.engine.data.get(
                     EngineDataMap(
-                        peerIds.map(TelegramEngine.EngineData.Item.Peer.Peer.init(id:))
+                        peerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init(id:))
                     ),
                     EngineDataMap(
-                        peerIds.map(TelegramEngine.EngineData.Item.Peer.IsContact.init(id:))
+                        peerIds.map(PhnogramEngine.EngineData.Item.Peer.IsContact.init(id:))
                     )
                 )
                 |> deliverOnMainQueue).start(next: { [weak self] peerMap, isContactMap in
@@ -595,7 +595,7 @@ final class AutomaticBusinessMessageSetupScreenComponent: Component {
             if self.component == nil {
                 self.accountPeer = component.initialData.accountPeer
                 
-                var initialRecipients: TelegramBusinessRecipients?
+                var initialRecipients: PhnogramBusinessRecipients?
                 
                 let shortcutName: String
                 switch component.mode {
@@ -1582,18 +1582,18 @@ public final class AutomaticBusinessMessageSetupScreen: ViewControllerComponentC
     public final class InitialData: AutomaticBusinessMessageSetupScreenInitialData {
         fileprivate let accountPeer: EnginePeer?
         fileprivate let shortcutMessageList: ShortcutMessageList
-        fileprivate let greetingMessage: TelegramBusinessGreetingMessage?
-        fileprivate let awayMessage: TelegramBusinessAwayMessage?
+        fileprivate let greetingMessage: PhnogramBusinessGreetingMessage?
+        fileprivate let awayMessage: PhnogramBusinessAwayMessage?
         fileprivate let additionalPeers: [EnginePeer.Id: AutomaticBusinessMessageSetupScreenComponent.AdditionalPeerList.Peer]
-        fileprivate let businessHours: TelegramBusinessHours?
+        fileprivate let businessHours: PhnogramBusinessHours?
         
         fileprivate init(
             accountPeer: EnginePeer?,
             shortcutMessageList: ShortcutMessageList,
-            greetingMessage: TelegramBusinessGreetingMessage?,
-            awayMessage: TelegramBusinessAwayMessage?,
+            greetingMessage: PhnogramBusinessGreetingMessage?,
+            awayMessage: PhnogramBusinessAwayMessage?,
             additionalPeers: [EnginePeer.Id: AutomaticBusinessMessageSetupScreenComponent.AdditionalPeerList.Peer],
-            businessHours: TelegramBusinessHours?
+            businessHours: PhnogramBusinessHours?
         ) {
             self.accountPeer = accountPeer
             self.shortcutMessageList = shortcutMessageList
@@ -1668,10 +1668,10 @@ public final class AutomaticBusinessMessageSetupScreen: ViewControllerComponentC
     public static func initialData(context: AccountContext) -> Signal<AutomaticBusinessMessageSetupScreenInitialData, NoError> {
         return combineLatest(
             context.engine.data.get(
-                TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId),
-                TelegramEngine.EngineData.Item.Peer.BusinessGreetingMessage(id: context.account.peerId),
-                TelegramEngine.EngineData.Item.Peer.BusinessAwayMessage(id: context.account.peerId),
-                TelegramEngine.EngineData.Item.Peer.BusinessHours(id: context.account.peerId)
+                PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId),
+                PhnogramEngine.EngineData.Item.Peer.BusinessGreetingMessage(id: context.account.peerId),
+                PhnogramEngine.EngineData.Item.Peer.BusinessAwayMessage(id: context.account.peerId),
+                PhnogramEngine.EngineData.Item.Peer.BusinessHours(id: context.account.peerId)
             ),
             context.engine.accountData.shortcutMessageList(onlyRemote: true)
             |> take(1)
@@ -1688,8 +1688,8 @@ public final class AutomaticBusinessMessageSetupScreen: ViewControllerComponentC
             }
             
             return context.engine.data.get(
-                EngineDataMap(additionalPeerIds.map(TelegramEngine.EngineData.Item.Peer.Peer.init(id:))),
-                EngineDataMap(additionalPeerIds.map(TelegramEngine.EngineData.Item.Peer.IsContact.init(id:)))
+                EngineDataMap(additionalPeerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init(id:))),
+                EngineDataMap(additionalPeerIds.map(PhnogramEngine.EngineData.Item.Peer.IsContact.init(id:)))
             )
             |> map { peers, isContacts -> AutomaticBusinessMessageSetupScreenInitialData in
                 var additionalPeers: [EnginePeer.Id: AutomaticBusinessMessageSetupScreenComponent.AdditionalPeerList.Peer] = [:]

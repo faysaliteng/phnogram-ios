@@ -529,7 +529,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
         if case let .messageOptions(_, messageIds, info) = subject {
             switch info {
             case let .forward(forward):
-                let accountPeerSignal = context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+                let accountPeerSignal = context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
                 |> mapToSignal { peer -> Signal<EnginePeer, NoError> in
                     if let peer {
                         return .single(peer)
@@ -590,7 +590,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                         // widget-sandbox v0.2: a widget is previewed as the copy the forward makes (no queries, no chat
                         // state), as its local echo shows it.
                         var messageMedia = message.media.map { media -> Media in
-                            return (media as? TelegramMediaWidget)?.forwardedCopy() ?? media
+                            return (media as? PhnogramMediaWidget)?.forwardedCopy() ?? media
                         }
                         // Dice and widgets keep their sender under "hide sender names": the server keeps the header
                         // (widget-sandbox v0.2, tgw-format.md).
@@ -599,17 +599,17 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                         if hideNames || options.hideCaptions {
                             for media in message.media {
                                 if options.hideCaptions {
-                                    if media is TelegramMediaImage || media is TelegramMediaFile {
+                                    if media is PhnogramMediaImage || media is PhnogramMediaFile {
                                         messageText = ""
                                         break
                                     }
                                 }
-                                if let poll = media as? TelegramMediaPoll {
-                                    var updatedMedia = message.media.filter { !($0 is TelegramMediaPoll) }
-                                    updatedMedia.append(TelegramMediaPoll(pollId: poll.pollId, publicity: poll.publicity, kind: poll.kind, text: poll.text, textEntities: poll.textEntities, options: poll.options, correctAnswers: poll.correctAnswers, results: TelegramMediaPollResults(voters: nil, totalVoters: nil, recentVoters: [], solution: nil, hasUnseenVotes: false, canViewStats: false), isClosed: false, deadlineTimeout: nil, deadlineDate: nil, pollHash: poll.pollHash))
+                                if let poll = media as? PhnogramMediaPoll {
+                                    var updatedMedia = message.media.filter { !($0 is PhnogramMediaPoll) }
+                                    updatedMedia.append(PhnogramMediaPoll(pollId: poll.pollId, publicity: poll.publicity, kind: poll.kind, text: poll.text, textEntities: poll.textEntities, options: poll.options, correctAnswers: poll.correctAnswers, results: PhnogramMediaPollResults(voters: nil, totalVoters: nil, recentVoters: [], solution: nil, hasUnseenVotes: false, canViewStats: false), isClosed: false, deadlineTimeout: nil, deadlineDate: nil, pollHash: poll.pollHash))
                                     messageMedia = updatedMedia
                                 }
-                                if media is TelegramMediaDice || media is TelegramMediaWidget {
+                                if media is PhnogramMediaDice || media is PhnogramMediaWidget {
                                     keepsSender = true
                                 }
                             }
@@ -643,7 +643,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                 }
                 source = .custom(messages: messages, messageId: MessageId(peerId: PeerId(0), namespace: 0, id: 0), quote: nil, isSavedMusic: false, canReorder: false, richMessageId: nil, loadMore: nil)
             case let .reply(reply):
-                let replyAccountPeerSignal = context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+                let replyAccountPeerSignal = context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
                 |> mapToSignal { peer -> Signal<EnginePeer, NoError> in
                     if let peer {
                         return .single(peer)
@@ -681,7 +681,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                         stories = .single([:])
                     }
                     
-                    let linkAccountPeerSignal = context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+                    let linkAccountPeerSignal = context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
                     |> mapToSignal { peer -> Signal<EnginePeer, NoError> in
                         if let peer {
                             return .single(peer)
@@ -715,7 +715,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                     
                     let author: Peer
                     if link.isCentered {
-                        author = TelegramUser(id: EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: EnginePeer.Id.Id._internalFromInt64Value(0)), accessHash: nil, firstName: "FirstName", lastName: nil, username: nil, phone: nil, photo: [], botInfo: nil, restrictionInfo: nil, flags: [], emojiStatus: nil, usernames: [], storiesHidden: nil, nameColor: .preset(.blue), backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, subscriberCount: nil, verificationIconFileId: nil)
+                        author = PhnogramUser(id: EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: EnginePeer.Id.Id._internalFromInt64Value(0)), accessHash: nil, firstName: "FirstName", lastName: nil, username: nil, phone: nil, photo: [], botInfo: nil, restrictionInfo: nil, flags: [], emojiStatus: nil, usernames: [], storiesHidden: nil, nameColor: .preset(.blue), backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, subscriberCount: nil, verificationIconFileId: nil)
                     } else {
                         author = accountPeer
                     }
@@ -724,7 +724,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                     
                     var media: [Media] = []
                     if case let .Loaded(content) = options.webpage.content {
-                        media.append(TelegramMediaWebpage(webpageId: options.webpage.webpageId, content: .Loaded(content)))
+                        media.append(PhnogramMediaWebpage(webpageId: options.webpage.webpageId, content: .Loaded(content)))
                     }
                     
                     let associatedStories: [StoryId: CodableEntry] = stories
@@ -912,7 +912,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
         
         self.setupHistoryNode()
         
-        self.interactiveEmojisDisposable = (self.context.engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.appConfiguration))
+        self.interactiveEmojisDisposable = (self.context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.appConfiguration))
         |> map { preferencesView -> InteractiveEmojiConfiguration in
             let appConfiguration: AppConfiguration = preferencesView?.get(AppConfiguration.self) ?? .defaultValue
             return InteractiveEmojiConfiguration.with(appConfiguration: appConfiguration)
@@ -1675,7 +1675,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
         var displayAdPanel = false
         if !hideTopPanels, let _ = self.chatPresentationInterfaceState.adMessage {
             if let chatHistoryState = self.chatPresentationInterfaceState.chatHistoryState, case .loaded(false, _) = chatHistoryState {
-                if let user = chatPresentationInterfaceState.renderedPeer?.peer as? TelegramUser, user.botInfo != nil && !self.chatPresentationInterfaceState.peerIsBlocked && self.chatPresentationInterfaceState.hasAtLeast3Messages {
+                if let user = chatPresentationInterfaceState.renderedPeer?.peer as? PhnogramUser, user.botInfo != nil && !self.chatPresentationInterfaceState.peerIsBlocked && self.chatPresentationInterfaceState.hasAtLeast3Messages {
                     displayAdPanel = true
                 }
             }
@@ -1755,7 +1755,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
         
         var displayFeePanel: (value: Int64, peer: EnginePeer)?
         if !hideTopPanels, let chatHistoryState = self.chatPresentationInterfaceState.chatHistoryState, case .loaded(false, _) = chatHistoryState {
-            if let user = self.chatPresentationInterfaceState.renderedPeer?.peer as? TelegramUser, user.botInfo == nil {
+            if let user = self.chatPresentationInterfaceState.renderedPeer?.peer as? PhnogramUser, user.botInfo == nil {
                 if !self.chatPresentationInterfaceState.peerIsBlocked, let paidMessageStars = self.chatPresentationInterfaceState.contactStatus?.peerStatusSettings?.paidMessageStars, paidMessageStars.value > 0 {
                     displayFeePanel = (paidMessageStars.value, .user(user))
                 }
@@ -3268,7 +3268,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                 displayInlineSearch = true
             }
         }
-        if self.chatLocation.threadId == nil, let channel = self.chatPresentationInterfaceState.renderedPeer?.peer as? TelegramChannel, channel.isMonoForum, let linkedMonoforumId = channel.linkedMonoforumId, let mainChannel = self.chatPresentationInterfaceState.renderedPeer?.peers[linkedMonoforumId] as? TelegramChannel, mainChannel.hasPermission(.manageDirect) {
+        if self.chatLocation.threadId == nil, let channel = self.chatPresentationInterfaceState.renderedPeer?.peer as? PhnogramChannel, channel.isMonoForum, let linkedMonoforumId = channel.linkedMonoforumId, let mainChannel = self.chatPresentationInterfaceState.renderedPeer?.peers[linkedMonoforumId] as? PhnogramChannel, mainChannel.hasPermission(.manageDirect) {
             if self.chatPresentationInterfaceState.search != nil {
                 displayInlineSearch = true
             }
@@ -3319,7 +3319,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                 } else {
                     mappedContents = .empty
                 }
-            } else if self.chatLocation.threadId == nil, let channel = self.chatPresentationInterfaceState.renderedPeer?.peer as? TelegramChannel, channel.isMonoForum, let linkedMonoforumId = channel.linkedMonoforumId, let mainChannel = self.chatPresentationInterfaceState.renderedPeer?.peers[linkedMonoforumId] as? TelegramChannel, mainChannel.hasPermission(.manageDirect) {
+            } else if self.chatLocation.threadId == nil, let channel = self.chatPresentationInterfaceState.renderedPeer?.peer as? PhnogramChannel, channel.isMonoForum, let linkedMonoforumId = channel.linkedMonoforumId, let mainChannel = self.chatPresentationInterfaceState.renderedPeer?.peers[linkedMonoforumId] as? PhnogramChannel, mainChannel.hasPermission(.manageDirect) {
                 mappedContents = .monoforumChats(query: self.chatPresentationInterfaceState.search?.query ?? "")
             } else if case .peer(self.context.account.peerId) = self.chatPresentationInterfaceState.chatLocation {
                 mappedContents = .tag(MemoryBuffer())
@@ -3449,7 +3449,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                                 if let search = state.search, let resultsState = search.resultsState, let currentId = chatSearchResultsCurrentId(selecting: message.id, in: resultsState.messageIndices) {
                                     state = state.updatedSearch(search.withUpdatedResultsState(ChatSearchResultsState(messageIndices: resultsState.messageIndices, currentId: currentId, state: resultsState.state, totalCount: resultsState.totalCount, completed: resultsState.completed)))
                                 }
-                                if let channel = state.renderedPeer?.peer as? TelegramChannel, channel.isMonoForum, let linkedMonoforumId = channel.linkedMonoforumId, let mainChannel = self.chatPresentationInterfaceState.renderedPeer?.peers[linkedMonoforumId] as? TelegramChannel, mainChannel.hasPermission(.manageDirect) {
+                                if let channel = state.renderedPeer?.peer as? PhnogramChannel, channel.isMonoForum, let linkedMonoforumId = channel.linkedMonoforumId, let mainChannel = self.chatPresentationInterfaceState.renderedPeer?.peers[linkedMonoforumId] as? PhnogramChannel, mainChannel.hasPermission(.manageDirect) {
                                     state = state.updatedSearch(nil)
                                 }
                                 return state
@@ -3461,7 +3461,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                             return
                         }
                         
-                        if let channel = self.chatPresentationInterfaceState.renderedPeer?.peer as? TelegramChannel, channel.isMonoForum {
+                        if let channel = self.chatPresentationInterfaceState.renderedPeer?.peer as? PhnogramChannel, channel.isMonoForum {
                             self.interfaceInteraction?.updateChatLocationThread(peer.id.toInt64(), nil)
                             
                             self.controller?.updateChatPresentationInterfaceState(animated: true, interactive: true, { current in
@@ -3924,7 +3924,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                     restrictionText = chatPresentationInterfaceState.strings.Community_Chat_JoinToView
                 } else if case .replyThread = self.chatLocation {
                     restrictionText = chatPresentationInterfaceState.strings.CommentsGroup_ErrorAccessDenied
-                } else if let peer = chatPresentationInterfaceState.renderedPeer?.peer as? TelegramChannel, case .broadcast = peer.info {
+                } else if let peer = chatPresentationInterfaceState.renderedPeer?.peer as? PhnogramChannel, case .broadcast = peer.info {
                     restrictionText = chatPresentationInterfaceState.strings.Channel_ErrorAccessDenied
                 } else {
                     restrictionText = chatPresentationInterfaceState.strings.Group_ErrorAccessDenied
@@ -4141,7 +4141,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
         case .none:
             break
         case .inputButtons:
-            if let peer = self.chatPresentationInterfaceState.renderedPeer?.peer as? TelegramUser, peer.botInfo != nil, self.chatPresentationInterfaceState.keyboardButtonsMessage?.visibleButtonKeyboardMarkup?.flags.contains(.persistent) == true {
+            if let peer = self.chatPresentationInterfaceState.renderedPeer?.peer as? PhnogramUser, peer.botInfo != nil, self.chatPresentationInterfaceState.keyboardButtonsMessage?.visibleButtonKeyboardMarkup?.flags.contains(.persistent) == true {
             } else if chatDisplaysBotStartButton(self.chatPresentationInterfaceState) {
                 // The reply keyboard is hidden behind Start (a blocked bot), not shown: keep it for when Start goes.
             } else {
@@ -4722,7 +4722,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                 }
             }
             
-            if let peer = self.chatPresentationInterfaceState.renderedPeer?.peer as? TelegramUser, peer.botInfo != nil, case .inputButtons = self.chatPresentationInterfaceState.inputMode, self.chatPresentationInterfaceState.keyboardButtonsMessage?.visibleButtonKeyboardMarkup?.flags.contains(.persistent) == true {
+            if let peer = self.chatPresentationInterfaceState.renderedPeer?.peer as? PhnogramUser, peer.botInfo != nil, case .inputButtons = self.chatPresentationInterfaceState.inputMode, self.chatPresentationInterfaceState.keyboardButtonsMessage?.visibleButtonKeyboardMarkup?.flags.contains(.persistent) == true {
                 enableGesture = false
             }
             
@@ -5257,7 +5257,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                 sendWithoutFormatting: sendWithoutFormatting) == .rich
             
             var inlineStickers: [MediaId: Media] = [:]
-            var firstLockedPremiumEmoji: TelegramMediaFile?
+            var firstLockedPremiumEmoji: PhnogramMediaFile?
             var bubbleUpEmojiOrStickersetsById: [Int64: ItemCollectionId] = [:]
             effectiveInputText.enumerateAttribute(ChatTextInputAttributes.customEmoji, in: NSRange(location: 0, length: effectiveInputText.length), using: { value, _, _ in
                 if let value = value as? ChatTextInputTextCustomEmojiAttribute {
@@ -5373,11 +5373,11 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
             let trimmedInputText = effectiveInputText.string.trimmingCharacters(in: .whitespacesAndNewlines)
             let peerId = effectivePresentationInterfaceState.chatLocation.peerId
             if peerId?.namespace != Namespaces.Peer.SecretChat, let interactiveEmojis = self.interactiveEmojis, interactiveEmojis.emojis.contains(trimmedInputText), effectiveInputText.attribute(ChatTextInputAttributes.customEmoji, at: 0, effectiveRange: nil) == nil {
-                messages.append(.message(text: "", attributes: [], inlineStickers: [:], mediaReference: AnyMediaReference.standalone(media: TelegramMediaDice(emoji: trimmedInputText)), threadId: self.chatLocation.threadId, replyToMessageId: self.chatPresentationInterfaceState.interfaceState.replyMessageSubject?.subjectModel, replyToStoryId: nil, localGroupingKey: nil, correlationId: nil, bubbleUpEmojiOrStickersets: []))
+                messages.append(.message(text: "", attributes: [], inlineStickers: [:], mediaReference: AnyMediaReference.standalone(media: PhnogramMediaDice(emoji: trimmedInputText)), threadId: self.chatLocation.threadId, replyToMessageId: self.chatPresentationInterfaceState.interfaceState.replyMessageSubject?.subjectModel, replyToStoryId: nil, localGroupingKey: nil, correlationId: nil, bubbleUpEmojiOrStickersets: []))
             } else {
                 
                 var mediaReference: AnyMediaReference?
-                var webpage: TelegramMediaWebpage?
+                var webpage: PhnogramMediaWebpage?
                 if let urlPreview = self.chatPresentationInterfaceState.urlPreview {
                     if self.chatPresentationInterfaceState.interfaceState.composeDisableUrlPreviews.contains(urlPreview.url) {
                     } else {
@@ -5392,7 +5392,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                     } else {
                         if let message = self.historyNode.messageInCurrentHistoryView(editingOriginalMessageId)?._asMessage() {
                             for media in message.effectiveMedia {
-                                if media is TelegramMediaFile || media is TelegramMediaImage {
+                                if media is PhnogramMediaFile || media is PhnogramMediaImage {
                                     mediaReference = .message(message: MessageReference(message), media: media)
                                 }
                             }
@@ -5591,7 +5591,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                 
                 var targetThreadId: Int64?
                 var clearMainThreadForward = false
-                if self.chatLocation.threadId == nil, let user = self.chatPresentationInterfaceState.renderedPeer?.peer as? TelegramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasForum), botInfo.flags.contains(.forumManagedByUser) {
+                if self.chatLocation.threadId == nil, let user = self.chatPresentationInterfaceState.renderedPeer?.peer as? PhnogramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasForum), botInfo.flags.contains(.forumManagedByUser) {
                     if let message = messages.first {
                         switch message {
                         case let .message(_, _, _, _, _, replyToMessageId, _, _, _, _):

@@ -4,7 +4,7 @@
      window opens. -->
 <div class="widget"><button id="go">tap</button><p id="log"></p></div>
 <script>
-var T = TelegramWidget, log = [];
+var T = PhnogramWidget, log = [];
 var TX = { messages: [{ address: 'EQ' + '9'.repeat(46), amount: '1' }] };
 function note(t) { log.push(t); document.getElementById('log').textContent = log.join(' · '); }
 function pay(from) { return T.wallet.sendTransaction(TX, from).then(function () { note(from + ':sent'); }, function (e) { note(from + ':' + e.code); }); }

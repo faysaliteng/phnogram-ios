@@ -31,9 +31,9 @@ func textStringForForwardedMessage(_ message: EngineRawMessage, strings: Present
     }
     for media in message.media {
         switch media {
-        case _ as TelegramMediaImage:
+        case _ as PhnogramMediaImage:
             return (NSAttributedString(string: strings.Message_Photo), [], true)
-        case let file as TelegramMediaFile:
+        case let file as PhnogramMediaFile:
             if file.isVideoSticker || file.isAnimatedSticker {
                 return (NSAttributedString(string: strings.Message_Sticker), [], true)
             }
@@ -69,23 +69,23 @@ func textStringForForwardedMessage(_ message: EngineRawMessage, strings: Present
                 }
             }
             return (NSAttributedString(string: fileName), [], true)
-        case _ as TelegramMediaContact:
+        case _ as PhnogramMediaContact:
             return (NSAttributedString(string: strings.Message_Contact), [], true)
-        case let game as TelegramMediaGame:
+        case let game as PhnogramMediaGame:
             return (NSAttributedString(string: game.title), [], true)
-        case _ as TelegramMediaMap:
+        case _ as PhnogramMediaMap:
             return (NSAttributedString(string: strings.Message_Location), [], true)
-        case _ as TelegramMediaAction:
+        case _ as PhnogramMediaAction:
             return (NSAttributedString(), [], true)
-        case _ as TelegramMediaPoll:
+        case _ as PhnogramMediaPoll:
             return (NSAttributedString(string: strings.ForwardedPolls(1)), [], true)
-        case let todo as TelegramMediaTodo:
+        case let todo as PhnogramMediaTodo:
             return (NSAttributedString(string: todo.text), [], true)
-        case _ as TelegramMediaWidget where message.text.isEmpty:
+        case _ as PhnogramMediaWidget where message.text.isEmpty:
             return (NSAttributedString(string: strings.Message_Widget), [], true)
-        case let dice as TelegramMediaDice:
+        case let dice as PhnogramMediaDice:
             return (NSAttributedString(string: dice.emoji), [], true)
-        case let invoice as TelegramMediaInvoice:
+        case let invoice as PhnogramMediaInvoice:
             return (NSAttributedString(string: invoice.title), [], true)
         default:
             break
@@ -172,7 +172,7 @@ public final class ForwardAccessoryPanelNode: AccessoryPanelNode {
             )
         }
         
-        self.messageDisposable.set((context.engine.data.get(EngineDataMap(messageIds.map(TelegramEngine.EngineData.Item.Messages.Message.init)))
+        self.messageDisposable.set((context.engine.data.get(EngineDataMap(messageIds.map(PhnogramEngine.EngineData.Item.Messages.Message.init)))
         |> map { messageMap -> [EngineRawMessage] in
             return messageIds.compactMap { messageMap[$0]??._asMessage() }
         }
@@ -339,7 +339,7 @@ public final class ForwardAccessoryPanelNode: AccessoryPanelNode {
                 case let .CustomEmoji(_, fileId):
                     let range = NSRange(location: entity.range.lowerBound, length: entity.range.upperBound - entity.range.lowerBound)
                     if range.lowerBound >= 0 && range.upperBound <= additionalText.length {
-                        additionalText.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: fileId, file: messages[0].associatedMedia[EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: fileId)] as? TelegramMediaFile), range: range)
+                        additionalText.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: fileId, file: messages[0].associatedMedia[EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: fileId)] as? PhnogramMediaFile), range: range)
                     }
                 default:
                     break

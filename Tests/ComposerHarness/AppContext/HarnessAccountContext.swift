@@ -98,8 +98,8 @@ public final class HarnessAccountContext: AccountContext {
         return self.harnessAccount.account
     }
 
-    public var engine: TelegramEngine {
-        return TelegramEngine(account: self.harnessAccount.account)
+    public var engine: PhnogramEngine {
+        return PhnogramEngine(account: self.harnessAccount.account)
     }
 
     public var currentLimitsConfiguration: Atomic<LimitsConfiguration> {

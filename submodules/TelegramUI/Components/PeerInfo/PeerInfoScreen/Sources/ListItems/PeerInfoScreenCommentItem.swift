@@ -140,7 +140,7 @@ private final class PeerInfoScreenCommentItemNode: PeerInfoScreenItemNode {
             ))
         } else {
             attributedText = parseMarkdownIntoAttributedString(text, attributes: MarkdownAttributes(body: MarkdownAttributeSet(font: textFont, textColor: textColor), bold: MarkdownAttributeSet(font: textFont, textColor: textColor), link: MarkdownAttributeSet(font: textFont, textColor: item.useAccentLinkColor ? presentationData.theme.list.itemAccentColor : textColor, additionalAttributes: item.useAccentLinkColor ? [:] : [NSAttributedString.Key.underlineStyle.rawValue: NSUnderlineStyle.single.rawValue as NSNumber]), linkAttribute: { contents in
-                return (TelegramTextAttributes.URL, contents)
+                return (PhnogramTextAttributes.URL, contents)
             })).mutableCopy() as! NSMutableAttributedString
         }
         
@@ -170,7 +170,7 @@ private final class PeerInfoScreenCommentItemNode: PeerInfoScreenItemNode {
         self.textNode.lineSpacing = 0.12
         // Links ("Change >") are reachable: activating follows the link, as a tap on it does.
         let linkAction = item.linkAction
-        self.activateArea.applyAccessibilityText(attributedText, linkAttribute: NSAttributedString.Key(rawValue: TelegramTextAttributes.URL), open: linkAction.flatMap { linkAction in
+        self.activateArea.applyAccessibilityText(attributedText, linkAttribute: NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL), open: linkAction.flatMap { linkAction in
             return { value in
                 if let url = value as? String {
                     linkAction(.tap(url))
@@ -235,7 +235,7 @@ private final class PeerInfoScreenCommentItemNode: PeerInfoScreenItemNode {
                             let titleFrame = self.textNode.frame
                             if let item = self.item, titleFrame.contains(location) {
                                 if let (_, attributes) = self.textNode.attributesAtPoint(CGPoint(x: location.x - titleFrame.minX, y: location.y - titleFrame.minY)) {
-                                    if let url = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? String {
+                                    if let url = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? String {
                                         item.linkAction?(.tap(url))
                                     }
                                 }
@@ -256,11 +256,11 @@ private final class PeerInfoScreenCommentItemNode: PeerInfoScreenItemNode {
                 let textNodeFrame = self.textNode.frame
                 if let (index, attributes) = self.textNode.attributesAtPoint(CGPoint(x: point.x - textNodeFrame.minX, y: point.y - textNodeFrame.minY)) {
                     let possibleNames: [String] = [
-                        TelegramTextAttributes.URL,
-                        TelegramTextAttributes.PeerMention,
-                        TelegramTextAttributes.PeerTextMention,
-                        TelegramTextAttributes.BotCommand,
-                        TelegramTextAttributes.Hashtag
+                        PhnogramTextAttributes.URL,
+                        PhnogramTextAttributes.PeerMention,
+                        PhnogramTextAttributes.PeerTextMention,
+                        PhnogramTextAttributes.BotCommand,
+                        PhnogramTextAttributes.Hashtag
                     ]
                     for name in possibleNames {
                         if let _ = attributes[NSAttributedString.Key(rawValue: name)] {

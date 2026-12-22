@@ -13,7 +13,7 @@
 <div class="bar"><button id="copy">Copy code</button><button id="redeem">Redeem</button></div>
 <div id="note"></div>
 <script>
-var T = TelegramWidget;
+var T = PhnogramWidget;
 function $(id) { return document.getElementById(id); }
 function parse(s) { try { return JSON.parse(s || 'null') || {}; } catch (e) { return {}; } }
 // publicData {code, off}: what a forward carries too; chatData {redeemed}: this chat's only.

@@ -10,7 +10,7 @@ struct WalletStoredTransaction: Codable, Equatable, Sendable {
     enum Peer: Codable, Equatable, @unchecked Sendable {
         case user(id: EnginePeer.Id)
         case channel(id: EnginePeer.Id)
-        case telegramGift(ownProfile: Bool)
+        case phnogramGift(ownProfile: Bool)
         case address(String)
         case onramp(address: String, providerName: String)
         case unsupported
@@ -21,7 +21,7 @@ struct WalletStoredTransaction: Codable, Equatable, Sendable {
             case unsupported = 2
             case onramp = 3
             case channel = 4
-            case telegramGift = 5
+            case phnogramGift = 5
         }
 
         private enum CodingKeys: String, CodingKey {
@@ -52,8 +52,8 @@ struct WalletStoredTransaction: Codable, Equatable, Sendable {
                 self = .channel(
                     id: EnginePeer.Id(try container.decodeIfPresent(Int64.self, forKey: .channelId) ?? container.decode(Int64.self, forKey: .userId))
                 )
-            case .telegramGift:
-                self = .telegramGift(ownProfile: try container.decodeIfPresent(Bool.self, forKey: .ownProfile) ?? false)
+            case .phnogramGift:
+                self = .phnogramGift(ownProfile: try container.decodeIfPresent(Bool.self, forKey: .ownProfile) ?? false)
             case .address:
                 self = .address(try container.decode(String.self, forKey: .address))
             case .onramp:
@@ -75,8 +75,8 @@ struct WalletStoredTransaction: Codable, Equatable, Sendable {
             case let .channel(id):
                 try container.encode(Kind.channel.rawValue, forKey: .kind)
                 try container.encode(id.toInt64(), forKey: .userId)
-            case let .telegramGift(ownProfile):
-                try container.encode(Kind.telegramGift.rawValue, forKey: .kind)
+            case let .phnogramGift(ownProfile):
+                try container.encode(Kind.phnogramGift.rawValue, forKey: .kind)
                 try container.encode(ownProfile, forKey: .ownProfile)
             case let .address(address):
                 try container.encode(Kind.address.rawValue, forKey: .kind)
@@ -94,7 +94,7 @@ struct WalletStoredTransaction: Codable, Equatable, Sendable {
             switch self {
             case let .user(id), let .channel(id):
                 return id
-            case .telegramGift, .address, .onramp, .unsupported:
+            case .phnogramGift, .address, .onramp, .unsupported:
                 return nil
             }
         }
@@ -139,8 +139,8 @@ struct WalletStoredTransaction: Codable, Equatable, Sendable {
             self.peer = .channel(id: peer.id)
             self.peerAddress = address
             self.peerDomain = domain
-        case let .telegramGift(ownProfile):
-            self.peer = .telegramGift(ownProfile: ownProfile)
+        case let .phnogramGift(ownProfile):
+            self.peer = .phnogramGift(ownProfile: ownProfile)
             self.peerAddress = nil
             self.peerDomain = nil
         case let .address(address, domain):
@@ -182,8 +182,8 @@ struct WalletStoredTransaction: Codable, Equatable, Sendable {
             } else {
                 peer = .unsupported
             }
-        case let .telegramGift(ownProfile):
-            peer = .telegramGift(ownProfile: ownProfile)
+        case let .phnogramGift(ownProfile):
+            peer = .phnogramGift(ownProfile: ownProfile)
         case let .address(address):
             peer = .address(address, domain: self.peerDomain)
         case let .onramp(address, providerName):
@@ -351,7 +351,7 @@ actor WalletStoredStateWriter {
         case remove
     }
 
-    private let engine: TelegramEngine
+    private let engine: PhnogramEngine
     private var currentDisposable: Disposable?
     private var isWriting = false
     private var isShutdown = false
@@ -360,7 +360,7 @@ actor WalletStoredStateWriter {
     private var completedRevision: UInt64 = 0
     private var waiters: [(revision: UInt64, continuation: CheckedContinuation<Bool, Never>)] = []
 
-    init(engine: TelegramEngine) {
+    init(engine: PhnogramEngine) {
         self.engine = engine
     }
 

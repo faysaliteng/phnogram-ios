@@ -13,10 +13,10 @@ import RichTextEditorCore
 /// ## Why this is a SEPARATE factory file, not a change to Task 9b's
 ///
 /// The brief that seeded this task described a FIFTH `IDTextInputHostKind` case
-/// (`IDTextInputHostKindTelegramInputDec`) added to `IDTextInputScenario.h`. That header is
+/// (`IDTextInputHostKindPhnogramInputDec`) added to `IDTextInputScenario.h`. That header is
 /// vendored byte-for-byte (`Tests/DifferentialSupport/PROVENANCE.md`: "DO NOT EDIT, DO NOT
 /// REFORMAT, DO NOT FIX WARNINGS", md5-pinned) and the enum in the CURRENT tree has exactly three
-/// cases (`Stock`, `Reference`, `Minimal`) — there never was a fourth `Telegram` case to append
+/// cases (`Stock`, `Reference`, `Minimal`) — there never was a fourth `Phnogram` case to append
 /// after, and `IDTextInputTestHost.m`'s own `comparesAnnotations`/`observedTextStorage` machinery
 /// (Task 9b/9c) is ALREADY fully generic over whatever `UIView<UITextInput>` the registered Swift
 /// factory hands back — it does not branch on legacy vs. InputDec at all. So editing either vendored
@@ -25,9 +25,9 @@ import RichTextEditorCore
 ///
 /// **The better answer, since `IDTextInputHostKindReference`/`Minimal` are already "a second,
 /// independently constructed instance of the SAME editor, not a second implementation"
-/// (`TelegramDifferentialInputFactory`'s own doc comment): install a DIFFERENT factory that builds
+/// (`PhnogramDifferentialInputFactory`'s own doc comment): install a DIFFERENT factory that builds
 /// InputDec-backed instances for those same two slots.** `IDTextInputTestHost` stores exactly one
-/// process-global `IDTelegramFactory`; `LegacyDifferentialTests` installs `TelegramDifferentialInputFactory`
+/// process-global `IDPhnogramFactory`; `LegacyDifferentialTests` installs `PhnogramDifferentialInputFactory`
 /// in its `setUp()`/`tearDown()`, and `IDDifferentialTests` installs THIS ONE the same way — the two
 /// suites never run concurrently (XCTest serializes test methods within a process), so there is no
 /// shared-state hazard. No vendored file changes, `IDTextInputTestHost.m` is untouched, and the
@@ -63,9 +63,9 @@ import RichTextEditorCore
 /// reporter is installed — the same guard `makeBackendHarness` installs for every OTHER `.inputDec`
 /// suite in this target. `install()` below installs the identical reporter (log, don't trap) and
 /// `uninstall()` clears it, matching that established convention exactly.
-enum TelegramInputDecDifferentialInputFactory {
+enum PhnogramInputDecDifferentialInputFactory {
 
-    /// The vendored host's own geometry, reproduced from `TelegramDifferentialInputFactory` so both
+    /// The vendored host's own geometry, reproduced from `PhnogramDifferentialInputFactory` so both
     /// factories build under identical conditions — the only planned difference between a legacy run
     /// and this one is the backend.
     static let editorFrame = CGRect(x: 35, y: 120, width: 320, height: 480)
@@ -76,7 +76,7 @@ enum TelegramInputDecDifferentialInputFactory {
             NSLog("RichTextInput contract violation (recorded, not trapped, by the D4b differential "
                  + "factory): %@", message)
         }
-        IDTextInputTestHost.id_setTelegramInputFactory { kind, scenario, errorOut in
+        IDTextInputTestHost.id_setPhnogramInputFactory { kind, scenario, errorOut in
             MainActor.assumeIsolated {
                 build(kind: kind, scenario: scenario, errorOut: errorOut)
             }
@@ -84,7 +84,7 @@ enum TelegramInputDecDifferentialInputFactory {
     }
 
     static func uninstall() {
-        IDTextInputTestHost.id_setTelegramInputFactory(nil)
+        IDTextInputTestHost.id_setPhnogramInputFactory(nil)
         RichTextInputContractViolation.reporter = nil
     }
 
@@ -99,7 +99,7 @@ enum TelegramInputDecDifferentialInputFactory {
     @MainActor
     private static func build(kind: IDTextInputHostKind,
                               scenario: IDTextInputScenario,
-                              errorOut: NSErrorPointer) -> IDTelegramInputHandle? {
+                              errorOut: NSErrorPointer) -> IDPhnogramInputHandle? {
         guard kind != .stock else {
             errorOut?.pointee = error("the InputDec factory was asked for the stock host kind; "
                                       + "the host builds stock itself, verbatim from the original")
@@ -124,7 +124,7 @@ enum TelegramInputDecDifferentialInputFactory {
         canvas.frame = editorFrame
         canvas.contentMargins = textInsets
 
-        // Same spelling as `TelegramDifferentialInputFactory`: the canvas's own trait setters are
+        // Same spelling as `PhnogramDifferentialInputFactory`: the canvas's own trait setters are
         // no-ops by design, and `isSpellCheckingEnabled` is the one façade knob that actually
         // reaches the editor. `UITextSpellCheckingTypeYes == 2`, `No == 1`, default (0, absent) is
         // treated as ON, matching `UITextView`.
@@ -154,7 +154,7 @@ enum TelegramInputDecDifferentialInputFactory {
             return nil
         }
 
-        return IDTelegramInputHandle(
+        return IDPhnogramInputHandle(
             input: canvas,
             // `ownerView: nil` — the canvas is its own owner (mirrors `makeBackendHarness`'s
             // direct-canvas construction); there is no separate façade view to wrap it in, unlike
@@ -188,11 +188,11 @@ enum TelegramInputDecDifferentialInputFactory {
     }
 }
 
-/// The backend-neutral twins of `TelegramDifferentialInputFactory`'s Task 9c range-projection
+/// The backend-neutral twins of `PhnogramDifferentialInputFactory`'s Task 9c range-projection
 /// helpers, found necessary while wiring this factory up (Task D4b) — NOT a divergence of the
 /// production `.inputDec` backend, a gap in the LEGACY-only test-harness plumbing stage 1 wrote.
 ///
-/// `TelegramDifferentialInputFactory.legacyAttributedText(in:)` / `differentialTypingAttributes(at:)`
+/// `PhnogramDifferentialInputFactory.legacyAttributedText(in:)` / `differentialTypingAttributes(at:)`
 /// both open a `UITextRange` via `LegacyTextIdentity.globalRange(of:)`, which — BY DESIGN (R6: "no
 /// file outside `S/InputBackend/` may name or downcast a backend's identity type") — downcasts to
 /// the LEGACY backend's own opaque `LegacyTextRange` class and returns `nil` for anything else. Under
@@ -218,7 +218,7 @@ enum TelegramInputDecDifferentialInputFactory {
 /// axis-conversion class `DIVERGENCES.md` already names ("the private controller hands us a
 /// PLAIN-TEXT-axis range while our bridge assumed STRUCTURAL") — found here for the FIRST time in
 /// this task's own test-construction code, not the production backend. The shift is not even a flat
-/// constant: it is Telegram's own 2-slot-per-paragraph-boundary convention (`CLAUDE.md`'s
+/// constant: it is Phnogram's own 2-slot-per-paragraph-boundary convention (`CLAUDE.md`'s
 /// "Verification traps": "a top-level paragraph boundary occupies TWO position slots where the text
 /// projection emits one '\n'") compounding by one MORE unit per boundary crossed — a flat `+1` is
 /// only correct for a single-paragraph document, and 58 of the corpus's 68 scenarios cross a

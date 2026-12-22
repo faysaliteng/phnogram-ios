@@ -12,10 +12,10 @@ import TelegramCore
 import ChatMessageItemCommon
 
 func mediaMergeableStyle(_ media: EngineRawMedia) -> ChatMessageMerge {
-    if let story = media as? TelegramMediaStory, story.isMention {
+    if let story = media as? PhnogramMediaStory, story.isMention {
         return .none
     }
-    if let file = media as? TelegramMediaFile {
+    if let file = media as? PhnogramMediaFile {
         for attribute in file.attributes {
             switch attribute {
                 case .Sticker:
@@ -30,10 +30,10 @@ func mediaMergeableStyle(_ media: EngineRawMedia) -> ChatMessageMerge {
         }
         return .fullyMerged
     }
-    if let _ = media as? TelegramMediaAction {
+    if let _ = media as? PhnogramMediaAction {
         return .none
     }
-    if let _ = media as? TelegramMediaExpiredContent {
+    if let _ = media as? PhnogramMediaExpiredContent {
         return .none
     }
     
@@ -41,7 +41,7 @@ func mediaMergeableStyle(_ media: EngineRawMedia) -> ChatMessageMerge {
 }
 
 func anonymousGroupAdminSignature(message: EngineRawMessage, effectiveAuthor: EngineRawPeer?) -> String? {
-    guard let channel = message.peers[message.id.peerId] as? TelegramChannel, case .group = channel.info else {
+    guard let channel = message.peers[message.id.peerId] as? PhnogramChannel, case .group = channel.info else {
         return nil
     }
     guard effectiveAuthor?.id == channel.id else {
@@ -81,7 +81,7 @@ func referenceMessagesShouldBeMerged(accountPeerId: EnginePeer.Id, _ lhs: Engine
         }
     }
     
-    if let channel = lhs.peers[lhs.id.peerId] as? TelegramChannel, case let .broadcast(info) = channel.info {
+    if let channel = lhs.peers[lhs.id.peerId] as? PhnogramChannel, case let .broadcast(info) = channel.info {
         if info.flags.contains(.messagesShouldHaveProfiles) {
             lhsEffectiveAuthor = lhs.author
             rhsEffectiveAuthor = rhs.author
@@ -99,7 +99,7 @@ func referenceMessagesShouldBeMerged(accountPeerId: EnginePeer.Id, _ lhs: Engine
     }
     
     let sameThread = true
-    /*if let lhsPeer = lhs.peers[lhs.id.peerId], let rhsPeer = rhs.peers[rhs.id.peerId], arePeersEqual(lhsPeer, rhsPeer), let channel = lhsPeer as? TelegramChannel, channel.isForumOrMonoForum, lhs.threadId != rhs.threadId {
+    /*if let lhsPeer = lhs.peers[lhs.id.peerId], let rhsPeer = rhs.peers[rhs.id.peerId], arePeersEqual(lhsPeer, rhsPeer), let channel = lhsPeer as? PhnogramChannel, channel.isForumOrMonoForum, lhs.threadId != rhs.threadId {
         sameThread = false
     }*/
         
@@ -157,13 +157,13 @@ func referenceMessagesShouldBeMerged(accountPeerId: EnginePeer.Id, _ lhs: Engine
     
     var isNonMergeablePaid = isPaid
     if isNonMergeablePaid {
-        if let channel = lhs.peers[lhs.id.peerId] as? TelegramChannel, channel.flags.contains(.isMonoforum) {
+        if let channel = lhs.peers[lhs.id.peerId] as? PhnogramChannel, channel.flags.contains(.isMonoforum) {
             isNonMergeablePaid = false
         }
     }
     
     if abs(lhsEffectiveTimestamp - rhsEffectiveTimestamp) < Int32(10 * 60) && sameChat && sameAuthor && sameThread && !isNonMergeablePaid {
-        if let channel = lhs.peers[lhs.id.peerId] as? TelegramChannel, case .group = channel.info, lhsEffectiveAuthor?.id == channel.id, !lhs.effectivelyIncoming(accountPeerId) {
+        if let channel = lhs.peers[lhs.id.peerId] as? PhnogramChannel, case .group = channel.info, lhsEffectiveAuthor?.id == channel.id, !lhs.effectivelyIncoming(accountPeerId) {
             return .none
         }
         

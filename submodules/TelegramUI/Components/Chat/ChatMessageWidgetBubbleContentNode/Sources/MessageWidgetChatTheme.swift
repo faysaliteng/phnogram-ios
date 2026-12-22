@@ -14,7 +14,7 @@ import MessageWidget
 /// accepts that a widget overriding only its button's background keeps that text colour. The text tokens (§2.4, v0.1.1) are the chat's message
 /// text: the Text Size setting's font size, a line height of 1.3, and the text bubble's insets (`textInsets`, the
 /// layout's `text.bubbleInsets`) as the padding, so a widget with no CSS of its own sets its text as a message does.
-public func messageWidgetTheme(theme: PresentationTheme, wallpaper: TelegramWallpaper, incoming: Bool, fontSize: PresentationFontSize, textInsets: UIEdgeInsets) -> MessageWidgetInstance.Theme {
+public func messageWidgetTheme(theme: PresentationTheme, wallpaper: PhnogramWallpaper, incoming: Bool, fontSize: PresentationFontSize, textInsets: UIEdgeInsets) -> MessageWidgetInstance.Theme {
     let message = incoming ? theme.chat.message.incoming : theme.chat.message.outgoing
     let base: UIColor = theme.overallDarkAppearance ? .black : .white
     let fill = messageWidgetAverage(bubbleColorComponents(theme: theme, incoming: incoming, wallpaper: !wallpaper.isEmpty).fill) ?? base

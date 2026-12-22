@@ -242,7 +242,7 @@
    "widget": "visual/sdk/02-link-telegram.html",
    "width": 0,
    "height": 0,
-   "caption": "visual/sdk/02-link-telegram · openTelegramLink: t.me links open inside the client. Tap each button: the link opens inside Telegram (a channel, a post, a user), never in a browser. The client must: The client's own t.me handling, with its usual confirmations; no external browser.",
+   "caption": "visual/sdk/02-link-telegram · openPhnogramLink: t.me links open inside the client. Tap each button: the link opens inside Telegram (a channel, a post, a user), never in a browser. The client must: The client's own t.me handling, with its usual confirmations; no external browser.",
    "photos": [
     "refs/visual/sdk/02-link-telegram.png"
    ],
@@ -859,7 +859,7 @@
    "widget": "auto/16-sdk-taps-c.html",
    "width": 0,
    "height": 0,
-   "caption": "auto/16-sdk-taps-c · TelegramWidget SDK v1: ready, colorScheme, themeParams, isActive, onEvent, openTelegramLink with its URL rules, haptics, profile, no sendMessage. the widget checks itself: its result line at the bottom must say \"done\" and show no \"fail\" (each failure is listed under it)",
+   "caption": "auto/16-sdk-taps-c · PhnogramWidget SDK v1: ready, colorScheme, themeParams, isActive, onEvent, openPhnogramLink with its URL rules, haptics, profile, no sendMessage. the widget checks itself: its result line at the bottom must say \"done\" and show no \"fail\" (each failure is listed under it)",
    "photos": [],
    "zlib": 3468
   },
@@ -931,7 +931,7 @@
    "widget": "auto/24-resize-anchor.html",
    "width": 0,
    "height": 0,
-   "caption": "auto/24-resize-anchor · TelegramWidget.setResizeAnchor (v0.1.3): the method exists, takes 'top' and 'bottom', throws TypeError on anything else; the widget grows and shrinks with either anchor. the widget checks itself: its result line at the bottom must say \"done\" and show no \"fail\" (each failure is listed under it)",
+   "caption": "auto/24-resize-anchor · PhnogramWidget.setResizeAnchor (v0.1.3): the method exists, takes 'top' and 'bottom', throws TypeError on anything else; the widget grows and shrinks with either anchor. the widget checks itself: its result line at the bottom must say \"done\" and show no \"fail\" (each failure is listed under it)",
    "photos": [],
    "zlib": 2459
   },
@@ -1122,7 +1122,7 @@
    "width": 0,
    "height": 0,
    "withoutCaption": true,
-   "caption": "auto/36-safe-area · The client's time over a widget with no caption below it: env(safe-area-inset-*) with and without a fallback, other env() names, CSS.supports, the --tg-content-safe-area-* variables and TelegramWidget.contentSafeAreaInset agree, the corner on its side. the widget checks itself: its result line at the bottom must say \"done\" and show no \"fail\" (each failure is listed under it). Sent without a caption: your time over the widget's bottom corner.",
+   "caption": "auto/36-safe-area · The client's time over a widget with no caption below it: env(safe-area-inset-*) with and without a fallback, other env() names, CSS.supports, the --tg-content-safe-area-* variables and PhnogramWidget.contentSafeAreaInset agree, the corner on its side. the widget checks itself: its result line at the bottom must say \"done\" and show no \"fail\" (each failure is listed under it). Sent without a caption: your time over the widget's bottom corner.",
    "photos": [],
    "zlib": 3052
   },
@@ -1132,7 +1132,7 @@
    "height": 0,
    "captionAbove": true,
    "variant": "caption-above",
-   "caption": "auto/36-safe-area · The client's time over a widget with no caption below it: env(safe-area-inset-*) with and without a fallback, other env() names, CSS.supports, the --tg-content-safe-area-* variables and TelegramWidget.contentSafeAreaInset agree, the corner on its side. the widget checks itself: its result line at the bottom must say \"done\" and show no \"fail\" (each failure is listed under it). Sent with its caption above the widget (invert_media): your time over the widget's bottom corner, as without a caption.",
+   "caption": "auto/36-safe-area · The client's time over a widget with no caption below it: env(safe-area-inset-*) with and without a fallback, other env() names, CSS.supports, the --tg-content-safe-area-* variables and PhnogramWidget.contentSafeAreaInset agree, the corner on its side. the widget checks itself: its result line at the bottom must say \"done\" and show no \"fail\" (each failure is listed under it). Sent with its caption above the widget (invert_media): your time over the widget's bottom corner, as without a caption.",
    "photos": [],
    "zlib": 3052
   }

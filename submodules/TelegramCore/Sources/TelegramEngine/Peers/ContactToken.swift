@@ -10,7 +10,7 @@ func _internal_importContactToken(account: Account, token: String) -> Signal<Eng
         return .single(nil)
     }
     |> map { result -> EnginePeer? in
-        return result.flatMap { EnginePeer(TelegramUser(user: $0)) }
+        return result.flatMap { EnginePeer(PhnogramUser(user: $0)) }
     }
 }
 

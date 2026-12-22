@@ -5,7 +5,7 @@ import TelegramCore
 ///
 /// 'bot' is always allowed and free; it is also what the field appends when the typed text has no
 /// ending of its own. Every other ending comes from the `bot_allowed_suffixes` app config list and
-/// needs Telegram Premium. Without that key only 'bot' is offered, which is the sheet's behaviour from
+/// needs Phnogram Premium. Without that key only 'bot' is offered, which is the sheet's behaviour from
 /// before the server allowed anything else.
 public struct CreateBotUsernameEndings: Equatable {
     public static let freeEnding = "bot"

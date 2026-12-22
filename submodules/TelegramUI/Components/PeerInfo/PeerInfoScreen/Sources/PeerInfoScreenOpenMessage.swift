@@ -25,7 +25,7 @@ extension PeerInfoScreenNode {
             }
 
             var sendWhenOnlineAvailable = false
-            if let presence = peerView.peerPresences[peer.id] as? TelegramUserPresence, case .present = presence.status {
+            if let presence = peerView.peerPresences[peer.id] as? PhnogramUserPresence, case .present = presence.status {
                 sendWhenOnlineAvailable = true
             }
             if peer.id.namespace == Namespaces.Peer.CloudUser && peer.id.id._internalGetInt64Value() == 777000 {
@@ -210,7 +210,7 @@ extension PeerInfoScreenNode {
                 return
             }
             
-            let _ = (strongSelf.context.engine.data.get(TelegramEngine.EngineData.Item.Messages.Message(id: messageId))
+            let _ = (strongSelf.context.engine.data.get(PhnogramEngine.EngineData.Item.Messages.Message(id: messageId))
             |> deliverOnMainQueue).startStandalone(next: { [weak self] message in
                 guard let strongSelf = self, let message = message else {
                     return
@@ -228,7 +228,7 @@ extension PeerInfoScreenNode {
                 if let mediaReference = mediaReference, let peer = message.peers[message.id.peerId] {
                     let hasSilentPosting = peer.id != strongSelf.context.account.peerId
                     let hasSchedule = peer.id.namespace != Namespaces.Peer.SecretChat
-                    let isAnimated = (mediaReference.media as? TelegramMediaFile)?.isAnimated ?? false
+                    let isAnimated = (mediaReference.media as? PhnogramMediaFile)?.isAnimated ?? false
                     if strongSelf.context.routesToChatMediaEditorV2(isAnimated ? .animatedFileEditor : .messageMediaEditor), let initialTool = chatMediaEditorInitialTool(.draw) {
                         presentChatMediaEditor(context: strongSelf.context, media: mediaReference, initialTool: initialTool, initialCaption: NSAttributedString(), recipientName: chatMediaEditorRecipientName(context: strongSelf.context, peer: EnginePeer(peer), threadTitle: message.associatedThreadInfo?.title), getCaptionPanelView: {
                             return nil

@@ -2559,7 +2559,7 @@ private final class WalletScreenComponent: Component {
                     guard let userId = addresses.first?.userId else {
                         return .single(nil)
                     }
-                    return component.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: userId))
+                    return component.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: userId))
                 }
                 |> deliverOnMainQueue).start(next: { [weak self, weak controller] peer in
                     guard let controller, controller.navigationController?.viewControllers.last === controller else {
@@ -3291,7 +3291,7 @@ private final class WalletScreenComponent: Component {
                 }))
                 
                 self.accountPeerDisposable = (subscribedContext.engine.data.subscribe(
-                    TelegramEngine.EngineData.Item.Peer.Peer(id: subscribedContext.account.peerId)
+                    PhnogramEngine.EngineData.Item.Peer.Peer(id: subscribedContext.account.peerId)
                 )
                 |> deliverOnMainQueue).start(next: { [weak self] peer in
                     guard let self, self.accountContext === subscribedContext else {
@@ -3843,15 +3843,15 @@ private final class WalletScreenComponent: Component {
                             bold: MarkdownAttributeSet(font: Font.semibold(13.0), textColor: textColor),
                             link: MarkdownAttributeSet(font: Font.regular(13.0), textColor: accentColor),
                             linkAttribute: { contents in
-                                return (TelegramTextAttributes.URL, contents)
+                                return (PhnogramTextAttributes.URL, contents)
                             }
                         )),
                         horizontalAlignment: .center,
                         maximumNumberOfLines: 0,
                         highlightColor: accentColor.withAlphaComponent(0.2),
                         highlightAction: { attributes in
-                            if attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] != nil {
-                                return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+                            if attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] != nil {
+                                return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
                             } else {
                                 return nil
                             }

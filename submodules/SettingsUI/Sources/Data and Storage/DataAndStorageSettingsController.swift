@@ -652,7 +652,7 @@ private func dataAndStorageControllerEntries(context: AccountContext, state: Dat
             case .socks5:
                 proxyValue = presentationData.strings.ChatSettings_ConnectionType_UseSocks5
             case .mtp:
-                proxyValue = presentationData.strings.SocksProxySetup_ProxyTelegram
+                proxyValue = presentationData.strings.SocksProxySetup_ProxyPhnogram
             case .web:
                 proxyValue = presentationData.strings.SocksProxySetup_ProxyWeb
         }
@@ -914,7 +914,7 @@ public func dataAndStorageController(context: AccountContext, focusOnItemTag: Da
         }
     })
     
-    let preferences = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: ApplicationSpecificPreferencesKeys.mediaAutoSaveSettings))
+    let preferences = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: ApplicationSpecificPreferencesKeys.mediaAutoSaveSettings))
     |> map { entry -> MediaAutoSaveSettings in
         return entry?.get(MediaAutoSaveSettings.self) ?? MediaAutoSaveSettings.default
     }
@@ -923,7 +923,7 @@ public func dataAndStorageController(context: AccountContext, focusOnItemTag: Da
     |> mapToSignal { mediaAutoSaveSettings -> Signal<[EnginePeer.Id: EnginePeer?], NoError> in
         let peerIds = mediaAutoSaveSettings.exceptions.map(\.id)
         return context.engine.data.get(EngineDataMap(
-            peerIds.map(TelegramEngine.EngineData.Item.Peer.Peer.init(id:))
+            peerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init(id:))
         ))
     }
 

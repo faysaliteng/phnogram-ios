@@ -26,11 +26,11 @@ import LocalizedPeerData
 import PhoneNumberFormat
 import TelegramIntents
 
-private func getUserPeer(engine: TelegramEngine, peerId: EnginePeer.Id) -> Signal<(EnginePeer?, EnginePeer.StatusSettings?), NoError> {
-    return engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+private func getUserPeer(engine: PhnogramEngine, peerId: EnginePeer.Id) -> Signal<(EnginePeer?, EnginePeer.StatusSettings?), NoError> {
+    return engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
     |> mapToSignal { peer -> Signal<EnginePeer?, NoError> in
         if case let .secretChat(secretChat) = peer {
-            return engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: secretChat.regularPeerId))
+            return engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: secretChat.regularPeerId))
         } else {
             return .single(peer)
         }
@@ -39,7 +39,7 @@ private func getUserPeer(engine: TelegramEngine, peerId: EnginePeer.Id) -> Signa
         guard let peer = peer else {
             return .single((nil, nil))
         }
-        return engine.data.get(TelegramEngine.EngineData.Item.Peer.StatusSettings(id: peer.id))
+        return engine.data.get(PhnogramEngine.EngineData.Item.Peer.StatusSettings(id: peer.id))
         |> map { statusSettings -> (EnginePeer?, EnginePeer.StatusSettings?) in
             return (peer, statusSettings)
         }

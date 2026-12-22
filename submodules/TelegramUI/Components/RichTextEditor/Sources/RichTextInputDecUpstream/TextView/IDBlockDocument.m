@@ -499,7 +499,7 @@ static NSArray<IDBlock *> *IDBlocksFromCanonicalAttributedString(
                 // fresh document give it). Kept as it was, a transform (a link applied over the end of a
                 // line) left the separator plain while an undo's restore of the same text linked it, so
                 // text typed over a selection starting on that separator was plain before an undo and
-                // linked after it (telegram-ios composer harness p23,
+                // linked after it (phnogram-ios composer harness p23,
                 // `HarnessCompositionAfterLinkFromLineEndTests`). An empty block keeps its separator.
                 newBlocks[index] = [[IDBlock alloc]
                     initWithIdentifier:block.identifier
@@ -565,7 +565,7 @@ static NSArray<IDBlock *> *IDBlocksFromCanonicalAttributedString(
             // a fresh document give it (`IDAttributesForBlockText`). Kept as it was, a presentation
             // pass (a theme change) restyled every character but left each separator in the old
             // presentation, and text typed over a selection starting at a block's end took the
-            // separator's: the light theme's black in the dark theme (telegram-ios composer harness
+            // separator's: the light theme's black in the dark theme (phnogram-ios composer harness
             // p21). An empty block keeps its separator: its attributes are its line's own.
             newBlocks[index] = [[IDBlock alloc]
                 initWithIdentifier:block.identifier

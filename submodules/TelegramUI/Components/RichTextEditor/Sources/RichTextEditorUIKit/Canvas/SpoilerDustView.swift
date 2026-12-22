@@ -8,20 +8,20 @@ private final class BundleHelper: NSObject {
 }
 #endif
 
-/// The animated "dust" cloud drawn over one hidden spoiler run (the Telegram invisible-ink effect). Ported
-/// from Telegram's `InvisibleInkDustNode`/`InvisibleInkDustView`
+/// The animated "dust" cloud drawn over one hidden spoiler run (the Phnogram invisible-ink effect). Ported
+/// from Phnogram's `InvisibleInkDustNode`/`InvisibleInkDustView`
 /// (`submodules/InvisibleInkDustNode/Sources/InvisibleInkDustNode.swift`): a `CAEmitterLayer` of tiny
 /// speckles confined to the run's word rects, and on reveal a finger-attractor explosion + a radial mask
 /// that dissolves the dust outward from the tap point. ASDisplayKit nodes → plain `UIView`/`UIImageView`,
-/// Telegram helpers → UIKit equivalents. The editor restores the hidden text via a rendering attribute (no
-/// `textNode`), so the text-mask half of Telegram's reveal is omitted; the emitter + its mask are kept
+/// Phnogram helpers → UIKit equivalents. The editor restores the hidden text via a rendering attribute (no
+/// `textNode`), so the text-mask half of Phnogram's reveal is omitted; the emitter + its mask are kept
 /// faithfully. Non-interactive; the canvas owns hit-test + reveal (`point(inside:)` just reports the run's
 /// rects so a tap "lands" on dust).
 @available(iOS 13.0, *)
 /// PUBLIC so the engine editor can host the same dust as the legacy canvas. Sharing the emitter
 /// is the point: two implementations of a particle cloud would drift apart visibly.
 public final class SpoilerDustView: UIView {
-    /// Hosts the emitter layer; gets the radial reveal mask (mirrors Telegram's `emitterNode`).
+    /// Hosts the emitter layer; gets the radial reveal mask (mirrors Phnogram's `emitterNode`).
     private let emitterContainer = UIView()
     private let emitterLayer = CAEmitterLayer()
     private var cell = CAEmitterCell()
@@ -86,7 +86,7 @@ public final class SpoilerDustView: UIView {
     }
 
     /// Reconfigures the cloud for a hidden run: `size` = the view's bounds, `wordRects` confine the particles
-    /// to where ink is (Telegram's `spoilerWords`), `lineRects` are the hit-test area. All in the view's own
+    /// to where ink is (Phnogram's `spoilerWords`), `lineRects` are the hit-test area. All in the view's own
     /// coordinates.
     public func update(size: CGSize, color: UIColor, lineRects: [CGRect], wordRects: [CGRect]) {
         guard !isRevealed else { return }   // a dissolving view is fading out + about to remove itself
@@ -107,7 +107,7 @@ public final class SpoilerDustView: UIView {
     }
 
     /// Reveal. With a tap `point`: the finger-attractor pulls the particles toward it while a radial mask
-    /// dissolves the dust outward from that point (Telegram's `revealAtLocation`). With `nil` (a caret-driven
+    /// dissolves the dust outward from that point (Phnogram's `revealAtLocation`). With `nil` (a caret-driven
     /// reveal): a plain cross-fade. Either way the view removes itself and calls `completion` when done.
     /// Idempotent. The underlying text is restored separately (by the canvas's rendering attribute).
     public func dissolve(explodingAt point: CGPoint?, completion: @escaping () -> Void) {
@@ -125,7 +125,7 @@ public final class SpoilerDustView: UIView {
         emitterLayer.setValue(true, forKeyPath: "emitterBehaviors.fingerAttractor.enabled")
         emitterLayer.setValue(location, forKeyPath: "emitterBehaviors.fingerAttractor.position")
 
-        // Build the inverse radial mask off the main thread (matches Telegram), then install + animate it.
+        // Build the inverse radial mask off the main thread (matches Phnogram), then install + animate it.
         let maskSize = emitterContainer.frame.size
         DispatchQueue.global().async { [weak self] in
             let image = Self.emitterMaskImage(size: maskSize, position: location)
@@ -166,7 +166,7 @@ public final class SpoilerDustView: UIView {
             self.emitterMaskFill.layer.add(fillAnim, forKey: "opacity")
         }
         // Timer-driven teardown (fires even without a render server, so headless tests complete): after the
-        // mask dissolve, drop the attractor + the view. Mirrors Telegram's 0.8s post-reveal cleanup.
+        // mask dissolve, drop the attractor + the view. Mirrors Phnogram's 0.8s post-reveal cleanup.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in
             guard let self else { completion(); return }
             self.emitterLayer.setValue(false, forKeyPath: "emitterBehaviors.fingerAttractor.enabled")
@@ -182,7 +182,7 @@ public final class SpoilerDustView: UIView {
         return lineRects.contains { $0.contains(point) }
     }
 
-    /// The inverse radial-gradient mask spot (transparent at `position`, opaque outward) — Telegram's
+    /// The inverse radial-gradient mask spot (transparent at `position`, opaque outward) — Phnogram's
     /// `generateMaskImage(inverse: true)`. The >640pt downscale branch is omitted (text runs never reach it).
     private static func emitterMaskImage(size: CGSize, position: CGPoint) -> UIImage? {
         guard size.width > 0, size.height > 0 else { return nil }
@@ -201,7 +201,7 @@ public final class SpoilerDustView: UIView {
         }
     }
 
-    /// Telegram's actual particle texture (`textSpeckle_Normal.png`, a 4×4 soft gray+alpha speckle), bundled
+    /// Phnogram's actual particle texture (`textSpeckle_Normal.png`, a 4×4 soft gray+alpha speckle), bundled
     /// as a package resource — this is what makes the dust read as fine shimmer rather than coarse blobs. Falls
     /// back to a tiny generated dot only if the bundled asset can't be found.
     private static let speckleImage: UIImage = {
@@ -227,7 +227,7 @@ public final class SpoilerDustView: UIView {
     /// path was taken rather than a plain cross-fade. Set synchronously; never reset. Test seam.
     private(set) var wasExploded = false
     var emitterLayerForTesting: CAEmitterLayer { emitterLayer }
-    /// The bundled Telegram particle texture, resolved from THIS module's resource bundle (`.module` here
+    /// The bundled Phnogram particle texture, resolved from THIS module's resource bundle (`.module` here
     /// means RichTextEditorUIKit's bundle, not a test bundle). nil ⇒ the resource was dropped/misconfigured.
     static var bundledSpeckleForTesting: UIImage? {
         #if SWIFT_PACKAGE

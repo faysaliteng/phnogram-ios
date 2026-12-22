@@ -13,7 +13,7 @@ extension AccountFinalStateEvents {
         wasScheduledMessageIds: [MessageId] = [],
         deletedMessageIds: [DeletedMessageId] = [],
         updatedTypingActivities: [PeerActivitySpace: [PeerId: PeerInputActivity?]] = [:],
-        updatedWebpages: [MediaId: TelegramMediaWebpage?] = [:],
+        updatedWebpages: [MediaId: PhnogramMediaWebpage?] = [:],
         updatedCalls: [Api.PhoneCall] = [],
         addedCallSignalingData: [(Int64, Data)] = [],
         updatedGroupCallParticipants: [(Int64, GroupCallParticipantsContext.Update)] = [],

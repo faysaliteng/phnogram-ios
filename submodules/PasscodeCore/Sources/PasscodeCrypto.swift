@@ -35,7 +35,7 @@ enum PasscodeCrypto {
     static func derive(code: String, deviceSecret: Data, salt: Data, iterations: Int) throws -> Data {
         guard deviceSecret.count == 32, salt.count == 16,
               (minimumIterations ... maximumIterations).contains(iterations) else { throw PasscodeError.corrupted }
-        var password = Data(HMAC<SHA256>.authenticationCode(for: Data(("telegram.passcode.v1\0" + code).utf8), using: SymmetricKey(data: deviceSecret)))
+        var password = Data(HMAC<SHA256>.authenticationCode(for: Data(("phnogram.passcode.v1\0" + code).utf8), using: SymmetricKey(data: deviceSecret)))
         defer { password.resetBytes(in: 0 ..< password.count) }
         var key = Data(count: 32)
         let status = password.withUnsafeBytes { passwordBytes in

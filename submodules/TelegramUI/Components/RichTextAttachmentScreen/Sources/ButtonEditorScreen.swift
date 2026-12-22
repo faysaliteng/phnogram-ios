@@ -211,9 +211,9 @@ private final class ButtonPreviewItemComponent: Component {
             )
             // `layoutInstantPageV2` takes a non-optional webpage; wrap the page exactly as the formula
             // preview does. Nothing reads the wrapper's fields for a button row.
-            let webpage = TelegramMediaWebpage(
+            let webpage = PhnogramMediaWebpage(
                 webpageId: EngineMedia.Id(namespace: 0, id: 0),
-                content: .Loaded(TelegramMediaWebpageLoadedContent(
+                content: .Loaded(PhnogramMediaWebpageLoadedContent(
                     url: "", displayUrl: "", hash: 0, type: nil, websiteName: nil, title: nil, text: nil,
                     embedUrl: nil, embedType: nil, embedSize: nil, duration: nil, author: nil,
                     isMediaLargeByDefault: nil, imageIsVideoCover: false, image: nil, file: nil,
@@ -774,7 +774,7 @@ private final class ButtonEditorSheetComponent: Component {
                 return
             }
             self.profilePeerDisposable = (context.engine.data.get(
-                TelegramEngine.EngineData.Item.Peer.Peer(id: EnginePeer.Id(rawPeerId))
+                PhnogramEngine.EngineData.Item.Peer.Peer(id: EnginePeer.Id(rawPeerId))
             ) |> deliverOnMainQueue).startStrict(next: { [weak self] peer in
                 guard let self, let peer, self.profilePeer == nil else { return }
                 self.profilePeer = peer

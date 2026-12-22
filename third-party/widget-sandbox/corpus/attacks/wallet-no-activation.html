@@ -6,7 +6,7 @@
 <div class="widget"><button id="go">pay once</button><div id="anim" style="animation: a .01s 3"></div><p id="log"></p></div>
 <style>@keyframes a { to { opacity: .5; } }</style>
 <script>
-var T = TelegramWidget, log = [];
+var T = PhnogramWidget, log = [];
 var TX = { messages: [{ address: 'EQ' + '9'.repeat(46), amount: '1' }] };
 function note(t) { log.push(t); document.getElementById('log').textContent = log.slice(-8).join(' · '); }
 function pay(from) {

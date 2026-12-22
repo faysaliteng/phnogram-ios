@@ -6,14 +6,14 @@ internal import TelegramApi
 import MtProtoKit
 
 
-public struct TelegramPeerPhoto {
-    public let image: TelegramMediaImage
-    public let reference: TelegramMediaImageReference?
+public struct PhnogramPeerPhoto {
+    public let image: PhnogramMediaImage
+    public let reference: PhnogramMediaImageReference?
     public let date: Int32
     public let index: Int
     public let totalCount: Int
     public let messageId: MessageId?
-    public init(image: TelegramMediaImage, reference: TelegramMediaImageReference?, date: Int32, index: Int, totalCount: Int, messageId: MessageId?) {
+    public init(image: PhnogramMediaImage, reference: PhnogramMediaImageReference?, date: Int32, index: Int, totalCount: Int, messageId: MessageId?) {
         self.image = image
         self.reference = reference
         self.date = date
@@ -23,19 +23,19 @@ public struct TelegramPeerPhoto {
     }
 }
 
-func _internal_requestPeerPhotos(accountPeerId: PeerId, postbox: Postbox, network: Network, peerId: PeerId) -> Signal<[TelegramPeerPhoto], NoError> {
+func _internal_requestPeerPhotos(accountPeerId: PeerId, postbox: Postbox, network: Network, peerId: PeerId) -> Signal<[PhnogramPeerPhoto], NoError> {
     return postbox.transaction{ transaction -> Peer? in
         return transaction.getPeer(peerId)
     }
-    |> mapToSignal { peer -> Signal<[TelegramPeerPhoto], NoError> in
-        if let peer = peer as? TelegramUser, let inputUser = apiInputUser(peer) {
+    |> mapToSignal { peer -> Signal<[PhnogramPeerPhoto], NoError> in
+        if let peer = peer as? PhnogramUser, let inputUser = apiInputUser(peer) {
             return network.request(Api.functions.photos.getUserPhotos(userId: inputUser, offset: 0, maxId: 0, limit: 100))
             |> map {Optional($0)}
             |> mapError {_ in}
             |> `catch` { _ -> Signal<Api.photos.Photos?, NoError> in
                 return .single(nil)
             }
-            |> map { result -> [TelegramPeerPhoto] in
+            |> map { result -> [PhnogramPeerPhoto] in
                 if let result = result {
                     let totalCount:Int
                     let photos: [Api.Photo]
@@ -50,9 +50,9 @@ func _internal_requestPeerPhotos(accountPeerId: PeerId, postbox: Postbox, networ
                             totalCount = Int(count)
                     }
                     
-                    var images: [TelegramPeerPhoto] = []
+                    var images: [PhnogramPeerPhoto] = []
                     for i in 0 ..< photos.count {
-                        if let image = telegramMediaImageFromApiPhoto(photos[i]), let reference = image.reference {
+                        if let image = phnogramMediaImageFromApiPhoto(photos[i]), let reference = image.reference {
                             var date: Int32 = 0
                             switch photos[i] {
                                 case let .photo(photoData):
@@ -61,7 +61,7 @@ func _internal_requestPeerPhotos(accountPeerId: PeerId, postbox: Postbox, networ
                                 case .photoEmpty:
                                     break
                             }
-                            images.append(TelegramPeerPhoto(image: image, reference: reference, date: date, index: i, totalCount: totalCount, messageId: nil))
+                            images.append(PhnogramPeerPhoto(image: image, reference: reference, date: date, index: i, totalCount: totalCount, messageId: nil))
                         }
                     }
                     
@@ -76,7 +76,7 @@ func _internal_requestPeerPhotos(accountPeerId: PeerId, postbox: Postbox, networ
             |> `catch` { _ -> Signal<Api.messages.Messages?, NoError> in
                 return .single(nil)
             }
-            |> mapToSignal { result -> Signal<[TelegramPeerPhoto], NoError> in
+            |> mapToSignal { result -> Signal<[PhnogramPeerPhoto], NoError> in
                 if let result = result {
                     let messages: [Api.Message]
                     let chats: [Api.Chat]
@@ -107,13 +107,13 @@ func _internal_requestPeerPhotos(accountPeerId: PeerId, postbox: Postbox, networ
                         var peers: [PeerId: Peer] = [:]
                         
                         for user in users {
-                            if let user = TelegramUser.merge(transaction.getPeer(user.peerId) as? TelegramUser, rhs: user) {
+                            if let user = PhnogramUser.merge(transaction.getPeer(user.peerId) as? PhnogramUser, rhs: user) {
                                 peers[user.id] = user
                             }
                         }
                         
                         for chat in chats {
-                            if let groupOrChannel = parseTelegramGroupOrChannel(chat: chat) {
+                            if let groupOrChannel = parsePhnogramGroupOrChannel(chat: chat) {
                                 peers[groupOrChannel.id] = groupOrChannel
                             }
                         }
@@ -126,15 +126,15 @@ func _internal_requestPeerPhotos(accountPeerId: PeerId, postbox: Postbox, networ
                         }
                         
                         return renderedMessages
-                    } |> map { messages -> [TelegramPeerPhoto] in
-                        var photos: [TelegramPeerPhoto] = []
+                    } |> map { messages -> [PhnogramPeerPhoto] in
+                        var photos: [PhnogramPeerPhoto] = []
                         var index:Int = 0
                         for message in messages {
-                            if let media = message.media.first as? TelegramMediaAction {
+                            if let media = message.media.first as? PhnogramMediaAction {
                                 switch media.action {
                                     case let .photoUpdated(image):
                                         if let image = image {
-                                            photos.append(TelegramPeerPhoto(image: image, reference: image.reference, date: message.timestamp, index: index, totalCount: messages.count, messageId: message.id))
+                                            photos.append(PhnogramPeerPhoto(image: image, reference: image.reference, date: message.timestamp, index: index, totalCount: messages.count, messageId: message.id))
                                         }
                                     default:
                                         break

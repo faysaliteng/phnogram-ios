@@ -114,8 +114,8 @@ final class ChatMessageBubblelessSelectionTests: XCTestCase {
     // Without bubbles the chat stands on the list's plain page in every theme, so the checkmark takes the list's plain
     // ring; with bubbles, master's: plain only on the theme's own colour wallpaper.
     func testTheCheckmarkIsPlainOnThePage() {
-        let page = TelegramWallpaper.color(0xffffff)
-        let classic = TelegramWallpaper.builtin(WallpaperSettings())
+        let page = PhnogramWallpaper.color(0xffffff)
+        let classic = PhnogramWallpaper.builtin(WallpaperSettings())
         XCTAssertTrue(chatMessageSelectionCheckIsPlain(wallpaper: page, defaultWallpaper: classic, bubbleMode: false))
         XCTAssertFalse(chatMessageSelectionCheckIsPlain(wallpaper: page, defaultWallpaper: classic, bubbleMode: true))
         XCTAssertTrue(chatMessageSelectionCheckIsPlain(wallpaper: page, defaultWallpaper: page, bubbleMode: true))

@@ -49,7 +49,7 @@ final class EngineLinkTests: XCTestCase {
         XCTAssertNil(editor.currentLink(), "removeLink must clear the URL, not blank it")
     }
 
-    /// The link has to reach Telegram's own model, not just the engine's attributed string —
+    /// The link has to reach Phnogram's own model, not just the engine's attributed string —
     /// otherwise it is invisible to everything downstream (send, draft, markdown).
     func test_aLinkReachesTheDocument() {
         selectAll()

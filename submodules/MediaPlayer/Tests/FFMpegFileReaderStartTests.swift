@@ -50,7 +50,7 @@ final class FFMpegFileReaderStartTests: XCTestCase {
     // The seek searches decode times, so a target in the decoder delay before a keyframe (at or after its decode time,
     // before its presentation time) lands on that keyframe, after frames of the previous group that present at or
     // after the target. Fixtures/fragment-videoedit.mp4 (see HLSFragmentTimingParityTests) carries an edit list on its
-    // video track, as Telegram's segments do.
+    // video track, as Phnogram's segments do.
     func testNoFrameAtOrAfterTheTargetIsLostWhereverTheTargetFalls() throws {
         for name in ["fragment", "fragment-videoedit"] {
             let all = try self.videoFrameTimes(name, startAt: nil)

@@ -56,7 +56,7 @@ function vote(i) {
   render();
 }
 send.onclick = () => {
-  if (typeof TelegramWidget !== 'undefined') TelegramWidget.sendMessage('My vote: ' + options[mine][0]);
+  if (typeof PhnogramWidget !== 'undefined') PhnogramWidget.sendMessage('My vote: ' + options[mine][0]);
   send.textContent = 'Sent ✓';
   send.disabled = true;
 };

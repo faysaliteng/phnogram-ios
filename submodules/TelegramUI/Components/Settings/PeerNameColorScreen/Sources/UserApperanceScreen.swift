@@ -93,7 +93,7 @@ final class UserAppearanceScreenComponent: Component {
         static func get(context: AccountContext) -> Signal<ContentsData, NoError> {
             return combineLatest(
                 context.engine.data.subscribe(
-                    TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId)
+                    PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId)
                 ),
                 context.account.postbox.itemCollectionsView(orderedItemListCollectionIds: [Namespaces.OrderedItemList.CloudUniqueStarGifts], namespaces: [Namespaces.ItemCollection.CloudDice], aroundIndex: nil, count: 10000000),
                 context.engine.payments.cachedStarGifts()
@@ -216,7 +216,7 @@ final class UserAppearanceScreenComponent: Component {
         private var starGiftsDisposable: Disposable?
         private var starGifts: [StarGift.UniqueGift] = []
         
-        private var cachedIconFiles: [Int64: TelegramMediaFile] = [:]
+        private var cachedIconFiles: [Int64: PhnogramMediaFile] = [:]
         
         private var selectedNameGift: StarGift.UniqueGift?
         private var updatedPeerNameColor: PeerColor?
@@ -228,7 +228,7 @@ final class UserAppearanceScreenComponent: Component {
         private var updatedPeerStatus: PeerEmojiStatus??
         
         private var currentTheme: PresentationThemeReference?
-        private var resolvedCurrentTheme: (reference: PresentationThemeReference, isDark: Bool, theme: PresentationTheme, wallpaper: TelegramWallpaper?)?
+        private var resolvedCurrentTheme: (reference: PresentationThemeReference, isDark: Bool, theme: PresentationTheme, wallpaper: PhnogramWallpaper?)?
         private var resolvingCurrentTheme: (reference: PresentationThemeReference, isDark: Bool, disposable: Disposable)?
                 
         private var isApplyingSettings: Bool = false
@@ -692,7 +692,7 @@ final class UserAppearanceScreenComponent: Component {
             if skipConfirmation {
                 action(acceptedPrice?.currency ?? .stars)
             } else {
-                let _ = (component.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: component.context.account.peerId))
+                let _ = (component.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: component.context.account.peerId))
                 |> deliverOnMainQueue).start(next: { [weak controller] peer in
                     guard let controller, let peer else {
                         return
@@ -1138,10 +1138,10 @@ final class UserAppearanceScreenComponent: Component {
                     presentationTheme = makePresentationTheme(mediaBox: component.context.sharedContext.accountManager.mediaBox, themeReference: currentTheme)
                 }
                 if let presentationTheme {
-                    let resolvedWallpaper: Signal<TelegramWallpaper?, NoError>
+                    let resolvedWallpaper: Signal<PhnogramWallpaper?, NoError>
                     if case let .file(file) = presentationTheme.chat.defaultWallpaper, file.id == 0 {
                         resolvedWallpaper = cachedWallpaper(engine: component.context.engine, network: component.context.account.network, slug: file.slug, settings: file.settings)
-                        |> map { wallpaper -> TelegramWallpaper? in
+                        |> map { wallpaper -> PhnogramWallpaper? in
                             return wallpaper?.wallpaper
                         }
                     } else {
@@ -1276,7 +1276,7 @@ final class UserAppearanceScreenComponent: Component {
                     bold: MarkdownAttributeSet(font: Font.semibold(13.0), textColor: environment.theme.list.freeTextColor),
                     link: MarkdownAttributeSet(font: Font.regular(13.0), textColor: environment.theme.list.itemAccentColor),
                     linkAttribute: { contents in
-                        return (TelegramTextAttributes.URL, contents)
+                        return (PhnogramTextAttributes.URL, contents)
                     }
                 )
                 let previewFooterRawText = environment.strings.ProfileColorSetup_ProfileColorPreviewInfo.replacingOccurrences(of: " >]", with: "\u{00A0}>]")
@@ -1297,8 +1297,8 @@ final class UserAppearanceScreenComponent: Component {
                             highlightColor: environment.theme.list.itemAccentColor.withAlphaComponent(0.1),
                             highlightInset: UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: -8.0),
                             highlightAction: { attributes in
-                                if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] {
-                                    return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+                                if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] {
+                                    return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
                                 } else {
                                     return nil
                                 }
@@ -1567,7 +1567,7 @@ final class UserAppearanceScreenComponent: Component {
                 }
                 
                 var chatPreviewTheme: PresentationTheme = environment.theme
-                var chatPreviewWallpaper: TelegramWallpaper = presentationData.chatWallpaper
+                var chatPreviewWallpaper: PhnogramWallpaper = presentationData.chatWallpaper
                 if let resolvedCurrentTheme = self.resolvedCurrentTheme {
                     chatPreviewTheme = resolvedCurrentTheme.theme
                     if let wallpaper = resolvedCurrentTheme.wallpaper {

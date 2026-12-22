@@ -103,7 +103,7 @@ public class ChatMessageInteractiveInstantVideoNode: ASDisplayNode {
     
     private var item: ChatMessageBubbleContentItem?
     private var automaticDownload: Bool?
-    public var media: TelegramMediaFile?
+    public var media: PhnogramMediaFile?
     public var appliedForwardInfo: ChatMessageAppliedForwardInfo?
         
     private let fetchDisposable = MetaDisposable()
@@ -330,17 +330,17 @@ public class ChatMessageInteractiveInstantVideoNode: ASDisplayNode {
             
             let updatedMessageId = item.message.id != currentItem?.message.id
             
-            var updatedFile: TelegramMediaFile?
+            var updatedFile: PhnogramMediaFile?
             var updatedMedia = false
             for media in item.message.media {
-                if let file = media as? TelegramMediaFile {
+                if let file = media as? PhnogramMediaFile {
                     updatedFile = file
                     if let previousFile = previousFile {
                         updatedMedia = previousFile.resource.id != file.resource.id
                     } else if previousFile == nil {
                         updatedMedia = true
                     }
-                } else if let webPage = media as? TelegramMediaWebpage, case let .Loaded(content) = webPage.content, let file = content.file {
+                } else if let webPage = media as? PhnogramMediaWebpage, case let .Loaded(content) = webPage.content, let file = content.file {
                     updatedFile = file
                     if let previousFile = previousFile {
                         updatedMedia = previousFile.resource.id != file.resource.id
@@ -385,7 +385,7 @@ public class ChatMessageInteractiveInstantVideoNode: ASDisplayNode {
                 var replyIsLoading = false
                 for attribute in item.message.attributes {
                     if let attribute = attribute as? InlineBotMessageAttribute {
-                        if let peerId = attribute.peerId, let bot = item.message.peers[peerId] as? TelegramUser {
+                        if let peerId = attribute.peerId, let bot = item.message.peers[peerId] as? PhnogramUser {
                             inlineBotNameString = bot.addressName
                         } else {
                             inlineBotNameString = attribute.title
@@ -562,7 +562,7 @@ public class ChatMessageInteractiveInstantVideoNode: ASDisplayNode {
                 } else if let attribute = attribute as? ViewCountMessageAttribute {
                     viewCount = attribute.count
                 } else if let attribute = attribute as? ReplyThreadMessageAttribute, case .peer = item.chatLocation {
-                    if let channel = item.message.peers[item.message.id.peerId] as? TelegramChannel, case .group = channel.info {
+                    if let channel = item.message.peers[item.message.id.peerId] as? PhnogramChannel, case .group = channel.info {
                         dateReplies = Int(attribute.count)
                     }
                 } else if let attribute = attribute as? PaidStarsMessageAttribute, item.message.id.peerId.namespace == Namespaces.Peer.CloudChannel {
@@ -758,7 +758,7 @@ public class ChatMessageInteractiveInstantVideoNode: ASDisplayNode {
                     
                     var previousVideoNode: UniversalVideoNode?
                     var updatedPlayerStatusSignal: Signal<MediaPlayerStatus?, NoError>?
-                    if let telegramFile = updatedFile {
+                    if let phnogramFile = updatedFile {
                         if updatedMedia {
                             previousVideoNode = strongSelf.videoNode
                             if let durationBlurColor = durationBlurColor {
@@ -793,9 +793,9 @@ public class ChatMessageInteractiveInstantVideoNode: ASDisplayNode {
                                     }
                                 }
                             }
-                            durationNode.defaultDuration = telegramFile.duration.flatMap(Double.init)
+                            durationNode.defaultDuration = phnogramFile.duration.flatMap(Double.init)
                             
-                            let streamVideo = automaticDownload && isMediaStreamable(message: EngineMessage(item.message), media: telegramFile) && telegramFile.id?.namespace != Namespaces.Media.LocalFile
+                            let streamVideo = automaticDownload && isMediaStreamable(message: EngineMessage(item.message), media: phnogramFile) && phnogramFile.id?.namespace != Namespaces.Media.LocalFile
                             if let videoNode = strongSelf.videoNode {
                                 videoNode.layer.allowsGroupOpacity = true
                                 videoNode.layer.animateAlpha(from: 1.0, to: 0.0, duration: 0.5, delay: 0.2, removeOnCompletion: false, completion: { [weak videoNode] _ in
@@ -811,7 +811,7 @@ public class ChatMessageInteractiveInstantVideoNode: ASDisplayNode {
                                         }
                                     }
                                 }
-                            }), content: NativeVideoContent(id: .message(item.message.stableId, telegramFile.fileId), userLocation: .peer(item.message.id.peerId), fileReference: .message(message: MessageReference(item.message), media: telegramFile), streamVideo: streamVideo ? .conservative : .none, enableSound: false, fetchAutomatically: false, isAudioVideoMessage: true, captureProtected: item.associatedData.isCopyProtectionEnabled || item.message.isCopyProtected(), storeAfterDownload: nil), priority: item.associatedData.isStandalone ? .overlay : .embedded, autoplay: item.context.sharedContext.energyUsageSettings.autoplayVideo && !isViewOnceMessage)
+                            }), content: NativeVideoContent(id: .message(item.message.stableId, phnogramFile.fileId), userLocation: .peer(item.message.id.peerId), fileReference: .message(message: MessageReference(item.message), media: phnogramFile), streamVideo: streamVideo ? .conservative : .none, enableSound: false, fetchAutomatically: false, isAudioVideoMessage: true, captureProtected: item.associatedData.isCopyProtectionEnabled || item.message.isCopyProtected(), storeAfterDownload: nil), priority: item.associatedData.isStandalone ? .overlay : .embedded, autoplay: item.context.sharedContext.energyUsageSettings.autoplayVideo && !isViewOnceMessage)
                             if let previousVideoNode = previousVideoNode {
                                 videoNode.bounds = previousVideoNode.bounds
                                 videoNode.position = previousVideoNode.position
@@ -822,14 +822,14 @@ public class ChatMessageInteractiveInstantVideoNode: ASDisplayNode {
                             videoNode.canAttachContent = strongSelf.shouldAcquireVideoContext
                         
                             if isSecretMedia {
-                                let updatedSecretPlaceholderSignal = chatSecretMessageVideo(account: item.context.account, userLocation: .peer(item.message.id.peerId), videoReference: .message(message: MessageReference(item.message), media: telegramFile))
+                                let updatedSecretPlaceholderSignal = chatSecretMessageVideo(account: item.context.account, userLocation: .peer(item.message.id.peerId), videoReference: .message(message: MessageReference(item.message), media: phnogramFile))
                                 strongSelf.secretVideoPlaceholder.setSignal(updatedSecretPlaceholderSignal)
                                 if strongSelf.secretVideoPlaceholder.supernode == nil {
                                     strongSelf.insertSubnode(strongSelf.secretVideoPlaceholderBackground, belowSubnode: videoNode)
                                     strongSelf.insertSubnode(strongSelf.secretVideoPlaceholder, belowSubnode: videoNode)
                                 }
                             } else if item.presentationData.isPreview {
-                                let updatedSecretPlaceholderSignal = chatMessageVideo(postbox: item.context.account.postbox, userLocation: .peer(item.message.id.peerId), videoReference: .message(message: MessageReference(item.message), media: telegramFile), synchronousLoad: true)
+                                let updatedSecretPlaceholderSignal = chatMessageVideo(postbox: item.context.account.postbox, userLocation: .peer(item.message.id.peerId), videoReference: .message(message: MessageReference(item.message), media: phnogramFile), synchronousLoad: true)
                                 strongSelf.secretVideoPlaceholder.displaysAsynchronously = false
                                 strongSelf.secretVideoPlaceholder.setSignal(updatedSecretPlaceholderSignal, attemptSynchronously: true)
                                 if strongSelf.secretVideoPlaceholder.supernode == nil {
@@ -1036,8 +1036,8 @@ public class ChatMessageInteractiveInstantVideoNode: ASDisplayNode {
                     
                     strongSelf.updateStatus(animator: animation.animator)
                     
-                    if let telegramFile = updatedFile, previousAutomaticDownload != automaticDownload, automaticDownload {
-                        strongSelf.fetchDisposable.set(messageMediaFileInteractiveFetched(context: item.context, message: item.message, file: telegramFile, userInitiated: false).startStrict())
+                    if let phnogramFile = updatedFile, previousAutomaticDownload != automaticDownload, automaticDownload {
+                        strongSelf.fetchDisposable.set(messageMediaFileInteractiveFetched(context: item.context, message: item.message, file: phnogramFile, userInitiated: false).startStrict())
                     }
                             
                     if let forwardInfo = item.message.forwardInfo, forwardInfo.flags.contains(.isImported) {
@@ -1254,11 +1254,11 @@ public class ChatMessageInteractiveInstantVideoNode: ASDisplayNode {
 //            }
 //        }
         
-        var selectedMedia: TelegramMediaFile?
+        var selectedMedia: PhnogramMediaFile?
         for media in item.message.media {
-            if let file = media as? TelegramMediaFile {
+            if let file = media as? PhnogramMediaFile {
                 selectedMedia = file
-            } else if let webPage = media as? TelegramMediaWebpage, case let .Loaded(content) = webPage.content, let file = content.file {
+            } else if let webPage = media as? PhnogramMediaWebpage, case let .Loaded(content) = webPage.content, let file = content.file {
                 selectedMedia = file
             }
         }
@@ -1608,7 +1608,7 @@ public class ChatMessageInteractiveInstantVideoNode: ASDisplayNode {
                             if let forwardInfoNode = self.forwardInfoNode, forwardInfoNode.frame.contains(location) {
                                 if let item = self.item, let forwardInfo = item.message.forwardInfo {
                                     if let sourceMessageId = forwardInfo.sourceMessageId {
-                                        if !item.message.id.peerId.isReplies, let channel = forwardInfo.author as? TelegramChannel, channel.addressName == nil {
+                                        if !item.message.id.peerId.isReplies, let channel = forwardInfo.author as? PhnogramChannel, channel.addressName == nil {
                                             if case let .broadcast(info) = channel.info, info.flags.contains(.hasDiscussionGroup) {
                                             } else if case .member = channel.participationStatus {
                                             } else {
@@ -1619,7 +1619,7 @@ public class ChatMessageInteractiveInstantVideoNode: ASDisplayNode {
                                         item.controllerInteraction.navigateToMessage(item.message.id, sourceMessageId, NavigateToMessageParams(timestamp: nil, quote: nil))
                                         return
                                     } else if let peer = forwardInfo.source ?? forwardInfo.author {
-                                        item.controllerInteraction.openPeer(EnginePeer(peer), peer is TelegramUser ? .info(nil) : .chat(textInputState: nil, subject: nil, peekData: nil), nil, .default)
+                                        item.controllerInteraction.openPeer(EnginePeer(peer), peer is PhnogramUser ? .info(nil) : .chat(textInputState: nil, subject: nil, peekData: nil), nil, .default)
                                         return
                                     } else if let _ = forwardInfo.authorSignature {
                                         item.controllerInteraction.displayMessageTooltip(item.message.id, item.presentationData.strings.Conversation_ForwardAuthorHiddenTooltip, false, forwardInfoNode, nil)

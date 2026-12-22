@@ -124,7 +124,7 @@ public final class ContextMenuActionItem {
     public let id: AnyHashable?
     public let text: String
     public let entities: [MessageTextEntity]
-    public let entityFiles: [Int64: TelegramMediaFile]
+    public let entityFiles: [Int64: PhnogramMediaFile]
     public let enableEntityAnimations: Bool
     public let textColor: ContextMenuActionItemTextColor
     public let textFont: ContextMenuActionItemFont
@@ -149,7 +149,7 @@ public final class ContextMenuActionItem {
         id: AnyHashable? = nil,
         text: String,
         entities: [MessageTextEntity] = [],
-        entityFiles: [Int64: TelegramMediaFile] = [:],
+        entityFiles: [Int64: PhnogramMediaFile] = [:],
         enableEntityAnimations: Bool = true,
         textColor: ContextMenuActionItemTextColor = .primary,
         textLayout: ContextMenuActionItemTextLayout = .twoLinesMax,
@@ -207,7 +207,7 @@ public final class ContextMenuActionItem {
         id: AnyHashable? = nil,
         text: String,
         entities: [MessageTextEntity] = [],
-        entityFiles: [Int64: TelegramMediaFile] = [:],
+        entityFiles: [Int64: PhnogramMediaFile] = [:],
         enableEntityAnimations: Bool = true,
         textColor: ContextMenuActionItemTextColor = .primary,
         textLayout: ContextMenuActionItemTextLayout = .twoLinesMax,
@@ -551,7 +551,7 @@ public struct ContextControllerItems {
     public var allPresetReactionsAreAvailable: Bool
     public var getEmojiContent: ((AnimationCache, MultiAnimationRenderer) -> Signal<EmojiPagerContentComponent, NoError>)?
     public var disablePositionLock: Bool
-    public var previewReaction: TelegramMediaFile?
+    public var previewReaction: PhnogramMediaFile?
     public var tip: ContextControllerTip?
     public var tipSignal: Signal<ContextControllerTip?, NoError>?
     public var dismissed: (() -> Void)?
@@ -573,7 +573,7 @@ public struct ContextControllerItems {
         allPresetReactionsAreAvailable: Bool = false,
         getEmojiContent: ((AnimationCache, MultiAnimationRenderer) -> Signal<EmojiPagerContentComponent, NoError>)? = nil,
         disablePositionLock: Bool = false,
-        previewReaction: TelegramMediaFile? = nil,
+        previewReaction: PhnogramMediaFile? = nil,
         tip: ContextControllerTip? = nil,
         tipSignal: Signal<ContextControllerTip?, NoError>? = nil,
         dismissed: (() -> Void)? = nil,
@@ -631,7 +631,7 @@ public enum ContextControllerTip: Equatable {
     case quoteSelection
     case messageViewsPrivacy
     case messageCopyProtection(text: String)
-    case animatedEmoji(text: String?, arguments: TextNodeWithEntities.Arguments?, file: TelegramMediaFile?, action: (() -> Void)?)
+    case animatedEmoji(text: String?, arguments: TextNodeWithEntities.Arguments?, file: PhnogramMediaFile?, action: (() -> Void)?)
     case notificationTopicExceptions(text: String, action: (() -> Void)?)
     case starsReactions(topCount: Int)
     case videoProcessing
@@ -901,9 +901,9 @@ public struct ContextControllerReactionItems {
 
 public final class ContextControllerPreviewReaction {
     public let context: AccountContext
-    public let file: TelegramMediaFile
+    public let file: PhnogramMediaFile
     
-    public init(context: AccountContext, file: TelegramMediaFile) {
+    public init(context: AccountContext, file: PhnogramMediaFile) {
         self.context = context
         self.file = file
     }

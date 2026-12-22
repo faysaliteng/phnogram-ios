@@ -1,4 +1,4 @@
-// Theme params per SDK v1 §2.3 (V2a plan, Task 4): TelegramWidget.themeParams carries every key as lowercase #rrggbb (the
+// Theme params per SDK v1 §2.3 (V2a plan, Task 4): PhnogramWidget.themeParams carries every key as lowercase #rrggbb (the
 // host's palette over the framework's DEFAULT_THEME_PARAMS for the scheme), a fresh frozen object per change; the same
 // values are --tg-theme-* custom properties on the root, with --tg-color-scheme, which no widget rule replaces; a theme
 // change updates all of it in the task before themeChanged and onTheme run.
@@ -30,8 +30,8 @@ WR_TEST(testThemeParamsCarryEveryKeyAsHex) {
     CHECK_EQ(env.env().eval("const k = ['bg_color', 'text_color', 'hint_color', 'link_color', 'button_color', 'button_text_color',"
                             " 'secondary_bg_color', 'accent_text_color', 'subtitle_text_color', 'destructive_text_color',"
                             " 'section_bg_color', 'section_header_text_color', 'section_separator_color', 'header_bg_color',"
-                            " 'bottom_bar_bg_color']; const p = TelegramWidget.themeParams;"
-                            "[k.every(x => /^#[0-9a-f]{6}$/.test(p[x])), Object.isFrozen(p), p === TelegramWidget.themeParams,"
+                            " 'bottom_bar_bg_color']; const p = PhnogramWidget.themeParams;"
+                            "[k.every(x => /^#[0-9a-f]{6}$/.test(p[x])), Object.isFrozen(p), p === PhnogramWidget.themeParams,"
                             " p.bg_color, p.text_color, p.link_color].join()"),
              std::string("true,true,true,#ffffff,#000000,#3390ec"));
 }
@@ -49,10 +49,10 @@ WR_TEST(testTheRootCarriesTheVariablesNoWidgetRuleReplaces) {
 
 WR_TEST(testAThemeChangeUpdatesEverythingBeforeThemeChanged) {
     RenderEnv env(kPage);
-    env.env().eval("window.before = TelegramWidget.themeParams; window.log = [];"
-                   "TelegramWidget.onEvent('themeChanged', () => log.push([TelegramWidget.colorScheme, TelegramWidget.themeParams.bg_color,"
-                   "  css('--tg-theme-bg-color'), css('--tg-color-scheme'), TelegramWidget.themeParams !== before,"
-                   "  Object.isFrozen(TelegramWidget.themeParams)].join(':'))); 1");
+    env.env().eval("window.before = PhnogramWidget.themeParams; window.log = [];"
+                   "PhnogramWidget.onEvent('themeChanged', () => log.push([PhnogramWidget.colorScheme, PhnogramWidget.themeParams.bg_color,"
+                   "  css('--tg-theme-bg-color'), css('--tg-color-scheme'), PhnogramWidget.themeParams !== before,"
+                   "  Object.isFrozen(PhnogramWidget.themeParams)].join(':'))); 1");
     wr::HostState::of(env.ctx()).themeChanged(env.ctx(), wr::Theme::Dark);
     env.env().drain();
     CHECK_EQ(env.env().eval("log.join()"), std::string("dark:#212121:#212121:dark:true:true"));
@@ -63,7 +63,7 @@ WR_TEST(testTheHostsPaletteWins) {
     wr::HostState::of(env.ctx()).setThemeParams(env.ctx(), {{"bg_color", "#ABCDEF"}, {"text_color", "#010203"}, {"nonsense", "#000000"},
                                                              {"link_color", "red"}});
     env.env().drain();
-    CHECK_EQ(env.env().eval("(p => [p.bg_color, p.text_color, p.link_color, 'nonsense' in p].join())(TelegramWidget.themeParams)"),
+    CHECK_EQ(env.env().eval("(p => [p.bg_color, p.text_color, p.link_color, 'nonsense' in p].join())(PhnogramWidget.themeParams)"),
              std::string("#abcdef,#010203,#3390ec,false"));
     CHECK_EQ(env.env().eval("css('--tg-theme-bg-color')"), std::string("#abcdef"));
 }
@@ -80,21 +80,21 @@ WR_TEST(testAnUnclosedRootStyleCannotSwallowTheVariables) {
 /// changes nothing and fires nothing; a new colour in the same scheme fires once.
 WR_TEST(testOnlyAChangeFiresThemeChanged) {
     RenderEnv env(kPage);
-    env.env().eval("window.n = 0; TelegramWidget.onEvent('themeChanged', () => n++); window.first = TelegramWidget.themeParams; 1");
+    env.env().eval("window.n = 0; PhnogramWidget.onEvent('themeChanged', () => n++); window.first = PhnogramWidget.themeParams; 1");
     wr::HostState::of(env.ctx()).setThemeParams(env.ctx(), {{"bg_color", "#FFFFFF"}});
     env.env().drain();
-    CHECK_EQ(env.env().eval("n + ':' + (TelegramWidget.themeParams === first)"), std::string("0:true"));
+    CHECK_EQ(env.env().eval("n + ':' + (PhnogramWidget.themeParams === first)"), std::string("0:true"));
     wr::HostState::of(env.ctx()).setThemeParams(env.ctx(), {{"hint_color", "#000001"}});
     env.env().drain();
     wr::HostState::of(env.ctx()).setThemeParams(env.ctx(), {{"hint_color", "#000001"}});
     env.env().drain();
-    CHECK_EQ(env.env().eval("n + ':' + TelegramWidget.colorScheme + ':' + TelegramWidget.themeParams.hint_color + ':' +"
-                            " Object.keys(TelegramWidget.themeParams).length"),
+    CHECK_EQ(env.env().eval("n + ':' + PhnogramWidget.colorScheme + ':' + PhnogramWidget.themeParams.hint_color + ':' +"
+                            " Object.keys(PhnogramWidget.themeParams).length"),
              std::string("1:light:#000001:15"));
     // A scheme change keeps the host's palette and completes the rest from the dark defaults.
     wr::HostState::of(env.ctx()).themeChanged(env.ctx(), wr::Theme::Dark);
     env.env().drain();
-    CHECK_EQ(env.env().eval("(p => [n, p.hint_color, p.bg_color].join())(TelegramWidget.themeParams)"), std::string("2,#000001,#212121"));
+    CHECK_EQ(env.env().eval("(p => [n, p.hint_color, p.bg_color].join())(PhnogramWidget.themeParams)"), std::string("2,#000001,#212121"));
 }
 
 /// SDK v1 §2.4 (V2b plan, Task 2): each button token is checked against its grammar — colours #rrggbb, lengths in
@@ -189,7 +189,7 @@ WR_TEST(testTextTokensDriveTheRootAndTheBody) {
     RenderEnv env("<!doctype html><html><head><style>:root { --tg-text-font-size: 30px !important }</style></head><body><p id=p>x</p>"
                   "<script>window.css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();"
                   "window.cs = (e, p) => getComputedStyle(e).getPropertyValue(p);"
-                  "window.n = 0; TelegramWidget.onEvent('themeChanged', () => n++);</script></body></html>");
+                  "window.n = 0; PhnogramWidget.onEvent('themeChanged', () => n++);</script></body></html>");
     const std::string read = "[css('--tg-text-font-size'), css('--tg-text-line-height'), css('--tg-text-padding'),"
                              " cs(document.documentElement, 'font-size'), cs(document.documentElement, 'line-height'),"
                              " cs(document.body, 'margin-top'), cs(document.body, 'margin-left'), n].join()";

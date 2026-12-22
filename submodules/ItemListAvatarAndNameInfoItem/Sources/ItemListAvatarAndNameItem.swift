@@ -107,9 +107,9 @@ public struct ItemListAvatarAndNameInfoItemState: Equatable {
 }
 
 public final class ItemListAvatarAndNameInfoItemContext {
-    public var hiddenAvatarRepresentation: TelegramMediaImageRepresentation?
+    public var hiddenAvatarRepresentation: PhnogramMediaImageRepresentation?
     
-    public init(hiddenAvatarRepresentation: TelegramMediaImageRepresentation? = nil) {
+    public init(hiddenAvatarRepresentation: PhnogramMediaImageRepresentation? = nil) {
         self.hiddenAvatarRepresentation = hiddenAvatarRepresentation
     }
 }
@@ -120,7 +120,7 @@ public enum ItemListAvatarAndNameInfoItemStyle: Equatable {
 }
 
 public enum ItemListAvatarAndNameInfoItemUpdatingAvatar: Equatable {
-    case image(TelegramMediaImageRepresentation, Bool)
+    case image(PhnogramMediaImageRepresentation, Bool)
     case none
 }
 

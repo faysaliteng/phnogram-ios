@@ -93,7 +93,7 @@ public final class ChatNavigationBarTitleView: UIView, NavigationBarGlassPillTit
         let context: AccountContext
         let theme: PresentationTheme
         let preferClearGlass: Bool
-        let wallpaper: TelegramWallpaper
+        let wallpaper: PhnogramWallpaper
         let strings: PresentationStrings
         let dateTimeFormat: PresentationDateTimeFormat
         let nameDisplayOrder: PresentationPersonNameOrder
@@ -101,7 +101,7 @@ public final class ChatNavigationBarTitleView: UIView, NavigationBarGlassPillTit
         let labelsWithoutGlass: Bool
         let leadingIcon: ChatTitleLeadingIcon?
         
-        init(context: AccountContext, theme: PresentationTheme, preferClearGlass: Bool, wallpaper: TelegramWallpaper, strings: PresentationStrings, dateTimeFormat: PresentationDateTimeFormat, nameDisplayOrder: PresentationPersonNameOrder, content: ChatTitleContent, labelsWithoutGlass: Bool, leadingIcon: ChatTitleLeadingIcon?) {
+        init(context: AccountContext, theme: PresentationTheme, preferClearGlass: Bool, wallpaper: PhnogramWallpaper, strings: PresentationStrings, dateTimeFormat: PresentationDateTimeFormat, nameDisplayOrder: PresentationPersonNameOrder, content: ChatTitleContent, labelsWithoutGlass: Bool, leadingIcon: ChatTitleLeadingIcon?) {
             self.context = context
             self.theme = theme
             self.preferClearGlass = preferClearGlass
@@ -222,7 +222,7 @@ public final class ChatNavigationBarTitleView: UIView, NavigationBarGlassPillTit
         context: AccountContext,
         theme: PresentationTheme,
         preferClearGlass: Bool,
-        wallpaper: TelegramWallpaper,
+        wallpaper: PhnogramWallpaper,
         strings: PresentationStrings,
         dateTimeFormat: PresentationDateTimeFormat,
         nameDisplayOrder: PresentationPersonNameOrder,
@@ -737,7 +737,7 @@ public final class ChatTitleComponent: Component {
                                 content: .text(component.strings.ChatList_AuthorHidden)
                             )]
                         } else {
-                            if !peerView.isContact, let user = peer as? TelegramUser, !user.flags.contains(.isSupport), user.botInfo == nil, let phone = user.phone, !phone.isEmpty {
+                            if !peerView.isContact, let user = peer as? PhnogramUser, !user.flags.contains(.isSupport), user.botInfo == nil, let phone = user.phone, !phone.isEmpty {
                                 titleSegments = [AnimatedTextComponent.Item(
                                     id: AnyHashable(0),
                                     isUnbreakable: true,
@@ -802,7 +802,7 @@ public final class ChatTitleComponent: Component {
                             }
                             var isBroadcast = false
                             var participation: NewsChannelParticipation = .left
-                            if let channel = peerView.peer as? TelegramChannel {
+                            if let channel = peerView.peer as? PhnogramChannel {
                                 if case .broadcast = channel.info {
                                     isBroadcast = true
                                 }
@@ -1067,7 +1067,7 @@ public final class ChatTitleComponent: Component {
                             if peer.id == component.context.account.peerId || isScheduledMessages || peer.id.isRepliesOrVerificationCodes {
                                 let string = NSAttributedString(string: "", font: subtitleFont, textColor: component.theme.chat.inputPanel.inputControlColor)
                                 state = .info(string, .generic)
-                            } else if let user = peer as? TelegramUser {
+                            } else if let user = peer as? PhnogramUser {
                                 if user.isDeleted {
                                     state = .none
                                 } else if servicePeer {
@@ -1094,12 +1094,12 @@ public final class ChatTitleComponent: Component {
                                     state = .info(string, .generic)
                                 } else if let peer = peerView.peer {
                                     let timestamp = CFAbsoluteTimeGetCurrent() + NSTimeIntervalSince1970
-                                    let userPresence: TelegramUserPresence
-                                    if let presence = peerView.peerPresences[peer.id] as? TelegramUserPresence {
+                                    let userPresence: PhnogramUserPresence
+                                    if let presence = peerView.peerPresences[peer.id] as? PhnogramUserPresence {
                                         userPresence = presence
                                         self.presenceManager?.reset(presence: EnginePeer.Presence(presence))
                                     } else {
-                                        userPresence = TelegramUserPresence(status: .none, lastActivity: 0)
+                                        userPresence = PhnogramUserPresence(status: .none, lastActivity: 0)
                                     }
                                     let (string, activity) = stringAndActivityForUserPresence(strings: component.strings, dateTimeFormat: component.dateTimeFormat, presence: EnginePeer.Presence(userPresence), relativeTo: Int32(timestamp))
                                     let attributedString = NSAttributedString(string: string, font: subtitleFont, textColor: activity ? component.theme.rootController.navigationBar.accentTextColor : component.theme.chat.inputPanel.inputControlColor)
@@ -1108,12 +1108,12 @@ public final class ChatTitleComponent: Component {
                                     let string = NSAttributedString(string: "", font: subtitleFont, textColor: component.theme.chat.inputPanel.inputControlColor)
                                     state = .info(string, .generic)
                                 }
-                            } else if let group = peer as? TelegramGroup {
+                            } else if let group = peer as? PhnogramGroup {
                                 var onlineCount = 0
                                 if let cachedGroupData = peerView.cachedData as? CachedGroupData, let participants = cachedGroupData.participants {
                                     let timestamp = CFAbsoluteTimeGetCurrent() + NSTimeIntervalSince1970
                                     for participant in participants.participants {
-                                        if let presence = peerView.peerPresences[participant.peerId] as? TelegramUserPresence {
+                                        if let presence = peerView.peerPresences[participant.peerId] as? PhnogramUserPresence {
                                             let relativeStatus = relativeUserPresenceStatus(EnginePeer.Presence(presence), relativeTo: Int32(timestamp))
                                             switch relativeStatus {
                                             case .online:
@@ -1134,7 +1134,7 @@ public final class ChatTitleComponent: Component {
                                     let string = NSAttributedString(string: component.strings.Conversation_StatusMembers(Int32(group.participantCount)), font: subtitleFont, textColor: component.theme.chat.inputPanel.inputControlColor)
                                     state = .info(string, .generic)
                                 }
-                            } else if let channel = peer as? TelegramChannel {
+                            } else if let channel = peer as? PhnogramChannel {
                                 if channel.isForumOrMonoForum, customTitle != nil {
                                     let string = NSAttributedString(string: EnginePeer(peer).displayTitle(strings: component.strings, displayOrder: component.nameDisplayOrder), font: subtitleFont, textColor: component.theme.chat.inputPanel.inputControlColor)
                                     state = .info(string, .generic)

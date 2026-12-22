@@ -63,7 +63,7 @@ private final class PassportAttachmentFlow {
     private let intent: PassportCaptureIntent
     private let policy: PassportCarouselPolicy
     private let present: (ViewController) -> Void
-    private let completion: ([TelegramMediaResource]) -> Void
+    private let completion: ([PhnogramMediaResource]) -> Void
     private let actionSheet: ActionSheetController
     private let carousel: MediaPickerAttachmentCarouselView
     private let renderDisposable = MetaDisposable()
@@ -73,7 +73,7 @@ private final class PassportAttachmentFlow {
     private var isCompleted = false
     private weak var currentGallery: ViewController?
 
-    init(context: AccountContext, intent: PassportCaptureIntent, present: @escaping (ViewController) -> Void, completion: @escaping ([TelegramMediaResource]) -> Void) {
+    init(context: AccountContext, intent: PassportCaptureIntent, present: @escaping (ViewController) -> Void, completion: @escaping ([PhnogramMediaResource]) -> Void) {
         self.context = context
         self.intent = intent
         self.policy = passportCarouselPolicy(intent: intent)
@@ -151,7 +151,7 @@ private final class PassportAttachmentFlow {
         ]
     }
 
-    private func finish(_ resources: [TelegramMediaResource]) {
+    private func finish(_ resources: [PhnogramMediaResource]) {
         guard !self.isCompleted, !resources.isEmpty else {
             return
         }
@@ -340,7 +340,7 @@ private final class PassportAttachmentFlow {
                 }
             }
             |> take(1)
-            |> mapToSignal { image -> Signal<TelegramMediaResource?, NoError> in
+            |> mapToSignal { image -> Signal<PhnogramMediaResource?, NoError> in
                 guard let image else {
                     return .single(nil)
                 }
@@ -356,7 +356,7 @@ private final class PassportAttachmentFlow {
     }
 }
 
-func presentPassportAttachmentFlow(context: AccountContext, intent: PassportCaptureIntent, present: @escaping (ViewController) -> Void, completion: @escaping ([TelegramMediaResource]) -> Void) {
+func presentPassportAttachmentFlow(context: AccountContext, intent: PassportCaptureIntent, present: @escaping (ViewController) -> Void, completion: @escaping ([PhnogramMediaResource]) -> Void) {
     let flow = PassportAttachmentFlow(context: context, intent: intent, present: present, completion: completion)
     flow.start()
 }

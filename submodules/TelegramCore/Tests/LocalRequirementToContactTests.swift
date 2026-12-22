@@ -6,8 +6,8 @@ import Postbox
 /// (`users.getRequirementsToContact`) is authoritative; this is the prefilter the app uses to
 /// decide whom to ask, and the whole decision for surfaces that cannot ask, such as Siri.
 final class LocalRequirementToContactTests: XCTestCase {
-    private func user(flags: UserInfoFlags = []) -> TelegramUser {
-        return TelegramUser(
+    private func user(flags: UserInfoFlags = []) -> PhnogramUser {
+        return PhnogramUser(
             id: PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(1001)),
             accessHash: nil, firstName: "Alice", lastName: nil, username: nil, phone: nil, photo: [],
             botInfo: nil, restrictionInfo: nil, flags: flags, emojiStatus: nil, usernames: [],
@@ -64,7 +64,7 @@ final class LocalRequirementToContactTests: XCTestCase {
     }
 
     func testOnlyUsersCanBeGated() {
-        let group = TelegramGroup(id: PeerId(namespace: Namespaces.Peer.CloudGroup, id: PeerId.Id._internalFromInt64Value(1)), title: "G", photo: [], participantCount: 1, role: .member, membership: .Member, flags: [], defaultBannedRights: nil, migrationReference: nil, creationDate: 0, version: 0)
+        let group = PhnogramGroup(id: PeerId(namespace: Namespaces.Peer.CloudGroup, id: PeerId.Id._internalFromInt64Value(1)), title: "G", photo: [], participantCount: 1, role: .member, membership: .Member, flags: [], defaultBannedRights: nil, migrationReference: nil, creationDate: 0, version: 0)
 
         XCTAssertNil(localRequirementToContact(peer: group, cachedData: nil))
     }

@@ -77,13 +77,13 @@ enum MediaEditorExportFixtures {
         }
     }
 
-    static let tgsFile = TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: 1), partialReference: nil, resource: LocalFileMediaResource(fileId: 1), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "application/x-tgsticker", size: Int64(data("sticker.tgs").count), attributes: [.FileName(fileName: "sticker.tgs"), .Sticker(displayText: "", packReference: nil, maskData: nil), .ImageSize(size: PixelDimensions(width: 512, height: 512))], alternativeRepresentations: [])
+    static let tgsFile = PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: 1), partialReference: nil, resource: LocalFileMediaResource(fileId: 1), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "application/x-tgsticker", size: Int64(data("sticker.tgs").count), attributes: [.FileName(fileName: "sticker.tgs"), .Sticker(displayText: "", packReference: nil, maskData: nil), .ImageSize(size: PixelDimensions(width: 512, height: 512))], alternativeRepresentations: [])
 
-    static let webmFile = TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: 2), partialReference: nil, resource: LocalFileMediaResource(fileId: 2), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "video/webm", size: Int64(data("sticker.webm").count), attributes: [.FileName(fileName: "sticker.webm"), .Sticker(displayText: "", packReference: nil, maskData: nil), .Video(duration: 3.0, size: PixelDimensions(width: 512, height: 512), flags: [], preloadSize: nil, coverTime: nil, videoCodec: "vp9")], alternativeRepresentations: [])
+    static let webmFile = PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: 2), partialReference: nil, resource: LocalFileMediaResource(fileId: 2), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "video/webm", size: Int64(data("sticker.webm").count), attributes: [.FileName(fileName: "sticker.webm"), .Sticker(displayText: "", packReference: nil, maskData: nil), .Video(duration: 3.0, size: PixelDimensions(width: 512, height: 512), flags: [], preloadSize: nil, coverTime: nil, videoCodec: "vp9")], alternativeRepresentations: [])
 
-    static let templateEmojiFile = TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: 3), partialReference: nil, resource: LocalFileMediaResource(fileId: 1), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "application/x-tgsticker", size: Int64(data("sticker.tgs").count), attributes: [.FileName(fileName: "sticker.tgs"), .CustomEmoji(isPremium: false, isSingleColor: true, alt: "*", packReference: .id(id: 1, accessHash: 0)), .ImageSize(size: PixelDimensions(width: 512, height: 512))], alternativeRepresentations: [])
+    static let templateEmojiFile = PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: 3), partialReference: nil, resource: LocalFileMediaResource(fileId: 1), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "application/x-tgsticker", size: Int64(data("sticker.tgs").count), attributes: [.FileName(fileName: "sticker.tgs"), .CustomEmoji(isPremium: false, isSingleColor: true, alt: "*", packReference: .id(id: 1, accessHash: 0)), .ImageSize(size: PixelDimensions(width: 512, height: 512))], alternativeRepresentations: [])
 
-    static let squareVideoFile = TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: 4), partialReference: nil, resource: LocalFileMediaResource(fileId: 3), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "video/mp4", size: Int64(data("video-square.mp4").count), attributes: [.FileName(fileName: "video-square.mp4"), .Video(duration: 2.0, size: PixelDimensions(width: 512, height: 512), flags: [], preloadSize: nil, coverTime: nil, videoCodec: nil)], alternativeRepresentations: [])
+    static let squareVideoFile = PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: 4), partialReference: nil, resource: LocalFileMediaResource(fileId: 3), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "video/mp4", size: Int64(data("video-square.mp4").count), attributes: [.FileName(fileName: "video-square.mp4"), .Video(duration: 2.0, size: PixelDimensions(width: 512, height: 512), flags: [], preloadSize: nil, coverTime: nil, videoCodec: nil)], alternativeRepresentations: [])
 
     private static var storedMediaBoxPaths = Set<String>()
 
@@ -243,7 +243,7 @@ private func textEntity(canvas: CGSize, color: UIColor = .white, subEntities: [D
     return entity
 }
 
-private func fileStickerEntity(_ file: TelegramMediaFile, canvas: CGSize, position: CGPoint, scale: CGFloat, rotation: CGFloat) -> DrawingStickerEntity {
+private func fileStickerEntity(_ file: PhnogramMediaFile, canvas: CGSize, position: CGPoint, scale: CGFloat, rotation: CGFloat) -> DrawingStickerEntity {
     let entity = DrawingStickerEntity(content: .file(.standalone(media: file), .sticker))
     entity.referenceDrawingSize = canvas
     entity.position = CGPoint(x: canvas.width * position.x, y: canvas.height * position.y)

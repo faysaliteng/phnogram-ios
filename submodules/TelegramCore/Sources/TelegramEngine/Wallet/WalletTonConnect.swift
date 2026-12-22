@@ -405,7 +405,7 @@ func walletTonConnectEvents(operation: AccountStateMutationOperation) -> [Wallet
             continue
         }
         for media in message.media {
-            if let action = media as? TelegramMediaAction,
+            if let action = media as? PhnogramMediaAction,
                case let .walletTonConnectRequest(flags, sessionId, expires, topic, traceId, dappName) = action.action {
                 events.append(.request(WalletTonConnectRequestMessage(messageId: id, flags: flags, sessionId: sessionId, expires: expires, topic: topic, traceId: traceId, dappName: dappName)))
                 break

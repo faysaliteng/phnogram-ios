@@ -4,11 +4,11 @@ import SwiftSignalKit
 internal import TelegramApi
 
 func addMessageMediaResourceIdsToRemove(media: Media, resourceIds: inout [MediaResourceId]) {
-    if let image = media as? TelegramMediaImage {
+    if let image = media as? PhnogramMediaImage {
         for representation in image.representations {
             resourceIds.append(representation.resource.id)
         }
-    } else if let file = media as? TelegramMediaFile {
+    } else if let file = media as? PhnogramMediaFile {
         for representation in file.previewRepresentations {
             resourceIds.append(representation.resource.id)
         }

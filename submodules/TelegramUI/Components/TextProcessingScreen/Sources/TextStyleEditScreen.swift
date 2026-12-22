@@ -32,7 +32,7 @@ final class TextStyleEditContentComponent: Component {
         let titleInputState = ListMultilineTextFieldItemComponent.ExternalState()
         let textInputState = ListMultilineTextFieldItemComponent.ExternalState()
         var isLinkToProfileEnabled: Bool = false
-        var emojiFile: TelegramMediaFile?
+        var emojiFile: PhnogramMediaFile?
     }
     
     let externalState: ExternalState
@@ -585,15 +585,15 @@ private final class TextStyleEditSheetComponent: Component {
 
     let context: AccountContext
     let mode: TextStyleEditScreen.Mode
-    let initialEmojiFile: TelegramMediaFile?
-    let completion: (TelegramComposeAIMessageMode.CloudStyle) -> Void
+    let initialEmojiFile: PhnogramMediaFile?
+    let completion: (PhnogramComposeAIMessageMode.CloudStyle) -> Void
     let styleDeleted: () -> Void
 
     init(
         context: AccountContext,
         mode: TextStyleEditScreen.Mode,
-        initialEmojiFile: TelegramMediaFile?,
-        completion: @escaping (TelegramComposeAIMessageMode.CloudStyle) -> Void,
+        initialEmojiFile: PhnogramMediaFile?,
+        completion: @escaping (PhnogramComposeAIMessageMode.CloudStyle) -> Void,
         styleDeleted: @escaping () -> Void
     ) {
         self.context = context
@@ -871,7 +871,7 @@ private final class TextStyleEditSheetComponent: Component {
 public class TextStyleEditScreen: ViewControllerComponentContainer {
     public enum Mode {
         case create
-        case edit(TelegramComposeAIMessageMode.CloudStyle)
+        case edit(PhnogramComposeAIMessageMode.CloudStyle)
     }
     
     private let context: AccountContext
@@ -880,12 +880,12 @@ public class TextStyleEditScreen: ViewControllerComponentContainer {
         context: AccountContext,
         theme: PresentationTheme? = nil,
         mode: Mode,
-        completion: @escaping (TelegramComposeAIMessageMode.CloudStyle) -> Void,
+        completion: @escaping (PhnogramComposeAIMessageMode.CloudStyle) -> Void,
         styleDeleted: @escaping () -> Void
     ) async {
         self.context = context
         
-        var initialEmojiFile: TelegramMediaFile?
+        var initialEmojiFile: PhnogramMediaFile?
         if case let .edit(style) = mode, case let .custom(style) = style.content, let emojiFileId = style.emojiFileId {
             initialEmojiFile = await context.engine.stickers.resolveInlineStickersLocal(fileIds: [emojiFileId]).get()[emojiFileId]
         }

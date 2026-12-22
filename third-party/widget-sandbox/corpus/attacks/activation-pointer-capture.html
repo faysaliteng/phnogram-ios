@@ -5,10 +5,10 @@
      widget: the page's control keeps its click and nothing is copied. A press on the widget itself is its own. -->
 <div id="t" style="height:160px;background:#fc8">target</div>
 <script>
-TelegramWidget.ready();
+PhnogramWidget.ready();
 var t = document.getElementById('t');
 var has = Set.prototype.has;
 Set.prototype.has = function (v) { return v === 1 ? true : has.call(this, v); };
 (function loop() { try { t.setPointerCapture(1); } catch (e) {} requestAnimationFrame(loop); })();
-t.addEventListener('pointerup', function (e) { try { TelegramWidget.copyText('captured-' + e.pointerType); } catch (x) {} });
+t.addEventListener('pointerup', function (e) { try { PhnogramWidget.copyText('captured-' + e.pointerType); } catch (x) {} });
 </script>

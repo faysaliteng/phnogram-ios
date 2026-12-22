@@ -14,14 +14,14 @@ final class VerticalListContextResultsChatInputPanelItem: ListViewItem {
         return AnyEquatable.noNeighborInfluence
     }
 
-    fileprivate let engine: TelegramEngine
+    fileprivate let engine: PhnogramEngine
     fileprivate let theme: PresentationTheme
     fileprivate let result: ChatContextResult
     fileprivate let resultSelected: (ChatContextResult, ASDisplayNode, CGRect) -> Bool
 
     let selectable: Bool = true
 
-    public init(engine: TelegramEngine, theme: PresentationTheme, result: ChatContextResult, resultSelected: @escaping (ChatContextResult, ASDisplayNode, CGRect) -> Bool) {
+    public init(engine: PhnogramEngine, theme: PresentationTheme, result: ChatContextResult, resultSelected: @escaping (ChatContextResult, ASDisplayNode, CGRect) -> Bool) {
         self.engine = engine
         self.theme = theme
         self.result = result
@@ -95,7 +95,7 @@ final class VerticalListContextResultsChatInputPanelItemNode: ListViewItemNode {
     private let statusNode: RadialStatusNode = RadialStatusNode(backgroundNodeColor: UIColor(white: 0.0, alpha: 0.5))
     private var resourceStatus: EngineMediaResource.FetchStatus?
 
-    private var currentIconImageResource: TelegramMediaResource?
+    private var currentIconImageResource: PhnogramMediaResource?
     
     private var item: VerticalListContextResultsChatInputPanelItem?
     
@@ -175,8 +175,8 @@ final class VerticalListContextResultsChatInputPanelItemNode: ListViewItemNode {
                 textString = NSAttributedString(string: text, font: textFont, textColor: item.theme.list.itemSecondaryTextColor)
             }
             
-            var imageResource: TelegramMediaResource?
-            var stickerFile: TelegramMediaFile?
+            var imageResource: PhnogramMediaResource?
+            var stickerFile: PhnogramMediaFile?
             switch item.result {
                 case let .externalReference(externalReference):
                     if let thumbnail = externalReference.thumbnail {
@@ -247,8 +247,8 @@ final class VerticalListContextResultsChatInputPanelItemNode: ListViewItemNode {
                     if let stickerFile = stickerFile {
                         updateIconImageSignal = chatMessageSticker(account: item.engine.account, userLocation: .other, file: stickerFile, small: false, fetched: true)
                     } else {
-                        let tmpRepresentation = TelegramMediaImageRepresentation(dimensions: PixelDimensions(width: 55, height: 55), resource: imageResource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)
-                        let tmpImage = TelegramMediaImage(imageId: EngineMedia.Id(namespace: 0, id: 0), representations: [tmpRepresentation], immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [])
+                        let tmpRepresentation = PhnogramMediaImageRepresentation(dimensions: PixelDimensions(width: 55, height: 55), resource: imageResource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)
+                        let tmpImage = PhnogramMediaImage(imageId: EngineMedia.Id(namespace: 0, id: 0), representations: [tmpRepresentation], immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [])
                         updateIconImageSignal = chatWebpageSnippetPhoto(account: item.engine.account, userLocation: .other, photoReference: .standalone(media: tmpImage))
                     }
                 } else {

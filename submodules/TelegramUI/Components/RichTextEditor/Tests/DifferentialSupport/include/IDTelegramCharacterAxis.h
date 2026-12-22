@@ -1,4 +1,4 @@
-// NOT VENDORED. Written for Telegram, Task 9c.
+// NOT VENDORED. Written for Phnogram, Task 9c.
 //
 // **THE AXIS MAP — the single conversion between the editor's `UITextInput` position axis and the
 // stock CHARACTER axis the corpus is written in.**
@@ -30,12 +30,12 @@
 //
 // — *how much text lies before this position*, taken through the very projection that produces
 // `canonical`. It is exact for stock by construction (for a `UITextView` the prefix length IS
-// `-offsetFromPosition:toPosition:`), it needs no Telegram type, and both arms run it unchanged.
+// `-offsetFromPosition:toPosition:`), it needs no Phnogram type, and both arms run it unchanged.
 //
 // **Residue: none.** Over every position the editor can actually reach — enumerated by stepping
 // `-positionFromPosition:offset:1`, which snaps past the non-renderable slot — the map is monotone
 // AND injective, and it covers every character index exactly once. Pinned by
-// `TelegramDifferentialRecorderTests.test_theMapIsMonotoneAndSurjectiveOverEveryPositionTheEditorCanReach`.
+// `PhnogramDifferentialRecorderTests.test_theMapIsMonotoneAndSurjectiveOverEveryPositionTheEditorCanReach`.
 // (Raw slots 20 and 21 do share character index 19, but 20 is not renderable and no caret can sit
 // there, so no reachable state is ambiguous.)
 //
@@ -52,7 +52,7 @@
 //
 // A driver built on that would apply every post-boundary edit one character off, the recorder would
 // faithfully report the resulting text, and the difference would be attributed to the editor's
-// EDITING rather than to the harness's aim. Use `IDTelegramTextRangeForCharacterRange` instead; it
+// EDITING rather than to the harness's aim. Use `IDPhnogramTextRangeForCharacterRange` instead; it
 // steps the editor's own positions and is therefore right on both arms by construction.
 #import "IDTextInputScenario.h"
 
@@ -60,23 +60,23 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// The character index of `position` on the stock axis, or `nil` when the input cannot answer.
 /// Never falls back to `0`, which is a real and very plausible index.
-FOUNDATION_EXPORT NSNumber *_Nullable IDTelegramCharacterIndexForPosition(
+FOUNDATION_EXPORT NSNumber *_Nullable IDPhnogramCharacterIndexForPosition(
     id<UITextInput> input, UITextPosition *_Nullable position);
 
 /// `range` as an `NSRange` on the stock character axis. A `nil` range yields `{NSNotFound, 0}` (the
 /// vendored recorder's value for "no selection / no marked text", and one both arms produce
 /// identically); a range the map cannot convert yields `nil`.
-FOUNDATION_EXPORT NSValue *_Nullable IDTelegramCharacterRangeForTextRange(
+FOUNDATION_EXPORT NSValue *_Nullable IDPhnogramCharacterRangeForTextRange(
     id<UITextInput> input, UITextRange *_Nullable range);
 
 /// The inverse: the position at character index `index`, found by stepping the input's OWN positions
 /// so that non-renderable slots are skipped exactly as the editor skips them. `nil` when the index is
 /// past the end of the document or the input stops making progress.
-FOUNDATION_EXPORT UITextPosition *_Nullable IDTelegramPositionForCharacterIndex(
+FOUNDATION_EXPORT UITextPosition *_Nullable IDPhnogramPositionForCharacterIndex(
     id<UITextInput> input, NSUInteger index);
 
 /// The inverse for a whole range. `nil` for `{NSNotFound, …}` or an index the document cannot reach.
-FOUNDATION_EXPORT UITextRange *_Nullable IDTelegramTextRangeForCharacterRange(
+FOUNDATION_EXPORT UITextRange *_Nullable IDPhnogramTextRangeForCharacterRange(
     id<UITextInput> input, NSRange range);
 
 NS_ASSUME_NONNULL_END

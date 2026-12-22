@@ -377,7 +377,7 @@ private func escapeSelectionTableCell(_ string: String) -> String {
 
 /// Converts a styled slice of an InstantPage text item into inline markdown,
 /// reading the same attributes the renderer wrote (font-based bold/italic/mono,
-/// strikethrough style, the TelegramTextAttributes.URL link item, custom emoji).
+/// strikethrough style, the PhnogramTextAttributes.URL link item, custom emoji).
 private func inlineMarkdown(from slice: NSAttributedString) -> String {
     let fullRange = NSRange(location: 0, length: slice.length)
     var result = ""
@@ -445,7 +445,7 @@ private func inlineMarkdown(from slice: NSAttributedString) -> String {
             }
         }
 
-        if let urlItem = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? InstantPageUrlItem {
+        if let urlItem = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? InstantPageUrlItem {
             let url = urlItem.url
             let needsBrackets = url.contains("(") || url.contains(")") || url.contains(" ")
             let destination = needsBrackets ? "<\(url)>" : url

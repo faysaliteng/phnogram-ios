@@ -5,7 +5,7 @@ import ChatInputTextNode
 @testable import ComposerHarnessLib
 
 /// **What broke.** On the LEGACY composer, pasting the composer's own clipboard (Copy/Cut write
-/// `private.telegramtext` + RTF) empties the undo stack: the paste cannot be undone, and nor can
+/// `private.phnogramtext` + RTF) empties the undo stack: the paste cannot be undone, and nor can
 /// anything typed before it. A plain-text paste (another app's string) is undoable.
 ///
 ///     "…lazy dog." → type "X" at the end (canUndo = true) → select "quick" → Copy
@@ -15,7 +15,7 @@ import ChatInputTextNode
 ///
 /// The same happens for a formatted Cut + Paste (bold/italic kept, per the Cut fix, but the paste
 /// wipes the history), and applies to every paste that `chatInputTextNodeShouldPaste` takes itself:
-/// `private.telegramtext`, RTF/RTFD from other apps, and the custom-emoji marker reattach.
+/// `private.phnogramtext`, RTF/RTFD from other apps, and the custom-emoji marker reattach.
 ///
 /// **How it was seen.** K1, 2026-09-23, eighth roam (sweep of the Format-undo and Cut fixes):
 /// `insertText:`, `copy:`/`cut:` and `paste:` on the `ChatInputTextView` through lldb, then its
@@ -49,7 +49,7 @@ final class HarnessLegacyRichPasteUndoTests: XCTestCase {
         HarnessLegacy.select(value, NSRange(location: 4, length: 5))
         _ = value.textView.perform(#selector(UIResponderStandardEditActions.copy(_:)), with: nil)
         HarnessEngine.settle(value.root)
-        XCTAssertNotNil(UIPasteboard.general.data(forPasteboardType: "private.telegramtext"),
+        XCTAssertNotNil(UIPasteboard.general.data(forPasteboardType: "private.phnogramtext"),
                         "precondition: the legacy copy did not write the composer's own pasteboard type")
 
         HarnessLegacy.select(value, NSRange(location: 0, length: 0))

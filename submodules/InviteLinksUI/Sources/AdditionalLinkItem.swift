@@ -11,7 +11,7 @@ import TelegramCore
 public class AdditionalLinkItem: ListViewItem, ItemListItem {
     let presentationData: ItemListPresentationData
     let systemStyle: ItemListSystemStyle
-    let username: TelegramPeerUsername?
+    let username: PhnogramPeerUsername?
     public let sectionId: ItemListSectionId
     let style: ItemListStyle
     let tapAction: (() -> Void)?
@@ -20,7 +20,7 @@ public class AdditionalLinkItem: ListViewItem, ItemListItem {
     public init(
         presentationData: ItemListPresentationData,
         systemStyle: ItemListSystemStyle = .legacy,
-        username: TelegramPeerUsername?,
+        username: PhnogramPeerUsername?,
         sectionId: ItemListSectionId,
         style: ItemListStyle,
         tapAction: (() -> Void)?,

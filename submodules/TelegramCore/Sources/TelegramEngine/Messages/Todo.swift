@@ -21,11 +21,11 @@ func _internal_requestUpdateTodoMessageItems(account: Account, messageId: Messag
         transaction.updateMessage(messageId, update: { currentMessage in
             let storeForwardInfo = currentMessage.forwardInfo.flatMap(StoreMessageForwardInfo.init)
             var media: [Media] = []
-            if let todo = currentMessage.media.first(where: { $0 is TelegramMediaTodo }) as? TelegramMediaTodo {
+            if let todo = currentMessage.media.first(where: { $0 is PhnogramMediaTodo }) as? PhnogramMediaTodo {
                 let timestamp = Int32(CFAbsoluteTimeGetCurrent() + NSTimeIntervalSince1970)
                 var updatedCompletions = todo.completions
                 for id in completedIds {
-                    updatedCompletions.append(TelegramMediaTodo.Completion(id: id, date: timestamp, completedBy: completedBy))
+                    updatedCompletions.append(PhnogramMediaTodo.Completion(id: id, date: timestamp, completedBy: completedBy))
                 }
                 updatedCompletions.removeAll(where: { incompletedIds.contains($0.id) })
                 media = [todo.withUpdated(completions: updatedCompletions)]
@@ -50,7 +50,7 @@ public enum AppendTodoMessageError {
     case generic
 }
 
-func _internal_appendTodoMessageItems(account: Account, messageId: MessageId, items: [TelegramMediaTodo.Item]) -> Signal<Never, AppendTodoMessageError> {
+func _internal_appendTodoMessageItems(account: Account, messageId: MessageId, items: [PhnogramMediaTodo.Item]) -> Signal<Never, AppendTodoMessageError> {
     return account.postbox.transaction { transaction -> Signal<Never, AppendTodoMessageError> in
         guard let peer = transaction.getPeer(messageId.peerId), let inputPeer = apiInputPeer(peer) else {
             return .complete()
@@ -58,7 +58,7 @@ func _internal_appendTodoMessageItems(account: Account, messageId: MessageId, it
         transaction.updateMessage(messageId, update: { currentMessage in
             let storeForwardInfo = currentMessage.forwardInfo.flatMap(StoreMessageForwardInfo.init)
             var media: [Media] = []
-            if let todo = currentMessage.media.first(where: { $0 is TelegramMediaTodo }) as? TelegramMediaTodo {
+            if let todo = currentMessage.media.first(where: { $0 is PhnogramMediaTodo }) as? PhnogramMediaTodo {
                 var updatedItems = todo.items
                 updatedItems.append(contentsOf: items)
                 media = [todo.withUpdated(items: updatedItems)]

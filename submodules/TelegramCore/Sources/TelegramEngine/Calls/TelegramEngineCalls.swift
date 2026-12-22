@@ -14,7 +14,7 @@ public struct EngineCallStreamState {
     public var channels: [Channel]
 }
 
-public extension TelegramEngine {
+public extension PhnogramEngine {
     final class Calls {
         private let account: Account
 

@@ -10,13 +10,13 @@ import WallpaperBackgroundNode
 
 public final class DrawingWallpaperRenderer {
     private let context: AccountContext
-    private let dayWallpaper: TelegramWallpaper?
-    private let nightWallpaper: TelegramWallpaper?
+    private let dayWallpaper: PhnogramWallpaper?
+    private let nightWallpaper: PhnogramWallpaper?
     
     private let wallpaperBackgroundNode: WallpaperBackgroundNode
     private let darkWallpaperBackgroundNode: WallpaperBackgroundNode
     
-    public init (context: AccountContext, dayWallpaper: TelegramWallpaper?, nightWallpaper: TelegramWallpaper?) {
+    public init (context: AccountContext, dayWallpaper: PhnogramWallpaper?, nightWallpaper: PhnogramWallpaper?) {
         self.context = context
         self.dayWallpaper = dayWallpaper
         self.nightWallpaper = nightWallpaper

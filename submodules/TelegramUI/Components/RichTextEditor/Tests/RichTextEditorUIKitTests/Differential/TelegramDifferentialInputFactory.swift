@@ -4,7 +4,7 @@ import RichTextEditorDifferentialHarness
 import RichTextEditorCore
 @testable import RichTextEditorUIKit
 
-/// Task 9b — **the Telegram half of the differential host.**
+/// Task 9b — **the Phnogram half of the differential host.**
 ///
 /// The Objective-C `IDTextInputTestHost` cannot construct the editor: `RichTextEditorView` is a
 /// plain Swift class with no `@objc`, its `UITextInput` witness (`DocumentCanvasView`) is
@@ -17,14 +17,14 @@ import RichTextEditorCore
 /// **What the host still owns**, deliberately unchanged from the vendored original: the window and
 /// root view controller, the key/hidden decision (the inline-formatting family runs on a hidden
 /// window), the trait application, the initial selection, and teardown. This factory owns only what
-/// is genuinely Telegram-specific — building the editor, seeding the document, and handing over the
+/// is genuinely Phnogram-specific — building the editor, seeding the document, and handing over the
 /// attributed projection.
 ///
 /// ## `IDTextInputHostKindMinimal` — say what it is, because the enum cannot
 ///
 /// `IDTextInputHostKind` is vendored and has exactly three cases (`Stock`, `Reference`, `Minimal`),
 /// and the vendored runner executes **all three** for every scenario. InputDec had two of its own
-/// implementations to put in the two non-stock slots; Telegram has one. This factory therefore
+/// implementations to put in the two non-stock slots; Phnogram has one. This factory therefore
 /// builds a **fresh, independently constructed editor** for both non-stock kinds, and the
 /// reference-vs-minimal pair the runner reports is a **determinism / execution-order check**, not a
 /// third implementation: the runner drives the two at different points of its order (one order runs
@@ -32,9 +32,9 @@ import RichTextEditorCore
 /// means state leaked across instances or the result depended on when it ran. That is a real
 /// property worth asserting — but calling it a third implementation would be a lie, and reading a
 /// reference-vs-minimal agreement as "two backends agree" would be the exact false comfort this
-/// phase exists to prevent. Task 9d names it in its expectations; when a second Telegram input
+/// phase exists to prevent. Task 9d names it in its expectations; when a second Phnogram input
 /// backend exists, it takes the `Minimal` slot and the check becomes a genuine one.
-enum TelegramDifferentialInputFactory {
+enum PhnogramDifferentialInputFactory {
 
     /// The vendored host's own geometry. Reproduced rather than re-chosen: the corpus re-derives
     /// stock behaviour live, so both arms have to be laid out the same way for the comparison to
@@ -43,20 +43,20 @@ enum TelegramDifferentialInputFactory {
     static let textInsets = UIEdgeInsets(top: 11, left: 9, bottom: 13, right: 9)
 
     static func install() {
-        IDTextInputTestHost.id_setTelegramInputFactory { kind, scenario, errorOut in
+        IDTextInputTestHost.id_setPhnogramInputFactory { kind, scenario, errorOut in
             build(kind: kind, scenario: scenario, errorOut: errorOut)
         }
     }
 
     static func uninstall() {
-        IDTextInputTestHost.id_setTelegramInputFactory(nil)
+        IDTextInputTestHost.id_setPhnogramInputFactory(nil)
     }
 
     // MARK: - Construction
 
     private static func build(kind: IDTextInputHostKind,
                               scenario: IDTextInputScenario,
-                              errorOut: NSErrorPointer) -> IDTelegramInputHandle? {
+                              errorOut: NSErrorPointer) -> IDPhnogramInputHandle? {
         guard kind != .stock else {
             errorOut?.pointee = error("the Phnogram factory was asked for the stock host kind; "
                                       + "the host builds stock itself, verbatim from the original")
@@ -99,7 +99,7 @@ enum TelegramDifferentialInputFactory {
             return nil
         }
 
-        return IDTelegramInputHandle(
+        return IDPhnogramInputHandle(
             input: canvas,
             ownerView: editor,
             attributedTextProjection: { [weak canvas] range in canvas?.legacyAttributedText(in: range) },

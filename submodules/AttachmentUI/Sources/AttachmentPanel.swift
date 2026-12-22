@@ -230,11 +230,11 @@ private final class AttachButtonComponent: CombinedComponent {
         return { context in
             let name: String
             let imageName: String
-            var imageFile: TelegramMediaFile?
+            var imageFile: PhnogramMediaFile?
             var animationName: String?
             var animationScale: CGFloat = 1.0
             var animationOffset: CGFloat = 0.0
-            var animationFile: TelegramMediaFile?
+            var animationFile: PhnogramMediaFile?
             var botPeer: EnginePeer?
 
             let component = context.component
@@ -1399,7 +1399,7 @@ final class AttachmentPanel: ASDisplayNode, ASScrollViewDelegate, ASGestureRecog
             }
 
             let availableMessageEffects = strongSelf.context.availableMessageEffects |> take(1)
-            let hasPremium = strongSelf.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: strongSelf.context.account.peerId))
+            let hasPremium = strongSelf.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: strongSelf.context.account.peerId))
             |> map { peer -> Bool in
                 guard case let .user(user) = peer else {
                     return false
@@ -1418,13 +1418,13 @@ final class AttachmentPanel: ASDisplayNode, ASScrollViewDelegate, ASGestureRecog
                     return
                 }
                 var sendWhenOnlineAvailable = false
-                if let presence = peerView.peerPresences[peer.id] as? TelegramUserPresence, case let .present(until) = presence.status {
+                if let presence = peerView.peerPresences[peer.id] as? PhnogramUserPresence, case let .present(until) = presence.status {
                     let currentTime = Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970)
                     if currentTime > until {
                         sendWhenOnlineAvailable = true
                     }
                 }
-                if peer.id.isTelegramNotifications {
+                if peer.id.isPhnogramNotifications {
                     sendWhenOnlineAvailable = false
                 }
 
@@ -1664,9 +1664,9 @@ final class AttachmentPanel: ASDisplayNode, ASScrollViewDelegate, ASGestureRecog
             |> map { view -> StarsAmount? in
                 if let data = view.cachedData as? CachedUserData {
                     return data.sendPaidMessageStars
-                } else if let channel = peerViewMainPeer(view) as? TelegramChannel {
+                } else if let channel = peerViewMainPeer(view) as? PhnogramChannel {
                     if channel.isMonoForum {
-                        if let linkedMonoforumId = channel.linkedMonoforumId, let mainChannel = view.peers[linkedMonoforumId] as? TelegramChannel, mainChannel.hasPermission(.manageDirect) {
+                        if let linkedMonoforumId = channel.linkedMonoforumId, let mainChannel = view.peers[linkedMonoforumId] as? PhnogramChannel, mainChannel.hasPermission(.manageDirect) {
                             return nil
                         } else if let cachedData = view.cachedData as? CachedChannelData, let value = cachedData.sendPaidMessageStars, value == .zero {
                             return nil
@@ -2186,12 +2186,12 @@ final class AttachmentPanel: ASDisplayNode, ASScrollViewDelegate, ASGestureRecog
                         if self.iconDisposables[file.fileId] == nil, let peer = PeerReference(bot.peer) {
                             if case .placeholder = name {
                                 let account = self.context.account
-                                let path = TelegramEngine(account: account).resources.cachedRepresentationCompletePath(id: EngineMediaResource.Id(file.resource.id), representation: CachedPreparedSvgRepresentation())
+                                let path = PhnogramEngine(account: account).resources.cachedRepresentationCompletePath(id: EngineMediaResource.Id(file.resource.id), representation: CachedPreparedSvgRepresentation())
                                 if !FileManager.default.fileExists(atPath: path) {
                                     let accountFullSizeData = Signal<(Data?, Bool), NoError> { subscriber in
-                                        let accountResource = TelegramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(file.resource), representation: CachedPreparedSvgRepresentation(), complete: false, fetch: true)
+                                        let accountResource = PhnogramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(file.resource), representation: CachedPreparedSvgRepresentation(), complete: false, fetch: true)
 
-                                        let fetchedFullSize = TelegramEngine(account: account).resources.fetch(reference: .media(media: .attachBot(peer: peer, media: file), resource: file.resource), userLocation: .other, userContentType: MediaResourceUserContentType(file: file))
+                                        let fetchedFullSize = PhnogramEngine(account: account).resources.fetch(reference: .media(media: .attachBot(peer: peer, media: file), resource: file.resource), userLocation: .other, userContentType: MediaResourceUserContentType(file: file))
                                         let fetchedFullSizeDisposable = fetchedFullSize.start()
                                         let fullSizeDisposable = accountResource.start()
 

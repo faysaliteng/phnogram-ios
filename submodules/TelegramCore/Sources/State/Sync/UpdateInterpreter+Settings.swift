@@ -13,15 +13,15 @@ extension UpdateInterpreter {
         switch apiPeer {
             case let .notifyPeer(notifyPeerData):
                 let peer = notifyPeerData.peer
-                let notificationSettings = TelegramPeerNotificationSettings(apiSettings: apiNotificationSettings)
+                let notificationSettings = PhnogramPeerNotificationSettings(apiSettings: apiNotificationSettings)
                 updatedState.updateNotificationSettings(.peer(peerId: peer.peerId, threadId: nil), notificationSettings: notificationSettings)
             case let .notifyForumTopic(notifyForumTopicData):
                 let (peer, topMsgId) = (notifyForumTopicData.peer, notifyForumTopicData.topMsgId)
-                let notificationSettings = TelegramPeerNotificationSettings(apiSettings: apiNotificationSettings)
+                let notificationSettings = PhnogramPeerNotificationSettings(apiSettings: apiNotificationSettings)
                 updatedState.updateNotificationSettings(.peer(peerId: peer.peerId, threadId: Int64(topMsgId)), notificationSettings: notificationSettings)
             case let .notifyCommunity(notifyCommunityData):
                 let communityId = notifyCommunityData.communityId
-                let notificationSettings = TelegramPeerNotificationSettings(apiSettings: apiNotificationSettings)
+                let notificationSettings = PhnogramPeerNotificationSettings(apiSettings: apiNotificationSettings)
                 updatedState.updateNotificationSettings(.peer(peerId: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(communityId)), threadId: nil), notificationSettings: notificationSettings)
             case .notifyUsers:
                 updatedState.updateGlobalNotificationSettings(.privateChats, notificationSettings: MessageNotificationSettings(apiSettings: apiNotificationSettings))
@@ -83,7 +83,7 @@ extension UpdateInterpreter {
     }
     
     mutating func applyTheme(_ updateThemeData: Api.Update.Cons_updateTheme) {
-        updatedState.updateTheme(TelegramTheme(apiTheme: updateThemeData.theme))
+        updatedState.updateTheme(PhnogramTheme(apiTheme: updateThemeData.theme))
     }
     
     mutating func applyConfig() {

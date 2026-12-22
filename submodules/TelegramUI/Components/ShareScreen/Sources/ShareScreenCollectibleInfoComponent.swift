@@ -12,10 +12,10 @@ import LottieComponent
 final class ShareScreenCollectibleInfoComponent: Component {
     let theme: PresentationTheme
     let strings: PresentationStrings
-    let info: TelegramCollectibleItemInfo
+    let info: PhnogramCollectibleItemInfo
     let openUrl: (String) -> Void
 
-    init(theme: PresentationTheme, strings: PresentationStrings, info: TelegramCollectibleItemInfo, openUrl: @escaping (String) -> Void) {
+    init(theme: PresentationTheme, strings: PresentationStrings, info: PhnogramCollectibleItemInfo, openUrl: @escaping (String) -> Void) {
         self.theme = theme
         self.strings = strings
         self.info = info

@@ -2,7 +2,7 @@ import Foundation
 import Postbox
 import SwiftSignalKit
 
-public func updateNetworkEngineSettings(accountManager: AccountManager<TelegramAccountManagerTypes>, _ f: @escaping (NetworkEngineSettings) -> NetworkEngineSettings) -> Signal<Void, NoError> {
+public func updateNetworkEngineSettings(accountManager: AccountManager<PhnogramAccountManagerTypes>, _ f: @escaping (NetworkEngineSettings) -> NetworkEngineSettings) -> Signal<Void, NoError> {
     return accountManager.transaction { transaction -> Void in
         transaction.updateSharedData(SharedDataKeys.networkEngineSettings, { current in
             let previous = current?.get(NetworkEngineSettings.self) ?? NetworkEngineSettings.defaultSettings
@@ -19,7 +19,7 @@ func networkEngineStateBuild(appVersion: String, bundleVersion: String? = nil) -
 }
 
 /// The live accounts: every record except the logged-out ones (`keepingServerFlags(of:)` says whose flags count).
-func networkEngineLiveAccountIds(records: [AccountRecord<TelegramAccountManagerTypes.Attribute>]) -> Set<Int64> {
+func networkEngineLiveAccountIds(records: [AccountRecord<PhnogramAccountManagerTypes.Attribute>]) -> Set<Int64> {
     var accountIds = Set<Int64>()
     for record in records {
         let loggedOut = record.attributes.contains(where: { attribute in
@@ -49,7 +49,7 @@ struct NetworkEngineInputs {
     }
 }
 
-func networkEngineInputs(transaction: AccountManagerModifier<TelegramAccountManagerTypes>) -> NetworkEngineInputs {
+func networkEngineInputs(transaction: AccountManagerModifier<PhnogramAccountManagerTypes>) -> NetworkEngineInputs {
     let state = transaction.getSharedData(SharedDataKeys.networkEngineState)?.get(NetworkEngineState.self)
     return NetworkEngineInputs(
         settings: transaction.getSharedData(SharedDataKeys.networkEngineSettings)?.get(NetworkEngineSettings.self),
@@ -59,14 +59,14 @@ func networkEngineInputs(transaction: AccountManagerModifier<TelegramAccountMana
 
 /// The shared state as it changes, pruned against the accounts still there as
 /// `networkEngineInputs(transaction:)` prunes it.
-func networkEngineStateView(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<NetworkEngineState?, NoError> {
+func networkEngineStateView(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<NetworkEngineState?, NoError> {
     return combineLatest(accountManager.sharedData(keys: [SharedDataKeys.networkEngineState]), accountManager.accountRecords())
     |> map { sharedData, view -> NetworkEngineState? in
         return sharedData.entries[SharedDataKeys.networkEngineState]?.get(NetworkEngineState.self)?.keepingServerFlags(of: networkEngineLiveAccountIds(records: view.records))
     }
 }
 
-private func updateNetworkEngineState(transaction: AccountManagerModifier<TelegramAccountManagerTypes>, _ f: (NetworkEngineState) -> NetworkEngineState) -> NetworkEngineState {
+private func updateNetworkEngineState(transaction: AccountManagerModifier<PhnogramAccountManagerTypes>, _ f: (NetworkEngineState) -> NetworkEngineState) -> NetworkEngineState {
     var result = NetworkEngineState()
     transaction.updateSharedData(SharedDataKeys.networkEngineState, { current in
         let previous = current?.get(NetworkEngineState.self) ?? NetworkEngineState()
@@ -80,7 +80,7 @@ private func updateNetworkEngineState(transaction: AccountManagerModifier<Telegr
 }
 
 /// What `help.getAppConfig` just told a production account (`managedAppConfigurationUpdates`).
-func updateNetworkEngineServerFlag(accountManager: AccountManager<TelegramAccountManagerTypes>, accountId: AccountRecordId, rustDisabled: Bool, appVersion: String) -> Signal<Void, NoError> {
+func updateNetworkEngineServerFlag(accountManager: AccountManager<PhnogramAccountManagerTypes>, accountId: AccountRecordId, rustDisabled: Bool, appVersion: String) -> Signal<Void, NoError> {
     let build = networkEngineStateBuild(appVersion: appVersion)
     return accountManager.transaction { transaction -> Void in
         let accountIds = networkEngineLiveAccountIds(records: transaction.getRecords())
@@ -97,7 +97,7 @@ func updateNetworkEngineServerFlag(accountManager: AccountManager<TelegramAccoun
 /// MtProtoKit. `appVersion` is `NetworkInitializationArguments.appVersion`; `crashedBundleVersion` is
 /// the crashed run's `CFBundleVersion` (recorded with the marker): a crash of another build than this
 /// one is ignored. Returns whether the engine is now off locally for this build.
-public func recordRustEngineCrash(accountManager: AccountManager<TelegramAccountManagerTypes>, appVersion: String, crashedBundleVersion: String, timestamp: Int32) -> Signal<Bool, NoError> {
+public func recordRustEngineCrash(accountManager: AccountManager<PhnogramAccountManagerTypes>, appVersion: String, crashedBundleVersion: String, timestamp: Int32) -> Signal<Bool, NoError> {
     let build = networkEngineStateBuild(appVersion: appVersion)
     let crashedBuild = networkEngineStateBuild(appVersion: appVersion, bundleVersion: crashedBundleVersion)
     return accountManager.transaction { transaction -> Bool in

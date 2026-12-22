@@ -12,7 +12,7 @@ import NewsFeedSupport
 /// enough for the three-line limit) and reads its parts. The content is never shown.
 public func newsFeedSkeletonRowLayout(context: AccountContext, theme: PresentationTheme, strings: PresentationStrings, dateTimeFormat: PresentationDateTimeFormat, nameDisplayOrder: PresentationPersonNameOrder, width: CGFloat) -> NewsSkeletonModelRow {
     let peerId = EnginePeer.Id(namespace: Namespaces.Peer.CloudChannel, id: EnginePeer.Id.Id._internalFromInt64Value(1))
-    let peer = EnginePeer.channel(TelegramChannel(
+    let peer = EnginePeer.channel(PhnogramChannel(
         id: peerId,
         accessHash: nil,
         title: "Channel Name News",
@@ -21,7 +21,7 @@ public func newsFeedSkeletonRowLayout(context: AccountContext, theme: Presentati
         creationDate: 0,
         version: 0,
         participationStatus: .member,
-        info: .broadcast(TelegramChannelBroadcastInfo(flags: [])),
+        info: .broadcast(PhnogramChannelBroadcastInfo(flags: [])),
         flags: [],
         restrictionInfo: nil,
         adminRights: nil,

@@ -86,7 +86,7 @@ public func parseSecureIdUrl(_ url: URL) -> ParsedSecureIdUrl? {
     
     let valid: Bool
     if url.host == "resolve" {
-        if domain == "telegrampassport" {
+        if domain == "phnogrampassport" {
             valid = true
         } else {
             valid = false
@@ -225,7 +225,7 @@ private func makeInternalUrlHandler(
 }
 
 private let internetSchemes: [String] = ["http", "https"]
-private let telegramMeHosts: [String] = ["phog.live"]
+private let phnogramMeHosts: [String] = ["phog.live"]
 
 private func handleInternetUrl(
     parsedUrl: URL,
@@ -245,12 +245,12 @@ private func handleInternetUrl(
     }
     
     if isInternetUrl {
-        if let host = parsedUrl.host, telegramMeHosts.contains(host) {
+        if let host = parsedUrl.host, phnogramMeHosts.contains(host) {
             handleInternalUrl(parsedUrl.absoluteString)
         } else {
             let settings = combineLatest(
                 context.sharedContext.accountManager.sharedData(keys: [ApplicationSpecificSharedDataKeys.webBrowserSettings]),
-                context.engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.webBrowserSettings))
+                context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.webBrowserSettings))
             )
             |> take(1)
             |> map { sharedData, accountSettingsEntry -> (WebBrowserSettings, AccountWebBrowserSettings) in
@@ -352,7 +352,7 @@ private func appendQueryItems(to base: String, items: [URLQueryItem]) -> String 
     return base + separator + query
 }
 
-private func makeTelegramUrl(_ path: String, queryItems: [URLQueryItem] = []) -> String {
+private func makePhnogramUrl(_ path: String, queryItems: [URLQueryItem] = []) -> String {
     return appendQueryItems(to: "https://phog.live\(path)", items: queryItems)
 }
 
@@ -475,23 +475,23 @@ private func openCheckedExternalUrl(context: AccountContext, urlContext: OpenURL
                     }
                 case "join":
                     if let invite = params["invite"] {
-                        convertedUrl = makeTelegramUrl("/joinchat/\(invite)")
+                        convertedUrl = makePhnogramUrl("/joinchat/\(invite)")
                     }
                 case "addstickers":
                     if let set = params["set"] {
-                        convertedUrl = makeTelegramUrl("/addstickers/\(set)")
+                        convertedUrl = makePhnogramUrl("/addstickers/\(set)")
                     }
                 case "addemoji":
                     if let set = params["set"] {
-                        convertedUrl = makeTelegramUrl("/addemoji/\(set)")
+                        convertedUrl = makePhnogramUrl("/addemoji/\(set)")
                     }
                 case "invoice":
                     if let slug = params["slug"] {
-                        convertedUrl = makeTelegramUrl("/invoice/\(slug)")
+                        convertedUrl = makePhnogramUrl("/invoice/\(slug)")
                     }
                 case "setlanguage":
                     if let lang = params["lang"] {
-                        convertedUrl = makeTelegramUrl("/setlanguage/\(lang)")
+                        convertedUrl = makePhnogramUrl("/setlanguage/\(lang)")
                     }
                 case "msg":
                     let sharePhoneNumber = params["to"]
@@ -506,14 +506,14 @@ private func openCheckedExternalUrl(context: AccountContext, urlContext: OpenURL
                         if let shareText = params["text"] {
                             queryItems.append(URLQueryItem(name: "text", value: shareText))
                         }
-                        convertedUrl = makeTelegramUrl("/share/url", queryItems: queryItems)
+                        convertedUrl = makePhnogramUrl("/share/url", queryItems: queryItems)
                     }
                 case "webproxy":
                     // A WEB relay has no port (always 443) and no user/pass, so it cannot
                     // reuse the socks/proxy conversion below without being read back as .mtp.
                     // `host` is a legacy input alias for `server`.
                     if let server = params["server"] ?? params["host"], !server.isEmpty, let secret = params["secret"], !secret.isEmpty {
-                        convertedUrl = makeTelegramUrl("/webproxy", queryItems: [
+                        convertedUrl = makePhnogramUrl("/webproxy", queryItems: [
                             URLQueryItem(name: "server", value: server),
                             URLQueryItem(name: "secret", value: secret)
                         ])
@@ -543,7 +543,7 @@ private func openCheckedExternalUrl(context: AccountContext, urlContext: OpenURL
                         if let secretHost {
                             queryItems.append(URLQueryItem(name: "host", value: secretHost))
                         }
-                        convertedUrl = makeTelegramUrl("/proxy", queryItems: queryItems)
+                        convertedUrl = makePhnogramUrl("/proxy", queryItems: queryItems)
                     }
                 case "passport", "oauth", "resolve":
                     if isOAuthUrl(parsedUrl) {
@@ -570,7 +570,7 @@ private func openCheckedExternalUrl(context: AccountContext, urlContext: OpenURL
                     }
                 case "user":
                     if let idValue = params["id"].flatMap(Int64.init), idValue > 0 {
-                        let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: EnginePeer.Id.Id._internalFromInt64Value(idValue))))
+                        let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: EnginePeer.Id.Id._internalFromInt64Value(idValue))))
                         |> deliverOnMainQueue).startStandalone(next: { peer in
                             if let peer = peer, let controller = context.sharedContext.makePeerInfoController(
                                 context: context,
@@ -599,7 +599,7 @@ private func openCheckedExternalUrl(context: AccountContext, urlContext: OpenURL
                         return
                     }
                     if let code = params["code"] {
-                        convertedUrl = makeTelegramUrl("/login/\(code)")
+                        convertedUrl = makePhnogramUrl("/login/\(code)")
                     }
                 case "contact":
                     if let token = params["token"] {
@@ -607,7 +607,7 @@ private func openCheckedExternalUrl(context: AccountContext, urlContext: OpenURL
                         if let noPaidMessagesToken = params["free"], !noPaidMessagesToken.isEmpty {
                             queryItems.append(URLQueryItem(name: "free", value: noPaidMessagesToken))
                         }
-                        convertedUrl = makeTelegramUrl("/contact/\(token)", queryItems: queryItems)
+                        convertedUrl = makePhnogramUrl("/contact/\(token)", queryItems: queryItems)
                     }
                 case "confirmphone":
                     if let phone = params["phone"], let hash = params["hash"] {
@@ -615,7 +615,7 @@ private func openCheckedExternalUrl(context: AccountContext, urlContext: OpenURL
                             URLQueryItem(name: "phone", value: phone),
                             URLQueryItem(name: "hash", value: hash)
                         ]
-                        convertedUrl = makeTelegramUrl("/confirmphone", queryItems: queryItems)
+                        convertedUrl = makePhnogramUrl("/confirmphone", queryItems: queryItems)
                     }
                 case "bg":
                     var parameter: String?
@@ -634,19 +634,19 @@ private func openCheckedExternalUrl(context: AccountContext, urlContext: OpenURL
                         }
                     }
                     if let parameter = parameter {
-                        convertedUrl = makeTelegramUrl("/bg/\(parameter)", queryItems: queryItems)
+                        convertedUrl = makePhnogramUrl("/bg/\(parameter)", queryItems: queryItems)
                     }
                 case "addtheme":
                     if let parameter = params["slug"] {
-                        convertedUrl = makeTelegramUrl("/addtheme/\(parameter)")
+                        convertedUrl = makePhnogramUrl("/addtheme/\(parameter)")
                     }
                 case "nft":
                     if let slug = params["slug"] {
-                        convertedUrl = makeTelegramUrl("/nft/\(slug)")
+                        convertedUrl = makePhnogramUrl("/nft/\(slug)")
                     }
                 case "stargift_auction":
                     if let slug = params["slug"] {
-                        convertedUrl = makeTelegramUrl("/auction/\(slug)")
+                        convertedUrl = makePhnogramUrl("/auction/\(slug)")
                     }
                 case "privatepost":
                     let channelId = params["channel"].flatMap(Int64.init)
@@ -656,21 +656,21 @@ private func openCheckedExternalUrl(context: AccountContext, urlContext: OpenURL
                     if let channelId {
                         if let postId {
                             if let threadId {
-                                convertedUrl = makeTelegramUrl("/c/\(channelId)/\(threadId)/\(postId)")
+                                convertedUrl = makePhnogramUrl("/c/\(channelId)/\(threadId)/\(postId)")
                             } else {
-                                convertedUrl = makeTelegramUrl("/c/\(channelId)/\(postId)")
+                                convertedUrl = makePhnogramUrl("/c/\(channelId)/\(postId)")
                             }
                         } else if let threadId {
-                            convertedUrl = makeTelegramUrl("/c/\(channelId)/\(threadId)")
+                            convertedUrl = makePhnogramUrl("/c/\(channelId)/\(threadId)")
                         }
                     }
                 case "giftcode":
                     if let slug = params["slug"] {
-                        convertedUrl = makeTelegramUrl("/giftcode/\(slug)")
+                        convertedUrl = makePhnogramUrl("/giftcode/\(slug)")
                     }
                 case "message":
                     if let parameter = params["slug"] {
-                        convertedUrl = makeTelegramUrl("/m/\(parameter)")
+                        convertedUrl = makePhnogramUrl("/m/\(parameter)")
                     }
                 case "premium_offer":
                     let reference = params["ref"]
@@ -688,17 +688,17 @@ private func openCheckedExternalUrl(context: AccountContext, urlContext: OpenURL
                     }
                 case "addlist":
                     if let slug = params["slug"] {
-                        convertedUrl = makeTelegramUrl("/addlist/\(slug)")
+                        convertedUrl = makePhnogramUrl("/addlist/\(slug)")
                     }
                 case "boost":
                     if let domain = params["domain"] {
-                        convertedUrl = makeTelegramUrl("/\(domain)", queryItems: [URLQueryItem(name: "boost", value: nil)])
+                        convertedUrl = makePhnogramUrl("/\(domain)", queryItems: [URLQueryItem(name: "boost", value: nil)])
                     } else if let channel = params["channel"].flatMap(Int64.init) {
-                        convertedUrl = makeTelegramUrl("/c/\(channel)", queryItems: [URLQueryItem(name: "boost", value: nil)])
+                        convertedUrl = makePhnogramUrl("/c/\(channel)", queryItems: [URLQueryItem(name: "boost", value: nil)])
                     }
                 case "call":
                     if let slug = params["slug"] {
-                        convertedUrl = makeTelegramUrl("/call/\(slug)")
+                        convertedUrl = makePhnogramUrl("/call/\(slug)")
                     }
                 case "sharestory":
                     if let session = params["session"].flatMap(Int64.init) {
@@ -733,7 +733,7 @@ private func openCheckedExternalUrl(context: AccountContext, urlContext: OpenURL
                     }
                 case "textStyle":
                     if let slug = params["slug"] {
-                        convertedUrl = makeTelegramUrl("/addstyle/\(slug)")
+                        convertedUrl = makePhnogramUrl("/addstyle/\(slug)")
                     }
                 default:
                     break
@@ -846,7 +846,7 @@ private func openCheckedExternalUrl(context: AccountContext, urlContext: OpenURL
                         if let noPaidMessagesToken {
                             queryItems.append(URLQueryItem(name: "free", value: noPaidMessagesToken))
                         }
-                        convertedUrl = makeTelegramUrl("/+\(phone)", queryItems: queryItems)
+                        convertedUrl = makePhnogramUrl("/+\(phone)", queryItems: queryItems)
                     } else if let domain = domain {
                         var path = "/\(domain)"
                         if let appName {
@@ -912,7 +912,7 @@ private func openCheckedExternalUrl(context: AccountContext, urlContext: OpenURL
                             queryItems.append(URLQueryItem(name: "free", value: noPaidMessagesToken))
                         }
                         
-                        convertedUrl = makeTelegramUrl(path, queryItems: queryItems)
+                        convertedUrl = makePhnogramUrl(path, queryItems: queryItems)
                     }
                 }
             } else {
@@ -1062,10 +1062,10 @@ private func openCheckedExternalUrl(context: AccountContext, urlContext: OpenURL
     }
     
     if let scheme = parsedUrl.scheme, internetSchemes.contains(scheme) {
-        if let host = parsedUrl.host, telegramMeHosts.contains(host) {
+        if let host = parsedUrl.host, phnogramMeHosts.contains(host) {
             continueHandling()
         } else {
-            if isTelegramWebShortLink(parsedUrl.absoluteString) {
+            if isPhnogramWebShortLink(parsedUrl.absoluteString) {
                 handleInternetUrl(
                     parsedUrl: parsedUrl,
                     originalUrl: url,
@@ -1077,7 +1077,7 @@ private func openCheckedExternalUrl(context: AccountContext, urlContext: OpenURL
             } else if isTelegraPhLink(parsedUrl.absoluteString) {
                 continueHandling()
             } else {
-                context.sharedContext.applicationBindings.openUniversalUrl(url, TelegramApplicationOpenUrlCompletion(completion: { success in
+                context.sharedContext.applicationBindings.openUniversalUrl(url, PhnogramApplicationOpenUrlCompletion(completion: { success in
                     if !success {
                         continueHandling()
                     }

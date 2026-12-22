@@ -4,59 +4,59 @@ import Postbox
 internal import TelegramApi
 
 
-func telegramMediaWebpageAttributeFromApiWebpageAttribute(_ attribute: Api.WebPageAttribute) -> TelegramMediaWebpageAttribute? {
+func phnogramMediaWebpageAttributeFromApiWebpageAttribute(_ attribute: Api.WebPageAttribute) -> PhnogramMediaWebpageAttribute? {
     switch attribute {
     case let .webPageAttributeTheme(webPageAttributeThemeData):
         let (_, documents, settings) = (webPageAttributeThemeData.flags, webPageAttributeThemeData.documents, webPageAttributeThemeData.settings)
-        var files: [TelegramMediaFile] = []
+        var files: [PhnogramMediaFile] = []
         if let documents = documents {
-            files = documents.compactMap { telegramMediaFileFromApiDocument($0, altDocuments: []) }
+            files = documents.compactMap { phnogramMediaFileFromApiDocument($0, altDocuments: []) }
         }
-        return .theme(TelegraMediaWebpageThemeAttribute(files: files, settings: settings.flatMap { TelegramThemeSettings(apiThemeSettings: $0) }))
+        return .theme(TelegraMediaWebpageThemeAttribute(files: files, settings: settings.flatMap { PhnogramThemeSettings(apiThemeSettings: $0) }))
     case let .webPageAttributeStickerSet(webPageAttributeStickerSetData):
         let (apiFlags, stickers) = (webPageAttributeStickerSetData.flags, webPageAttributeStickerSetData.stickers)
-        var flags = TelegramMediaWebpageStickerPackAttribute.Flags()
+        var flags = PhnogramMediaWebpageStickerPackAttribute.Flags()
         if (apiFlags & (1 << 0)) != 0 {
             flags.insert(.isEmoji)
         }
         if (apiFlags & (1 << 1)) != 0 {
             flags.insert(.isTemplate)
         }
-        var files: [TelegramMediaFile] = []
-        files = stickers.compactMap { telegramMediaFileFromApiDocument($0, altDocuments: []) }
-        return .stickerPack(TelegramMediaWebpageStickerPackAttribute(flags: flags, files: files))
+        var files: [PhnogramMediaFile] = []
+        files = stickers.compactMap { phnogramMediaFileFromApiDocument($0, altDocuments: []) }
+        return .stickerPack(PhnogramMediaWebpageStickerPackAttribute(flags: flags, files: files))
     case let .webPageAttributeUniqueStarGift(webPageAttributeUniqueStarGiftData):
         let gift = webPageAttributeUniqueStarGiftData.gift
         if let starGift = StarGift(apiStarGift: gift) {
-            return .starGift(TelegramMediaWebpageStarGiftAttribute(gift: starGift))
+            return .starGift(PhnogramMediaWebpageStarGiftAttribute(gift: starGift))
         }
         return nil
     case let .webPageAttributeStarGiftCollection(webPageAttributeStarGiftCollectionData):
         let icons = webPageAttributeStarGiftCollectionData.icons
-        var files: [TelegramMediaFile] = []
-        files = icons.compactMap { telegramMediaFileFromApiDocument($0, altDocuments: []) }
-        return .giftCollection(TelegramMediaWebpageGiftCollectionAttribute(files: files))
+        var files: [PhnogramMediaFile] = []
+        files = icons.compactMap { phnogramMediaFileFromApiDocument($0, altDocuments: []) }
+        return .giftCollection(PhnogramMediaWebpageGiftCollectionAttribute(files: files))
     case let .webPageAttributeStarGiftAuction(webPageAttributeStarGiftAuctionData):
         let (apiGift, endDate) = (webPageAttributeStarGiftAuctionData.gift, webPageAttributeStarGiftAuctionData.endDate)
         guard let gift = StarGift(apiStarGift: apiGift) else {
             return nil
         }
-        return .giftAuction(TelegramMediaWebpageGiftAuctionAttribute(gift: gift, endDate: endDate))
+        return .giftAuction(PhnogramMediaWebpageGiftAuctionAttribute(gift: gift, endDate: endDate))
     case .webPageAttributeStory:
         return nil
     case let .webPageAttributeAiComposeTone(webPageAttributeAiComposeTone):
-        return .aiTextStyle(TelegramMediaWebpageAITextStyleAttribute(emojiFileId: webPageAttributeAiComposeTone.emojiId))
+        return .aiTextStyle(PhnogramMediaWebpageAITextStyleAttribute(emojiFileId: webPageAttributeAiComposeTone.emojiId))
     }
 }
 
-func telegramMediaWebpageFromApiWebpage(_ webpage: Api.WebPage) -> TelegramMediaWebpage? {
+func phnogramMediaWebpageFromApiWebpage(_ webpage: Api.WebPage) -> PhnogramMediaWebpage? {
     switch webpage {
         case .webPageNotModified:
             return nil
         case let .webPagePending(webPagePendingData):
             let (flags, id, url, date) = (webPagePendingData.flags, webPagePendingData.id, webPagePendingData.url, webPagePendingData.date)
             let _ = flags
-            return TelegramMediaWebpage(webpageId: MediaId(namespace: Namespaces.Media.CloudWebpage, id: id), content: .Pending(date, url))
+            return PhnogramMediaWebpage(webpageId: MediaId(namespace: Namespaces.Media.CloudWebpage, id: id), content: .Pending(date, url))
         case let .webPage(webPageData):
             let (flags, id, url, displayUrl, hash, type, siteName, title, description, photo, embedUrl, embedType, embedWidth, embedHeight, duration, author, document, cachedPage, attributes) = (webPageData.flags, webPageData.id, webPageData.url, webPageData.displayUrl, webPageData.hash, webPageData.type, webPageData.siteName, webPageData.title, webPageData.description, webPageData.photo, webPageData.embedUrl, webPageData.embedType, webPageData.embedWidth, webPageData.embedHeight, webPageData.duration, webPageData.author, webPageData.document, webPageData.cachedPage, webPageData.attributes)
             var embedSize: PixelDimensions?
@@ -67,22 +67,22 @@ func telegramMediaWebpageFromApiWebpage(_ webpage: Api.WebPage) -> TelegramMedia
             if let duration = duration {
                 webpageDuration = Int(duration)
             }
-            var image: TelegramMediaImage?
+            var image: PhnogramMediaImage?
             if let photo = photo {
-                image = telegramMediaImageFromApiPhoto(photo)
+                image = phnogramMediaImageFromApiPhoto(photo)
             }
-            var file: TelegramMediaFile?
+            var file: PhnogramMediaFile?
             if let document = document {
-                file = telegramMediaFileFromApiDocument(document, altDocuments: [])
+                file = phnogramMediaFileFromApiDocument(document, altDocuments: [])
             }
-            var story: TelegramMediaStory?
-            var webpageAttributes: [TelegramMediaWebpageAttribute] = []
+            var story: PhnogramMediaStory?
+            var webpageAttributes: [PhnogramMediaWebpageAttribute] = []
             if let attributes = attributes {
-                webpageAttributes = attributes.compactMap(telegramMediaWebpageAttributeFromApiWebpageAttribute)
+                webpageAttributes = attributes.compactMap(phnogramMediaWebpageAttributeFromApiWebpageAttribute)
                 for attribute in attributes {
                     if case let .webPageAttributeStory(webPageAttributeStoryData) = attribute {
                         let (_, peerId, id, _) = (webPageAttributeStoryData.flags, webPageAttributeStoryData.peer, webPageAttributeStoryData.id, webPageAttributeStoryData.story)
-                        story = TelegramMediaStory(storyId: StoryId(peerId: peerId.peerId, id: id), isMention: false)
+                        story = PhnogramMediaStory(storyId: StoryId(peerId: peerId.peerId, id: id), isMention: false)
                     }
                 }
             }
@@ -95,7 +95,7 @@ func telegramMediaWebpageFromApiWebpage(_ webpage: Api.WebPage) -> TelegramMedia
             let isMediaLargeByDefault = (flags & (1 << 13)) != 0
             let imageIsVideoCover = (flags & (1 << 14)) != 0
 
-            return TelegramMediaWebpage(webpageId: MediaId(namespace: Namespaces.Media.CloudWebpage, id: id), content: .Loaded(TelegramMediaWebpageLoadedContent(url: url, displayUrl: displayUrl, hash: hash, type: type, websiteName: siteName, title: title, text: description, embedUrl: embedUrl, embedType: embedType, embedSize: embedSize, duration: webpageDuration, author: author, isMediaLargeByDefault: isMediaLargeByDefault, imageIsVideoCover: imageIsVideoCover, image: image, file: file, story: story, attributes: webpageAttributes, instantPage: instantPage)))
+            return PhnogramMediaWebpage(webpageId: MediaId(namespace: Namespaces.Media.CloudWebpage, id: id), content: .Loaded(PhnogramMediaWebpageLoadedContent(url: url, displayUrl: displayUrl, hash: hash, type: type, websiteName: siteName, title: title, text: description, embedUrl: embedUrl, embedType: embedType, embedSize: embedSize, duration: webpageDuration, author: author, isMediaLargeByDefault: isMediaLargeByDefault, imageIsVideoCover: imageIsVideoCover, image: image, file: file, story: story, attributes: webpageAttributes, instantPage: instantPage)))
         case .webPageEmpty:
             return nil
     }

@@ -11,20 +11,20 @@ final class ChatMessageCopyLinkTests: XCTestCase {
     private let directMessagesId: Int64 = 101
     private let user = makeUser(id: 2)
 
-    private func makeMainChannel(flags: TelegramChannelFlags = TelegramChannelFlags(), adminRights: TelegramChatAdminRightsFlags? = nil) -> TelegramChannel {
+    private func makeMainChannel(flags: PhnogramChannelFlags = PhnogramChannelFlags(), adminRights: PhnogramChatAdminRightsFlags? = nil) -> PhnogramChannel {
         return makeChannel(
             id: self.mainChannelId,
-            info: .broadcast(TelegramChannelBroadcastInfo(flags: TelegramChannelBroadcastFlags())),
+            info: .broadcast(PhnogramChannelBroadcastInfo(flags: PhnogramChannelBroadcastFlags())),
             flags: flags,
-            adminRights: adminRights.flatMap { TelegramChatAdminRights(rights: $0) },
+            adminRights: adminRights.flatMap { PhnogramChatAdminRights(rights: $0) },
             linkedMonoforumId: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(self.directMessagesId))
         )
     }
 
-    private func makeDirectMessages() -> TelegramChannel {
+    private func makeDirectMessages() -> PhnogramChannel {
         return makeChannel(
             id: self.directMessagesId,
-            info: .group(TelegramChannelGroupInfo(flags: TelegramChannelGroupFlags())),
+            info: .group(PhnogramChannelGroupInfo(flags: PhnogramChannelGroupFlags())),
             flags: [.isMonoforum],
             linkedMonoforumId: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(self.mainChannelId))
         )
@@ -32,7 +32,7 @@ final class ChatMessageCopyLinkTests: XCTestCase {
 
     /// A message a user sent to the channel's direct messages, as an admin's history renders it: the
     /// main channel is among the message's peers, because it is the chat's associated peer.
-    private func makeReceivedMessage(mainChannel: TelegramChannel?, media: [Media] = []) -> Message {
+    private func makeReceivedMessage(mainChannel: PhnogramChannel?, media: [Media] = []) -> Message {
         return makeMessage(peer: self.makeDirectMessages(), author: self.user, media: media, extraPeers: mainChannel.flatMap { [$0] } ?? [])
     }
 
@@ -53,7 +53,7 @@ final class ChatMessageCopyLinkTests: XCTestCase {
     }
 
     func testServiceMessageHasNoLink() {
-        let action = TelegramMediaAction(action: .historyCleared)
+        let action = PhnogramMediaAction(action: .historyCleared)
         let message = makeMessage(peer: makeGroupChannel(id: 50), author: self.user, media: [action])
         XCTAssertNil(chatMessageCopyLinkKind(message: message))
     }
@@ -85,7 +85,7 @@ final class ChatMessageCopyLinkTests: XCTestCase {
     }
 
     func testDirectMessagesServiceMessageHasNoLink() {
-        let action = TelegramMediaAction(action: .historyCleared)
+        let action = PhnogramMediaAction(action: .historyCleared)
         let message = self.makeReceivedMessage(mainChannel: self.makeMainChannel(adminRights: [.canManageDirect]), media: [action])
         XCTAssertNil(chatMessageCopyLinkKind(message: message))
     }

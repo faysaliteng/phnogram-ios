@@ -43,8 +43,8 @@
 </div>
 <script>
   // SDK v1: no sendMessage. Navigate opens a maps link (one per tap, confirmed by the client); pushed stops are local
-  // state in localStorage, kept by the client per message. window.TelegramWidget is absent in reference mode.
-  const tw = window.TelegramWidget, KEY = 'tbilisi-saturday';
+  // state in localStorage, kept by the client per message. window.PhnogramWidget is absent in reference mode.
+  const tw = window.PhnogramWidget, KEY = 'tbilisi-saturday';
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const STOPS = [
     { t: 9 * 60 + 30, ttl: 'Breakfast at Stamba', q: 'Stamba, Kostava 14', meta: 'Kostava 14 · booked, table 6', ic: '☕', c: '#ff9500', more: 'Khachapuri and the good filter coffee. Ask for the courtyard.' },

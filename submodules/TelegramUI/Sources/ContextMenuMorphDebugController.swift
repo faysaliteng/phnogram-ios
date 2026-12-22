@@ -8,7 +8,7 @@ import ContextUI
 import TelegramPresentationData
 import SwiftSignalKit
 
-/// An account-free, opt-in integration gallery using the actual Telegram menu stack.
+/// An account-free, opt-in integration gallery using the actual Phnogram menu stack.
 final class ContextMenuMorphDebugController: ViewController {
     private final class Source: ContextReferenceContentSource {
         let button: UIView

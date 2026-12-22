@@ -13,7 +13,7 @@ public enum ManagedDiceAnimationState: Equatable {
     case value(Int32, Bool)
 }
 
-private func animationItem(account: Account, emojis: Signal<[TelegramMediaFile], NoError>, configuration: Signal<InteractiveEmojiConfiguration?, NoError> = .single(nil), emoji: String, value: Int32?, immediate: Bool = false, roll: Bool = false, loop: Bool = false, successCallback: (() -> Void)? = nil) -> Signal<ManagedAnimationItem?, NoError> {
+private func animationItem(account: Account, emojis: Signal<[PhnogramMediaFile], NoError>, configuration: Signal<InteractiveEmojiConfiguration?, NoError> = .single(nil), emoji: String, value: Int32?, immediate: Bool = false, roll: Bool = false, loop: Bool = false, successCallback: (() -> Void)? = nil) -> Signal<ManagedAnimationItem?, NoError> {
     return combineLatest(emojis, configuration)
     |> mapToSignal { diceEmojis, configuration -> Signal<ManagedAnimationItem?, NoError> in
         if let value = value, value >= diceEmojis.count {
@@ -27,7 +27,7 @@ private func animationItem(account: Account, emojis: Signal<[TelegramMediaFile],
             callbacks.append((success.frame, successCallback))
         }
         
-        if let _ = TelegramEngine(account: account).resources.completedResourcePath(id: EngineMediaResource.Id(file.resource.id)) {
+        if let _ = PhnogramEngine(account: account).resources.completedResourcePath(id: EngineMediaResource.Id(file.resource.id)) {
             if immediate {
                 return .single(ManagedAnimationItem(source: .resource(account, EngineMediaResource(file.resource)), frames: .still(.end), duration: 0))
             } else {
@@ -63,7 +63,7 @@ private func animationItem(account: Account, emojis: Signal<[TelegramMediaFile],
     }
 }
 
-private func rollingAnimationItem(account: Account, emojis: Signal<[TelegramMediaFile], NoError>, emoji: String) -> Signal<ManagedAnimationItem?, NoError> {
+private func rollingAnimationItem(account: Account, emojis: Signal<[PhnogramMediaFile], NoError>, emoji: String) -> Signal<ManagedAnimationItem?, NoError> {
     switch emoji {
         case "🎲":
             return .single(ManagedAnimationItem(source: .local("Dice_Rolling"), loop: true))
@@ -128,7 +128,7 @@ public final class ManagedDiceAnimationNode: ManagedAnimationNode {
     private let disposable = MetaDisposable()
     
     private let configuration = Promise<InteractiveEmojiConfiguration?>()
-    private let emojis = Promise<[TelegramMediaFile]>()
+    private let emojis = Promise<[PhnogramMediaFile]>()
     
     public var isRolling: Bool {
         return self.diceState == .rolling
@@ -140,16 +140,16 @@ public final class ManagedDiceAnimationNode: ManagedAnimationNode {
         self.context = context
         self.emoji = emoji
         
-        self.configuration.set(self.context.engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.appConfiguration))
+        self.configuration.set(self.context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.appConfiguration))
         |> map { preferencesView -> InteractiveEmojiConfiguration? in
             let appConfiguration: AppConfiguration = preferencesView?.get(AppConfiguration.self) ?? .defaultValue
             return InteractiveEmojiConfiguration.with(appConfiguration: appConfiguration)
         })
         self.emojis.set(context.engine.stickers.loadedStickerPack(reference: .dice(emoji), forceActualized: false)
-        |> mapToSignal { stickerPack -> Signal<[TelegramMediaFile], NoError> in
+        |> mapToSignal { stickerPack -> Signal<[PhnogramMediaFile], NoError> in
             switch stickerPack {
                 case let .result(_, items, _):
-                    var emojiStickers: [TelegramMediaFile] = []
+                    var emojiStickers: [PhnogramMediaFile] = []
                     for item in items {
                         emojiStickers.append(item.file._parse())
                     }

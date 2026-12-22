@@ -19,7 +19,7 @@ func largeEmojiAlertScreen(
     context: AccountContext,
     updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>),
     fitz: String?,
-    file: TelegramMediaFile,
+    file: PhnogramMediaFile,
     enable: @escaping () -> Void
 ) -> AlertScreen {
     let presentationDataSignal = Signal<PresentationData, NoError>.single(updatedPresentationData.initial)
@@ -67,9 +67,9 @@ private final class LargeEmojiAlertComponent: Component {
     let context: AccountContext
     let theme: PresentationTheme
     let fitz: String?
-    let file: TelegramMediaFile
+    let file: PhnogramMediaFile
 
-    init(context: AccountContext, theme: PresentationTheme, fitz: String?, file: TelegramMediaFile) {
+    init(context: AccountContext, theme: PresentationTheme, fitz: String?, file: PhnogramMediaFile) {
         self.context = context
         self.theme = theme
         self.fitz = fitz
@@ -113,14 +113,14 @@ private final class LargeEmojiAlertComponent: Component {
 
 private final class LargeEmojiAlertContentNode: ASDisplayNode {
     private let context: AccountContext
-    private let file: TelegramMediaFile
+    private let file: PhnogramMediaFile
     private let placeholderNode: StickerShimmerEffectNode
     private let imageNode: TransformImageNode
     private let animationNode: AnimatedStickerNode
     private let disposable = MetaDisposable()
     private var animationStarted = false
 
-    init(context: AccountContext, fitz: String?, file: TelegramMediaFile) {
+    init(context: AccountContext, fitz: String?, file: PhnogramMediaFile) {
         self.context = context
         self.file = file
         self.placeholderNode = StickerShimmerEffectNode()

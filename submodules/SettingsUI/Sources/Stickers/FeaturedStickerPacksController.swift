@@ -196,7 +196,7 @@ public func featuredStickerPacksController(context: AccountContext) -> ViewContr
     }))
     
     let stickerPacks = Promise<[EngineRawItemCollectionInfoEntry]>()
-    stickerPacks.set(context.engine.data.subscribe(TelegramEngine.EngineData.Item.ItemCollections.InstalledPackInfos(namespace: Namespaces.ItemCollection.CloudStickerPacks)))
+    stickerPacks.set(context.engine.data.subscribe(PhnogramEngine.EngineData.Item.ItemCollections.InstalledPackInfos(namespace: Namespaces.ItemCollection.CloudStickerPacks)))
     
     let featured = Promise<[FeaturedStickerPackItem]>()
     featured.set(context.account.viewTracker.featuredStickerPacks())

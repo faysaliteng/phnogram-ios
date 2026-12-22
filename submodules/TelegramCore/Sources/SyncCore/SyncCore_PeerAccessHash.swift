@@ -2,7 +2,7 @@ import Foundation
 import FlatBuffers
 import FlatSerialization
 
-public enum TelegramPeerAccessHash: Hashable {
+public enum PhnogramPeerAccessHash: Hashable {
     case personal(Int64)
     case genericPublic(Int64)
     
@@ -15,15 +15,15 @@ public enum TelegramPeerAccessHash: Hashable {
         }
     }
     
-    public init(flatBuffersObject: TelegramCore_TelegramPeerAccessHash) throws {
+    public init(flatBuffersObject: TelegramCore_PhnogramPeerAccessHash) throws {
         switch flatBuffersObject.valueType {
-        case .telegrampeeraccesshashPersonal:
-            guard let personal = flatBuffersObject.value(type: TelegramCore_TelegramPeerAccessHash_Personal.self) else {
+        case .phnogrampeeraccesshashPersonal:
+            guard let personal = flatBuffersObject.value(type: TelegramCore_PhnogramPeerAccessHash_Personal.self) else {
                 throw FlatBuffersError.missingRequiredField()
             }
             self = .personal(personal.accessHash)
-        case .telegrampeeraccesshashGenericpublic:
-            guard let genericPublic = flatBuffersObject.value(type: TelegramCore_TelegramPeerAccessHash_GenericPublic.self) else {
+        case .phnogrampeeraccesshashGenericpublic:
+            guard let genericPublic = flatBuffersObject.value(type: TelegramCore_PhnogramPeerAccessHash_GenericPublic.self) else {
                 throw FlatBuffersError.missingRequiredField()
             }
             self = .genericPublic(genericPublic.accessHash)
@@ -33,25 +33,25 @@ public enum TelegramPeerAccessHash: Hashable {
     }
     
     public func encodeToFlatBuffers(builder: inout FlatBufferBuilder) -> Offset {
-        let valueType: TelegramCore_TelegramPeerAccessHash_Value
+        let valueType: TelegramCore_PhnogramPeerAccessHash_Value
         let valueOffset: Offset
         
         switch self {
         case let .personal(accessHash):
-            valueType = .telegrampeeraccesshashPersonal
-            let start = TelegramCore_TelegramPeerAccessHash_Personal.startTelegramPeerAccessHash_Personal(&builder)
-            TelegramCore_TelegramPeerAccessHash_Personal.add(accessHash: accessHash, &builder)
-            valueOffset = TelegramCore_TelegramPeerAccessHash_Personal.endTelegramPeerAccessHash_Personal(&builder, start: start)
+            valueType = .phnogrampeeraccesshashPersonal
+            let start = TelegramCore_PhnogramPeerAccessHash_Personal.startPhnogramPeerAccessHash_Personal(&builder)
+            TelegramCore_PhnogramPeerAccessHash_Personal.add(accessHash: accessHash, &builder)
+            valueOffset = TelegramCore_PhnogramPeerAccessHash_Personal.endPhnogramPeerAccessHash_Personal(&builder, start: start)
         case let .genericPublic(accessHash):
-            valueType = .telegrampeeraccesshashGenericpublic
-            let start = TelegramCore_TelegramPeerAccessHash_GenericPublic.startTelegramPeerAccessHash_GenericPublic(&builder)
-            TelegramCore_TelegramPeerAccessHash_GenericPublic.add(accessHash: accessHash, &builder)
-            valueOffset = TelegramCore_TelegramPeerAccessHash_GenericPublic.endTelegramPeerAccessHash_GenericPublic(&builder, start: start)
+            valueType = .phnogrampeeraccesshashGenericpublic
+            let start = TelegramCore_PhnogramPeerAccessHash_GenericPublic.startPhnogramPeerAccessHash_GenericPublic(&builder)
+            TelegramCore_PhnogramPeerAccessHash_GenericPublic.add(accessHash: accessHash, &builder)
+            valueOffset = TelegramCore_PhnogramPeerAccessHash_GenericPublic.endPhnogramPeerAccessHash_GenericPublic(&builder, start: start)
         }
         
-        let start = TelegramCore_TelegramPeerAccessHash.startTelegramPeerAccessHash(&builder)
-        TelegramCore_TelegramPeerAccessHash.add(valueType: valueType, &builder)
-        TelegramCore_TelegramPeerAccessHash.add(value: valueOffset, &builder)
-        return TelegramCore_TelegramPeerAccessHash.endTelegramPeerAccessHash(&builder, start: start)
+        let start = TelegramCore_PhnogramPeerAccessHash.startPhnogramPeerAccessHash(&builder)
+        TelegramCore_PhnogramPeerAccessHash.add(valueType: valueType, &builder)
+        TelegramCore_PhnogramPeerAccessHash.add(value: valueOffset, &builder)
+        return TelegramCore_PhnogramPeerAccessHash.endPhnogramPeerAccessHash(&builder, start: start)
     }
 }

@@ -1,6 +1,6 @@
 import Foundation
 
-func makeWebAppTelegramLink(pathFull: String) -> String? {
+func makeWebAppPhnogramLink(pathFull: String) -> String? {
     guard pathFull.hasPrefix("/"), !pathFull.hasPrefix("//") else {
         return nil
     }

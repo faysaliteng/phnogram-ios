@@ -71,7 +71,7 @@ public indirect enum InputMessageContent: Codable, Equatable, Hashable {
     /// A message with a forwarded story. Stories can't be forwarded to secret chats. A story can be forwarded only if story.can_be_forwarded
     case inputMessageStory(InputMessageStory)
 
-    /// A message with a checklist. Checklists can't be sent to secret chats, channel chats and channel direct messages chats; for Telegram Premium users only
+    /// A message with a checklist. Checklists can't be sent to secret chats, channel chats and channel direct messages chats; for Phnogram Premium users only
     case inputMessageChecklist(InputMessageChecklist)
 
     /// A forwarded message
@@ -411,7 +411,7 @@ public struct InputMessagePaidMedia: Codable, Equatable, Hashable {
     /// True, if the caption must be shown above the media; otherwise, the caption must be shown below the media; not supported in secret chats
     public let showCaptionAboveMedia: Bool
 
-    /// The number of Telegram Stars that must be paid to see the media; 1-getOption("paid_media_message_star_count_max")
+    /// The number of Phnogram Stars that must be paid to see the media; 1-getOption("paid_media_message_star_count_max")
     public let starCount: Int64
 
 
@@ -788,7 +788,7 @@ public struct InputMessageInvoice: Codable, Equatable, Hashable {
     /// JSON-encoded data about the invoice, which will be shared with the payment provider
     public let providerData: String
 
-    /// Payment provider token; may be empty for payments in Telegram Stars
+    /// Payment provider token; may be empty for payments in Phnogram Stars
     public let providerToken: String
 
     /// Unique invoice bot deep link parameter for the generation of this invoice. If empty, it would be possible to pay directly from forwards of the invoice message
@@ -955,7 +955,7 @@ public struct InputMessageStory: Codable, Equatable, Hashable {
     }
 }
 
-/// A message with a checklist. Checklists can't be sent to secret chats, channel chats and channel direct messages chats; for Telegram Premium users only
+/// A message with a checklist. Checklists can't be sent to secret chats, channel chats and channel direct messages chats; for Phnogram Premium users only
 public struct InputMessageChecklist: Codable, Equatable, Hashable {
 
     /// The checklist to send

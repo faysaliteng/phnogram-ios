@@ -25,14 +25,14 @@ public struct InstantPageV2Layout {
     /// form the `WebpageReference` for `ImageMediaReference.webPage(...)`. May
     /// be nil for non-webpage-anchored layouts; in that case the lookup proceeds
     /// but no fetch signal can be bound (image view simply isn't created).
-    public let webpage: TelegramMediaWebpage?
+    public let webpage: PhnogramMediaWebpage?
 
     /// Set by `layoutInstantPageV2` when the page contains at least one `.relative` `textDate`.
     /// The minimum refresh period (seconds, >=10) across all relative dates; the rich-data bubble
     /// schedules a timer on it to keep "N minutes ago" fresh. nil => no relative date => no timer.
     public var formattedDateUpdatePeriod: Int32? = nil
 
-    public init(contentSize: CGSize, items: [InstantPageV2LaidOutItem], detailsIndices: [Int], media: [EngineMedia.Id: EngineMedia] = [:], webpage: TelegramMediaWebpage? = nil) {
+    public init(contentSize: CGSize, items: [InstantPageV2LaidOutItem], detailsIndices: [Int], media: [EngineMedia.Id: EngineMedia] = [:], webpage: PhnogramMediaWebpage? = nil) {
         self.contentSize = contentSize
         self.items = items
         self.detailsIndices = detailsIndices
@@ -324,9 +324,9 @@ public struct InstantPageV2ButtonRowItem {
 public struct InstantPageV2DocumentItem {
     public var frame: CGRect
     public let media: InstantPageMedia
-    public let webPage: TelegramMediaWebpage
+    public let webPage: PhnogramMediaWebpage
 
-    public init(frame: CGRect, media: InstantPageMedia, webPage: TelegramMediaWebpage) {
+    public init(frame: CGRect, media: InstantPageMedia, webPage: PhnogramMediaWebpage) {
         self.frame = frame
         self.media = media
         self.webPage = webPage
@@ -353,14 +353,14 @@ public struct InstantPageV2MediaImageItem {
     /// collage's outline.
     public let roundedCorners: CACornerMask
     public let media: InstantPageMedia
-    public let webPage: TelegramMediaWebpage
+    public let webPage: PhnogramMediaWebpage
     public let attributes: [InstantPageImageAttribute]   // always empty for image; kept for symmetry
     public let spoiler: Bool
     /// Aspect-FIT + blurred backdrop (single media, whose frame is height-capped) vs the default
     /// aspect-FILL crop (collage cells). See `InstantPageImageNode.fit`. Default false = crop.
     public let fit: Bool
 
-    public init(frame: CGRect, cornerRadius: CGFloat, roundedCorners: CACornerMask = [.layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMinXMaxYCorner, .layerMaxXMaxYCorner], media: InstantPageMedia, webPage: TelegramMediaWebpage, attributes: [InstantPageImageAttribute], spoiler: Bool = false, fit: Bool = false) {
+    public init(frame: CGRect, cornerRadius: CGFloat, roundedCorners: CACornerMask = [.layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMinXMaxYCorner, .layerMaxXMaxYCorner], media: InstantPageMedia, webPage: PhnogramMediaWebpage, attributes: [InstantPageImageAttribute], spoiler: Bool = false, fit: Bool = false) {
         self.frame = frame
         self.cornerRadius = cornerRadius
         self.roundedCorners = roundedCorners
@@ -375,9 +375,9 @@ public struct InstantPageV2MediaImageItem {
 public struct InstantPageV2MediaAudioItem {
     public var frame: CGRect
     public let media: InstantPageMedia
-    public let webPage: TelegramMediaWebpage
+    public let webPage: PhnogramMediaWebpage
 
-    public init(frame: CGRect, media: InstantPageMedia, webPage: TelegramMediaWebpage) {
+    public init(frame: CGRect, media: InstantPageMedia, webPage: PhnogramMediaWebpage) {
         self.frame = frame
         self.media = media
         self.webPage = webPage
@@ -391,14 +391,14 @@ public struct InstantPageV2MediaVideoItem {
     /// collage's outline.
     public let roundedCorners: CACornerMask
     public let media: InstantPageMedia
-    public let webPage: TelegramMediaWebpage
+    public let webPage: PhnogramMediaWebpage
     public let attributes: [InstantPageImageAttribute]   // always empty
     public let spoiler: Bool
     /// Aspect-FIT + blurred backdrop (single media, whose frame is height-capped) vs the default
     /// aspect-FILL crop (collage cells). See `InstantPageImageNode.fit`. Default false = crop.
     public let fit: Bool
 
-    public init(frame: CGRect, cornerRadius: CGFloat, roundedCorners: CACornerMask = [.layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMinXMaxYCorner, .layerMaxXMaxYCorner], media: InstantPageMedia, webPage: TelegramMediaWebpage, attributes: [InstantPageImageAttribute], spoiler: Bool = false, fit: Bool = false) {
+    public init(frame: CGRect, cornerRadius: CGFloat, roundedCorners: CACornerMask = [.layerMinXMinYCorner, .layerMaxXMinYCorner, .layerMinXMaxYCorner, .layerMaxXMaxYCorner], media: InstantPageMedia, webPage: PhnogramMediaWebpage, attributes: [InstantPageImageAttribute], spoiler: Bool = false, fit: Bool = false) {
         self.frame = frame
         self.cornerRadius = cornerRadius
         self.roundedCorners = roundedCorners
@@ -414,10 +414,10 @@ public struct InstantPageV2MediaMapItem {
     public var frame: CGRect
     public let cornerRadius: CGFloat
     public let media: InstantPageMedia
-    public let webPage: TelegramMediaWebpage
+    public let webPage: PhnogramMediaWebpage
     public let attributes: [InstantPageImageAttribute]   // [InstantPageMapAttribute] with zoom + dimensions
 
-    public init(frame: CGRect, cornerRadius: CGFloat, media: InstantPageMedia, webPage: TelegramMediaWebpage, attributes: [InstantPageImageAttribute]) {
+    public init(frame: CGRect, cornerRadius: CGFloat, media: InstantPageMedia, webPage: PhnogramMediaWebpage, attributes: [InstantPageImageAttribute]) {
         self.frame = frame
         self.cornerRadius = cornerRadius
         self.media = media
@@ -430,10 +430,10 @@ public struct InstantPageV2MediaCoverImageItem {
     public var frame: CGRect
     public let cornerRadius: CGFloat
     public let media: InstantPageMedia                   // media.media == .webpage(synthesized fake webpage with cover image)
-    public let webPage: TelegramMediaWebpage             // the parent IV's webpage (for WebpageReference)
+    public let webPage: PhnogramMediaWebpage             // the parent IV's webpage (for WebpageReference)
     public let attributes: [InstantPageImageAttribute]   // always empty
 
-    public init(frame: CGRect, cornerRadius: CGFloat, media: InstantPageMedia, webPage: TelegramMediaWebpage, attributes: [InstantPageImageAttribute]) {
+    public init(frame: CGRect, cornerRadius: CGFloat, media: InstantPageMedia, webPage: PhnogramMediaWebpage, attributes: [InstantPageImageAttribute]) {
         self.frame = frame
         self.cornerRadius = cornerRadius
         self.media = media
@@ -451,11 +451,11 @@ public struct InstantPageV2MediaPlaceholderItem {
 public struct InstantPageV2SlideshowItem {
     public var frame: CGRect
     public let medias: [InstantPageMedia]
-    public let webPage: TelegramMediaWebpage
+    public let webPage: PhnogramMediaWebpage
     /// Zero inside a container that clips the page (`InstantPageV2ContainerStyle.minimumMediaCornerRadius`).
     public let cornerRadius: CGFloat
 
-    public init(frame: CGRect, medias: [InstantPageMedia], webPage: TelegramMediaWebpage, cornerRadius: CGFloat = 0.0) {
+    public init(frame: CGRect, medias: [InstantPageMedia], webPage: PhnogramMediaWebpage, cornerRadius: CGFloat = 0.0) {
         self.frame = frame
         self.medias = medias
         self.webPage = webPage
@@ -511,7 +511,7 @@ public struct InstantPageV2AnchorItem {
 // MARK: - Public entry points
 
 public func layoutInstantPageV2(
-    webpage: TelegramMediaWebpage,
+    webpage: PhnogramMediaWebpage,
     instantPage: InstantPage,
     userLocation: MediaResourceUserLocation,
     boundingWidth: CGFloat,
@@ -774,7 +774,7 @@ private struct LayoutContext {
     let dateTimeFormat: PresentationDateTimeFormat
     let formatDate: (Int32, MessageTextEntityType.DateTimeFormat) -> String
     let userLocation: MediaResourceUserLocation
-    let webpage: TelegramMediaWebpage
+    let webpage: PhnogramMediaWebpage
     let media: [EngineMedia.Id: EngineMedia]
     let cachedMessageSyntaxHighlight: CachedMessageSyntaxHighlight?
     let rtl: Bool
@@ -1182,7 +1182,7 @@ private func layoutBlock(
             let embedHeight: CGFloat = CGFloat(dimensions?.height ?? 240)
             let naturalSize = CGSize(width: boundingWidth, height: embedHeight)
             let size = PixelDimensions(width: Int32(naturalSize.width), height: Int32(naturalSize.height))
-            let loadedContent = TelegramMediaWebpageLoadedContent(
+            let loadedContent = PhnogramMediaWebpageLoadedContent(
                 url: url,
                 displayUrl: url,
                 hash: 0,
@@ -1203,7 +1203,7 @@ private func layoutBlock(
                 attributes: [],
                 instantPage: nil
             )
-            let coverWebpage = TelegramMediaWebpage(
+            let coverWebpage = PhnogramMediaWebpage(
                 webpageId: EngineMedia.Id(namespace: Namespaces.Media.LocalWebpage, id: -1),
                 content: .Loaded(loadedContent)
             )
@@ -1296,7 +1296,7 @@ private func layoutBlock(
             effectiveDimensions = PixelDimensions(width: 600, height: 300)
         }
         let naturalSize = CGSize(width: CGFloat(effectiveDimensions.width), height: CGFloat(effectiveDimensions.height))
-        let map = TelegramMediaMap(
+        let map = PhnogramMediaMap(
             latitude: latitude,
             longitude: longitude,
             heading: nil,
@@ -4608,7 +4608,7 @@ func layoutTextItem(
                     let x = lowerX < upperX ? lowerX : upperX
                     markedItems.append(InstantPageTextMarkedItem(frame: CGRect(x: workingLineOrigin.x + x, y: workingLineOrigin.y + (lineAscent - fontLineHeight) + delta, width: abs(upperX - lowerX), height: lineHeight), color: color, range: range))
                 }
-                if attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler)] != nil {
+                if attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler)] != nil {
                     let lowerX = floor(CTLineGetOffsetForStringIndex(line, range.location, nil))
                     let upperX = ceil(CTLineGetOffsetForStringIndex(line, range.location + range.length, nil))
                     let x = lowerX < upperX ? lowerX : upperX

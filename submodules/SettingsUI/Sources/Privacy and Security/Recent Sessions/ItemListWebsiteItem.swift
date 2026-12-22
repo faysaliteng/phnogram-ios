@@ -539,7 +539,7 @@ final class ItemListConnectedBotSessionItem: ListViewItem, ItemListItem {
     let systemStyle: ItemListSystemStyle
     let dateTimeFormat: PresentationDateTimeFormat
     let nameDisplayOrder: PresentationPersonNameOrder
-    let bot: TelegramAccountConnectedBot
+    let bot: PhnogramAccountConnectedBot
     let peer: EnginePeer?
     let enabled: Bool
     let sectionId: ItemListSectionId
@@ -551,7 +551,7 @@ final class ItemListConnectedBotSessionItem: ListViewItem, ItemListItem {
         systemStyle: ItemListSystemStyle,
         dateTimeFormat: PresentationDateTimeFormat,
         nameDisplayOrder: PresentationPersonNameOrder,
-        bot: TelegramAccountConnectedBot,
+        bot: PhnogramAccountConnectedBot,
         peer: EnginePeer?,
         enabled: Bool,
         sectionId: ItemListSectionId,

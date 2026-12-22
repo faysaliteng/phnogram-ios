@@ -113,8 +113,8 @@ final class ChatMediaSendLivePhotoTests: XCTestCase {
         super.tearDown()
     }
 
-    private func stickerFile(_ id: Int64, animated: Bool) -> TelegramMediaFile {
-        return TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: id), partialReference: nil, resource: LocalFileMediaResource(fileId: id), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: animated ? "application/x-tgsticker" : "image/webp", size: nil, attributes: [.FileName(fileName: "sticker.tgs")], alternativeRepresentations: [])
+    private func stickerFile(_ id: Int64, animated: Bool) -> PhnogramMediaFile {
+        return PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: id), partialReference: nil, resource: LocalFileMediaResource(fileId: id), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: animated ? "application/x-tgsticker" : "image/webp", size: nil, attributes: [.FileName(fileName: "sticker.tgs")], alternativeRepresentations: [])
     }
 
     private func photoValues() -> MediaEditorValues {
@@ -134,7 +134,7 @@ final class ChatMediaSendLivePhotoTests: XCTestCase {
         return .photo(identifier: id, pixelSize: self.photoSize, thumbnail: nil)
     }
 
-    private func liveItem(_ id: String, mode: ChatMediaSendLivePhotoMode, values: MediaEditorValues? = nil, stickers: [TelegramMediaFile] = [], prepared: Bool = true, duration: Double = 2.5) -> ChatMediaSendItem {
+    private func liveItem(_ id: String, mode: ChatMediaSendLivePhotoMode, values: MediaEditorValues? = nil, stickers: [PhnogramMediaFile] = [], prepared: Bool = true, duration: Double = 2.5) -> ChatMediaSendItem {
         var item = ChatMediaSendItem(uniqueId: id, source: .livePhoto(identifier: id, pixelSize: self.photoSize, mode: mode), values: values, stickers: stickers, options: ChatMediaSendItemOptions(livePhotoLoopOrBounce: mode == .loop || mode == .bounce, isLivePhoto: mode == .live))
         if prepared {
             item.preparedLivePhoto = ChatMediaSendPreparedLivePhoto(video: ChatMediaSendLivePhotoVideo(path: "/tmp/\(id).mov", dimensions: self.videoDimensions, duration: duration), image: livePhotoTestImage(4032, 3024))
@@ -154,7 +154,7 @@ final class ChatMediaSendLivePhotoTests: XCTestCase {
                 XCTFail()
                 return (nil, [], nil, nil)
             }
-            if let image = mediaReference?.media as? TelegramMediaImage {
+            if let image = mediaReference?.media as? PhnogramMediaImage {
                 for representation in image.representations {
                     if let resource = representation.resource as? LocalFileReferenceMediaResource {
                         self.writtenPaths.append(resource.localFilePath)
@@ -165,14 +165,14 @@ final class ChatMediaSendLivePhotoTests: XCTestCase {
         }
     }
 
-    private func decodedValues(_ file: TelegramMediaFile) -> MediaEditorValues? {
+    private func decodedValues(_ file: PhnogramMediaFile) -> MediaEditorValues? {
         guard let resource = file.resource as? LocalFileVideoMediaResource, let adjustments = resource.adjustments else {
             return nil
         }
         return videoMediaResourceEditorValues(adjustments: adjustments, alwaysUseModernPipeline: false, defaultPreset: .compressedMedium).values
     }
 
-    private func videoAttribute(_ file: TelegramMediaFile) -> (duration: Double, size: PixelDimensions, flags: TelegramMediaVideoFlags)? {
+    private func videoAttribute(_ file: PhnogramMediaFile) -> (duration: Double, size: PixelDimensions, flags: PhnogramMediaVideoFlags)? {
         for attribute in file.attributes {
             if case let .Video(duration, size, flags, _, _, _) = attribute {
                 return (duration, size, flags)
@@ -260,7 +260,7 @@ final class ChatMediaSendLivePhotoTests: XCTestCase {
 
         var item = items[0]
         item.preparedLivePhoto = ChatMediaSendPreparedLivePhoto(video: ChatMediaSendLivePhotoVideo(path: "/tmp/l.mov", dimensions: self.videoDimensions, duration: 3.0), image: livePhotoTestImage(4032, 3024))
-        let file = try XCTUnwrap(self.build([item])[0].media as? TelegramMediaFile)
+        let file = try XCTUnwrap(self.build([item])[0].media as? PhnogramMediaFile)
         XCTAssertTrue(file.attributes.contains(where: { if case .Animated = $0 { return true } else { return false } }))
         initializeAccountManagement()
         let values = try XCTUnwrap(self.decodedValues(file))
@@ -277,7 +277,7 @@ final class ChatMediaSendLivePhotoTests: XCTestCase {
         let built = self.build([self.liveItem("l", mode: .live, stickers: [sticker], duration: 2.75)], forceHd: true)
         XCTAssertEqual(built.count, 1)
         XCTAssertEqual(built[0].uniqueId, "l")
-        let image = try XCTUnwrap(built[0].media as? TelegramMediaImage)
+        let image = try XCTUnwrap(built[0].media as? PhnogramMediaImage)
         XCTAssertTrue(image.flags.contains(.isLivePhoto))
         XCTAssertTrue(image.flags.contains(.hasStickers))
         XCTAssertTrue(image.representations.last?.resource is LocalFileReferenceMediaResource)
@@ -312,7 +312,7 @@ final class ChatMediaSendLivePhotoTests: XCTestCase {
         XCTAssertEqual(kinds, ["video"])
 
         let cropped = self.photoValues().withUpdatedCrop(rect: CGRect(x: 0.0, y: 0.0, width: 2016.0, height: 1512.0), rotation: 0.0, orientation: nil, mirroring: false, perspective: .zero)
-        let editedVideo = try XCTUnwrap((self.build([self.liveItem("e", mode: .live, values: cropped)])[0].media as? TelegramMediaImage)?.video)
+        let editedVideo = try XCTUnwrap((self.build([self.liveItem("e", mode: .live, values: cropped)])[0].media as? PhnogramMediaImage)?.video)
         let editedValues = try XCTUnwrap(self.decodedValues(editedVideo))
         XCTAssertEqual(editedValues.originalDimensions, self.videoDimensions)
         XCTAssertEqual(editedValues.cropRect, CGRect(x: 0.0, y: 0.0, width: 960.0, height: 720.0))
@@ -324,7 +324,7 @@ final class ChatMediaSendLivePhotoTests: XCTestCase {
     func testLoopBounceMessageShape() throws {
         for mode in [ChatMediaSendLivePhotoMode.loop, .bounce] {
             let built = self.build([self.liveItem("l", mode: mode, duration: 2.0)], forceHd: true)
-            let file = try XCTUnwrap(built[0].media as? TelegramMediaFile)
+            let file = try XCTUnwrap(built[0].media as? PhnogramMediaFile)
             let resource = try XCTUnwrap(file.resource as? LocalFileVideoMediaResource)
             XCTAssertEqual(resource.paths, ["/tmp/l.mov"])
             let values = try XCTUnwrap(self.decodedValues(file))
@@ -379,7 +379,7 @@ final class ChatMediaSendLivePhotoTests: XCTestCase {
         XCTAssertEqual(preparer.requestedIds.sorted(), ["l1", "l2"])
         XCTAssertEqual(result.droppedUniqueIds, ["l2"])
         XCTAssertEqual(result.messages.map { $0.uniqueId }, ["l1"])
-        guard case let .message(_, _, _, mediaReference, _, _, _, _, _, _) = result.messages[0].message, let image = mediaReference?.media as? TelegramMediaImage else {
+        guard case let .message(_, _, _, mediaReference, _, _, _, _, _, _) = result.messages[0].message, let image = mediaReference?.media as? PhnogramMediaImage else {
             return XCTFail()
         }
         XCTAssertTrue(image.flags.contains(.isLivePhoto))

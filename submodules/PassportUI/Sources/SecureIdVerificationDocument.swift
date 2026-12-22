@@ -8,7 +8,7 @@ enum SecureIdVerificationLocalDocumentState: Equatable {
 
 struct SecureIdVerificationLocalDocument: Equatable {
     let id: Int64
-    let resource: TelegramMediaResource
+    let resource: PhnogramMediaResource
     let timestamp: Int32
     var state: SecureIdVerificationLocalDocumentState
     
@@ -56,7 +56,7 @@ enum SecureIdVerificationDocument: Equatable {
         }
     }
     
-    var resource: TelegramMediaResource {
+    var resource: PhnogramMediaResource {
         switch self {
             case let .remote(file):
                 return SecureFileMediaResource(file: file)

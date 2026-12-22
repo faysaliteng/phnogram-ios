@@ -86,7 +86,7 @@ public final class ReactionIconView: PortalSourceView {
     
     private var context: AccountContext?
     private var fileId: Int64?
-    private var file: TelegramMediaFile?
+    private var file: PhnogramMediaFile?
     private var animationCache: AnimationCache?
     private var animationRenderer: MultiAnimationRenderer?
     private var contentTintColor: UIColor?
@@ -122,7 +122,7 @@ public final class ReactionIconView: PortalSourceView {
     public func update(
         size: CGSize,
         context: AccountContext,
-        file: TelegramMediaFile?,
+        file: PhnogramMediaFile?,
         fileId: Int64,
         animationCache: AnimationCache,
         animationRenderer: MultiAnimationRenderer,
@@ -1368,11 +1368,11 @@ public final class ReactionButtonAsyncNode: ContextControllerSourceView {
 public final class ReactionButtonComponent: Equatable {
     public struct Reaction: Equatable {
         public var value: MessageReaction.Reaction
-        public var centerAnimation: TelegramMediaFile?
+        public var centerAnimation: PhnogramMediaFile?
         public var animationFileId: Int64?
         public var title: String?
         
-        public init(value: MessageReaction.Reaction, centerAnimation: TelegramMediaFile?, animationFileId: Int64?, title: String?) {
+        public init(value: MessageReaction.Reaction, centerAnimation: PhnogramMediaFile?, animationFileId: Int64?, title: String?) {
             self.value = value
             self.centerAnimation = centerAnimation
             self.animationFileId = animationFileId

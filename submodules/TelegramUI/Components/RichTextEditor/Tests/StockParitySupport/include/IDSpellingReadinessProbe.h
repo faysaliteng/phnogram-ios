@@ -1,13 +1,13 @@
 // PORTED from /Users/isaac/Documents/InputDec/Tests/IDSpellingReadinessProbe.h
 // @ fdad9ca519f5f27a07362e00dc6cefdcb73ca369 (1212 lines across .h/.m upstream).
 //
-// Carried over VERBATIM except for the THREE declarations under the single `TELEGRAM ADDITION`
+// Carried over VERBATIM except for the THREE declarations under the single `PHNOGRAM ADDITION`
 // pragma at the end of this file. Derived, not remembered:
-//   awk '/^#pragma mark - TELEGRAM ADDITION/{f=1} f&&/^FOUNDATION_EXPORT/{c++} END{print c}'  -> 3
-//   grep -c '^#pragma mark - TELEGRAM ADDITION'                                               -> 1
+//   awk '/^#pragma mark - PHNOGRAM ADDITION/{f=1} f&&/^FOUNDATION_EXPORT/{c++} END{print c}'  -> 3
+//   grep -c '^#pragma mark - PHNOGRAM ADDITION'                                               -> 1
 // Only ONE of the three is a new function (`IDObserveSpellingLifecycleWithStimulus`, which exists
 // because upstream's lifecycle entry point takes a `UITextView *` and reads
-// `editor.textLayoutManager`, and Telegram's host is not a `UITextView`). The other two —
+// `editor.textLayoutManager`, and Phnogram's host is not a `UITextView`). The other two —
 // `IDStockTemporaryRenderingRanges` and `IDRunMainRunLoopForInterval` — are upstream's own
 // file-statics given external linkage, unchanged in body. Every upstream symbol keeps its upstream
 // name and semantics. See ../PROVENANCE.md.
@@ -151,12 +151,12 @@ IDObserveStockSpellingLifecycle(UITextView *editor,
                                 IDSpellingLifecycleStimulus stimulus,
                                 NSTimeInterval timeout);
 
-#pragma mark - TELEGRAM ADDITION (not upstream)
+#pragma mark - PHNOGRAM ADDITION (not upstream)
 
 /// Host-agnostic form of `IDObserveStockSpellingLifecycle`.
 ///
 /// **Why this exists.** Upstream's lifecycle trace takes a `UITextView *` and reads
-/// `editor.textLayoutManager` to sample temporary rendering attributes. Telegram's host is a
+/// `editor.textLayoutManager` to sample temporary rendering attributes. Phnogram's host is a
 /// `DocumentCanvasView`, not a `UITextView`, and has no `NSTextLayoutManager` spanning the document,
 /// so the upstream entry point cannot be pointed at it.
 ///

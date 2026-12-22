@@ -3,7 +3,7 @@ import Postbox
 internal import TelegramApi
 
 
-extension TelegramPeerNotificationSettings {
+extension PhnogramPeerNotificationSettings {
     convenience init(apiSettings: Api.PeerNotifySettings) {
         switch apiSettings {
         case let .peerNotifySettings(peerNotifySettingsData):

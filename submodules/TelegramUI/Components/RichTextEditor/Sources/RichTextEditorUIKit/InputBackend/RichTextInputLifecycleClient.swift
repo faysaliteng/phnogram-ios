@@ -8,9 +8,9 @@ import UIKit
 /// once after successful transitions. Repeated responder calls are idempotent. Failed responder
 /// transitions emit no did-begin/did-end callback.
 ///
-/// `backendDidPublishState` is the only input-state publication into Telegram rendering and facade
+/// `backendDidPublishState` is the only input-state publication into Phnogram rendering and facade
 /// callbacks. Lifecycle callbacks cannot synchronously reenter a mutating backend method. Content size
-/// is derived by Telegram after publication; the backend does not own layout size. Edit policy is read
+/// is derived by Phnogram after publication; the backend does not own layout size. Edit policy is read
 /// at operation time and may change without replacing the backend.
 @MainActor
 @available(iOS 13.0, *)

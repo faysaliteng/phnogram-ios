@@ -64,7 +64,7 @@ twidget::Json convertArray(JSContext* ctx, JSValueConst array, int depth) {
     if (length < 1 || length > kMaxElements) {
         throw Refused{};
     }
-    std::optional<std::vector<Value>> values = sequenceValues(ctx, array, "TelegramWidget.wallet.sendTransaction", size_t(kMaxElements) + 1);
+    std::optional<std::vector<Value>> values = sequenceValues(ctx, array, "PhnogramWidget.wallet.sendTransaction", size_t(kMaxElements) + 1);
     if (!values || values->size() > size_t(kMaxElements)) {
         throw Refused{};
     }

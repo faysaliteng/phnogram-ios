@@ -66,8 +66,8 @@ private func monthAtIndex(_ index: Int, strings: PresentationStrings) -> String 
 public func messageTimestampStatusAuthorTitle(context: AccountContext, message: EngineMessage, strings: PresentationStrings, nameDisplayOrder: PresentationPersonNameOrder) -> String? {
     var authorTitle: String?
     if let author = message.author, case .user = author {
-        if let peer = message.peers[message.id.peerId] as? TelegramChannel, case .broadcast = peer.info {
-            if let channel = message.peers[message.id.peerId] as? TelegramChannel, case let .broadcast(info) = channel.info, message.author?.id != channel.id, info.flags.contains(.messagesShouldHaveProfiles) {
+        if let peer = message.peers[message.id.peerId] as? PhnogramChannel, case .broadcast = peer.info {
+            if let channel = message.peers[message.id.peerId] as? PhnogramChannel, case let .broadcast(info) = channel.info, message.author?.id != channel.id, info.flags.contains(.messagesShouldHaveProfiles) {
             } else {
                 authorTitle = author.displayTitle(strings: strings, displayOrder: nameDisplayOrder)
             }
@@ -75,8 +75,8 @@ public func messageTimestampStatusAuthorTitle(context: AccountContext, message: 
             authorTitle = forwardInfo.authorSignature
         }
     } else {
-        if let peer = message.peers[message.id.peerId] as? TelegramChannel, case .broadcast = peer.info {
-            if let channel = message.peers[message.id.peerId] as? TelegramChannel, case let .broadcast(info) = channel.info, message.author?.id != channel.id, info.flags.contains(.messagesShouldHaveProfiles) {
+        if let peer = message.peers[message.id.peerId] as? PhnogramChannel, case .broadcast = peer.info {
+            if let channel = message.peers[message.id.peerId] as? PhnogramChannel, case let .broadcast(info) = channel.info, message.author?.id != channel.id, info.flags.contains(.messagesShouldHaveProfiles) {
             } else {
                 for attribute in message.attributes {
                     if let attribute = attribute as? AuthorSignatureMessageAttribute {
@@ -239,7 +239,7 @@ public func stringForMessageTimestampStatus(
     }
     
     var authorTitle = messageTimestampStatusAuthorTitle(context: context, message: message, strings: strings, nameDisplayOrder: nameDisplayOrder)
-    if (Namespaces.Message.allEphemeral.contains(message.id.namespace) || Namespaces.Message.allWelcomeMessages.contains(message.id.namespace)), let channel = message.peers[message.id.peerId] as? TelegramChannel, case .broadcast = channel.info {
+    if (Namespaces.Message.allEphemeral.contains(message.id.namespace) || Namespaces.Message.allWelcomeMessages.contains(message.id.namespace)), let channel = message.peers[message.id.peerId] as? PhnogramChannel, case .broadcast = channel.info {
         authorTitle = nil
     }
     

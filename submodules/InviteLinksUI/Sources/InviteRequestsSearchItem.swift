@@ -550,7 +550,7 @@ public final class InviteRequestsSearchContainerNode: SearchDisplayControllerCon
             }
             
             let _ = (context.engine.data.get(
-                TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)
+                PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
             )
             |> deliverOnMainQueue).start(next: { [weak self] peer in
                 guard let peer = peer else {
@@ -640,7 +640,7 @@ public final class InviteRequestsSearchContainerNode: SearchDisplayControllerCon
             return combineLatest(signal, presentationDataPromise.get(), processedPeerIds.get())
             |> mapToSignal { state, presentationData, processedPeerIds -> Signal<[InviteRequestsSearchEntry]?, NoError> in
                 let isGroup: Bool
-                if let channel = peer as? TelegramChannel, case .broadcast = channel.info {
+                if let channel = peer as? PhnogramChannel, case .broadcast = channel.info {
                     isGroup = false
                 } else {
                     isGroup = true

@@ -22,7 +22,7 @@ public func ephemeralForwardParams(_ message: Message) -> EphemeralForwardParams
     }
 
     var botPeerId: PeerId?
-    if let author = message.author as? TelegramUser, author.botInfo != nil {
+    if let author = message.author as? PhnogramUser, author.botInfo != nil {
         botPeerId = author.id
     } else {
         for attribute in message.attributes {
@@ -35,7 +35,7 @@ public func ephemeralForwardParams(_ message: Message) -> EphemeralForwardParams
                 candidateId = nil
             }
 
-            if let candidateId, let candidate = message.peers[candidateId] as? TelegramUser, candidate.botInfo != nil {
+            if let candidateId, let candidate = message.peers[candidateId] as? PhnogramUser, candidate.botInfo != nil {
                 botPeerId = candidateId
                 break
             }
@@ -54,7 +54,7 @@ public func ephemeralForwardParams(_ message: Message) -> EphemeralForwardParams
 
     var sourceId: PeerId?
     var sourceMessageId: MessageId?
-    if let channel = message.peers[message.id.peerId] as? TelegramChannel, case .broadcast = channel.info {
+    if let channel = message.peers[message.id.peerId] as? PhnogramChannel, case .broadcast = channel.info {
         sourceId = channel.id
         sourceMessageId = message.id
     }
@@ -237,7 +237,7 @@ public extension Message {
             return true
         }
         for attribute in self.attributes {
-            if let attribute = attribute as? InlineBotMessageAttribute, let peerId = attribute.peerId, let bot = self.peers[peerId] as? TelegramUser, bot.isScam {
+            if let attribute = attribute as? InlineBotMessageAttribute, let peerId = attribute.peerId, let bot = self.peers[peerId] as? PhnogramUser, bot.isScam {
                return true
             }
         }
@@ -252,7 +252,7 @@ public extension Message {
             return true
         }
         for attribute in self.attributes {
-            if let attribute = attribute as? InlineBotMessageAttribute, let peerId = attribute.peerId, let bot = self.peers[peerId] as? TelegramUser, bot.isFake {
+            if let attribute = attribute as? InlineBotMessageAttribute, let peerId = attribute.peerId, let bot = self.peers[peerId] as? PhnogramUser, bot.isFake {
                return true
             }
         }
@@ -383,13 +383,13 @@ func locallyRenderedMessage(message: StoreMessage, peers: [PeerId: Peer], associ
     if let peer = peers[id.peerId] {
         messagePeers[peer.id] = peer
         
-        if let group = peer as? TelegramGroup, let migrationReference = group.migrationReference {
+        if let group = peer as? PhnogramGroup, let migrationReference = group.migrationReference {
             if let channelPeer = peers[migrationReference.peerId] {
                 messagePeers[channelPeer.id] = channelPeer
             }
         }
         
-        if let channel = peer as? TelegramChannel, channel.isMonoForum, let linkedMonoforumId = channel.linkedMonoforumId {
+        if let channel = peer as? PhnogramChannel, channel.isMonoForum, let linkedMonoforumId = channel.linkedMonoforumId {
             if let channelPeer = peers[linkedMonoforumId] {
                 messagePeers[channelPeer.id] = channelPeer
             }
@@ -451,7 +451,7 @@ func locallyRenderedMessage(message: StoreMessage, peers: AccumulatedPeers, asso
     if let peer = peers.get(id.peerId) {
         messagePeers[peer.id] = peer
         
-        if let group = peer as? TelegramGroup, let migrationReference = group.migrationReference {
+        if let group = peer as? PhnogramGroup, let migrationReference = group.migrationReference {
             if let channelPeer = peers.get(migrationReference.peerId) {
                 messagePeers[channelPeer.id] = channelPeer
             }
@@ -510,13 +510,13 @@ public extension Message {
                 return false
             }
         } else if self.author?.id == accountPeerId {
-            if let channel = self.peers[self.id.peerId] as? TelegramChannel, case .broadcast = channel.info {
+            if let channel = self.peers[self.id.peerId] as? PhnogramChannel, case .broadcast = channel.info {
                 return true
             }
             return false
         } else if self.flags.contains(.Incoming) {
             return true
-        } else if let channel = self.peers[self.id.peerId] as? TelegramChannel, case .broadcast = channel.info {
+        } else if let channel = self.peers[self.id.peerId] as? PhnogramChannel, case .broadcast = channel.info {
             return true
         } else {
             return false
@@ -538,9 +538,9 @@ public extension Message {
     func isCopyProtected() -> Bool {
         if self.flags.contains(.CopyProtected) {
             return true
-        } else if let group = self.peers[self.id.peerId] as? TelegramGroup, group.flags.contains(.copyProtectionEnabled) {
+        } else if let group = self.peers[self.id.peerId] as? PhnogramGroup, group.flags.contains(.copyProtectionEnabled) {
             return true
-        } else if let channel = self.peers[self.id.peerId] as? TelegramChannel, channel.flags.contains(.copyProtectionEnabled) {
+        } else if let channel = self.peers[self.id.peerId] as? PhnogramChannel, channel.flags.contains(.copyProtectionEnabled) {
             return true
         } else {
             return false
@@ -577,9 +577,9 @@ public extension Message {
         
         for media in self.media {
             switch media {
-            case _ as TelegramMediaImage:
+            case _ as PhnogramMediaImage:
                 return nil
-            case let file as TelegramMediaFile:
+            case let file as PhnogramMediaFile:
                 return file.duration
             default:
                 break
@@ -742,8 +742,8 @@ public extension Message {
         return nil
     }
     
-    var paidContent: TelegramMediaPaidContent? {
-        return self.media.first(where: { $0 is TelegramMediaPaidContent }) as? TelegramMediaPaidContent
+    var paidContent: PhnogramMediaPaidContent? {
+        return self.media.first(where: { $0 is PhnogramMediaPaidContent }) as? PhnogramMediaPaidContent
     }
     
     var authorSignatureAttribute: AuthorSignatureMessageAttribute? {
@@ -854,9 +854,9 @@ public func _internal_parseMediaAttachment(data: Data) -> Media? {
         return nil
     }
     if let photo = object as? Api.Photo {
-        return telegramMediaImageFromApiPhoto(photo)
+        return phnogramMediaImageFromApiPhoto(photo)
     } else if let file = object as? Api.Document {
-        return telegramMediaFileFromApiDocument(file, altDocuments: [])
+        return phnogramMediaFileFromApiDocument(file, altDocuments: [])
     } else {
         return nil
     }

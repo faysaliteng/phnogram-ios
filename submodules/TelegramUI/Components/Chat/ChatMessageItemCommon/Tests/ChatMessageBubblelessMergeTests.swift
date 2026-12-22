@@ -3,8 +3,8 @@ import Postbox
 import TelegramCore
 import ChatMessageItemCommon
 
-private func makeRoundVideoFile() -> TelegramMediaFile {
-    return TelegramMediaFile(
+private func makeRoundVideoFile() -> PhnogramMediaFile {
+    return PhnogramMediaFile(
         fileId: MediaId(namespace: Namespaces.Media.CloudFile, id: 1),
         partialReference: nil,
         resource: LocalFileMediaResource(fileId: 1),
@@ -50,7 +50,7 @@ final class ChatMessageBubblelessMergeTests: XCTestCase {
     func testPaidStarsAndServiceBreakARun() {
         let first = makeMessage(stableId: 1, peer: self.group, author: self.userA, timestamp: 1000, media: [makeRoundVideoFile()])
         let paid = makeMessage(stableId: 2, peer: self.group, author: self.userA, timestamp: 1010, attributes: [PaidStarsMessageAttribute(stars: StarsAmount(value: 5, nanos: 0), postponeSending: false)], media: [makeRoundVideoFile()])
-        let service = makeMessage(stableId: 3, peer: self.group, author: self.userA, timestamp: 1020, media: [TelegramMediaAction(action: .groupCreated(title: "G"))])
+        let service = makeMessage(stableId: 3, peer: self.group, author: self.userA, timestamp: 1020, media: [PhnogramMediaAction(action: .groupCreated(title: "G"))])
         XCTAssertEqual(self.merge(paid, first), .none)
         XCTAssertEqual(self.merge(service, first), .none)
     }
@@ -62,8 +62,8 @@ final class ChatMessageBubblelessMergeTests: XCTestCase {
     }
 
     func testConsecutiveServiceMessagesMerge() {
-        let first = makeMessage(stableId: 1, peer: self.group, author: self.userA, timestamp: 1000, media: [TelegramMediaAction(action: .groupCreated(title: "G"))])
-        let second = makeMessage(stableId: 2, peer: self.group, author: self.userB, timestamp: 5000, media: [TelegramMediaAction(action: .groupCreated(title: "H"))])
+        let first = makeMessage(stableId: 1, peer: self.group, author: self.userA, timestamp: 1000, media: [PhnogramMediaAction(action: .groupCreated(title: "G"))])
+        let second = makeMessage(stableId: 2, peer: self.group, author: self.userB, timestamp: 5000, media: [PhnogramMediaAction(action: .groupCreated(title: "H"))])
         XCTAssertEqual(self.merge(second, first), .semanticallyMerged)
     }
 
@@ -78,7 +78,7 @@ final class ChatMessageBubblelessMergeTests: XCTestCase {
     }
 
     func testFingerprintCarriesNoBubblelessFactsByDefault() {
-        let service = makeMessage(peer: self.group, author: self.userA, media: [TelegramMediaAction(action: .groupCreated(title: "G"))])
+        let service = makeMessage(peer: self.group, author: self.userA, media: [PhnogramMediaAction(action: .groupCreated(title: "G"))])
         let withBubbles = ChatMessageMergeFingerprint(message: service, accountPeerId: accountPeerIdForTests)
         XCTAssertNil(withBubbles.bubblelessMediaKind)
         XCTAssertEqual(self.fingerprint(service).bubblelessMediaKind, .service)

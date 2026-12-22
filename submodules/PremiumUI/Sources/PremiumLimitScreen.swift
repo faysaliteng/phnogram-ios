@@ -805,9 +805,9 @@ private final class LimitSheetContent: CombinedComponent {
             super.init()
             
             self.disposable = (context.engine.data.get(
-                TelegramEngine.EngineData.Item.Configuration.UserLimits(isPremium: false),
-                TelegramEngine.EngineData.Item.Configuration.UserLimits(isPremium: true),
-                TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId)
+                PhnogramEngine.EngineData.Item.Configuration.UserLimits(isPremium: false),
+                PhnogramEngine.EngineData.Item.Configuration.UserLimits(isPremium: true),
+                PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId)
             ) |> deliverOnMainQueue).start(next: { [weak self] result in
                 if let strongSelf = self {
                     let (limits, premiumLimits, accountPeer) = result
@@ -1375,7 +1375,7 @@ private final class LimitSheetContent: CombinedComponent {
                 let textColor = theme.actionSheet.primaryTextColor
                 let linkColor = theme.actionSheet.controlAccentColor
                 let markdownAttributes = MarkdownAttributes(body: MarkdownAttributeSet(font: textFont, textColor: textColor), bold: MarkdownAttributeSet(font: boldTextFont, textColor: textColor), link: MarkdownAttributeSet(font: textFont, textColor: linkColor), linkAttribute: { contents in
-                    return (TelegramTextAttributes.URL, contents)
+                    return (PhnogramTextAttributes.URL, contents)
                 })
                 
                 var textChild: _UpdatedChildComponent?

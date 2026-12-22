@@ -19,8 +19,8 @@ public extension QrStudioScreen {
                 framesDisposable.set(nil)
                 return
             }
-            var model: TelegramMediaFile?
-            var pattern: TelegramMediaFile?
+            var model: PhnogramMediaFile?
+            var pattern: PhnogramMediaFile?
             for attribute in uniqueGift.attributes {
                 switch attribute {
                 case let .model(_, file, _, _):
@@ -37,7 +37,7 @@ public extension QrStudioScreen {
     }
 }
 
-private func qrStudioWarmGiftFrames(context: AccountContext, model: TelegramMediaFile?, pattern: TelegramMediaFile?) -> Disposable {
+private func qrStudioWarmGiftFrames(context: AccountContext, model: PhnogramMediaFile?, pattern: PhnogramMediaFile?) -> Disposable {
     let disposables = DisposableSet()
     if let model {
         let side = floor(QrStudioGiftPatternView.modelSide * UIScreenScale)

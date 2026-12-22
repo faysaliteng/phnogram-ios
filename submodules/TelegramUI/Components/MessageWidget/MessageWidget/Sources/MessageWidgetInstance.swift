@@ -151,7 +151,7 @@ public final class MessageWidgetInstance {
     /// the same way.
     public enum BridgeCall: Equatable {
         case openLink(String)
-        case openTelegramLink(String)
+        case openPhnogramLink(String)
         case haptic(kind: String, value: String?)
         case request(id: Int64, data: Data, wallet: Bool)
         case wallet(id: Int64, call: MessageWidgetWalletCall)
@@ -253,7 +253,7 @@ public final class MessageWidgetInstance {
     public var isVisible: Bool {
         return self.visible
     }
-    /// Whether the widget watches its shared state (`TelegramWidget.watchPublicData`, sdk-v1 §2.13), as its last applied
+    /// Whether the widget watches its shared state (`PhnogramWidget.watchPublicData`, sdk-v1 §2.13), as its last applied
     /// snapshot reported it; set before `onBridge` hears the call.
     public private(set) var watchesPublicData = false
     /// widget-sandbox v0.2 (W2): whether the host polls this widget's shared state: it watches and is effectively

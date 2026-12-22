@@ -15,7 +15,7 @@ final class MessageWidgetChatThemeTests: XCTestCase {
                         "accent_text_color", "subtitle_text_color", "destructive_text_color", "section_bg_color",
                         "section_header_text_color", "section_separator_color", "header_bg_color", "bottom_bar_bg_color"]
 
-    private func widgetTheme(_ theme: PresentationTheme, _ wallpaper: TelegramWallpaper, incoming: Bool = true) -> MessageWidgetInstance.Theme {
+    private func widgetTheme(_ theme: PresentationTheme, _ wallpaper: PhnogramWallpaper, incoming: Bool = true) -> MessageWidgetInstance.Theme {
         return messageWidgetTheme(theme: theme, wallpaper: wallpaper, incoming: incoming, fontSize: .regular, textInsets: ChatMessageItemLayoutConstants.compact.text.bubbleInsets)
     }
 
@@ -60,7 +60,7 @@ final class MessageWidgetChatThemeTests: XCTestCase {
     }
 
     func testTheBackgroundIsTheIncomingBubble() {
-        let wallpaper = TelegramWallpaper.color(0x88aacc)
+        let wallpaper = PhnogramWallpaper.color(0x88aacc)
         let fill = bubbleColorComponents(theme: defaultPresentationTheme, incoming: true, wallpaper: true).fill.first!
         let widgetTheme = self.widgetTheme(defaultPresentationTheme, wallpaper)
         XCTAssertEqual(widgetTheme.params["bg_color"], messageWidgetHex(messageWidgetComposite(fill, alpha: 1.0, over: .white)))
@@ -83,7 +83,7 @@ final class MessageWidgetChatThemeTests: XCTestCase {
     /// SDK v1 §2.3 and §5.1 (v0.1.1): the palette is the bubble the widget sits in. An outgoing bubble (a widget the user
     /// sent or forwarded) passes its own fill, text, hint, link and accent, not the incoming ones.
     func testEachSideIsItsOwnBubble() {
-        let wallpaper = TelegramWallpaper.builtin(WallpaperSettings())
+        let wallpaper = PhnogramWallpaper.builtin(WallpaperSettings())
         for theme in [defaultPresentationTheme, defaultDarkPresentationTheme] {
             for incoming in [true, false] {
                 let message = incoming ? theme.chat.message.incoming : theme.chat.message.outgoing
@@ -104,7 +104,7 @@ final class MessageWidgetChatThemeTests: XCTestCase {
 
     /// R3: a gradient bubble has no single colour; it passes the average of its fill colours.
     func testAGradientBubbleIsItsAverage() {
-        let wallpaper = TelegramWallpaper.builtin(WallpaperSettings())
+        let wallpaper = PhnogramWallpaper.builtin(WallpaperSettings())
         let fill = bubbleColorComponents(theme: self.gradientTheme, incoming: false, wallpaper: !wallpaper.isEmpty).fill
         XCTAssertGreaterThan(fill.count, 1)
         XCTAssertEqual(self.widgetTheme(self.gradientTheme, wallpaper, incoming: false).params["bg_color"], messageWidgetHex(messageWidgetComposite(self.average(fill), alpha: 1.0, over: .white)))
@@ -114,7 +114,7 @@ final class MessageWidgetChatThemeTests: XCTestCase {
     /// bubble's controls are white on the bubble's colour: at least 3:1, or as legible as the bubble's own text when the
     /// theme sets that lower (the night theme's outgoing gradient: white text at 2.7:1).
     func testTheButtonIsLegibleOnBothSides() throws {
-        let wallpaper = TelegramWallpaper.builtin(WallpaperSettings())
+        let wallpaper = PhnogramWallpaper.builtin(WallpaperSettings())
         for theme in [defaultPresentationTheme, defaultDarkPresentationTheme, self.gradientTheme] {
             for incoming in [true, false] {
                 let widgetTheme = self.widgetTheme(theme, wallpaper, incoming: incoming)

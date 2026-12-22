@@ -15,7 +15,7 @@ import InstantPageUI
 final class TextProcessingRichContentView: UIView {
     private let context: AccountContext
     private let instantPage: InstantPage
-    private let webpage: TelegramMediaWebpage
+    private let webpage: PhnogramMediaWebpage
     private let pageView: InstantPageV2View
 
     var requestUpdate: (() -> Void)?
@@ -30,7 +30,7 @@ final class TextProcessingRichContentView: UIView {
         self.context = context
         self.instantPage = instantPage
 
-        let webpage = TelegramMediaWebpage(webpageId: EngineMedia.Id(namespace: 0, id: 0), content: .Loaded(TelegramMediaWebpageLoadedContent(
+        let webpage = PhnogramMediaWebpage(webpageId: EngineMedia.Id(namespace: 0, id: 0), content: .Loaded(PhnogramMediaWebpageLoadedContent(
             url: "",
             displayUrl: "",
             hash: 0,
@@ -106,7 +106,7 @@ final class TextProcessingRichContentView: UIView {
         guard let (_, attributes) = hit.item.attributesAtPoint(itemLocal, orNearest: false) else {
             return
         }
-        if attributes[NSAttributedString.Key(rawValue: "TelegramSpoiler")] != nil || attributes[NSAttributedString.Key(rawValue: "Attribute__Spoiler")] != nil {
+        if attributes[NSAttributedString.Key(rawValue: "PhnogramSpoiler")] != nil || attributes[NSAttributedString.Key(rawValue: "Attribute__Spoiler")] != nil {
             self.pageView.setDisplayContentsUnderSpoilers(true, atLocation: local, animated: true)
         }
     }

@@ -24,7 +24,7 @@ public enum PeerInfoPaneKey: Int32 {
     case similarBots
     case storyArchive
     
-    public init(tab: TelegramProfileTab) {
+    public init(tab: PhnogramProfileTab) {
         switch tab {
         case .files:
             self = .files
@@ -45,7 +45,7 @@ public enum PeerInfoPaneKey: Int32 {
         }
     }
     
-    public var tab: TelegramProfileTab? {
+    public var tab: PhnogramProfileTab? {
         switch self {
         case .stories:
             return .posts

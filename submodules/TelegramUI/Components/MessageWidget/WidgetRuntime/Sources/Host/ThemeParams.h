@@ -1,4 +1,4 @@
-// The chat's palette (SDK v1 §2.3; V2a plan, Task 4): TelegramWidget.themeParams and the root's --tg-theme-* custom
+// The chat's palette (SDK v1 §2.3; V2a plan, Task 4): PhnogramWidget.themeParams and the root's --tg-theme-* custom
 // properties. The policy is the reference's, widget-sandbox v0.1.0 packages/core/src/shared/sdk-policy.ts: THEME_KEYS,
 // DEFAULT_THEME_PARAMS, checkThemeParams, completeThemeParams and themeVariables; the client's button tokens (§2.4;
 // V2b plan, Task 2), checked against their grammar from the spec's text; and its text tokens (§2.4, v0.1.1), checked as

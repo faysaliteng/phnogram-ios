@@ -184,7 +184,7 @@ public func inviteRequestsController(context: AccountContext, updatedPresentatio
         importersContext.update(peer.id, action: .approve)
                 
         let _ = (context.engine.data.get(
-            TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)
+            PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
         )
         |> deliverOnMainQueue).start(next: { chatPeer in
             guard let chatPeer = chatPeer else {
@@ -220,7 +220,7 @@ public func inviteRequestsController(context: AccountContext, updatedPresentatio
         }
         
         let _ = (context.engine.data.get(
-            TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)
+            PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
         )
         |> deliverOnMainQueue).start(next: { chatPeer in
             guard let chatPeer = chatPeer else {
@@ -278,7 +278,7 @@ public func inviteRequestsController(context: AccountContext, updatedPresentatio
     let signal = combineLatest(queue: .mainQueue(),
         presentationData,
         context.engine.data.subscribe(
-            TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)
+            PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
         ),
         importersContext.state,
         statePromise.get()

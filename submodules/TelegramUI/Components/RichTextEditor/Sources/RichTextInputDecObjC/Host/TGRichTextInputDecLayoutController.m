@@ -1,4 +1,4 @@
-// AUTHORED telegram-ios-side — NOT part of the vendored snapshot. See Vendor/VENDOR.md.
+// AUTHORED phnogram-ios-side — NOT part of the vendored snapshot. See Vendor/VENDOR.md.
 #import <TargetConditionals.h>
 #if TARGET_OS_IOS
 
@@ -366,7 +366,7 @@ static NSRange TGRawCharacterRangeForRange(TGRichTextInputDecRange *range, uint6
 /// own bridge surface, not new behavior.
 ///
 /// Reuses `documentIsValidInsertionOffset:` — the SAME renderability check
-/// `DocumentCanvasView.isRenderablePosition(_:)` performs (via `TelegramDocumentInputClient
+/// `DocumentCanvasView.isRenderablePosition(_:)` performs (via `PhnogramDocumentInputClient
 /// .isValidInsertionPosition(_:)`) — already `@optional`-bridged and already relied on elsewhere in
 /// this file, rather than adding a new bridge crossing. A bounded linear scan, not a candidate-list
 /// binary search like the canvas's own `snapToRenderable`: the fast path is the FIRST probe (a
@@ -490,7 +490,7 @@ static NSInteger TGSnapToRenderableOffset(
     // Measured consequences of NOT snapping, both fixed by this one line (see
     // `IDBackendRenderablePositionSteppingTests`):
     //
-    //   * The differential corpus's own aim. `IDTelegramPositionForCharacterIndex`
+    //   * The differential corpus's own aim. `IDPhnogramPositionForCharacterIndex`
     //     (`Tests/DifferentialSupport/IDTelegramCharacterAxis.m`) walks THIS witness and takes the
     //     FIRST position whose character index matches — so on `["Alpha middle omega", "Second
     //     block …"]` an aim at character 19 (the second paragraph's first character) resolved to
@@ -644,7 +644,7 @@ static NSInteger TGSnapToRenderableOffset(
     // Task R7 (cluster 4) — THE losing hop for `text(in:)` reading wrong content on any document with
     // more than one top-level block. `lo`/`hi` above are on the STRUCTURAL position axis (this
     // document model's own node-token addressing — a paragraph's `nodeSize` is `textLength + 2`, one
-    // token for its own open boundary and one for its close; `TelegramDocumentInputClient`'s own doc
+    // token for its own open boundary and one for its close; `PhnogramDocumentInputClient`'s own doc
     // comment: "that axis is STRUCTURAL... it is not a plain character count"). But the CALLER of this
     // private selector — UIKit's real input controller — uses the returned `NSRange` to index
     // `-[TGRichTextInputDecTextStorageFacade string]` DIRECTLY (verified by instrumentation: it reads

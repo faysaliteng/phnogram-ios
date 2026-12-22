@@ -5,7 +5,7 @@ import RichTextEditorCore
 /// The ONE place `ReplyMarkupButtonAction` and `RichTextEditorCore.ButtonAction` are translated.
 /// Both directions live here so they cannot drift — the `MentionDateMarkers.swift` precedent.
 ///
-/// `RichTextEditorCore` is Telegram-free, so it can name only the actions the editor can author or
+/// `RichTextEditorCore` is Phnogram-free, so it can name only the actions the editor can author or
 /// meaningfully describe (`url`, `copyText`, `userProfile`, `disabled`). Everything else is preserved verbatim as
 /// `.unsupported(kind:payload:)`, whose `payload` is the base64 of the action's own Postbox blob.
 /// Nothing outside this file may read or construct those two fields.

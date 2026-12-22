@@ -1,7 +1,7 @@
 import Foundation
 import TelegramCore
 
-public final class TelegramHashtag {
+public final class PhnogramHashtag {
     public let peerName: String?
     public let hashtag: String
     
@@ -11,7 +11,7 @@ public final class TelegramHashtag {
     }
 }
 
-public final class TelegramPeerMention {
+public final class PhnogramPeerMention {
     public let peerId: EnginePeer.Id
     public let mention: String
     
@@ -21,7 +21,7 @@ public final class TelegramPeerMention {
     }
 }
 
-public final class TelegramTimecode {
+public final class PhnogramTimecode {
     public let time: Double
     public let text: String
     
@@ -31,7 +31,7 @@ public final class TelegramTimecode {
     }
 }
 
-public final class TelegramTonAddress {
+public final class PhnogramTonAddress {
     public let address: String
     public let range: NSRange
 
@@ -41,19 +41,19 @@ public final class TelegramTonAddress {
     }
 }
 
-public struct TelegramTextAttributes {
+public struct PhnogramTextAttributes {
     public static let URL = "UrlAttributeT"
-    public static let PeerMention = "TelegramPeerMention"
-    public static let PeerTextMention = "TelegramPeerTextMention"
-    public static let BotCommand = "TelegramBotCommand"
-    public static let Hashtag = "TelegramHashtag"
-    public static let BankCard = "TelegramBankCard"
-    public static let TonAddress = "TelegramTonAddress"
-    public static let Timecode = "TelegramTimecode"
-    public static let BlockQuote = "TelegramBlockQuote"
-    public static let Pre = "TelegramPre"
-    public static let Spoiler = "TelegramSpoiler"
-    public static let Code = "TelegramCode"
-    public static let Button = "TelegramButton"
-    public static let Date = "TelegramDate"
+    public static let PeerMention = "PhnogramPeerMention"
+    public static let PeerTextMention = "PhnogramPeerTextMention"
+    public static let BotCommand = "PhnogramBotCommand"
+    public static let Hashtag = "PhnogramHashtag"
+    public static let BankCard = "PhnogramBankCard"
+    public static let TonAddress = "PhnogramTonAddress"
+    public static let Timecode = "PhnogramTimecode"
+    public static let BlockQuote = "PhnogramBlockQuote"
+    public static let Pre = "PhnogramPre"
+    public static let Spoiler = "PhnogramSpoiler"
+    public static let Code = "PhnogramCode"
+    public static let Button = "PhnogramButton"
+    public static let Date = "PhnogramDate"
 }

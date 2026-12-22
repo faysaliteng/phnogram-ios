@@ -11,13 +11,13 @@ final class ChannelInNewsLocalChangeTests: XCTestCase {
     private let otherAccount = PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(2))
     private let channelId = PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(1234))
 
-    private func serverChannel(inNews: Bool, verified: Bool = false) -> TelegramChannel {
+    private func serverChannel(inNews: Bool, verified: Bool = false) -> PhnogramChannel {
         var flags: Int32 = (1 << 5) | (1 << 2) // broadcast, left
         if verified {
             flags |= 1 << 7
         }
         let chat = Api.Chat.channel(.init(flags: flags, flags2: inNews ? 1 << 21 : 0, id: 1234, accessHash: 5678, title: "News", username: nil, photo: .chatPhotoEmpty, date: 0, restrictionReason: nil, adminRights: nil, bannedRights: nil, defaultBannedRights: nil, participantsCount: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, emojiStatus: nil, level: nil, subscriptionUntilDate: nil, botVerificationIcon: nil, sendPaidMessagesStars: nil, linkedMonoforumId: nil, linkedCommunityId: nil, pinnedMsgId: nil))
-        return parseTelegramGroupOrChannel(chat: chat) as! TelegramChannel
+        return parsePhnogramGroupOrChannel(chat: chat) as! PhnogramChannel
     }
 
     func testARecordedChangeHoldsForTheWindow() {

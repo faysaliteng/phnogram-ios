@@ -4,7 +4,7 @@ import Display
 import TelegramCore
 import TelegramPresentationData
 
-public func generateGiftMessageBubbleBackgroundImage(fillColor: UIColor, wallpaper: TelegramWallpaper, size: CGSize) -> UIImage? {
+public func generateGiftMessageBubbleBackgroundImage(fillColor: UIColor, wallpaper: PhnogramWallpaper, size: CGSize) -> UIImage? {
     guard size.width > 0.0, size.height > 0.0 else {
         return nil
     }

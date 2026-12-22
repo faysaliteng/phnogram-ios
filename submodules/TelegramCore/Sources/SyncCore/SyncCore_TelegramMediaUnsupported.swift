@@ -2,7 +2,7 @@ import Foundation
 import Postbox
 
 
-public final class TelegramMediaUnsupported: Media, Equatable {
+public final class PhnogramMediaUnsupported: Media, Equatable {
     public let id: MediaId? = nil
     public let peerIds: [PeerId] = []
     
@@ -15,12 +15,12 @@ public final class TelegramMediaUnsupported: Media, Equatable {
     public func encode(_ encoder: PostboxEncoder) {
     }
     
-    public static func ==(lhs: TelegramMediaUnsupported, rhs: TelegramMediaUnsupported) -> Bool {
+    public static func ==(lhs: PhnogramMediaUnsupported, rhs: PhnogramMediaUnsupported) -> Bool {
         return lhs.isEqual(to: rhs)
     }
     
     public func isEqual(to other: Media) -> Bool {
-        if other is TelegramMediaUnsupported {
+        if other is PhnogramMediaUnsupported {
             return true
         }
         return false

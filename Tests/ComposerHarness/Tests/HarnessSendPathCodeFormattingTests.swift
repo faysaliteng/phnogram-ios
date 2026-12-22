@@ -22,7 +22,7 @@ import RichTextEditorUIKit
 /// load the message back as message editing does, compare. Found on the stress documents, then reached
 /// through the Format menu here.
 ///
-/// **Decision (p20 fix wave): the platform cannot carry it, so the engine refuses it.** A Telegram `Pre`
+/// **Decision (p20 fix wave): the platform cannot carry it, so the engine refuses it.** A Phnogram `Pre`
 /// / `Code` entity can contain no other entity (the Bot API's nesting rule), the shared decoder reads a
 /// code region back as one plain run (`chatInputContent(from:)`), and the legacy composer's model holds
 /// code plain. So the engine's inline commands skip a code body (`inlineFormatTargetRanges`), the menu

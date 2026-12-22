@@ -32,11 +32,11 @@ public enum PollAttachmentSubject {
     case richText(RichText)
 }
 
-func makePollAttachmentLinkWebpage(link: String) -> TelegramMediaWebpage {
+func makePollAttachmentLinkWebpage(link: String) -> PhnogramMediaWebpage {
     let mediaId = Int64.random(in: Int64.min ... Int64.max)
-    return TelegramMediaWebpage(
+    return PhnogramMediaWebpage(
         webpageId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: mediaId),
-        content: .Loaded(TelegramMediaWebpageLoadedContent(
+        content: .Loaded(PhnogramMediaWebpageLoadedContent(
             url: link,
             displayUrl: link,
             hash: 0,
@@ -243,17 +243,17 @@ public func presentPollAttachmentScreen(
                             }
                             let fileId = Int64.random(in: Int64.min ... Int64.max)
                             let mimeType = guessMimeTypeByFileExtension((item.fileName as NSString).pathExtension)
-                            var previewRepresentations: [TelegramMediaImageRepresentation] = []
+                            var previewRepresentations: [PhnogramMediaImageRepresentation] = []
                             if mimeType.hasPrefix("image/") || mimeType == "application/pdf" {
-                                previewRepresentations.append(TelegramMediaImageRepresentation(dimensions: PixelDimensions(width: 320, height: 320), resource: ICloudFileResource(urlData: item.urlData, thumbnail: true), progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false))
+                                previewRepresentations.append(PhnogramMediaImageRepresentation(dimensions: PixelDimensions(width: 320, height: 320), resource: ICloudFileResource(urlData: item.urlData, thumbnail: true), progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false))
                             }
-                            var attributes: [TelegramMediaFileAttribute] = []
+                            var attributes: [PhnogramMediaFileAttribute] = []
                             attributes.append(.FileName(fileName: item.fileName))
                             if let audioMetadata = item.audioMetadata {
                                 attributes.append(.Audio(isVoice: false, duration: audioMetadata.duration, title: audioMetadata.title, performer: audioMetadata.performer, waveform: nil))
                             }
 
-                            let file = TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: fileId), partialReference: nil, resource: ICloudFileResource(urlData: item.urlData, thumbnail: false), previewRepresentations: previewRepresentations, videoThumbnails: [], immediateThumbnailData: nil, mimeType: mimeType, size: Int64(item.fileSize), attributes: attributes, alternativeRepresentations: [])
+                            let file = PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: fileId), partialReference: nil, resource: ICloudFileResource(urlData: item.urlData, thumbnail: false), previewRepresentations: previewRepresentations, videoThumbnails: [], immediateThumbnailData: nil, mimeType: mimeType, size: Int64(item.fileSize), attributes: attributes, alternativeRepresentations: [])
                             completion([.standalone(media: file)])
                         })
                     })

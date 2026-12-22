@@ -242,13 +242,13 @@ private final class RichTextSendButtonComponent: Component {
 
 public final class RichTextAttachmentScreenSendContextActions {
     public let peerId: EnginePeer.Id
-    public let send: (RichTextAttachmentScreen.Document, [String: EngineMedia], [Int64: TelegramMediaFile], Bool, ChatSendMessageActionSheetController.SendMode, ChatSendMessageActionSheetController.SendParameters?) -> Void
-    public let schedule: (RichTextAttachmentScreen.Document, [String: EngineMedia], [Int64: TelegramMediaFile], Bool, ChatSendMessageActionSheetController.SendParameters?) -> Void
+    public let send: (RichTextAttachmentScreen.Document, [String: EngineMedia], [Int64: PhnogramMediaFile], Bool, ChatSendMessageActionSheetController.SendMode, ChatSendMessageActionSheetController.SendParameters?) -> Void
+    public let schedule: (RichTextAttachmentScreen.Document, [String: EngineMedia], [Int64: PhnogramMediaFile], Bool, ChatSendMessageActionSheetController.SendParameters?) -> Void
 
     public init(
         peerId: EnginePeer.Id,
-        send: @escaping (RichTextAttachmentScreen.Document, [String: EngineMedia], [Int64: TelegramMediaFile], Bool, ChatSendMessageActionSheetController.SendMode, ChatSendMessageActionSheetController.SendParameters?) -> Void,
-        schedule: @escaping (RichTextAttachmentScreen.Document, [String: EngineMedia], [Int64: TelegramMediaFile], Bool, ChatSendMessageActionSheetController.SendParameters?) -> Void
+        send: @escaping (RichTextAttachmentScreen.Document, [String: EngineMedia], [Int64: PhnogramMediaFile], Bool, ChatSendMessageActionSheetController.SendMode, ChatSendMessageActionSheetController.SendParameters?) -> Void,
+        schedule: @escaping (RichTextAttachmentScreen.Document, [String: EngineMedia], [Int64: PhnogramMediaFile], Bool, ChatSendMessageActionSheetController.SendParameters?) -> Void
     ) {
         self.peerId = peerId
         self.send = send
@@ -260,14 +260,14 @@ public class RichTextAttachmentScreen: ViewControllerComponentContainer, Attachm
     public typealias Document = RichTextEditorCoreDocument
     
     public enum Mode {
-        case standalone(savedDraft: Document?, media: [String: EngineMedia], emojiFiles: [Int64: TelegramMediaFile])
-        case edit(initialDocument: Document?, media: [String: EngineMedia], emojiFiles: [Int64: TelegramMediaFile])
+        case standalone(savedDraft: Document?, media: [String: EngineMedia], emojiFiles: [Int64: PhnogramMediaFile])
+        case edit(initialDocument: Document?, media: [String: EngineMedia], emojiFiles: [Int64: PhnogramMediaFile])
     }
     
     public enum RichTextAttachment {
         case image(ImageMediaReference)
         case file(FileMediaReference)
-        case location(TelegramMediaMap)
+        case location(PhnogramMediaMap)
     }
     
     public struct MediaRequest {
@@ -314,15 +314,15 @@ public class RichTextAttachmentScreen: ViewControllerComponentContainer, Attachm
     }
 
     private let context: AccountContext
-    private let sendMessage: (Document, [String: EngineMedia], [Int64: TelegramMediaFile], Bool) -> Void
-    private let syncContent: ((Document, [String: EngineMedia], [Int64: TelegramMediaFile]) -> Void)?
+    private let sendMessage: (Document, [String: EngineMedia], [Int64: PhnogramMediaFile], Bool) -> Void
+    private let syncContent: ((Document, [String: EngineMedia], [Int64: PhnogramMediaFile]) -> Void)?
     private let sendContextActions: RichTextAttachmentScreenSendContextActions?
 
     public convenience init(
         context: AccountContext,
         mode: Mode,
-        sendMessage: @escaping (Document, [String: EngineMedia], [Int64: TelegramMediaFile]) -> Void,
-        syncContent: ((Document, [String: EngineMedia], [Int64: TelegramMediaFile]) -> Void)? = nil,
+        sendMessage: @escaping (Document, [String: EngineMedia], [Int64: PhnogramMediaFile]) -> Void,
+        syncContent: ((Document, [String: EngineMedia], [Int64: PhnogramMediaFile]) -> Void)? = nil,
         sendContextActions: RichTextAttachmentScreenSendContextActions? = nil,
         preuploadPeerId: EnginePeer.Id? = nil,
         presentAttachmentMenu: ((_ request: RichTextAttachmentScreen.MediaRequest, @escaping ([RichTextAttachmentScreen.RichTextAttachment]) -> Void) -> Void)?,
@@ -345,8 +345,8 @@ public class RichTextAttachmentScreen: ViewControllerComponentContainer, Attachm
     public init(
         context: AccountContext,
         mode: Mode,
-        sendMessage: @escaping (Document, [String: EngineMedia], [Int64: TelegramMediaFile], Bool) -> Void,
-        syncContent: ((Document, [String: EngineMedia], [Int64: TelegramMediaFile]) -> Void)? = nil,
+        sendMessage: @escaping (Document, [String: EngineMedia], [Int64: PhnogramMediaFile], Bool) -> Void,
+        syncContent: ((Document, [String: EngineMedia], [Int64: PhnogramMediaFile]) -> Void)? = nil,
         sendContextActions: RichTextAttachmentScreenSendContextActions? = nil,
         /// Peer whose chat this content will be sent to. Media attached here pre-uploads against it;
         /// nil disables pre-upload (no peer to run `messages.uploadMedia` against).
@@ -465,7 +465,7 @@ public class RichTextAttachmentScreen: ViewControllerComponentContainer, Attachm
             let previousSupportedOrientations = self.supportedOrientations
 
             let availableMessageEffects = await (context.availableMessageEffects |> take(1)).get()
-            let hasPremium = await (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+            let hasPremium = await (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
             |> map { peer -> Bool in
                 guard case let .user(user) = peer else {
                     return false
@@ -474,10 +474,10 @@ public class RichTextAttachmentScreen: ViewControllerComponentContainer, Attachm
             }).get()
 
             let peerStatus = await (context.engine.data.get(
-                TelegramEngine.EngineData.Item.Peer.Presence(id: peerId)
+                PhnogramEngine.EngineData.Item.Peer.Presence(id: peerId)
             )).get()
             guard let peer = await (context.engine.data.get(
-                TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)
+                PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
             )).get() else {
                 return
             }
@@ -765,8 +765,8 @@ final class RichTextAttachmentScreenComponent: Component {
         }
 
         /// The custom-emoji file store (seeded + user-inserted), keyed by fileId. Read by the controller's
-        /// `donePressed` so each emoji run's `TelegramMediaFile` is re-attached when converting back.
-        var currentEmojiFiles: [Int64: TelegramMediaFile] {
+        /// `donePressed` so each emoji run's `PhnogramMediaFile` is re-attached when converting back.
+        var currentEmojiFiles: [Int64: PhnogramMediaFile] {
             return self.emojiKeyboard?.currentEmojiFiles ?? [:]
         }
 
@@ -1530,7 +1530,7 @@ final class RichTextAttachmentScreenComponent: Component {
 
                 editor.placeholders = RichTextEditorPlaceholders(body: environment.strings.RichText_PlaceholderBody, listEnd: "", listOutdent: "", pullQuote: environment.strings.RichText_PlaceholderQuote, blockQuote: environment.strings.RichText_PlaceholderQuote, codeBlock: environment.strings.RichText_PlaceholderCode, codeLanguage: environment.strings.RichText_PlaceholderCodeLanguage, detailsTitle: environment.strings.RichText_PlaceholderDetailTitle, quoteAuthor: environment.strings.RichText_PlaceholderQuoteAuthor, caption: environment.strings.RichText_PlaceholderCaption)
                 // Only the canvas editor has built-in custom menu items to title. The engine editor has none:
-                // Telegram's items reach it through `contextMenuItemsProvider`, so it takes no menu strings.
+                // Phnogram's items reach it through `contextMenuItemsProvider`, so it takes no menu strings.
                 (editor as? RichTextEditorView)?.editMenuStrings = RichTextEditorMenuStrings(
                     format: environment.strings.TextFormat_Format,
                     bold: environment.strings.TextFormat_Bold,
@@ -1653,7 +1653,7 @@ final class RichTextAttachmentScreenComponent: Component {
                 
                 var initialContents: Document?
                 var initialMedia: [String: EngineMedia] = [:]
-                var initialEmojiFiles: [Int64: TelegramMediaFile] = [:]
+                var initialEmojiFiles: [Int64: PhnogramMediaFile] = [:]
                 switch component.mode {
                 case let .edit(documentValue, mediaValue, emojiFilesValue):
                     initialContents = documentValue
@@ -2465,7 +2465,7 @@ private final class RichTextActionContextReferenceSource: ContextReferenceConten
 
 /// The resource carrying a medium's main bytes — the one whose data is worth moving when a local
 /// medium is promoted to its cloud twin.
-private func preuploadPrimaryResource(_ media: EngineMedia) -> TelegramMediaResource? {
+private func preuploadPrimaryResource(_ media: EngineMedia) -> PhnogramMediaResource? {
     switch media {
     case let .image(image):
         return largestImageRepresentation(image.representations)?.resource

@@ -89,9 +89,9 @@ extension ChatControllerImpl {
 
                 let document: RichTextAttachmentScreen.Document
                 let media: [String: Media]
-                let emojiFiles: [Int64: TelegramMediaFile]
+                let emojiFiles: [Int64: PhnogramMediaFile]
 
-                init(document: RichTextAttachmentScreen.Document, media: [String: Media], emojiFiles: [Int64: TelegramMediaFile]) {
+                init(document: RichTextAttachmentScreen.Document, media: [String: Media], emojiFiles: [Int64: PhnogramMediaFile]) {
                     self.document = document
                     self.media = media
                     self.emojiFiles = emojiFiles
@@ -103,7 +103,7 @@ extension ChatControllerImpl {
                     let documentData = try container.decode(Data.self, forKey: .document)
                     self.document = try JSONDecoder().decode(RichTextAttachmentScreen.Document.self, from: documentData)
 
-                    // `Media`/`TelegramMediaFile` are Postbox-coded (not `Codable`), so each value is stored as a
+                    // `Media`/`PhnogramMediaFile` are Postbox-coded (not `Codable`), so each value is stored as a
                     // self-describing root object (its concrete type is recovered from the embedded type hash).
                     let mediaKeys = try container.decode([String].self, forKey: .mediaKeys)
                     let mediaValues = try container.decode([Data].self, forKey: .mediaValues)
@@ -124,9 +124,9 @@ extension ChatControllerImpl {
                     if emojiFilesKeys.count != emojiFilesValues.count {
                         throw LoadError.generic
                     }
-                    var emojiFiles: [Int64: TelegramMediaFile] = [:]
+                    var emojiFiles: [Int64: PhnogramMediaFile] = [:]
                     for i in 0 ..< emojiFilesKeys.count {
-                        guard let emojiFileValue = PostboxDecoder(buffer: MemoryBuffer(data: emojiFilesValues[i])).decodeRootObject() as? TelegramMediaFile else {
+                        guard let emojiFileValue = PostboxDecoder(buffer: MemoryBuffer(data: emojiFilesValues[i])).decodeRootObject() as? PhnogramMediaFile else {
                             throw LoadError.generic
                         }
                         emojiFiles[emojiFilesKeys[i]] = emojiFileValue
@@ -173,7 +173,7 @@ extension ChatControllerImpl {
                 key.setInt64(8, value: self.chatLocation.threadId ?? 0)
                 richTextDraftKey = key
                 if let entry = await self.context.engine.data.get(
-                    TelegramEngine.EngineData.Item.ItemCache.Item(collectionId: Namespaces.CachedItemCollection.richTextComposerDrafts, id: key)
+                    PhnogramEngine.EngineData.Item.ItemCache.Item(collectionId: Namespaces.CachedItemCollection.richTextComposerDrafts, id: key)
                 ).get() {
                     richTextDraft = entry.get(RichTextDraft.self)
                 }
@@ -205,14 +205,14 @@ extension ChatControllerImpl {
                 canSendTodos = false
             }
             if let peer = self.presentationInterfaceState.renderedPeer?.peer {
-                if let peer = peer as? TelegramUser {
+                if let peer = peer as? PhnogramUser {
                     if peer.botInfo == nil && peer.id != self.context.account.peerId {
                         canSendPolls = false
                     }
-                } else if peer is TelegramSecretChat {
+                } else if peer is PhnogramSecretChat {
                     canSendPolls = false
                     canSendTodos = false
-                } else if let channel = peer as? TelegramChannel {
+                } else if let channel = peer as? PhnogramChannel {
                     if case .broadcast = channel.info {
                         canSendTodos = false
                     }
@@ -231,7 +231,7 @@ extension ChatControllerImpl {
                     if channel.hasBannedPermission(.banSendPolls, ignoreDefault: canByPassRestrictions) != nil || channel.isMonoForum {
                         canSendPolls = false
                     }
-                } else if let group = peer as? TelegramGroup {
+                } else if let group = peer as? PhnogramGroup {
                     if group.hasBannedPermission(.banSendPhotos) {
                         bannedSendPhotos = (Int32.max, false)
                     }
@@ -294,7 +294,7 @@ extension ChatControllerImpl {
 
             switch subject {
             case .default, .gift:
-                if WalletConfiguration.with(appConfiguration: self.context.currentAppConfiguration.with { $0 }).isAvailable, !isScheduledMessages, banSendText == nil, let user = self.presentationInterfaceState.renderedPeer?.peer as? TelegramUser, user.id != self.context.account.peerId, !user.isDeleted, !isServicePeer(user), user.botInfo == nil, !user.flags.contains(.isSupport), let fileIndex = availableButtons.firstIndex(of: .file) {
+                if WalletConfiguration.with(appConfiguration: self.context.currentAppConfiguration.with { $0 }).isAvailable, !isScheduledMessages, banSendText == nil, let user = self.presentationInterfaceState.renderedPeer?.peer as? PhnogramUser, user.id != self.context.account.peerId, !user.isDeleted, !isServicePeer(user), user.botInfo == nil, !user.flags.contains(.isSupport), let fileIndex = availableButtons.firstIndex(of: .file) {
                     availableButtons.insert(.money, at: fileIndex + 1)
                 }
             case .edit, .bot:
@@ -308,15 +308,15 @@ extension ChatControllerImpl {
             
             var peerType: AttachMenuBots.Bot.PeerFlags = []
             if let peer = self.presentationInterfaceState.renderedPeer?.peer {
-                if let user = peer as? TelegramUser {
+                if let user = peer as? PhnogramUser {
                     if let _ = user.botInfo {
                         peerType.insert(.bot)
                     } else {
                         peerType.insert(.user)
                     }
-                } else if let _ = peer as? TelegramGroup {
+                } else if let _ = peer as? PhnogramGroup {
                     peerType = .group
-                } else if let channel = peer as? TelegramChannel {
+                } else if let channel = peer as? PhnogramChannel {
                     if case .broadcast = channel.info {
                         peerType = .channel
                     } else {
@@ -347,7 +347,7 @@ extension ChatControllerImpl {
                     }
                     
                     if !isPaidMessages {
-                        if context.isPremium, shortcutMessageList.items.count > 0, let user = peer as? TelegramUser, user.botInfo == nil {
+                        if context.isPremium, shortcutMessageList.items.count > 0, let user = peer as? PhnogramUser, user.botInfo == nil {
                             if let index = buttons.firstIndex(where: { $0 == .location }) {
                                 buttons.insert(.quickReply, at: index + 1)
                             } else {
@@ -395,7 +395,7 @@ extension ChatControllerImpl {
             let premiumGiftOptions: [CachedPremiumGiftOption]
             
             var showPremiumGift = false
-            if !premiumConfiguration.areGiftsDisabled && self.presentationInterfaceState.disallowedGifts != TelegramDisallowedGifts.All {
+            if !premiumConfiguration.areGiftsDisabled && self.presentationInterfaceState.disallowedGifts != PhnogramDisallowedGifts.All {
                 if self.presentationInterfaceState.alwaysShowGiftButton {
                     showPremiumGift = true
                 } else if self.presentationInterfaceState.hasBirthdayToday {
@@ -405,7 +405,7 @@ extension ChatControllerImpl {
                 }
             }
             
-            if let peer = self.presentationInterfaceState.renderedPeer?.peer, showPremiumGift, let user = peer as? TelegramUser, !user.isDeleted && user.botInfo == nil && !user.flags.contains(.isSupport) {
+            if let peer = self.presentationInterfaceState.renderedPeer?.peer, showPremiumGift, let user = peer as? PhnogramUser, !user.isDeleted && user.botInfo == nil && !user.flags.contains(.isSupport) {
                 premiumGiftOptions = self.presentationInterfaceState.premiumGiftOptions
             } else {
                 premiumGiftOptions = []
@@ -515,7 +515,7 @@ extension ChatControllerImpl {
                         var editCurrentMediaButton: (state: AttachmentMainButtonState, action: () -> Void)?
                         if let currentMediaReference = editingSubject?.mediaReference {
                             let title: String
-                            if currentMediaReference.media is TelegramMediaImage {
+                            if currentMediaReference.media is PhnogramMediaImage {
                                 title = presentationData.strings.Conversation_EditingMessageMediaEditCurrentPhoto
                             } else {
                                 title = presentationData.strings.Conversation_EditingMessageMediaEditCurrentVideo
@@ -720,9 +720,9 @@ extension ChatControllerImpl {
                         }
                         let selfPeerId: EnginePeer.Id
                         if let peer = strongSelf.presentationInterfaceState.renderedPeer?.peer {
-                            if let peer = peer as? TelegramChannel, case .broadcast = peer.info {
+                            if let peer = peer as? PhnogramChannel, case .broadcast = peer.info {
                                 selfPeerId = peer.id
-                            } else if let peer = peer as? TelegramChannel, case .group = peer.info, peer.hasPermission(.canBeAnonymous) {
+                            } else if let peer = peer as? PhnogramChannel, case .group = peer.info, peer.hasPermission(.canBeAnonymous) {
                                 selfPeerId = peer.id
                             } else {
                                 selfPeerId = strongSelf.context.account.peerId
@@ -730,7 +730,7 @@ extension ChatControllerImpl {
                         } else {
                             selfPeerId = strongSelf.context.account.peerId
                         }
-                        let _ = (strongSelf.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: selfPeerId))
+                        let _ = (strongSelf.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: selfPeerId))
                                  |> deliverOnMainQueue).startStandalone(next: { selfPeer in
                             guard let strongSelf = self, let selfPeer = selfPeer else {
                                 return
@@ -799,7 +799,7 @@ extension ChatControllerImpl {
                                         enqueueMessages.append(textEnqueueMessage)
                                     }
                                     for peer in peers {
-                                        var media: TelegramMediaContact?
+                                        var media: PhnogramMediaContact?
                                         switch peer {
                                         case let .peer(contact, _, _):
                                             guard case let .user(contact) = contact, let phoneNumber = contact.phone else {
@@ -808,7 +808,7 @@ extension ChatControllerImpl {
                                             let contactData = DeviceContactExtendedData(basicData: DeviceContactBasicData(firstName: contact.firstName ?? "", lastName: contact.lastName ?? "", phoneNumbers: [DeviceContactPhoneNumberData(label: "_$!<Mobile>!$_", value: phoneNumber)]), middleName: "", prefix: "", suffix: "", organization: "", jobTitle: "", department: "", emailAddresses: [], urls: [], addresses: [], birthdayDate: nil, socialProfiles: [], instantMessagingProfiles: [], note: "")
                                             
                                             let phone = contactData.basicData.phoneNumbers[0].value
-                                            media = TelegramMediaContact(firstName: contactData.basicData.firstName, lastName: contactData.basicData.lastName, phoneNumber: phone, peerId: contact.id, vCardData: nil)
+                                            media = PhnogramMediaContact(firstName: contactData.basicData.firstName, lastName: contactData.basicData.lastName, phoneNumber: phone, peerId: contact.id, vCardData: nil)
                                         case let .deviceContact(_, basicData):
                                             guard !basicData.phoneNumbers.isEmpty else {
                                                 continue
@@ -816,7 +816,7 @@ extension ChatControllerImpl {
                                             let contactData = DeviceContactExtendedData(basicData: basicData, middleName: "", prefix: "", suffix: "", organization: "", jobTitle: "", department: "", emailAddresses: [], urls: [], addresses: [], birthdayDate: nil, socialProfiles: [], instantMessagingProfiles: [], note: "")
                                             
                                             let phone = contactData.basicData.phoneNumbers[0].value
-                                            media = TelegramMediaContact(firstName: contactData.basicData.firstName, lastName: contactData.basicData.lastName, phoneNumber: phone, peerId: nil, vCardData: nil)
+                                            media = PhnogramMediaContact(firstName: contactData.basicData.firstName, lastName: contactData.basicData.lastName, phoneNumber: phone, peerId: nil, vCardData: nil)
                                         }
                                         
                                         if let media = media {
@@ -896,7 +896,7 @@ extension ChatControllerImpl {
                                         if let strongSelf = self, let contactData = peerAndContactData.1, contactData.basicData.phoneNumbers.count != 0 {
                                             if contactData.isPrimitive {
                                                 let phone = contactData.basicData.phoneNumbers[0].value
-                                                let media = TelegramMediaContact(firstName: contactData.basicData.firstName, lastName: contactData.basicData.lastName, phoneNumber: phone, peerId: peerAndContactData.0?.id, vCardData: nil)
+                                                let media = PhnogramMediaContact(firstName: contactData.basicData.firstName, lastName: contactData.basicData.lastName, phoneNumber: phone, peerId: peerAndContactData.0?.id, vCardData: nil)
                                                 let replyMessageSubject = strongSelf.presentationInterfaceState.interfaceState.replyMessageSubject
                                                 strongSelf.chatDisplayNode.setupSendActionOnViewUpdate({
                                                     if let strongSelf = self {
@@ -932,7 +932,7 @@ extension ChatControllerImpl {
                                                     }
                                                     let phone = contactData.basicData.phoneNumbers[0].value
                                                     if let vCardData = contactData.serializedVCard() {
-                                                        let media = TelegramMediaContact(firstName: contactData.basicData.firstName, lastName: contactData.basicData.lastName, phoneNumber: phone, peerId: peer?.id, vCardData: vCardData)
+                                                        let media = PhnogramMediaContact(firstName: contactData.basicData.firstName, lastName: contactData.basicData.lastName, phoneNumber: phone, peerId: peer?.id, vCardData: vCardData)
                                                         let replyMessageSubject = strongSelf.presentationInterfaceState.interfaceState.replyMessageSubject
                                                         strongSelf.chatDisplayNode.setupSendActionOnViewUpdate({
                                                             if let strongSelf = self {
@@ -1080,7 +1080,7 @@ extension ChatControllerImpl {
                         })
                         return true
                     case .richText:
-                        let buildRichTextContent: (ChatControllerImpl, RichTextAttachmentScreen.Document, [String: EngineMedia], [Int64: TelegramMediaFile], Bool) -> (text: String, attributes: [EngineMessage.Attribute])? = { strongSelf, document, media, emojiFiles, sendWithoutFormatting in
+                        let buildRichTextContent: (ChatControllerImpl, RichTextAttachmentScreen.Document, [String: EngineMedia], [Int64: PhnogramMediaFile], Bool) -> (text: String, attributes: [EngineMessage.Attribute])? = { strongSelf, document, media, emojiFiles, sendWithoutFormatting in
                             let text: String
                             let attributes: [EngineMessage.Attribute]
                             if sendWithoutFormatting {
@@ -1320,11 +1320,11 @@ extension ChatControllerImpl {
             }
         }, completion: { results in
             let attachments: [RichTextAttachmentScreen.RichTextAttachment] = results.compactMap { result in
-                if let image = result.concrete(TelegramMediaImage.self) {
+                if let image = result.concrete(PhnogramMediaImage.self) {
                     return .image(image)
-                } else if let file = result.concrete(TelegramMediaFile.self) {
+                } else if let file = result.concrete(PhnogramMediaFile.self) {
                     return .file(file)
-                } else if let mapReference = result.concrete(TelegramMediaMap.self) {
+                } else if let mapReference = result.concrete(PhnogramMediaMap.self) {
                     return .location(mapReference.media)
                 }
                 return nil
@@ -1353,7 +1353,7 @@ extension ChatControllerImpl {
         
         // `.default` is the animated (GIF) editor; a photo or a regular video gets the plain editor.
         var mode: LegacyMediaEditorMode = .plain
-        if let file = mediaReference.media as? TelegramMediaFile, file.isAnimated {
+        if let file = mediaReference.media as? PhnogramMediaFile, file.isAnimated {
             mode = .default
         }
         let initialCaption = self.presentationInterfaceState.interfaceState.effectiveInputState.inputText
@@ -1361,7 +1361,7 @@ extension ChatControllerImpl {
             presentChatMediaEditor(context: self.context, media: mediaReference, initialTool: initialTool, initialCaption: initialCaption, recipientName: chatMediaEditorRecipientName(context: self.context, peer: EnginePeer(peer), threadTitle: self.contentData?.state.threadInfo?.title), getCaptionPanelView: { [weak self] in
                 return self?.getCaptionPanelView(isFile: false, hasTimer: false)
             }, hasSilentPosting: false, hasSchedule: false, reminder: false, presentSchedulePicker: { _ in
-            }, isAnimation: chatMediaEditorIsAnimation(mode: mode, mediaIsAnimated: (mediaReference.media as? TelegramMediaFile)?.isAnimated ?? false), originalMediaReference: nil, sendMessages: { [weak self] messages, _, _, _ in
+            }, isAnimation: chatMediaEditorIsAnimation(mode: mode, mediaIsAnimated: (mediaReference.media as? PhnogramMediaFile)?.isAnimated ?? false), originalMediaReference: nil, sendMessages: { [weak self] messages, _, _, _ in
                 guard let self else {
                     return
                 }
@@ -1413,9 +1413,9 @@ extension ChatControllerImpl {
 
     func presentICloudFileGallery(editingMessage: Bool = false, documentTypes: [String] = ["public.item"]) {
         let _ = (self.context.engine.data.get(
-            TelegramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId),
-            TelegramEngine.EngineData.Item.Configuration.UserLimits(isPremium: false),
-            TelegramEngine.EngineData.Item.Configuration.UserLimits(isPremium: true)
+            PhnogramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId),
+            PhnogramEngine.EngineData.Item.Configuration.UserLimits(isPremium: false),
+            PhnogramEngine.EngineData.Item.Configuration.UserLimits(isPremium: true)
         )
         |> deliverOnMainQueue).startStandalone(next: { [weak self] result in
             guard let strongSelf = self else {
@@ -1482,17 +1482,17 @@ extension ChatControllerImpl {
                                 if let item = item {
                                     let fileId = Int64.random(in: Int64.min ... Int64.max)
                                     let mimeType = guessMimeTypeByFileExtension((item.fileName as NSString).pathExtension)
-                                    var previewRepresentations: [TelegramMediaImageRepresentation] = []
+                                    var previewRepresentations: [PhnogramMediaImageRepresentation] = []
                                     if mimeType.hasPrefix("image/") || mimeType == "application/pdf" || item.audioMetadata?.hasAudioArtwork == true {
-                                        previewRepresentations.append(TelegramMediaImageRepresentation(dimensions: PixelDimensions(width: 320, height: 320), resource: ICloudFileResource(urlData: item.urlData, thumbnail: true), progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false))
+                                        previewRepresentations.append(PhnogramMediaImageRepresentation(dimensions: PixelDimensions(width: 320, height: 320), resource: ICloudFileResource(urlData: item.urlData, thumbnail: true), progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false))
                                     }
-                                    var attributes: [TelegramMediaFileAttribute] = []
+                                    var attributes: [PhnogramMediaFileAttribute] = []
                                     attributes.append(.FileName(fileName: item.fileName))
                                     if let audioMetadata = item.audioMetadata {
                                         attributes.append(.Audio(isVoice: false, duration: audioMetadata.duration, title: audioMetadata.title, performer: audioMetadata.performer, waveform: nil))
                                     }
 
-                                    let file = TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: fileId), partialReference: nil, resource: ICloudFileResource(urlData: item.urlData, thumbnail: false), previewRepresentations: previewRepresentations, videoThumbnails: [], immediateThumbnailData: nil, mimeType: mimeType, size: Int64(item.fileSize), attributes: attributes, alternativeRepresentations: [])
+                                    let file = PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: fileId), partialReference: nil, resource: ICloudFileResource(urlData: item.urlData, thumbnail: false), previewRepresentations: previewRepresentations, videoThumbnails: [], immediateThumbnailData: nil, mimeType: mimeType, size: Int64(item.fileSize), attributes: attributes, alternativeRepresentations: [])
                                     let message: EnqueueMessage = .message(text: "", attributes: [], inlineStickers: [:], mediaReference: .standalone(media: file), threadId: strongSelf.chatLocation.threadId, replyToMessageId: replyMessageSubject?.subjectModel, replyToStoryId: nil, localGroupingKey: groupingKey, correlationId: nil, bubbleUpEmojiOrStickersets: [])
                                     messages.append(message)
                                 }
@@ -1731,7 +1731,7 @@ extension ChatControllerImpl {
             }
             let inputText = self.presentationInterfaceState.interfaceState.effectiveInputState.inputText
             var slowModeEnabled = false
-            if let channel = peer as? TelegramChannel, channel.isRestrictedBySlowmode {
+            if let channel = peer as? PhnogramChannel, channel.isRestrictedBySlowmode {
                 slowModeEnabled = true
             }
             let controller = fileMediaPickerController(
@@ -1817,7 +1817,7 @@ extension ChatControllerImpl {
         let _ = (self.context.sharedContext.accountManager.transaction { transaction -> Signal<(GeneratedMediaStoreSettings, EngineConfiguration.SearchBots), NoError> in
             let entry = transaction.getSharedData(ApplicationSpecificSharedDataKeys.generatedMediaStoreSettings)?.get(GeneratedMediaStoreSettings.self)
 
-            return engine.data.get(TelegramEngine.EngineData.Item.Configuration.SearchBots())
+            return engine.data.get(PhnogramEngine.EngineData.Item.Configuration.SearchBots())
             |> map { configuration -> (GeneratedMediaStoreSettings, EngineConfiguration.SearchBots) in
                 return (entry ?? GeneratedMediaStoreSettings.defaultSettings, configuration)
             }
@@ -1830,7 +1830,7 @@ extension ChatControllerImpl {
             let inputText = strongSelf.presentationInterfaceState.interfaceState.effectiveInputState.inputText
             var selectionLimit: Int = 100
             var slowModeEnabled = false
-            if let channel = peer as? TelegramChannel, channel.isRestrictedBySlowmode {
+            if let channel = peer as? PhnogramChannel, channel.isRestrictedBySlowmode {
                 selectionLimit = 10
                 slowModeEnabled = true
             }
@@ -1899,14 +1899,14 @@ extension ChatControllerImpl {
             return
         }
         let selfPeerId: EnginePeer.Id
-        if let peer = peer as? TelegramChannel, case .broadcast = peer.info {
+        if let peer = peer as? PhnogramChannel, case .broadcast = peer.info {
             selfPeerId = peer.id
-        } else if let peer = peer as? TelegramChannel, case .group = peer.info, peer.hasPermission(.canBeAnonymous) {
+        } else if let peer = peer as? PhnogramChannel, case .group = peer.info, peer.hasPermission(.canBeAnonymous) {
             selfPeerId = peer.id
         } else {
             selfPeerId = self.context.account.peerId
         }
-        let _ = (self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: selfPeerId))
+        let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: selfPeerId))
         |> deliverOnMainQueue).startStandalone(next: { [weak self] selfPeer in
             guard let strongSelf = self, let selfPeer = selfPeer else {
                 return
@@ -1950,7 +1950,7 @@ extension ChatControllerImpl {
                 if peers.count > 1 {
                     var enqueueMessages: [EnqueueMessage] = []
                     for peer in peers {
-                        var media: TelegramMediaContact?
+                        var media: PhnogramMediaContact?
                         switch peer {
                             case let .peer(contact, _, _):
                                 guard case let .user(contact) = contact, let phoneNumber = contact.phone else {
@@ -1959,7 +1959,7 @@ extension ChatControllerImpl {
                                 let contactData = DeviceContactExtendedData(basicData: DeviceContactBasicData(firstName: contact.firstName ?? "", lastName: contact.lastName ?? "", phoneNumbers: [DeviceContactPhoneNumberData(label: "_$!<Mobile>!$_", value: phoneNumber)]), middleName: "", prefix: "", suffix: "", organization: "", jobTitle: "", department: "", emailAddresses: [], urls: [], addresses: [], birthdayDate: nil, socialProfiles: [], instantMessagingProfiles: [], note: "")
 
                                 let phone = contactData.basicData.phoneNumbers[0].value
-                                media = TelegramMediaContact(firstName: contactData.basicData.firstName, lastName: contactData.basicData.lastName, phoneNumber: phone, peerId: contact.id, vCardData: nil)
+                                media = PhnogramMediaContact(firstName: contactData.basicData.firstName, lastName: contactData.basicData.lastName, phoneNumber: phone, peerId: contact.id, vCardData: nil)
                             case let .deviceContact(_, basicData):
                                 guard !basicData.phoneNumbers.isEmpty else {
                                     continue
@@ -1967,7 +1967,7 @@ extension ChatControllerImpl {
                                 let contactData = DeviceContactExtendedData(basicData: basicData, middleName: "", prefix: "", suffix: "", organization: "", jobTitle: "", department: "", emailAddresses: [], urls: [], addresses: [], birthdayDate: nil, socialProfiles: [], instantMessagingProfiles: [], note: "")
 
                                 let phone = contactData.basicData.phoneNumbers[0].value
-                                media = TelegramMediaContact(firstName: contactData.basicData.firstName, lastName: contactData.basicData.lastName, phoneNumber: phone, peerId: nil, vCardData: nil)
+                                media = PhnogramMediaContact(firstName: contactData.basicData.firstName, lastName: contactData.basicData.lastName, phoneNumber: phone, peerId: nil, vCardData: nil)
                         }
 
                         if let media = media {
@@ -2036,7 +2036,7 @@ extension ChatControllerImpl {
                         if let strongSelf = self, let contactData = peerAndContactData.1, contactData.basicData.phoneNumbers.count != 0 {
                             if contactData.isPrimitive {
                                 let phone = contactData.basicData.phoneNumbers[0].value
-                                let media = TelegramMediaContact(firstName: contactData.basicData.firstName, lastName: contactData.basicData.lastName, phoneNumber: phone, peerId: peerAndContactData.0?.id, vCardData: nil)
+                                let media = PhnogramMediaContact(firstName: contactData.basicData.firstName, lastName: contactData.basicData.lastName, phoneNumber: phone, peerId: peerAndContactData.0?.id, vCardData: nil)
                                 let replyMessageSubject = strongSelf.presentationInterfaceState.interfaceState.replyMessageSubject
                                 strongSelf.chatDisplayNode.setupSendActionOnViewUpdate({
                                     if let strongSelf = self {
@@ -2061,7 +2061,7 @@ extension ChatControllerImpl {
                                     }
                                     let phone = contactData.basicData.phoneNumbers[0].value
                                     if let vCardData = contactData.serializedVCard() {
-                                        let media = TelegramMediaContact(firstName: contactData.basicData.firstName, lastName: contactData.basicData.lastName, phoneNumber: phone, peerId: peer?.id, vCardData: vCardData)
+                                        let media = PhnogramMediaContact(firstName: contactData.basicData.firstName, lastName: contactData.basicData.lastName, phoneNumber: phone, peerId: peer?.id, vCardData: vCardData)
                                         let replyMessageSubject = strongSelf.presentationInterfaceState.interfaceState.replyMessageSubject
                                         strongSelf.chatDisplayNode.setupSendActionOnViewUpdate({
                                             if let strongSelf = self {
@@ -2136,14 +2136,14 @@ extension ChatControllerImpl {
             var bannedSendVideos: (Int32, Bool)?
 
             if let peer = strongSelf.presentationInterfaceState.renderedPeer?.peer {
-                if let channel = peer as? TelegramChannel {
+                if let channel = peer as? PhnogramChannel {
                     if let value = channel.hasBannedPermission(.banSendPhotos) {
                         bannedSendPhotos = value
                     }
                     if let value = channel.hasBannedPermission(.banSendVideos) {
                         bannedSendVideos = value
                     }
-                } else if let group = peer as? TelegramGroup {
+                } else if let group = peer as? PhnogramGroup {
                     if group.hasBannedPermission(.banSendPhotos) {
                         bannedSendPhotos = (Int32.max, false)
                     }
@@ -2466,7 +2466,7 @@ extension ChatControllerImpl {
                         text: poll.description.string,
                         attributes: attributes,
                         inlineStickers: [:],
-                        mediaReference: .standalone(media: TelegramMediaPoll(
+                        mediaReference: .standalone(media: PhnogramMediaPoll(
                             pollId: EngineMedia.Id(namespace: Namespaces.Media.LocalPoll, id: Int64.random(in: Int64.min...Int64.max)),
                             publicity: poll.publicity,
                             kind: poll.kind,
@@ -2551,7 +2551,7 @@ extension ChatControllerImpl {
         guard let message = self.chatDisplayNode.historyNode.messageInCurrentHistoryView(messageId)?._asMessage(), let peer = self.presentationInterfaceState.renderedPeer?.peer else {
             return
         }
-        guard let existingTodo = message.media.first(where: { $0 is TelegramMediaTodo }) as? TelegramMediaTodo else {
+        guard let existingTodo = message.media.first(where: { $0 is PhnogramMediaTodo }) as? PhnogramMediaTodo else {
             return
         }
 
@@ -2585,13 +2585,13 @@ extension ChatControllerImpl {
                 guard let self else {
                     return
                 }
-                func hasSameMetadata(existing: TelegramMediaTodo, updated: TelegramMediaTodo) -> Bool {
+                func hasSameMetadata(existing: PhnogramMediaTodo, updated: PhnogramMediaTodo) -> Bool {
                     return existing.flags == updated.flags
                         && existing.text == updated.text
                         && existing.textEntities == updated.textEntities
                 }
 
-                func appendedItemsIfOnlyAppended(existing: TelegramMediaTodo, updated: TelegramMediaTodo) -> [TelegramMediaTodo.Item]? {
+                func appendedItemsIfOnlyAppended(existing: PhnogramMediaTodo, updated: PhnogramMediaTodo) -> [PhnogramMediaTodo.Item]? {
                     guard hasSameMetadata(existing: existing, updated: updated), updated.items.count > existing.items.count else {
                         return nil
                     }

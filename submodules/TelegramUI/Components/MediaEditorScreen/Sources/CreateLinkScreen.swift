@@ -31,7 +31,7 @@ private final class SheetContent: CombinedComponent {
     let context: AccountContext
     let isEdit: Bool
     let link: String
-    let webpage: TelegramMediaWebpage?
+    let webpage: PhnogramMediaWebpage?
     let state: CreateLinkSheetComponent.State
     /// The size of the screen the sheet rises in, to keep the header clear of a top corner block it can reach.
     let screenSize: CGSize
@@ -41,7 +41,7 @@ private final class SheetContent: CombinedComponent {
         context: AccountContext,
         isEdit: Bool,
         link: String,
-        webpage: TelegramMediaWebpage?,
+        webpage: PhnogramMediaWebpage?,
         state: CreateLinkSheetComponent.State,
         screenSize: CGSize,
         dismiss: @escaping () -> Void
@@ -360,7 +360,7 @@ private final class CreateLinkSheetComponent: CombinedComponent {
             }
         }
         fileprivate var name: String = ""
-        fileprivate var webpage: TelegramMediaWebpage?
+        fileprivate var webpage: PhnogramMediaWebpage?
         fileprivate var isDark = false
         fileprivate var dismissed = false
         
@@ -489,7 +489,7 @@ private final class CreateLinkSheetComponent: CombinedComponent {
             
             let text = !self.name.isEmpty ? self.name : self.link
             
-            var effectiveMedia: TelegramMediaWebpage?
+            var effectiveMedia: PhnogramMediaWebpage?
             var webpageHasLargeMedia = false
             if let webpage = self.webpage, case let .Loaded(content) = webpage.content, !self.dismissed {
                 effectiveMedia = webpage
@@ -615,7 +615,7 @@ public final class CreateLinkScreen: ViewControllerComponentContainer {
     public struct Link: Equatable {
         let url: String
         let name: String?
-        let webpage: TelegramMediaWebpage?
+        let webpage: PhnogramMediaWebpage?
         let positionBelowText: Bool
         let largeMedia: Bool?
         let isDark: Bool
@@ -623,7 +623,7 @@ public final class CreateLinkScreen: ViewControllerComponentContainer {
         init(
             url: String,
             name: String?,
-            webpage: TelegramMediaWebpage?,
+            webpage: PhnogramMediaWebpage?,
             positionBelowText: Bool,
             largeMedia: Bool?,
             isDark: Bool
@@ -640,7 +640,7 @@ public final class CreateLinkScreen: ViewControllerComponentContainer {
     public struct Result {
         let url: String
         let name: String
-        let webpage: TelegramMediaWebpage?
+        let webpage: PhnogramMediaWebpage?
         let positionBelowText: Bool
         let largeMedia: Bool?
         let image: UIImage?
@@ -873,14 +873,14 @@ private final class LinkFieldComponent: Component {
 private final class LinkPreviewComponent: Component {
     typealias EnvironmentType = Empty
     
-    let webpage: TelegramMediaWebpage
+    let webpage: PhnogramMediaWebpage
     let theme: PresentationTheme
     let strings: PresentationStrings
     let presentLinkOptions: (ASDisplayNode) -> Void
     let dismiss: () -> Void
     
     init(
-        webpage: TelegramMediaWebpage,
+        webpage: PhnogramMediaWebpage,
         theme: PresentationTheme,
         strings: PresentationStrings,
         presentLinkOptions: @escaping (ASDisplayNode) -> Void,
@@ -995,18 +995,18 @@ private final class LinkPreviewComponent: Component {
                         text = contentText
                     } else {
                         if let file = content.file, let mediaKind = mediaContentKind(EngineMedia(file)) {
-                            if content.type == "telegram_background" {
+                            if content.type == "phnogram_background" {
                                 text = component.strings.Message_Wallpaper
-                            } else if content.type == "telegram_theme" {
+                            } else if content.type == "phnogram_theme" {
                                 text = component.strings.Message_Theme
                             } else {
                                 text = stringForMediaKind(mediaKind, strings: component.strings).0.string
                             }
-                        } else if content.type == "telegram_theme" {
+                        } else if content.type == "phnogram_theme" {
                             text = component.strings.Message_Theme
                         } else if content.type == "video" {
                             text = stringForMediaKind(.video, strings: component.strings).0.string
-                        } else if content.type == "telegram_story" {
+                        } else if content.type == "phnogram_story" {
                             text = stringForMediaKind(.story, strings: component.strings).0.string
                         } else if let _ = content.image {
                             text = stringForMediaKind(.image, strings: component.strings).0.string

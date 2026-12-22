@@ -2,7 +2,7 @@ import Foundation
 import SwiftSignalKit
 import Postbox
 
-public extension TelegramEngine {
+public extension PhnogramEngine {
     final class OrderedLists {
         private let account: Account
 

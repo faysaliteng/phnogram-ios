@@ -76,7 +76,7 @@ extension IDUpstreamInputBackend {
     // GEOMETRY (`firstRect`, `caretRect`, `selectionRects`, `closestPosition`×2, `characterRange(at:)`)
     // has a direct `IDBlockTextView` counterpart for every member, and every one of them answers in
     // the ENGINE VIEW's coordinate space. Phase 2 has no agreed coordinate contract with
-    // `host.hostInputView` — the host owns geometry only from phase 8, when Telegram's canvas takes
+    // `host.hostInputView` — the host owns geometry only from phase 8, when Phnogram's canvas takes
     // drawing back and the 9 `RichTextInputGeometryClient` requirements come into play — so
     // forwarding a rect now would publish coordinates in a space the caller has not been told about.
     // That is a translation this adapter is not yet entitled to make.
@@ -332,7 +332,7 @@ extension IDUpstreamInputBackend {
     // Upstream's text checking runs through the private checking controller and renders through
     // `IDRichTextAnnotationStore` + TextKit 2 temporary attributes — i.e. INTO THE ENGINE'S OWN
     // RENDERER. The reconstruction's defect here (task H2) was delivering an annotation into
-    // Telegram's overlay instead. Nothing on this side should touch it until the renderer question
+    // Phnogram's overlay instead. Nothing on this side should touch it until the renderer question
     // is settled.
 
     func installCheckingIfNeeded() {

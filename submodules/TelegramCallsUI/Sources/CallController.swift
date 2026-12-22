@@ -385,10 +385,10 @@ public final class CallController: ViewController {
         }
         
         let callPeerView: Signal<EnginePeer?, NoError>
-        callPeerView = TelegramEngine(account: self.account).data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: self.call.peerId))
+        callPeerView = PhnogramEngine(account: self.account).data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: self.call.peerId))
 
         self.peerDisposable = (combineLatest(queue: .mainQueue(),
-            TelegramEngine(account: self.account).data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: self.account.peerId)) |> take(1),
+            PhnogramEngine(account: self.account).data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: self.account.peerId)) |> take(1),
             callPeerView,
             self.sharedContext.activeAccountsWithInfo |> take(1)
         )

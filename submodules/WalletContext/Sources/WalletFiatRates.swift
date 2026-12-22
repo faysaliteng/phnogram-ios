@@ -65,7 +65,7 @@ extension WalletContextImpl {
                 result = try await WalletSignalRequestContext<Result<[FiatCurrency: FiatRate], SynchronizationError>>().run(
                     combineLatest(
                         self.engine.payments.currencyRates(),
-                        self.engine.data.get(TelegramEngine.EngineData.Item.Configuration.App())
+                        self.engine.data.get(PhnogramEngine.EngineData.Item.Configuration.App())
                     )
                     |> map { currencyRates, configuration in
                         walletFiatRatesResult(

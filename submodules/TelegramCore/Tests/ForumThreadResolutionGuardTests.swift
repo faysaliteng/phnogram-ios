@@ -6,8 +6,8 @@ import Postbox
 /// the server for forum topic 1 on every fill (nothing came back, so nothing was stored, so it asked
 /// again). Thread infos exist only for forums and monoforums.
 final class ForumThreadResolutionGuardTests: XCTestCase {
-    private func channel(flags: TelegramChannelFlags, info: TelegramChannelInfo) -> TelegramChannel {
-        return TelegramChannel(
+    private func channel(flags: PhnogramChannelFlags, info: PhnogramChannelInfo) -> PhnogramChannel {
+        return PhnogramChannel(
             id: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(100)),
             accessHash: nil,
             title: "c",
@@ -38,13 +38,13 @@ final class ForumThreadResolutionGuardTests: XCTestCase {
     }
 
     func testPlainChannelHasNoThreads() {
-        XCTAssertFalse(peerCanHaveForumThreads(self.channel(flags: [], info: .broadcast(TelegramChannelBroadcastInfo(flags: [])))))
-        XCTAssertFalse(peerCanHaveForumThreads(self.channel(flags: [], info: .group(TelegramChannelGroupInfo(flags: [])))))
+        XCTAssertFalse(peerCanHaveForumThreads(self.channel(flags: [], info: .broadcast(PhnogramChannelBroadcastInfo(flags: [])))))
+        XCTAssertFalse(peerCanHaveForumThreads(self.channel(flags: [], info: .group(PhnogramChannelGroupInfo(flags: [])))))
     }
 
     func testForumAndMonoforumKeepTheirThreads() {
-        XCTAssertTrue(peerCanHaveForumThreads(self.channel(flags: [.isForum], info: .group(TelegramChannelGroupInfo(flags: [])))))
-        XCTAssertTrue(peerCanHaveForumThreads(self.channel(flags: [.isMonoforum], info: .group(TelegramChannelGroupInfo(flags: [])))))
+        XCTAssertTrue(peerCanHaveForumThreads(self.channel(flags: [.isForum], info: .group(PhnogramChannelGroupInfo(flags: [])))))
+        XCTAssertTrue(peerCanHaveForumThreads(self.channel(flags: [.isMonoforum], info: .group(PhnogramChannelGroupInfo(flags: [])))))
     }
 
     func testUnknownPeerHasNoThreads() {

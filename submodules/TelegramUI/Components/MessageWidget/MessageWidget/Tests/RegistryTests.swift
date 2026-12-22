@@ -37,7 +37,7 @@ class RegistryTests: MessageWidgetTestCase {
         registry.endPass()
         let instance = self.instance(in: registry, path: [], source: source)
         XCTAssertTrue(first === instance)
-        XCTAssertEqual(instance?.evaluateForTesting("TelegramWidget.colorScheme + ':' + TelegramWidget.themeParams.bg_color + ':' + getComputedStyle(document.documentElement).getPropertyValue('--tg-button-bg').trim()"), "light:#102030:#112233")
+        XCTAssertEqual(instance?.evaluateForTesting("PhnogramWidget.colorScheme + ':' + PhnogramWidget.themeParams.bg_color + ':' + getComputedStyle(document.documentElement).getPropertyValue('--tg-button-bg').trim()"), "light:#102030:#112233")
         registry.destroyAll()
     }
 
@@ -95,7 +95,7 @@ class RegistryTests: MessageWidgetTestCase {
         registry.endPass()
         let instance = self.instance(in: registry, path: [], source: source)
         XCTAssertTrue(first === instance, "a state change restarted the widget")
-        XCTAssertEqual(instance?.evaluateForTesting("[TelegramWidget.chatData, TelegramWidget.publicData, window.mark].join()"), "c2,p2,7")
+        XCTAssertEqual(instance?.evaluateForTesting("[PhnogramWidget.chatData, PhnogramWidget.publicData, window.mark].join()"), "c2,p2,7")
         registry.destroyAll()
     }
 
@@ -109,7 +109,7 @@ class RegistryTests: MessageWidgetTestCase {
         XCTAssertNotNil(registry.size(path: [], source: source, width: 300.0))
         registry.endPass()
         let first = self.instance(in: registry, path: [], source: source)
-        XCTAssertEqual(first?.evaluateForTesting("String(TelegramWidget.isForward)"), "true")
+        XCTAssertEqual(first?.evaluateForTesting("String(PhnogramWidget.isForward)"), "true")
         registry.context = MessageWidgetContext(isCopy: true, canQuery: true, chatType: .private)
         registry.beginPass(ownerId: 1, theme: .light)
         XCTAssertNotNil(registry.size(path: [], source: source, width: 300.0))
@@ -131,14 +131,14 @@ class RegistryTests: MessageWidgetTestCase {
         XCTAssertNotNil(registry.size(path: [], source: source, width: 300.0))
         registry.endPass()
         let first = self.instance(in: registry, path: [], source: source)
-        XCTAssertEqual(first?.evaluateForTesting("String(TelegramWidget.wallet)"), "null")
+        XCTAssertEqual(first?.evaluateForTesting("String(PhnogramWidget.wallet)"), "null")
         registry.context = MessageWidgetContext(canQuery: true, chatType: .private, wallet: true)
         registry.beginPass(ownerId: 1, theme: .light)
         XCTAssertNotNil(registry.size(path: [], source: source, width: 300.0))
         registry.endPass()
         let instance = self.instance(in: registry, path: [], source: source)
         XCTAssertFalse(first === instance)
-        XCTAssertEqual(instance?.evaluateForTesting("typeof TelegramWidget.wallet.sendTransaction"), "function")
+        XCTAssertEqual(instance?.evaluateForTesting("typeof PhnogramWidget.wallet.sendTransaction"), "function")
         registry.destroyAll()
     }
 
@@ -220,7 +220,7 @@ class RegistryTests: MessageWidgetTestCase {
     /// edge from its script), and a start that failed, which the next layout turns into the pill.
     func testTheRunStateFollowsTheWidget() {
         let registry = self.makeRegistry()
-        let source = "<!doctype html><script>TelegramWidget.setResizeAnchor('bottom')</script><div style=\"height:120px\"></div>"
+        let source = "<!doctype html><script>PhnogramWidget.setResizeAnchor('bottom')</script><div style=\"height:120px\"></div>"
         registry.beginPass(ownerId: 1, theme: .light)
         XCTAssertNil(registry.runState(path: [], source: source))
         XCTAssertNotNil(registry.size(path: [], source: source, width: 300.0))

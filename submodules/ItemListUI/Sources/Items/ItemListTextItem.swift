@@ -183,7 +183,7 @@ public class ItemListTextItemNode: ListViewItemNode, ItemListItemNode {
                 attributedText = NSAttributedString(string: text, font: titleFont, textColor: item.presentationData.theme.list.freeTextColor)
             case let .markdown(text):
                 let mutableAttributedText = parseMarkdownIntoAttributedString(text, attributes: MarkdownAttributes(body: MarkdownAttributeSet(font: titleFont, textColor: textColor), bold: MarkdownAttributeSet(font: titleBoldFont, textColor: textColor), link: MarkdownAttributeSet(font: titleFont, textColor: item.presentationData.theme.list.itemAccentColor), linkAttribute: { contents in
-                    return (TelegramTextAttributes.URL, contents)
+                    return (PhnogramTextAttributes.URL, contents)
                 }), textAlignment: item.textAlignment.textAlignment).mutableCopy() as! NSMutableAttributedString
                 if let _ = text.range(of: ">]"), let range = mutableAttributedText.string.range(of: ">") {
                     if themeUpdated || currentChevronImage == nil {
@@ -225,7 +225,7 @@ public class ItemListTextItemNode: ListViewItemNode, ItemListItemNode {
                     strongSelf.activateArea.frame = CGRect(origin: CGPoint(x: params.leftInset, y: 0.0), size: CGSize(width: params.width - params.leftInset - params.rightInset, height: layout.contentSize.height))
                     // Footers with links: activating follows the link (as a tap does), several links are custom actions.
                     let linkAction = item.linkAction
-                    strongSelf.activateArea.applyAccessibilityText(attributedText, linkAttribute: NSAttributedString.Key(rawValue: TelegramTextAttributes.URL), open: linkAction.flatMap { linkAction in
+                    strongSelf.activateArea.applyAccessibilityText(attributedText, linkAttribute: NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL), open: linkAction.flatMap { linkAction in
                         return { value in
                             if let url = value as? String {
                                 linkAction(.tap(url))
@@ -276,7 +276,7 @@ public class ItemListTextItemNode: ListViewItemNode, ItemListItemNode {
                             let titleFrame = self.textNode.textNode.frame
                             if let item = self.item, titleFrame.contains(location) {
                                 if let (_, attributes) = self.textNode.textNode.attributesAtPoint(CGPoint(x: location.x - titleFrame.minX, y: location.y - titleFrame.minY)) {
-                                    if let url = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? String {
+                                    if let url = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? String {
                                         item.linkAction?(.tap(url))
                                     }
                                 }
@@ -297,11 +297,11 @@ public class ItemListTextItemNode: ListViewItemNode, ItemListItemNode {
                 let textNodeFrame = self.textNode.textNode.frame
                 if let (index, attributes) = self.textNode.textNode.attributesAtPoint(CGPoint(x: point.x - textNodeFrame.minX, y: point.y - textNodeFrame.minY)) {
                     let possibleNames: [String] = [
-                        TelegramTextAttributes.URL,
-                        TelegramTextAttributes.PeerMention,
-                        TelegramTextAttributes.PeerTextMention,
-                        TelegramTextAttributes.BotCommand,
-                        TelegramTextAttributes.Hashtag
+                        PhnogramTextAttributes.URL,
+                        PhnogramTextAttributes.PeerMention,
+                        PhnogramTextAttributes.PeerTextMention,
+                        PhnogramTextAttributes.BotCommand,
+                        PhnogramTextAttributes.Hashtag
                     ]
                     for name in possibleNames {
                         if let _ = attributes[NSAttributedString.Key(rawValue: name)] {

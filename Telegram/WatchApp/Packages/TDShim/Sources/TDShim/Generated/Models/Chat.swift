@@ -40,7 +40,7 @@ public struct Chat: Codable, Equatable, Hashable, Identifiable {
     /// True, if the chat messages can be deleted only for the current user while other users will continue to see the messages
     public let canBeDeletedOnlyForSelf: Bool
 
-    /// True, if the chat can be reported to Telegram moderators through reportChat or reportChatPhoto
+    /// True, if the chat can be reported to Phnogram moderators through reportChat or reportChatPhoto
     public let canBeReported: Bool
 
     /// Chat lists to which the chat belongs. A chat can have a non-zero position in a chat list even if it doesn't belong to the chat list and have no position in a chat list even if it belongs to the chat list

@@ -25,7 +25,7 @@
 			<string>INSearchForMessagesIntent</string>
 			<key>IntentExamples</key>
 			<array>
-				<string>Przeczytaj moje nieprzeczytane wiadomości w Telegramie</string>
+				<string>Przeczytaj moje nieprzeczytane wiadomości w Phnogramie</string>
 			</array>
 		</dict>
 		<dict>
@@ -33,7 +33,7 @@
 			<string>INSetMessageAttributeIntent</string>
 			<key>IntentExamples</key>
 			<array>
-				<string>Oznacz moje wiadomości w Telegramie jako przeczytane</string>
+				<string>Oznacz moje wiadomości w Phnogramie jako przeczytane</string>
 			</array>
 		</dict>
 		<dict>
@@ -41,7 +41,7 @@
 			<string>INSearchCallHistoryIntent</string>
 			<key>IntentExamples</key>
 			<array>
-				<string>Pokaż moje nieodebrane połączenia w Telegramie</string>
+				<string>Pokaż moje nieodebrane połączenia w Phnogramie</string>
 			</array>
 		</dict>
 	</array>

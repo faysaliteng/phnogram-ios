@@ -88,9 +88,9 @@
 </div>
 <script>
   // SDK v1: no sendMessage. "In Wallet" is local state in localStorage (kept by the client per message, restored on
-  // load); the wallet file and the share sheet are links, opened from the tap's own handler. window.TelegramWidget is
+  // load); the wallet file and the share sheet are links, opened from the tap's own handler. window.PhnogramWidget is
   // absent when the dev app renders the file natively (reference mode).
-  const tw = window.TelegramWidget, KEY = 'pass-nw1472';
+  const tw = window.PhnogramWidget, KEY = 'pass-nw1472';
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   // A deterministic QR-looking pattern (finder squares + LCG modules); not a real QR, no scanner needed for a demo.
   (function () {
@@ -136,6 +136,6 @@
     setTimeout(inWallet, 300);
   });
   document.getElementById('share').addEventListener('click', () => {
-    tw?.openTelegramLink?.('https://t.me/share/url?url=' + encodeURIComponent('https://nordwind.example.com/trips/NW1472') + '&text=' + encodeURIComponent('My flight NW 1472 · LIS → TBS · 24 May, boarding 18:05'));
+    tw?.openPhnogramLink?.('https://t.me/share/url?url=' + encodeURIComponent('https://nordwind.example.com/trips/NW1472') + '&text=' + encodeURIComponent('My flight NW 1472 · LIS → TBS · 24 May, boarding 18:05'));
   });
 </script>

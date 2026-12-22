@@ -23,7 +23,7 @@ public enum ChannelMembersCategory {
 func _internal_channelMembers(postbox: Postbox, network: Network, accountPeerId: PeerId, peerId: PeerId, category: ChannelMembersCategory = .recent(.all), offset: Int32 = 0, limit: Int32 = 64, hash: Int64 = 0) -> Signal<[RenderedChannelParticipant]?, NoError> {
     return postbox.transaction { transaction -> Signal<[RenderedChannelParticipant]?, NoError> in
         if let peer = transaction.getPeer(peerId), let inputChannel = apiInputChannel(peer) {
-            if let channel = peer as? TelegramChannel {
+            if let channel = peer as? PhnogramChannel {
                 if case .broadcast = channel.info {
                     if let _ = channel.adminRights {
                     } else {

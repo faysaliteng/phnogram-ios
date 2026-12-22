@@ -209,7 +209,7 @@ final class IDTextEditorBackend: RichTextInputBackend {
     /// `#if DEBUG RichTextInputContractViolation.report(…) #endif`, which — with no reporter
     /// installed, i.e. in the actual app rather than a test host — is `assertionFailure()`. That made
     /// EVERY kernel witness failure fatal in a debug build, so the very first `caretRect(for:)` a
-    /// user's tap produced killed the process (`Telegram-2026-08-26-171558.ips`). Fatal-on-first-gap
+    /// user's tap produced killed the process (`Phnogram-2026-08-26-171558.ips`). Fatal-on-first-gap
     /// is a hostile design for a flag a human is meant to switch on and try: the kernel is vendored,
     /// certified against exactly ONE OS build, raises `NSException` on any contract mismatch, and
     /// this method's OWN doc comment above already says both of its causes are "DOCUMENTED, correct
@@ -286,7 +286,7 @@ final class IDTextEditorBackend: RichTextInputBackend {
 
     /// Stage C starts with the three mandatory capabilities only. `interaction` and
     /// `floatingCursor` are added by later tasks; autoscroll is never requested — InputDec's
-    /// autoscroll assumes the first responder IS the UIScrollView, and Telegram's canvas is a
+    /// autoscroll assumes the first responder IS the UIScrollView, and Phnogram's canvas is a
     /// UIView inside a separate `GripYieldingScrollView`. See DIVERGENCES.md.
     ///
     /// SPELLING — CORRECTED BY THIS TASK, empirically, against an `xcodebuild` simulator build
@@ -540,14 +540,14 @@ final class IDTextEditorBackend: RichTextInputBackend {
         // non-nil `IDUIKitInteractionCapability` whose `privateAssistant` is also non-nil (both
         // conditions the kernel's own construction requires before setting `_interaction` — see
         // `requestedCapabilities`'s doc comment). DIVERGENCES.md entry 1 (autoscroll/interaction
-        // stay Telegram-owned) is narrowed, not reversed, by DIVERGENCES.md entry 12: autoscroll
+        // stay Phnogram-owned) is narrowed, not reversed, by DIVERGENCES.md entry 12: autoscroll
         // is still never requested, but `.interaction` now is — the entry is left in place per this
         // log's own "narrowing gets a new entry" convention.
         //
         // **Step 4 verification (this task's own, not new code): the interaction container's
         // identity is ALREADY stable by the time this line runs, with NO help needed from this
         // file.** `DocumentCanvasView.init` constructs `presentationInputClient =
-        // TelegramPresentationInputClient(canvas: self, facade: nil)` UNCONDITIONALLY, immediately
+        // PhnogramPresentationInputClient(canvas: self, facade: nil)` UNCONDITIONALLY, immediately
         // BEFORE `self.inputBackend.attach(to: self)` — and that client's own `init` calls
         // `canvas.prepareInteractionContainer()` (forcing the `lazy` `selectionChromeContainer`
         // into existence) before `attach(to:)` can run at all. This ordering is backend-agnostic —
@@ -606,7 +606,7 @@ final class IDTextEditorBackend: RichTextInputBackend {
         // `.selection/.content/.markedText/.interaction/.externalSynchronization/.policy`) and
         // this task's Files list does not include `RichTextInputTypes.swift` — adding a case
         // there would also break every exhaustive `switch` over the enum elsewhere in the
-        // package (e.g. `TelegramLifecycleInputClient.backendDidPublishState`). `.externalSynchronization`
+        // package (e.g. `PhnogramLifecycleInputClient.backendDidPublishState`). `.externalSynchronization`
         // is the closest honest fit: the just-attached document/selection state was established
         // from OUTSIDE this publish call, exactly like a real external-synchronization event,
         // and it maps to the same `notifyContentSizeChanged()` handling `.content`/`.markedText`
@@ -950,7 +950,7 @@ final class IDTextEditorBackend: RichTextInputBackend {
             // Mirrors `LegacyRichTextInputBackend`'s own fast path: nothing moved under the range,
             // so keep it verbatim — no rebase callout, no document-client dependency at all.
             if change.reason.preservesTextOffsets { return range }
-            // D32 (the real `TelegramDocumentInputClient`'s documented contract, per
+            // D32 (the real `PhnogramDocumentInputClient`'s documented contract, per
             // `RichTextInputDocumentClient.rebase`'s own doc comment): a stale endpoint is rebased or
             // rejected, never remapped — AT MOST ONE rebase attempt per endpoint, short-circuiting on
             // the FIRST failure rather than trying the second endpoint of a doomed range.
@@ -1118,7 +1118,7 @@ final class IDTextEditorBackend: RichTextInputBackend {
     /// `documentRevision` at all — there is no Legacy behavior to mirror here. The fix takes the
     /// MORE ADVANCED of the two readings (`max`) rather than reverting R7 or inventing a new
     /// mechanism: a document revision counter is monotonic by construction (a real
-    /// `TelegramDocumentInputClient` only advances it), so `max` preserves R7's intent exactly (a
+    /// `PhnogramDocumentInputClient` only advances it), so `max` preserves R7's intent exactly (a
     /// stale cached revision still adopts the host's fresher one) while no longer regressing a
     /// revision this backend has already advanced past the host's own (static, in the fake harness)
     /// reading — e.g. via the very drain gap 3 introduces.
@@ -1274,7 +1274,7 @@ final class IDTextEditorBackend: RichTextInputBackend {
     /// (`IDBlockTextView+PrivateInputDelegate.m`). Neither half maps onto work this host still owes:
     /// upstream reconciles because ITS document engine is the private storage and its block stack
     /// must be re-laid-out from it, whereas here the mutation that produced this notification has
-    /// already run through the storage façade's two-phase transaction into Telegram's own document
+    /// already run through the storage façade's two-phase transaction into Phnogram's own document
     /// client, which re-lays-out and re-scrolls the canvas on its own (`task-G2-report.md` E11/E12,
     /// N/A-by-design). Measured 1:1 in the fake-client harness: one `deleteBackward()` produces one
     /// façade transaction and one `textInputDidChange:`.
@@ -1621,7 +1621,7 @@ final class IDTextEditorBackend: RichTextInputBackend {
     /// `kernelInput` would forward into the REAL system input controller's own `replaceRange:
     /// withText:` (verified in `IDUIKitInputControllerCapability.m:241`: `[[self activeController]
     /// replaceRange:range withText:text]`), a private object with no obligation to route back through
-    /// Telegram's document client — exactly the side channel `+Responder.swift`'s own header forbids
+    /// Phnogram's document client — exactly the side channel `+Responder.swift`'s own header forbids
     /// for `cut`/`copy`/`paste`. The façade's `replaceCharactersInRange:withString:` is R2's
     /// established single crossing point (two-phase transaction, keeps `mirror`/`revision` current,
     /// posts `edited:`) — reused verbatim, not re-derived.
@@ -1840,7 +1840,7 @@ final class IDTextEditorBackend: RichTextInputBackend {
     /// **TASK F2 — this answered `false` unconditionally**, the same silent-stub shape as
     /// `isEditableForWritingTools` above and found in the same sweep. It is not the keyboard defect,
     /// but it is a live one: besides UIKit's own per-keystroke polling (which uses it for the
-    /// keyboard's delete affordance), `TelegramCommandInputClient` gates BOTH `.selectWord` and
+    /// keyboard's delete affordance), `PhnogramCommandInputClient` gates BOTH `.selectWord` and
     /// `.selectAll` on `canvas.hasText` (`Clients/TelegramCommandInputClient.swift:201,206`), so a
     /// constant `false` made Select and Select All permanently unavailable in the ID edit menu, with
     /// nothing failing anywhere.
@@ -1874,7 +1874,7 @@ final class IDTextEditorBackend: RichTextInputBackend {
     /// `TGRichTextInputDecTextStorageFacade` is not a bare pass-through — its own doc comment states
     /// its purpose plainly: "UIKit calls `string` and `attributesAtIndex:effectiveRange:` constantly
     /// during layout and selection, so `mirror` [a real `NSMutableAttributedString`] answers those
-    /// reads; Telegram's document (behind `bridge`) remains the WRITE authority." Its
+    /// reads; Phnogram's document (behind `bridge`) remains the WRITE authority." Its
     /// `replaceCharactersInRange:withString:` override does FOUR things, not one: (1) run the
     /// two-phase transaction via `bridge`, then, only if applied, (2) `beginEditing`/`endEditing`
     /// around a real `[self.mirror replaceCharactersInRange:...]` write, (3) post `edited:` (which
@@ -2330,7 +2330,7 @@ final class IDTextEditorBackend: RichTextInputBackend {
     /// `canvas.effectiveUndoManager` is `true` right after a range-format toggle — while this
     /// witness's caller (`canvas.undoManager`) answered `nil`, so `canUndo` there read `false`).
     /// `performCommand(.undo/.redo, sender:)` two members below already reaches the CORRECT manager
-    /// this way (`host.commandClient.undoManager`, i.e. `TelegramCommandInputClient.undoManager` →
+    /// this way (`host.commandClient.undoManager`, i.e. `PhnogramCommandInputClient.undoManager` →
     /// `canvas.effectiveUndoManager`) — this witness had simply never been wired to the same client,
     /// despite the manager it needed already being one hop away. One-line fix, precedented twice
     /// over: the value already exists and is already reached this way from the sibling command path.
@@ -2366,7 +2366,7 @@ final class IDTextEditorBackend: RichTextInputBackend {
     // The class's stub rule (a) — "a `Void` requirement with no closure parameter is a no-op" —
     // cited `RichTextInputCheckingBackend`'s own sanction for a conformer "with no checking of its
     // own". That sanction does not apply here: this backend's canvas IS a `DocumentCanvasView`,
-    // it owns a real `NativeTextChecker`, and Telegram — not the kernel — renders the underlines.
+    // it owns a real `NativeTextChecker`, and Phnogram — not the kernel — renders the underlines.
     // So the honest answer is Legacy's, verbatim.
     //
     // Reached through `host.hostInputView as? DocumentCanvasView` rather than Legacy's

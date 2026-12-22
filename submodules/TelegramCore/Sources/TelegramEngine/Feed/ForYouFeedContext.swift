@@ -8,7 +8,7 @@ private let forYouSnapshotLimit = 300
 /// One `feed.getForYou` batch, stored and turned into items in server order. nil on a network error. With a
 /// `query` the batch is the server's search results instead of the feed's next batch.
 private func fetchForYouBatch(account: Account, query: String?, limit: Int32) -> Signal<[EngineForYouItem]?, NoError> {
-#if TELEGRAM_NEWS_FEED_API
+#if PHNOGRAM_NEWS_FEED_API
     var flags: Int32 = 0
     if query != nil {
         flags |= 1 << 0

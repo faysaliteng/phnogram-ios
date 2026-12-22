@@ -95,7 +95,7 @@ extension RichTextEngineEditorView {
 
     /// Whether a table's horizontal scroll is IN FLIGHT — being dragged, or coasting from a drag.
     ///
-    /// For a host that nests this editor inside something with a drag of its own. Telegram's
+    /// For a host that nests this editor inside something with a drag of its own. Phnogram's
     /// attachment sheet dismisses on a downward pan, its recogniser recognises SIMULTANEOUSLY with
     /// every other pan, and it decides by walking up to the nearest vertical scroll view — so a
     /// finger put down to CATCH a coasting table started the sheet's dismiss instead (K3,

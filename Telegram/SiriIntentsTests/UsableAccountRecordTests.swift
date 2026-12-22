@@ -11,13 +11,13 @@ final class UsableAccountRecordTests: XCTestCase {
     private let id = AccountRecordId(rawValue: -3039772842040732916)
 
     func testTheCurrentRecordIsUsable() {
-        let record = AccountRecord<TelegramAccountManagerTypes.Attribute>(id: self.id, attributes: [], temporarySessionId: nil)
+        let record = AccountRecord<PhnogramAccountManagerTypes.Attribute>(id: self.id, attributes: [], temporarySessionId: nil)
 
         XCTAssertEqual(usableAccountRecordId(record), self.id)
     }
 
     func testALoggedOutRecordIsNotUsable() {
-        let record = AccountRecord<TelegramAccountManagerTypes.Attribute>(id: self.id, attributes: [.loggedOut(LoggedOutAccountAttribute())], temporarySessionId: nil)
+        let record = AccountRecord<PhnogramAccountManagerTypes.Attribute>(id: self.id, attributes: [.loggedOut(LoggedOutAccountAttribute())], temporarySessionId: nil)
 
         XCTAssertNil(usableAccountRecordId(record))
     }

@@ -11,11 +11,11 @@ import AppBundle
 final class PeerInfoScreenCommunityItem: PeerInfoScreenItem {
     let id: AnyHashable
     let context: AccountContext
-    let community: TelegramCommunity
+    let community: PhnogramCommunity
     let chatCount: Int?
     let action: () -> Void
 
-    init(id: AnyHashable, context: AccountContext, community: TelegramCommunity, chatCount: Int?, action: @escaping () -> Void) {
+    init(id: AnyHashable, context: AccountContext, community: PhnogramCommunity, chatCount: Int?, action: @escaping () -> Void) {
         self.id = id
         self.context = context
         self.community = community

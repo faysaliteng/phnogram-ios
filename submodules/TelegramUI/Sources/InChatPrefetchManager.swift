@@ -80,20 +80,20 @@ final class InChatPrefetchManager {
             
             var automaticDownload: InteractiveMediaNodeAutodownloadMode = .none
             
-            if let telegramImage = media as? TelegramMediaImage {
-                mediaResource = largestRepresentationForPhoto(telegramImage)?.resource
-                if shouldDownloadMediaAutomatically(settings: self.settings, peerType: options.peerType, networkType: options.networkType, authorPeerId: nil, contactsPeerIds: [], media: .image(telegramImage)) {
+            if let phnogramImage = media as? PhnogramMediaImage {
+                mediaResource = largestRepresentationForPhoto(phnogramImage)?.resource
+                if shouldDownloadMediaAutomatically(settings: self.settings, peerType: options.peerType, networkType: options.networkType, authorPeerId: nil, contactsPeerIds: [], media: .image(phnogramImage)) {
                     automaticDownload = .full
                 }
-            } else if let telegramFile = media as? TelegramMediaFile {
-                mediaResource = telegramFile.resource
+            } else if let phnogramFile = media as? PhnogramMediaFile {
+                mediaResource = phnogramFile.resource
                 // An adaptive (HLS) video plays from its quality files, never from the original: prefetching the original
                 // (its first seconds, or all of it) only costs data. The bubble preloads the HLS preload quality when it is
                 // shown.
-                if NativeVideoContent.isHLSVideo(file: telegramFile) {
-                } else if shouldDownloadMediaAutomatically(settings: self.settings, peerType: options.peerType, networkType: options.networkType, authorPeerId: nil, contactsPeerIds: [], media: .file(telegramFile)) {
+                if NativeVideoContent.isHLSVideo(file: phnogramFile) {
+                } else if shouldDownloadMediaAutomatically(settings: self.settings, peerType: options.peerType, networkType: options.networkType, authorPeerId: nil, contactsPeerIds: [], media: .file(phnogramFile)) {
                     automaticDownload = .full
-                } else if shouldPredownloadMedia(settings: self.settings, peerType: options.peerType, networkType: options.networkType, media: .file(telegramFile)) {
+                } else if shouldPredownloadMedia(settings: self.settings, peerType: options.peerType, networkType: options.networkType, media: .file(phnogramFile)) {
                     automaticDownload = .prefetch
                 }
             }
@@ -116,16 +116,16 @@ final class InChatPrefetchManager {
                 let priority: FetchManagerPriority = .foregroundPrefetch(direction: self.directionIsToLater ? .toLater : .toEarlier, localOrder: message.index)
                 
                 if case .full = automaticDownload {
-                    if let image = media as? TelegramMediaImage {
+                    if let image = media as? PhnogramMediaImage {
                         context.fetchDisposable.set(messageMediaImageInteractiveFetched(fetchManager: self.context.fetchManager, messageId: message.id, messageReference: MessageReference(message), image: image, resource: resource, userInitiated: false, priority: priority, storeToDownloadsPeerId: nil).startStrict())
-                    } else if let _ = media as? TelegramMediaWebFile {
+                    } else if let _ = media as? PhnogramMediaWebFile {
                         //strongSelf.fetchDisposable.set(chatMessageWebFileInteractiveFetched(account: context.account, image: image).startStrict())
-                    } else if let file = media as? TelegramMediaFile {
+                    } else if let file = media as? PhnogramMediaFile {
                         let fetchSignal = messageMediaFileInteractiveFetched(fetchManager: self.context.fetchManager, messageId: message.id, messageReference: MessageReference(message), file: file, userInitiated: false, priority: priority)
                         context.fetchDisposable.set(fetchSignal.startStrict())
                     }
                 } else if case .prefetch = automaticDownload, message.id.peerId.namespace != Namespaces.Peer.SecretChat {
-                    if let file = media as? TelegramMediaFile, let _ = file.size {
+                    if let file = media as? PhnogramMediaFile, let _ = file.size {
                         context.fetchDisposable.set(preloadVideoResource(postbox: self.context.account.postbox, userLocation: .peer(message.id.peerId), userContentType: MediaResourceUserContentType(file: file), resourceReference: FileMediaReference.message(message: MessageReference(message), media: file).resourceReference(file.resource), duration: 4.0).startStrict())
                     }
                 }

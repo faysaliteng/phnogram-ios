@@ -57,7 +57,7 @@ private final class StatusReactionNode: ASDisplayNode {
     private var value: MessageReaction.Reaction?
     private var isSelected: Bool?
     
-    private var resolvedFile: TelegramMediaFile?
+    private var resolvedFile: PhnogramMediaFile?
     private var fileDisposable: Disposable?
     
     private var alternativeTextView: ImmediateTextView?
@@ -75,7 +75,7 @@ private final class StatusReactionNode: ASDisplayNode {
         self.fileDisposable?.dispose()
     }
     
-    func update(context: AccountContext, type: ChatMessageDateAndStatusType, value: MessageReaction.Reaction, file: TelegramMediaFile?, fileId: Int64?, alternativeText: String, isSelected: Bool, count: Int, theme: PresentationTheme, wallpaper: TelegramWallpaper, animationCache: AnimationCache, animationRenderer: MultiAnimationRenderer, animated: Bool) {
+    func update(context: AccountContext, type: ChatMessageDateAndStatusType, value: MessageReaction.Reaction, file: PhnogramMediaFile?, fileId: Int64?, alternativeText: String, isSelected: Bool, count: Int, theme: PresentationTheme, wallpaper: PhnogramWallpaper, animationCache: AnimationCache, animationRenderer: MultiAnimationRenderer, animated: Bool) {
         if self.value != value {
             self.value = value
             
@@ -875,7 +875,7 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
                     
                     var hadStars = false
                     var mappedReactions = arguments.reactions.map { reaction in
-                        var centerAnimation: TelegramMediaFile?
+                        var centerAnimation: PhnogramMediaFile?
                         var animationFileId: Int64?
                         
                         if case .stars = reaction.value {
@@ -933,7 +933,7 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
                     }
                     
                     if arguments.areStarReactionsEnabled && !hadStars && !mappedReactions.isEmpty {
-                        var centerAnimation: TelegramMediaFile?
+                        var centerAnimation: PhnogramMediaFile?
                         let animationFileId: Int64? = nil
                         
                         if let availableReactions = arguments.availableReactions {
@@ -1341,7 +1341,7 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
                                 }
                                 validReactions.insert(.custom(messageEffect.id))
                                 
-                                var centerAnimation: TelegramMediaFile?
+                                var centerAnimation: PhnogramMediaFile?
                                 
                                 centerAnimation = messageEffect.staticIcon?._parse()
                                 

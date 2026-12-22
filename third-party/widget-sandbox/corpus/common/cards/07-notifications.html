@@ -68,7 +68,7 @@ stack.addEventListener('click', e => {
   if (!t) return;
   const id = t.closest('.al').dataset.id;
   if (t.dataset.link) {
-    if (typeof TelegramWidget !== 'undefined') TelegramWidget.openLink(t.dataset.link);
+    if (typeof PhnogramWidget !== 'undefined') PhnogramWidget.openLink(t.dataset.link);
     return;
   }
   if (t.dataset.act === 'dismiss') st.dismissed.push(id);

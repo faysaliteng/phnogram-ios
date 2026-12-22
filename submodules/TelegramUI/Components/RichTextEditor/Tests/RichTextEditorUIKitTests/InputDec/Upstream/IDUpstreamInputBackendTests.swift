@@ -4,15 +4,15 @@ import UIKit
 import RichTextInputDecUpstream
 @testable import RichTextEditorUIKit
 
-/// PHASE 2'S EXIT CRITERION — Telegram's `RichTextInputBackend` drives upstream InputDec's REAL host.
+/// PHASE 2'S EXIT CRITERION — Phnogram's `RichTextInputBackend` drives upstream InputDec's REAL host.
 ///
 /// Phase 1 proved the ported engine stands up and accepts typing when driven DIRECTLY
 /// (`InputDecUpstreamHostSmokeTests`). This suite proves the same thing through
-/// `IDUpstreamInputBackend`, i.e. through Telegram's own protocol, and — just as importantly —
+/// `IDUpstreamInputBackend`, i.e. through Phnogram's own protocol, and — just as importantly —
 /// proves the things this port exists to stop being true:
 ///
 ///   * that the identity family crossing the seam is the ENGINE's (`IDRichTextPosition` /
-///     `IDRichTextRange`), never Telegram-minted;
+///     `IDRichTextRange`), never Phnogram-minted;
 ///   * that a foreign position is a NAMED report rather than a silent nil or a process abort;
 ///   * that all 58 unimplemented requirements are LOUD — every one of them, enumerated, not sampled;
 ///   * that phase 2 consumes NONE of the 54 client-side requirements, proven by a shared event log
@@ -57,7 +57,7 @@ final class IDUpstreamInputBackendTests: XCTestCase {
     /// The host is a BARE `UIView`, not a `DocumentCanvasView`.
     ///
     /// That is the phase's central constraint made structural (`task-PORT-PLAN.md` §3.2, "What phase 1
-    /// must NOT do"): the InputDec host draws itself and nothing routes through Telegram's canvas. A
+    /// must NOT do"): the InputDec host draws itself and nothing routes through Phnogram's canvas. A
     /// fixture that handed the adapter a `DocumentCanvasView` would let a future change start leaning
     /// on it without any test noticing.
     ///
@@ -199,7 +199,7 @@ final class IDUpstreamInputBackendTests: XCTestCase {
 
     /// The engine mints its own family and the adapter mints none. `IDRichTextLayoutController`
     /// validates with `isMemberOfClass:IDRichTextPosition.class` and RAISES otherwise, so this is
-    /// not a stylistic claim: a Telegram-minted position is a process abort, or was, three times.
+    /// not a stylistic claim: a Phnogram-minted position is a process abort, or was, three times.
     func test_theEngineOwnsTheIdentityFamilyAndTheAdapterMintsNone() throws {
         let fixture = try makeAttached(["Hello"])
         let backend = fixture.backend

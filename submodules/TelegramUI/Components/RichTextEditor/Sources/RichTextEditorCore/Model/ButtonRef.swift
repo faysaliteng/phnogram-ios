@@ -32,7 +32,7 @@ public struct ButtonRef: Codable, Equatable {
 /// `.userProfile`'s `peerId` is the user's whole peer id as `ButtonActionCodec` writes it (TelegramCore's
 /// `PeerId.toInt64()`); Core never interprets it.
 ///
-/// `.unsupported` is how this Telegram-free module carries the actions it cannot name (callback,
+/// `.unsupported` is how this Phnogram-free module carries the actions it cannot name (callback,
 /// web view, payment, …). `kind` and `payload` are produced and consumed EXCLUSIVELY by
 /// `ButtonActionCodec` in `RichTextEditorMessageConversion`; nothing in Core interprets either.
 public enum ButtonAction: Codable, Equatable {

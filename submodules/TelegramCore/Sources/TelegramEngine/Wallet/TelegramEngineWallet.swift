@@ -4,7 +4,7 @@ import Postbox
 import SwiftSignalKit
 internal import TelegramApi
 
-public extension TelegramEngine {
+public extension PhnogramEngine {
     final class Wallet {
         let account: Account
 

@@ -18,7 +18,7 @@ final class PeerInfoEditingAvatarOverlayNode: ASDisplayNode {
     private let iconNode: ASImageNode
     private var statusNode: RadialStatusNode
     
-    private var currentRepresentation: TelegramMediaImageRepresentation?
+    private var currentRepresentation: PhnogramMediaImageRepresentation?
     
     init(context: AccountContext) {
         self.context = context

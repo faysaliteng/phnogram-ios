@@ -59,7 +59,7 @@ public func presentAddMembersImpl(context: AccountContext, updatedPresentationDa
             contactsController.navigationPresentation = .modal
         
         confirmationImpl = { [weak contactsController] peerId in
-            return context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+            return context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
             |> mapToSignal { peer -> Signal<EnginePeer, NoError> in
                 if let peer {
                     return .single(peer)
@@ -156,7 +156,7 @@ public func presentAddMembersImpl(context: AccountContext, updatedPresentationDa
         do {
             selectAddMemberDisposable.set((
                 combineLatest(queue: .mainQueue(),
-                    context.engine.data.get(TelegramEngine.EngineData.Item.Peer.ExportedInvitation(id: groupPeer.id)),
+                    context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.ExportedInvitation(id: groupPeer.id)),
                     contactsController.result
                 )
             |> deliverOnMainQueue).start(next: { [weak contactsController] exportedInvitation, result in
@@ -180,7 +180,7 @@ public func presentAddMembersImpl(context: AccountContext, updatedPresentationDa
                             }
                         }
                         if !mappedPeerIds.isEmpty {
-                            let _ = (context.engine.data.get(EngineDataMap(mappedPeerIds.map(TelegramEngine.EngineData.Item.Peer.Peer.init(id:))))
+                            let _ = (context.engine.data.get(EngineDataMap(mappedPeerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init(id:))))
                             |> deliverOnMainQueue).startStandalone(next: { maybePeers in
                                 let presentationData = context.sharedContext.currentPresentationData.with { $0 }
                                 let peers = maybePeers.compactMap { $0.value }
@@ -195,7 +195,7 @@ public func presentAddMembersImpl(context: AccountContext, updatedPresentationDa
                             })
                         }
                     } else {
-                        let failedPeers = failedPeerIds.compactMap { _, error -> TelegramForbiddenInvitePeer? in
+                        let failedPeers = failedPeerIds.compactMap { _, error -> PhnogramForbiddenInvitePeer? in
                             if case let .restricted(peer) = error {
                                 return peer
                             } else {

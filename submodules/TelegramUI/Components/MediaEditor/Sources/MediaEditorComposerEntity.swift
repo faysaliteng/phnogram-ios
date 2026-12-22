@@ -87,7 +87,7 @@ func mediaEditorAnimatedStickerDurations(postbox: Postbox, entities: [DrawingEnt
     })
 }
 
-func mediaEditorAnimatedStickerDurations(entities: [DrawingEntity], fileDuration: @escaping (TelegramMediaFile) -> Signal<Double?, NoError>) -> Signal<[Double], NoError> {
+func mediaEditorAnimatedStickerDurations(entities: [DrawingEntity], fileDuration: @escaping (PhnogramMediaFile) -> Signal<Double?, NoError>) -> Signal<[Double], NoError> {
     var stickerEntities: [DrawingStickerEntity] = []
     for entity in entities {
         if let sticker = entity as? DrawingStickerEntity {
@@ -229,12 +229,12 @@ private class MediaEditorComposerStaticEntity: MediaEditorComposerEntity {
 
 final class MediaEditorComposerStickerEntity: MediaEditorComposerEntity {
     public enum Content {
-        case file(TelegramMediaFile)
-        case video(TelegramMediaFile)
+        case file(PhnogramMediaFile)
+        case video(PhnogramMediaFile)
         case image(UIImage)
         case animatedImage([UIImage], Double)
         
-        var file: TelegramMediaFile? {
+        var file: PhnogramMediaFile? {
             if case let .file(file) = self {
                 return file
             }

@@ -564,7 +564,7 @@ public func depositStarGiftFromWallet(context: AccountContext, gift: StarGift.Un
 
 public func presentGiftMovedToast(context: AccountContext, navigationController: NavigationController, gift: StarGift.UniqueGift, toWallet: Bool) {
     let presentationData = context.sharedContext.currentPresentationData.with { $0 }
-    var animationFile: TelegramMediaFile?
+    var animationFile: PhnogramMediaFile?
     for attribute in gift.attributes {
         if case let .model(_, file, _, _) = attribute {
             animationFile = file
@@ -593,7 +593,7 @@ public func presentGiftMovedToast(context: AccountContext, navigationController:
             if toWallet {
                 navigationController.pushViewController(context.sharedContext.makeWalletScreen(context: context, opensCollectibles: true), animated: true)
             } else {
-                let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+                let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
                 |> deliverOnMainQueue).start(next: { [weak navigationController] peer in
                     guard let peer, let navigationController else {
                         return

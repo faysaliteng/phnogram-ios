@@ -119,13 +119,13 @@ final class WalletSignalRequestContext<Value>: @unchecked Sendable {
 actor WalletEngineStatuslessHost: WalletStatuslessHost {
     private static let maximumEarlyCancellations = 256
 
-    private let engine: TelegramEngine
+    private let engine: PhnogramEngine
     private let logger: WalletLogger
     private let requestCoalescer = WalletRequestCoalescer()
     private var tasks: [UInt64: Task<Data, Error>] = [:]
     private var cancelledBeforeStart = Set<UInt64>()
 
-    init(engine: TelegramEngine, logger: WalletLogger) {
+    init(engine: PhnogramEngine, logger: WalletLogger) {
         self.engine = engine
         self.logger = logger
     }
@@ -312,7 +312,7 @@ actor WalletEngineStatuslessHost: WalletStatuslessHost {
 
     private static func perform(
         _ request: HttpRequest,
-        engine: TelegramEngine,
+        engine: PhnogramEngine,
         requestCoalescer: WalletRequestCoalescer
     ) async throws -> Data {
         guard let components = URLComponents(string: request.url),
@@ -348,7 +348,7 @@ actor WalletEngineStatuslessHost: WalletStatuslessHost {
         _ request: HttpRequest,
         endpoint: String,
         query: String?,
-        engine: TelegramEngine
+        engine: PhnogramEngine
     ) async throws -> Data {
         let response: String = try await withThrowingTaskGroup(of: String.self) { group in
             group.addTask {

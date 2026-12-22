@@ -46,7 +46,7 @@ class BackendMarkedTextPolicyTests: BackendContractCases {
     /// (`IDTextEditorBackendClientBridge.prepareAndCommitReplacement`), so `state.markedRange` (and,
     /// via it, `backend.markedTextRange`) is only ever populated from whatever
     /// `RichTextInputMutationResult.markedRange` the document CLIENT reports back on commit — exactly
-    /// like production's real `TelegramDocumentInputClient.commitPreparedMutation` computes it from
+    /// like production's real `PhnogramDocumentInputClient.commitPreparedMutation` computes it from
     /// `canvas.legacyApplyMutation(_:).markedRange` (`Clients/TelegramDocumentInputClient.swift`).
     /// The SHARED fake, `FakeInputDocumentClient`, answers `commitMarkedRange` (default `nil`) for
     /// every commit; nothing in this file was arranging it, so under the ID backend

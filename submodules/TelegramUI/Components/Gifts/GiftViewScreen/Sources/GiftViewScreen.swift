@@ -247,7 +247,7 @@ private final class SelectableGiftMessageTextComponent: Component {
             }
 
             let textPoint = textSelectionNode.view.convert(location, to: textView.textNode.view)
-            guard let (_, attributes) = textView.textNode.attributesAtPoint(textPoint), attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler)] != nil, let dustNode = textView.textNode.dustNode, !dustNode.isRevealed else {
+            guard let (_, attributes) = textView.textNode.attributesAtPoint(textPoint), attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler)] != nil, let dustNode = textView.textNode.dustNode, !dustNode.isRevealed else {
                 return
             }
             let dustPoint = textSelectionNode.view.convert(location, to: dustNode.view)
@@ -656,8 +656,8 @@ private final class GiftViewSheetContent: CombinedComponent {
                     |> distinctUntilChanged
                     |> mapToSignal { peerIds in
                         return context.engine.data.get(EngineDataMap(
-                            peerIds.map { peerId -> TelegramEngine.EngineData.Item.Peer.Peer in
-                                return TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)
+                            peerIds.map { peerId -> PhnogramEngine.EngineData.Item.Peer.Peer in
+                                return PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
                             }
                         ))
                     },
@@ -1087,7 +1087,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                 }
             }
             
-            var animationFile: TelegramMediaFile?
+            var animationFile: PhnogramMediaFile?
             switch arguments.gift {
             case let .generic(gift):
                 animationFile = gift.file
@@ -1132,7 +1132,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                             appearance: (lastController as? PeerInfoScreen)?.isGiftsBottomPanelVisible == true ? UndoOverlayController.Appearance(bottomInset: 57.0) : nil,
                             action: { [weak navigationController] action in
                                 if case .undo = action, let navigationController, let giftsPeerId {
-                                    let _ = (self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: giftsPeerId))
+                                    let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: giftsPeerId))
                                     |> deliverOnMainQueue).start(next: { [weak navigationController] peer in
                                         guard let peer, let navigationController else {
                                             return
@@ -1331,10 +1331,10 @@ private final class GiftViewSheetContent: CombinedComponent {
                         let updatedAttributes = uniqueGift.attributes.filter { $0.attributeType != .originalInfo }
                         self.subject = .profileGift(peerId, gift.withGift(.unique(uniqueGift.withAttributes(updatedAttributes))))
                     case let .message(message):
-                        if let action = message.media.first(where: { $0 is TelegramMediaAction }) as? TelegramMediaAction, case let .starGiftUnique(gift, isUpgrade, isTransferred, savedToProfile, canExportDate, transferStars, isRefunded, isPrepaidUpgrade, peerId, senderId, savedId, resaleAmount, canTransferDate, canResaleDate, _, assigned, fromOffer, canCraftAt, isCrafted, text, entities, nameHidden) = action.action, case let .unique(uniqueGift) = gift {
+                        if let action = message.media.first(where: { $0 is PhnogramMediaAction }) as? PhnogramMediaAction, case let .starGiftUnique(gift, isUpgrade, isTransferred, savedToProfile, canExportDate, transferStars, isRefunded, isPrepaidUpgrade, peerId, senderId, savedId, resaleAmount, canTransferDate, canResaleDate, _, assigned, fromOffer, canCraftAt, isCrafted, text, entities, nameHidden) = action.action, case let .unique(uniqueGift) = gift {
                             let updatedAttributes = uniqueGift.attributes.filter { $0.attributeType != .originalInfo }
                             let updatedMedia: [EngineMedia] = [
-                                .action(TelegramMediaAction(
+                                .action(PhnogramMediaAction(
                                     action: .starGiftUnique(
                                         gift: .unique(uniqueGift.withAttributes(updatedAttributes)),
                                         isUpgrade: isUpgrade,
@@ -1531,7 +1531,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                         }
                         let _ = (self.context.engine.data.get(
                             EngineDataList(
-                                peerIds.map(TelegramEngine.EngineData.Item.Peer.Peer.init)
+                                peerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init)
                             )
                         )
                         |> deliverOnMainQueue).startStandalone(next: { [weak self, weak controller] peerList in
@@ -1567,7 +1567,7 @@ private final class GiftViewSheetContent: CombinedComponent {
 
                             controller?.present(UndoOverlayController(presentationData: presentationData, content: .forward(savedMessages: savedMessages, text: text), elevatedLayout: false, animateInAsReplacement: false, action: { [weak self, weak controller] action in
                                 if let self, savedMessages, action == .info {
-                                    let _ = (self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId))
+                                    let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId))
                                     |> deliverOnMainQueue).start(next: { [weak self, weak controller] peer in
                                         guard let peer else {
                                             return
@@ -1640,7 +1640,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                     |> deliverOnMainQueue
                     |> take(1)).start(next: { [weak navigationController] themePeerId in
                         if let themePeerId, themePeerId != peer.id {
-                            let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: themePeerId))
+                            let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: themePeerId))
                             |> deliverOnMainQueue).start(next: { [weak navigationController] peer in
                                 guard let peer else {
                                     proceed()
@@ -2057,7 +2057,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                 return
             }
             let _ = (self.context.engine.data.get(
-                TelegramEngine.EngineData.Item.Peer.Peer(id: messageId.peerId)
+                PhnogramEngine.EngineData.Item.Peer.Peer(id: messageId.peerId)
             )
             |> deliverOnMainQueue).start(next: { [weak self, weak navigationController] peer in
                 guard let self, let navigationController, let peer else {
@@ -2168,7 +2168,7 @@ private final class GiftViewSheetContent: CombinedComponent {
             let link = "https://phog.live/nft/\(gift.slug)"
             
             let _ = (self.context.engine.data.get(
-                TelegramEngine.EngineData.Item.Peer.Peer(id: arguments.peerId ?? context.account.peerId)
+                PhnogramEngine.EngineData.Item.Peer.Peer(id: arguments.peerId ?? context.account.peerId)
             )
             |> deliverOnMainQueue).start(next: { [weak self] peer in
                 guard let self, let controller = self.getController() as? GiftViewScreen else {
@@ -2293,7 +2293,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                         guard let self,  case let .peerId(peerId) = uniqueGift.owner else {
                             return
                         }
-                        let _ = (self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+                        let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
                         |> deliverOnMainQueue).start(next: { [weak self] peer in
                             guard let self, let peer else {
                                 return
@@ -2519,7 +2519,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                         return
                     }
                     
-                    var animationFile: TelegramMediaFile?
+                    var animationFile: PhnogramMediaFile?
                     for attribute in uniqueGift.attributes {
                         if case let .model(_, file, _, _) = attribute {
                             animationFile = file
@@ -2555,7 +2555,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                                 navigationController.setViewControllers(controllers, animated: true)
                                 
                                 Queue.mainQueue().after(0.5, { [navigationController] in
-                                    let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: recipientPeerId))
+                                    let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: recipientPeerId))
                                     |> deliverOnMainQueue).start(next: { [weak navigationController] peer in
                                         if let peer, let lastController = navigationController?.viewControllers.last as? ViewController, let animationFile {
                                             let resultController = UndoOverlayController(
@@ -2900,7 +2900,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                     }
                     
                     let navigationController = controller?.navigationController as? NavigationController
-                    let _ = (self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+                    let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
                     |> deliverOnMainQueue).start(next: { [weak self, weak navigationController] peer in
                         guard let self, let peer else {
                             return
@@ -2923,7 +2923,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                                     elevatedLayout: !(lastController is ChatController),
                                     action: { [weak navigationController] action in
                                         if case .undo = action, let navigationController {
-                                            let _ = (self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+                                            let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
                                             |> deliverOnMainQueue).start(next: { [weak navigationController] peer in
                                                 guard let peer, let navigationController else {
                                                     return
@@ -3000,7 +3000,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                 return
             }
             let presentationData = self.context.sharedContext.currentPresentationData.with { $0 }
-            let _ = (self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: ownerPeerId))
+            let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: ownerPeerId))
             |> deliverOnMainQueue).start(next: { [weak self] peer in
                 guard let self, let peer else {
                     return
@@ -3010,7 +3010,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                         return
                     }
                     
-                    let _ = (self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.SendPaidMessageStars(id: peer.id))
+                    let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.SendPaidMessageStars(id: peer.id))
                     |> deliverOnMainQueue).start(next: { [weak self, weak controller] sendPaidMessageStars in
                         guard let self else {
                             return
@@ -3210,7 +3210,7 @@ private final class GiftViewSheetContent: CombinedComponent {
             
             var titleString: String
             var subtitleString: String?
-            var animationFile: TelegramMediaFile?
+            var animationFile: PhnogramMediaFile?
             let stars: Int64
             let convertStars: Int64?
             let text: String?
@@ -3255,7 +3255,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                 titleString = strings.Gift_View_UnavailableTitle
             } else if let arguments = subject.arguments {
                 if let toPeerId = arguments.auctionToPeerId {
-                    isSelfGift = arguments.messageId?.peerId.isTelegramNotifications == true && toPeerId == component.context.account.peerId
+                    isSelfGift = arguments.messageId?.peerId.isPhnogramNotifications == true && toPeerId == component.context.account.peerId
                 } else {
                     isSelfGift = arguments.messageId?.peerId == component.context.account.peerId
                 }
@@ -4158,7 +4158,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                     let subtitleAttributedString = parseMarkdownIntoAttributedString(
                         subtitleString,
                         attributes: MarkdownAttributes(body: MarkdownAttributeSet(font: textFont, textColor: textColor), bold: MarkdownAttributeSet(font: textFont, textColor: textColor), link: MarkdownAttributeSet(font: textFont, textColor: theme.actionSheet.controlAccentColor), linkAttribute: { contents in
-                            return (TelegramTextAttributes.URL, contents)
+                            return (PhnogramTextAttributes.URL, contents)
                         }),
                         textAlignment: .center
                     )
@@ -4170,14 +4170,14 @@ private final class GiftViewSheetContent: CombinedComponent {
                             maximumNumberOfLines: 1,
                             highlightColor: theme.actionSheet.controlAccentColor.withAlphaComponent(0.1),
                             highlightAction: { attributes in
-                                if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] {
-                                    return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+                                if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] {
+                                    return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
                                 } else {
                                     return nil
                                 }
                             },
                             tapAction: { [weak state] attributes, _ in
-                                if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? String, let peer = releasedByPeer {
+                                if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? String, let peer = releasedByPeer {
                                     state?.openPeer(peer)
                                 }
                             }
@@ -4307,7 +4307,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                     }
                     let boldTextFont = hasGiftMessage ? Font.semibold(13.0) : textFont
                     let markdownAttributes = MarkdownAttributes(body: MarkdownAttributeSet(font: textFont, textColor: useDescriptionTint ? .white : textColor), bold: MarkdownAttributeSet(font: boldTextFont, textColor: useDescriptionTint ? .white : textColor), link: MarkdownAttributeSet(font: textFont, textColor: linkColor), linkAttribute: { contents in
-                        return (TelegramTextAttributes.URL, contents)
+                        return (PhnogramTextAttributes.URL, contents)
                     })
                     
                     descriptionText = descriptionText.replacingOccurrences(of: " >]", with: "\u{00A0}>]")
@@ -4392,14 +4392,14 @@ private final class GiftViewSheetContent: CombinedComponent {
                                 highlightColor: linkColor.withAlphaComponent(0.1),
                                 highlightInset: UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: -8.0),
                                 highlightAction: { attributes in
-                                    if !hasDescriptionButton, let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] {
-                                        return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+                                    if !hasDescriptionButton, let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] {
+                                        return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
                                     } else {
                                         return nil
                                     }
                                 },
                                 tapAction: { [weak state] attributes, _ in
-                                    if !hasDescriptionButton, let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? String {
+                                    if !hasDescriptionButton, let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? String {
                                         state?.openStarsIntro()
                                     }
                                 }
@@ -4749,8 +4749,8 @@ private final class GiftViewSheetContent: CombinedComponent {
                         
                         if let peerId = uniqueGift.hostPeerId, let peer = state.peerMap[peerId] {
                             tableItems.append(.init(
-                                id: "telegram",
-                                title: strings.Gift_Unique_Telegram,
+                                id: "phnogram",
+                                title: strings.Gift_Unique_Phnogram,
                                 component: AnyComponent(Button(
                                     content: AnyComponent(
                                         PeerTableCellComponent(
@@ -5005,7 +5005,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                         var descriptionText = strings.Gift_View_TonGiftAddressInfo
                          
                         let markdownAttributes = MarkdownAttributes(body: MarkdownAttributeSet(font: textFont, textColor: textColor), bold: MarkdownAttributeSet(font: textFont, textColor: textColor), link: MarkdownAttributeSet(font: textFont, textColor: linkColor), linkAttribute: { contents in
-                            return (TelegramTextAttributes.URL, contents)
+                            return (PhnogramTextAttributes.URL, contents)
                         })
                         
                         descriptionText = descriptionText.replacingOccurrences(of: " >]", with: "\u{00A0}>]")
@@ -5025,14 +5025,14 @@ private final class GiftViewSheetContent: CombinedComponent {
                                 highlightColor: linkColor.withAlphaComponent(0.1),
                                 highlightInset: UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: -8.0),
                                 highlightAction: { attributes in
-                                    if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] {
-                                        return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+                                    if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] {
+                                        return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
                                     } else {
                                         return nil
                                     }
                                 },
                                 tapAction: { [weak state] attributes, _ in
-                                    if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? String {
+                                    if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? String {
                                         state?.openAddress(addressToOpen)
                                     }
                                 }
@@ -5136,12 +5136,12 @@ private final class GiftViewSheetContent: CombinedComponent {
                                     string.replaceCharacters(in: format.ranges[format.ranges.count - 1].range, with: attributedText)
                                     if let senderPeerId {
                                         string.addAttribute(.foregroundColor, value: tableLinkColor, range: format.ranges[0].range)
-                                        string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerMention), value: TelegramPeerMention(peerId: senderPeerId, mention: ""), range: format.ranges[0].range)
+                                        string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerMention), value: PhnogramPeerMention(peerId: senderPeerId, mention: ""), range: format.ranges[0].range)
                                         string.addAttribute(.foregroundColor, value: tableLinkColor, range: format.ranges[1].range)
-                                        string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerMention), value: TelegramPeerMention(peerId: recipientPeerId, mention: ""), range: format.ranges[1].range)
+                                        string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerMention), value: PhnogramPeerMention(peerId: recipientPeerId, mention: ""), range: format.ranges[1].range)
                                     } else {
                                         string.addAttribute(.foregroundColor, value: tableLinkColor, range: format.ranges[0].range)
-                                        string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerMention), value: TelegramPeerMention(peerId: recipientPeerId, mention: ""), range: format.ranges[0].range)
+                                        string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerMention), value: PhnogramPeerMention(peerId: recipientPeerId, mention: ""), range: format.ranges[0].range)
                                     }
                                     value = string
                                 } else {
@@ -5149,12 +5149,12 @@ private final class GiftViewSheetContent: CombinedComponent {
                                     let string = NSMutableAttributedString(string: format.string, font: tableFont, textColor: tableTextColor)
                                     if let senderPeerId {
                                         string.addAttribute(.foregroundColor, value: tableLinkColor, range: format.ranges[0].range)
-                                        string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerMention), value: TelegramPeerMention(peerId: senderPeerId, mention: ""), range: format.ranges[0].range)
+                                        string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerMention), value: PhnogramPeerMention(peerId: senderPeerId, mention: ""), range: format.ranges[0].range)
                                         string.addAttribute(.foregroundColor, value: tableLinkColor, range: format.ranges[1].range)
-                                        string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerMention), value: TelegramPeerMention(peerId: recipientPeerId, mention: ""), range: format.ranges[1].range)
+                                        string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerMention), value: PhnogramPeerMention(peerId: recipientPeerId, mention: ""), range: format.ranges[1].range)
                                     } else {
                                         string.addAttribute(.foregroundColor, value: tableLinkColor, range: format.ranges[0].range)
-                                        string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerMention), value: TelegramPeerMention(peerId: recipientPeerId, mention: ""), range: format.ranges[0].range)
+                                        string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerMention), value: PhnogramPeerMention(peerId: recipientPeerId, mention: ""), range: format.ranges[0].range)
                                     }
                                     
                                     value = string
@@ -5187,8 +5187,8 @@ private final class GiftViewSheetContent: CombinedComponent {
                                             handleSpoilers: true,
                                             maxWidth: id == "originalInfo" ? context.availableSize.width - sideInset * 2.0 - 68.0 : nil,
                                             highlightAction: { attributes in
-                                                if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerMention)] {
-                                                    return NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerMention)
+                                                if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerMention)] {
+                                                    return NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerMention)
                                                 } else {
                                                     return nil
                                                 }
@@ -5197,7 +5197,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                                                 guard let state else {
                                                     return
                                                 }
-                                                if let mention = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerMention)] as? TelegramPeerMention, let peer = state.peerMap[mention.peerId] {
+                                                if let mention = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerMention)] as? PhnogramPeerMention, let peer = state.peerMap[mention.peerId] {
                                                     state.openPeer(peer)
                                                 }
                                             }
@@ -5581,7 +5581,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                 }
                 
                 let markdownAttributes = MarkdownAttributes(body: MarkdownAttributeSet(font: textFont, textColor: textColor), bold: MarkdownAttributeSet(font: textFont, textColor: textColor), link: MarkdownAttributeSet(font: textFont, textColor: linkColor), linkAttribute: { contents in
-                    return (TelegramTextAttributes.URL, contents)
+                    return (PhnogramTextAttributes.URL, contents)
                 })
                 
                 descriptionText = descriptionText.replacingOccurrences(of: " >]", with: "\u{00A0}>]")
@@ -5605,14 +5605,14 @@ private final class GiftViewSheetContent: CombinedComponent {
                         highlightColor: linkColor.withAlphaComponent(0.1),
                         highlightInset: UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: -8.0),
                         highlightAction: { attributes in
-                            if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] {
-                                return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+                            if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] {
+                                return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
                             } else {
                                 return nil
                             }
                         },
                         tapAction: { [weak state] attributes, _ in
-                            if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? String {
+                            if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? String {
                                 if isChatTheme, let controller = controller() as? GiftViewScreen {
                                     state?.dismiss(animated: true)
                                     controller.openChatTheme?()
@@ -5963,7 +5963,7 @@ private final class GiftViewSheetContent: CombinedComponent {
             } else if upgraded, let arguments = subject.arguments, let upgradeMessageIdId = arguments.upgradeMessageId, let originalMessageId = arguments.messageId, !arguments.upgradeSeparate {
                 var delay = false
                 var peerId: EnginePeer.Id = originalMessageId.peerId
-                if peerId.isTelegramNotifications {
+                if peerId.isPhnogramNotifications {
                     peerId = component.context.account.peerId
                     delay = true
                 }
@@ -6654,7 +6654,7 @@ final class GiftViewSheetComponent: CombinedComponent {
             let controller = environment.controller
             
             var headerContent: AnyComponent<Empty>?
-            if let arguments = context.component.subject.arguments, case .unique = arguments.gift, let fromPeerId = arguments.fromPeerId, var fromPeerName = arguments.fromPeerName, arguments.fromPeerId != context.component.context.account.peerId && !(arguments.fromPeerId?.isTelegramNotifications ?? false) {
+            if let arguments = context.component.subject.arguments, case .unique = arguments.gift, let fromPeerId = arguments.fromPeerId, var fromPeerName = arguments.fromPeerName, arguments.fromPeerId != context.component.context.account.peerId && !(arguments.fromPeerId?.isPhnogramNotifications ?? false) {
                 var showSenderInfo = false
                 if arguments.incoming {
                     showSenderInfo = true
@@ -6674,7 +6674,7 @@ final class GiftViewSheetComponent: CombinedComponent {
                     headerContent = AnyComponent(
                         PlainButtonComponent(content: AnyComponent(HeaderContentComponent(attributedText: attributedString)), action: {
                             if let controller = controller(), let navigationController = controller.navigationController as? NavigationController {
-                                let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: fromPeerId))
+                                let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: fromPeerId))
                                          |> deliverOnMainQueue).start(next: { [weak navigationController] peer in
                                     guard let peer, let navigationController else {
                                         return
@@ -6819,7 +6819,7 @@ public class GiftViewScreen: ViewControllerComponentContainer {
             guard case let .message(message) = self else {
                 return nil
             }
-            guard let action = message.media.first(where: { $0 is TelegramMediaAction }) as? TelegramMediaAction else {
+            guard let action = message.media.first(where: { $0 is PhnogramMediaAction }) as? PhnogramMediaAction else {
                 return nil
             }
             if case let .starGiftUnique(_, _, _, _, _, _, _, _, _, senderId, _, _, _, _, _, _, _, _, _, _, _, _) = action.action {
@@ -6864,7 +6864,7 @@ public class GiftViewScreen: ViewControllerComponentContainer {
         )? {
             switch self {
             case let .message(message):
-                if let action = message.media.first(where: { $0 is TelegramMediaAction }) as? TelegramMediaAction {
+                if let action = message.media.first(where: { $0 is PhnogramMediaAction }) as? PhnogramMediaAction {
                     switch action.action {
                     case let .starGift(gift, convertStars, text, entities, nameHidden, savedToProfile, converted, upgraded, canUpgrade, upgradeStars, isRefunded, _, upgradeMessageId, peerId, senderId, savedId, prepaidUpgradeHash, giftMessageId, upgradeSeparate, _, toPeerId, number):
                         var reference: StarGiftReference

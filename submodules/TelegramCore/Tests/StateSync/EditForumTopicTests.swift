@@ -36,7 +36,7 @@ final class EditForumTopicTests: StateSyncTestCase {
         let _ = self.fixture.transaction { transaction -> Void in
             let message = StoreMessage(id: MessageId(peerId: peerId, namespace: Namespaces.Message.Cloud, id: messageId), customStableId: nil, globallyUniqueId: nil, groupingKey: nil, threadId: threadId, timestamp: self.baseDate, flags: [.Incoming], tags: [], globalTags: [], localTags: [], forwardInfo: nil, authorId: nil, text: "topic", attributes: [], media: [])
             let _ = transaction.addMessages([message], location: .UpperHistoryBlock)
-            let data = MessageHistoryThreadData(creationDate: self.baseDate, isOwnedByMe: false, author: peerId, info: EngineMessageHistoryThread.Info(title: "Old", icon: 777, iconColor: self.iconColor), incomingUnreadCount: 0, isMarkedUnread: false, maxIncomingReadId: messageId, maxKnownMessageId: messageId, maxOutgoingReadId: 0, isClosed: false, isHidden: false, notificationSettings: TelegramPeerNotificationSettings.defaultSettings, isMessageFeeRemoved: false)
+            let data = MessageHistoryThreadData(creationDate: self.baseDate, isOwnedByMe: false, author: peerId, info: EngineMessageHistoryThread.Info(title: "Old", icon: 777, iconColor: self.iconColor), incomingUnreadCount: 0, isMarkedUnread: false, maxIncomingReadId: messageId, maxKnownMessageId: messageId, maxOutgoingReadId: 0, isClosed: false, isHidden: false, notificationSettings: PhnogramPeerNotificationSettings.defaultSettings, isMessageFeeRemoved: false)
             transaction.setMessageHistoryThreadInfo(peerId: peerId, threadId: threadId, info: StoredMessageHistoryThreadInfo(data))
         }
     }
@@ -134,7 +134,7 @@ final class EditForumTopicTests: StateSyncTestCase {
     /// A bot's topics: `peer` is the bot, and the update is the only signal of the edit.
     func testEditForumTopicEditsABotsTopic() {
         let botId = StateSyncFixture.userPeerId(600)
-        let bot = TelegramUser(
+        let bot = PhnogramUser(
             id: botId, accessHash: .personal(1), firstName: "Bot", lastName: nil, username: nil, phone: nil, photo: [],
             botInfo: BotUserInfo(flags: [.hasForum], inlinePlaceholder: nil), restrictionInfo: nil, flags: [], emojiStatus: nil, usernames: [],
             storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil,

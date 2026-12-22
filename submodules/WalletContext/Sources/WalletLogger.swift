@@ -45,9 +45,9 @@ private func walletContextErrorKind(_ error: Error) -> String? {
     }
     if let error = error as? TelegramCore.WalletOperationError {
         switch error {
-        case .generic: return "telegram_generic"
-        case .network: return "telegram_network"
-        case .preflightNetwork: return "telegram_preflight_network"
+        case .generic: return "phnogram_generic"
+        case .network: return "phnogram_network"
+        case .preflightNetwork: return "phnogram_preflight_network"
         case .requestPassword: return "request_password"
         case .invalidPassword: return "invalid_password"
         case .twoStepAuthMissing: return "two_step_auth_missing"
@@ -123,7 +123,7 @@ private func walletContextErrorKind(_ error: Error) -> String? {
         }
     }
     if let error = error as? TonApiRequestError {
-        return "telegram_relay_\(error.code)"
+        return "phnogram_relay_\(error.code)"
     }
     if let error = error as? URLError {
         return "url_\(error.code.rawValue)"

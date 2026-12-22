@@ -101,8 +101,8 @@ final class ChatMediaSendCameraRollTests: XCTestCase {
         return self.plainValues().withUpdatedToolValues([.brightness: Float(0.4)])
     }
 
-    private func stickerFile(_ id: Int64, animated: Bool) -> TelegramMediaFile {
-        return TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: id), partialReference: nil, resource: LocalFileMediaResource(fileId: id), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: animated ? "application/x-tgsticker" : "image/webp", size: nil, attributes: [.FileName(fileName: "sticker.tgs")], alternativeRepresentations: [])
+    private func stickerFile(_ id: Int64, animated: Bool) -> PhnogramMediaFile {
+        return PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: id), partialReference: nil, resource: LocalFileMediaResource(fileId: id), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: animated ? "application/x-tgsticker" : "image/webp", size: nil, attributes: [.FileName(fileName: "sticker.tgs")], alternativeRepresentations: [])
     }
 
     private func stickerValues(animated: Bool) -> MediaEditorValues {

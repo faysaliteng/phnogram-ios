@@ -384,7 +384,7 @@ final class PeerSelectionScreenComponent: Component {
             }
 
             self.createActionDisposable.set((component.context.engine.data.get(
-                TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)
+                PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
             )
             |> deliverOnMainQueue).startStrict(next: { [weak self] peer in
                 guard let self, let peer, case let .channel(channel) = peer else {
@@ -894,10 +894,10 @@ public final class PeerSelectionScreen: ViewControllerComponentContainer {
 
     public final class InitialData {
         public let channelId: EnginePeer.Id?
-        public let channels: [TelegramAdminedPublicChannel]?
+        public let channels: [PhnogramAdminedPublicChannel]?
         public let mode: Mode
         
-        init(channelId: EnginePeer.Id?, channels: [TelegramAdminedPublicChannel]?, mode: Mode) {
+        init(channelId: EnginePeer.Id?, channels: [PhnogramAdminedPublicChannel]?, mode: Mode) {
             self.channelId = channelId
             self.channels = channels
             self.mode = mode
@@ -948,9 +948,9 @@ public final class PeerSelectionScreen: ViewControllerComponentContainer {
     deinit {
     }
     
-    public static func initialData(context: AccountContext, channels: [TelegramAdminedPublicChannel]?) -> Signal<InitialData, NoError> {
+    public static func initialData(context: AccountContext, channels: [PhnogramAdminedPublicChannel]?) -> Signal<InitialData, NoError> {
         return context.engine.data.get(
-            TelegramEngine.EngineData.Item.Peer.PersonalChannel(id: context.account.peerId)
+            PhnogramEngine.EngineData.Item.Peer.PersonalChannel(id: context.account.peerId)
         )
         |> map { personalChannel -> InitialData in
             var channelId: EnginePeer.Id?
@@ -961,7 +961,7 @@ public final class PeerSelectionScreen: ViewControllerComponentContainer {
         }
     }
 
-    public static func communityInitialData(channels: [TelegramAdminedPublicChannel]) -> InitialData {
+    public static func communityInitialData(channels: [PhnogramAdminedPublicChannel]) -> InitialData {
         return InitialData(channelId: nil, channels: channels, mode: .community)
     }
 

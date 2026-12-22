@@ -9,11 +9,11 @@ import RichTextEditorCore
 ///
 /// Mirrors `LegacyDifferentialTests` (stage 1, Task 9d) exactly in shape — four family tests, one
 /// corpus file each, the vendored `IDTextInputDifferentialRunner` building three hosts (stock
-/// `UITextView` plus TWO independently constructed Telegram editors) and comparing snapshots with
+/// `UITextView` plus TWO independently constructed Phnogram editors) and comparing snapshots with
 /// the vendored comparator, filtered to the comparable field set and called once per field so one
 /// diverging field cannot mask another (see `LegacyDifferentialTests`'s own doc comment for the full
 /// rationale — unchanged here). The one thing that changes is WHICH factory is installed:
-/// `TelegramInputDecDifferentialInputFactory` builds both non-stock hosts through
+/// `PhnogramInputDecDifferentialInputFactory` builds both non-stock hosts through
 /// `RichTextInputCanvasFactory.make(.inputDecRequired)` instead of the legacy backend.
 ///
 /// ## Deliberate difference from `LegacyDifferentialTests`: no hard runtime-build gate
@@ -44,11 +44,11 @@ final class IDDifferentialTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        TelegramInputDecDifferentialInputFactory.install()
+        PhnogramInputDecDifferentialInputFactory.install()
     }
 
     override func tearDown() {
-        TelegramInputDecDifferentialInputFactory.uninstall()
+        PhnogramInputDecDifferentialInputFactory.uninstall()
         super.tearDown()
     }
 
@@ -95,7 +95,7 @@ final class IDDifferentialTests: XCTestCase {
             }
             checkpointCount += result.stockSnapshots.count
 
-            let fields = IDTelegramComparableFields(scenario.comparisonFields)
+            let fields = IDPhnogramComparableFields(scenario.comparisonFields)
             for field in fields {
                 comparedTriples += 3
                 let differences = IDCompareTextInputSnapshotTriplet(
@@ -137,10 +137,10 @@ final class IDDifferentialTests: XCTestCase {
                         comparedTriples: Int,
                         observed: [ObservedDifference],
                         executionFailures: [String]) {
-        let family = scenarios.first.map { TelegramDifferentialExpectations.name(of: $0.family) } ?? "?"
+        let family = scenarios.first.map { PhnogramDifferentialExpectations.name(of: $0.family) } ?? "?"
         let build = LegacyDifferentialTests.runningRuntimeBuild()
 
-        var explained: [(ObservedDifference, TelegramDifferentialExpectation)] = []
+        var explained: [(ObservedDifference, PhnogramDifferentialExpectation)] = []
         var unexplained: [ObservedDifference] = []
         for difference in observed {
             if let entry = IDDifferentialExpectations.expectation(for: difference) {

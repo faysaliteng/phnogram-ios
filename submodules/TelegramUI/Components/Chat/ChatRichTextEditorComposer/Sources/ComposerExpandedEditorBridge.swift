@@ -24,12 +24,12 @@ public func composerMediaKey(_ media: EngineMedia) -> String {
 /// Convert a chat-layer `ChatInputContent` to an editor `Document`, the media store it references (keyed by
 /// `composerMediaKey`), and the custom-emoji file store (keyed by fileId) — the OUT (expand) half of the
 /// composer ↔ article-editor handoff. The editor `Document` itself carries each custom emoji by fileId STRING
-/// only (it has no `TelegramMediaFile` slot), so the files ride alongside in `emojiFiles`; the article editor
+/// only (it has no `PhnogramMediaFile` slot), so the files ride alongside in `emojiFiles`; the article editor
 /// seeds its emoji store from that map so the emoji render and their files survive back out. The inverse is
 /// `chatInputContent(fromDocument:media:emojiFiles:)`.
-public func documentMediaAndEmoji(fromChatInputContent content: ChatInputContent) -> (document: Document, media: [String: EngineMedia], emojiFiles: [Int64: TelegramMediaFile]) {
+public func documentMediaAndEmoji(fromChatInputContent content: ChatInputContent) -> (document: Document, media: [String: EngineMedia], emojiFiles: [Int64: PhnogramMediaFile]) {
     var media: [String: EngineMedia] = [:]
-    var emojiFiles: [Int64: TelegramMediaFile] = [:]
+    var emojiFiles: [Int64: PhnogramMediaFile] = [:]
     let doc = document(
         fromChatInputContent: content,
         registerEmoji: { fileId, file in
@@ -47,9 +47,9 @@ public func documentMediaAndEmoji(fromChatInputContent content: ChatInputContent
     return (document: doc, media: media, emojiFiles: emojiFiles)
 }
 
-public func documentMediaAndEmojiAsync(engine: TelegramEngine, fromChatInputContent content: ChatInputContent) async -> (document: Document, media: [String: EngineMedia], emojiFiles: [Int64: TelegramMediaFile]) {
+public func documentMediaAndEmojiAsync(engine: PhnogramEngine, fromChatInputContent content: ChatInputContent) async -> (document: Document, media: [String: EngineMedia], emojiFiles: [Int64: PhnogramMediaFile]) {
     var media: [String: EngineMedia] = [:]
-    var emojiFiles: [Int64: TelegramMediaFile] = [:]
+    var emojiFiles: [Int64: PhnogramMediaFile] = [:]
     var emojiFileIds = Set<Int64>()
     let doc = document(
         fromChatInputContent: content,
@@ -77,12 +77,12 @@ public func documentMediaAndEmojiAsync(engine: TelegramEngine, fromChatInputCont
 /// Convert an expanded article editor's `Document` + its media store + its custom-emoji file store back to the
 /// chat-layer `ChatInputContent` — the IN (collapse) half of the handoff (`RichTextAttachmentScreen.sendMessage`).
 /// The inverse of `documentMediaAndEmoji(fromChatInputContent:)`. A medium is resolved from `media` (an
-/// unresolved key drops the block); a custom emoji's `TelegramMediaFile` is resolved from `emojiFiles` (the
+/// unresolved key drops the block); a custom emoji's `PhnogramMediaFile` is resolved from `emojiFiles` (the
 /// editor `Document` carries only the fileId) — re-attaching it is REQUIRED for the chat composer to render the
 /// emoji, since its native node caches/renders by the file carried on the run. A non-numeric emoji id (should
 /// not occur from this path) degrades the run to plain text; a missing file falls back to `nil` (the run still
 /// round-trips structurally, but won't render until decoration re-derives the file).
-public func chatInputContent(fromDocument document: Document, media: [String: EngineMedia], emojiFiles: [Int64: TelegramMediaFile]) -> ChatInputContent {
+public func chatInputContent(fromDocument document: Document, media: [String: EngineMedia], emojiFiles: [Int64: PhnogramMediaFile]) -> ChatInputContent {
     return chatInputContent(
         fromDocument: document,
         resolveEmoji: { emojiRef in

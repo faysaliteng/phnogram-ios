@@ -51,7 +51,7 @@ public class ChatMessageGiveawayBubbleContentNode: ChatMessageBubbleContentNode,
     private let badgeBackgroundNode: ASImageNode
     private let badgeTextNode: TextNodeWithEntities
     
-    private var giveaway: TelegramMediaGiveaway?
+    private var giveaway: PhnogramMediaGiveaway?
     
     private let buttonNode: ChatMessageAttachedContentButtonNode
     private let channelButtons: PeerButtonsStackNode
@@ -234,12 +234,12 @@ public class ChatMessageGiveawayBubbleContentNode: ChatMessageBubbleContentNode,
         let currentItem = self.item
         
         return { [weak self] item, layoutConstants, _, _, constrainedSize, _ in
-            var giveaway: TelegramMediaGiveaway?
-            var giveawayResults: TelegramMediaGiveawayResults?
+            var giveaway: PhnogramMediaGiveaway?
+            var giveawayResults: PhnogramMediaGiveawayResults?
             for media in item.message.media {
-                if let media = media as? TelegramMediaGiveaway {
+                if let media = media as? PhnogramMediaGiveaway {
                     giveaway = media;
-                } else if let media = media as? TelegramMediaGiveawayResults {
+                } else if let media = media as? PhnogramMediaGiveawayResults {
                     giveawayResults = media
                 }
             }
@@ -402,7 +402,7 @@ public class ChatMessageGiveawayBubbleContentNode: ChatMessageBubbleContentNode,
             
             let author = item.message.forwardInfo?.author ?? item.message.author
             var isGroup = false
-            if let channel = author as? TelegramChannel, case .group = channel.info {
+            if let channel = author as? PhnogramChannel, case .group = channel.info {
                 isGroup = true
             }
             
@@ -524,7 +524,7 @@ public class ChatMessageGiveawayBubbleContentNode: ChatMessageBubbleContentNode,
                     } else if let attribute = attribute as? ViewCountMessageAttribute {
                         viewCount = attribute.count
                     } else if let attribute = attribute as? ReplyThreadMessageAttribute, case .peer = item.chatLocation {
-                        if let channel = item.message.peers[item.message.id.peerId] as? TelegramChannel, case .group = channel.info {
+                        if let channel = item.message.peers[item.message.id.peerId] as? PhnogramChannel, case .group = channel.info {
                             dateReplies = Int(attribute.count)
                         }
                     }
@@ -599,7 +599,7 @@ public class ChatMessageGiveawayBubbleContentNode: ChatMessageBubbleContentNode,
                 
                 let (buttonWidth, continueLayout) = makeButtonLayout(constrainedSize.width, nil, nil, false, item.presentationData.strings.Chat_Giveaway_Message_LearnMore.uppercased(), titleColor, false, true)
                 
-                let animationFile: TelegramMediaFile?
+                let animationFile: PhnogramMediaFile?
                 let animationName: String?
                 var months: Int32 = 0
                 if let giveaway {
@@ -907,7 +907,7 @@ public class ChatMessageGiveawayBubbleContentNode: ChatMessageBubbleContentNode,
             return ChatMessageBubbleContentTapAction(content: .ignore)
         }
         if self.prizeTextNode.frame.contains(point), let item = self.item {
-            if let giveawayResults = item.message.media.first(where: { $0 is TelegramMediaGiveawayResults }) as? TelegramMediaGiveawayResults {
+            if let giveawayResults = item.message.media.first(where: { $0 is PhnogramMediaGiveawayResults }) as? PhnogramMediaGiveawayResults {
                 item.controllerInteraction.navigateToMessageStandalone(giveawayResults.launchMessageId)
                 return ChatMessageBubbleContentTapAction(content: .ignore)
             }

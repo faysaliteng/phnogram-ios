@@ -810,7 +810,7 @@ public final class RichTextEditorView: UIView, UIScrollViewDelegate {
     }
 
     /// Registers a host-provided button type icon. The icon depends on the button's ACTION, and this
-    /// package's Telegram-free model carries every action it cannot name as an opaque blob — only the
+    /// package's Phnogram-free model carries every action it cannot name as an opaque blob — only the
     /// host can decode that back into the action its InstantPage V2 counterpart resolves an icon from.
     ///
     /// It is geometry as much as decoration: an inline pill grows by `inlineIconReserve` to hold its
@@ -966,7 +966,7 @@ public final class RichTextEditorView: UIView, UIScrollViewDelegate {
     /// scroll mutates `contentOffset` mid-flight, and a second arrow then computes its destination against
     /// that in-flux state → non-deterministic arrow results (the reported "random" behaviour). Only scrolls
     /// when the caret is actually outside the visible band, so in-screen nav/typing never churns the scroll.
-    /// Access widened `private` → internal (Task 18) so `TelegramPresentationInputClient.requestReveal`
+    /// Access widened `private` → internal (Task 18) so `PhnogramPresentationInputClient.requestReveal`
     /// can call it directly as the "outer vertical reveal" authority, alongside the canvas's own
     /// `scrollCaretIntoViewIfNeeded()` (table-cell horizontal reveal) — the existing two-authority split
     /// this method's doc-comment above describes is preserved verbatim, not repaired. No behavior change:
@@ -974,7 +974,7 @@ public final class RichTextEditorView: UIView, UIScrollViewDelegate {
     /// The shared contract's reveal, through the solver both editors use
     /// (see the RichTextEditor `CLAUDE.md`, "The host decides when the caret is revealed"). Called from
     /// `update(…caretReveal:)` — the host's pass — and from
-    /// `TelegramPresentationInputClient.requestReveal`, which is an input-backend seam rather than a
+    /// `PhnogramPresentationInputClient.requestReveal`, which is an input-backend seam rather than a
     /// host seam and is a caller like any other.
     ///
     /// `animation` is accepted and not used: legacy's reveal has always been immediate, and its own
@@ -1023,8 +1023,8 @@ public final class RichTextEditorView: UIView, UIScrollViewDelegate {
         scrollView.contentOffset = CGPoint(x: scrollView.contentOffset.x, y: offsetY)
     }
 
-    /// The spelling `TelegramPresentationInputClient` and this file's own selection hook still use.
-    /// The spelling `TelegramPresentationInputClient` and this file's own selection hook still use.
+    /// The spelling `PhnogramPresentationInputClient` and this file's own selection hook still use.
+    /// The spelling `PhnogramPresentationInputClient` and this file's own selection hook still use.
     /// It ASKS and then reveals, because those callers are the ones doing the asking — the gate
     /// exists to stop an unrelated host layout from revealing, not to stop a deliberate request.
     func scrollCaretIntoView(animated: Bool = false) {

@@ -146,20 +146,20 @@ public func chatListFilterPredicate(filter: ChatListFilterData, accountPeerId: E
             }
         }
         if !filter.categories.contains(.contacts) && isContact {
-            if let user = peer as? TelegramUser {
+            if let user = peer as? PhnogramUser {
                 if user.botInfo == nil && !user.flags.contains(.isSupport) {
                     return false
                 }
-            } else if let _ = peer as? TelegramSecretChat {
+            } else if let _ = peer as? PhnogramSecretChat {
                 return false
             }
         }
         if !filter.categories.contains(.nonContacts) && (!isContact && peer.id != accountPeerId) {
-            if let user = peer as? TelegramUser {
+            if let user = peer as? PhnogramUser {
                 if user.botInfo == nil {
                     return false
                 }
-            } else if let _ = peer as? TelegramSecretChat {
+            } else if let _ = peer as? PhnogramSecretChat {
                 return false
             }
         }
@@ -167,25 +167,25 @@ public func chatListFilterPredicate(filter: ChatListFilterData, accountPeerId: E
             return false
         }
         if !filter.categories.contains(.bots) {
-            if let user = peer as? TelegramUser {
+            if let user = peer as? PhnogramUser {
                 if user.botInfo != nil || user.flags.contains(.isSupport) {
                     return false
                 }
             }
         }
         if !filter.categories.contains(.groups) {
-            if let _ = peer as? TelegramGroup {
+            if let _ = peer as? PhnogramGroup {
                 return false
-            } else if let channel = peer as? TelegramChannel {
+            } else if let channel = peer as? PhnogramChannel {
                 if case .group = channel.info {
                     return false
                 }
-            } else if let _ = peer as? TelegramCommunity {
+            } else if let _ = peer as? PhnogramCommunity {
                 return false
             }
         }
         if !filter.categories.contains(.channels) {
-            if let channel = peer as? TelegramChannel {
+            if let channel = peer as? PhnogramChannel {
                 if case .broadcast = channel.info {
                     return false
                 }
@@ -319,7 +319,7 @@ public func chatListViewForLocation(chatListLocation: ChatListControllerLocation
                     continue
                 }
                 
-                let defaultPeerNotificationSettings: TelegramPeerNotificationSettings = (view.peerNotificationSettings as? TelegramPeerNotificationSettings) ?? .defaultSettings
+                let defaultPeerNotificationSettings: PhnogramPeerNotificationSettings = (view.peerNotificationSettings as? PhnogramPeerNotificationSettings) ?? .defaultSettings
                 
                 var hasUnseenMentions = false
                 

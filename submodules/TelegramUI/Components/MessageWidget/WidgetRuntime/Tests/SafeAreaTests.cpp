@@ -1,5 +1,5 @@
 // widget-sandbox v0.4.0, the content safe area's SDK and host input (sdk-v1 §2.17, §3 `safeArea`, §5.12):
-// TelegramWidget.contentSafeAreaInset, frozen and the same object until a change; a change lays out at the call (the
+// PhnogramWidget.contentSafeAreaInset, frozen and the same object until a change; a change lays out at the call (the
 // renderer's variables) and then, in one never-deferred `safeArea` task, gives a fresh object and fires
 // contentSafeAreaChanged once; an equal value is nothing; a change during the boot waits for its load.
 #include <cstdio>
@@ -38,7 +38,7 @@ wr::ContentSafeArea band(double bottom, double cornerRight) {
 /// An unstyled page (the UA layer pads the body by the band) that logs the event with what it then reads.
 std::string page(const std::string& script = "") {
     return "<!doctype html><html><head></head><body><p>text</p><script>window.log = [];"
-           "TelegramWidget.onEvent('contentSafeAreaChanged', function () { log.push('changed:' + this.contentSafeAreaInset.bottom + ':' +"
+           "PhnogramWidget.onEvent('contentSafeAreaChanged', function () { log.push('changed:' + this.contentSafeAreaInset.bottom + ':' +"
            " getComputedStyle(document.documentElement).getPropertyValue('--tg-content-safe-area-inset-bottom').trim()); });" +
            script + "</script></body></html>";
 }
@@ -47,27 +47,27 @@ std::string page(const std::string& script = "") {
 
 /// The host's value before the boot is the boot's: in the object from the first script on, with no event.
 WR_TEST(testTheInitialSafeAreaIsTheBootsWithNoEvent) {
-    RenderEnv env(page("log.push('boot:' + TelegramWidget.contentSafeAreaInset.bottom);"), {}, true, [](HostEnv& env) {
+    RenderEnv env(page("log.push('boot:' + PhnogramWidget.contentSafeAreaInset.bottom);"), {}, true, [](HostEnv& env) {
         wr::HostState::of(env.ctx()).setInitialContentSafeArea(env.ctx(), band(24, 64));
     });
     checkEval(env.env(), "log.join()", "boot:24");
-    checkEval(env.env(), "JSON.stringify(TelegramWidget.contentSafeAreaInset)",
+    checkEval(env.env(), "JSON.stringify(PhnogramWidget.contentSafeAreaInset)",
               "{\"top\":0,\"right\":0,\"bottom\":24,\"left\":0,\"cornerLeft\":0,\"cornerRight\":64}");
-    checkEval(env.env(), "(a => Object.isFrozen(a) && a === TelegramWidget.contentSafeAreaInset)(TelegramWidget.contentSafeAreaInset)", "true");
+    checkEval(env.env(), "(a => Object.isFrozen(a) && a === PhnogramWidget.contentSafeAreaInset)(PhnogramWidget.contentSafeAreaInset)", "true");
 }
 
 /// A change: the renderer's variables at the call (the body's padding laid out), then one task with a fresh frozen
 /// object and one event, the variables already set.
 WR_TEST(testAChangeLaysOutAtTheCallThenFiresOnceInATask) {
-    RenderEnv env(page("window.first = TelegramWidget.contentSafeAreaInset;"));
+    RenderEnv env(page("window.first = PhnogramWidget.contentSafeAreaInset;"));
     const double before = env.render().documentHeight();
     wr::HostState::of(env.ctx()).setContentSafeArea(env.ctx(), band(24, 64));
     CHECK_EQ(env.render().documentHeight() - before, 24.0);
-    checkEval(env.env(), "[TelegramWidget.contentSafeAreaInset.bottom, TelegramWidget.contentSafeAreaInset === first, log.length].join()", "0,true,0");
+    checkEval(env.env(), "[PhnogramWidget.contentSafeAreaInset.bottom, PhnogramWidget.contentSafeAreaInset === first, log.length].join()", "0,true,0");
     env.env().drain();
     checkEval(env.env(), "log.join()", "changed:24:24px");
-    checkEval(env.env(), "(a => [a.bottom, a.cornerRight, a === first, Object.isFrozen(a), a === TelegramWidget.contentSafeAreaInset].join())"
-                         "(TelegramWidget.contentSafeAreaInset)",
+    checkEval(env.env(), "(a => [a.bottom, a.cornerRight, a === first, Object.isFrozen(a), a === PhnogramWidget.contentSafeAreaInset].join())"
+                         "(PhnogramWidget.contentSafeAreaInset)",
               "24,64,false,true,true");
 }
 
@@ -108,13 +108,13 @@ WR_TEST(testAStoppedWidgetTakesNoChange) {
 /// Upstream's inputs wait for its boot: a change while the boot's tasks run lays out at once, but the object and the
 /// event come after the load, in order with the state changes.
 WR_TEST(testAChangeDuringTheBootWaitsForTheLoad) {
-    RenderEnv env(page("TelegramWidget.onEvent('contentSafeAreaChanged', () => log.push(document.readyState));"), {}, false);
+    RenderEnv env(page("PhnogramWidget.onEvent('contentSafeAreaChanged', () => log.push(document.readyState));"), {}, false);
     wr::HostState& host = wr::HostState::of(env.ctx());
     CHECK(env.env().step() == StepResult::Ran);
     const double before = env.render().documentHeight();
     host.setContentSafeArea(env.ctx(), band(24, 64));
     CHECK_EQ(env.render().documentHeight() - before, 24.0);
-    checkEval(env.env(), "[TelegramWidget.contentSafeAreaInset.bottom, document.readyState].join()", "0,loading");
+    checkEval(env.env(), "[PhnogramWidget.contentSafeAreaInset.bottom, document.readyState].join()", "0,loading");
     env.env().drain();
     checkEval(env.env(), "log.join()", "changed:24:24px,complete");
 }

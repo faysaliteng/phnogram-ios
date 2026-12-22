@@ -56,7 +56,7 @@ extension StateSyncTestCase {
     @discardableResult
     func seedHistoryFillGroup(_ chatId: Int64) -> PeerId {
         let peerId = PeerId(namespace: Namespaces.Peer.CloudGroup, id: PeerId.Id._internalFromInt64Value(chatId))
-        let group = TelegramGroup(id: peerId, title: "G\(chatId)", photo: [], participantCount: 2, role: .member, membership: .Member, flags: [], defaultBannedRights: nil, migrationReference: nil, creationDate: 0, version: 0)
+        let group = PhnogramGroup(id: peerId, title: "G\(chatId)", photo: [], participantCount: 2, role: .member, membership: .Member, flags: [], defaultBannedRights: nil, migrationReference: nil, creationDate: 0, version: 0)
         self.fixture.seedPeers([group])
         self.fixture.seedChat(peerId: peerId)
         return peerId
@@ -393,7 +393,7 @@ final class HistoryFillReconciliationTests: StateSyncTestCase {
         }
         XCTAssertEqual(self.server.requestNames, [getHistory, getMessages, getMessages])
         XCTAssertEqual(self.server.requests.last?.payload, Api.functions.messages.getMessages(id: [Api.InputMessage.inputMessageReplyTo(.init(id: 10))]).1.makeData())
-        XCTAssertEqual((self.fixture.peer(peerId) as? TelegramUser)?.firstName, "From the confirmation", "a later transaction of the fill wrote its older copy of the user again")
+        XCTAssertEqual((self.fixture.peer(peerId) as? PhnogramUser)?.firstName, "From the confirmation", "a later transaction of the fill wrote its older copy of the user again")
     }
 
     /// A fill disposed while its confirmation is in flight (its view went away) cancels the confirmation
@@ -480,7 +480,7 @@ final class HistoryFillReconciliationTests: StateSyncTestCase {
     func testBotForumFillIsUnchanged() {
         self.fixture.seedAccount(state: self.state(pts: 100))
         let botId = StateSyncFixture.userPeerId(600)
-        let bot = TelegramUser(
+        let bot = PhnogramUser(
             id: botId, accessHash: .personal(1), firstName: "Bot", lastName: nil, username: nil, phone: nil, photo: [],
             botInfo: BotUserInfo(flags: [.hasForum], inlinePlaceholder: nil), restrictionInfo: nil, flags: [], emojiStatus: nil, usernames: [],
             storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil,

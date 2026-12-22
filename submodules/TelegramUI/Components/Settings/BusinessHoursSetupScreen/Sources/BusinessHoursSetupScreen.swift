@@ -54,13 +54,13 @@ final class BusinessHoursSetupScreenComponent: Component {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     let context: AccountContext
-    let initialValue: TelegramBusinessHours?
-    let completion: (TelegramBusinessHours?) -> Void
+    let initialValue: PhnogramBusinessHours?
+    let completion: (PhnogramBusinessHours?) -> Void
 
     init(
         context: AccountContext,
-        initialValue: TelegramBusinessHours?,
-        completion: @escaping (TelegramBusinessHours?) -> Void
+        initialValue: PhnogramBusinessHours?,
+        completion: @escaping (PhnogramBusinessHours?) -> Void
     ) {
         self.context = context
         self.initialValue = initialValue
@@ -130,7 +130,7 @@ final class BusinessHoursSetupScreenComponent: Component {
             self.validate()
         }
         
-        init(businessHours: TelegramBusinessHours) {
+        init(businessHours: PhnogramBusinessHours) {
             self.timezoneId = businessHours.timezoneId
             
             self.days = businessHours.splitIntoWeekDays().map { day in
@@ -195,8 +195,8 @@ final class BusinessHoursSetupScreenComponent: Component {
             self.validate()
         }
         
-        func asBusinessHours() throws -> TelegramBusinessHours {
-            var mappedIntervals: [TelegramBusinessHours.WorkingTimeInterval] = []
+        func asBusinessHours() throws -> PhnogramBusinessHours {
+            var mappedIntervals: [PhnogramBusinessHours.WorkingTimeInterval] = []
             
             var filledMinutes = IndexSet()
             for i in 0 ..< self.days.count {
@@ -216,24 +216,24 @@ final class BusinessHoursSetupScreenComponent: Component {
                         throw ValidationError.intersectingRanges
                     }
                     filledMinutes.formUnion(wrappedMinutes)
-                    mappedIntervals.append(TelegramBusinessHours.WorkingTimeInterval(startMinute: minuteRange.lowerBound, endMinute: minuteRange.upperBound))
+                    mappedIntervals.append(PhnogramBusinessHours.WorkingTimeInterval(startMinute: minuteRange.lowerBound, endMinute: minuteRange.upperBound))
                 }
             }
             
-            var mergedIntervals: [TelegramBusinessHours.WorkingTimeInterval] = []
+            var mergedIntervals: [PhnogramBusinessHours.WorkingTimeInterval] = []
             for interval in mappedIntervals {
                 if mergedIntervals.isEmpty {
                     mergedIntervals.append(interval)
                 } else {
                     if mergedIntervals[mergedIntervals.count - 1].endMinute >= interval.startMinute {
-                        mergedIntervals[mergedIntervals.count - 1] = TelegramBusinessHours.WorkingTimeInterval(startMinute: mergedIntervals[mergedIntervals.count - 1].startMinute, endMinute: interval.endMinute)
+                        mergedIntervals[mergedIntervals.count - 1] = PhnogramBusinessHours.WorkingTimeInterval(startMinute: mergedIntervals[mergedIntervals.count - 1].startMinute, endMinute: interval.endMinute)
                     } else {
                         mergedIntervals.append(interval)
                     }
                 }
             }
             
-            return TelegramBusinessHours(timezoneId: self.timezoneId, weeklyTimeIntervals: mergedIntervals)
+            return PhnogramBusinessHours(timezoneId: self.timezoneId, weeklyTimeIntervals: mergedIntervals)
         }
     }
     
@@ -832,7 +832,7 @@ final class BusinessHoursSetupScreenComponent: Component {
 public final class BusinessHoursSetupScreen: ViewControllerComponentContainer {
     private let context: AccountContext
     
-    public init(context: AccountContext, initialValue: TelegramBusinessHours?, completion: @escaping (TelegramBusinessHours?) -> Void) {
+    public init(context: AccountContext, initialValue: PhnogramBusinessHours?, completion: @escaping (PhnogramBusinessHours?) -> Void) {
         self.context = context
         
         super.init(context: context, component: BusinessHoursSetupScreenComponent(

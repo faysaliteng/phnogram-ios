@@ -622,7 +622,7 @@ public func inviteLinkEditController(context: AccountContext, updatedPresentatio
         guard let inviteLink = invite?.link else {
             return
         }
-        let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+        let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
         |> mapToSignal { peer -> Signal<EnginePeer, NoError> in
             if let peer {
                 return .single(peer)
@@ -688,7 +688,7 @@ public func inviteLinkEditController(context: AccountContext, updatedPresentatio
         presentationData,
         statePromise.get(),
         context.engine.data.subscribe(
-            TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)
+            PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
         ))
     |> deliverOnMainQueue
     |> map { presentationData, state, peer -> (ItemListControllerState, (ItemListNodeState, Any)) in

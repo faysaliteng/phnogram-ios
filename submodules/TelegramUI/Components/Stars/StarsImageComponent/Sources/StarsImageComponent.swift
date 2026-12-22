@@ -248,9 +248,9 @@ final class StarsParticlesView: UIView {
 public final class StarsImageComponent: Component {
     public enum Subject: Equatable {
         case none
-        case photo(TelegramMediaWebFile)
+        case photo(PhnogramMediaWebFile)
         case media([AnyMediaReference])
-        case extendedMedia([TelegramExtendedMedia])
+        case extendedMedia([PhnogramExtendedMedia])
         case transactionPeer(StarsContext.State.Transaction.Peer)
         case gift(Int32)
         case color(UIColor)
@@ -568,14 +568,14 @@ public final class StarsImageComponent: Component {
                     containerNode.view.addSubview(imageNode.view)
                     self.imageNode = imageNode
                 }
-                if let imageReference = media.first?.concrete(TelegramMediaImage.self) {
+                if let imageReference = media.first?.concrete(PhnogramMediaImage.self) {
                     if let imageDimensions = largestImageRepresentation(imageReference.media.representations)?.dimensions {
                         dimensions = imageDimensions.cgSize.aspectFilled(imageSize)
                     }
                     if isFirstTime {
                         imageNode.setSignal(chatMessagePhotoThumbnail(account: component.context.account, userLocation: .other, photoReference: imageReference, onlyFullSize: false, blurred: false))
                     }
-                } else if let fileReference = media.first?.concrete(TelegramMediaFile.self) {
+                } else if let fileReference = media.first?.concrete(PhnogramMediaFile.self) {
                     if let videoDimensions = fileReference.media.dimensions {
                         dimensions = videoDimensions.cgSize.aspectFilled(imageSize)
                     }
@@ -611,14 +611,14 @@ public final class StarsImageComponent: Component {
                         self.imageFrameNode = imageFrameNode
                     }
                     
-                    if let imageReference = media[1].concrete(TelegramMediaImage.self) {
+                    if let imageReference = media[1].concrete(PhnogramMediaImage.self) {
                         if let imageDimensions = largestImageRepresentation(imageReference.media.representations)?.dimensions {
                             secondDimensions = imageDimensions.cgSize.aspectFilled(imageSize)
                         }
                         if isFirstTime {
                             secondImageNode.setSignal(chatMessagePhotoThumbnail(account: component.context.account, userLocation: .other, photoReference: imageReference, onlyFullSize: false, blurred: false))
                         }
-                    } else if let fileReference = media[1].concrete(TelegramMediaFile.self) {
+                    } else if let fileReference = media[1].concrete(PhnogramMediaFile.self) {
                         if let videoDimensions = fileReference.media.dimensions {
                             secondDimensions = videoDimensions.cgSize.aspectFilled(imageSize)
                         }
@@ -669,10 +669,10 @@ public final class StarsImageComponent: Component {
                     self.dustNode = dustNode
                 }
                 
-                let media: TelegramMediaImage
+                let media: PhnogramMediaImage
                 switch extendedMedia.first {
                 case let .preview(imageDimensions, immediateThumbnailData, _):
-                    let thumbnailMedia = TelegramMediaImage(imageId: EngineMedia.Id(namespace: 0, id: 0), representations: [], immediateThumbnailData: immediateThumbnailData, reference: nil, partialReference: nil, flags: [])
+                    let thumbnailMedia = PhnogramMediaImage(imageId: EngineMedia.Id(namespace: 0, id: 0), representations: [], immediateThumbnailData: immediateThumbnailData, reference: nil, partialReference: nil, flags: [])
                     media = thumbnailMedia
                     if let imageDimensions {
                         dimensions = imageDimensions.cgSize.aspectFilled(imageSize)
@@ -711,10 +711,10 @@ public final class StarsImageComponent: Component {
                         self.imageFrameNode = imageFrameNode
                     }
                     
-                    let media: TelegramMediaImage
+                    let media: PhnogramMediaImage
                     switch extendedMedia[1] {
                     case let .preview(imageDimensions, immediateThumbnailData, _):
-                        let thumbnailMedia = TelegramMediaImage(imageId: EngineMedia.Id(namespace: 0, id: 0), representations: [], immediateThumbnailData: immediateThumbnailData, reference: nil, partialReference: nil, flags: [])
+                        let thumbnailMedia = PhnogramMediaImage(imageId: EngineMedia.Id(namespace: 0, id: 0), representations: [], immediateThumbnailData: immediateThumbnailData, reference: nil, partialReference: nil, flags: [])
                         media = thumbnailMedia
                         if let imageDimensions {
                             secondDimensions = imageDimensions.cgSize.aspectFilled(imageSize)
@@ -893,7 +893,7 @@ public final class StarsImageComponent: Component {
                     self.animationNode = animationNode
                 }
 
-                let stickerPackAnimation: (reference: StickerPackReference, sourceId: String, file: TelegramMediaFile)?
+                let stickerPackAnimation: (reference: StickerPackReference, sourceId: String, file: PhnogramMediaFile)?
                 switch count {
                 case 1000:
                     if let file = component.context.tonGiftStickersValue[0]?.file._parse() {

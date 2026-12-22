@@ -24,7 +24,7 @@ public final class ChatLoadingNode: ASDisplayNode {
     private let activityIndicator: ActivityIndicator
     private let offset: CGPoint
     
-    public init(context: AccountContext, theme: PresentationTheme, chatWallpaper: TelegramWallpaper, bubbleCorners: PresentationChatBubbleCorners) {
+    public init(context: AccountContext, theme: PresentationTheme, chatWallpaper: PhnogramWallpaper, bubbleCorners: PresentationChatBubbleCorners) {
         self.backgroundNode = NavigationBackgroundNode(color: selectDateFillStaticColor(theme: theme, wallpaper: chatWallpaper), enableBlur: context.sharedContext.energyUsageSettings.fullTranslucency && dateFillNeedsBlur(theme: theme, wallpaper: chatWallpaper))
         
         let serviceColor = serviceMessageColorComponents(theme: theme, wallpaper: chatWallpaper)
@@ -225,7 +225,7 @@ public final class ChatLoadingPlaceholderNode: ASDisplayNode {
     // Without bubbles a chat with a person (a Saved Messages thread) has the avatar column its rows have.
     private var bubblelessPersonChatHasAvatar: Bool = false
     
-    public init(context: AccountContext, theme: PresentationTheme, chatWallpaper: TelegramWallpaper, bubbleCorners: PresentationChatBubbleCorners, backgroundNode: WallpaperBackgroundNode) {
+    public init(context: AccountContext, theme: PresentationTheme, chatWallpaper: PhnogramWallpaper, bubbleCorners: PresentationChatBubbleCorners, backgroundNode: WallpaperBackgroundNode) {
         self.context = context
         self.backgroundNode = backgroundNode
         self.isBubbleless = !bubbleCorners.bubbleMode

@@ -27,7 +27,7 @@ const std::initializer_list<const char*> kUsages = {"sort", "search"};
 const std::initializer_list<const char*> kCaseFirsts = {"upper", "lower", "false"};
 const std::initializer_list<const char*> kSensitivities = {"base", "accent", "case", "variant"};
 const char* const kPluralCategories[] = {"zero", "one", "two", "few", "many", "other"};
-/// Numbers that land in every category CLDR's plural rules have, in every language Telegram ships (zero, one and two
+/// Numbers that land in every category CLDR's plural rules have, in every language Phnogram ships (zero, one and two
 /// are small integers; few and many are 3 to 19, the teens, 21 to 23 and 101 to 111 for the languages that count them;
 /// French "many" is a million; fractions are "few" or "many" where the rules look at them).
 const double kPluralSamples[] = {0, 1, 2, 3, 4, 5, 6, 7, 11, 12, 13, 21, 22, 23, 100, 101, 102, 103, 111, 1000000, 0.1, 0.5, 1.5};

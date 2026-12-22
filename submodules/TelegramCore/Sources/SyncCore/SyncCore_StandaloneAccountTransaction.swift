@@ -2,7 +2,7 @@ import Foundation
 import SwiftSignalKit
 import Postbox
 
-public let telegramPostboxSeedConfiguration: SeedConfiguration = {
+public let phnogramPostboxSeedConfiguration: SeedConfiguration = {
     var messageHoles: [PeerId.Namespace: [MessageId.Namespace: Set<MessageTags>]] = [:]
     for peerNamespace in peerIdNamespacesWithInitialCloudMessageHoles {
         messageHoles[peerNamespace] = [
@@ -50,7 +50,7 @@ public let telegramPostboxSeedConfiguration: SeedConfiguration = {
         existingGlobalMessageTags: GlobalMessageTags.all,
         peerNamespacesRequiringMessageTextIndex: [Namespaces.Peer.SecretChat],
         peerSummaryCounterTags: { peer, isContact in
-            if let peer = peer as? TelegramUser {
+            if let peer = peer as? PhnogramUser {
                 if peer.botInfo != nil {
                     return .bot
                 } else if isContact {
@@ -58,9 +58,9 @@ public let telegramPostboxSeedConfiguration: SeedConfiguration = {
                 } else {
                     return .nonContact
                 }
-            } else if let _ = peer as? TelegramGroup {
+            } else if let _ = peer as? PhnogramGroup {
                 return .group
-            } else if let _ = peer as? TelegramSecretChat {
+            } else if let _ = peer as? PhnogramSecretChat {
                 // isContact is resolved through the associated cloud user, matching what
                 // ChatListFilterPredicate does, so a folder counts the chats it actually shows.
                 if isContact {
@@ -68,14 +68,14 @@ public let telegramPostboxSeedConfiguration: SeedConfiguration = {
                 } else {
                     return .nonContact
                 }
-            } else if let channel = peer as? TelegramChannel {
+            } else if let channel = peer as? PhnogramChannel {
                 switch channel.info {
                 case .broadcast:
                     return .channel
                 case .group:
                     return .group
                 }
-            } else if let _ = peer as? TelegramCommunity {
+            } else if let _ = peer as? PhnogramCommunity {
                 return .nonContact
             } else {
                 assertionFailure()
@@ -83,7 +83,7 @@ public let telegramPostboxSeedConfiguration: SeedConfiguration = {
             }
         },
         peerSummaryIsThreadBased: { peer, associatedPeer in
-            if let channel = peer as? TelegramChannel {
+            if let channel = peer as? PhnogramChannel {
                 if channel.flags.contains(.isForum) {
                     if channel.flags.contains(.displayForumAsTabs) {
                         return (false, false)
@@ -91,7 +91,7 @@ public let telegramPostboxSeedConfiguration: SeedConfiguration = {
                         return (true, false)
                     }
                 } else if channel.flags.contains(.isMonoforum) {
-                    if let associatedPeer = associatedPeer as? TelegramChannel, associatedPeer.hasPermission(.manageDirect) {
+                    if let associatedPeer = associatedPeer as? PhnogramChannel, associatedPeer.hasPermission(.manageDirect) {
                         return (true, true)
                     } else {
                         return (false, false)
@@ -99,7 +99,7 @@ public let telegramPostboxSeedConfiguration: SeedConfiguration = {
                 } else {
                     return (false, false)
                 }
-            } else if let user = peer as? TelegramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasForum) {
+            } else if let user = peer as? PhnogramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasForum) {
                 return (true, false)
             } else {
                 return (false, false)
@@ -220,7 +220,7 @@ public let telegramPostboxSeedConfiguration: SeedConfiguration = {
         },
         isPeerUpgradeMessage: { message in
             for media in message.media {
-                if let action = media as? TelegramMediaAction {
+                if let action = media as? PhnogramMediaAction {
                     switch action.action {
                     case .groupMigratedToChannel, .channelMigratedFromGroup:
                         return true
@@ -286,7 +286,7 @@ public enum AccountTransactionError {
 
 public func accountTransaction<T>(rootPath: String, id: AccountRecordId, encryptionParameters: ValueBoxEncryptionParameters, isReadOnly: Bool, useCopy: Bool = false, useCaches: Bool = true, removeDatabaseOnError: Bool = true, transaction: @escaping (Postbox, Transaction) -> T) -> Signal<T, AccountTransactionError> {
     let path = "\(rootPath)/\(accountRecordIdPathName(id))"
-    let postbox = openPostbox(basePath: path + "/postbox", seedConfiguration: telegramPostboxSeedConfiguration, encryptionParameters: encryptionParameters, timestampForAbsoluteTimeBasedOperations: Int32(CFAbsoluteTimeGetCurrent() + NSTimeIntervalSince1970), isMainProcess: false, isTemporary: true, isReadOnly: isReadOnly, useCopy: useCopy, useCaches: useCaches, removeDatabaseOnError: removeDatabaseOnError)
+    let postbox = openPostbox(basePath: path + "/postbox", seedConfiguration: phnogramPostboxSeedConfiguration, encryptionParameters: encryptionParameters, timestampForAbsoluteTimeBasedOperations: Int32(CFAbsoluteTimeGetCurrent() + NSTimeIntervalSince1970), isMainProcess: false, isTemporary: true, isReadOnly: isReadOnly, useCopy: useCopy, useCaches: useCaches, removeDatabaseOnError: removeDatabaseOnError)
     return postbox
     |> castError(AccountTransactionError.self)
     |> mapToSignal { value -> Signal<T, AccountTransactionError> in

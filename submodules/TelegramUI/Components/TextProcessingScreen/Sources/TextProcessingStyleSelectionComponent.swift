@@ -16,20 +16,20 @@ final class TextProcessingStyleSelectionComponent: Component {
     let theme: PresentationTheme
     let strings: PresentationStrings
     let styles: [TextProcessingScreen.Style]
-    let selectedStyle: TelegramComposeAIMessageMode.StyleId
-    let updateStyle: (TelegramComposeAIMessageMode.StyleReference) -> Void
+    let selectedStyle: PhnogramComposeAIMessageMode.StyleId
+    let updateStyle: (PhnogramComposeAIMessageMode.StyleReference) -> Void
     let createStyle: () -> Void
-    let openStyleContextMenu: (TelegramComposeAIMessageMode.StyleReference, ContextGesture, ContextExtractedContentContainingView) -> Void
+    let openStyleContextMenu: (PhnogramComposeAIMessageMode.StyleReference, ContextGesture, ContextExtractedContentContainingView) -> Void
 
     init(
         context: AccountContext,
         theme: PresentationTheme,
         strings: PresentationStrings,
         styles: [TextProcessingScreen.Style],
-        selectedStyle: TelegramComposeAIMessageMode.StyleId,
-        updateStyle: @escaping (TelegramComposeAIMessageMode.StyleReference) -> Void,
+        selectedStyle: PhnogramComposeAIMessageMode.StyleId,
+        updateStyle: @escaping (PhnogramComposeAIMessageMode.StyleReference) -> Void,
         createStyle: @escaping () -> Void,
-        openStyleContextMenu: @escaping (TelegramComposeAIMessageMode.StyleReference, ContextGesture, ContextExtractedContentContainingView) -> Void
+        openStyleContextMenu: @escaping (PhnogramComposeAIMessageMode.StyleReference, ContextGesture, ContextExtractedContentContainingView) -> Void
     ) {
         self.context = context
         self.theme = theme
@@ -70,12 +70,12 @@ final class TextProcessingStyleSelectionComponent: Component {
 
         private let contextGestureContainerView: ContextControllerSourceView
         private let scrollView: ScrollView
-        private var itemViews: [TelegramComposeAIMessageMode.StyleId: ComponentView<Empty>] = [:]
+        private var itemViews: [PhnogramComposeAIMessageMode.StyleId: ComponentView<Empty>] = [:]
         private let promptItemView = ComponentView<Empty>()
         private let createStyleItemView = ComponentView<Empty>()
         private let selectedBackgroundView: UIImageView
         
-        private var itemWithActiveContextGesture: TelegramComposeAIMessageMode.StyleId?
+        private var itemWithActiveContextGesture: PhnogramComposeAIMessageMode.StyleId?
 
         override init(frame: CGRect) {
             self.contextGestureContainerView = ContextControllerSourceView()
@@ -165,7 +165,7 @@ final class TextProcessingStyleSelectionComponent: Component {
             preconditionFailure()
         }
         
-        private func item(at point: CGPoint) -> (id: TelegramComposeAIMessageMode.StyleId, itemView: ComponentView<Empty>)? {
+        private func item(at point: CGPoint) -> (id: PhnogramComposeAIMessageMode.StyleId, itemView: ComponentView<Empty>)? {
             for (id, itemView) in self.itemViews {
                 if let itemComponentView = itemView.view {
                     if itemComponentView.bounds.contains(self.scrollView.convert(self.convert(point, to: self.scrollView), to: itemComponentView)) {
@@ -231,7 +231,7 @@ final class TextProcessingStyleSelectionComponent: Component {
             let maxSlotWidth: CGFloat = 80.0
 
             // First pass: measure all items to find intrinsic sizes
-            var itemSizes: [TelegramComposeAIMessageMode.StyleId: CGSize] = [:]
+            var itemSizes: [PhnogramComposeAIMessageMode.StyleId: CGSize] = [:]
             for i in 0 ..< component.styles.count {
                 let style = component.styles[i]
                 let itemView: ComponentView<Empty>
@@ -368,7 +368,7 @@ final class TextProcessingStyleSelectionComponent: Component {
                 }
             }
 
-            var removedIds: [TelegramComposeAIMessageMode.StyleId] = []
+            var removedIds: [PhnogramComposeAIMessageMode.StyleId] = []
             for (id, itemView) in self.itemViews {
                 if !component.styles.contains(where: { .style($0.reference.id) == id }) {
                     removedIds.append(id)
@@ -425,14 +425,14 @@ private final class ItemComponent: Component {
     let context: AccountContext
     let theme: PresentationTheme
     let iconFileId: Int64?
-    let iconFile: TelegramMediaFile?
+    let iconFile: PhnogramMediaFile?
     let title: String
     
     init(
         context: AccountContext,
         theme: PresentationTheme,
         iconFileId: Int64?,
-        iconFile: TelegramMediaFile?,
+        iconFile: PhnogramMediaFile?,
         title: String
     ) {
         self.context = context

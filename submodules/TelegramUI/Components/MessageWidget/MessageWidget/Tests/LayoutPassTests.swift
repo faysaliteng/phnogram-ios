@@ -16,8 +16,8 @@ class LayoutPassTests: MessageWidgetTestCase {
     func testTheWidgetsScriptsSeeTheTheme() {
         let instance = self.make("<!doctype html><p>x</p>", theme: .light)
         _ = instance.layout(width: 300.0)
-        // TelegramWidget.theme (matchMedia comes with M2).
-        let query = "TelegramWidget.theme"
+        // PhnogramWidget.theme (matchMedia comes with M2).
+        let query = "PhnogramWidget.theme"
         XCTAssertEqual(instance.evaluateForTesting(query), "light")
         instance.setTheme(.dark)
         XCTAssertEqual(instance.evaluateForTesting(query), "dark")
@@ -186,7 +186,7 @@ class LayoutPassTests: MessageWidgetTestCase {
         gate.release.signal()
         XCTAssertTrue(self.pump(until: { instance.appliedForTesting[.theme] == 1 }))
         XCTAssertEqual(instance.appliedForTesting[.boot], 1)
-        XCTAssertEqual(instance.evaluateForTesting("TelegramWidget.theme"), "dark")
+        XCTAssertEqual(instance.evaluateForTesting("PhnogramWidget.theme"), "dark")
         instance.destroy()
     }
 

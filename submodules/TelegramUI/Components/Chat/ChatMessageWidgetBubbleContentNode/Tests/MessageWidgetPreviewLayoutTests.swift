@@ -40,7 +40,7 @@ final class MessageWidgetPreviewLayoutTests: XCTestCase {
     }
 
     func testOnlyAWidgetResultWithWidgetsOnIsPreviewed() {
-        let media = TelegramMediaWidget(width: 0, height: 0, payload: Data([1]))
+        let media = PhnogramMediaWidget(width: 0, height: 0, payload: Data([1]))
         let message = ChatContextResultMessage.widget(media: media, caption: "", entities: nil, replyMarkup: nil)
         XCTAssertTrue(messageWidgetPreviewWidget(message, renderingEnabled: true) === media)
         XCTAssertNil(messageWidgetPreviewWidget(message, renderingEnabled: false))

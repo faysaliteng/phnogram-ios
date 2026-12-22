@@ -258,8 +258,8 @@ extension PeerInfoScreenNode {
             // was opened from a channel's direct messages.
             let (listedPeerId, listedChatLocation, _) = self.sharedMediaChatLocation
             let _ = (self.context.engine.data.get(EngineDataMap([
-                TelegramEngine.EngineData.Item.Messages.MessageCount(peerId: listedPeerId, threadId: listedChatLocation.threadId, tag: .photo),
-                TelegramEngine.EngineData.Item.Messages.MessageCount(peerId: listedPeerId, threadId: listedChatLocation.threadId, tag: .video)
+                PhnogramEngine.EngineData.Item.Messages.MessageCount(peerId: listedPeerId, threadId: listedChatLocation.threadId, tag: .photo),
+                PhnogramEngine.EngineData.Item.Messages.MessageCount(peerId: listedPeerId, threadId: listedChatLocation.threadId, tag: .video)
             ]))
             |> deliverOnMainQueue).startStandalone(next: { [weak self] messageCounts in
                 guard let strongSelf = self else {

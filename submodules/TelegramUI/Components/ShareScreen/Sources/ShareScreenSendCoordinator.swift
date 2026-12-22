@@ -101,8 +101,8 @@ final class ShareScreenSendCoordinator {
         |> timeout(15.0, queue: Queue.mainQueue(), alternate: .fail(.unavailable))
         |> mapToSignal { requirements in
             return context.engine.data.get(
-                EngineDataMap(ids.map(TelegramEngine.EngineData.Item.Peer.SlowmodeValidUntilTimeout.init(id:))),
-                EngineDataMap(ids.map(TelegramEngine.EngineData.Item.Peer.Peer.init(id:)))
+                EngineDataMap(ids.map(PhnogramEngine.EngineData.Item.Peer.SlowmodeValidUntilTimeout.init(id:))),
+                EngineDataMap(ids.map(PhnogramEngine.EngineData.Item.Peer.Peer.init(id:)))
             )
             |> castError(SendError.self)
             |> map { (requirements, $0, $1) }
@@ -172,7 +172,7 @@ final class ShareScreenSendCoordinator {
     }
 
     private func isRestricted(peer: EnginePeer, caption: NSAttributedString) -> Bool {
-        func banned(_ flag: TelegramChatBannedRightsFlags) -> Bool {
+        func banned(_ flag: PhnogramChatBannedRightsFlags) -> Bool {
             switch peer {
             case let .channel(channel): return channel.hasBannedPermission(flag) != nil
             case let .legacyGroup(group): return group.hasBannedPermission(flag)
@@ -190,8 +190,8 @@ final class ShareScreenSendCoordinator {
         case .image:
             return banned(.banSendPhotos)
         case let .media(reference):
-            if reference.media is TelegramMediaImage { return banned(.banSendPhotos) }
-            if let file = reference.media as? TelegramMediaFile {
+            if reference.media is PhnogramMediaImage { return banned(.banSendPhotos) }
+            if let file = reference.media as? PhnogramMediaFile {
                 if file.isSticker || file.isAnimated { return banned(.banSendStickers) }
                 if file.isInstantVideo { return banned(.banSendInstantVideos) }
                 if file.isVoice { return banned(.banSendVoice) }
@@ -205,10 +205,10 @@ final class ShareScreenSendCoordinator {
                 if message.isCopyProtected() { return true }
                 if !message.text.isEmpty && banned(.banSendText) { return true }
                 for media in message.media {
-                    if media is TelegramMediaImage && banned(.banSendPhotos) { return true }
-                    if media is TelegramMediaPoll && banned(.banSendPolls) { return true }
-                    if let file = media as? TelegramMediaFile {
-                        let flag: TelegramChatBannedRightsFlags
+                    if media is PhnogramMediaImage && banned(.banSendPhotos) { return true }
+                    if media is PhnogramMediaPoll && banned(.banSendPolls) { return true }
+                    if let file = media as? PhnogramMediaFile {
+                        let flag: PhnogramChatBannedRightsFlags
                         if file.isSticker || file.isAnimated { flag = .banSendStickers }
                         else if file.isInstantVideo { flag = .banSendInstantVideos }
                         else if file.isVoice { flag = .banSendVoice }
@@ -275,7 +275,7 @@ final class ShareScreenSendCoordinator {
             case .fromExternal:
                 return
             case let .image(representations):
-                let image = TelegramMediaImage(imageId: EngineMedia.Id(namespace: Namespaces.Media.LocalImage, id: Int64.random(in: Int64.min ... Int64.max)), representations: representations.map { $0.representation }, immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [])
+                let image = PhnogramMediaImage(imageId: EngineMedia.Id(namespace: Namespaces.Media.LocalImage, id: Int64.random(in: Int64.min ... Int64.max)), representations: representations.map { $0.representation }, immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [])
                 messages.append(textMessage(caption, mediaReference: .standalone(media: image)))
             case let .media(reference):
                 if let source = Self.forwardSource(reference) {
@@ -340,7 +340,7 @@ final class ShareScreenSendCoordinator {
         }
         let outcomes = messageIds.map { id -> Signal<(EngineMessage.Id, Bool, PendingMessageFailureReason?), NoError> in
             return combineLatest(
-                context.engine.data.subscribe(TelegramEngine.EngineData.Item.Messages.Message(id: id)),
+                context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Messages.Message(id: id)),
                 context.account.pendingMessageManager.pendingMessageStatus(id)
             )
             |> mapToSignal { message, status -> Signal<(EngineMessage.Id, Bool, PendingMessageFailureReason?), NoError> in

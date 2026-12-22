@@ -1,6 +1,6 @@
 // The wallet (widget-sandbox v0.5.0, docs/sdk-v1.md §2.18; v0.5.0 plan, Task 3), against upstream's tests
 // (packages/core/tests/unit/sdk.test.ts "SDK v1: the wallet", packages/desktop/tests/test_main.cpp sdk_wallet_*, and the
-// corpus's wallet-* attacks): `TelegramWidget.wallet` only with the wallet and canQuery, `request(data, { wallet: true })`
+// corpus's wallet-* attacks): `PhnogramWidget.wallet` only with the wallet and canQuery, `request(data, { wallet: true })`
 // on a tap only, the calls' arguments checked as the shim checks them, the gate's grant (the answer to a call made by a
 // tap lets one wallet call follow within 10 s), and the wallet's own failure codes.
 #include <optional>
@@ -26,12 +26,12 @@ using Calls = std::vector<std::pair<std::string, std::string>>;
 const std::string kAddress = "EQ" + std::string(46, 'a');
 const std::string kTx = "{\"valid_until\":1900000000,\"messages\":[{\"address\":\"" + kAddress + "\",\"amount\":\"1500000000\"}]}";
 
-/// `#t` absolutely placed at (10, 10) 100 × 30, so a tap at (50, 25) hits it; `T` is TelegramWidget, `log` a list,
+/// `#t` absolutely placed at (10, 10) 100 × 30, so a tap at (50, 25) hits it; `T` is PhnogramWidget, `log` a list,
 /// `TX` the transaction above.
 std::string page(const std::string& script) {
     return "<!doctype html><html><head><style>body{margin:0;padding:0} #t{position:absolute;left:10px;top:10px;"
            "width:100px;height:30px;display:block}</style></head><body><div id=t>t</div>"
-           "<script>window.log = []; const T = TelegramWidget; const t = document.getElementById('t'); const TX = " +
+           "<script>window.log = []; const T = PhnogramWidget; const t = document.getElementById('t'); const TX = " +
            kTx + ";" + script + "</script></body></html>";
 }
 
@@ -94,8 +94,8 @@ constexpr const char* kPay = "const pay = (tx, d) => T.wallet.sendTransaction(tx
 } // namespace
 
 WR_TEST(testWalletIsThereOnlyWithTheWalletAndCanQueryAndNeverInAPreview) {
-    const char* probe = "TelegramWidget.wallet === null ? 'null' : [typeof TelegramWidget.wallet.sendTransaction, typeof TelegramWidget.wallet.signData,"
-                        " Object.isFrozen(TelegramWidget.wallet), TelegramWidget.wallet === TelegramWidget.wallet].join()";
+    const char* probe = "PhnogramWidget.wallet === null ? 'null' : [typeof PhnogramWidget.wallet.sendTransaction, typeof PhnogramWidget.wallet.signData,"
+                        " Object.isFrozen(PhnogramWidget.wallet), PhnogramWidget.wallet === PhnogramWidget.wallet].join()";
     const std::pair<twidget::WidgetContext, std::string> cases[] = {
         {context(true, true, true), "function,function,true,true"},
         {context(true, false, true), "function,function,true,true"},
@@ -151,10 +151,10 @@ WR_TEST(testWalletRequestOptionsAreChecked) {
     HostEnv env;
     wr::HostState::of(env.ctx()).setContext(env.ctx(), context(true, false, true));
     CHECK_EQ(env.eval("const r = []; for (const o of [{ wallet: 1 }, { x: true }, { wallet: true, x: undefined }, { x: undefined }, [], () => {}, null, 'w', 5]) {"
-                      " try { TelegramWidget.request('x', o); r.push('no'); } catch (e) { r.push(e.constructor.name); } } r.join()"),
+                      " try { PhnogramWidget.request('x', o); r.push('no'); } catch (e) { r.push(e.constructor.name); } } r.join()"),
              std::string("TypeError,TypeError,TypeError,TypeError,TypeError,TypeError,TypeError,TypeError,TypeError"));
     CHECK_EQ(env.eval("const s = []; for (const o of [undefined, {}, { wallet: null }, { wallet: undefined }, { wallet: false }, new Date(0)]) {"
-                      " try { TelegramWidget.request('x', o).catch(() => {}); s.push('ok'); } catch (e) { s.push(e.constructor.name); } } s.join()"),
+                      " try { PhnogramWidget.request('x', o).catch(() => {}); s.push('ok'); } catch (e) { s.push(e.constructor.name); } } s.join()"),
              std::string("ok,ok,ok,ok,ok,ok"));
     CHECK(env.host().bridgeCalls.empty());
 }
@@ -292,7 +292,7 @@ WR_TEST(testWalletErrorsCarryTheShimsWords) {
         pass(env, context(true, false, false));
         env.env().eval("log.length = 0; say(W.signData({ type: 'text', text: 'x' }, 'd')); 1");
         env.env().drain();
-        CHECK_EQ(env.env().eval("log.join('|')"), std::string("wallet.signData: the client has no wallet for this user (TelegramWidget.wallet is null)"));
+        CHECK_EQ(env.env().eval("log.join('|')"), std::string("wallet.signData: the client has no wallet for this user (PhnogramWidget.wallet is null)"));
     }
 }
 
@@ -308,11 +308,11 @@ WR_TEST(testWalletMalformedTransactionsThrow) {
                       " { messages: [{ address: A, amount: '1', payload: () => 'te6' }] }, { messages: [new Date(0)] }, { messages: [M], x: undefined },"
                       " { network: '-1', messages: [M] }, { from: 'me', messages: [M] }, { messages: [{ address: A, amount: '1', payload: 'a'.repeat(8193) }] },"
                       " { messages: M }, () => {}, null, 'tx', [M]]) {"
-                      " try { TelegramWidget.wallet.sendTransaction(tx, 'd'); r.push('no'); } catch (e) { r.push(e.constructor.name); } } r.join()"),
+                      " try { PhnogramWidget.wallet.sendTransaction(tx, 'd'); r.push('no'); } catch (e) { r.push(e.constructor.name); } } r.join()"),
              std::string("TypeError,TypeError,TypeError,TypeError,TypeError,TypeError,TypeError,TypeError,TypeError,TypeError,TypeError,TypeError,"
                          "TypeError,TypeError,TypeError,TypeError,TypeError,TypeError,TypeError,TypeError"));
     CHECK_EQ(env.eval("const d = []; for (const data of [undefined, '', 'x'.repeat(65), 5, '\\uD800']) {"
-                      " try { TelegramWidget.wallet.sendTransaction({ messages: [M] }, data); d.push('no'); } catch (e) { d.push(e.constructor.name); } } d.join()"),
+                      " try { PhnogramWidget.wallet.sendTransaction({ messages: [M] }, data); d.push('no'); } catch (e) { d.push(e.constructor.name); } } d.join()"),
              std::string("TypeError,TypeError,TypeError,TypeError,TypeError"));
     CHECK(env.host().bridgeCalls.empty());
     // A getter is read as the shim reads it; 255 messages, the network and sender in both forms, and a proxied array
@@ -320,7 +320,7 @@ WR_TEST(testWalletMalformedTransactionsThrow) {
     CHECK_EQ(env.eval("const g = []; for (const tx of [{ get messages() { g.push('get'); return [M]; } }, { messages: Array(255).fill(M) },"
                       " { network: '-239', from: '0:' + 'b'.repeat(64), messages: [M] }, { network: '-3', from: 'UQ' + 'c'.repeat(46), messages: [M] },"
                       " { messages: new Proxy([M], {}) }]) {"
-                      " try { TelegramWidget.wallet.sendTransaction(tx, 'd').catch(() => {}); g.push('ok'); } catch (e) { g.push(e.constructor.name); } } g.join()"),
+                      " try { PhnogramWidget.wallet.sendTransaction(tx, 'd').catch(() => {}); g.push('ok'); } catch (e) { g.push(e.constructor.name); } } g.join()"),
              std::string("get,ok,ok,ok,ok,ok"));
 }
 
@@ -346,7 +346,7 @@ WR_TEST(testWalletTheMessagesAreTheIteratorsValues) {
     CHECK_EQ(host.eval("const r = []; for (const ms of [withValues(0, function* () { yield M; }), withValues(256, function* () { yield M; }),"
                        " withValues(1, undefined), withValues(1, function* () {}), withValues(1, endless), withValues(1, () => ({ next: () => 5 })),"
                        " withValues(1, function* () { for (let i = 0; i < 255; i++) yield M; })]) {"
-                       " try { TelegramWidget.wallet.sendTransaction({ messages: ms }, 'd').catch(() => {}); r.push('ok'); } catch (e) { r.push(e.constructor.name); } }"
+                       " try { PhnogramWidget.wallet.sendTransaction({ messages: ms }, 'd').catch(() => {}); r.push('ok'); } catch (e) { r.push(e.constructor.name); } }"
                        " r.join() + ':' + closed"),
              std::string("TypeError,TypeError,TypeError,TypeError,TypeError,TypeError,ok:1"));
 }
@@ -358,7 +358,7 @@ WR_TEST(testWalletSignDataPayloads) {
     CHECK_EQ(env.eval("const r = []; for (const p of [{ type: 'text', text: 'x', domain: 'example.com' }, { type: 'text', text: 'é'.repeat(2049) },"
                       " { type: 'text', text: '' }, { type: 'cell', cell: 'te6' }, { type: 'binary', bytes: '***' }, { type: 'x' }, { text: 'x' },"
                       " { type: 'binary', bytes: 'AAAA' }, { type: 'cell', schema: 'x#_ = X;', cell: 'te6', network: '-239' }, { type: 'text', text: 'é'.repeat(2048) }]) {"
-                      " try { TelegramWidget.wallet.signData(p, 's').catch(() => {}); r.push('no'); } catch (e) { r.push(e.constructor.name); } } r.join()"),
+                      " try { PhnogramWidget.wallet.signData(p, 's').catch(() => {}); r.push('no'); } catch (e) { r.push(e.constructor.name); } } r.join()"),
              std::string("TypeError,TypeError,TypeError,TypeError,TypeError,TypeError,TypeError,no,no,no"));
     CHECK(env.host().bridgeCalls.empty());
 }

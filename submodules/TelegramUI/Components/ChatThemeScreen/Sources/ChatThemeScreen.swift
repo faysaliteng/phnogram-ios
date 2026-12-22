@@ -33,14 +33,14 @@ import MultilineTextComponent
 private struct ThemeSettingsThemeEntry: Comparable, Identifiable {
     let index: Int
     let chatTheme: ChatTheme?
-    let emojiFile: TelegramMediaFile?
+    let emojiFile: PhnogramMediaFile?
     let themeReference: PresentationThemeReference?
     let peer: EnginePeer?
     let nightMode: Bool
     var selected: Bool
     let theme: PresentationTheme
     let strings: PresentationStrings
-    let wallpaper: TelegramWallpaper?
+    let wallpaper: PhnogramWallpaper?
     
     var stableId: String {
         return self.chatTheme?.id ?? "\(self.index)"
@@ -93,27 +93,27 @@ private class ThemeSettingsThemeIconItem: ListViewItem {
 
     let context: AccountContext
     let chatTheme: ChatTheme?
-    let emojiFile: TelegramMediaFile?
+    let emojiFile: PhnogramMediaFile?
     let themeReference: PresentationThemeReference?
     let peer: EnginePeer?
     let nightMode: Bool
     let selected: Bool
     let theme: PresentationTheme
     let strings: PresentationStrings
-    let wallpaper: TelegramWallpaper?
+    let wallpaper: PhnogramWallpaper?
     let action: (ChatTheme?) -> Void
     
     public init(
         context: AccountContext,
         chatTheme: ChatTheme?,
-        emojiFile: TelegramMediaFile?,
+        emojiFile: PhnogramMediaFile?,
         themeReference: PresentationThemeReference?,
         peer: EnginePeer?,
         nightMode: Bool,
         selected: Bool,
         theme: PresentationTheme,
         strings: PresentationStrings,
-        wallpaper: TelegramWallpaper?,
+        wallpaper: PhnogramWallpaper?,
         action: @escaping (ChatTheme?) -> Void
     ) {
         self.context = context
@@ -1103,7 +1103,7 @@ private final class ChatThemeSheetContentComponent: Component {
         private var isSwitchThemeEnabled = true
         private var isCompleting = false
         
-        private var themes: [TelegramTheme] = []
+        private var themes: [PhnogramTheme] = []
         private var uniqueGiftChatThemesContext: UniqueGiftChatThemesContext?
         private var currentUniqueGiftChatThemesState: UniqueGiftChatThemesContext.State?
         private var uniqueGiftPeers: [EnginePeer.Id: EnginePeer] = [:]
@@ -1170,7 +1170,7 @@ private final class ChatThemeSheetContentComponent: Component {
                     return combineLatest(
                         .single(state),
                         context.engine.data.get(
-                            EngineDataMap(peerIds.map(TelegramEngine.EngineData.Item.Peer.Peer.init))
+                            EngineDataMap(peerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init))
                         )
                         |> map { peers in
                             var result: [EnginePeer.Id: EnginePeer] = [:]
@@ -1259,7 +1259,7 @@ private final class ChatThemeSheetContentComponent: Component {
                 guard case let .gift(gift, themeSettings) = theme, !existingIds.contains(theme.id) else {
                     continue
                 }
-                var emojiFile: TelegramMediaFile?
+                var emojiFile: PhnogramMediaFile?
                 var peer: EnginePeer?
                 if case let .unique(uniqueGift) = gift {
                     for attribute in uniqueGift.attributes {
@@ -1272,7 +1272,7 @@ private final class ChatThemeSheetContentComponent: Component {
                     }
                 }
                 let themeReference: PresentationThemeReference
-                let wallpaper: TelegramWallpaper?
+                let wallpaper: PhnogramWallpaper?
                 if isDarkAppearance {
                     wallpaper = themeSettings.first(where: { $0.baseTheme == .night || $0.baseTheme == .tinted })?.wallpaper
                     themeReference = .builtin(.night)
@@ -1334,7 +1334,7 @@ private final class ChatThemeSheetContentComponent: Component {
             }
         }
         
-        private func preloadWallpaperResources(themes: [TelegramTheme], context: AccountContext) {
+        private func preloadWallpaperResources(themes: [PhnogramTheme], context: AccountContext) {
             for theme in themes {
                 if let wallpaper = theme.settings?.first?.wallpaper, case let .file(file) = wallpaper {
                     let account = context.account
@@ -1342,9 +1342,9 @@ private final class ChatThemeSheetContentComponent: Component {
                     let path = accountManager.mediaBox.cachedRepresentationCompletePath(file.file.resource.id, representation: CachedPreparedPatternWallpaperRepresentation())
                     if !FileManager.default.fileExists(atPath: path) {
                         let accountFullSizeData = Signal<(Data?, Bool), NoError> { subscriber in
-                            let accountResource = TelegramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(file.file.resource), representation: CachedPreparedPatternWallpaperRepresentation(), complete: false, fetch: true)
+                            let accountResource = PhnogramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(file.file.resource), representation: CachedPreparedPatternWallpaperRepresentation(), complete: false, fetch: true)
                             
-                            let fetchedFullSize = TelegramEngine(account: account).resources.fetch(reference: .media(media: .standalone(media: file.file), resource: file.file.resource), userLocation: .other, userContentType: MediaResourceUserContentType(file: file.file))
+                            let fetchedFullSize = PhnogramEngine(account: account).resources.fetch(reference: .media(media: .standalone(media: file.file), resource: file.file.resource), userLocation: .other, userContentType: MediaResourceUserContentType(file: file.file))
                             let fetchedFullSizeDisposable = fetchedFullSize.start()
                             let fullSizeDisposable = accountResource.start(next: { next in
                                 subscriber.putNext((next.availableSize == 0 ? nil : try? Data(contentsOf: URL(fileURLWithPath: next.path), options: []), next.isComplete))
@@ -1460,7 +1460,7 @@ private final class ChatThemeSheetContentComponent: Component {
                 component.completion(self.selectedTheme)
             }
             if case let .gift(gift, _) = self.selectedTheme, case let .unique(uniqueGift) = gift, let themePeerId = uniqueGift.themePeerId {
-                let _ = (component.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: themePeerId))
+                let _ = (component.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: themePeerId))
                 |> deliverOnMainQueue).start(next: { [weak self] peer in
                     guard let self, let peer else {
                         return

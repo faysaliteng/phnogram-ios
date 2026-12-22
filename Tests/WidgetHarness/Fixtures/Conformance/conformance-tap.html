@@ -13,7 +13,7 @@ function publish(status, checks) {
   }));
 }
 b.addEventListener('click', () => {
-  TelegramWidget.openLink('https://example.org/conformance/tap');
+  PhnogramWidget.openLink('https://example.org/conformance/tap');
   publish('done', [['tw.open-link', 'a tap clicks the button', 'pass', '']]);
 });
 requestAnimationFrame(() => publish('awaiting', [['tw.open-link', 'a tap clicks the button', 'pending', '']]));

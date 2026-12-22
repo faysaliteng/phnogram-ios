@@ -33,7 +33,7 @@ public final class InstantPageTonAddressItem: NSObject {
 }
 
 /// Payload of `InstantPageButtonActionAttribute`: a link-styled page button whose action is not a
-/// URL, so it cannot ride `TelegramTextAttributes.URL`.
+/// URL, so it cannot ride `PhnogramTextAttributes.URL`.
 ///
 /// A class, mirroring `InstantPageUrlItem` above, because attributed-string attribute values are
 /// objects and the run-extent lookup compares them.
@@ -555,14 +555,14 @@ public final class InstantPageTextItem: InstantPageItem {
     public func linkSelectionRects(at point: CGPoint) -> [CGRect] {
         if let (index, dict) = self.attributesAtPoint(point) {
             let interactiveKeys = [
-                TelegramTextAttributes.TonAddress,
-                TelegramTextAttributes.URL,
-                TelegramTextAttributes.PeerMention,
-                TelegramTextAttributes.PeerTextMention,
-                TelegramTextAttributes.BotCommand,
-                TelegramTextAttributes.Hashtag,
-                TelegramTextAttributes.BankCard,
-                TelegramTextAttributes.Date,
+                PhnogramTextAttributes.TonAddress,
+                PhnogramTextAttributes.URL,
+                PhnogramTextAttributes.PeerMention,
+                PhnogramTextAttributes.PeerTextMention,
+                PhnogramTextAttributes.BotCommand,
+                PhnogramTextAttributes.Hashtag,
+                PhnogramTextAttributes.BankCard,
+                PhnogramTextAttributes.Date,
                 // Omitting this costs the tap highlight AND the loading shimmer, silently:
                 // `linkProgressRects` in the chat bubble is computed from exactly these rects.
                 InstantPageButtonActionAttribute
@@ -585,7 +585,7 @@ public final class InstantPageTextItem: InstantPageItem {
     
     public func urlAttribute(at point: CGPoint) -> InstantPageUrlItem? {
         if let (_, dict) = self.attributesAtPoint(point) {
-            if let url = dict[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? InstantPageUrlItem {
+            if let url = dict[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? InstantPageUrlItem {
                 return url
             }
         }
@@ -1005,7 +1005,7 @@ private func attributedStringForRichTextContent(_ text: RichText, styleStack: In
         case let .plain(string):
             var attributes = styleStack.textAttributes()
             if let url = url {
-                attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] = url
+                attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] = url
             }
             if let quoteSource {
                 let length = (string as NSString).length
@@ -1120,7 +1120,7 @@ private func attributedStringForRichTextContent(_ text: RichText, styleStack: In
             guard let attachment = instantPageMathAttachment(latex: latex, fontSize: fontSize, textColor: textColor, mode: .inline) else {
                 var fallbackAttributes = attributes
                 if let url = url {
-                    fallbackAttributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] = url
+                    fallbackAttributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] = url
                 }
                 return NSAttributedString(string: latex, attributes: fallbackAttributes)
             }
@@ -1186,7 +1186,7 @@ private func attributedStringForRichTextContent(_ text: RichText, styleStack: In
             styleStack.pop()
             let mutable = result.mutableCopy() as! NSMutableAttributedString
             if mutable.length != 0 {
-                mutable.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.TonAddress), value: InstantPageTonAddressItem(address: mutable.string), range: NSRange(location: 0, length: mutable.length))
+                mutable.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.TonAddress), value: InstantPageTonAddressItem(address: mutable.string), range: NSRange(location: 0, length: mutable.length))
             }
             return mutable
         case let .textMention(text):
@@ -1195,7 +1195,7 @@ private func attributedStringForRichTextContent(_ text: RichText, styleStack: In
             styleStack.pop()
             let mutable = result.mutableCopy() as! NSMutableAttributedString
             if mutable.length != 0 {
-                mutable.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerTextMention), value: mutable.string, range: NSRange(location: 0, length: mutable.length))
+                mutable.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerTextMention), value: mutable.string, range: NSRange(location: 0, length: mutable.length))
             }
             return mutable
         case let .textMentionName(text, peerId):
@@ -1205,8 +1205,8 @@ private func attributedStringForRichTextContent(_ text: RichText, styleStack: In
             let mutable = result.mutableCopy() as! NSMutableAttributedString
             // A tap looks the user up by id, and packing an impossible one (from a bogus page) traps.
             if mutable.length != 0 && peerId > 0 {
-                let mention = TelegramPeerMention(peerId: EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: EnginePeer.Id.Id._internalFromInt64Value(peerId)), mention: mutable.string)
-                mutable.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerMention), value: mention, range: NSRange(location: 0, length: mutable.length))
+                let mention = PhnogramPeerMention(peerId: EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: EnginePeer.Id.Id._internalFromInt64Value(peerId)), mention: mutable.string)
+                mutable.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerMention), value: mention, range: NSRange(location: 0, length: mutable.length))
             }
             return mutable
         case let .textHashtag(text):
@@ -1215,7 +1215,7 @@ private func attributedStringForRichTextContent(_ text: RichText, styleStack: In
             styleStack.pop()
             let mutable = result.mutableCopy() as! NSMutableAttributedString
             if mutable.length != 0 {
-                mutable.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Hashtag), value: TelegramHashtag(peerName: nil, hashtag: mutable.string), range: NSRange(location: 0, length: mutable.length))
+                mutable.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Hashtag), value: PhnogramHashtag(peerName: nil, hashtag: mutable.string), range: NSRange(location: 0, length: mutable.length))
             }
             return mutable
         case let .textCashtag(text):
@@ -1224,7 +1224,7 @@ private func attributedStringForRichTextContent(_ text: RichText, styleStack: In
             styleStack.pop()
             let mutable = result.mutableCopy() as! NSMutableAttributedString
             if mutable.length != 0 {
-                mutable.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Hashtag), value: TelegramHashtag(peerName: nil, hashtag: mutable.string), range: NSRange(location: 0, length: mutable.length))
+                mutable.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Hashtag), value: PhnogramHashtag(peerName: nil, hashtag: mutable.string), range: NSRange(location: 0, length: mutable.length))
             }
             return mutable
         case let .textBotCommand(text):
@@ -1233,7 +1233,7 @@ private func attributedStringForRichTextContent(_ text: RichText, styleStack: In
             styleStack.pop()
             let mutable = result.mutableCopy() as! NSMutableAttributedString
             if mutable.length != 0 {
-                mutable.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.BotCommand), value: mutable.string, range: NSRange(location: 0, length: mutable.length))
+                mutable.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.BotCommand), value: mutable.string, range: NSRange(location: 0, length: mutable.length))
             }
             return mutable
         case let .textBankCard(text):
@@ -1242,7 +1242,7 @@ private func attributedStringForRichTextContent(_ text: RichText, styleStack: In
             styleStack.pop()
             let mutable = result.mutableCopy() as! NSMutableAttributedString
             if mutable.length != 0 {
-                mutable.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.BankCard), value: mutable.string, range: NSRange(location: 0, length: mutable.length))
+                mutable.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.BankCard), value: mutable.string, range: NSRange(location: 0, length: mutable.length))
             }
             return mutable
         case let .textCustomEmoji(fileId, _):
@@ -1284,7 +1284,7 @@ private func attributedStringForRichTextContent(_ text: RichText, styleStack: In
             let result = attributedStringForRichText(text, styleStack: styleStack, url: url, inlineButtonMaxWidth: inlineButtonMaxWidth, formatDate: formatDate, quoteSource: quoteSource)
             let mutable = result.mutableCopy() as! NSMutableAttributedString
             if mutable.length != 0 {
-                mutable.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler), value: true, range: NSRange(location: 0, length: mutable.length))
+                mutable.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler), value: true, range: NSRange(location: 0, length: mutable.length))
             }
             return mutable
         case let .textDate(text, date, format):
@@ -1293,7 +1293,7 @@ private func attributedStringForRichTextContent(_ text: RichText, styleStack: In
                 // deliberately left in body colour rather than turning every reader date blue.
                 return attributedStringForRichText(text, styleStack: styleStack, url: url, inlineButtonMaxWidth: inlineButtonMaxWidth, formatDate: formatDate, quoteSource: quoteSource)
             }
-            // Link colour AND the `TelegramTextAttributes.Date` tap stamp are applied REGARDLESS of
+            // Link colour AND the `PhnogramTextAttributes.Date` tap stamp are applied REGARDLESS of
             // `format`, matching a `FormattedDate` entity in a regular text message: the reference
             // implementation (`StringWithAppliedEntities`) paints the range in `linkColor` and stamps it
             // unconditionally, and consults the format only to decide whether the displayed text is
@@ -1314,7 +1314,7 @@ private func attributedStringForRichTextContent(_ text: RichText, styleStack: In
             styleStack.pop()
             let mutable = result.mutableCopy() as! NSMutableAttributedString
             if mutable.length != 0 {
-                mutable.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Date), value: date, range: NSRange(location: 0, length: mutable.length))
+                mutable.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Date), value: date, range: NSRange(location: 0, length: mutable.length))
             }
             return mutable
         case let .textButton(button):
@@ -1368,7 +1368,7 @@ private func attributedStringForRichTextContent(_ text: RichText, styleStack: In
     }
 }
 
-func layoutTextItemWithString(_ string: NSAttributedString, boundingWidth: CGFloat, horizontalInset: CGFloat = 0.0, alignment: NSTextAlignment = .natural, offset: CGPoint, media: [EngineMedia.Id: EngineMedia] = [:], webpage: TelegramMediaWebpage? = nil, minimizeWidth: Bool = false, fitToWidth: Bool = false, maxNumberOfLines: Int = 0, opaqueBackground: Bool = false) -> (InstantPageTextItem?, [InstantPageItem], CGSize) {
+func layoutTextItemWithString(_ string: NSAttributedString, boundingWidth: CGFloat, horizontalInset: CGFloat = 0.0, alignment: NSTextAlignment = .natural, offset: CGPoint, media: [EngineMedia.Id: EngineMedia] = [:], webpage: PhnogramMediaWebpage? = nil, minimizeWidth: Bool = false, fitToWidth: Bool = false, maxNumberOfLines: Int = 0, opaqueBackground: Bool = false) -> (InstantPageTextItem?, [InstantPageItem], CGSize) {
     if string.length == 0 {
         return (nil, [], CGSize())
     }

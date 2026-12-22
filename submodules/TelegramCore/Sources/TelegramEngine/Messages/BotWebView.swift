@@ -281,7 +281,7 @@ func _internal_requestWebView(postbox: Postbox, network: Network, stateManager: 
         var monoforumPeerId: Api.InputPeer?
         var topMsgId: Int32?
         if let threadId {
-            if let channel = peer as? TelegramChannel, channel.flags.contains(.isMonoforum) {
+            if let channel = peer as? PhnogramChannel, channel.flags.contains(.isMonoforum) {
                 monoforumPeerId = transaction.getPeer(PeerId(threadId)).flatMap(apiInputPeer)
             } else {
                 topMsgId = Int32(clamping: threadId)
@@ -495,7 +495,7 @@ func _internal_invokeBotCustomMethod(postbox: Postbox, network: Network, botId: 
     |> switchToLatest
 }
 
-public struct TelegramSecureBotStorageState: Codable, Equatable {
+public struct PhnogramSecureBotStorageState: Codable, Equatable {
     public let uuid: String
    
     public init(uuid: String) {
@@ -517,18 +517,18 @@ public struct TelegramSecureBotStorageState: Codable, Equatable {
 
 func _internal_secureBotStorageUuid(account: Account) -> Signal<String, NoError> {
     return account.postbox.transaction { transaction -> String in
-        if let current = transaction.getPreferencesEntry(key: PreferencesKeys.secureBotStorageState())?.get(TelegramSecureBotStorageState.self) {
+        if let current = transaction.getPreferencesEntry(key: PreferencesKeys.secureBotStorageState())?.get(PhnogramSecureBotStorageState.self) {
             return current.uuid
         }
         
         let uuid = "\(Int64.random(in: 0 ..< .max))"
-        transaction.setPreferencesEntry(key: PreferencesKeys.secureBotStorageState(), value: PreferencesEntry(TelegramSecureBotStorageState(uuid: uuid)))
+        transaction.setPreferencesEntry(key: PreferencesKeys.secureBotStorageState(), value: PreferencesEntry(PhnogramSecureBotStorageState(uuid: uuid)))
         return uuid
     }
 }
 
 private let maxBotStorageSize = 5 * 1024 * 1024
-public struct TelegramBotStorageState: Codable, Equatable {
+public struct PhnogramBotStorageState: Codable, Equatable {
     public struct KeyValue: Codable, Equatable {
         var key: String
         var value: String
@@ -564,9 +564,9 @@ public struct TelegramBotStorageState: Codable, Equatable {
     }
 }
 
-private func _internal_updateBotStorageState(postbox: Postbox, peerId: EnginePeer.Id, update: @escaping (TelegramBotStorageState?) -> TelegramBotStorageState) -> Signal<Never, BotStorageError> {
+private func _internal_updateBotStorageState(postbox: Postbox, peerId: EnginePeer.Id, update: @escaping (PhnogramBotStorageState?) -> PhnogramBotStorageState) -> Signal<Never, BotStorageError> {
     return postbox.transaction { transaction -> Signal<Never, BotStorageError> in
-        let previousState = transaction.getPreferencesEntry(key: PreferencesKeys.botStorageState(peerId: peerId))?.get(TelegramBotStorageState.self)
+        let previousState = transaction.getPreferencesEntry(key: PreferencesKeys.botStorageState(peerId: peerId))?.get(PhnogramBotStorageState.self)
         let updatedState = update(previousState)
         
         var totalSize = 0
@@ -597,17 +597,17 @@ func _internal_setBotStorageValue(postbox: Postbox, peerId: EnginePeer.Id, key: 
         } else {
             data.removeValue(forKey: key)
         }
-        return TelegramBotStorageState(data: data)
+        return PhnogramBotStorageState(data: data)
     })
 }
 
 func _internal_clearBotStorage(postbox: Postbox, peerId: EnginePeer.Id) -> Signal<Never, BotStorageError> {
     return _internal_updateBotStorageState(postbox: postbox, peerId: peerId, update: { _ in
-        return TelegramBotStorageState(data: [:])
+        return PhnogramBotStorageState(data: [:])
     })
 }
 
-public struct TelegramBotBiometricsState: Codable, Equatable {
+public struct PhnogramBotBiometricsState: Codable, Equatable {
     public struct OpaqueToken: Codable, Equatable {
         public let publicKey: Data
         public let data: Data
@@ -623,13 +623,13 @@ public struct TelegramBotBiometricsState: Codable, Equatable {
     public var accessGranted: Bool
     public var opaqueToken: OpaqueToken?
     
-    public static func create() -> TelegramBotBiometricsState {
+    public static func create() -> PhnogramBotBiometricsState {
         var deviceId = Data(count: 32)
         deviceId.withUnsafeMutableBytes { buffer -> Void in
             arc4random_buf(buffer.assumingMemoryBound(to: UInt8.self).baseAddress!, buffer.count)
         }
 
-        return TelegramBotBiometricsState(
+        return PhnogramBotBiometricsState(
             deviceId: deviceId,
             accessRequested: false,
             accessGranted: false,
@@ -645,9 +645,9 @@ public struct TelegramBotBiometricsState: Codable, Equatable {
     }
 }
 
-func _internal_updateBotBiometricsState(account: Account, peerId: EnginePeer.Id, update: @escaping (TelegramBotBiometricsState?) -> TelegramBotBiometricsState) -> Signal<Never, NoError> {
+func _internal_updateBotBiometricsState(account: Account, peerId: EnginePeer.Id, update: @escaping (PhnogramBotBiometricsState?) -> PhnogramBotBiometricsState) -> Signal<Never, NoError> {
     return account.postbox.transaction { transaction -> Void in
-        let previousState = transaction.getPreferencesEntry(key: PreferencesKeys.botBiometricsState(peerId: peerId))?.get(TelegramBotBiometricsState.self)
+        let previousState = transaction.getPreferencesEntry(key: PreferencesKeys.botBiometricsState(peerId: peerId))?.get(PhnogramBotBiometricsState.self)
         
         transaction.setPreferencesEntry(key: PreferencesKeys.botBiometricsState(peerId: peerId), value: PreferencesEntry(update(previousState)))
     }
@@ -667,7 +667,7 @@ func _internal_botsWithBiometricState(account: Account) -> Signal<Set<EnginePeer
             guard let peerId = PreferencesKeys.extractBotBiometricsStatePeerId(key: key) else {
                 continue
             }
-            if value.get(TelegramBotBiometricsState.self) == nil {
+            if value.get(PhnogramBotBiometricsState.self) == nil {
                 continue
             }
             result.insert(peerId)
@@ -748,9 +748,9 @@ func _internal_removeChatManagingBot(account: Account, chatId: EnginePeer.Id) ->
                     excludePeers.insert(chatId)
                 }
                 
-                return current.withUpdatedConnectedBot(TelegramAccountConnectedBot(
+                return current.withUpdatedConnectedBot(PhnogramAccountConnectedBot(
                     id: connectedBot.id,
-                    recipients: TelegramBusinessRecipients(
+                    recipients: PhnogramBusinessRecipients(
                         categories: connectedBot.recipients.categories,
                         additionalPeers: additionalPeers,
                         excludePeers: excludePeers,
@@ -1018,9 +1018,9 @@ public final class EngineConnectedStarRefBotsContext {
 public final class EngineSuggestedStarRefBotsContext {
     public final class Item: Equatable {
         public let peer: EnginePeer
-        public let program: TelegramStarRefProgram
+        public let program: PhnogramStarRefProgram
         
-        public init(peer: EnginePeer, program: TelegramStarRefProgram) {
+        public init(peer: EnginePeer, program: PhnogramStarRefProgram) {
             self.peer = peer
             self.program = program
         }
@@ -1188,7 +1188,7 @@ func _internal_updateStarRefProgram(account: Account, id: EnginePeer.Id, program
                     guard var current = current as? CachedUserData else {
                         return current ?? CachedUserData()
                     }
-                    current = current.withUpdatedStarRefProgram(TelegramStarRefProgram(apiStarRefProgram: result))
+                    current = current.withUpdatedStarRefProgram(PhnogramStarRefProgram(apiStarRefProgram: result))
                     return current
                 })
             }
@@ -1303,7 +1303,7 @@ fileprivate func _internal_requestSuggestedStarRefBots(account: Account, id: Eng
                     
                     var items: [EngineSuggestedStarRefBotsContext.Item] = []
                     for starRefProgram in suggestedBots {
-                        let parsedProgram = TelegramStarRefProgram(apiStarRefProgram: starRefProgram)
+                        let parsedProgram = PhnogramStarRefProgram(apiStarRefProgram: starRefProgram)
                         guard let botPeer = transaction.getPeer(parsedProgram.botId) else {
                             continue
                         }

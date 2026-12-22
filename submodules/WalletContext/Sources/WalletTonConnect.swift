@@ -1285,17 +1285,17 @@ public struct TonConnectLink: Equatable, Sendable {
         guard let url = URLComponents(string: value) else { return false }
         let scheme = url.scheme?.lowercased()
         let host = url.host?.lowercased()
-        let telegramScheme = scheme == "tg" || scheme == "telegram"
-        if scheme == "tc" || (telegramScheme && host == "ton-connect") { return true }
+        let phnogramScheme = scheme == "tg" || scheme == "phnogram"
+        if scheme == "tc" || (phnogramScheme && host == "ton-connect") { return true }
         let items = url.queryItems ?? []
         let carriesStart = items.contains { $0.name == "startapp" && $0.value?.hasPrefix("tonconnect-") == true }
         let walletLink = (scheme == "https" && host == "phog.live" && ["/sendgrams", "/sendgrams/"].contains(url.path.lowercased()))
-            || (telegramScheme && host == "sendgrams")
+            || (phnogramScheme && host == "sendgrams")
         if walletLink {
             return carriesStart || items.contains { ["id", "v", "r"].contains($0.name) }
         }
         // The same request also arrives addressed to the wallet by name.
-        let resolvesWallet = telegramScheme && host == "resolve"
+        let resolvesWallet = phnogramScheme && host == "resolve"
             && items.contains { $0.name == "domain" && $0.value?.lowercased() == "sendgrams" }
         return resolvesWallet && carriesStart
     }

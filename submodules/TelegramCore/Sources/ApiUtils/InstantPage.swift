@@ -295,7 +295,7 @@ extension InstantPageBlock {
                 self = .slideshow(items: items.map({ InstantPageBlock(apiBlock: $0) }), caption: InstantPageCaption(apiCaption: caption))
             case let .pageBlockChannel(pageBlockChannelData):
                 let apiChat = pageBlockChannelData.channel
-                self = .channelBanner(parseTelegramGroupOrChannel(chat: apiChat) as? TelegramChannel)
+                self = .channelBanner(parsePhnogramGroupOrChannel(chat: apiChat) as? PhnogramChannel)
             case let .pageBlockAudio(pageBlockAudioData):
                 let (audioId, caption) = (pageBlockAudioData.audioId, pageBlockAudioData.caption)
                 self = .audio(id: MediaId(namespace: Namespaces.Media.CloudFile, id: audioId), caption: InstantPageCaption(apiCaption: caption))
@@ -487,12 +487,12 @@ extension InstantPage {
         }
         var media: [MediaId: Media] = [:]
         for photo in photos {
-            if let image = telegramMediaImageFromApiPhoto(photo), let id = image.id {
+            if let image = phnogramMediaImageFromApiPhoto(photo), let id = image.id {
                 media[id] = image
             }
         }
         for file in files {
-            if let file = telegramMediaFileFromApiDocument(file, altDocuments: []), let id = file.id {
+            if let file = phnogramMediaFileFromApiDocument(file, altDocuments: []), let id = file.id {
                 media[id] = file
             }
         }

@@ -44,7 +44,7 @@ final class QrStudioPhasedAnimation {
     private static let animationKey = "qrPhasedFrames"
 
     private let context: AccountContext
-    let file: TelegramMediaFile
+    let file: PhnogramMediaFile
     private let pixelSize: CGSize
     private let customColor: UIColor?
     private var members: [ObjectIdentifier: QrStudioPhaseMember] = [:]
@@ -59,7 +59,7 @@ final class QrStudioPhasedAnimation {
     }
     var onFirstFrame: (() -> Void)?
 
-    init(context: AccountContext, file: TelegramMediaFile, pointSize: CGSize, hostLayer: CALayer, placeholderColor: UIColor? = nil) {
+    init(context: AccountContext, file: PhnogramMediaFile, pointSize: CGSize, hostLayer: CALayer, placeholderColor: UIColor? = nil) {
         self.context = context
         self.file = file
         self.customColor = file.isCustomTemplateEmoji ? UIColor.white : nil

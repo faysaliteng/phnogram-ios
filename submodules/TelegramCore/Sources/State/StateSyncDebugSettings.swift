@@ -33,7 +33,7 @@ public struct StateSyncDebugSettings: Codable, Equatable {
 }
 
 /// Updates `StateSyncDebugSettings` in the account's preferences (Debug Settings).
-public func updateStateSyncDebugSettings(engine: TelegramEngine, _ f: @escaping (StateSyncDebugSettings) -> StateSyncDebugSettings) -> Signal<Never, NoError> {
+public func updateStateSyncDebugSettings(engine: PhnogramEngine, _ f: @escaping (StateSyncDebugSettings) -> StateSyncDebugSettings) -> Signal<Never, NoError> {
     return engine.preferences.update(id: PreferencesKeys.stateSyncDebugSettings, { entry in
         let current = entry?.get(StateSyncDebugSettings.self) ?? StateSyncDebugSettings.defaultSettings
         return PreferencesEntry(f(current))

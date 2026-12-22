@@ -1,5 +1,5 @@
 {
- "$comment": "Widget profile, the contract every client enforces (docs/decisions.md, \"Profile v1\"). The single source: packages/core/scripts/profile-build.ts generates src/shared/profile-tables.ts (the validator, the shim, the renderer) and docs/profile-v1.md from it. Seeded 2026-10-17 from packages/conformance/catalogue.json with the decisions of that day; a widget detects it at runtime (TelegramWidget.profile, isProfileAtLeast, CSS.supports, @supports).",
+ "$comment": "Widget profile, the contract every client enforces (docs/decisions.md, \"Profile v1\"). The single source: packages/core/scripts/profile-build.ts generates src/shared/profile-tables.ts (the validator, the shim, the renderer) and docs/profile-v1.md from it. Seeded 2026-10-17 from packages/conformance/catalogue.json with the decisions of that day; a widget detects it at runtime (PhnogramWidget.profile, isProfileAtLeast, CSS.supports, @supports).",
  "profile": 1,
  "frozen": "2026-10-17",
  "decisions": {
@@ -9,7 +9,7 @@
   "D4": "Input: taps in the PoC, drag in v1; no keyboard at all, not even Enter or Space (it conflicts with the chat input field; Artem, 2026-10-16)",
   "D5": "strict policy everywhere; webAnimations and morphUpdates from the profile",
   "D6": "3D (__tw3d) cut from the release",
-  "D8": "SDK outward: openLink (confirmed with the full URL) and openTelegramLink (no confirmation of its own, 2026-10-29) on a tap, haptics; no sendMessage",
+  "D8": "SDK outward: openLink (confirmed with the full URL) and openPhnogramLink (no confirmation of its own, 2026-10-29) on a tap, haptics; no sendMessage",
   "D11": "One widget model: classic DOM in the sandbox",
   "D12a": "Above the cap: hard clip, no fullscreen",
   "D14": "Theme: themeParams + --tg-theme-*, theme change event",
@@ -17,7 +17,7 @@
   "D18": "Text is not selectable by default; a widget enables selection with user-select: text (2026-10-20, replaces \"Text selection forbidden\")",
   "D20": "Mini-HTML (2026-10-17): a widget is one HTML document of at most 4 KB compressed and 32 KB uncompressed, delivered in the message; the server compresses the HTML from the bot (zlib at level 9 since 2026-10-24) and enforces both limits",
   "D21": "No accessibility in v1",
-  "D23": "Runtime profile detection: TelegramWidget.profile / isProfileAtLeast, CSS.supports and @supports from the profile",
+  "D23": "Runtime profile detection: PhnogramWidget.profile / isProfileAtLeast, CSS.supports and @supports from the profile",
   "inv1": "Invariant 1: widget JS only in QuickJS",
   "inv2": "Invariant 2: the host validates everything against the allowlists",
   "inv4": "Invariant 4: only data: images, host blob: and #fragment URLs reach the renderer",
@@ -30,10 +30,10 @@
   "SDK": "SDK v1 (docs/sdk-v1.md), with Artem's answers of 2026-10-17: haptics without a gesture (bucket 5, 10 per second), any t.me path, URLs of at most 256 characters, 16 handlers per event type, stopped after 2 crashes in a row, double tap and long press stay with the bubble (replaced by G1 in v0.1.2)",
   "G1": "Gestures, v0.1.2 (Artem, 2026-10-22): one shared policy with the same thresholds on every client and in the sandbox. A double tap over the widget is always the widget's (both clicks and dblclick, on every element; the reaction stays with the bubble outside the widget). For the rest touch-action is the claim, decided per element at pointerdown over the target and its ancestors (a container covers its children, as in CSS): auto: holds and swipes are the bubble's (the widget gets pointercancel); pan-y / pan-x: drags on the other axis are the widget's; none: everything is the widget's, holds (contextmenu) included. The leading 20 px of the widget and the bubble outside it never take a claim. Replaces \"double tap and long press stay with the bubble\" (SDK)",
   "G2": "Vertical drags are the chat's, v0.1.3 (Artem, 2026-10-24): a widget claims only horizontal drags; a vertical drag over a widget always scrolls the chat, whatever touch-action says, and the widget gets pointercancel. auto: holds and drags are the bubble's; pan-y: horizontal drags are the widget's; pan-x claims nothing; none: horizontal drags and holds (contextmenu) are the widget's. The axis lock (the first move past the 10 px slop decides for the whole press), double taps and the leading 20 px are unchanged. The engine under the renderer always allows vertical panning. Replaces G1's pan-x and the vertical half of none",
-  "R1": "Resize anchor, v0.1.3 (Artem, 2026-10-24): TelegramWidget.setResizeAnchor('top' | 'bottom') says which edge of the bubble stays put on screen when the widget's height changes (top by default: it grows downward; bottom: it grows upward and the content above moves). An SDK v1 addition inside profile 1: TelegramWidget.profile stays 1 and widgets detect the method with typeof. It goes through the bridge as a checked call (sdk-policy, four copies and the fixture), needs no gesture, and the host keeps the latest value and reports it with the height; the client's list compensates its scroll",
-  "I1": "The bot's data and requests (Artem, 2026-10-25; the server's spec): a widget is fixed code plus changeable state: the HTML never changes after sending; the state changes, and only the bot writes it. TelegramWidget.chatData, the chat state (one original message, seen only in its chat: in a group every member sees it; never forwarded), and publicData, the shared state (wherever the widget is shown: a forward gets a copy, or shares a shared widget's one state with the original): each a text of up to 1024 bytes (UTF-8), read-only in the widget; chatDataChanged / publicDataChanged when they change (no restart). isForward, chatType and viewer (Mini Apps' WebAppUser: id, first_name, last_name, username, is_premium; a field that breaks its rule is left out); a forward is told nothing about the chat it is in (no chatType: the bot must not learn where its widget was forwarded), and the widget knows its viewer only where it may ask the bot (can_query), originals included. request(data of 1-64 bytes): a callback button inside the widget; where it may ask is the server's per message (can_query: originals of a widget sent with allow_queries, forwards of one sent with fwd_allow_queries; background_query: the original in the private chat with the bot); the client marks a widget with can_query as one whose tap may send data to the bot's server; on a tap, one per tap (shared with openLink, openTelegramLink and copyText); in the background while visible: one when the widget appears on screen, then one per 5 s; one in flight; resolves { result } (text of at most 1024 bytes), rejects with error.code; the answer does not change the state. copyText(text of 1-256 characters) on a tap; the client's toast shows what it copied. Part of SDK v1 and layer 233 from the launch, inside profile 1. TelegramWidget.isPreview: an inline result in the list before it is sent gets its state but no input, no bridge call but ready and setResizeAnchor, no chat type or viewer, and Web Storage that is never committed. The checks are sdk-policy (four copies and the fixture)",
+  "R1": "Resize anchor, v0.1.3 (Artem, 2026-10-24): PhnogramWidget.setResizeAnchor('top' | 'bottom') says which edge of the bubble stays put on screen when the widget's height changes (top by default: it grows downward; bottom: it grows upward and the content above moves). An SDK v1 addition inside profile 1: PhnogramWidget.profile stays 1 and widgets detect the method with typeof. It goes through the bridge as a checked call (sdk-policy, four copies and the fixture), needs no gesture, and the host keeps the latest value and reports it with the height; the client's list compensates its scroll",
+  "I1": "The bot's data and requests (Artem, 2026-10-25; the server's spec): a widget is fixed code plus changeable state: the HTML never changes after sending; the state changes, and only the bot writes it. PhnogramWidget.chatData, the chat state (one original message, seen only in its chat: in a group every member sees it; never forwarded), and publicData, the shared state (wherever the widget is shown: a forward gets a copy, or shares a shared widget's one state with the original): each a text of up to 1024 bytes (UTF-8), read-only in the widget; chatDataChanged / publicDataChanged when they change (no restart). isForward, chatType and viewer (Mini Apps' WebAppUser: id, first_name, last_name, username, is_premium; a field that breaks its rule is left out); a forward is told nothing about the chat it is in (no chatType: the bot must not learn where its widget was forwarded), and the widget knows its viewer only where it may ask the bot (can_query), originals included. request(data of 1-64 bytes): a callback button inside the widget; where it may ask is the server's per message (can_query: originals of a widget sent with allow_queries, forwards of one sent with fwd_allow_queries; background_query: the original in the private chat with the bot); the client marks a widget with can_query as one whose tap may send data to the bot's server; on a tap, one per tap (shared with openLink, openPhnogramLink and copyText); in the background while visible: one when the widget appears on screen, then one per 5 s; one in flight; resolves { result } (text of at most 1024 bytes), rejects with error.code; the answer does not change the state. copyText(text of 1-256 characters) on a tap; the client's toast shows what it copied. Part of SDK v1 and layer 233 from the launch, inside profile 1. PhnogramWidget.isPreview: an inline result in the list before it is sent gets its state but no input, no bridge call but ready and setResizeAnchor, no chat type or viewer, and Web Storage that is never committed. The checks are sdk-policy (four copies and the fixture)",
   "L1": "Strict limits from the start (2026-10-29): about twice what real widgets use; past a counted cap the widget stops (docs/decisions.md)",
-  "P1-safe-area": "Clarified on 2026-10-29 (Artem; widgets were not launched yet), not profile 2: a client draws the message time and its status over the bottom corner of a widget with no caption below it, as on a photo (with a caption below the time is in the caption's line and nothing is drawn over the widget; a caption shown above the widget, invert_media, is as none: Artem's decision of 2026-10-30). env(safe-area-inset-top|right|bottom|left[, fallback]) is in: the validator rewrites it to var(--tg-content-safe-area-inset-…[, fallback]), root variables the renderer sets like the theme's (bottom = the height of the time's band, the others 0), with --tg-content-safe-area-corner-left|right for the width of the client's corner in that band (a physical side: right in a left-to-right interface, left in a right-to-left one); 0 with a caption below. Another env() name resolves to its fallback or drops the declaration. The UA layer adds the band to the body's bottom padding, and TelegramWidget.contentSafeAreaInset with the contentSafeAreaChanged event gives the same numbers to script"
+  "P1-safe-area": "Clarified on 2026-10-29 (Artem; widgets were not launched yet), not profile 2: a client draws the message time and its status over the bottom corner of a widget with no caption below it, as on a photo (with a caption below the time is in the caption's line and nothing is drawn over the widget; a caption shown above the widget, invert_media, is as none: Artem's decision of 2026-10-30). env(safe-area-inset-top|right|bottom|left[, fallback]) is in: the validator rewrites it to var(--tg-content-safe-area-inset-…[, fallback]), root variables the renderer sets like the theme's (bottom = the height of the time's band, the others 0), with --tg-content-safe-area-corner-left|right for the width of the client's corner in that band (a physical side: right in a left-to-right interface, left in a right-to-left one); 0 with a caption below. Another env() name resolves to its fallback or drops the declaration. The UA layer adds the band to the body's bottom padding, and PhnogramWidget.contentSafeAreaInset with the contentSafeAreaChanged event gives the same numbers to script"
  },
  "tables": {
   "html": {
@@ -4110,25 +4110,25 @@
   {
    "id": "tw.ready",
    "area": "sdk",
-   "title": "TelegramWidget.ready()",
+   "title": "PhnogramWidget.ready()",
    "status": "in",
    "decision": "D8",
    "match": {
     "apis": [
-     "TelegramWidget.ready"
+     "PhnogramWidget.ready"
     ]
    }
   },
   {
    "id": "tw.theme",
    "area": "sdk",
-   "title": "TelegramWidget.theme and onTheme(cb): \"light\" | \"dark\", called on change",
+   "title": "PhnogramWidget.theme and onTheme(cb): \"light\" | \"dark\", called on change",
    "status": "in",
    "decision": "D14",
    "match": {
     "apis": [
-     "TelegramWidget.theme",
-     "TelegramWidget.onTheme"
+     "PhnogramWidget.theme",
+     "PhnogramWidget.onTheme"
     ]
    }
   },
@@ -4140,7 +4140,7 @@
    "decision": "D14",
    "match": {
     "apis": [
-     "TelegramWidget.themeParams"
+     "PhnogramWidget.themeParams"
     ],
     "properties": [
      "--tg-theme-*"
@@ -4155,19 +4155,19 @@
    "decision": "D8",
    "match": {
     "apis": [
-     "TelegramWidget.openLink"
+     "PhnogramWidget.openLink"
     ]
    }
   },
   {
    "id": "tw.open-telegram-link",
    "area": "sdk",
-   "title": "openTelegramLink(url) for t.me links",
+   "title": "openPhnogramLink(url) for t.me links",
    "status": "in",
    "decision": "D8",
    "match": {
     "apis": [
-     "TelegramWidget.openTelegramLink"
+     "PhnogramWidget.openPhnogramLink"
     ]
    }
   },
@@ -4179,33 +4179,33 @@
    "decision": "D8",
    "match": {
     "apis": [
-     "TelegramWidget.HapticFeedback"
+     "PhnogramWidget.HapticFeedback"
     ]
    }
   },
   {
    "id": "tw.profile",
    "area": "sdk",
-   "title": "TelegramWidget.profile (integer) and isProfileAtLeast(n)",
+   "title": "PhnogramWidget.profile (integer) and isProfileAtLeast(n)",
    "status": "in",
    "decision": "D23",
    "match": {
     "apis": [
-     "TelegramWidget.profile",
-     "TelegramWidget.isProfileAtLeast"
+     "PhnogramWidget.profile",
+     "PhnogramWidget.isProfileAtLeast"
     ]
    }
   },
   {
    "id": "tw.send-message",
    "area": "sdk",
-   "title": "TelegramWidget.sendMessage",
+   "title": "PhnogramWidget.sendMessage",
    "status": "out",
    "decision": "D8",
    "neutralise": "removed from the SDK",
    "match": {
     "apis": [
-     "TelegramWidget.sendMessage"
+     "PhnogramWidget.sendMessage"
     ]
    }
   },
@@ -4217,33 +4217,33 @@
    "decision": "SDK",
    "match": {
     "apis": [
-     "TelegramWidget.onEvent",
-     "TelegramWidget.offEvent"
+     "PhnogramWidget.onEvent",
+     "PhnogramWidget.offEvent"
     ]
    }
   },
   {
    "id": "tw.is-active",
    "area": "sdk",
-   "title": "TelegramWidget.isActive mirrors visibility (activated / deactivated)",
+   "title": "PhnogramWidget.isActive mirrors visibility (activated / deactivated)",
    "status": "in",
    "decision": "SDK",
    "match": {
     "apis": [
-     "TelegramWidget.isActive"
+     "PhnogramWidget.isActive"
     ]
    }
   },
   {
    "id": "tw.content-safe-area",
    "area": "sdk",
-   "title": "TelegramWidget.contentSafeAreaInset { top, right, bottom, left, cornerLeft, cornerRight } (logical px, frozen, a fresh object per change) and contentSafeAreaChanged, with the --tg-content-safe-area-inset-* / -corner-left|right variables on the root, updated in one task",
+   "title": "PhnogramWidget.contentSafeAreaInset { top, right, bottom, left, cornerLeft, cornerRight } (logical px, frozen, a fresh object per change) and contentSafeAreaChanged, with the --tg-content-safe-area-inset-* / -corner-left|right variables on the root, updated in one task",
    "status": "in",
    "decision": "P1-safe-area",
-   "note": "bottom is the height of the band the client draws the message time in over a widget with no caption below it; cornerRight (left-to-right interface) or cornerLeft (right-to-left) the width of its corner in that band; 0 with a caption below. Detect it with TelegramWidget.contentSafeAreaInset !== undefined (the profile stays 1).",
+   "note": "bottom is the height of the band the client draws the message time in over a widget with no caption below it; cornerRight (left-to-right interface) or cornerLeft (right-to-left) the width of its corner in that band; 0 with a caption below. Detect it with PhnogramWidget.contentSafeAreaInset !== undefined (the profile stays 1).",
    "match": {
     "apis": [
-     "TelegramWidget.contentSafeAreaInset"
+     "PhnogramWidget.contentSafeAreaInset"
     ],
     "properties": [
      "--tg-content-safe-area-*"
@@ -4253,95 +4253,95 @@
   {
    "id": "tw.resize-anchor",
    "area": "sdk",
-   "title": "TelegramWidget.setResizeAnchor('top' | 'bottom'): the edge of the bubble that stays put when the widget's height changes",
+   "title": "PhnogramWidget.setResizeAnchor('top' | 'bottom'): the edge of the bubble that stays put when the widget's height changes",
    "status": "in",
    "decision": "R1",
-   "note": "v0.1.3: detect it with typeof TelegramWidget.setResizeAnchor === 'function' (the profile stays 1); anything but exactly 'top' or 'bottom' throws TypeError; no tap needed; only a change reaches the host, which reports it with the height.",
+   "note": "v0.1.3: detect it with typeof PhnogramWidget.setResizeAnchor === 'function' (the profile stays 1); anything but exactly 'top' or 'bottom' throws TypeError; no tap needed; only a change reaches the host, which reports it with the height.",
    "match": {
     "apis": [
-     "TelegramWidget.setResizeAnchor"
+     "PhnogramWidget.setResizeAnchor"
     ]
    }
   },
   {
    "id": "tw.bot-data",
    "area": "sdk",
-   "title": "TelegramWidget.chatData and publicData: the widget's chat state and shared state, which only the bot writes (read-only, null for none, each a text of up to 1024 bytes in UTF-8); chatDataChanged / publicDataChanged when they change",
+   "title": "PhnogramWidget.chatData and publicData: the widget's chat state and shared state, which only the bot writes (read-only, null for none, each a text of up to 1024 bytes in UTF-8); chatDataChanged / publicDataChanged when they change",
    "status": "in",
    "decision": "I1",
    "note": "The chat state (chatData) is tied to one original message and seen only in its chat (in a group every member sees it), and is null in a forward; the shared state (publicData) is seen wherever the widget is shown: a static widget's forward gets a copy as of the forward, a shared widget (widget_id) has one for all its messages and forwards; the widget cannot change either, only ask the bot (request); one change of both fires both, chat first; an unchanged value fires nothing.",
    "match": {
     "apis": [
-     "TelegramWidget.chatData",
-     "TelegramWidget.publicData"
+     "PhnogramWidget.chatData",
+     "PhnogramWidget.publicData"
     ]
    }
   },
   {
    "id": "tw.context",
    "area": "sdk",
-   "title": "TelegramWidget.isForward, chatType and viewer (a WebAppUser): a forwarded copy, the kind of chat, who looks; no chatType in a forward, no viewer where the widget may not ask the bot",
+   "title": "PhnogramWidget.isForward, chatType and viewer (a WebAppUser): a forwarded copy, the kind of chat, who looks; no chatType in a forward, no viewer where the widget may not ask the bot",
    "status": "in",
    "decision": "I1",
    "note": "viewer is shaped like Mini Apps' WebAppUser (id, first_name, last_name, username, is_premium only when true; names 1-64 UTF-16 code units, a username 5-32 of [A-Za-z0-9_]; a field that breaks its rule is left out); chatType is private, group, supergroup or channel and null in every forward (a copy is told nothing about its chat); viewer only where the message has can_query (an original sent with allow_queries, a forward of one sent with fwd_allow_queries), else null.",
    "match": {
     "apis": [
-     "TelegramWidget.isForward",
-     "TelegramWidget.chatType",
-     "TelegramWidget.viewer"
+     "PhnogramWidget.isForward",
+     "PhnogramWidget.chatType",
+     "PhnogramWidget.viewer"
     ]
    }
   },
   {
    "id": "tw.request",
    "area": "sdk",
-   "title": "TelegramWidget.request(data): a callback button inside the widget; data of 1-64 bytes, resolves { result } (text of at most 1024 bytes), rejects with error.code; where it may ask is the server's flag per message",
+   "title": "PhnogramWidget.request(data): a callback button inside the widget; data of 1-64 bytes, resolves { result } (text of at most 1024 bytes), rejects with error.code; where it may ask is the server's flag per message",
    "status": "in",
    "decision": "I1",
    "note": "On a tap where can_query (originals of a widget sent with allow_queries, forwards of one sent with fwd_allow_queries; the client shows a network marker there), in the background only where background_query (the original in the private chat with the bot) while visible: one when the widget appears on screen, then one per 5 s; one in flight; the answer does not change the state.",
    "match": {
     "apis": [
-     "TelegramWidget.request"
+     "PhnogramWidget.request"
     ]
    }
   },
   {
    "id": "tw.copy-text",
    "area": "sdk",
-   "title": "TelegramWidget.copyText(text): copies 1-256 characters on a tap; the client's toast shows the copied text",
+   "title": "PhnogramWidget.copyText(text): copies 1-256 characters on a tap; the client's toast shows the copied text",
    "status": "in",
    "decision": "I1",
    "note": "One call per tap, shared with the links and request; outside a tap dropped with activation-blocked; navigator.clipboard stays a stub.",
    "match": {
     "apis": [
-     "TelegramWidget.copyText"
+     "PhnogramWidget.copyText"
     ]
    }
   },
   {
    "id": "tw.watch-public-data",
    "area": "sdk",
-   "title": "TelegramWidget.watchPublicData() / unwatchPublicData(): the widget asks to follow its shared state live; the client polls a shared widget's shared state (public_data) only while it watches and is on screen",
+   "title": "PhnogramWidget.watchPublicData() / unwatchPublicData(): the widget asks to follow its shared state live; the client polls a shared widget's shared state (public_data) only while it watches and is on screen",
    "status": "in",
    "decision": "I1",
    "note": "No tap needed, idempotent; the shim sends only changes and the host keeps the latest (web onWatchPublicData and watchesPublicData, the native diagnostics); a widget that does not watch gets its shared state with the message and the bot's pushed edits only; a preview never watches.",
    "match": {
     "apis": [
-     "TelegramWidget.watchPublicData",
-     "TelegramWidget.unwatchPublicData"
+     "PhnogramWidget.watchPublicData",
+     "PhnogramWidget.unwatchPublicData"
     ]
    }
   },
   {
    "id": "tw.preview",
    "area": "sdk",
-   "title": "TelegramWidget.isPreview: an inline result shown in the list before it is sent",
+   "title": "PhnogramWidget.isPreview: an inline result shown in the list before it is sent",
    "status": "in",
    "decision": "I1",
    "note": "A preview has its state but no input, no request, link, copy or haptic (only ready and setResizeAnchor), no chatType or viewer, and Web Storage that is never committed.",
    "match": {
     "apis": [
-     "TelegramWidget.isPreview"
+     "PhnogramWidget.isPreview"
     ]
    }
   },
@@ -4508,7 +4508,7 @@
    "note": "Today a keydown (not Escape, not a repeat or a Command shortcut) unlocks one privileged call (protocol.md, User activation).",
    "match": {
     "apis": [
-     "TelegramWidget.openLink"
+     "PhnogramWidget.openLink"
     ]
    }
   },
@@ -4534,7 +4534,7 @@
    "decision": "D8",
    "match": {
     "apis": [
-     "TelegramWidget.openLink"
+     "PhnogramWidget.openLink"
     ]
    }
   },
@@ -4666,7 +4666,7 @@
   {
    "id": "limit.url-length",
    "area": "limit",
-   "title": "openLink / openTelegramLink URLs of at most 256 characters (TypeError past it)",
+   "title": "openLink / openPhnogramLink URLs of at most 256 characters (TypeError past it)",
    "status": "in",
    "decision": "SDK"
   },

@@ -13,10 +13,10 @@ import Foundation
 /// Contains information about a giveaway prize
 public indirect enum GiveawayPrize: Codable, Equatable, Hashable {
 
-    /// The giveaway sends Telegram Premium subscriptions to the winners
+    /// The giveaway sends Phnogram Premium subscriptions to the winners
     case giveawayPrizePremium(GiveawayPrizePremium)
 
-    /// The giveaway sends Telegram Stars to the winners
+    /// The giveaway sends Phnogram Stars to the winners
     case giveawayPrizeStars(GiveawayPrizeStars)
 
     /// Decoded when the @type is not one of the known cases (forward-compatible).
@@ -59,10 +59,10 @@ public indirect enum GiveawayPrize: Codable, Equatable, Hashable {
     }
 }
 
-/// The giveaway sends Telegram Premium subscriptions to the winners
+/// The giveaway sends Phnogram Premium subscriptions to the winners
 public struct GiveawayPrizePremium: Codable, Equatable, Hashable {
 
-    /// Number of months the Telegram Premium subscription will be active after code activation
+    /// Number of months the Phnogram Premium subscription will be active after code activation
     public let monthCount: Int
 
 
@@ -71,10 +71,10 @@ public struct GiveawayPrizePremium: Codable, Equatable, Hashable {
     }
 }
 
-/// The giveaway sends Telegram Stars to the winners
+/// The giveaway sends Phnogram Stars to the winners
 public struct GiveawayPrizeStars: Codable, Equatable, Hashable {
 
-    /// Number of Telegram Stars that will be shared by all winners
+    /// Number of Phnogram Stars that will be shared by all winners
     public let starCount: Int64
 
 

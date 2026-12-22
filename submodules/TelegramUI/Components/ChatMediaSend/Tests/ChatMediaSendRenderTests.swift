@@ -176,7 +176,7 @@ final class ChatMediaSendRenderTests: XCTestCase {
         self.wait(for: [expectation], timeout: 10.0)
         disposable.dispose()
         for message in outcome?.messages ?? [] {
-            if case let .message(_, _, _, mediaReference, _, _, _, _, _, _) = message.message, let image = mediaReference?.media as? TelegramMediaImage {
+            if case let .message(_, _, _, mediaReference, _, _, _, _, _, _) = message.message, let image = mediaReference?.media as? PhnogramMediaImage {
                 for representation in image.representations {
                     if let resource = representation.resource as? LocalFileReferenceMediaResource {
                         self.writtenPaths.append(resource.localFilePath)
@@ -208,9 +208,9 @@ final class ChatMediaSendRenderTests: XCTestCase {
         let outcome = try XCTUnwrap(send([photo("p1"), photo("p2", edited: true), photo("p3", edited: true), video("v4")], renderer: renderer))
         XCTAssertEqual(outcome.messages.map { $0.uniqueId }, ["p1", "p3", "v4"])
         XCTAssertEqual(outcome.droppedUniqueIds, ["p2"])
-        let rendered = try XCTUnwrap(media(outcome.messages[1]) as? TelegramMediaImage)
+        let rendered = try XCTUnwrap(media(outcome.messages[1]) as? PhnogramMediaImage)
         XCTAssertTrue(rendered.representations.last?.resource is LocalFileReferenceMediaResource)
-        let unedited = try XCTUnwrap(media(outcome.messages[0]) as? TelegramMediaImage)
+        let unedited = try XCTUnwrap(media(outcome.messages[0]) as? PhnogramMediaImage)
         XCTAssertTrue(unedited.representations.last?.resource is PhotoLibraryMediaResource)
     }
 
@@ -377,7 +377,7 @@ final class ChatMediaSendRenderTests: XCTestCase {
         XCTAssertEqual(groupingKeys(outcome), Array(repeating: 101, count: 10) + [102])
         XCTAssertEqual(outcome.messages.map { text($0) }, ["Hello"] + Array(repeating: "", count: 10))
 
-        let file = try XCTUnwrap(media(outcome.messages[0]) as? TelegramMediaFile)
+        let file = try XCTUnwrap(media(outcome.messages[0]) as? PhnogramMediaFile)
         let resource = try XCTUnwrap(file.resource as? VideoLibraryMediaResource)
         guard case let .compress(adjustments) = resource.conversion else {
             XCTFail()
@@ -385,10 +385,10 @@ final class ChatMediaSendRenderTests: XCTestCase {
         }
         XCTAssertNotNil(adjustments)
         for index in [4, 8] {
-            let image = try XCTUnwrap(media(outcome.messages[index]) as? TelegramMediaImage)
+            let image = try XCTUnwrap(media(outcome.messages[index]) as? PhnogramMediaImage)
             XCTAssertTrue(image.representations.last?.resource is LocalFileReferenceMediaResource)
         }
-        let unedited = try XCTUnwrap(media(outcome.messages[1]) as? TelegramMediaImage)
+        let unedited = try XCTUnwrap(media(outcome.messages[1]) as? PhnogramMediaImage)
         XCTAssertTrue(unedited.representations.last?.resource is PhotoLibraryMediaResource)
     }
 
@@ -401,7 +401,7 @@ final class ChatMediaSendRenderTests: XCTestCase {
         XCTAssertNil(message.uniqueId)
         XCTAssertEqual(groupingKeys(outcome), [nil])
         XCTAssertEqual(text(message), "Hello")
-        let paid = try XCTUnwrap(media(message) as? TelegramMediaPaidContent)
+        let paid = try XCTUnwrap(media(message) as? PhnogramMediaPaidContent)
         XCTAssertEqual(paid.amount, 50)
         XCTAssertEqual(paid.extendedMedia.count, 11)
         var kinds: [String] = []
@@ -410,14 +410,14 @@ final class ChatMediaSendRenderTests: XCTestCase {
                 XCTFail()
                 continue
             }
-            if let image = media as? TelegramMediaImage {
+            if let image = media as? PhnogramMediaImage {
                 for representation in image.representations {
                     if let resource = representation.resource as? LocalFileReferenceMediaResource {
                         self.writtenPaths.append(resource.localFilePath)
                     }
                 }
                 kinds.append(image.representations.last?.resource is LocalFileReferenceMediaResource ? "edited" : "photo")
-            } else if media is TelegramMediaFile {
+            } else if media is PhnogramMediaFile {
                 kinds.append("video")
             }
         }
@@ -455,7 +455,7 @@ final class ChatMediaSendRenderTests: XCTestCase {
             return nil
         }
         XCTAssertEqual(groupingKeys, [7, nil, 7])
-        guard case let .message(_, _, _, mediaReference, _, _, _, _, _, _) = result.messages[1].message, let file = mediaReference?.media as? TelegramMediaFile, let resource = file.resource as? LocalFileVideoMediaResource else {
+        guard case let .message(_, _, _, mediaReference, _, _, _, _, _, _) = result.messages[1].message, let file = mediaReference?.media as? PhnogramMediaFile, let resource = file.resource as? LocalFileVideoMediaResource else {
             XCTFail()
             return
         }

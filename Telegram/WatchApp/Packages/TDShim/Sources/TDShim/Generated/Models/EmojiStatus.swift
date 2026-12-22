@@ -10,7 +10,7 @@
 import Foundation
 
 
-/// Describes an emoji to be shown instead of the Telegram Premium badge
+/// Describes an emoji to be shown instead of the Phnogram Premium badge
 public struct EmojiStatus: Codable, Equatable, Hashable {
 
     /// Point in time (Unix timestamp) when the status will expire; 0 if never

@@ -524,7 +524,7 @@ private final class ParagraphComponent: CombinedComponent {
                 bold: MarkdownAttributeSet(font: boldTextFont, textColor: textColor),
                 link: MarkdownAttributeSet(font: textFont, textColor: linkColor),
                 linkAttribute: { contents in
-                    return (TelegramTextAttributes.URL, contents)
+                    return (PhnogramTextAttributes.URL, contents)
                 }
             )
                         
@@ -536,14 +536,14 @@ private final class ParagraphComponent: CombinedComponent {
                     lineSpacing: 0.2,
                     highlightColor: linkColor.withAlphaComponent(0.1),
                     highlightAction: { attributes in
-                        if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] {
-                            return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+                        if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] {
+                            return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
                         } else {
                             return nil
                         }
                     },
                     tapAction: { attributes, _ in
-                        if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? String {
+                        if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? String {
                             component.action?()
                         }
                     }

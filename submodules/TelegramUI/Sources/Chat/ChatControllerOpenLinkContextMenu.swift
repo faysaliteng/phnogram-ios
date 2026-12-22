@@ -85,7 +85,7 @@ private func chatLinkContextMenuOpenMode(context: AccountContext, url: String) -
         return .single(nil)
     }
 
-    return context.engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.webBrowserSettings))
+    return context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.webBrowserSettings))
     |> take(1)
     |> map { accountSettingsEntry -> ChatLinkOpenMode? in
         let accountSettings = accountSettingsEntry?.get(AccountWebBrowserSettings.self) ?? AccountWebBrowserSettings.defaultSettings

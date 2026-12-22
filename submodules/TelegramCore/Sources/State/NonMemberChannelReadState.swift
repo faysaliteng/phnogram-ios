@@ -19,7 +19,7 @@ internal import TelegramApi
 /// False only for a stored channel the account is not a member of. A peer that is not stored keeps today's
 /// behaviour.
 func peerKeepsReadState(_ peer: Peer?) -> Bool {
-    if let channel = peer as? TelegramChannel {
+    if let channel = peer as? PhnogramChannel {
         // A monoforum is a user's direct messages with a channel: its replies and read receipts matter
         // whatever the participation status says.
         if channel.flags.contains(.isMonoforum) {
@@ -77,7 +77,7 @@ func readStateOperationTargetsNonMember(_ operation: AccountStateMutationOperati
 /// stored notification settings, which opening the chat has fetched, so `resolveMissingPeerChatInfos`
 /// asks for nothing.
 func channelJoinNeedsServerReadState(previous: Peer?, updated: Peer) -> Bool {
-    guard let previous = previous as? TelegramChannel, let updated = updated as? TelegramChannel else {
+    guard let previous = previous as? PhnogramChannel, let updated = updated as? PhnogramChannel else {
         return false
     }
     return previous.participationStatus != .member && updated.participationStatus == .member
@@ -88,7 +88,7 @@ func channelJoinNeedsServerReadState(previous: Peer?, updated: Peer) -> Bool {
 /// the stored peer decides when the response has none.
 func dialogReadStateIsKept(peerId: PeerId, responseChats: [Api.Chat], storedPeer: Peer?) -> Bool {
     for chat in responseChats where chat.peerId == peerId {
-        if let peer = parseTelegramGroupOrChannel(chat: chat) {
+        if let peer = parsePhnogramGroupOrChannel(chat: chat) {
             return peerKeepsReadState(peer)
         }
     }

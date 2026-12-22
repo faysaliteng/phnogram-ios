@@ -295,13 +295,13 @@ final class ChatAdPanelNode: ASDisplayNode {
                     
         if !message._asMessage().containsSecretMedia {
             for media in message.media {
-                if let image = media as? TelegramMediaImage {
+                if let image = media as? PhnogramMediaImage {
                     updatedMediaReference = .message(message: MessageReference(message._asMessage()), media: image)
                     if let representation = largestRepresentationForPhoto(image) {
                         imageDimensions = representation.dimensions.cgSize
                     }
                     break
-                } else if let file = media as? TelegramMediaFile {
+                } else if let file = media as? PhnogramMediaFile {
                     updatedMediaReference = .message(message: MessageReference(message._asMessage()), media: file)
                     if !file.isInstantVideo && !file.isSticker, let representation = largestImageRepresentation(file.previewRepresentations) {
                         imageDimensions = representation.dimensions.cgSize
@@ -309,22 +309,22 @@ final class ChatAdPanelNode: ASDisplayNode {
                         imageDimensions = dimensions.cgSize
                     }
                     break
-                } else if let paidContent = media as? TelegramMediaPaidContent, let firstMedia = paidContent.extendedMedia.first {
+                } else if let paidContent = media as? PhnogramMediaPaidContent, let firstMedia = paidContent.extendedMedia.first {
                     switch firstMedia {
                     case let .preview(dimensions, immediateThumbnailData, _):
-                        let thumbnailMedia = TelegramMediaImage(imageId: EngineMedia.Id(namespace: 0, id: 0), representations: [], immediateThumbnailData: immediateThumbnailData, reference: nil, partialReference: nil, flags: [])
+                        let thumbnailMedia = PhnogramMediaImage(imageId: EngineMedia.Id(namespace: 0, id: 0), representations: [], immediateThumbnailData: immediateThumbnailData, reference: nil, partialReference: nil, flags: [])
                         if let dimensions {
                             imageDimensions = dimensions.cgSize
                         }
                         updatedMediaReference = .standalone(media: thumbnailMedia)
                     case let .full(fullMedia):
                         updatedMediaReference = .message(message: MessageReference(message._asMessage()), media: fullMedia)
-                        if let image = fullMedia as? TelegramMediaImage {
+                        if let image = fullMedia as? PhnogramMediaImage {
                             if let representation = largestRepresentationForPhoto(image) {
                                 imageDimensions = representation.dimensions.cgSize
                             }
                             break
-                        } else if let file = fullMedia as? TelegramMediaFile {
+                        } else if let file = fullMedia as? PhnogramMediaFile {
                             if let dimensions = file.dimensions {
                                 imageDimensions = dimensions.cgSize
                             }
@@ -355,13 +355,13 @@ final class ChatAdPanelNode: ASDisplayNode {
         var updatedFetchMediaSignal: Signal<EngineFetchResourceSourceType, EngineFetchResourceError>?
         if mediaUpdated {
             if let updatedMediaReference = updatedMediaReference, imageDimensions != nil {
-                if let imageReference = updatedMediaReference.concrete(TelegramMediaImage.self) {
+                if let imageReference = updatedMediaReference.concrete(PhnogramMediaImage.self) {
                     if imageReference.media.representations.isEmpty {
                         updateImageSignal = chatSecretPhoto(account: context.account, userLocation: .peer(message.id.peerId), photoReference: imageReference, ignoreFullSize: true, synchronousLoad: true)
                     } else {
                         updateImageSignal = chatMessagePhotoThumbnail(account: context.account, userLocation: .peer(message.id.peerId), photoReference: imageReference, blurred: false)
                     }
-                } else if let fileReference = updatedMediaReference.concrete(TelegramMediaFile.self) {
+                } else if let fileReference = updatedMediaReference.concrete(PhnogramMediaFile.self) {
                     if fileReference.media.isAnimatedSticker {
                         let dimensions = fileReference.media.dimensions ?? PixelDimensions(width: 512, height: 512)
                         updateImageSignal = chatMessageAnimatedSticker(postbox: context.account.postbox, userLocation: .peer(message.id.peerId), file: fileReference.media, small: false, size: dimensions.cgSize.aspectFitted(CGSize(width: 160.0, height: 160.0)))
@@ -421,7 +421,7 @@ final class ChatAdPanelNode: ASDisplayNode {
                 messageText = NSAttributedString(string: foldLineBreaks(text), font: textFont, textColor: textColor)
             }
         } else {
-            messageText = NSAttributedString(string: foldLineBreaks(textString.string), font: textFont, textColor: message.media.isEmpty || message.media.first is TelegramMediaWebpage ? theme.chat.inputPanel.primaryTextColor : theme.chat.inputPanel.secondaryTextColor)
+            messageText = NSAttributedString(string: foldLineBreaks(textString.string), font: textFont, textColor: message.media.isEmpty || message.media.first is PhnogramMediaWebpage ? theme.chat.inputPanel.primaryTextColor : theme.chat.inputPanel.secondaryTextColor)
         }
         
         let (textLayout, textApply) = makeTextLayout(TextNodeLayoutArguments(attributedString: messageText, backgroundColor: nil, maximumNumberOfLines: 0, truncationType: .end, constrainedSize: textConstrainedSize, alignment: .natural, cutout: nil, insets: .zero))

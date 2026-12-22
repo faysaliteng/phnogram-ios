@@ -8,18 +8,18 @@ include "PartialMediaReference.fbs";
 
 namespace TelegramCore;
 
-table TelegramMediaFile {
+table PhnogramMediaFile {
     fileId:MediaId (id: 0, required);
     partialReference:PartialMediaReference (id: 1);
-    resource:TelegramMediaResource (id: 2, required);
-    previewRepresentations:[TelegramMediaImageRepresentation] (id: 3);
+    resource:PhnogramMediaResource (id: 2, required);
+    previewRepresentations:[PhnogramMediaImageRepresentation] (id: 3);
     videoThumbnails:[VideoThumbnail] (id: 4);
-    videoCover:TelegramMediaImage (id: 5);
+    videoCover:PhnogramMediaImage (id: 5);
     immediateThumbnailData:[ubyte] (id: 6);
     mimeType:string (id: 7, required);
     size:int64 (id: 8);
-    attributes:[TelegramMediaFileAttribute] (id: 9);
-    alternativeRepresentations:[TelegramMediaFile] (id: 10);
+    attributes:[PhnogramMediaFileAttribute] (id: 9);
+    alternativeRepresentations:[PhnogramMediaFile] (id: 10);
 }
 
-root_type TelegramMediaFile;
+root_type PhnogramMediaFile;

@@ -541,7 +541,7 @@ final class BackendAttachmentTests: XCTestCase {
     /// that symmetry deliberately: those two are now raw, non-publishing writes backing the canvas
     /// `anchor`/`head` forwarders. The assertion below is unaffected; only the analogy was.)
     /// `.markedText` routes through the
-    /// content-size channel (`TelegramLifecycleInputClient.backendDidPublishState`), same as
+    /// content-size channel (`PhnogramLifecycleInputClient.backendDidPublishState`), same as
     /// `.content`. Red if `clearCompositionState` ever went back to a bare guarded mutate with no
     /// publish call.
     func test_clearCompositionStatePublishesExactlyOnceWithMarkedTextReason() {

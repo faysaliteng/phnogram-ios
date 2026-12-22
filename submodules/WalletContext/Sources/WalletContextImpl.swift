@@ -57,7 +57,7 @@ actor WalletContextImpl {
     }
 
     let authorization: WalletAuthorizationContext
-    let engine: TelegramEngine
+    let engine: PhnogramEngine
     let logger: WalletLogger
     let storage: WalletEngineStorage
     let runtime: WalletEngineRuntime
@@ -203,7 +203,7 @@ actor WalletContextImpl {
     var tonConnectWasAvailable = false
 
     init(
-        engine: TelegramEngine,
+        engine: PhnogramEngine,
         storageNamespace: String,
         authorization: WalletAuthorizationContext,
         initialState: State,

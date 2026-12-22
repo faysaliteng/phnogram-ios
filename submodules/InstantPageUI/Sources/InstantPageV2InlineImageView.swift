@@ -38,7 +38,7 @@ final class InstantPageV2InlineImageView: UIView {
     }
 
     init(media: EngineMedia,
-         webpage: TelegramMediaWebpage?,
+         webpage: PhnogramMediaWebpage?,
          frame: CGRect,
          context: AccountContext,
          userLocation: MediaResourceUserLocation,
@@ -68,7 +68,7 @@ final class InstantPageV2InlineImageView: UIView {
         self.fetchedDisposable.dispose()
     }
 
-    private func bindSignal(webpage: TelegramMediaWebpage?,
+    private func bindSignal(webpage: PhnogramMediaWebpage?,
                             context: AccountContext,
                             userLocation: MediaResourceUserLocation) {
         // Without a webpage we can't form a `WebpageReference` for the standard

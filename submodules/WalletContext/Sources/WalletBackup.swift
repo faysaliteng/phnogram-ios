@@ -33,7 +33,7 @@ func withWalletBackupRotationRetry<Value>(
 
 @available(macOS 10.15, *)
 func encryptedWalletBackupParts(
-    engine: TelegramEngine,
+    engine: PhnogramEngine,
     words: [String]
 ) async throws -> [Data] {
     guard let secret = WalletPhraseCodec.encode(words: words) else {
@@ -63,7 +63,7 @@ private func shouldRetryWalletPhraseExport(_ error: TelegramCore.WalletOperation
 
 @available(macOS 10.15, *)
 private func exportWalletSecretPhraseAttempt(
-    engine: TelegramEngine,
+    engine: PhnogramEngine,
     password: String?,
     expectedPublicKey: Data,
     retryFetchFailure: Bool
@@ -125,7 +125,7 @@ private func exportWalletSecretPhraseAttempt(
 
 @available(macOS 10.15, *)
 func exportWalletSecretPhrase(
-    engine: TelegramEngine,
+    engine: PhnogramEngine,
     password: String?,
     expectedPublicKey: Data
 ) async throws -> [String] {

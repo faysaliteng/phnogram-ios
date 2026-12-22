@@ -52,7 +52,7 @@ final class CommandRouterTests: XCTestCase {
     /// was transplanted from `SpyNoOpTokenizer`, which genuinely IS `private`, without re-checking the
     /// subject. The real reason: this target already carried THREE independent, mutually reachable
     /// copies of this double before Task 30 (`CanvasClipboardTests`, `CanvasTableMenuActionsTests`,
-    /// `TelegramCommandInputClientTests`), so per-file isolation is the standing convention here — a
+    /// `PhnogramCommandInputClientTests`), so per-file isolation is the standing convention here — a
     /// suite's fixtures do not become another suite's dependency, and a test double that half the target
     /// imports is a double nobody can change. Task 30 added two more (this one and
     /// `BackendAttachmentTests`' `DetachedFakePasteboard`), bringing the count to five. Consolidating

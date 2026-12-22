@@ -77,7 +77,7 @@ func _internal_translate(network: Network, text: String, toLang: String, entitie
     }
 }
 
-func _internal_composeMessageWithAI(account: Account, text: String, entities: [MessageTextEntity], proofread: Bool = false, translateToLang: String? = nil, changeStyle: TelegramComposeAIMessageMode.CloudStyle.Reference? = nil, emojify: Bool = false) -> Signal<(String, [MessageTextEntity]), TranslationError> {
+func _internal_composeMessageWithAI(account: Account, text: String, entities: [MessageTextEntity], proofread: Bool = false, translateToLang: String? = nil, changeStyle: PhnogramComposeAIMessageMode.CloudStyle.Reference? = nil, emojify: Bool = false) -> Signal<(String, [MessageTextEntity]), TranslationError> {
     var flags: Int32 = 0
     if proofread {
         flags |= (1 << 0)
@@ -122,7 +122,7 @@ func _internal_composeMessageWithAI(account: Account, text: String, entities: [M
     }
 }
 
-func _internal_composeRichMessageWithAI(account: Account, instantPage: InstantPage?, proofread: Bool = false, translateToLang: String? = nil, changeStyle: TelegramComposeAIMessageMode.CloudStyle.Reference? = nil, customPrompt: String? = nil, emojify: Bool = false) -> Signal<InstantPage, TranslationError> {
+func _internal_composeRichMessageWithAI(account: Account, instantPage: InstantPage?, proofread: Bool = false, translateToLang: String? = nil, changeStyle: PhnogramComposeAIMessageMode.CloudStyle.Reference? = nil, customPrompt: String? = nil, emojify: Bool = false) -> Signal<InstantPage, TranslationError> {
     var flags: Int32 = 0
     if proofread {
         flags |= (1 << 0)
@@ -292,7 +292,7 @@ private func _internal_translateMessagesByPeerId(account: Account, peerId: Engin
         }
         
         let polls = messages.compactMap { message in
-            if let poll = message.media.first as? TelegramMediaPoll {
+            if let poll = message.media.first as? PhnogramMediaPoll {
                 return (poll, message.id)
             } else {
                 return nil
@@ -533,7 +533,7 @@ func _internal_togglePeerMessagesTranslationHidden(account: Account, peerId: Eng
     }
 }
 
-public enum TelegramComposeAIMessageMode {
+public enum PhnogramComposeAIMessageMode {
     public final class CloudStyle: Equatable, Codable {
         public enum Id: Hashable {
             case standard(String)
@@ -791,7 +791,7 @@ public enum TelegramComposeAIMessageMode {
     case generate(prompt: String)
 }
 
-extension TelegramComposeAIMessageMode.CloudStyle {
+extension PhnogramComposeAIMessageMode.CloudStyle {
     convenience init(apiTone: Api.AiComposeTone) {
         switch apiTone {
         case let .aiComposeTone(aiComposeTone):
@@ -818,7 +818,7 @@ extension TelegramComposeAIMessageMode.CloudStyle {
     }
 }
 
-public final class TelegramAIComposeMessageResult {
+public final class PhnogramAIComposeMessageResult {
     public let text: ComposedRichMessage
     public let diffRanges: [Range<Int>]
     
@@ -837,7 +837,7 @@ extension TextWithEntities {
     }
 }
 
-extension TelegramComposeAIMessageMode.CloudStyle.Reference {
+extension PhnogramComposeAIMessageMode.CloudStyle.Reference {
     var apiInputStyle: Api.InputAiComposeTone {
         switch self {
         case let .standard(type):
@@ -848,12 +848,12 @@ extension TelegramComposeAIMessageMode.CloudStyle.Reference {
     }
 }
 
-public enum TelegramAIComposeMessageError {
+public enum PhnogramAIComposeMessageError {
     case generic
     case nonPremiumFlood
 }
 
-func _internal_composeAIMessage(account: Account, text: ComposedRichMessage, mode: TelegramComposeAIMessageMode) -> Signal<TelegramAIComposeMessageResult, TelegramAIComposeMessageError> {
+func _internal_composeAIMessage(account: Account, text: ComposedRichMessage, mode: PhnogramComposeAIMessageMode) -> Signal<PhnogramAIComposeMessageResult, PhnogramAIComposeMessageError> {
     var flags: Int32 = 0
     var translateToLang: String?
     var changeTone: Api.InputAiComposeTone?
@@ -888,18 +888,18 @@ func _internal_composeAIMessage(account: Account, text: ComposedRichMessage, mod
         flags = 0
         flags |= (1 << 2)
         return account.network.request(Api.functions.messages.composeRichMessageWithAI(flags: flags, text: nil, translateToLang: nil, tone: .inputAiComposeToneSingleUse(Api.InputAiComposeTone.Cons_inputAiComposeToneSingleUse(customPrompt: prompt))))
-        |> `catch` { error -> Signal<Api.messages.ComposedRichMessageWithAI, TelegramAIComposeMessageError> in
+        |> `catch` { error -> Signal<Api.messages.ComposedRichMessageWithAI, PhnogramAIComposeMessageError> in
             if error.errorDescription == "AICOMPOSE_FLOOD_PREMIUM" {
                 return .fail(.nonPremiumFlood)
             } else {
                 return .fail(.generic)
             }
         }
-        |> mapToSignal { result -> Signal<TelegramAIComposeMessageResult, TelegramAIComposeMessageError> in
+        |> mapToSignal { result -> Signal<PhnogramAIComposeMessageResult, PhnogramAIComposeMessageError> in
             switch result {
             case let .composedRichMessageWithAI(composedMessageWithAI):
                 let diffRanges: [Range<Int>] = []
-                return .single(TelegramAIComposeMessageResult(
+                return .single(PhnogramAIComposeMessageResult(
                     text: .rich(instantPage: RichTextMessageAttribute(apiRichMessage: composedMessageWithAI.result).instantPage),
                     diffRanges: diffRanges
                 ))
@@ -917,14 +917,14 @@ func _internal_composeAIMessage(account: Account, text: ComposedRichMessage, mod
         }
         
         return account.network.request(Api.functions.messages.composeMessageWithAI(flags: flags, text: inputText, translateToLang: translateToLang, tone: changeTone))
-        |> `catch` { error -> Signal<Api.messages.ComposedMessageWithAI, TelegramAIComposeMessageError> in
+        |> `catch` { error -> Signal<Api.messages.ComposedMessageWithAI, PhnogramAIComposeMessageError> in
             if error.errorDescription == "AICOMPOSE_FLOOD_PREMIUM" {
                 return .fail(.nonPremiumFlood)
             } else {
                 return .fail(.generic)
             }
         }
-        |> mapToSignal { result -> Signal<TelegramAIComposeMessageResult, TelegramAIComposeMessageError> in
+        |> mapToSignal { result -> Signal<PhnogramAIComposeMessageResult, PhnogramAIComposeMessageError> in
             switch result {
             case let .composedMessageWithAI(composedMessageWithAI):
                 var diffRanges: [Range<Int>] = []
@@ -948,7 +948,7 @@ func _internal_composeAIMessage(account: Account, text: ComposedRichMessage, mod
                     }
                 }
                 let resultText = TextWithEntities(apiValue: composedMessageWithAI.resultText)
-                return .single(TelegramAIComposeMessageResult(
+                return .single(PhnogramAIComposeMessageResult(
                     text: .plain(text: resultText.text, entities: resultText.entities),
                     diffRanges: diffRanges
                 ))
@@ -959,18 +959,18 @@ func _internal_composeAIMessage(account: Account, text: ComposedRichMessage, mod
         // No `users`: this page is rewritten and handed back, not sent; the send that follows lists them.
         let inputText = RichTextMessageAttribute(instantPage: instantPage, fullInstantPage: nil).apiInputRichMessage(users: [])
         return account.network.request(Api.functions.messages.composeRichMessageWithAI(flags: flags, text: inputText, translateToLang: translateToLang, tone: changeTone))
-        |> `catch` { error -> Signal<Api.messages.ComposedRichMessageWithAI, TelegramAIComposeMessageError> in
+        |> `catch` { error -> Signal<Api.messages.ComposedRichMessageWithAI, PhnogramAIComposeMessageError> in
             if error.errorDescription == "AICOMPOSE_FLOOD_PREMIUM" {
                 return .fail(.nonPremiumFlood)
             } else {
                 return .fail(.generic)
             }
         }
-        |> mapToSignal { result -> Signal<TelegramAIComposeMessageResult, TelegramAIComposeMessageError> in
+        |> mapToSignal { result -> Signal<PhnogramAIComposeMessageResult, PhnogramAIComposeMessageError> in
             switch result {
             case let .composedRichMessageWithAI(composedMessageWithAI):
                 let diffRanges: [Range<Int>] = []
-                return .single(TelegramAIComposeMessageResult(
+                return .single(PhnogramAIComposeMessageResult(
                     text: .rich(instantPage: RichTextMessageAttribute(apiRichMessage: composedMessageWithAI.result).instantPage),
                     diffRanges: diffRanges
                 ))
@@ -1002,7 +1002,7 @@ extension AIMessageStylePreview {
     }
 }
 
-public func _internal_requestAIMessageStylePreview(account: Account, reference: TelegramComposeAIMessageMode.CloudStyle.Reference, index: Int) -> Signal<AIMessageStylePreview?, NoError> {
+public func _internal_requestAIMessageStylePreview(account: Account, reference: PhnogramComposeAIMessageMode.CloudStyle.Reference, index: Int) -> Signal<AIMessageStylePreview?, NoError> {
     return account.network.request(Api.functions.aicompose.getToneExample(tone: reference.apiInputStyle, num: Int32(index)))
     |> map(Optional.init)
     |> `catch` { _ -> Signal<Api.AiComposeToneExample?, NoError> in
@@ -1024,7 +1024,7 @@ public enum CreateAITextStyleError {
     case premiumRequired
 }
 
-func _internal_createAITextStyle(account: Account, displayAuthor: Bool, emojiFileId: Int64, title: String, prompt: String) -> Signal<TelegramComposeAIMessageMode.CloudStyle, CreateAITextStyleError> {
+func _internal_createAITextStyle(account: Account, displayAuthor: Bool, emojiFileId: Int64, title: String, prompt: String) -> Signal<PhnogramComposeAIMessageMode.CloudStyle, CreateAITextStyleError> {
     var flags: Int32 = 0
     if displayAuthor {
         flags |= (1 << 0)
@@ -1041,9 +1041,9 @@ func _internal_createAITextStyle(account: Account, displayAuthor: Bool, emojiFil
         }
         return .generic
     }
-    |> mapToSignal { result -> Signal<TelegramComposeAIMessageMode.CloudStyle, CreateAITextStyleError> in
-        return account.postbox.transaction { transaction -> TelegramComposeAIMessageMode.CloudStyle in
-            let style = TelegramComposeAIMessageMode.CloudStyle(apiTone: result)
+    |> mapToSignal { result -> Signal<PhnogramComposeAIMessageMode.CloudStyle, CreateAITextStyleError> in
+        return account.postbox.transaction { transaction -> PhnogramComposeAIMessageMode.CloudStyle in
+            let style = PhnogramComposeAIMessageMode.CloudStyle(apiTone: result)
             
             let styles = _internal_cachedCloudAITextStyles(transaction: transaction)
             var items = styles?.items ?? []
@@ -1059,7 +1059,7 @@ public enum EditAITextStyleError {
     case generic
 }
 
-func _internal_editAITextStyle(account: Account, id: Int64, accessHash: Int64, displayAuthor: Bool, emojiFileId: Int64, title: String, prompt: String) -> Signal<TelegramComposeAIMessageMode.CloudStyle, EditAITextStyleError> {
+func _internal_editAITextStyle(account: Account, id: Int64, accessHash: Int64, displayAuthor: Bool, emojiFileId: Int64, title: String, prompt: String) -> Signal<PhnogramComposeAIMessageMode.CloudStyle, EditAITextStyleError> {
     var flags: Int32 = 0
     flags |= (1 << 0)
     flags |= (1 << 1)
@@ -1076,9 +1076,9 @@ func _internal_editAITextStyle(account: Account, id: Int64, accessHash: Int64, d
     |> mapError { _ -> EditAITextStyleError in
         return .generic
     }
-    |> mapToSignal { result -> Signal<TelegramComposeAIMessageMode.CloudStyle, EditAITextStyleError> in
-        return account.postbox.transaction { transaction -> TelegramComposeAIMessageMode.CloudStyle in
-            let style = TelegramComposeAIMessageMode.CloudStyle(apiTone: result)
+    |> mapToSignal { result -> Signal<PhnogramComposeAIMessageMode.CloudStyle, EditAITextStyleError> in
+        return account.postbox.transaction { transaction -> PhnogramComposeAIMessageMode.CloudStyle in
+            let style = PhnogramComposeAIMessageMode.CloudStyle(apiTone: result)
             
             let styles = _internal_cachedCloudAITextStyles(transaction: transaction)
             var items = styles?.items ?? []
@@ -1092,7 +1092,7 @@ func _internal_editAITextStyle(account: Account, id: Int64, accessHash: Int64, d
     }
 }
 
-public struct TelegramAIComposeToneExample: Equatable {
+public struct PhnogramAIComposeToneExample: Equatable {
     public let from: TextWithEntities
     public let to: TextWithEntities
     public init(from: TextWithEntities, to: TextWithEntities) {
@@ -1101,29 +1101,29 @@ public struct TelegramAIComposeToneExample: Equatable {
     }
 }
 
-private func _internal_mapToneExample(_ apiExample: Api.AiComposeToneExample) -> TelegramAIComposeToneExample {
+private func _internal_mapToneExample(_ apiExample: Api.AiComposeToneExample) -> PhnogramAIComposeToneExample {
     switch apiExample {
     case let .aiComposeToneExample(data):
-        return TelegramAIComposeToneExample(from: TextWithEntities(apiValue: data.from), to: TextWithEntities(apiValue: data.to))
+        return PhnogramAIComposeToneExample(from: TextWithEntities(apiValue: data.from), to: TextWithEntities(apiValue: data.to))
     }
 }
 
-func _internal_getAIComposeToneExample(network: Network, tone: TelegramComposeAIMessageMode.CloudStyle.Reference, num: Int32) -> Signal<TelegramAIComposeToneExample?, NoError> {
+func _internal_getAIComposeToneExample(network: Network, tone: PhnogramComposeAIMessageMode.CloudStyle.Reference, num: Int32) -> Signal<PhnogramAIComposeToneExample?, NoError> {
     return network.request(Api.functions.aicompose.getToneExample(tone: tone.apiInputStyle, num: num))
-    |> map { apiExample -> TelegramAIComposeToneExample? in
+    |> map { apiExample -> PhnogramAIComposeToneExample? in
         return _internal_mapToneExample(apiExample)
     }
-    |> `catch` { _ -> Signal<TelegramAIComposeToneExample?, NoError> in
+    |> `catch` { _ -> Signal<PhnogramAIComposeToneExample?, NoError> in
         return .single(nil)
     }
 }
 
-func _internal_getAIComposeToneExample(network: Network, slug: String, num: Int32) -> Signal<TelegramAIComposeToneExample?, NoError> {
+func _internal_getAIComposeToneExample(network: Network, slug: String, num: Int32) -> Signal<PhnogramAIComposeToneExample?, NoError> {
     return network.request(Api.functions.aicompose.getToneExample(tone: .inputAiComposeToneSlug(Api.InputAiComposeTone.Cons_inputAiComposeToneSlug(slug: slug)), num: num))
-    |> map { apiExample -> TelegramAIComposeToneExample? in
+    |> map { apiExample -> PhnogramAIComposeToneExample? in
         return _internal_mapToneExample(apiExample)
     }
-    |> `catch` { _ -> Signal<TelegramAIComposeToneExample?, NoError> in
+    |> `catch` { _ -> Signal<PhnogramAIComposeToneExample?, NoError> in
         return .single(nil)
     }
 }
@@ -1167,10 +1167,10 @@ func _internal_unsaveAITextStyle(account: Account, id: Int64, accessHash: Int64)
 }
 
 final class CachedCloudAITextStyles: Codable {
-    let items: [TelegramComposeAIMessageMode.CloudStyle]
+    let items: [PhnogramComposeAIMessageMode.CloudStyle]
     let hash: Int64
     
-    init(items: [TelegramComposeAIMessageMode.CloudStyle], hash: Int64) {
+    init(items: [PhnogramComposeAIMessageMode.CloudStyle], hash: Int64) {
         self.items = items
         self.hash = hash
     }
@@ -1203,24 +1203,24 @@ func _internal_setCachedCloudAITextStyles(transaction: Transaction, styles: Cach
     }
 }
 
-func _internal_requestAIMessageStyle(account: Account, slug: String) -> Signal<(style: TelegramComposeAIMessageMode.CloudStyle, initialPreview: AIMessageStylePreview?)?, NoError> {
+func _internal_requestAIMessageStyle(account: Account, slug: String) -> Signal<(style: PhnogramComposeAIMessageMode.CloudStyle, initialPreview: AIMessageStylePreview?)?, NoError> {
     return account.network.request(Api.functions.aicompose.getTone(tone: .inputAiComposeToneSlug(Api.InputAiComposeTone.Cons_inputAiComposeToneSlug(slug: slug))))
     |> map(Optional.init)
     |> `catch` { _ -> Signal<Api.aicompose.Tones?, NoError> in
         return .single(nil)
     }
-    |> mapToSignal { result -> Signal<(style: TelegramComposeAIMessageMode.CloudStyle, initialPreview: AIMessageStylePreview?)?, NoError> in
+    |> mapToSignal { result -> Signal<(style: PhnogramComposeAIMessageMode.CloudStyle, initialPreview: AIMessageStylePreview?)?, NoError> in
         guard let result else {
             return .single(nil)
         }
-        return account.postbox.transaction { transaction -> (style: TelegramComposeAIMessageMode.CloudStyle, initialPreview: AIMessageStylePreview?)? in
+        return account.postbox.transaction { transaction -> (style: PhnogramComposeAIMessageMode.CloudStyle, initialPreview: AIMessageStylePreview?)? in
             switch result {
             case let .tones(tones):
                 guard let tone = tones.tones.first else {
                     return nil
                 }
                 updatePeers(transaction: transaction, accountPeerId: account.peerId, peers: AccumulatedPeers(users: tones.users))
-                return (TelegramComposeAIMessageMode.CloudStyle(apiTone: tone), nil)
+                return (PhnogramComposeAIMessageMode.CloudStyle(apiTone: tone), nil)
             case .tonesNotModified:
                 return nil
             }
@@ -1232,7 +1232,7 @@ public enum InstallAIMessageStyleError {
     case generic
 }
 
-func _internal_installAIMessageStyle(account: Account, style: TelegramComposeAIMessageMode.CloudStyle.Custom) -> Signal<Never, InstallAIMessageStyleError> {
+func _internal_installAIMessageStyle(account: Account, style: PhnogramComposeAIMessageMode.CloudStyle.Custom) -> Signal<Never, InstallAIMessageStyleError> {
     return account.network.request(Api.functions.aicompose.saveTone(tone: .inputAiComposeToneID(Api.InputAiComposeTone.Cons_inputAiComposeToneID(id: style.id, accessHash: style.accessHash)), unsave: .boolFalse))
     |> map(Optional.init)
     |> `catch` { _ -> Signal<Api.Bool?, NoError> in
@@ -1246,7 +1246,7 @@ func _internal_installAIMessageStyle(account: Account, style: TelegramComposeAIM
                 if let index = items.firstIndex(where: { $0.id == .style(.custom(style.id)) }) {
                     items.remove(at: index)
                 }
-                items.insert(TelegramComposeAIMessageMode.CloudStyle(content: .custom(style)), at: 0)
+                items.insert(PhnogramComposeAIMessageMode.CloudStyle(content: .custom(style)), at: 0)
                 _internal_setCachedCloudAITextStyles(transaction: transaction, styles: CachedCloudAITextStyles(items: items, hash: 0))
             }
             |> ignoreValues
@@ -1275,7 +1275,7 @@ func managedSynchronizeCloudAITextStyles(postbox: Postbox, network: Network) -> 
                     switch result {
                     case let .tones(tones):
                         _internal_setCachedCloudAITextStyles(transaction: transaction, styles: CachedCloudAITextStyles(
-                            items: tones.tones.map(TelegramComposeAIMessageMode.CloudStyle.init(apiTone:)),
+                            items: tones.tones.map(PhnogramComposeAIMessageMode.CloudStyle.init(apiTone:)),
                             hash: tones.hash
                         ))
                     case .tonesNotModified:

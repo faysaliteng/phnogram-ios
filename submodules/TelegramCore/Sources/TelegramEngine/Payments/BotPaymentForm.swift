@@ -464,12 +464,12 @@ func _internal_parseInputInvoice(transaction: Transaction, source: BotPaymentInv
     }
 }
 
-func _internal_fetchBotPaymentInvoice(postbox: Postbox, network: Network, source: BotPaymentInvoiceSource) -> Signal<TelegramMediaInvoice, BotPaymentFormRequestError> {
+func _internal_fetchBotPaymentInvoice(postbox: Postbox, network: Network, source: BotPaymentInvoiceSource) -> Signal<PhnogramMediaInvoice, BotPaymentFormRequestError> {
     return postbox.transaction { transaction -> Api.InputInvoice? in
         return _internal_parseInputInvoice(transaction: transaction, source: source)
     }
     |> castError(BotPaymentFormRequestError.self)
-    |> mapToSignal { invoice -> Signal<TelegramMediaInvoice, BotPaymentFormRequestError> in
+    |> mapToSignal { invoice -> Signal<PhnogramMediaInvoice, BotPaymentFormRequestError> in
         guard let invoice = invoice else {
             return .fail(.generic)
         }
@@ -484,14 +484,14 @@ func _internal_fetchBotPaymentInvoice(postbox: Postbox, network: Network, source
                 return .fail(.generic)
             }
         }
-        |> mapToSignal { result -> Signal<TelegramMediaInvoice, BotPaymentFormRequestError> in
-            return postbox.transaction { transaction -> TelegramMediaInvoice in
+        |> mapToSignal { result -> Signal<PhnogramMediaInvoice, BotPaymentFormRequestError> in
+            return postbox.transaction { transaction -> PhnogramMediaInvoice in
                 switch result {
                 case let .paymentForm(paymentFormData):
                     let (title, description, photo, invoice) = (paymentFormData.title, paymentFormData.description, paymentFormData.photo, paymentFormData.invoice)
                     let parsedInvoice = BotPaymentInvoice(apiInvoice: invoice)
                     
-                    var parsedFlags = TelegramMediaInvoiceFlags()
+                    var parsedFlags = PhnogramMediaInvoiceFlags()
                     if parsedInvoice.isTest {
                         parsedFlags.insert(.isTest)
                     }
@@ -499,15 +499,15 @@ func _internal_fetchBotPaymentInvoice(postbox: Postbox, network: Network, source
                         parsedFlags.insert(.shippingAddressRequested)
                     }
                     
-                    return TelegramMediaInvoice(title: title, description: description, photo: photo.flatMap(TelegramMediaWebFile.init), receiptMessageId: nil, currency: parsedInvoice.currency, totalAmount: 0, startParam: "", extendedMedia: nil, subscriptionPeriod: parsedInvoice.subscriptionPeriod, flags: parsedFlags, version: TelegramMediaInvoice.lastVersion)
+                    return PhnogramMediaInvoice(title: title, description: description, photo: photo.flatMap(PhnogramMediaWebFile.init), receiptMessageId: nil, currency: parsedInvoice.currency, totalAmount: 0, startParam: "", extendedMedia: nil, subscriptionPeriod: parsedInvoice.subscriptionPeriod, flags: parsedFlags, version: PhnogramMediaInvoice.lastVersion)
                 case let .paymentFormStars(paymentFormStarsData):
                     let (title, description, photo, invoice) = (paymentFormStarsData.title, paymentFormStarsData.description, paymentFormStarsData.photo, paymentFormStarsData.invoice)
                     let parsedInvoice = BotPaymentInvoice(apiInvoice: invoice)
-                    return TelegramMediaInvoice(title: title, description: description, photo: photo.flatMap(TelegramMediaWebFile.init), receiptMessageId: nil, currency: parsedInvoice.currency, totalAmount: parsedInvoice.prices.reduce(0, { $0 + $1.amount }), startParam: "", extendedMedia: nil, subscriptionPeriod: parsedInvoice.subscriptionPeriod, flags: [], version: TelegramMediaInvoice.lastVersion)
+                    return PhnogramMediaInvoice(title: title, description: description, photo: photo.flatMap(PhnogramMediaWebFile.init), receiptMessageId: nil, currency: parsedInvoice.currency, totalAmount: parsedInvoice.prices.reduce(0, { $0 + $1.amount }), startParam: "", extendedMedia: nil, subscriptionPeriod: parsedInvoice.subscriptionPeriod, flags: [], version: PhnogramMediaInvoice.lastVersion)
                 case let .paymentFormStarGift(paymentFormStarGiftData):
                     let invoice = paymentFormStarGiftData.invoice
                     let parsedInvoice = BotPaymentInvoice(apiInvoice: invoice)
-                    return TelegramMediaInvoice(title: "", description: "", photo: nil, receiptMessageId: nil, currency: parsedInvoice.currency, totalAmount: parsedInvoice.prices.reduce(0, { $0 + $1.amount }), startParam: "", extendedMedia: nil, subscriptionPeriod: parsedInvoice.subscriptionPeriod, flags: [], version: TelegramMediaInvoice.lastVersion)
+                    return PhnogramMediaInvoice(title: "", description: "", photo: nil, receiptMessageId: nil, currency: parsedInvoice.currency, totalAmount: parsedInvoice.prices.reduce(0, { $0 + $1.amount }), startParam: "", extendedMedia: nil, subscriptionPeriod: parsedInvoice.subscriptionPeriod, flags: [], version: PhnogramMediaInvoice.lastVersion)
                 }
             }
             |> mapError { _ -> BotPaymentFormRequestError in }
@@ -771,7 +771,7 @@ func _internal_sendBotPaymentForm(account: Account, formId: Int64, source: BotPa
                 
                     switch source {
                     case .starsChatSubscription:
-                        let chats = updates.chats.compactMap { parseTelegramGroupOrChannel(chat: $0) }
+                        let chats = updates.chats.compactMap { parsePhnogramGroupOrChannel(chat: $0) }
                         if let first = chats.first {
                             return .done(receiptMessageId: nil, subscriptionPeerId: first.id, uniqueStarGift: nil)
                         }
@@ -782,12 +782,12 @@ func _internal_sendBotPaymentForm(account: Account, formId: Int64, source: BotPa
                     for apiMessage in updates.messages {
                         if let message = StoreMessage(apiMessage: apiMessage, accountPeerId: account.peerId, peerIsForum: false) {
                             for media in message.media {
-                                if let action = media as? TelegramMediaAction {
+                                if let action = media as? PhnogramMediaAction {
                                     if case .paymentSent = action.action {
                                         switch source {
                                         case let .slug(slug):
                                             for media in message.media {
-                                                if let action = media as? TelegramMediaAction, case let .paymentSent(_, _, invoiceSlug?, _, _) = action.action, invoiceSlug == slug {
+                                                if let action = media as? PhnogramMediaAction, case let .paymentSent(_, _, invoiceSlug?, _, _) = action.action, invoiceSlug == slug {
                                                     if case let .Id(id) = message.id {
                                                         receiptMessageId = id
                                                     }
@@ -848,7 +848,7 @@ public struct BotPaymentReceipt : Equatable {
     public let info: BotPaymentRequestedInfo?
     public let shippingOption: BotPaymentShippingOption?
     public let credentialsTitle: String
-    public let invoiceMedia: TelegramMediaInvoice
+    public let invoiceMedia: PhnogramMediaInvoice
     public let tipAmount: Int64?
     public let botPaymentId: PeerId
     public let transactionId: String?
@@ -916,10 +916,10 @@ func _internal_requestBotPaymentReceipt(account: Account, messageId: MessageId) 
                     let parsedInfo = info.flatMap(BotPaymentRequestedInfo.init)
                     let shippingOption = shipping.flatMap(BotPaymentShippingOption.init)
 
-                    let invoiceMedia = TelegramMediaInvoice(
+                    let invoiceMedia = PhnogramMediaInvoice(
                         title: title,
                         description: description,
-                        photo: photo.flatMap(TelegramMediaWebFile.init),
+                        photo: photo.flatMap(PhnogramMediaWebFile.init),
                         receiptMessageId: nil,
                         currency: currency,
                         totalAmount: totalAmount,
@@ -927,7 +927,7 @@ func _internal_requestBotPaymentReceipt(account: Account, messageId: MessageId) 
                         extendedMedia: nil,
                         subscriptionPeriod: parsedInvoice.subscriptionPeriod,
                         flags: [],
-                        version: TelegramMediaInvoice.lastVersion
+                        version: PhnogramMediaInvoice.lastVersion
                     )
 
                     let botPaymentId = PeerId.init(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(botId))
@@ -940,10 +940,10 @@ func _internal_requestBotPaymentReceipt(account: Account, messageId: MessageId) 
 
                     let parsedInvoice = BotPaymentInvoice(apiInvoice: invoice)
 
-                    let invoiceMedia = TelegramMediaInvoice(
+                    let invoiceMedia = PhnogramMediaInvoice(
                         title: title,
                         description: description,
-                        photo: photo.flatMap(TelegramMediaWebFile.init),
+                        photo: photo.flatMap(PhnogramMediaWebFile.init),
                         receiptMessageId: nil,
                         currency: currency,
                         totalAmount: totalAmount,
@@ -951,7 +951,7 @@ func _internal_requestBotPaymentReceipt(account: Account, messageId: MessageId) 
                         extendedMedia: nil,
                         subscriptionPeriod: parsedInvoice.subscriptionPeriod,
                         flags: [],
-                        version: TelegramMediaInvoice.lastVersion
+                        version: PhnogramMediaInvoice.lastVersion
                     )
 
                     let botPaymentId = PeerId.init(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(botId))

@@ -36,11 +36,11 @@ Location* Window::location(JSContext* ctx) {
     return static_cast<Location*>(payloadOfKnown(m_location.value));
 }
 
-wr::TelegramWidget* Window::TelegramWidget(JSContext* ctx) {
-    if (m_telegramWidget.isUndefined()) {
-        m_telegramWidget.set(JS_GetRuntime(ctx), create<wr::TelegramWidget>(ctx, idl::kTelegramWidget, ctx).release());
+wr::PhnogramWidget* Window::PhnogramWidget(JSContext* ctx) {
+    if (m_phnogramWidget.isUndefined()) {
+        m_phnogramWidget.set(JS_GetRuntime(ctx), create<wr::PhnogramWidget>(ctx, idl::kPhnogramWidget, ctx).release());
     }
-    return static_cast<wr::TelegramWidget*>(payloadOfKnown(m_telegramWidget.value));
+    return static_cast<wr::PhnogramWidget*>(payloadOfKnown(m_phnogramWidget.value));
 }
 
 Navigator* Window::navigator(JSContext* ctx) {
@@ -139,7 +139,7 @@ bool Window::defaultPassive(JSContext* ctx, JSAtom type) {
 
 void Window::trace(JSRuntime* rt, JS_MarkFunc* mark) const {
     m_location.mark(rt, mark);
-    m_telegramWidget.mark(rt, mark);
+    m_phnogramWidget.mark(rt, mark);
     m_navigator.mark(rt, mark);
     m_performance.mark(rt, mark);
     m_localStorage.mark(rt, mark);
@@ -160,7 +160,7 @@ void Window::trace(JSRuntime* rt, JS_MarkFunc* mark) const {
 
 void Window::dispose(JSRuntime* rt) {
     m_location.clear(rt);
-    m_telegramWidget.clear(rt);
+    m_phnogramWidget.clear(rt);
     m_navigator.clear(rt);
     m_performance.clear(rt);
     m_localStorage.clear(rt);

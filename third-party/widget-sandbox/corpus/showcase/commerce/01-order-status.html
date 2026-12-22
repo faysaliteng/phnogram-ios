@@ -61,9 +61,9 @@
 </div>
 <script>
   // SDK v1: no sendMessage. The rating is local state (localStorage: the client keeps it per message, so it is
-  // still there when the widget is re-created); help and reorder are links. window.TelegramWidget is absent when
+  // still there when the widget is re-created); help and reorder are links. window.PhnogramWidget is absent when
   // the dev app renders the file natively (reference mode).
-  const tw = window.TelegramWidget, KEY = 'order-4821';
+  const tw = window.PhnogramWidget, KEY = 'order-4821';
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const saved = store.get(KEY, {});
   const steps = [...document.querySelectorAll('.step')], eta = document.getElementById('eta'), etaSub = document.getElementById('etaSub'), courier = document.getElementById('courier');

@@ -196,7 +196,7 @@ private func _internal_loadJoinedCommunities(postbox: Postbox, network: Network,
             var communityIds: [PeerId] = []
             var peers: [EnginePeer] = []
             for chat in chats {
-                guard let peer = transaction.getPeer(chat.peerId), peer is TelegramCommunity else {
+                guard let peer = transaction.getPeer(chat.peerId), peer is PhnogramCommunity else {
                     continue
                 }
                 communityIds.append(peer.id)
@@ -240,7 +240,7 @@ func _internal_createCommunity(account: Account, title: String, about: String?, 
         }
         |> mapToSignal { updates -> Signal<PeerId, CreateCommunityError> in
             account.stateManager.addUpdates(updates)
-            if let peer = updates.chats.compactMap({ parseTelegramGroupOrChannel(chat: $0) as? TelegramCommunity }).first {
+            if let peer = updates.chats.compactMap({ parsePhnogramGroupOrChannel(chat: $0) as? PhnogramCommunity }).first {
                 let communityId = peer.id
                 return account.postbox.transaction { transaction -> PeerId in
                     let state = _internal_currentCommunitiesState(transaction: transaction)
@@ -457,7 +457,7 @@ func _internal_toggleCommunityCollapsedInDialogs(account: Account, communityId: 
         |> mapToSignal { updates -> Signal<Never, CommunityCollapsedInDialogsError> in
             account.stateManager.addUpdates(updates)
             return account.postbox.transaction { transaction -> Void in
-                if var community = transaction.getPeer(communityId) as? TelegramCommunity {
+                if var community = transaction.getPeer(communityId) as? PhnogramCommunity {
                     community = community.withUpdatedCollapsedInDialogs(collapsed)
                     transaction.updatePeersInternal([community]) { _, peer in
                         return peer

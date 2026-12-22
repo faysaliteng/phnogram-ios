@@ -148,8 +148,8 @@ func walletTransactions(
             peer = .user(enginePeer, address: address, domain: domain)
         case let .channel(enginePeer, address, domain):
             peer = .channel(enginePeer, address: address, domain: domain)
-        case let .telegramGift(ownProfile):
-            peer = .telegramGift(ownProfile: ownProfile)
+        case let .phnogramGift(ownProfile):
+            peer = .phnogramGift(ownProfile: ownProfile)
         case let .address(address, domain):
             peer = .address(address, domain: domain)
         case let .onramp(address, domain, providerName):
@@ -186,7 +186,7 @@ func walletTransactions(
 @available(macOS 10.15, *)
 func walletTransactions(
     from transactions: [WalletStoredTransaction],
-    engine: TelegramEngine
+    engine: PhnogramEngine
 ) async throws -> [WalletContext.Transaction] {
     let peerIds = Array(Set(transactions.compactMap { $0.peer.peerId }))
     guard !peerIds.isEmpty else {
@@ -194,7 +194,7 @@ func walletTransactions(
     }
     let values = try await WalletSignalRequestContext<[EnginePeer.Id: EnginePeer?]>().run(
         engine.data.get(EngineDataMap(
-            peerIds.map(TelegramEngine.EngineData.Item.Peer.Peer.init(id:))
+            peerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init(id:))
         ))
         |> castError(WalletContext.WalletError.self)
     )
@@ -275,7 +275,7 @@ func walletPendingTransferTransaction(
         amount: -pending.amount,
         fee: pending.fee ?? 0,
         gasless: pending.gasless,
-        peer: isGiftDeposit ? .telegramGift(ownProfile: true) : .address(pending.recipient, domain: nil),
+        peer: isGiftDeposit ? .phnogramGift(ownProfile: true) : .address(pending.recipient, domain: nil),
         comment: pending.comment,
         commentEncrypted: pending.commentEncrypted,
         collectible: collectibleTransfer,

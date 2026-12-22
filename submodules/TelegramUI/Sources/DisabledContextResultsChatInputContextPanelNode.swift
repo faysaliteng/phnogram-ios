@@ -44,7 +44,7 @@ final class DisabledContextResultsChatInputContextPanelNode: ChatInputContextPan
         self.separatorNode.backgroundColor = interfaceState.theme.list.itemPlainSeparatorColor
         
         let canBypass = canBypassRestrictions(chatPresentationInterfaceState: interfaceState)
-        guard let (untilDate, personal) = (interfaceState.renderedPeer?.peer as? TelegramChannel)?.hasBannedPermission(.banSendInline, ignoreDefault: canBypass) else {
+        guard let (untilDate, personal) = (interfaceState.renderedPeer?.peer as? PhnogramChannel)?.hasBannedPermission(.banSendInline, ignoreDefault: canBypass) else {
             return
         }
         let banDescription: String

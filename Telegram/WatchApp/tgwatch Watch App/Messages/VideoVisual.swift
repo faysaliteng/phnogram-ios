@@ -62,7 +62,7 @@ func selectVideoQuality(primary: Video, alternatives: [AlternativeVideo]) -> (fi
 /// Biased larger than `selectPhotoSize` because the cover is shown both in the 180pt
 /// bubble AND blurred behind the full-screen video viewer's downloading state.
 ///
-/// 1. Prefer `type == "x"` (Telegram's ~800px-wide large variant).
+/// 1. Prefer `type == "x"` (Phnogram's ~800px-wide large variant).
 /// 2. Else `type == "m"` (~320px) — keeps backward-compat with senders that only ship medium.
 /// 3. Else the largest size with `width <= 1024`.
 /// 4. Else the smallest size available.

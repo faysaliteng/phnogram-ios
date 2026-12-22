@@ -6,15 +6,15 @@ import RichTextEditorCore
 
 @available(iOS 13.0, *)
 @MainActor
-final class TelegramGeometryInputClientTests: XCTestCase {
+final class PhnogramGeometryInputClientTests: XCTestCase {
     private func makeClient(_ texts: [String] = ["Alpha", "Beta"], width: CGFloat = 300)
-        -> (DocumentCanvasView, TelegramGeometryInputClient) {
+        -> (DocumentCanvasView, PhnogramGeometryInputClient) {
         let v = DocumentCanvasView()
         v.setParagraphs(texts.enumerated().map {
             ParagraphBlock(id: BlockID("p\($0.offset)"), runs: [TextRun(text: $0.element)])
         }, width: width)
         v.frame = CGRect(x: 0, y: 0, width: width, height: 400); v.layoutIfNeeded()
-        return (v, TelegramGeometryInputClient(canvas: v))
+        return (v, PhnogramGeometryInputClient(canvas: v))
     }
 
     /// The client must READ `canvas.layoutGeneration` through, never cache it at init — else a
@@ -75,7 +75,7 @@ final class TelegramGeometryInputClientTests: XCTestCase {
                 Cell(id: BlockID("b"), blocks: [.paragraph(ParagraphBlock(id: BlockID("bp"), runs: [TextRun(text: "Beta")]))]),
             ])]))], width: 320)
         v.frame = CGRect(x: 0, y: 0, width: 320, height: 300); v.layoutIfNeeded()
-        let c = TelegramGeometryInputClient(canvas: v)
+        let c = PhnogramGeometryInputClient(canvas: v)
 
         let table = v.boxes[0] as! TableBlockBox
         let cellPos = table.cellTextStart(row: 0, column: 0)!
@@ -97,7 +97,7 @@ final class TelegramGeometryInputClientTests: XCTestCase {
     }
 
     /// D32: every geometry member checks the revision and refuses a stale one outright — no rebase
-    /// attempt (unlike `TelegramDocumentInputClient.rebase`, which this client has no equivalent of).
+    /// attempt (unlike `PhnogramDocumentInputClient.rebase`, which this client has no equivalent of).
     func test_caretGeometryIsNilForAStaleRevision() {
         let (v, c) = makeClient()
         let p = RichTextInputPosition.downstream(v.boxes[0].textStart)
@@ -161,7 +161,7 @@ final class TelegramGeometryInputClientTests: XCTestCase {
         let v = DocumentCanvasView()
         v.setParagraphs([ParagraphBlock(id: BlockID("p0"), runs: [TextRun(text: longText)])], width: 120)
         v.frame = CGRect(x: 0, y: 0, width: 120, height: 2000); v.layoutIfNeeded()
-        let c = TelegramGeometryInputClient(canvas: v)
+        let c = PhnogramGeometryInputClient(canvas: v)
 
         // Prove the paragraph actually wraps onto multiple lines (derived from this canvas's own single-
         // line reference height, not a hardcoded constant), or the "whole region, not one visual line"

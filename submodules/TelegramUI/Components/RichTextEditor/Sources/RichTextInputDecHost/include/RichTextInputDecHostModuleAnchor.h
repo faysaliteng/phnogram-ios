@@ -1,4 +1,4 @@
-// telegram-ios-authored, not part of the ported engine.
+// phnogram-ios-authored, not part of the ported engine.
 //
 // Deliberately NOT wrapped in `#if TARGET_OS_IOS`. Every other file in this target is
 // (TGIDObservingBlockTextView.m subclasses IDBlockTextView, which only exists on iOS), so on

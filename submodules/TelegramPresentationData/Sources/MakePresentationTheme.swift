@@ -9,7 +9,7 @@ public func neutralOutgoingBubbleColor(dark: Bool) -> UInt32 {
     return dark ? 0x2f2f2f : 0xf4f4f4
 }
 
-/// Only the bubbles are gray: the night half keeps Telegram's blue accent instead of Night's white.
+/// Only the bubbles are gray: the night half keeps Phnogram's blue accent instead of Night's white.
 private let neutralNightAccentColor = UIColor(rgb: 0xe06f2d)
 
 private func makeDefaultNeutralPresentationTheme(dark: Bool, extendingThemeReference: PresentationThemeReference?, serviceBackgroundColor: UIColor?, preview: Bool) -> PresentationTheme {
@@ -24,7 +24,7 @@ private func makeDefaultNeutralPresentationTheme(dark: Bool, extendingThemeRefer
 }
 
 /// Gives your own messages the colors the other side's have: tints derived from a gray bubble are too pale for text,
-/// links and controls. The bubble itself keeps its own fill; read checks take the accent, as on Telegram's light bubbles.
+/// links and controls. The bubble itself keeps its own fill; read checks take the accent, as on Phnogram's light bubbles.
 func neutralizedOutgoingColors(_ theme: PresentationTheme) -> PresentationTheme {
     let message = theme.chat.message
     let incoming = message.incoming
@@ -51,7 +51,7 @@ public func makeDefaultPresentationTheme(reference: PresentationBuiltinThemeRefe
     return theme
 }
 
-public func customizePresentationTheme(_ theme: PresentationTheme, editing: Bool, title: String? = nil, accentColor: UIColor?, outgoingAccentColor: UIColor?, backgroundColors: [UInt32], bubbleColors: [UInt32], animateBubbleColors: Bool?, wallpaper: TelegramWallpaper? = nil, baseColor: PresentationThemeBaseColor? = nil) -> PresentationTheme {
+public func customizePresentationTheme(_ theme: PresentationTheme, editing: Bool, title: String? = nil, accentColor: UIColor?, outgoingAccentColor: UIColor?, backgroundColors: [UInt32], bubbleColors: [UInt32], animateBubbleColors: Bool?, wallpaper: PhnogramWallpaper? = nil, baseColor: PresentationThemeBaseColor? = nil) -> PresentationTheme {
     if accentColor == nil && bubbleColors.isEmpty && backgroundColors.isEmpty && wallpaper == nil {
         return theme
     }
@@ -65,13 +65,13 @@ public func customizePresentationTheme(_ theme: PresentationTheme, editing: Bool
     }
 }
 
-public func makePresentationTheme(settings: TelegramThemeSettings, title: String? = nil, serviceBackgroundColor: UIColor? = nil) -> PresentationTheme? {
+public func makePresentationTheme(settings: PhnogramThemeSettings, title: String? = nil, serviceBackgroundColor: UIColor? = nil) -> PresentationTheme? {
     let defaultTheme = makeDefaultPresentationTheme(reference: PresentationBuiltinThemeReference(baseTheme: settings.baseTheme), extendingThemeReference: nil, serviceBackgroundColor: serviceBackgroundColor, preview: false)
     return customizePresentationTheme(defaultTheme, editing: true, title: title, accentColor: UIColor(argb: settings.accentColor), outgoingAccentColor: settings.outgoingAccentColor.flatMap { UIColor(argb: $0) }, backgroundColors: [], bubbleColors: settings.messageColors, animateBubbleColors: settings.animateMessageColors, wallpaper: settings.wallpaper)
 }
 
-public func makePresentationTheme(cloudTheme: TelegramTheme, dark: Bool = false) -> PresentationTheme? {
-    let settings: TelegramThemeSettings?
+public func makePresentationTheme(cloudTheme: PhnogramTheme, dark: Bool = false) -> PresentationTheme? {
+    let settings: PhnogramThemeSettings?
     if let exactSettings = cloudTheme.settings?.first(where: { dark ? ($0.baseTheme == .night || $0.baseTheme == .tinted) : ($0.baseTheme == .classic || $0.baseTheme == .day) }) {
         settings = exactSettings
     } else if let firstSettings = cloudTheme.settings?.first {
@@ -90,7 +90,7 @@ public func makePresentationTheme(chatTheme: ChatTheme, dark: Bool = false) -> P
     guard case let .gift(_, themeSettings) = chatTheme else {
         return nil
     }
-    let settings: TelegramThemeSettings?
+    let settings: PhnogramThemeSettings?
     if let exactSettings = themeSettings.first(where: { dark ? ($0.baseTheme == .night || $0.baseTheme == .tinted) : ($0.baseTheme == .classic || $0.baseTheme == .day) }) {
         settings = exactSettings
     } else if let firstSettings = themeSettings.first {
@@ -109,8 +109,8 @@ public func makePresentationTheme(chatTheme: ChatTheme, dark: Bool = false) -> P
     return theme
 }
 
-public func makePresentationTheme(cloudTheme: TelegramTheme, baseTheme: TelegramBaseTheme? = nil) -> PresentationTheme? {
-    let settings: TelegramThemeSettings?
+public func makePresentationTheme(cloudTheme: PhnogramTheme, baseTheme: PhnogramBaseTheme? = nil) -> PresentationTheme? {
+    let settings: PhnogramThemeSettings?
     if let exactSettings = cloudTheme.settings?.first(where: { $0.baseTheme == baseTheme }) {
         settings = exactSettings
     } else if let firstSettings = cloudTheme.settings?.first {
@@ -125,7 +125,7 @@ public func makePresentationTheme(cloudTheme: TelegramTheme, baseTheme: Telegram
     return customizePresentationTheme(defaultTheme, editing: true, accentColor: UIColor(argb: settings.accentColor), outgoingAccentColor: settings.outgoingAccentColor.flatMap { UIColor(argb: $0) }, backgroundColors: [], bubbleColors: settings.messageColors, animateBubbleColors: settings.animateMessageColors, wallpaper: settings.wallpaper)
 }
 
-public func makePresentationTheme(mediaBox: MediaBox, themeReference: PresentationThemeReference, baseTheme: TelegramBaseTheme? = nil, extendingThemeReference: PresentationThemeReference? = nil, accentColor: UIColor? = nil, outgoingAccentColor: UIColor? = nil, backgroundColors: [UInt32] = [], bubbleColors: [UInt32] = [], animateBubbleColors: Bool? = nil, wallpaper: TelegramWallpaper? = nil, baseColor: PresentationThemeBaseColor? = nil, serviceBackgroundColor: UIColor? = nil, preview: Bool = false) -> PresentationTheme? {
+public func makePresentationTheme(mediaBox: MediaBox, themeReference: PresentationThemeReference, baseTheme: PhnogramBaseTheme? = nil, extendingThemeReference: PresentationThemeReference? = nil, accentColor: UIColor? = nil, outgoingAccentColor: UIColor? = nil, backgroundColors: [UInt32] = [], bubbleColors: [UInt32] = [], animateBubbleColors: Bool? = nil, wallpaper: PhnogramWallpaper? = nil, baseColor: PresentationThemeBaseColor? = nil, serviceBackgroundColor: UIColor? = nil, preview: Bool = false) -> PresentationTheme? {
     var accentColor = accentColor
     if accentColor == .clear {
         accentColor = nil
@@ -148,7 +148,7 @@ public func makePresentationTheme(mediaBox: MediaBox, themeReference: Presentati
                 return nil
             }
         case let .cloud(info):
-            let settings: TelegramThemeSettings?
+            let settings: PhnogramThemeSettings?
             if let exactSettings = info.theme.settings?.first(where: { $0.baseTheme == baseTheme }) {
                 settings = exactSettings
             } else if let firstSettings = info.theme.settings?.first {
@@ -175,7 +175,7 @@ public func makePresentationTheme(mediaBox: MediaBox, themeReference: Presentati
 /// presentation-data entry points call it, so the first frame and every later update show the same theme.
 public func makeBubblelessPresentationTheme(mediaBox: MediaBox, themeSettings: PresentationThemeSettings, autoNightModeTriggered: Bool) -> PresentationTheme {
     let reference: PresentationThemeReference
-    var preferredBaseTheme: TelegramBaseTheme?
+    var preferredBaseTheme: PhnogramBaseTheme?
     if autoNightModeTriggered {
         reference = themeSettings.currentModeAutomaticThemeSwitchSetting.theme
         if let baseTheme = themeSettings.themePreferredBaseTheme[reference.index], [.night, .tinted].contains(baseTheme) {
@@ -192,7 +192,7 @@ public func makeBubblelessPresentationTheme(mediaBox: MediaBox, themeSettings: P
     
     let storedColors = themeSettings.themeSpecificAccentColors[reference.index]
     var colors = storedColors
-    // As with bubbles, Night at night without colours of its own takes Telegram's blue.
+    // As with bubbles, Night at night without colours of its own takes Phnogram's blue.
     if autoNightModeTriggered && reference == .builtin(.night) && colors == nil {
         colors = PresentationThemeAccentColor(baseColor: .blue)
     }

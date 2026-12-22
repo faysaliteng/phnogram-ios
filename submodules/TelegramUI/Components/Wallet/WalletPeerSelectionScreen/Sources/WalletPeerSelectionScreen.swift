@@ -95,7 +95,7 @@ private func walletPeerSelectionResolvePeer(context: AccountContext, address: St
               let userId = userAddress.userId else {
             return .single(nil)
         }
-        return context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: userId))
+        return context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: userId))
         |> map { peer -> WalletPeerSelectionResolvedPeer? in
             guard let peer, walletPeerSelectionIsEligiblePeer(peer, accountPeerId: context.account.peerId) else {
                 return nil
@@ -742,7 +742,7 @@ private final class WalletPeerSelectionScreenComponent: Component {
                     return peer
                 }
                 return context.engine.data.subscribe(EngineDataMap(peers.map { peer in
-                    return TelegramEngine.EngineData.Item.Peer.Presence(id: peer.id)
+                    return PhnogramEngine.EngineData.Item.Peer.Presence(id: peer.id)
                 }))
                 |> map { presences -> [PeerInfo] in
                     return peers.map { peer in
@@ -945,7 +945,7 @@ private final class WalletPeerSelectionScreenComponent: Component {
                           peerIds.insert(enginePeer.id).inserted else {
                         return nil
                     }
-                    return PeerInfo(peer: enginePeer, presence: EnginePeer.Presence(searchedPeer.presence ?? TelegramUserPresence(status: .none, lastActivity: 0)))
+                    return PeerInfo(peer: enginePeer, presence: EnginePeer.Presence(searchedPeer.presence ?? PhnogramUserPresence(status: .none, lastActivity: 0)))
                 }
                 if !self.isUpdating {
                     self.state?.updated(transition: .easeInOut(duration: 0.2))

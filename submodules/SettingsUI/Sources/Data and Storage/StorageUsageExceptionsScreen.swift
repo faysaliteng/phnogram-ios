@@ -229,7 +229,7 @@ public func storageUsageExceptionsScreen(
         return cacheSettings
     })
     
-    let accountSpecificSettings: Signal<AccountSpecificCacheStorageSettings, NoError> = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.accountSpecificCacheStorageSettings))
+    let accountSpecificSettings: Signal<AccountSpecificCacheStorageSettings, NoError> = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.accountSpecificCacheStorageSettings))
     |> map { entry -> AccountSpecificCacheStorageSettings in
         return entry?.get(AccountSpecificCacheStorageSettings.self) ?? AccountSpecificCacheStorageSettings.defaultSettings
     }
@@ -249,15 +249,15 @@ public func storageUsageExceptionsScreen(
                 }
                 let peerCategory: CacheStorageSettings.PeerStorageCategory
                 var subscriberCount: Int32?
-                if peer is TelegramUser {
+                if peer is PhnogramUser {
                     peerCategory = .privateChats
-                } else if peer is TelegramGroup {
+                } else if peer is PhnogramGroup {
                     peerCategory = .groups
                     
                     if let cachedData = transaction.getPeerCachedData(peerId: peerId) as? CachedGroupData {
                         subscriberCount = (cachedData.participants?.participants.count).flatMap(Int32.init)
                     }
-                } else if let channel = peer as? TelegramChannel {
+                } else if let channel = peer as? PhnogramChannel {
                     if case .group = channel.info {
                         peerCategory = .groups
                     } else {

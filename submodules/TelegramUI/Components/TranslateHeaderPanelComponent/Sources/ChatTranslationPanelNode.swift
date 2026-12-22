@@ -392,7 +392,7 @@ final class ChatTranslationPanelNode: ASDisplayNode {
             items.append(.separator)
             
             let cocoonPath = getAppBundle().url(forResource: "Cocoon", withExtension: "tgs")?.path ?? ""
-            let cocoonFile = TelegramMediaFile(
+            let cocoonFile = PhnogramMediaFile(
                 fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: -123456789),
                 partialReference: nil,
                 resource: BundleResource(name: "Cocoon", path: cocoonPath),

@@ -68,7 +68,7 @@ private func updatedContextQueryResultStateForQuery(context: AccountContext, pee
                 signal = .single({ _ in return .stickers([]) })
             }
             
-            let stickerConfiguration = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.appConfiguration))
+            let stickerConfiguration = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.appConfiguration))
             |> map { preferencesView -> StickersSearchConfiguration in
                 let appConfiguration: AppConfiguration = preferencesView?.get(AppConfiguration.self) ?? .defaultValue
                 return StickersSearchConfiguration.with(appConfiguration: appConfiguration)
@@ -233,7 +233,7 @@ private func updatedContextQueryResultStateForQuery(context: AccountContext, pee
             }
         
             var shortcuts: Signal<[ShortcutMessageList.Item], NoError> = .single([])
-            if let user = peer as? TelegramUser, user.botInfo == nil {
+            if let user = peer as? PhnogramUser, user.botInfo == nil {
                 context.account.viewTracker.keepQuickRepliesApproximatelyUpdated()
                 
                 shortcuts = context.engine.accountData.shortcutMessageList(onlyRemote: true)
@@ -248,7 +248,7 @@ private func updatedContextQueryResultStateForQuery(context: AccountContext, pee
                 context.engine.peers.peerCommands(id: peer.id),
                 shortcuts,
                 context.engine.data.subscribe(
-                    TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId)
+                    PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId)
                 )
             )
             |> map { commands, shortcuts, accountPeer -> (ChatPresentationInputQueryResult?) -> ChatPresentationInputQueryResult? in
@@ -363,7 +363,7 @@ private func updatedContextQueryResultStateForQuery(context: AccountContext, pee
             
             return signal |> then(contextBot)
         case let .emojiSearch(query, languageCode, range):
-            let hasPremium = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+            let hasPremium = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
             |> map { peer -> Bool in
                 guard case let .user(user) = peer else {
                     return false
@@ -377,8 +377,8 @@ private func updatedContextQueryResultStateForQuery(context: AccountContext, pee
                     context.engine.itemCollections.allItems(namespace: Namespaces.ItemCollection.CloudEmojiPacks),
                     hasPremium
                 )
-                |> map { items, hasPremium -> [(String, TelegramMediaFile?, String)] in
-                    var result: [(String, TelegramMediaFile?, String)] = []
+                |> map { items, hasPremium -> [(String, PhnogramMediaFile?, String)] in
+                    var result: [(String, PhnogramMediaFile?, String)] = []
 
                     for entry in items {
                         guard let item = entry as? StickerPackItem, !item.file.isPremiumEmoji || hasPremium else {
@@ -420,8 +420,8 @@ private func updatedContextQueryResultStateForQuery(context: AccountContext, pee
                         context.engine.itemCollections.allItems(namespace: Namespaces.ItemCollection.CloudEmojiPacks),
                         hasPremium
                     )
-                    |> map { items, hasPremium -> [(String, TelegramMediaFile?, String)] in
-                        var result: [(String, TelegramMediaFile?, String)] = []
+                    |> map { items, hasPremium -> [(String, PhnogramMediaFile?, String)] in
+                        var result: [(String, PhnogramMediaFile?, String)] = []
 
                         var allEmoticons: [String: String] = [:]
                         for keyword in keywords {
@@ -488,7 +488,7 @@ func searchQuerySuggestionResultStateForChatInterfacePresentationState(_ chatPre
                         }
                     
                         let participants = combineLatest(
-                            context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId)),
+                            context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId)),
                             searchPeerMembers(context: context, peerId: peer.id, chatLocation: chatPresentationInterfaceState.chatLocation, query: query, scope: .memberSuggestion)
                         )
                         |> map { accountPeer, peers -> (ChatPresentationInputQueryResult?) -> ChatPresentationInputQueryResult? in
@@ -555,7 +555,7 @@ struct UrlPreviewState {
     var detectedUrls: [String]
 }
 
-func urlPreviewStateForInputText(_ inputText: NSAttributedString?, context: AccountContext, currentQuery: UrlPreviewState?, forPeerId: EnginePeer.Id?) -> (UrlPreviewState?, Signal<(TelegramMediaWebpage?) -> (TelegramMediaWebpage, String)?, NoError>)? {
+func urlPreviewStateForInputText(_ inputText: NSAttributedString?, context: AccountContext, currentQuery: UrlPreviewState?, forPeerId: EnginePeer.Id?) -> (UrlPreviewState?, Signal<(PhnogramMediaWebpage?) -> (PhnogramMediaWebpage, String)?, NoError>)? {
     guard let _ = inputText else {
         if currentQuery != nil {
             return (nil, .single({ _ in return nil }))
@@ -568,7 +568,7 @@ func urlPreviewStateForInputText(_ inputText: NSAttributedString?, context: Acco
         if detectedUrls != (currentQuery?.detectedUrls ?? []) {
             if !detectedUrls.isEmpty {
                 return (UrlPreviewState(detectedUrls: detectedUrls), webpagePreview(account: context.account, urls: detectedUrls, forPeerId: forPeerId)
-                |> mapToSignal { result -> Signal<(TelegramMediaWebpage, String)?, NoError> in
+                |> mapToSignal { result -> Signal<(PhnogramMediaWebpage, String)?, NoError> in
                     guard case let .result(webpageResult) = result else {
                         return .complete()
                     }

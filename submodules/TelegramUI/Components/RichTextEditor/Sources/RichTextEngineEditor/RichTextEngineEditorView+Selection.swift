@@ -12,10 +12,10 @@ import RichTextInputDecHost
 /// same way). So every member below talks to the engine's own `UITextInput` conformance directly —
 /// `position(from:offset:)`, `textRange(from:to:)`, `caretRect(for:)`, `selectionRects(for:)` — with
 /// no intermediate coordinate space. No conversion code exists here because none is needed; inventing
-/// one (e.g. Telegram's OTHER axis, where a paragraph's structural-token size is `textLength + 2`)
+/// one (e.g. Phnogram's OTHER axis, where a paragraph's structural-token size is `textLength + 2`)
 /// would be the bug this task exists to avoid.
 ///
-/// Only `selectedBlockRelativeRange()` produces a genuinely different address — Telegram's
+/// Only `selectedBlockRelativeRange()` produces a genuinely different address — Phnogram's
 /// block-relative address (spec §5.2) — and even there the only arithmetic is accumulating each
 /// block's `utf16Count`, plus one more for the "\n" that joins it to the next block: the very
 /// separator the engine's own canonical axis already counts.

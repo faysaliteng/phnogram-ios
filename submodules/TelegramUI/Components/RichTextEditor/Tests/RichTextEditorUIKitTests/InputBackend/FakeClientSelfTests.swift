@@ -88,7 +88,7 @@ final class FakeClientSelfTests: XCTestCase {
     /// real gesture recognizers), add a genuine BACKEND-level counterpart". **`installInteractions()`
     /// does not read it, and must not.** Its real body is a plain forward to
     /// `DocumentCanvasView.installSelectionInteractions()`, and
-    /// `TelegramPresentationInputClient`'s own doc comment states the design in as many words:
+    /// `PhnogramPresentationInputClient`'s own doc comment states the design in as many words:
     /// "`interactionContainerView` is the drawing plane only — it grants no interaction authority",
     /// the recognizers are installed directly on the canvas, and the container is
     /// `isUserInteractionEnabled = false`. Building an install path that handed the container to
@@ -96,7 +96,7 @@ final class FakeClientSelfTests: XCTestCase {
     ///
     /// What the follow-up was PROTECTING is still reachable and was delivered instead:
     /// `InteractionRouterTests.test_interactionContainerViewIdentity_isStableAcrossTheBackendLifetime`
-    /// attaches through the REAL `TelegramPresentationInputClient`, exercises operations across the
+    /// attaches through the REAL `PhnogramPresentationInputClient`, exercises operations across the
     /// backend's lifetime, and asserts the identity does not move — closing the zero-backend-coverage
     /// gap without inventing the install path. This test stays as the FIXTURE's own half.
     ///

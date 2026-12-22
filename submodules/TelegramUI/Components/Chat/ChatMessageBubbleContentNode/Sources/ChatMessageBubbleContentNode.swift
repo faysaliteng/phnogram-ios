@@ -163,8 +163,8 @@ public struct ChatMessageBubbleContentTapAction {
         case openPollResults(Data)
         case copy(String)
         case date(Int32, String)
-        case largeEmoji(String, String?, TelegramMediaFile)
-        case customEmoji(TelegramMediaFile)
+        case largeEmoji(String, String?, PhnogramMediaFile)
+        case customEmoji(PhnogramMediaFile)
         case externalInstantPage(url: Url, webpageId: EngineMedia.Id, anchor: String?)
         case custom(() -> Void)
     }
@@ -238,7 +238,7 @@ open class ChatMessageBubbleContentNode: ASDisplayNode {
     /// reach its item view directly, and the dispatch is not on `ControllerInteraction`.
     public var performRichTextButtonAction: ((ReplyMarkupButton, Promise<Bool>) -> Void)?
     /// Fires when a downloaded `.document` row in a rich message is tapped, with that exact file.
-    public var openRichTextDocument: ((TelegramMediaFile) -> Void)?
+    public var openRichTextDocument: ((PhnogramMediaFile) -> Void)?
     /// A secondary click the content took itself (a message widget's, whose touches are its own), at its point in the
     /// content node: the bubble opens the message's menu as for a secondary click of its own. Wired by
     /// `ChatMessageBubbleItemNode`.

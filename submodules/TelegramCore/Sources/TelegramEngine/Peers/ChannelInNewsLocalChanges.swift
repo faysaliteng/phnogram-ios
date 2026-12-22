@@ -46,7 +46,7 @@ final class ChannelInNewsLocalChanges {
 }
 
 /// `channel` with `localInNews`, when the client set it within the window; unchanged otherwise.
-func channelApplyingLocalInNews(_ channel: TelegramChannel, localInNews: Bool?) -> TelegramChannel {
+func channelApplyingLocalInNews(_ channel: PhnogramChannel, localInNews: Bool?) -> PhnogramChannel {
     guard let localInNews, channel.flags.contains(.isInNews) != localInNews else {
         return channel
     }
@@ -63,7 +63,7 @@ func channelApplyingLocalInNews(_ channel: TelegramChannel, localInNews: Bool?) 
 /// for-News join's answer arrives before them; a leave's may not carry the channel at all).
 func _internal_storeLocalInNews(transaction: Transaction, accountPeerId: PeerId, channelId: PeerId, isInNews: Bool) {
     ChannelInNewsLocalChanges.shared.record(accountPeerId: accountPeerId, channelId: channelId, isInNews: isInNews, at: CFAbsoluteTimeGetCurrent())
-    if let channel = transaction.getPeer(channelId) as? TelegramChannel {
+    if let channel = transaction.getPeer(channelId) as? PhnogramChannel {
         let updated = channelApplyingLocalInNews(channel, localInNews: isInNews)
         if updated !== channel {
             updatePeersCustom(transaction: transaction, peers: [updated], update: { _, updated in updated })

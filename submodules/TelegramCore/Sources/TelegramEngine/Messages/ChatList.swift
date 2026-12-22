@@ -513,7 +513,7 @@ private func calculateIsPremiumRequiredToMessage(accountPeerId: PeerId?, isPremi
     if let accountPeerId, targetPeer.id == accountPeerId {
         return false
     }
-    guard let targetPeer = targetPeer as? TelegramUser else {
+    guard let targetPeer = targetPeer as? PhnogramUser else {
         return false
     }
     if !targetPeer.flags.contains(.requirePremium) {
@@ -597,7 +597,7 @@ extension EngineChatList.Item {
             
             let readCounters = readState.flatMap(EnginePeerReadCounters.init)
             
-            if let channel = renderedPeer.peer as? TelegramChannel {
+            if let channel = renderedPeer.peer as? PhnogramChannel {
                 if channel.isForumOrMonoForum {
                     draft = nil
                 } else {

@@ -5,9 +5,9 @@ import SwiftSignalKit
 public struct WebBrowserException: Codable, Equatable {
     public let domain: String
     public let title: String
-    public let icon: TelegramMediaImage?
+    public let icon: PhnogramMediaImage?
     
-    public init(domain: String, title: String, icon: TelegramMediaImage?) {
+    public init(domain: String, title: String, icon: PhnogramMediaImage?) {
         self.domain = domain
         self.title = title
         self.icon = icon
@@ -18,7 +18,7 @@ public struct WebBrowserException: Codable, Equatable {
 
         self.domain = try container.decode(String.self, forKey: "domain")
         self.title = try container.decode(String.self, forKey: "title")
-        self.icon = try container.decodeIfPresent(TelegramMediaImage.self, forKey: "icon")
+        self.icon = try container.decodeIfPresent(PhnogramMediaImage.self, forKey: "icon")
     }
     
     public func encode(to encoder: Encoder) throws {
@@ -80,7 +80,7 @@ public struct WebBrowserSettings: Codable, Equatable {
     }
 }
 
-public func updateWebBrowserSettingsInteractively(accountManager: AccountManager<TelegramAccountManagerTypes>, _ f: @escaping (WebBrowserSettings) -> WebBrowserSettings) -> Signal<Void, NoError> {
+public func updateWebBrowserSettingsInteractively(accountManager: AccountManager<PhnogramAccountManagerTypes>, _ f: @escaping (WebBrowserSettings) -> WebBrowserSettings) -> Signal<Void, NoError> {
     return accountManager.transaction { transaction -> Void in
         transaction.updateSharedData(ApplicationSpecificSharedDataKeys.webBrowserSettings, { entry in
             let currentSettings: WebBrowserSettings

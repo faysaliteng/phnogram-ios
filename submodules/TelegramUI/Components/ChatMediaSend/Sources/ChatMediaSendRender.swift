@@ -240,18 +240,18 @@ private final class ChatMediaSendRenderPool {
     private let renderForceHd: (ChatMediaSendItem) -> Bool
     private let renderer: ChatMediaSendRendering
     private let maxConcurrent: Int
-    private let prepare: (ChatMediaSendItem, UIImage) -> TelegramMediaImage?
+    private let prepare: (ChatMediaSendItem, UIImage) -> PhnogramMediaImage?
     private let progress: (Float) -> Void
-    private let completion: ([TelegramMediaImage?]) -> Void
+    private let completion: ([PhnogramMediaImage?]) -> Void
     private let disposables = DisposableSet()
     private var isDisposed = false
     private var nextIndex = 0
     private var active = 0
     private var finished = 0
-    private var results: [TelegramMediaImage?]
+    private var results: [PhnogramMediaImage?]
     private var fractions: [Float]
 
-    init(items: [ChatMediaSendItem], renderForceHd: @escaping (ChatMediaSendItem) -> Bool, renderer: ChatMediaSendRendering, maxConcurrent: Int, prepare: @escaping (ChatMediaSendItem, UIImage) -> TelegramMediaImage?, progress: @escaping (Float) -> Void, completion: @escaping ([TelegramMediaImage?]) -> Void) {
+    init(items: [ChatMediaSendItem], renderForceHd: @escaping (ChatMediaSendItem) -> Bool, renderer: ChatMediaSendRendering, maxConcurrent: Int, prepare: @escaping (ChatMediaSendItem, UIImage) -> PhnogramMediaImage?, progress: @escaping (Float) -> Void, completion: @escaping ([PhnogramMediaImage?]) -> Void) {
         self.items = items
         self.renderForceHd = renderForceHd
         self.renderer = renderer
@@ -294,7 +294,7 @@ private final class ChatMediaSendRenderPool {
         self.progress(value)
     }
 
-    private func finish(index: Int, media: TelegramMediaImage?) {
+    private func finish(index: Int, media: PhnogramMediaImage?) {
         self.lock.lock()
         if self.isDisposed {
             self.lock.unlock()
@@ -305,7 +305,7 @@ private final class ChatMediaSendRenderPool {
         self.active -= 1
         self.finished += 1
         let value = self.overallProgress()
-        let results: [TelegramMediaImage?]? = self.finished == self.items.count ? self.results : nil
+        let results: [PhnogramMediaImage?]? = self.finished == self.items.count ? self.results : nil
         self.lock.unlock()
         self.progress(results != nil ? 1.0 : value)
         if let results {
@@ -376,7 +376,7 @@ func chatMediaSendItemHasUnencodableVideoValues(_ item: ChatMediaSendItem) -> Bo
     }
 }
 
-func chatMediaSendPreparedRenderedImage(item: ChatMediaSendItem, image: UIImage, forceHd: Bool, storeResourceData: (EngineMediaResource.Id, Data) -> Void) -> TelegramMediaImage? {
+func chatMediaSendPreparedRenderedImage(item: ChatMediaSendItem, image: UIImage, forceHd: Bool, storeResourceData: (EngineMediaResource.Id, Data) -> Void) -> PhnogramMediaImage? {
     let nominalDimensions: PixelDimensions
     if let values = item.values {
         nominalDimensions = chatMediaEditorCroppedNominalDimensions(values: values)

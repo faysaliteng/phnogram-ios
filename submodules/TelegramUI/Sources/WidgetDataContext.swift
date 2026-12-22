@@ -198,8 +198,8 @@ final class WidgetDataContext {
                     continue
                 }
                 
-                accountSignals.append(TelegramEngine(account: account).data.subscribe(EngineDataMap(
-                    peerIds.map(TelegramEngine.EngineData.Item.Messages.TopMessage.init)
+                accountSignals.append(PhnogramEngine(account: account).data.subscribe(EngineDataMap(
+                    peerIds.map(PhnogramEngine.EngineData.Item.Messages.TopMessage.init)
                 ))
                 |> map { topMessages -> [WidgetDataPeer] in
                     var result: [WidgetDataPeer] = []
@@ -214,7 +214,7 @@ final class WidgetDataContext {
                         var name: String = ""
                         var lastName: String?
                         
-                        if let user = peer as? TelegramUser {
+                        if let user = peer as? PhnogramUser {
                             if let firstName = user.firstName {
                                 name = firstName
                                 lastName = user.lastName
@@ -228,7 +228,7 @@ final class WidgetDataContext {
                         }
                         
                         var isForum = false
-                        if let peer = peer as? TelegramChannel, peer.isForumOrMonoForum {
+                        if let peer = peer as? PhnogramChannel, peer.isForumOrMonoForum {
                             isForum = true
                         }
                         

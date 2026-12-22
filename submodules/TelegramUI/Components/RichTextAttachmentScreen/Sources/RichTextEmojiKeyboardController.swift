@@ -15,7 +15,7 @@ import ViewControllerComponent
 import RichTextEditorUIKit
 import RichTextEngineEditor
 
-/// Hosts the Telegram emoji keyboard (`ChatEntityKeyboardInputNode`, emoji-only) as a bottom panel for
+/// Hosts the Phnogram emoji keyboard (`ChatEntityKeyboardInputNode`, emoji-only) as a bottom panel for
 /// a `RichTextEditorView`. Unicode emoji insert as text; custom emoji insert as inline custom-emoji
 /// rendered live. The editor stays first responder with the system keyboard suppressed (caret visible).
 @available(iOS 13.0, *)
@@ -37,21 +37,21 @@ final class RichTextEmojiKeyboardController {
     /// resolves these to live `InlineStickerItemLayer` views. Seeded on open with the files of any emoji the
     /// initial document already references (`seedEmojiFiles`), so a custom emoji carried in from the chat
     /// composer renders without the user re-picking it, and its file survives back out (`currentEmojiFiles`).
-    private var emojiFiles: [Int64: TelegramMediaFile] = [:]
+    private var emojiFiles: [Int64: PhnogramMediaFile] = [:]
 
     /// Seed the file store with custom-emoji files the initial document references (the editor `Document`
     /// itself carries only fileIds). Merge rather than replace, so a file the user later picks for the same
     /// fileId is not lost. Call before the editor's first layout, so the seeded emoji resolve on first render.
-    func seedEmojiFiles(_ files: [Int64: TelegramMediaFile]) {
+    func seedEmojiFiles(_ files: [Int64: PhnogramMediaFile]) {
         for (fileId, file) in files {
             self.emojiFiles[fileId] = file
         }
     }
 
     /// The full file store (seeded + user-inserted), keyed by fileId — handed back so the caller can re-attach
-    /// the `TelegramMediaFile` to each custom-emoji run when converting the editor's fileId-only `Document`
+    /// the `PhnogramMediaFile` to each custom-emoji run when converting the editor's fileId-only `Document`
     /// back to the chat currency.
-    var currentEmojiFiles: [Int64: TelegramMediaFile] {
+    var currentEmojiFiles: [Int64: PhnogramMediaFile] {
         return self.emojiFiles
     }
 

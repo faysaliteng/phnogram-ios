@@ -620,11 +620,11 @@ public struct ApplicationSpecificNotice {
         return ApplicationSpecificNoticeKeys.irrelevantPeerGeoNotice(peerId: peerId)
     }
     
-    public static func setIrrelevantPeerGeoReport(engine: TelegramEngine, peerId: EnginePeer.Id) -> Signal<Never, NoError> {
+    public static func setIrrelevantPeerGeoReport(engine: PhnogramEngine, peerId: EnginePeer.Id) -> Signal<Never, NoError> {
         return engine.notices.set(id: ApplicationSpecificNoticeKeys.irrelevantPeerGeoNotice(peerId: peerId), item: ApplicationSpecificBoolNotice())
     }
     
-    public static func getBotPaymentLiability(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Bool, NoError> {
+    public static func getBotPaymentLiability(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Bool, NoError> {
         return accountManager.transaction { transaction -> Bool in
             if let _ = transaction.getNotice(ApplicationSpecificNoticeKeys.botPaymentLiabilityNotice(peerId: peerId))?.get(ApplicationSpecificBoolNotice.self) {
                 return true
@@ -634,7 +634,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setBotPaymentLiability(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Void, NoError> {
+    public static func setBotPaymentLiability(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificBoolNotice()) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.botPaymentLiabilityNotice(peerId: peerId), entry)
@@ -642,7 +642,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getBotGameNotice(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Bool, NoError> {
+    public static func getBotGameNotice(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Bool, NoError> {
         return accountManager.transaction { transaction -> Bool in
             if let _ = transaction.getNotice(ApplicationSpecificNoticeKeys.botGameNotice(peerId: peerId))?.get(ApplicationSpecificBoolNotice.self) {
                 return true
@@ -652,7 +652,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setBotGameNotice(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Void, NoError> {
+    public static func setBotGameNotice(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificBoolNotice()) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.botGameNotice(peerId: peerId), entry)
@@ -660,7 +660,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getInlineBotLocationRequest(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Int32?, NoError> {
+    public static func getInlineBotLocationRequest(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Int32?, NoError> {
         return accountManager.transaction { transaction -> Int32? in
             if let notice = transaction.getNotice(ApplicationSpecificNoticeKeys.inlineBotLocationRequestNotice(peerId: peerId))?.get(ApplicationSpecificTimestampNotice.self) {
                 return notice.value
@@ -670,7 +670,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func inlineBotLocationRequestStatus(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Bool, NoError> {
+    public static func inlineBotLocationRequestStatus(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Bool, NoError> {
         return accountManager.noticeEntry(key: ApplicationSpecificNoticeKeys.inlineBotLocationRequestNotice(peerId: peerId))
         |> map { view -> Bool in
             guard let value = view.value?.get(ApplicationSpecificTimestampNotice.self) else {
@@ -684,7 +684,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func updateInlineBotLocationRequestState(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id, timestamp: Int32) -> Signal<Bool, NoError> {
+    public static func updateInlineBotLocationRequestState(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id, timestamp: Int32) -> Signal<Bool, NoError> {
         return accountManager.transaction { transaction -> Bool in
             if let notice = transaction.getNotice(ApplicationSpecificNoticeKeys.inlineBotLocationRequestNotice(peerId: peerId))?.get(ApplicationSpecificTimestampNotice.self), (notice.value == 0 || timestamp <= notice.value + 10 * 60) {
                 return false
@@ -698,7 +698,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setInlineBotLocationRequest(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id, value: Int32) -> Signal<Void, NoError> {
+    public static func setInlineBotLocationRequest(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id, value: Int32) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificTimestampNotice(value: value)) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.inlineBotLocationRequestNotice(peerId: peerId), entry)
@@ -706,7 +706,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getSecretChatInlineBotUsage(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Bool, NoError> {
+    public static func getSecretChatInlineBotUsage(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Bool, NoError> {
         return accountManager.transaction { transaction -> Bool in
             if let _ = transaction.getNotice(ApplicationSpecificNoticeKeys.secretChatInlineBotUsage())?.get(ApplicationSpecificBoolNotice.self) {
                 return true
@@ -716,7 +716,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setSecretChatInlineBotUsage(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Void, NoError> {
+    public static func setSecretChatInlineBotUsage(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificBoolNotice()) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.secretChatInlineBotUsage(), entry)
@@ -724,13 +724,13 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setSecretChatInlineBotUsage(transaction: AccountManagerModifier<TelegramAccountManagerTypes>) {
+    public static func setSecretChatInlineBotUsage(transaction: AccountManagerModifier<PhnogramAccountManagerTypes>) {
         if let entry = EngineCodableEntry(ApplicationSpecificBoolNotice()) {
             transaction.setNotice(ApplicationSpecificNoticeKeys.secretChatInlineBotUsage(), entry)
         }
     }
     
-    public static func getSecretChatLinkPreviews(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Bool?, NoError> {
+    public static func getSecretChatLinkPreviews(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Bool?, NoError> {
         return accountManager.transaction { transaction -> Bool? in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.secretChatLinkPreviews())?.get(ApplicationSpecificVariantNotice.self) {
                 return value.value
@@ -748,7 +748,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setSecretChatLinkPreviews(accountManager: AccountManager<TelegramAccountManagerTypes>, value: Bool) -> Signal<Void, NoError> {
+    public static func setSecretChatLinkPreviews(accountManager: AccountManager<PhnogramAccountManagerTypes>, value: Bool) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificVariantNotice(value: value)) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.secretChatLinkPreviews(), entry)
@@ -756,7 +756,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setSecretChatLinkPreviews(transaction: AccountManagerModifier<TelegramAccountManagerTypes>, value: Bool) {
+    public static func setSecretChatLinkPreviews(transaction: AccountManagerModifier<PhnogramAccountManagerTypes>, value: Bool) {
         if let entry = EngineCodableEntry(ApplicationSpecificVariantNotice(value: value)) {
             transaction.setNotice(ApplicationSpecificNoticeKeys.secretChatLinkPreviews(), entry)
         }
@@ -766,7 +766,7 @@ public struct ApplicationSpecificNotice {
         return ApplicationSpecificNoticeKeys.secretChatLinkPreviews()
     }
     
-    public static func getChatMediaMediaRecordingTips(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getChatMediaMediaRecordingTips(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatMediaMediaRecordingTips())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -776,7 +776,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementChatMediaMediaRecordingTips(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
+    public static func incrementChatMediaMediaRecordingTips(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatMediaMediaRecordingTips())?.get(ApplicationSpecificCounterNotice.self) {
@@ -790,7 +790,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getArchiveChatTips(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getArchiveChatTips(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.archiveChatTips())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -800,7 +800,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementArchiveChatTips(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementArchiveChatTips(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.archiveChatTips())?.get(ApplicationSpecificCounterNotice.self) {
@@ -817,7 +817,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementChatFolderTips(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementChatFolderTips(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatFolderTips())?.get(ApplicationSpecificCounterNotice.self) {
@@ -834,7 +834,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setArchiveIntroDismissed(transaction: AccountManagerModifier<TelegramAccountManagerTypes>, value: Bool) {
+    public static func setArchiveIntroDismissed(transaction: AccountManagerModifier<PhnogramAccountManagerTypes>, value: Bool) {
         if let entry = EngineCodableEntry(ApplicationSpecificVariantNotice(value: value)) {
             transaction.setNotice(ApplicationSpecificNoticeKeys.archiveIntroDismissed(), entry)
         }
@@ -844,7 +844,7 @@ public struct ApplicationSpecificNotice {
         return ApplicationSpecificNoticeKeys.archiveIntroDismissed()
     }
     
-    public static func getProfileCallTips(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getProfileCallTips(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.profileCallTips())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -854,7 +854,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementProfileCallTips(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
+    public static func incrementProfileCallTips(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.profileCallTips())?.get(ApplicationSpecificCounterNotice.self) {
@@ -868,7 +868,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getSetPublicChannelLink(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Bool, NoError> {
+    public static func getSetPublicChannelLink(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Bool, NoError> {
         return accountManager.transaction { transaction -> Bool in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.profileCallTips())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value < 1
@@ -878,7 +878,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func markAsSeenSetPublicChannelLink(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Void, NoError> {
+    public static func markAsSeenSetPublicChannelLink(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificCounterNotice(value: 1)) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.profileCallTips(), entry)
@@ -886,7 +886,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getProxyAdsAcknowledgment(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Bool, NoError> {
+    public static func getProxyAdsAcknowledgment(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Bool, NoError> {
         return accountManager.transaction { transaction -> Bool in
             if let _ = transaction.getNotice(ApplicationSpecificNoticeKeys.proxyAdsAcknowledgment())?.get(ApplicationSpecificBoolNotice.self) {
                 return true
@@ -896,7 +896,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setProxyAdsAcknowledgment(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Void, NoError> {
+    public static func setProxyAdsAcknowledgment(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificBoolNotice()) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.proxyAdsAcknowledgment(), entry)
@@ -904,7 +904,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getPsaAcknowledgment(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Bool, NoError> {
+    public static func getPsaAcknowledgment(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Bool, NoError> {
         return accountManager.transaction { transaction -> Bool in
             if let _ = transaction.getNotice(ApplicationSpecificNoticeKeys.psaAdsAcknowledgment(peerId: peerId))?.get(ApplicationSpecificBoolNotice.self) {
                 return true
@@ -914,7 +914,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setPsaAcknowledgment(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Void, NoError> {
+    public static func setPsaAcknowledgment(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificBoolNotice()) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.psaAdsAcknowledgment(peerId: peerId), entry)
@@ -922,7 +922,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getPasscodeLockTips(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Bool, NoError> {
+    public static func getPasscodeLockTips(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Bool, NoError> {
         return accountManager.transaction { transaction -> Bool in
             if let _ = transaction.getNotice(ApplicationSpecificNoticeKeys.passcodeLockTips())?.get(ApplicationSpecificBoolNotice.self) {
                 return true
@@ -932,7 +932,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setPasscodeLockTips(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Void, NoError> {
+    public static func setPasscodeLockTips(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificBoolNotice()) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.passcodeLockTips(), entry)
@@ -944,7 +944,7 @@ public struct ApplicationSpecificNotice {
         return permission.noticeKey
     }
     
-    public static func setPermissionWarning(accountManager: AccountManager<TelegramAccountManagerTypes>, permission: PermissionKind, value: Int32) {
+    public static func setPermissionWarning(accountManager: AccountManager<PhnogramAccountManagerTypes>, permission: PermissionKind, value: Int32) {
         guard let noticeKey = permission.noticeKey else {
             return
         }
@@ -963,7 +963,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getVolumeButtonToUnmute(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Bool, NoError> {
+    public static func getVolumeButtonToUnmute(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Bool, NoError> {
         return accountManager.transaction { transaction -> Bool in
             if let _ = transaction.getNotice(ApplicationSpecificNoticeKeys.volumeButtonToUnmuteTip())?.get(ApplicationSpecificBoolNotice.self) {
                 return true
@@ -973,7 +973,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setVolumeButtonToUnmute(accountManager: AccountManager<TelegramAccountManagerTypes>) {
+    public static func setVolumeButtonToUnmute(accountManager: AccountManager<PhnogramAccountManagerTypes>) {
         let _ = accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificBoolNotice()) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.volumeButtonToUnmuteTip(), entry)
@@ -981,7 +981,7 @@ public struct ApplicationSpecificNotice {
         }.start()
     }
     
-    public static func getCallsTabTip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getCallsTabTip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.callsTabTip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -991,7 +991,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementCallsTabTips(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementCallsTabTips(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.callsTabTip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1008,7 +1008,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setCallsTabTip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Void, NoError> {
+    public static func setCallsTabTip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificBoolNotice()) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.callsTabTip(), entry)
@@ -1017,7 +1017,7 @@ public struct ApplicationSpecificNotice {
     }
     
     
-    public static func getChatMessageSearchResultsTip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getChatMessageSearchResultsTip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatMessageSearchResultsTip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -1027,7 +1027,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementChatMessageSearchResultsTip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
+    public static func incrementChatMessageSearchResultsTip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatMessageSearchResultsTip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1041,7 +1041,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getChatMessageOptionsTip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getChatMessageOptionsTip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatMessageOptionsTip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -1051,7 +1051,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementChatMessageOptionsTip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
+    public static func incrementChatMessageOptionsTip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatMessageOptionsTip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1065,7 +1065,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getChatTextSelectionTips(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getChatTextSelectionTips(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatTextSelectionTip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -1075,7 +1075,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementChatTextSelectionTips(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
+    public static func incrementChatTextSelectionTips(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatTextSelectionTip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1089,7 +1089,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getReplyQuoteTextSelectionTips(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getReplyQuoteTextSelectionTips(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.replyQuoteTextSelectionTip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -1099,7 +1099,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementReplyQuoteTextSelectionTips(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
+    public static func incrementReplyQuoteTextSelectionTips(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.replyQuoteTextSelectionTip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1113,7 +1113,7 @@ public struct ApplicationSpecificNotice {
         }
     }
 
-    public static func getMessageViewsPrivacyTips(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getMessageViewsPrivacyTips(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.messageViewsPrivacyTips())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -1123,7 +1123,7 @@ public struct ApplicationSpecificNotice {
         }
     }
 
-    public static func incrementMessageViewsPrivacyTips(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
+    public static func incrementMessageViewsPrivacyTips(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.messageViewsPrivacyTips())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1137,7 +1137,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getThemeChangeTip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Bool, NoError> {
+    public static func getThemeChangeTip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Bool, NoError> {
         return accountManager.transaction { transaction -> Bool in
             if let _ = transaction.getNotice(ApplicationSpecificNoticeKeys.themeChangeTip())?.get(ApplicationSpecificBoolNotice.self) {
                 return true
@@ -1147,7 +1147,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func markThemeChangeTipAsSeen(accountManager: AccountManager<TelegramAccountManagerTypes>) {
+    public static func markThemeChangeTipAsSeen(accountManager: AccountManager<PhnogramAccountManagerTypes>) {
         let _ = accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificBoolNotice()) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.themeChangeTip(), entry)
@@ -1155,7 +1155,7 @@ public struct ApplicationSpecificNotice {
         }.start()
     }
     
-    public static func getLocationProximityAlertTip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getLocationProximityAlertTip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatMessageOptionsTip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -1165,7 +1165,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementLocationProximityAlertTip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
+    public static func incrementLocationProximityAlertTip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatMessageOptionsTip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1179,7 +1179,7 @@ public struct ApplicationSpecificNotice {
         }
     }
 
-    public static func getNextChatSuggestionTip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getNextChatSuggestionTip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.nextChatSuggestionTip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -1189,7 +1189,7 @@ public struct ApplicationSpecificNotice {
         }
     }
 
-    public static func incrementNextChatSuggestionTip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
+    public static func incrementNextChatSuggestionTip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.nextChatSuggestionTip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1203,7 +1203,7 @@ public struct ApplicationSpecificNotice {
         }
     }
 
-    public static func getSharedMediaScrollingTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getSharedMediaScrollingTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.sharedMediaScrollingTooltip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -1213,7 +1213,7 @@ public struct ApplicationSpecificNotice {
         }
     }
 
-    public static func incrementSharedMediaScrollingTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
+    public static func incrementSharedMediaScrollingTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.sharedMediaScrollingTooltip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1227,7 +1227,7 @@ public struct ApplicationSpecificNotice {
         }
     }
 
-    public static func getSharedMediaFastScrollingTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getSharedMediaFastScrollingTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.sharedMediaFastScrollingTooltip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -1237,7 +1237,7 @@ public struct ApplicationSpecificNotice {
         }
     }
 
-    public static func incrementSharedMediaFastScrollingTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
+    public static func incrementSharedMediaFastScrollingTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.sharedMediaFastScrollingTooltip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1251,7 +1251,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getEmojiTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getEmojiTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.emojiTooltip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -1261,7 +1261,7 @@ public struct ApplicationSpecificNotice {
         }
     }
 
-    public static func incrementEmojiTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
+    public static func incrementEmojiTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.emojiTooltip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1275,7 +1275,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func dismissedTrendingStickerPacks(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<[Int64]?, NoError> {
+    public static func dismissedTrendingStickerPacks(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<[Int64]?, NoError> {
         return accountManager.noticeEntry(key: ApplicationSpecificNoticeKeys.dismissedTrendingStickerPacks())
         |> map { view -> [Int64]? in
             if let value = view.value?.get(ApplicationSpecificInt64ArrayNotice.self) {
@@ -1286,7 +1286,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setDismissedTrendingStickerPacks(accountManager: AccountManager<TelegramAccountManagerTypes>, values: [Int64]) -> Signal<Void, NoError> {
+    public static func setDismissedTrendingStickerPacks(accountManager: AccountManager<PhnogramAccountManagerTypes>, values: [Int64]) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificInt64ArrayNotice(values: values)) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.dismissedTrendingStickerPacks(), entry)
@@ -1294,7 +1294,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func dismissedTrendingEmojiPacks(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<[Int64]?, NoError> {
+    public static func dismissedTrendingEmojiPacks(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<[Int64]?, NoError> {
         return accountManager.noticeEntry(key: ApplicationSpecificNoticeKeys.dismissedTrendingEmojiPacks())
         |> map { view -> [Int64]? in
             if let value = view.value?.get(ApplicationSpecificInt64ArrayNotice.self) {
@@ -1305,7 +1305,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setDismissedTrendingEmojiPacks(accountManager: AccountManager<TelegramAccountManagerTypes>, values: [Int64]) -> Signal<Void, NoError> {
+    public static func setDismissedTrendingEmojiPacks(accountManager: AccountManager<PhnogramAccountManagerTypes>, values: [Int64]) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificInt64ArrayNotice(values: values)) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.dismissedTrendingEmojiPacks(), entry)
@@ -1313,7 +1313,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getChatSpecificThemeLightPreviewTip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<(Int32, Int32), NoError> {
+    public static func getChatSpecificThemeLightPreviewTip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<(Int32, Int32), NoError> {
         return accountManager.transaction { transaction -> (Int32, Int32) in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatSpecificThemeLightPreviewTip())?.get(ApplicationSpecificTimestampAndCounterNotice.self) {
                 return (value.counter, value.timestamp)
@@ -1323,7 +1323,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementChatSpecificThemeLightPreviewTip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1, timestamp: Int32) -> Signal<Int, NoError> {
+    public static func incrementChatSpecificThemeLightPreviewTip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1, timestamp: Int32) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatSpecificThemeLightPreviewTip())?.get(ApplicationSpecificTimestampAndCounterNotice.self) {
@@ -1340,7 +1340,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getChatSpecificThemeDarkPreviewTip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<(Int32, Int32), NoError> {
+    public static func getChatSpecificThemeDarkPreviewTip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<(Int32, Int32), NoError> {
         return accountManager.transaction { transaction -> (Int32, Int32) in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatSpecificThemeDarkPreviewTip())?.get(ApplicationSpecificTimestampAndCounterNotice.self) {
                 return (value.counter, value.timestamp)
@@ -1350,7 +1350,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementChatSpecificThemeDarkPreviewTip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1, timestamp: Int32) -> Signal<Int, NoError> {
+    public static func incrementChatSpecificThemeDarkPreviewTip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1, timestamp: Int32) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatSpecificThemeDarkPreviewTip())?.get(ApplicationSpecificTimestampAndCounterNotice.self) {
@@ -1367,7 +1367,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getChatWallpaperLightPreviewTip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<(Int32, Int32), NoError> {
+    public static func getChatWallpaperLightPreviewTip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<(Int32, Int32), NoError> {
         return accountManager.transaction { transaction -> (Int32, Int32) in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatWallpaperLightPreviewTip())?.get(ApplicationSpecificTimestampAndCounterNotice.self) {
                 return (value.counter, value.timestamp)
@@ -1377,7 +1377,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementChatWallpaperLightPreviewTip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1, timestamp: Int32) -> Signal<Int, NoError> {
+    public static func incrementChatWallpaperLightPreviewTip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1, timestamp: Int32) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatWallpaperLightPreviewTip())?.get(ApplicationSpecificTimestampAndCounterNotice.self) {
@@ -1394,7 +1394,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getChatWallpaperDarkPreviewTip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<(Int32, Int32), NoError> {
+    public static func getChatWallpaperDarkPreviewTip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<(Int32, Int32), NoError> {
         return accountManager.transaction { transaction -> (Int32, Int32) in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatWallpaperDarkPreviewTip())?.get(ApplicationSpecificTimestampAndCounterNotice.self) {
                 return (value.counter, value.timestamp)
@@ -1404,7 +1404,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementChatWallpaperDarkPreviewTip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1, timestamp: Int32) -> Signal<Int, NoError> {
+    public static func incrementChatWallpaperDarkPreviewTip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1, timestamp: Int32) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatWallpaperDarkPreviewTip())?.get(ApplicationSpecificTimestampAndCounterNotice.self) {
@@ -1421,7 +1421,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getChatForwardOptionsTip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getChatForwardOptionsTip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatForwardOptionsTip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -1431,7 +1431,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementChatForwardOptionsTip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementChatForwardOptionsTip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatForwardOptionsTip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1448,7 +1448,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getChatReplyOptionsTip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getChatReplyOptionsTip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatReplyOptionsTip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -1458,7 +1458,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementChatReplyOptionsTip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementChatReplyOptionsTip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.chatReplyOptionsTip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1475,7 +1475,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getClearStorageDismissedTipSize(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getClearStorageDismissedTipSize(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.clearStorageDismissedTipSize())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -1485,7 +1485,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setClearStorageDismissedTipSize(accountManager: AccountManager<TelegramAccountManagerTypes>, value: Int32) -> Signal<Never, NoError> {
+    public static func setClearStorageDismissedTipSize(accountManager: AccountManager<PhnogramAccountManagerTypes>, value: Int32) -> Signal<Never, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificCounterNotice(value: value)) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.clearStorageDismissedTipSize(), entry)
@@ -1494,7 +1494,7 @@ public struct ApplicationSpecificNotice {
         |> ignoreValues
     }
     
-    public static func getInteractiveEmojiSyncTip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<(Int32, Int32), NoError> {
+    public static func getInteractiveEmojiSyncTip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<(Int32, Int32), NoError> {
         return accountManager.transaction { transaction -> (Int32, Int32) in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.interactiveEmojiSyncTip())?.get(ApplicationSpecificTimestampAndCounterNotice.self) {
                 return (value.counter, value.timestamp)
@@ -1504,7 +1504,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementInteractiveEmojiSyncTip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1, timestamp: Int32) -> Signal<Int, NoError> {
+    public static func incrementInteractiveEmojiSyncTip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1, timestamp: Int32) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.interactiveEmojiSyncTip())?.get(ApplicationSpecificTimestampAndCounterNotice.self) {
@@ -1521,7 +1521,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func dismissedInvitationRequests(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<[Int64]?, NoError> {
+    public static func dismissedInvitationRequests(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<[Int64]?, NoError> {
         return accountManager.noticeEntry(key: ApplicationSpecificNoticeKeys.dismissedInvitationRequestsNotice(peerId: peerId))
         |> map { view -> [Int64]? in
             if let value = view.value?.get(ApplicationSpecificInt64ArrayNotice.self) {
@@ -1532,7 +1532,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setDismissedInvitationRequests(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id, values: [Int64]) -> Signal<Void, NoError> {
+    public static func setDismissedInvitationRequests(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id, values: [Int64]) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificInt64ArrayNotice(values: values)) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.dismissedInvitationRequestsNotice(peerId: peerId), entry)
@@ -1544,7 +1544,7 @@ public struct ApplicationSpecificNotice {
         return ApplicationSpecificNoticeKeys.forcedPasswordSetup()
     }
     
-    public static func setForcedPasswordSetup(engine: TelegramEngine, reloginDaysTimeout: Int32?) -> Signal<Never, NoError> {
+    public static func setForcedPasswordSetup(engine: PhnogramEngine, reloginDaysTimeout: Int32?) -> Signal<Never, NoError> {
         var item: ApplicationSpecificCounterNotice?
         if let reloginDaysTimeout = reloginDaysTimeout {
             item = ApplicationSpecificCounterNotice(value: reloginDaysTimeout)
@@ -1556,7 +1556,7 @@ public struct ApplicationSpecificNotice {
         return ApplicationSpecificNoticeKeys.audioTranscriptionSuggestion()
     }
     
-    public static func getAudioTranscriptionSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getAudioTranscriptionSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.audioTranscriptionSuggestion())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -1566,7 +1566,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementAudioTranscriptionSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int32 = 1) -> Signal<Int32, NoError> {
+    public static func incrementAudioTranscriptionSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int32 = 1) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.audioTranscriptionSuggestion())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1583,7 +1583,7 @@ public struct ApplicationSpecificNotice {
         }
     }
         
-    public static func translationSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<(Int32, Int32), NoError> {
+    public static func translationSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<(Int32, Int32), NoError> {
         return accountManager.noticeEntry(key: ApplicationSpecificNoticeKeys.translationSuggestionNotice())
         |> map { view -> (Int32, Int32) in
             if let value = view.value?.get(ApplicationSpecificTimestampAndCounterNotice.self) {
@@ -1594,7 +1594,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementTranslationSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int32 = 1, timestamp: Int32) -> Signal<Int32, NoError> {
+    public static func incrementTranslationSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int32 = 1, timestamp: Int32) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             var currentValue: Int32 = 0
             var currentTimestamp: Int32 = 0
@@ -1618,7 +1618,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getAudioRateOptionsTip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getAudioRateOptionsTip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.audioRateOptionsTip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -1628,7 +1628,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementAudioRateOptionsTip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int32 = 1) -> Signal<Int32, NoError> {
+    public static func incrementAudioRateOptionsTip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int32 = 1) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.audioRateOptionsTip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1644,7 +1644,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func dismissedPremiumGiftSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Int32?, NoError> {
+    public static func dismissedPremiumGiftSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Int32?, NoError> {
         return accountManager.noticeEntry(key: ApplicationSpecificNoticeKeys.dismissedPremiumGiftNotice(peerId: peerId))
         |> map { view -> Int32? in
             if let value = view.value?.get(ApplicationSpecificTimestampNotice.self) {
@@ -1655,7 +1655,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementDismissedPremiumGiftSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id, timestamp: Int32) -> Signal<Never, NoError> {
+    public static func incrementDismissedPremiumGiftSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id, timestamp: Int32) -> Signal<Never, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificTimestampNotice(value: timestamp)) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.dismissedPremiumGiftNotice(peerId: peerId), entry)
@@ -1664,7 +1664,7 @@ public struct ApplicationSpecificNotice {
         |> ignoreValues
     }
     
-    public static func groupEmojiPackSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Int32, NoError> {
+    public static func groupEmojiPackSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Int32, NoError> {
         return accountManager.noticeEntry(key: ApplicationSpecificNoticeKeys.groupEmojiPackNotice(peerId: peerId))
         |> map { view -> Int32 in
             if let value = view.value?.get(ApplicationSpecificCounterNotice.self) {
@@ -1675,7 +1675,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementGroupEmojiPackSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id, count: Int32 = 1) -> Signal<Int32, NoError> {
+    public static func incrementGroupEmojiPackSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id, count: Int32 = 1) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.groupEmojiPackNotice(peerId: peerId))?.get(ApplicationSpecificCounterNotice.self) {
@@ -1691,7 +1691,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getSendWhenOnlineTip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getSendWhenOnlineTip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.sendWhenOnlineTip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -1701,7 +1701,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementSendWhenOnlineTip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
+    public static func incrementSendWhenOnlineTip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.sendWhenOnlineTip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1715,7 +1715,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func displayChatListContacts(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Bool, NoError> {
+    public static func displayChatListContacts(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Bool, NoError> {
         return accountManager.noticeEntry(key: ApplicationSpecificNoticeKeys.displayChatListContacts())
         |> map { view -> Bool in
             if let _ = view.value?.get(ApplicationSpecificBoolNotice.self) {
@@ -1726,7 +1726,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setDisplayChatListContacts(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Never, NoError> {
+    public static func setDisplayChatListContacts(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Never, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificBoolNotice()) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.displayChatListContacts(), entry)
@@ -1735,7 +1735,7 @@ public struct ApplicationSpecificNotice {
         |> ignoreValues
     }
     
-    public static func displayChatListStoriesTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Bool, NoError> {
+    public static func displayChatListStoriesTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Bool, NoError> {
         return accountManager.noticeEntry(key: ApplicationSpecificNoticeKeys.displayChatListStoriesTooltip())
         |> map { view -> Bool in
             if let _ = view.value?.get(ApplicationSpecificBoolNotice.self) {
@@ -1746,7 +1746,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setDisplayChatListStoriesTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Never, NoError> {
+    public static func setDisplayChatListStoriesTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Never, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificBoolNotice()) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.displayChatListStoriesTooltip(), entry)
@@ -1755,7 +1755,7 @@ public struct ApplicationSpecificNotice {
         |> ignoreValues
     }
     
-    public static func incrementStoriesCameraTip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementStoriesCameraTip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.storiesCameraTooltip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1772,7 +1772,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getStoriesDualCameraTip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getStoriesDualCameraTip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.storiesDualCameraTooltip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -1782,7 +1782,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementStoriesDualCameraTip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementStoriesDualCameraTip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.storiesDualCameraTooltip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1799,12 +1799,12 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func reset(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Void, NoError> {
+    public static func reset(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
         }
     }
     
-    public static func displayChatListArchiveTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Bool, NoError> {
+    public static func displayChatListArchiveTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Bool, NoError> {
         return accountManager.noticeEntry(key: ApplicationSpecificNoticeKeys.displayChatListArchiveTooltip())
         |> map { view -> Bool in
             if let _ = view.value?.get(ApplicationSpecificBoolNotice.self) {
@@ -1816,7 +1816,7 @@ public struct ApplicationSpecificNotice {
         |> take(1)
     }
     
-    public static func setDisplayStoryReactionTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Never, NoError> {
+    public static func setDisplayStoryReactionTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Never, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificBoolNotice()) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.displayStoryReactionTooltip(), entry)
@@ -1825,7 +1825,7 @@ public struct ApplicationSpecificNotice {
         |> ignoreValues
     }
     
-    public static func displayStoryReactionTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Bool, NoError> {
+    public static func displayStoryReactionTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Bool, NoError> {
         return accountManager.noticeEntry(key: ApplicationSpecificNoticeKeys.displayStoryReactionTooltip())
         |> map { view -> Bool in
             if let _ = view.value?.get(ApplicationSpecificBoolNotice.self) {
@@ -1837,7 +1837,7 @@ public struct ApplicationSpecificNotice {
         |> take(1)
     }
     
-    public static func setDisplayChatListArchiveTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Never, NoError> {
+    public static func setDisplayChatListArchiveTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Never, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificBoolNotice()) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.displayChatListArchiveTooltip(), entry)
@@ -1846,7 +1846,7 @@ public struct ApplicationSpecificNotice {
         |> ignoreValues
     }
     
-    public static func storyStealthModeReplyCount(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int, NoError> {
+    public static func storyStealthModeReplyCount(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int, NoError> {
         return accountManager.noticeEntry(key: ApplicationSpecificNoticeKeys.storyStealthModeReplyCount())
         |> map { view -> Int in
             if let value = view.value?.get(ApplicationSpecificCounterNotice.self) {
@@ -1858,7 +1858,7 @@ public struct ApplicationSpecificNotice {
         |> take(1)
     }
     
-    public static func incrementStoryStealthModeReplyCount(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Never, NoError> {
+    public static func incrementStoryStealthModeReplyCount(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Never, NoError> {
         return accountManager.transaction { transaction -> Void in
             var value: Int32 = 0
             if let item = transaction.getNotice(ApplicationSpecificNoticeKeys.storyStealthModeReplyCount())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1872,7 +1872,7 @@ public struct ApplicationSpecificNotice {
         |> ignoreValues
     }
 
-    public static func incrementViewOnceTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementViewOnceTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.viewOnceTooltip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1889,7 +1889,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setDisplayStoryUnmuteTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Never, NoError> {
+    public static func setDisplayStoryUnmuteTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Never, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificBoolNotice()) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.displayStoryUnmuteTooltip(), entry)
@@ -1898,7 +1898,7 @@ public struct ApplicationSpecificNotice {
         |> ignoreValues
     }
     
-    public static func displayStoryUnmuteTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Bool, NoError> {
+    public static func displayStoryUnmuteTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Bool, NoError> {
         return accountManager.noticeEntry(key: ApplicationSpecificNoticeKeys.displayStoryUnmuteTooltip())
         |> map { view -> Bool in
             if let _ = view.value?.get(ApplicationSpecificBoolNotice.self) {
@@ -1910,7 +1910,7 @@ public struct ApplicationSpecificNotice {
         |> take(1)
     }
     
-    public static func setDisplayStoryInteractionGuide(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Never, NoError> {
+    public static func setDisplayStoryInteractionGuide(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Never, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificBoolNotice()) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.displayStoryInteractionGuide(), entry)
@@ -1919,7 +1919,7 @@ public struct ApplicationSpecificNotice {
         |> ignoreValues
     }
     
-    public static func displayStoryInteractionGuide(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Bool, NoError> {
+    public static func displayStoryInteractionGuide(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Bool, NoError> {
         return accountManager.noticeEntry(key: ApplicationSpecificNoticeKeys.displayStoryInteractionGuide())
         |> map { view -> Bool in
             if let _ = view.value?.get(ApplicationSpecificBoolNotice.self) {
@@ -1931,7 +1931,7 @@ public struct ApplicationSpecificNotice {
         |> take(1)
     }
             
-    public static func getMultipleReactionsSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getMultipleReactionsSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.multipleReactionsSuggestion())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -1941,7 +1941,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementMultipleReactionsSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementMultipleReactionsSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.multipleReactionsSuggestion())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1958,7 +1958,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getSavedMessagesChatsSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getSavedMessagesChatsSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.savedMessagesChatsSuggestion())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -1968,7 +1968,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementSavedMessagesChatsSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementSavedMessagesChatsSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.savedMessagesChatsSuggestion())?.get(ApplicationSpecificCounterNotice.self) {
@@ -1985,7 +1985,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getVoiceMessagesPlayOnceSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getVoiceMessagesPlayOnceSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.voiceMessagesPlayOnceSuggestion())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -1995,7 +1995,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementVoiceMessagesPlayOnceSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementVoiceMessagesPlayOnceSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.voiceMessagesPlayOnceSuggestion())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2012,7 +2012,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getIncomingVoiceMessagePlayOnceTip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getIncomingVoiceMessagePlayOnceTip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.incomingVoiceMessagePlayOnceTip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2022,7 +2022,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementIncomingVoiceMessagePlayOnceTip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementIncomingVoiceMessagePlayOnceTip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.incomingVoiceMessagePlayOnceTip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2039,7 +2039,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getOutgoingVoiceMessagePlayOnceTip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getOutgoingVoiceMessagePlayOnceTip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.outgoingVoiceMessagePlayOnceTip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2049,7 +2049,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementOutgoingVoiceMessagePlayOnceTip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementOutgoingVoiceMessagePlayOnceTip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.outgoingVoiceMessagePlayOnceTip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2066,7 +2066,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getVideoMessagesPlayOnceSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getVideoMessagesPlayOnceSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.videoMessagesPlayOnceSuggestion())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2076,7 +2076,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementVideoMessagesPlayOnceSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementVideoMessagesPlayOnceSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.videoMessagesPlayOnceSuggestion())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2093,7 +2093,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getIncomingVideoMessagePlayOnceTip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getIncomingVideoMessagePlayOnceTip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.incomingVideoMessagePlayOnceTip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2103,7 +2103,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementIncomingVideoMessagePlayOnceTip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementIncomingVideoMessagePlayOnceTip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.incomingVideoMessagePlayOnceTip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2120,7 +2120,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getOutgoingVideoMessagePlayOnceTip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getOutgoingVideoMessagePlayOnceTip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.outgoingVideoMessagePlayOnceTip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2130,7 +2130,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementOutgoingVideoMessagePlayOnceTip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementOutgoingVideoMessagePlayOnceTip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.outgoingVideoMessagePlayOnceTip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2147,7 +2147,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getSavedMessageTagLabelSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getSavedMessageTagLabelSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.savedMessageTagLabelSuggestion())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2157,7 +2157,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementSavedMessageTagLabelSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementSavedMessageTagLabelSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.savedMessageTagLabelSuggestion())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2174,7 +2174,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func dismissedBirthdayPremiumGiftTip(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Int32?, NoError> {
+    public static func dismissedBirthdayPremiumGiftTip(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Int32?, NoError> {
         return accountManager.noticeEntry(key: ApplicationSpecificNoticeKeys.dismissedBirthdayPremiumGiftTip(peerId: peerId))
         |> map { view -> Int32? in
             if let value = view.value?.get(ApplicationSpecificTimestampNotice.self) {
@@ -2185,7 +2185,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementDismissedBirthdayPremiumGiftTip(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id, timestamp: Int32) -> Signal<Never, NoError> {
+    public static func incrementDismissedBirthdayPremiumGiftTip(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id, timestamp: Int32) -> Signal<Never, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificTimestampNotice(value: timestamp)) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.dismissedBirthdayPremiumGiftTip(peerId: peerId), entry)
@@ -2194,7 +2194,7 @@ public struct ApplicationSpecificNotice {
         |> ignoreValues
     }
     
-    public static func displayedPeerVerification(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Bool, NoError> {
+    public static func displayedPeerVerification(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Bool, NoError> {
         return accountManager.noticeEntry(key: ApplicationSpecificNoticeKeys.displayedPeerVerification(peerId: peerId))
         |> map { view -> Bool in
             if let _ = view.value?.get(ApplicationSpecificBoolNotice.self) {
@@ -2205,7 +2205,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setDisplayedPeerVerification(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Never, NoError> {
+    public static func setDisplayedPeerVerification(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Never, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificBoolNotice()) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.displayedPeerVerification(peerId: peerId), entry)
@@ -2214,7 +2214,7 @@ public struct ApplicationSpecificNotice {
         |> ignoreValues
     }
     
-    public static func dismissedPaidMessageWarningNamespace(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Int64?, NoError> {
+    public static func dismissedPaidMessageWarningNamespace(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id) -> Signal<Int64?, NoError> {
         return accountManager.noticeEntry(key: ApplicationSpecificNoticeKeys.dismissedPaidMessageWarning(peerId: peerId))
         |> map { view -> Int64? in
             if let counter = view.value?.get(ApplicationSpecificCounterNotice.self) {
@@ -2225,7 +2225,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func setDismissedPaidMessageWarningNamespace(accountManager: AccountManager<TelegramAccountManagerTypes>, peerId: EnginePeer.Id, amount: Int64?) -> Signal<Never, NoError> {
+    public static func setDismissedPaidMessageWarningNamespace(accountManager: AccountManager<PhnogramAccountManagerTypes>, peerId: EnginePeer.Id, amount: Int64?) -> Signal<Never, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let amount, let entry = EngineCodableEntry(ApplicationSpecificCounterNotice(value: Int32(amount))) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.dismissedPaidMessageWarning(peerId: peerId), entry)
@@ -2236,7 +2236,7 @@ public struct ApplicationSpecificNotice {
         |> ignoreValues
     }
     
-    public static func setMonetizationIntroDismissed(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Never, NoError> {
+    public static func setMonetizationIntroDismissed(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Never, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificBoolNotice()) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.monetizationIntroDismissed(), entry)
@@ -2245,7 +2245,7 @@ public struct ApplicationSpecificNotice {
         |> ignoreValues
     }
     
-    public static func monetizationIntroDismissed(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Bool, NoError> {
+    public static func monetizationIntroDismissed(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Bool, NoError> {
         return accountManager.noticeEntry(key: ApplicationSpecificNoticeKeys.monetizationIntroDismissed())
         |> map { view -> Bool in
             if let _ = view.value?.get(ApplicationSpecificBoolNotice.self) {
@@ -2257,7 +2257,7 @@ public struct ApplicationSpecificNotice {
         |> take(1)
     }
     
-    public static func getBusinessBotMessageTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getBusinessBotMessageTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.businessBotMessageTooltip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2267,7 +2267,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementBusinessBotMessageTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementBusinessBotMessageTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.businessBotMessageTooltip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2284,7 +2284,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getGuestChatMessageTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getGuestChatMessageTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.guestChatMessageTooltip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2294,7 +2294,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementGuestChatMessageTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementGuestChatMessageTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.guestChatMessageTooltip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2311,7 +2311,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getCaptionAboveMediaTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getCaptionAboveMediaTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.captionAboveMediaTooltip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2321,7 +2321,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementCaptionAboveMediaTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementCaptionAboveMediaTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.captionAboveMediaTooltip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2338,7 +2338,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getChannelSendGiftTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getChannelSendGiftTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.channelSendGiftTooltip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2348,7 +2348,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementChannelSendGiftTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementChannelSendGiftTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.channelSendGiftTooltip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2365,7 +2365,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getChannelSuggestTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getChannelSuggestTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.channelSuggestTooltip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2375,7 +2375,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementChannelSuggestTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementChannelSuggestTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.channelSuggestTooltip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2392,7 +2392,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getStarGiftWearTips(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getStarGiftWearTips(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.starGiftWearTips())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2402,7 +2402,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementStarGiftWearTips(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementStarGiftWearTips(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.starGiftWearTips())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2419,7 +2419,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getMultipleStoriesTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getMultipleStoriesTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.multipleStoriesTooltip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2429,7 +2429,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementMultipleStoriesTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementMultipleStoriesTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.multipleStoriesTooltip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2446,7 +2446,7 @@ public struct ApplicationSpecificNotice {
         }
     }
         
-    public static func getVoiceMessagesPauseSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getVoiceMessagesPauseSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.voiceMessagesPauseSuggestion())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2456,7 +2456,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementVoiceMessagesPauseSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementVoiceMessagesPauseSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.voiceMessagesPauseSuggestion())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2473,7 +2473,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getVideoMessagesPauseSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getVideoMessagesPauseSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.videoMessagesPauseSuggestion())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2483,7 +2483,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementVideoMessagesPauseSuggestion(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementVideoMessagesPauseSuggestion(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.videoMessagesPauseSuggestion())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2500,7 +2500,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getVoiceMessagesResumeTrimWarning(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getVoiceMessagesResumeTrimWarning(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.voiceMessagesResumeTrimWarning())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2510,7 +2510,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementVoiceMessagesResumeTrimWarning(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementVoiceMessagesResumeTrimWarning(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.voiceMessagesResumeTrimWarning())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2527,7 +2527,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getGlobalPostsSearch(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getGlobalPostsSearch(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.globalPostsSearch())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2537,7 +2537,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementGlobalPostsSearch(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementGlobalPostsSearch(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.globalPostsSearch())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2554,7 +2554,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getGiftAuctionTips(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getGiftAuctionTips(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.giftAuctionTips())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2564,7 +2564,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementGiftAuctionTips(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementGiftAuctionTips(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.giftAuctionTips())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2581,7 +2581,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getGiftCraftingTips(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getGiftCraftingTips(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.giftCraftingTips())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2591,7 +2591,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementGiftCraftingTips(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementGiftCraftingTips(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.giftCraftingTips())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2608,7 +2608,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getCopyProtectionTips(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getCopyProtectionTips(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.copyProtectionTips())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2618,7 +2618,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementCopyProtectionTips(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementCopyProtectionTips(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.copyProtectionTips())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2635,7 +2635,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getAITextProcessingStyleSelection(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getAITextProcessingStyleSelection(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.aiTextProcessingStyleSelectionTips())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2645,7 +2645,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementAITextProcessingStyleSelection(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementAITextProcessingStyleSelection(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.aiTextProcessingStyleSelectionTips())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2662,7 +2662,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getSavedMessagesChatListView(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getSavedMessagesChatListView(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.savedMessagesChatListView())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2672,7 +2672,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementSavedMessagesChatListView(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementSavedMessagesChatListView(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.savedMessagesChatListView())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2689,7 +2689,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func getWalletGramTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getWalletGramTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.walletGramTooltip())?.get(ApplicationSpecificCounterNotice.self) {
                 return value.value
@@ -2699,7 +2699,7 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func incrementWalletGramTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
+    public static func incrementWalletGramTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int = 1) -> Signal<Int, NoError> {
         return accountManager.transaction { transaction -> Int in
             var currentValue: Int32 = 0
             if let value = transaction.getNotice(ApplicationSpecificNoticeKeys.walletGramTooltip())?.get(ApplicationSpecificCounterNotice.self) {
@@ -2716,19 +2716,19 @@ public struct ApplicationSpecificNotice {
         }
     }
     
-    public static func resetWalletGramTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Void, NoError> {
+    public static func resetWalletGramTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             transaction.setNotice(ApplicationSpecificNoticeKeys.walletGramTooltip(), nil)
         }
     }
     
-    public static func getWalletCardStickersTutorial(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Bool, NoError> {
+    public static func getWalletCardStickersTutorial(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Bool, NoError> {
         return accountManager.transaction { transaction -> Bool in
             return transaction.getNotice(ApplicationSpecificNoticeKeys.walletCardStickersTutorial())?.get(ApplicationSpecificBoolNotice.self) != nil
         }
     }
     
-    public static func setWalletCardStickersTutorial(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Void, NoError> {
+    public static func setWalletCardStickersTutorial(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             if let entry = EngineCodableEntry(ApplicationSpecificBoolNotice()) {
                 transaction.setNotice(ApplicationSpecificNoticeKeys.walletCardStickersTutorial(), entry)
@@ -2736,13 +2736,13 @@ public struct ApplicationSpecificNotice {
         }
     }
 
-    public static func getShareCreateGroupTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Int32, NoError> {
+    public static func getShareCreateGroupTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Int32, NoError> {
         return accountManager.transaction { transaction -> Int32 in
             return transaction.getNotice(ApplicationSpecificNoticeKeys.shareCreateGroupTooltip())?.get(ApplicationSpecificCounterNotice.self)?.value ?? 0
         }
     }
 
-    public static func incrementShareCreateGroupTooltip(accountManager: AccountManager<TelegramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
+    public static func incrementShareCreateGroupTooltip(accountManager: AccountManager<PhnogramAccountManagerTypes>, count: Int32 = 1) -> Signal<Void, NoError> {
         return accountManager.transaction { transaction -> Void in
             let currentValue = transaction.getNotice(ApplicationSpecificNoticeKeys.shareCreateGroupTooltip())?.get(ApplicationSpecificCounterNotice.self)?.value ?? 0
             if let entry = EngineCodableEntry(ApplicationSpecificCounterNotice(value: currentValue + count)) {

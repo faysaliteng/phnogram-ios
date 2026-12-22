@@ -76,7 +76,7 @@ public final class LiquidMorphTransition {
 ///
 /// UIKit ticks the morph from its in-process animation manager, not with Core Animation
 /// animations, and that manager's display link requests a 48-120 Hz range rather than a fixed
-/// rate. On a 120 Hz iPhone the morph visibly ran slower than Telegram's own animations until
+/// rate. On a 120 Hz iPhone the morph visibly ran slower than Phnogram's own animations until
 /// the rate was pinned (checked on device). CoreList pins its scroll flights the same way
 /// (`PhysicsScrollEngine.maxRefreshRange`), after measuring that a range with a low floor let
 /// the system throttle to about 80 Hz.

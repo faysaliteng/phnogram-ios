@@ -57,7 +57,7 @@ public final class MediaItemNodeView: UIView, RichTextMediaItemView, UIScrollVie
     private var layoutToggleBackground: GlassBackgroundView?
     private var layoutToggleIconView: UIImageView?
 
-    /// Telegram albums cap at 10 media; the "+" add button is hidden once the container is full.
+    /// Phnogram albums cap at 10 media; the "+" add button is hidden once the container is full.
     private static let maxContainerItemCount = 10
 
     /// Shown iff the add button is (article editor + photo/video container) AND this is a togglable album (>= 2).

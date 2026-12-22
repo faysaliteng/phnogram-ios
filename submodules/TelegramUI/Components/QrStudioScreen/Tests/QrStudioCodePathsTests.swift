@@ -32,7 +32,7 @@ final class QrStudioCodePathsTests: XCTestCase {
         return try XCTUnwrap(QrCodeMatrix(size: size, bits: bits))
     }
     func testMatrixHasFinderPatterns() throws {
-        let matrix = try self.generatedMatrix("https://phog.live/telegram")
+        let matrix = try self.generatedMatrix("https://phog.live/phnogram")
         XCTAssertEqual((matrix.size - 21) % 4, 0)
         for eye in matrix.eyes {
             for i in 0 ..< 7 {

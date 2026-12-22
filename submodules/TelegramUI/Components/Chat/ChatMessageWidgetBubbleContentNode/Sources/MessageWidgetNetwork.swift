@@ -5,7 +5,7 @@ import AccountContext
 import MessageWidget
 
 /// The bubble's two network paths for a widget (widget-sandbox v0.2, W2; design §4.A): its queries to the bot and the
-/// polling of a shared widget's state. Both go only to Telegram's server through the engine; the widget harness replaces
+/// polling of a shared widget's state. Both go only to Phnogram's server through the engine; the widget harness replaces
 /// them in its tests. Main thread only.
 public enum MessageWidgetNetwork {
     /// A query to the bot of the message `messageId`: a request the widget's gate admitted (`.data`, with the wallet when

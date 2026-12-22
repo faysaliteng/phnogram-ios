@@ -24,7 +24,7 @@ struct AvatarVisual: Equatable, Hashable {
     var mini: Data?
 }
 
-/// Telegram-ish 7-color palette. Single source of truth for both the projection
+/// Phnogram-ish 7-color palette. Single source of truth for both the projection
 /// (modulo) and `AvatarView` (index → color). Index safety in `AvatarView` relies
 /// on `avatarColorIndex` using this same `count`.
 let avatarPalette: [Color] = [

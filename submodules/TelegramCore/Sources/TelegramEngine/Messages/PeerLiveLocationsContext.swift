@@ -18,7 +18,7 @@ func _internal_topPeerActiveLiveLocationMessages(viewTracker: AccountViewTracker
         var result: [Message] = []
         for entry in view.entries {
             for media in entry.message.media {
-                if let location = media as? TelegramMediaMap, let liveBroadcastingTimeout = location.liveBroadcastingTimeout {
+                if let location = media as? PhnogramMediaMap, let liveBroadcastingTimeout = location.liveBroadcastingTimeout {
                     if liveBroadcastingTimeout == liveLocationIndefinitePeriod || entry.message.timestamp + liveBroadcastingTimeout > timestamp {
                         result.append(entry.message)
                     }

@@ -13,7 +13,7 @@ func _internal_updatePeerTitle(account: Account, peerId: PeerId, title: String) 
     let accountPeerId = account.peerId
     return account.postbox.transaction { transaction -> Signal<Void, UpdatePeerTitleError> in
         if let peer = transaction.getPeer(peerId) {
-            if (peer is TelegramChannel || peer is TelegramCommunity), let inputChannel = apiInputChannel(peer) {
+            if (peer is PhnogramChannel || peer is PhnogramCommunity), let inputChannel = apiInputChannel(peer) {
                 return account.network.request(Api.functions.channels.editTitle(channel: inputChannel, title: title))
                     |> mapError { _ -> UpdatePeerTitleError in
                         return .generic
@@ -28,7 +28,7 @@ func _internal_updatePeerTitle(account: Account, peerId: PeerId, title: String) 
                             }
                         } |> mapError { _ -> UpdatePeerTitleError in }
                     }
-            } else if let peer = peer as? TelegramGroup {
+            } else if let peer = peer as? PhnogramGroup {
                 return account.network.request(Api.functions.messages.editChatTitle(chatId: peer.id.id._internalGetInt64Value(), title: title))
                     |> mapError { _ -> UpdatePeerTitleError in
                         return .generic
@@ -59,7 +59,7 @@ public enum UpdatePeerDescriptionError {
 func _internal_updatePeerDescription(account: Account, peerId: PeerId, description: String?) -> Signal<Void, UpdatePeerDescriptionError> {
     return account.postbox.transaction { transaction -> Signal<Void, UpdatePeerDescriptionError> in
         if let peer = transaction.getPeer(peerId) {
-            if (peer is TelegramChannel || peer is TelegramGroup), let inputPeer = apiInputPeer(peer) {
+            if (peer is PhnogramChannel || peer is PhnogramGroup), let inputPeer = apiInputPeer(peer) {
                 return account.network.request(Api.functions.messages.editChatAbout(peer: inputPeer, about: description ?? ""))
                 |> mapError { _ -> UpdatePeerDescriptionError in
                     return .generic
@@ -114,7 +114,7 @@ private func _internal_applyPeerColor(account: Account, peerId: PeerId, forProfi
     let network = account.network
     let accountPeerId = account.peerId
     return postbox.transaction { transaction -> Api.InputChannel? in
-        guard let peer = transaction.getPeer(peerId) as? TelegramChannel else { return nil }
+        guard let peer = transaction.getPeer(peerId) as? PhnogramChannel else { return nil }
         return apiInputChannel(peer)
     }
     |> castError(UpdatePeerNameColorAndEmojiError.self)
@@ -203,7 +203,7 @@ private final class PeerEmojiStatusRequestDependencyTag: NetworkRequestDependenc
     }
 }
 
-private func _internal_applyPeerEmojiStatus(account: Account, peerId: PeerId, apiEmojiStatus: Api.EmojiStatus, emojiStatus: PeerEmojiStatus?, files: [TelegramMediaFile]) -> Signal<Never, UpdatePeerEmojiStatusError> {
+private func _internal_applyPeerEmojiStatus(account: Account, peerId: PeerId, apiEmojiStatus: Api.EmojiStatus, emojiStatus: PeerEmojiStatus?, files: [PhnogramMediaFile]) -> Signal<Never, UpdatePeerEmojiStatusError> {
     let postbox = account.postbox
     let network = account.network
     return postbox.transaction { transaction -> Api.InputChannel? in
@@ -230,7 +230,7 @@ private func _internal_applyPeerEmojiStatus(account: Account, peerId: PeerId, ap
                 for file in files {
                     transaction.storeMediaIfNotPresent(media: file)
                 }
-                if let peer = transaction.getPeer(peerId) as? TelegramChannel {
+                if let peer = transaction.getPeer(peerId) as? PhnogramChannel {
                     updatePeersCustom(transaction: transaction, peers: [peer.withUpdatedEmojiStatus(emojiStatus)], update: { _, updated in updated })
                 }
                 if let updates {
@@ -262,8 +262,8 @@ func _internal_updatePeerStarGiftStatus(account: Account, peerId: PeerId, starGi
     if let _ = expirationDate {
         flags |= (1 << 0)
     }
-    var file: TelegramMediaFile?
-    var patternFile: TelegramMediaFile?
+    var file: PhnogramMediaFile?
+    var patternFile: PhnogramMediaFile?
     var innerColor: Int32?
     var outerColor: Int32?
     var patternColor: Int32?

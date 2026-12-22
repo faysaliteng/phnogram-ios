@@ -2,7 +2,7 @@ import Foundation
 import XCTest
 @testable import HLSPlayback
 
-// Parts built box by box in the shape Telegram's HLS segments come in (an init with one plain edit list on the video
+// Parts built box by box in the shape Phnogram's HLS segments come in (an init with one plain edit list on the video
 // track, one fragment), and in the shapes left to FFmpeg. The values FFmpeg's probe gives real parts are pinned in
 // UniversalMediaPlayer's HLSFragmentTimingParityTests.
 final class HLSFragmentTimingTests: XCTestCase {

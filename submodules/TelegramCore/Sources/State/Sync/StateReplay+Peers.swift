@@ -14,7 +14,7 @@ extension ReplayContext {
     
     func applyMergeApiUsers(_ users: [Api.User]) {
         let parsedPeers = AccumulatedPeers(transaction: transaction, chats: [], users: users)
-        if let updatedAccountPeer = parsedPeers.get(accountPeerId) as? TelegramUser, let previousAccountPeer = transaction.getPeer(accountPeerId) as? TelegramUser {
+        if let updatedAccountPeer = parsedPeers.get(accountPeerId) as? PhnogramUser, let previousAccountPeer = transaction.getPeer(accountPeerId) as? PhnogramUser {
             if updatedAccountPeer.isPremium != previousAccountPeer.isPremium {
                 isPremiumUpdated = true
             }
@@ -26,7 +26,7 @@ extension ReplayContext {
     
     func applyUpdatePeer(_ id: PeerId, _ f: @escaping (Peer?) -> Peer?) {
         if let peer = f(transaction.getPeer(id)) {
-            if id == accountPeerId, let updatedAccountPeer = peer as? TelegramUser, let previousAccountPeer = transaction.getPeer(accountPeerId) as? TelegramUser {
+            if id == accountPeerId, let updatedAccountPeer = peer as? PhnogramUser, let previousAccountPeer = transaction.getPeer(accountPeerId) as? PhnogramUser {
                 if updatedAccountPeer.isPremium != previousAccountPeer.isPremium {
                     isPremiumUpdated = true
                 }
@@ -85,7 +85,7 @@ extension ReplayContext {
         })
     }
     
-    func applyUpdateWallpaper(_ peerId: PeerId, _ wallpaper: TelegramWallpaper?) {
+    func applyUpdateWallpaper(_ peerId: PeerId, _ wallpaper: PhnogramWallpaper?) {
         updatedWallpapers.updateValue(wallpaper, forKey: peerId)
     }
 }

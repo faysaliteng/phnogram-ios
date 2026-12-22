@@ -22,7 +22,7 @@ import ChatControllerInteraction
 private let titleFont: UIFont = Font.semibold(15.0)
 
 public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContentNode {
-    private var webPage: TelegramMediaWebpage?
+    private var webPage: PhnogramMediaWebpage?
     
     public private(set) var contentNode: ChatMessageAttachedContentNode
     
@@ -46,10 +46,10 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
                             item.controllerInteraction.openInstantPage(item.message, item.associatedData)
                             return
                         }
-                    } else if content.type == "telegram_background" {
+                    } else if content.type == "phnogram_background" {
                         item.controllerInteraction.openWallpaper(item.message)
                         return
-                    } else if content.type == "telegram_theme" {
+                    } else if content.type == "phnogram_theme" {
                         item.controllerInteraction.openTheme(item.message)
                         return
                     } else {
@@ -122,9 +122,9 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
                 if let _ = item.message.adAttribute {
                     item.controllerInteraction.activateAdAction(item.message.id, strongSelf.contentNode.makeProgress(), false, false)
                 } else {
-                    var webPageContent: TelegramMediaWebpageLoadedContent?
+                    var webPageContent: PhnogramMediaWebpageLoadedContent?
                     for media in item.message.media {
-                        if let media = media as? TelegramMediaWebpage {
+                        if let media = media as? PhnogramMediaWebpage {
                             if case let .Loaded(content) = media.content {
                                 webPageContent = content
                             }
@@ -212,10 +212,10 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
         let currentContentNodeLayout = self.contentNode.asyncLayout(displayGiftIcon: true)
         
         return { [weak self] item, layoutConstants, preparePosition, _, constrainedSize, _ in
-            var webPage: TelegramMediaWebpage?
-            var webPageContent: TelegramMediaWebpageLoadedContent?
+            var webPage: PhnogramMediaWebpage?
+            var webPageContent: PhnogramMediaWebpageLoadedContent?
             for media in item.message.media {
-                if let media = media as? TelegramMediaWebpage {
+                if let media = media as? PhnogramMediaWebpage {
                     webPage = media
                     if case let .Loaded(content) = media.content {
                         webPageContent = content
@@ -302,7 +302,7 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
                 let themeMimeType = "application/x-tgtheme-ios"
                 
                 switch webpage.type {
-                case "telegram_background":
+                case "phnogram_background":
                     var colors: [UInt32] = []
                     var rotation: Int32?
                     if let wallpaper = parseWallpaperUrl(sharedContext: item.context.sharedContext, url: webpage.url) {
@@ -326,9 +326,9 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
                         let media = WallpaperPreviewMedia(content: content)
                         mediaAndFlags = ([media], [])
                     }
-                case "telegram_theme":
-                    var file: TelegramMediaFile?
-                    var settings: TelegramThemeSettings?
+                case "phnogram_theme":
+                    var file: PhnogramMediaFile?
+                    var settings: PhnogramThemeSettings?
                     var isSupported = false
                     
                     for attribute in webpage.attributes {
@@ -354,7 +354,7 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
                         let media = WallpaperPreviewMedia(content: .themeSettings(settings))
                         mediaAndFlags = ([media], ChatMessageAttachedContentNodeMediaFlags())
                     }
-                case "telegram_nft":
+                case "phnogram_nft":
                     for attribute in webpage.attributes {
                         if case let .starGift(gift) = attribute, case let .unique(uniqueGift) = gift.gift {
                             let media = UniqueGiftPreviewMedia(content: uniqueGift)
@@ -362,7 +362,7 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
                             break
                         }
                     }
-                case "telegram_auction":
+                case "phnogram_auction":
                     for attribute in webpage.attributes {
                         if case let .giftAuction(giftAuction) = attribute, case let .generic(gift) = giftAuction.gift {
                             let media = GiftAuctionPreviewMedia(content: gift, endTime: giftAuction.endDate)
@@ -371,7 +371,7 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
                         }
                     }
                 default:
-                    if var file = mainMedia as? TelegramMediaFile, webpage.type != "telegram_theme" {
+                    if var file = mainMedia as? PhnogramMediaFile, webpage.type != "phnogram_theme" {
                         if webpage.imageIsVideoCover, let image = webpage.image {
                             file = file.withUpdatedVideoCover(image)
                         }
@@ -382,7 +382,7 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
                             } else {
                                 mediaAndFlags = ([webpage.image ?? file], [.preferMediaBeforeText])
                             }
-                        } else if webpage.type == "telegram_background" {
+                        } else if webpage.type == "phnogram_background" {
                             var colors: [UInt32] = []
                             var rotation: Int32?
                             var intensity: Int32?
@@ -399,8 +399,8 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
                         } else {
                             mediaAndFlags = ([file], [])
                         }
-                    } else if let image = mainMedia as? TelegramMediaImage {
-                        if let type = webpage.type, ["photo", "video", "embed", "gif", "document", "telegram_album"].contains(type) {
+                    } else if let image = mainMedia as? PhnogramMediaImage {
+                        if let type = webpage.type, ["photo", "video", "embed", "gif", "document", "phnogram_album"].contains(type) {
                             var flags = ChatMessageAttachedContentNodeMediaFlags()
                             if webpage.instantPage != nil, let largest = largestImageRepresentation(image.representations) {
                                 if largest.dimensions.width >= 256 {
@@ -414,7 +414,7 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
                             let flags = ChatMessageAttachedContentNodeMediaFlags()
                             mediaAndFlags = ([image], flags)
                         }
-                    } else if let story = mainMedia as? TelegramMediaStory {
+                    } else if let story = mainMedia as? PhnogramMediaStory {
                         mediaAndFlags = ([story], [.preferMediaBeforeText, .titleBeforeMedia])
                         if let storyItem = item.message.associatedStories[story.storyId]?.get(Stories.StoredItem.self), case let .item(itemValue) = storyItem {
                             text = itemValue.text
@@ -437,24 +437,24 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
                             if webpage.displayUrl.hasPrefix("phog.live/") {
                                 actionTitle = item.presentationData.strings.Conversation_ViewMessage
                             }
-                        case "telegram_user":
+                        case "phnogram_user":
                             if webpage.displayUrl.contains("?profile") {
                                 actionTitle = item.presentationData.strings.Conversation_OpenProfile
                             } else {
                                 actionTitle = item.presentationData.strings.Conversation_UserSendMessage
                             }
-                        case "telegram_channel_request":
+                        case "phnogram_channel_request":
                             actionTitle = item.presentationData.strings.Conversation_RequestToJoinChannel
-                        case "telegram_chat_request", "telegram_megagroup_request":
+                        case "phnogram_chat_request", "phnogram_megagroup_request":
                             actionTitle = item.presentationData.strings.Conversation_RequestToJoinGroup
-                        case "telegram_channel":
+                        case "phnogram_channel":
                             actionTitle = item.presentationData.strings.Conversation_ViewChannel
-                        case "telegram_chat", "telegram_megagroup":
+                        case "phnogram_chat", "phnogram_megagroup":
                             actionTitle = item.presentationData.strings.Conversation_ViewGroup
-                        case "telegram_message":
+                        case "phnogram_message":
                             actionTitle = item.presentationData.strings.Conversation_ViewMessage
-                        case "telegram_voicechat", "telegram_videochat", "telegram_livestream":
-                            if type == "telegram_livestream" {
+                        case "phnogram_voicechat", "phnogram_videochat", "phnogram_livestream":
+                            if type == "phnogram_livestream" {
                                 title = item.presentationData.strings.Conversation_LiveStream
                             } else {
                                 title = item.presentationData.strings.Conversation_VoiceChat
@@ -464,31 +464,31 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
                             } else {
                                 actionTitle = item.presentationData.strings.Conversation_JoinVoiceChatAsListener
                             }
-                        case "telegram_background":
+                        case "phnogram_background":
                             title = item.presentationData.strings.Conversation_ChatBackground
                             subtitle = nil
                             text = nil
                             actionTitle = item.presentationData.strings.Conversation_ViewBackground
-                        case "telegram_theme":
+                        case "phnogram_theme":
                             title = item.presentationData.strings.Conversation_Theme
                             text = nil
                             actionTitle = item.presentationData.strings.Conversation_ViewTheme
-                        case "telegram_botapp":
+                        case "phnogram_botapp":
                             title = item.presentationData.strings.Conversation_BotApp
                             actionTitle = item.presentationData.strings.Conversation_OpenBotApp
-                        case "telegram_chatlist":
+                        case "phnogram_chatlist":
                             actionTitle = item.presentationData.strings.Conversation_OpenChatFolder
-                        case "telegram_story":
+                        case "phnogram_story":
                             if let story = webpage.story, let peer = item.message.peers[story.storyId.peerId] {
                                 title = EnginePeer(peer).displayTitle(strings: item.presentationData.strings, displayOrder: item.presentationData.nameDisplayOrder)
                                 subtitle = nil
                             }
                             actionTitle = item.presentationData.strings.Chat_OpenStory
-                        case "telegram_channel_boost":
+                        case "phnogram_channel_boost":
                             actionTitle = item.presentationData.strings.Conversation_BoostChannel
-                        case "telegram_group_boost":
+                        case "phnogram_group_boost":
                             actionTitle = item.presentationData.strings.Conversation_BoostChannel
-                        case "telegram_stickerset":
+                        case "phnogram_stickerset":
                             var isEmoji = false
                             for attribute in webpage.attributes {
                                 if case let .stickerPack(stickerPack) = attribute {
@@ -497,17 +497,17 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
                                 }
                             }
                             actionTitle = isEmoji ? item.presentationData.strings.Conversation_ViewEmojis : item.presentationData.strings.Conversation_ViewStickers
-                        case "telegram_nft":
+                        case "phnogram_nft":
                             actionTitle = item.presentationData.strings.Conversation_ViewStarGift
                             text = nil
                             entities = nil
-                        case "telegram_call":
+                        case "phnogram_call":
                             actionTitle = item.presentationData.strings.Chat_ViewGroupCall
-                        case "telegram_collection":
+                        case "phnogram_collection":
                             actionTitle = item.presentationData.strings.Chat_ViewCollection
-                        case "telegram_story_album":
+                        case "phnogram_story_album":
                             actionTitle = item.presentationData.strings.Chat_ViewAlbum
-                        case "telegram_auction":
+                        case "phnogram_auction":
                             var hasEnded = false
                             var isUpcoming = false
                             let currentTime = Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970)
@@ -532,11 +532,11 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
                                 actionTitle = hasEnded ? item.presentationData.strings.Chat_Auction_ViewResults : item.presentationData.strings.Chat_Auction_Join
                                 actionIcon = !hasEnded ? .bid : nil
                             }
-                        case "telegram_channel_direct":
+                        case "phnogram_channel_direct":
                             actionTitle = item.presentationData.strings.Chat_ContactChannel
-                        case "telegram_newbot":
+                        case "phnogram_newbot":
                             actionTitle = item.presentationData.strings.Chat_CreateBotLink
-                        case "telegram_aicomposetone":
+                        case "phnogram_aicomposetone":
                             actionTitle = item.presentationData.strings.Chat_ViewStyle
                         
                             for attribute in webpage.attributes {
@@ -593,7 +593,7 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
                 }
                 for media in item.message.media {
                     switch media {
-                    case _ as TelegramMediaImage, _ as TelegramMediaFile, _ as TelegramMediaStory:
+                    case _ as PhnogramMediaImage, _ as PhnogramMediaFile, _ as PhnogramMediaStory:
                         mediaAndFlags = ([media], [.preferMediaInline])
                     default:
                         break
@@ -605,7 +605,7 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
                 }
                 
                 actionTitle = adAttribute.buttonText.uppercased()
-                if !isTelegramMeLink(adAttribute.url) {
+                if !isPhnogramMeLink(adAttribute.url) {
                     actionIcon = .link
                 }
                 displayLine = true
@@ -755,9 +755,9 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
                         default:
                             return ChatMessageBubbleContentTapAction(content: .instantPage)
                     }
-                } else if content.type == "telegram_background" {
+                } else if content.type == "phnogram_background" {
                     return ChatMessageBubbleContentTapAction(content: .wallpaper)
-                } else if content.type == "telegram_theme" {
+                } else if content.type == "phnogram_theme" {
                     return ChatMessageBubbleContentTapAction(content: .theme)
                 }
             }
@@ -774,7 +774,7 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
             var updatedMedia = media
             if let current = self.webPage, case let .Loaded(content) = current.content {
                 for item in media {
-                    if let webpage = item as? TelegramMediaWebpage, webpage.id == current.id {
+                    if let webpage = item as? PhnogramMediaWebpage, webpage.id == current.id {
                         var mediaList: [EngineRawMedia] = [webpage]
                         if let image = content.image {
                             mediaList.append(image)
@@ -816,7 +816,7 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
             return result
         }
         if let current = self.webPage, case let .Loaded(content) = current.content {
-            if let webpage = media as? TelegramMediaWebpage, webpage.id == current.id {
+            if let webpage = media as? PhnogramMediaWebpage, webpage.id == current.id {
                 if let image = content.image, let result = self.contentNode.transitionNode(media: image) {
                     return result
                 }

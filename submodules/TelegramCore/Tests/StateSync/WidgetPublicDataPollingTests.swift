@@ -12,12 +12,12 @@ private let getWidgetPublicData = "messages.getWidgetPublicData"
 /// carrier) with hash 0, and a new shared state is written into both stored widgets; a not-modified answer leaves them.
 final class WidgetPublicDataPollingTests: StateSyncTestCase {
     private func storeSharedWidget(_ peerId: PeerId, _ id: Int32, publicDataHash: Int64? = nil) {
-        let widget = TelegramMediaWidget(width: 0, height: 0, payload: Data("<p>w</p>".utf8), publicData: Data("old".utf8), publicDataHash: publicDataHash, widgetId: 42)
+        let widget = PhnogramMediaWidget(width: 0, height: 0, payload: Data("<p>w</p>".utf8), publicData: Data("old".utf8), publicDataHash: publicDataHash, widgetId: 42)
         self.fixture.storeMessage(peerId: peerId, id: id, timestamp: self.baseDate + id, authorId: peerId, text: "", media: [widget])
     }
 
     private func publicData(_ id: MessageId) -> Data? {
-        return (self.fixture.message(id)?.media.first(where: { $0 is TelegramMediaWidget }) as? TelegramMediaWidget)?.publicData
+        return (self.fixture.message(id)?.media.first(where: { $0 is PhnogramMediaWidget }) as? PhnogramMediaWidget)?.publicData
     }
 
     func testAPollWritesTheNewStateIntoEveryRegisteredMessage() {
@@ -52,7 +52,7 @@ final class WidgetPublicDataPollingTests: StateSyncTestCase {
 
         let polls = self.server.requests.filter { $0.name == getWidgetPublicData }
         XCTAssertEqual(polls.first?.payload, Api.functions.messages.getWidgetPublicData(peer: .inputPeerUser(.init(userId: 500, accessHash: 1)), msgId: 12, hash: 7).1.makeData(), "arguments: \(polls.first?.arguments ?? "none")")
-        let widget = self.fixture.message(self.messageId(peerId, 12))?.media.first(where: { $0 is TelegramMediaWidget }) as? TelegramMediaWidget
+        let widget = self.fixture.message(self.messageId(peerId, 12))?.media.first(where: { $0 is PhnogramMediaWidget }) as? PhnogramMediaWidget
         XCTAssertEqual(widget?.publicDataHash, 9)
         subscription.dispose()
     }

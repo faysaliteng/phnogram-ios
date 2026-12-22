@@ -62,8 +62,8 @@ final class MediaPickerChatMediaSendTests: XCTestCase {
         return self.plainValues().withUpdatedCrop(rect: CGRect(x: 10.0, y: 10.0, width: 2000.0, height: 2000.0), rotation: 0.0, orientation: nil, mirroring: false, perspective: .zero)
     }
 
-    private func stickerFile(_ id: Int64, mimeType: String) -> TelegramMediaFile {
-        return TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: id), partialReference: nil, resource: LocalFileMediaResource(fileId: id), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: mimeType, size: nil, attributes: [.FileName(fileName: "sticker.tgs")], alternativeRepresentations: [])
+    private func stickerFile(_ id: Int64, mimeType: String) -> PhnogramMediaFile {
+        return PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: id), partialReference: nil, resource: LocalFileMediaResource(fileId: id), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: mimeType, size: nil, attributes: [.FileName(fileName: "sticker.tgs")], alternativeRepresentations: [])
     }
 
     private func valuesWithSticker(animated: Bool) -> MediaEditorValues {

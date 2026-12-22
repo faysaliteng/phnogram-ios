@@ -21,7 +21,7 @@ final class HLSNativeQualityFile {
 // Every level's media playlist, read from MediaBox and fetched there when missing (D5: all at creation, the start
 // level's first). Each arrives on the main queue once.
 final class HLSNativePlaylistLoader {
-    private let engine: TelegramEngine
+    private let engine: PhnogramEngine
     private let userLocation: MediaResourceUserLocation
     private let files: [HLSNativeQualityFile]
     private let startLevel: Int
@@ -43,7 +43,7 @@ final class HLSNativePlaylistLoader {
     var onPlaylistRejected: ((_ level: Int) -> Void)?
     var onLog: ((String) -> Void)?
     
-    init(engine: TelegramEngine, userLocation: MediaResourceUserLocation, files: [HLSNativeQualityFile], startLevel: Int) {
+    init(engine: PhnogramEngine, userLocation: MediaResourceUserLocation, files: [HLSNativeQualityFile], startLevel: Int) {
         self.engine = engine
         self.userLocation = userLocation
         self.files = files

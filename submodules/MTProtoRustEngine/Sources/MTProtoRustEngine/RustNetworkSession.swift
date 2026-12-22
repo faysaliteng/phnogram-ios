@@ -1891,7 +1891,7 @@ extension RustNetworkSession {
 
     static func setWebEndpoint(engine: OpaquePointer, handle: MTSessionHandle, isTestingEnvironment: Bool) {
         guard let override = RustNetworkSession.webEndpointOverride else {
-            mt_session_use_telegram_web(engine, handle, isTestingEnvironment ? 1 : 0)
+            mt_session_use_phnogram_web(engine, handle, isTestingEnvironment ? 1 : 0)
             return
         }
         let arena = RustEngineArena()

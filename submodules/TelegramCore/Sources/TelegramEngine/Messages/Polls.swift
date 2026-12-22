@@ -5,15 +5,15 @@ import SwiftSignalKit
 import MtProtoKit
 
 func pollCloudMediaToInputMedia(_ media: Media) -> Api.InputMedia? {
-    if let image = media as? TelegramMediaImage,
+    if let image = media as? PhnogramMediaImage,
        let reference = image.reference,
        case let .cloud(id, accessHash, maybeFileReference) = reference {
         let fileReference = maybeFileReference ?? Data()
         return .inputMediaPhoto(.init(flags: 0, id: .inputPhoto(.init(id: id, accessHash: accessHash, fileReference: Buffer(data: fileReference))), ttlSeconds: nil, video: nil))
-    } else if let file = media as? TelegramMediaFile,
+    } else if let file = media as? PhnogramMediaFile,
               let resource = file.resource as? CloudDocumentMediaResource {
         return .inputMediaDocument(.init(flags: 0, id: .inputDocument(.init(id: resource.fileId, accessHash: resource.accessHash, fileReference: Buffer(data: resource.fileReference ?? Data()))), videoCover: nil, videoTimestamp: nil, ttlSeconds: nil, query: nil))
-    } else if let map = media as? TelegramMediaMap {
+    } else if let map = media as? PhnogramMediaMap {
         var geoFlags: Int32 = 0
         if map.accuracyRadius != nil {
             geoFlags |= 1 << 0
@@ -24,7 +24,7 @@ func pollCloudMediaToInputMedia(_ media: Media) -> Api.InputMedia? {
         } else {
             return .inputMediaGeoPoint(.init(geoPoint: geoPoint))
         }
-    } else if let webpage = media as? TelegramMediaWebpage, let url = webpage.content.url {
+    } else if let webpage = media as? PhnogramMediaWebpage, let url = webpage.content.url {
         let flags: Int32 = 1 << 2
         return .inputMediaWebPage(.init(flags: flags, url: url))
     }
@@ -37,7 +37,7 @@ public enum RequestMessageSelectPollOptionError {
     case restrictedToSubscribers
 }
 
-func _internal_requestMessageSelectPollOption(account: Account, messageId: MessageId, opaqueIdentifiers: [Data]) -> Signal<TelegramMediaPoll?, RequestMessageSelectPollOptionError> {
+func _internal_requestMessageSelectPollOption(account: Account, messageId: MessageId, opaqueIdentifiers: [Data]) -> Signal<PhnogramMediaPoll?, RequestMessageSelectPollOptionError> {
     return account.postbox.loadedPeerWithId(messageId.peerId)
     |> take(1)
     |> castError(RequestMessageSelectPollOptionError.self)
@@ -50,9 +50,9 @@ func _internal_requestMessageSelectPollOption(account: Account, messageId: Messa
                 }
                 return .generic
             }
-            |> mapToSignal { result -> Signal<TelegramMediaPoll?, RequestMessageSelectPollOptionError> in
-                return account.postbox.transaction { transaction -> TelegramMediaPoll? in
-                    var resultPoll: TelegramMediaPoll?
+            |> mapToSignal { result -> Signal<PhnogramMediaPoll?, RequestMessageSelectPollOptionError> in
+                return account.postbox.transaction { transaction -> PhnogramMediaPoll? in
+                    var resultPoll: PhnogramMediaPoll?
                     switch result {
                     case let .updates(updatesData):
                         let updates = updatesData.updates
@@ -61,18 +61,18 @@ func _internal_requestMessageSelectPollOption(account: Account, messageId: Messa
                             case let .updateMessagePoll(updateMessagePollData):
                                 let (id, poll, results) = (updateMessagePollData.pollId, updateMessagePollData.poll, updateMessagePollData.results)
                                 let pollId = MediaId(namespace: Namespaces.Media.CloudPoll, id: id)
-                                resultPoll = transaction.getMedia(pollId) as? TelegramMediaPoll
+                                resultPoll = transaction.getMedia(pollId) as? PhnogramMediaPoll
                                 if let poll = poll {
                                     switch poll {
                                     case let .poll(pollData):
                                         let (flags, question, answers, closePeriod, closeDate, pollHash, countries) = (pollData.flags, pollData.question, pollData.answers, pollData.closePeriod, pollData.closeDate, pollData.hash, pollData.countriesIso2)
-                                        let publicity: TelegramMediaPollPublicity
+                                        let publicity: PhnogramMediaPollPublicity
                                         if (flags & (1 << 1)) != 0 {
                                             publicity = .public
                                         } else {
                                             publicity = .anonymous
                                         }
-                                        let kind: TelegramMediaPollKind
+                                        let kind: PhnogramMediaPollKind
                                         if (flags & (1 << 3)) != 0 {
                                             kind = .quiz(multipleAnswers: (flags & (1 << 2)) != 0)
                                         } else {
@@ -91,7 +91,7 @@ func _internal_requestMessageSelectPollOption(account: Account, messageId: Messa
                                             questionText = text
                                             questionEntities = messageTextEntitiesFromApiEntities(entities)
                                         }
-                                        resultPoll = TelegramMediaPoll(pollId: pollId, publicity: publicity, kind: kind, text: questionText, textEntities: questionEntities, options: answers.map(TelegramMediaPollOption.init(apiOption:)), correctAnswers: nil, results: TelegramMediaPollResults(apiResults: results), isClosed: (flags & (1 << 0)) != 0, deadlineTimeout: closePeriod, deadlineDate: closeDate, pollHash: pollHash, openAnswers: openAnswers, revotingDisabled: revotingDisabled, shuffleAnswers: shuffleAnswers, hideResultsUntilClose: hideResultsUntilClose, attachedMedia: resultPoll?.attachedMedia, restrictToSubscribers: restrictToSubscribers, countries: countries ?? [])
+                                        resultPoll = PhnogramMediaPoll(pollId: pollId, publicity: publicity, kind: kind, text: questionText, textEntities: questionEntities, options: answers.map(PhnogramMediaPollOption.init(apiOption:)), correctAnswers: nil, results: PhnogramMediaPollResults(apiResults: results), isClosed: (flags & (1 << 0)) != 0, deadlineTimeout: closePeriod, deadlineDate: closeDate, pollHash: pollHash, openAnswers: openAnswers, revotingDisabled: revotingDisabled, shuffleAnswers: shuffleAnswers, hideResultsUntilClose: hideResultsUntilClose, attachedMedia: resultPoll?.attachedMedia, restrictToSubscribers: restrictToSubscribers, countries: countries ?? [])
                                     }
                                 }
                                 
@@ -101,7 +101,7 @@ func _internal_requestMessageSelectPollOption(account: Account, messageId: Messa
                                     let flags = pollResultsData.flags
                                     resultsMin = (flags & (1 << 0)) != 0
                                 }
-                                resultPoll = resultPoll?.withUpdatedResults(TelegramMediaPollResults(apiResults: results), min: resultsMin)
+                                resultPoll = resultPoll?.withUpdatedResults(PhnogramMediaPollResults(apiResults: results), min: resultsMin)
                                 
                                 if let resultPoll = resultPoll {
                                     updateMessageMedia(transaction: transaction, id: pollId, media: resultPoll)
@@ -142,8 +142,8 @@ func _internal_addPollOption(account: Account, messageId: MessageId, text: Strin
             |> mapError { _ -> AddPollOptionError in
                 return .generic
             }
-            |> mapToSignal { result -> Signal<TelegramMediaPoll?, AddPollOptionError> in
-                return account.postbox.transaction { transaction -> TelegramMediaPoll? in
+            |> mapToSignal { result -> Signal<PhnogramMediaPoll?, AddPollOptionError> in
+                return account.postbox.transaction { transaction -> PhnogramMediaPoll? in
                     account.stateManager.addUpdates(result)
                     return nil
                 }
@@ -170,8 +170,8 @@ func _internal_deletePollOption(account: Account, messageId: MessageId, opaqueId
             |> mapError { _ -> DeletePollOptionError in
                 return .generic
             }
-            |> mapToSignal { result -> Signal<TelegramMediaPoll?, DeletePollOptionError> in
-                return account.postbox.transaction { transaction -> TelegramMediaPoll? in
+            |> mapToSignal { result -> Signal<PhnogramMediaPoll?, DeletePollOptionError> in
+                return account.postbox.transaction { transaction -> PhnogramMediaPoll? in
                     account.stateManager.addUpdates(result)
                     return nil
                 }
@@ -185,7 +185,7 @@ func _internal_deletePollOption(account: Account, messageId: MessageId, opaqueId
 }
 
 func _internal_requestClosePoll(postbox: Postbox, network: Network, stateManager: AccountStateManager, messageId: MessageId) -> Signal<Void, NoError> {
-    return postbox.transaction { transaction -> (TelegramMediaPoll, Api.InputPeer)? in
+    return postbox.transaction { transaction -> (PhnogramMediaPoll, Api.InputPeer)? in
         guard let inputPeer = transaction.getPeer(messageId.peerId).flatMap(apiInputPeer) else {
             return nil
         }
@@ -193,7 +193,7 @@ func _internal_requestClosePoll(postbox: Postbox, network: Network, stateManager
             return nil
         }
         for media in message.media {
-            if let poll = media as? TelegramMediaPoll {
+            if let poll = media as? PhnogramMediaPoll {
                 return (poll, inputPeer)
             }
         }
@@ -525,7 +525,7 @@ private final class PollResultsContextImpl {
     
     let state = Promise<PollResultsState>()
     
-    init(queue: Queue, account: Account, messageId: MessageId, poll: TelegramMediaPoll) {
+    init(queue: Queue, account: Account, messageId: MessageId, poll: PhnogramMediaPoll) {
         self.queue = queue
         
         for option in poll.options {
@@ -580,7 +580,7 @@ public final class PollResultsContext {
         }
     }
     
-    init(account: Account, messageId: MessageId, poll: TelegramMediaPoll) {
+    init(account: Account, messageId: MessageId, poll: PhnogramMediaPoll) {
         let queue = self.queue
         self.impl = QueueLocalObject(queue: queue, generate: {
             return PollResultsContextImpl(queue: queue, account: account, messageId: messageId, poll: poll)

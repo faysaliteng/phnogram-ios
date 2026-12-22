@@ -34,7 +34,7 @@ public final class EmojiKeyboardItemLayer: MultiAnimationRenderTarget {
         case locked
         case featured
         case text(String)
-        case customFile(TelegramMediaFile.Accessor)
+        case customFile(PhnogramMediaFile.Accessor)
     }
     
     public let item: EmojiPagerContentComponent.Item

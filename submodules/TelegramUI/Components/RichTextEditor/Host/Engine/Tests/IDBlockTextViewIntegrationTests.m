@@ -1767,7 +1767,7 @@ static BOOL IDFloatingReconstructionCycleIsQuiescent(NSDictionary *state,
 /// it — which works for every block but the last, where there is no following newline and the
 /// document's defaults stand in. A trailing empty line was therefore measured in the default font
 /// with its caret at the container's leading edge, whatever the line was going to be: in the
-/// Telegram composer, an empty quote attribution came out taller than a filled one and its cursor
+/// Phnogram composer, an empty quote attribution came out taller than a filled one and its cursor
 /// sat outside the quote bar.
 ///
 /// Asserted against a line that HAS the text rather than against constants, because the right answer
@@ -2410,7 +2410,7 @@ static BOOL IDFloatingReconstructionCycleIsQuiescent(NSDictionary *state,
 ///
 /// A sheet that dismisses on a downward pan recognises simultaneously with every other pan and
 /// decides by walking up to the nearest vertical scroll view, so a finger put down to catch a
-/// coasting run starts the dismiss instead of catching it (Telegram, K3, 2026-09-11). The run is not
+/// coasting run starts the dismiss instead of catching it (Phnogram, K3, 2026-09-11). The run is not
 /// in the touch's responder chain and cannot defend itself; the host does, and this is what it asks.
 - (void)testAHostCanAskWhetherAPlacedRunIsInFlight {
     IDBlockTextView *view = [self viewWithStrings:@[@"top", @"a", @"b"] frame:CGRectMake(0, 0, 320, 400)];
@@ -2642,7 +2642,7 @@ static BOOL IDFloatingReconstructionCycleIsQuiescent(NSDictionary *state,
 /// UIScrollView holds an out-of-range offset on purpose while it rubber-bands, and every scroll tick
 /// re-runs the pass (`scrollViewDidScroll:` marks the text view for layout). A pass that clamped the
 /// offset on every run cancelled the band one frame at a time — a run wider than the canvas never
-/// overscrolled at all (Telegram, K3, 2026-09-10). The pass owns the offset only when it changes the
+/// overscrolled at all (Phnogram, K3, 2026-09-10). The pass owns the offset only when it changes the
 /// run's geometry.
 - (void)testALayoutPassLeavesARubberBandedOffsetAloneUntilTheRunsGeometryChanges {
     IDBlockTextView *view = [self viewWithStrings:@[@"top", @"a", @"b", @"bottom"] frame:CGRectMake(0, 0, 320, 400)];

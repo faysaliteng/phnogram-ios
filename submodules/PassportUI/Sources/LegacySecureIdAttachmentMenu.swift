@@ -32,7 +32,7 @@ struct SecureIdRecognizedDocumentData {
     let expiryDate: Date?
 }
 
-func presentLegacySecureIdAttachmentMenu(context: AccountContext, present: @escaping (ViewController) -> Void, validLayout: ContainerViewLayout, type: SecureIdAttachmentMenuType, recognizeDocumentData: Bool, completion: @escaping ([TelegramMediaResource], SecureIdRecognizedDocumentData?) -> Void) {
+func presentLegacySecureIdAttachmentMenu(context: AccountContext, present: @escaping (ViewController) -> Void, validLayout: ContainerViewLayout, type: SecureIdAttachmentMenuType, recognizeDocumentData: Bool, completion: @escaping ([PhnogramMediaResource], SecureIdRecognizedDocumentData?) -> Void) {
     let presentationData = context.sharedContext.currentPresentationData.with { $0 }
     let legacyController = LegacyController(presentation: .custom, theme: presentationData.theme, initialLayout: validLayout)
     legacyController.statusBar.statusBarStyle = .Ignore
@@ -84,7 +84,7 @@ func presentLegacySecureIdAttachmentMenu(context: AccountContext, present: @esca
     }
 }
 
-func performSecureIdAttachmentUpload(context: AccountContext, present: @escaping (ViewController) -> Void, type: SecureIdAttachmentMenuType, recognizeDocumentData: Bool, resources: Signal<[TelegramMediaResource], NoError>, completion: @escaping ([TelegramMediaResource], SecureIdRecognizedDocumentData?) -> Void, completed: @escaping () -> Void) {
+func performSecureIdAttachmentUpload(context: AccountContext, present: @escaping (ViewController) -> Void, type: SecureIdAttachmentMenuType, recognizeDocumentData: Bool, resources: Signal<[PhnogramMediaResource], NoError>, completion: @escaping ([PhnogramMediaResource], SecureIdRecognizedDocumentData?) -> Void, completed: @escaping () -> Void) {
     let presentationData = context.sharedContext.currentPresentationData.with { $0 }
     let statusController = OverlayStatusController(theme: presentationData.theme, type: .loading(cancelled: nil))
     let statusDisposable = (Signal<Never, NoError> { subscriber in
@@ -97,12 +97,12 @@ func performSecureIdAttachmentUpload(context: AccountContext, present: @escaping
     |> delay(0.1, queue: .mainQueue())).start()
     
     let _ = (resources
-    |> mapToSignal { resources -> Signal<([TelegramMediaResource], SecureIdRecognizedDocumentData?), NoError> in
+    |> mapToSignal { resources -> Signal<([PhnogramMediaResource], SecureIdRecognizedDocumentData?), NoError> in
         switch type {
             case .generic, .idCard:
                 if recognizeDocumentData {
                     return recognizedResources(postbox: context.account.postbox, resources: resources, shouldBeDriversLicense: false)
-                        |> map { data -> ([TelegramMediaResource], SecureIdRecognizedDocumentData?) in
+                        |> map { data -> ([PhnogramMediaResource], SecureIdRecognizedDocumentData?) in
                             return (resources, data)
                     }
                 }
@@ -118,7 +118,7 @@ func performSecureIdAttachmentUpload(context: AccountContext, present: @escaping
     })
 }
 
-private func secureIdAttachmentResources(image: UIImage) -> [TelegramMediaResource] {
+private func secureIdAttachmentResources(image: UIImage) -> [PhnogramMediaResource] {
     let randomId = Int64.random(in: Int64.min ... Int64.max)
     let tempFilePath = NSTemporaryDirectory() + "\(randomId).jpeg"
     let scaledSize = image.size.aspectFitted(CGSize(width: 2048.0, height: 2048.0))
@@ -140,7 +140,7 @@ private enum AttachmentItem {
     case iCloud(URL)
 }
 
-private func processedLegacySecureIdAttachmentItems(signal: SSignal) -> Signal<[TelegramMediaResource], NoError> {
+private func processedLegacySecureIdAttachmentItems(signal: SSignal) -> Signal<[PhnogramMediaResource], NoError> {
     let nativeSignal = Signal<AttachmentItem?, NoError> { subscriber in
         let disposable = signal.start(next: { next in
             if let dict = next as? [String: Any], let image = dict["image"] as? UIImage {
@@ -178,15 +178,15 @@ private func processedLegacySecureIdAttachmentItems(signal: SSignal) -> Signal<[
                 }
         }
     }
-    |> map { image -> [TelegramMediaResource] in
+    |> map { image -> [PhnogramMediaResource] in
         guard let image = image else {
             return []
         }
         return secureIdAttachmentResources(image: image)
     }
 
-    let collectedItems: Signal<[TelegramMediaResource], NoError> = collectedSignal
-    |> reduceLeft(value: [] as [TelegramMediaResource], f: { (list: [TelegramMediaResource], rest: [TelegramMediaResource]) -> [TelegramMediaResource] in
+    let collectedItems: Signal<[PhnogramMediaResource], NoError> = collectedSignal
+    |> reduceLeft(value: [] as [PhnogramMediaResource], f: { (list: [PhnogramMediaResource], rest: [PhnogramMediaResource]) -> [PhnogramMediaResource] in
         var list = list
         list.append(contentsOf: rest)
         return list
@@ -194,7 +194,7 @@ private func processedLegacySecureIdAttachmentItems(signal: SSignal) -> Signal<[
     return collectedItems
 }
 
-private func recognizedResources(postbox: Postbox, resources: [TelegramMediaResource], shouldBeDriversLicense: Bool) -> Signal<SecureIdRecognizedDocumentData?, NoError> {
+private func recognizedResources(postbox: Postbox, resources: [PhnogramMediaResource], shouldBeDriversLicense: Bool) -> Signal<SecureIdRecognizedDocumentData?, NoError> {
     var signals: [Signal<SecureIdRecognizedDocumentData?, NoError>] = []
     for resource in resources {
         let image = Signal<UIImage?, NoError> { subscriber in

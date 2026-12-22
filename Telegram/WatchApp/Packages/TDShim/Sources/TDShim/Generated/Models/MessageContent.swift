@@ -211,13 +211,13 @@ public indirect enum MessageContent: Codable, Equatable, Hashable {
     /// A payment has been refunded
     case messagePaymentRefunded(MessagePaymentRefunded)
 
-    /// Telegram Premium was gifted to a user
+    /// Phnogram Premium was gifted to a user
     case messageGiftedPremium(MessageGiftedPremium)
 
-    /// A Telegram Premium gift code was created for the user
+    /// A Phnogram Premium gift code was created for the user
     case messagePremiumGiftCode(MessagePremiumGiftCode)
 
-    /// A giveaway was created for the chat. Use telegramPaymentPurposePremiumGiveaway, storePaymentPurposePremiumGiveaway, telegramPaymentPurposeStarGiveaway, or storePaymentPurposeStarGiveaway to create a giveaway
+    /// A giveaway was created for the chat. Use phnogramPaymentPurposePremiumGiveaway, storePaymentPurposePremiumGiveaway, phnogramPaymentPurposeStarGiveaway, or storePaymentPurposeStarGiveaway to create a giveaway
     case messageGiveawayCreated(MessageGiveawayCreated)
 
     /// A giveaway
@@ -229,13 +229,13 @@ public indirect enum MessageContent: Codable, Equatable, Hashable {
     /// A giveaway with public winners has been completed for the chat
     case messageGiveawayWinners(MessageGiveawayWinners)
 
-    /// Telegram Stars were gifted to a user
+    /// Phnogram Stars were gifted to a user
     case messageGiftedStars(MessageGiftedStars)
 
     /// Toncoins were gifted to a user
     case messageGiftedTon(MessageGiftedTon)
 
-    /// A Telegram Stars were received by the current user from a giveaway
+    /// A Phnogram Stars were received by the current user from a giveaway
     case messageGiveawayPrizeStars(MessageGiveawayPrizeStars)
 
     /// A regular gift was received or sent by the current user, or the current user was notified about a channel gift
@@ -283,7 +283,7 @@ public indirect enum MessageContent: Codable, Equatable, Hashable {
     /// A suggested post was refunded
     case messageSuggestedPostRefunded(MessageSuggestedPostRefunded)
 
-    /// A contact has registered with Telegram
+    /// A contact has registered with Phnogram
     case messageContactRegistered
 
     /// The current user shared users, which were requested by the bot
@@ -1107,7 +1107,7 @@ public struct MessagePaidMedia: Codable, Equatable, Hashable {
     /// True, if the caption must be shown above the media; otherwise, the caption must be shown below the media
     public let showCaptionAboveMedia: Bool
 
-    /// Number of Telegram Stars needed to buy access to the media in the message
+    /// Number of Phnogram Stars needed to buy access to the media in the message
     public let starCount: Int64
 
 
@@ -2206,8 +2206,8 @@ public struct MessagePaymentSuccessfulBot: Codable, Equatable, Hashable {
     /// Point in time (Unix timestamp) when the subscription will expire; 0 if unknown or the payment isn't recurring
     public let subscriptionUntilDate: Int
 
-    /// Telegram payment identifier
-    public let telegramPaymentChargeId: String
+    /// Phnogram payment identifier
+    public let phnogramPaymentChargeId: String
 
     /// Total price for the product, in the smallest units of the currency
     public let totalAmount: Int64
@@ -2222,7 +2222,7 @@ public struct MessagePaymentSuccessfulBot: Codable, Equatable, Hashable {
         providerPaymentChargeId: String,
         shippingOptionId: String,
         subscriptionUntilDate: Int,
-        telegramPaymentChargeId: String,
+        phnogramPaymentChargeId: String,
         totalAmount: Int64
     ) {
         self.currency = currency
@@ -2233,7 +2233,7 @@ public struct MessagePaymentSuccessfulBot: Codable, Equatable, Hashable {
         self.providerPaymentChargeId = providerPaymentChargeId
         self.shippingOptionId = shippingOptionId
         self.subscriptionUntilDate = subscriptionUntilDate
-        self.telegramPaymentChargeId = telegramPaymentChargeId
+        self.phnogramPaymentChargeId = phnogramPaymentChargeId
         self.totalAmount = totalAmount
     }
 }
@@ -2247,14 +2247,14 @@ public struct MessagePaymentRefunded: Codable, Equatable, Hashable {
     /// Invoice payload; only for bots
     public let invoicePayload: Data
 
-    /// Identifier of the previous owner of the Telegram Stars that refunds them
+    /// Identifier of the previous owner of the Phnogram Stars that refunds them
     public let ownerId: MessageSender
 
     /// Provider payment identifier
     public let providerPaymentChargeId: String
 
-    /// Telegram payment identifier
-    public let telegramPaymentChargeId: String
+    /// Phnogram payment identifier
+    public let phnogramPaymentChargeId: String
 
     /// Total price for the product, in the smallest units of the currency
     public let totalAmount: Int64
@@ -2265,19 +2265,19 @@ public struct MessagePaymentRefunded: Codable, Equatable, Hashable {
         invoicePayload: Data,
         ownerId: MessageSender,
         providerPaymentChargeId: String,
-        telegramPaymentChargeId: String,
+        phnogramPaymentChargeId: String,
         totalAmount: Int64
     ) {
         self.currency = currency
         self.invoicePayload = invoicePayload
         self.ownerId = ownerId
         self.providerPaymentChargeId = providerPaymentChargeId
-        self.telegramPaymentChargeId = telegramPaymentChargeId
+        self.phnogramPaymentChargeId = phnogramPaymentChargeId
         self.totalAmount = totalAmount
     }
 }
 
-/// Telegram Premium was gifted to a user
+/// Phnogram Premium was gifted to a user
 public struct MessageGiftedPremium: Codable, Equatable, Hashable {
 
     /// The paid amount, in the smallest units of the currency
@@ -2292,22 +2292,22 @@ public struct MessageGiftedPremium: Codable, Equatable, Hashable {
     /// Currency for the paid amount
     public let currency: String
 
-    /// Number of days the Telegram Premium subscription will be active
+    /// Number of days the Phnogram Premium subscription will be active
     public let dayCount: Int
 
-    /// The identifier of a user who gifted Telegram Premium; 0 if the gift was anonymous or is outgoing
+    /// The identifier of a user who gifted Phnogram Premium; 0 if the gift was anonymous or is outgoing
     public let gifterUserId: Int64
 
-    /// Number of months the Telegram Premium subscription will be active after code activation; 0 if the number of months isn't integer
+    /// Number of months the Phnogram Premium subscription will be active after code activation; 0 if the number of months isn't integer
     public let monthCount: Int
 
-    /// The identifier of a user who received Telegram Premium; 0 if the gift is incoming
+    /// The identifier of a user who received Phnogram Premium; 0 if the gift is incoming
     public let receiverUserId: Int64
 
     /// A sticker to be shown in the message; may be null if unknown
     public let sticker: Sticker?
 
-    /// Message added to the gifted Telegram Premium by the sender
+    /// Message added to the gifted Phnogram Premium by the sender
     public let text: FormattedText
 
 
@@ -2336,7 +2336,7 @@ public struct MessageGiftedPremium: Codable, Equatable, Hashable {
     }
 }
 
-/// A Telegram Premium gift code was created for the user
+/// A Phnogram Premium gift code was created for the user
 public struct MessagePremiumGiftCode: Codable, Equatable, Hashable {
 
     /// The paid amount, in the smallest units of the currency; 0 if unknown
@@ -2357,16 +2357,16 @@ public struct MessagePremiumGiftCode: Codable, Equatable, Hashable {
     /// Currency for the paid amount; empty if unknown
     public let currency: String
 
-    /// Number of days the Telegram Premium subscription will be active after code activation
+    /// Number of days the Phnogram Premium subscription will be active after code activation
     public let dayCount: Int
 
     /// True, if the gift code was created for a giveaway
     public let isFromGiveaway: Bool
 
-    /// True, if the winner for the corresponding Telegram Premium subscription wasn't chosen
+    /// True, if the winner for the corresponding Phnogram Premium subscription wasn't chosen
     public let isUnclaimed: Bool
 
-    /// Number of months the Telegram Premium subscription will be active after code activation; 0 if the number of months isn't integer
+    /// Number of months the Phnogram Premium subscription will be active after code activation; 0 if the number of months isn't integer
     public let monthCount: Int
 
     /// A sticker to be shown in the message; may be null if unknown
@@ -2405,10 +2405,10 @@ public struct MessagePremiumGiftCode: Codable, Equatable, Hashable {
     }
 }
 
-/// A giveaway was created for the chat. Use telegramPaymentPurposePremiumGiveaway, storePaymentPurposePremiumGiveaway, telegramPaymentPurposeStarGiveaway, or storePaymentPurposeStarGiveaway to create a giveaway
+/// A giveaway was created for the chat. Use phnogramPaymentPurposePremiumGiveaway, storePaymentPurposePremiumGiveaway, phnogramPaymentPurposeStarGiveaway, or storePaymentPurposeStarGiveaway to create a giveaway
 public struct MessageGiveawayCreated: Codable, Equatable, Hashable {
 
-    /// Number of Telegram Stars that will be shared by winners of the giveaway; 0 for Telegram Premium giveaways
+    /// Number of Phnogram Stars that will be shared by winners of the giveaway; 0 for Phnogram Premium giveaways
     public let starCount: Int64
 
 
@@ -2429,7 +2429,7 @@ public struct MessageGiveaway: Codable, Equatable, Hashable {
     /// A sticker to be shown in the message; may be null if unknown
     public let sticker: Sticker?
 
-    /// Number of users which will receive Telegram Premium subscription gift codes
+    /// Number of users which will receive Phnogram Premium subscription gift codes
     public let winnerCount: Int
 
 
@@ -2452,10 +2452,10 @@ public struct MessageGiveawayCompleted: Codable, Equatable, Hashable {
     /// Identifier of the message with the giveaway; may be 0 or an identifier of a deleted message
     public let giveawayMessageId: Int64
 
-    /// True, if the giveaway is a Telegram Star giveaway
+    /// True, if the giveaway is a Phnogram Star giveaway
     public let isStarGiveaway: Bool
 
-    /// Number of undistributed prizes; for Telegram Premium giveaways only
+    /// Number of undistributed prizes; for Phnogram Premium giveaways only
     public let unclaimedPrizeCount: Int
 
     /// Number of winners in the giveaway
@@ -2499,7 +2499,7 @@ public struct MessageGiveawayWinners: Codable, Equatable, Hashable {
     /// Additional description of the giveaway prize
     public let prizeDescription: String
 
-    /// Number of undistributed prizes; for Telegram Premium giveaways only
+    /// Number of undistributed prizes; for Phnogram Premium giveaways only
     public let unclaimedPrizeCount: Int
 
     /// True, if the giveaway was canceled and was fully refunded
@@ -2539,7 +2539,7 @@ public struct MessageGiveawayWinners: Codable, Equatable, Hashable {
     }
 }
 
-/// Telegram Stars were gifted to a user
+/// Phnogram Stars were gifted to a user
 public struct MessageGiftedStars: Codable, Equatable, Hashable {
 
     /// The paid amount, in the smallest units of the currency
@@ -2554,19 +2554,19 @@ public struct MessageGiftedStars: Codable, Equatable, Hashable {
     /// Currency for the paid amount
     public let currency: String
 
-    /// The identifier of a user who gifted Telegram Stars; 0 if the gift was anonymous or is outgoing
+    /// The identifier of a user who gifted Phnogram Stars; 0 if the gift was anonymous or is outgoing
     public let gifterUserId: Int64
 
-    /// The identifier of a user who received Telegram Stars; 0 if the gift is incoming
+    /// The identifier of a user who received Phnogram Stars; 0 if the gift is incoming
     public let receiverUserId: Int64
 
-    /// Number of Telegram Stars that were gifted
+    /// Number of Phnogram Stars that were gifted
     public let starCount: Int64
 
     /// A sticker to be shown in the message; may be null if unknown
     public let sticker: Sticker?
 
-    /// Identifier of the transaction for Telegram Stars purchase; for receiver only
+    /// Identifier of the transaction for Phnogram Stars purchase; for receiver only
     public let transactionId: String
 
 
@@ -2627,7 +2627,7 @@ public struct MessageGiftedTon: Codable, Equatable, Hashable {
     }
 }
 
-/// A Telegram Stars were received by the current user from a giveaway
+/// A Phnogram Stars were received by the current user from a giveaway
 public struct MessageGiveawayPrizeStars: Codable, Equatable, Hashable {
 
     /// Identifier of the supergroup or channel chat, which was automatically boosted by the winners of the giveaway
@@ -2636,16 +2636,16 @@ public struct MessageGiveawayPrizeStars: Codable, Equatable, Hashable {
     /// Identifier of the message with the giveaway in the boosted chat; may be 0 or an identifier of a deleted message
     public let giveawayMessageId: Int64
 
-    /// True, if the corresponding winner wasn't chosen and the Telegram Stars were received by the owner of the boosted chat
+    /// True, if the corresponding winner wasn't chosen and the Phnogram Stars were received by the owner of the boosted chat
     public let isUnclaimed: Bool
 
-    /// Number of Telegram Stars that were received
+    /// Number of Phnogram Stars that were received
     public let starCount: Int64
 
     /// A sticker to be shown in the message; may be null if unknown
     public let sticker: Sticker?
 
-    /// Identifier of the transaction for Telegram Stars credit
+    /// Identifier of the transaction for Phnogram Stars credit
     public let transactionId: String
 
 
@@ -2693,7 +2693,7 @@ public struct MessageGift: Codable, Equatable, Hashable {
     /// If non-empty, then the user can pay for an upgrade of the gift using buyGiftUpgrade
     public let prepaidUpgradeHash: String
 
-    /// Number of Telegram Stars that were paid by the sender for the ability to upgrade the gift
+    /// Number of Phnogram Stars that were paid by the sender for the ability to upgrade the gift
     public let prepaidUpgradeStarCount: Int64
 
     /// Unique identifier of the received gift for the current user; only for the receiver of the gift
@@ -2702,7 +2702,7 @@ public struct MessageGift: Codable, Equatable, Hashable {
     /// Receiver of the gift
     public let receiverId: MessageSender
 
-    /// Number of Telegram Stars that can be claimed by the receiver instead of the regular gift; 0 if the gift can't be sold by the receiver
+    /// Number of Phnogram Stars that can be claimed by the receiver instead of the regular gift; 0 if the gift can't be sold by the receiver
     public let sellStarCount: Int64
 
     /// Sender of the gift; may be null for outgoing messages about prepaid upgrade of gifts from unknown users
@@ -2717,7 +2717,7 @@ public struct MessageGift: Codable, Equatable, Hashable {
     /// Identifier of the corresponding upgraded gift; may be empty if unknown. Use getReceivedGift to get information about the gift
     public let upgradedReceivedGiftId: String
 
-    /// True, if the gift was converted to Telegram Stars; only for the receiver of the gift
+    /// True, if the gift was converted to Phnogram Stars; only for the receiver of the gift
     public let wasConverted: Bool
 
     /// True, if the gift was refunded and isn't available anymore
@@ -2779,7 +2779,7 @@ public struct MessageUpgradedGift: Codable, Equatable, Hashable {
     /// Point in time (Unix timestamp) when the gift can be used to craft another gift can be in the past; only for the receiver of the gift
     public let craftDate: Int
 
-    /// Number of Telegram Stars that must be paid to drop original details of the upgraded gift; 0 if not available; only for the receiver of the gift
+    /// Number of Phnogram Stars that must be paid to drop original details of the upgraded gift; 0 if not available; only for the receiver of the gift
     public let dropOriginalDetailsStarCount: Int64
 
     /// Point in time (Unix timestamp) when the gift can be transferred to the TON blockchain as an NFT; can be in the past; 0 if NFT export isn't possible; only for the receiver of the gift
@@ -2809,7 +2809,7 @@ public struct MessageUpgradedGift: Codable, Equatable, Hashable {
     /// Sender of the gift; may be null for anonymous gifts
     public let senderId: MessageSender?
 
-    /// Number of Telegram Stars that must be paid to transfer the upgraded gift; only for the receiver of the gift
+    /// Number of Phnogram Stars that must be paid to transfer the upgraded gift; only for the receiver of the gift
     public let transferStarCount: Int64
 
     /// True, if the gift has already been transferred to another owner; only for the receiver of the gift
@@ -2942,7 +2942,7 @@ public struct MessagePaidMessagesRefunded: Codable, Equatable, Hashable {
     /// The number of refunded messages
     public let messageCount: Int
 
-    /// The number of refunded Telegram Stars
+    /// The number of refunded Phnogram Stars
     public let starCount: Int64
 
 
@@ -2958,7 +2958,7 @@ public struct MessagePaidMessagesRefunded: Codable, Equatable, Hashable {
 /// A price for paid messages was changed in the supergroup chat
 public struct MessagePaidMessagePriceChanged: Codable, Equatable, Hashable {
 
-    /// The new number of Telegram Stars that must be paid by non-administrator users of the supergroup chat for each sent message
+    /// The new number of Phnogram Stars that must be paid by non-administrator users of the supergroup chat for each sent message
     public let paidMessageStarCount: Int64
 
 
@@ -2973,7 +2973,7 @@ public struct MessageDirectMessagePriceChanged: Codable, Equatable, Hashable {
     /// True, if direct messages group was enabled for the channel; false otherwise
     public let isEnabled: Bool
 
-    /// The new number of Telegram Stars that must be paid by non-administrator users of the channel chat for each message sent to the direct messages group; 0 if the direct messages group was disabled or the messages are free
+    /// The new number of Phnogram Stars that must be paid by non-administrator users of the channel chat for each message sent to the direct messages group; 0 if the direct messages group was disabled or the messages are free
     public let paidMessageStarCount: Int64
 
 
@@ -3094,7 +3094,7 @@ public struct MessageSuggestedPostDeclined: Codable, Equatable, Hashable {
 /// A suggested post was published for getOption("suggested_post_lifetime_min") seconds and payment for the post was received
 public struct MessageSuggestedPostPaid: Codable, Equatable, Hashable {
 
-    /// The amount of received Telegram Stars
+    /// The amount of received Phnogram Stars
     public let starAmount: StarAmount
 
     /// Identifier of the message with the suggested post; may be 0 or an identifier of a deleted message

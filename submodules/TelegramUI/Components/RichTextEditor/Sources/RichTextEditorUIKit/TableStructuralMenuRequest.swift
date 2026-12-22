@@ -4,7 +4,7 @@ import RichTextEditorCore
 
 /// A framework-agnostic description of the table row/column structural menu the editor wants shown.
 /// The editor hands this to its host (via `RichTextEditorView.onRequestTableStructuralMenu`); the host
-/// presents its own menu (a Telegram `ContextController`) however it sees fit. The editor owns WHAT the
+/// presents its own menu (a Phnogram `ContextController`) however it sees fit. The editor owns WHAT the
 /// menu contains (adapted to the table state); the host owns HOW it is presented (title strings, icons,
 /// styling, coordinate conversion). References only UIKit + Core — never ContextUI/Display.
 @available(iOS 13.0, *)

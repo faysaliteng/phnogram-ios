@@ -165,7 +165,7 @@ public final class PaneSearchContainerNode: ASDisplayNode, EntitySearchContainer
                     return nil
                 }
 
-                var maybeFile: TelegramMediaFile?
+                var maybeFile: PhnogramMediaFile?
                 if let item = item as? StickerPreviewPeekItem {
                     switch item {
                     case let .found(foundItem):

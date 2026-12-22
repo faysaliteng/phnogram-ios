@@ -3,7 +3,7 @@ import UIKit
 import RichTextInputDecObjC
 import RichTextInputDecUpstream
 
-/// PHASE 3 OF THE PORT — **who is the first responder, the engine or Telegram's host?**
+/// PHASE 3 OF THE PORT — **who is the first responder, the engine or Phnogram's host?**
 ///
 /// Phase 2 left all 15 `RichTextInputResponderBackend` requirements reporting a named contract
 /// violation, because answering any of them means settling that question first. This file settles
@@ -39,7 +39,7 @@ import RichTextInputDecUpstream
 /// gains or loses the role — `[self.id_interactionCapability setSelectionActive:visible:]`,
 /// `id_updateSelectionPresentation`, `id_cancelVerticalAutoscrollSession`
 /// (`IDBlockTextView.m:460-482`) — sits behind `IDBlockTextViewInternal.h` and private categories.
-/// A "Telegram-as-responder, engine driven" model would have to reproduce all of it on our side,
+/// A "Phnogram-as-responder, engine driven" model would have to reproduce all of it on our side,
 /// which is precisely the reconstruction (16 of 80 obligations) this port exists to delete.
 ///
 /// # What the model COSTS, measured — and why six members still report
@@ -109,7 +109,7 @@ extension IDUpstreamInputBackend {
     /// +Responder.swift`), and that is correct FOR LEGACY — its canvas consults nothing, and this
     /// measurement is EVIDENCE ABOUT `IDBlockTextView`, not evidence that `DocumentCanvasView`'s
     /// pre-seam behaviour was wrong. Reaching for it to change the shipping backend would be
-    /// misusing it. Copying the constant HERE, though, would have been a Telegram-side answer to a
+    /// misusing it. Copying the constant HERE, though, would have been a Phnogram-side answer to a
     /// question the engine already answers, i.e. the exact defect shape this port removes. It is
     /// forwarded instead, and it genuinely differs from `true`.
     var canBecomeFirstResponder: Bool {

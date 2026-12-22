@@ -26,7 +26,7 @@ public final class WalletGiftStickerMedia {
     private let modelDisposable = MetaDisposable()
     private let patternDisposable = MetaDisposable()
     private var renderRequested: Bool
-    private var pendingModel: TelegramMediaFile?
+    private var pendingModel: PhnogramMediaFile?
     private var loadedModelId: String?
     private var requestedPattern: Data?
     private var player: AnimationCacheItem?
@@ -119,7 +119,7 @@ public final class WalletGiftStickerMedia {
         }
     }
 
-    private func setModel(_ file: TelegramMediaFile) {
+    private func setModel(_ file: PhnogramMediaFile) {
         self.modelFile = Self.encodeFile(file)
         self.pendingModel = file
         let id = file.resource.id.stringRepresentation
@@ -252,7 +252,7 @@ public final class WalletGiftStickerMedia {
         var seen = Set<String>()
         for sticker in card.stickers {
             for attribute in sticker.nft.gift?.attributes ?? [] {
-                let file: TelegramMediaFile
+                let file: PhnogramMediaFile
                 let side: Int
                 let keyframeOnly: Bool
                 switch attribute {
@@ -283,14 +283,14 @@ public final class WalletGiftStickerMedia {
         return disposables
     }
 
-    private static func decodeFile(_ data: Data?) -> TelegramMediaFile? {
+    private static func decodeFile(_ data: Data?) -> PhnogramMediaFile? {
         guard let data else {
             return nil
         }
-        return EnginePostboxDecoder(buffer: EngineMemoryBuffer(data: data)).decodeRootObject() as? TelegramMediaFile
+        return EnginePostboxDecoder(buffer: EngineMemoryBuffer(data: data)).decodeRootObject() as? PhnogramMediaFile
     }
 
-    private static func encodeFile(_ file: TelegramMediaFile) -> Data {
+    private static func encodeFile(_ file: PhnogramMediaFile) -> Data {
         let encoder = EnginePostboxEncoder()
         encoder.encodeRootObject(file)
         return encoder.makeData()

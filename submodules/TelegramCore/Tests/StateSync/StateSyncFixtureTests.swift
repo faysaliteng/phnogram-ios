@@ -33,8 +33,8 @@ final class StateSyncFixtureTests: XCTestCase {
 
         XCTAssertEqual(self.fixture.accountState()?.state, state)
         XCTAssertEqual(self.fixture.accountState()?.peerId, StateSyncFixture.accountPeerId)
-        XCTAssertTrue(self.fixture.peer(StateSyncFixture.accountPeerId) is TelegramUser)
-        XCTAssertEqual((self.fixture.peer(channelId) as? TelegramChannel)?.participationStatus, .member)
+        XCTAssertTrue(self.fixture.peer(StateSyncFixture.accountPeerId) is PhnogramUser)
+        XCTAssertEqual((self.fixture.peer(channelId) as? PhnogramChannel)?.participationStatus, .member)
         XCTAssertEqual(self.fixture.channelState(channelId), channelState)
         XCTAssertEqual(self.fixture.message(MessageId(peerId: channelId, namespace: Namespaces.Message.Cloud, id: 10))?.text, "hello")
         XCTAssertNotNil(self.fixture.combinedReadState(channelId))

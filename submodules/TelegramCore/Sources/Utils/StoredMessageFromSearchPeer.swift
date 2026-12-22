@@ -9,7 +9,7 @@ public func _internal_storedMessageFromSearchPeer(postbox: Postbox, peer: Engine
                 return updatedPeer
             })
         }
-        if let group = transaction.getPeer(peer.id) as? TelegramGroup, let migrationReference = group.migrationReference {
+        if let group = transaction.getPeer(peer.id) as? PhnogramGroup, let migrationReference = group.migrationReference {
             if let migrationPeer = transaction.getPeer(migrationReference.peerId) {
                 return EnginePeer(migrationPeer)
             } else {

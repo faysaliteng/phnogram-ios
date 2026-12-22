@@ -11,7 +11,7 @@ import TelegramCore
 /// as chat media's overlays do (`ChatMessageInteractiveMediaNode.updateIsHidden`).
 final class InstantPageV2SlideshowPageControlTests: XCTestCase {
     private func media(index: Int, id: Int64) -> InstantPageMedia {
-        let image = TelegramMediaImage(
+        let image = PhnogramMediaImage(
             imageId: EngineMedia.Id(namespace: Namespaces.Media.CloudImage, id: id),
             representations: [],
             immediateThumbnailData: nil,

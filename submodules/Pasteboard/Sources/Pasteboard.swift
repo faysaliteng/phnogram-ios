@@ -313,7 +313,7 @@ public func storeMessageTextInPasteboard(_ text: String, entities: [MessageTextE
     
     if let entities = entities {
         items[UTType.rtf.identifier] = rtfStringWithAppliedEntities(text, entities: entities)
-        items["private.telegramtext"] = appSpecificStringWithAppliedEntities(text, entities: entities)
+        items["private.phnogramtext"] = appSpecificStringWithAppliedEntities(text, entities: entities)
     }
     UIPasteboard.general.items = [items]
 }

@@ -64,7 +64,7 @@ func buildInstantPage(from blocks: [Block], media: [String: EngineMedia]) -> Ins
             } else if let resolved = media[mediaBlock.mediaID] {
                 switch mediaBlock.kind {
                 case .image, .video, .audio, .document:
-                    // Media.id is optional on the protocol; real TelegramMedia* image/video/audio/document
+                    // Media.id is optional on the protocol; real PhnogramMedia* image/video/audio/document
                     // always return non-nil.
                     if let mediaId = resolved.id {
                         pageMedia[mediaId] = resolved // idempotent if the same mediaID appears in multiple blocks
@@ -86,7 +86,7 @@ func buildInstantPage(from blocks: [Block], media: [String: EngineMedia]) -> Ins
                         }
                     }
                 case .location:
-                    // A location resolves to a `TelegramMediaMap` (id-less); emit a `.map` block with the coordinates
+                    // A location resolves to a `PhnogramMediaMap` (id-less); emit a `.map` block with the coordinates
                     // inline. No `pageMedia` entry (the block carries no MediaId). See ChatInputContentInstantPage.
                     if case let .geo(map) = resolved {
                         let dimensions: PixelDimensions

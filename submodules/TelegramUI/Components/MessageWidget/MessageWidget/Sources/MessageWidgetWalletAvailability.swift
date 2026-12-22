@@ -1,7 +1,7 @@
 import Foundation
 
 /// Whether this client has Gram Wallet for an account's user (widget-sandbox v0.5.0, sdk-v1 §5.13: the context's
-/// `wallet`, so a widget gets `TelegramWidget.wallet`). It is all three at once: the app configuration's
+/// `wallet`, so a widget gets `PhnogramWidget.wallet`). It is all three at once: the app configuration's
 /// `wallet_available`, a wallet context (the main app only), and a wallet this device can sign for. The last is the
 /// user's decision of 2026-10-30, a divergence from §5.13: no wallet, or one whose key is not on this device, is no
 /// wallet for widgets, so a widget never makes the server create one.

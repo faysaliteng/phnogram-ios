@@ -4,9 +4,9 @@ import TelegramApi
 @testable import TelegramCore
 
 final class NonMemberChannelReadStateTests: XCTestCase {
-    private func channel(_ participationStatus: TelegramChannelParticipationStatus, isBroadcast: Bool = true, flags: TelegramChannelFlags = []) -> TelegramChannel {
-        let info: TelegramChannelInfo = isBroadcast ? .broadcast(TelegramChannelBroadcastInfo(flags: [])) : .group(TelegramChannelGroupInfo(flags: []))
-        return TelegramChannel(id: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(1234)), accessHash: nil, title: "Channel", username: nil, photo: [], creationDate: 0, version: 0, participationStatus: participationStatus, info: info, flags: flags, restrictionInfo: nil, adminRights: nil, bannedRights: nil, defaultBannedRights: nil, usernames: [], storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, emojiStatus: nil, approximateBoostLevel: nil, subscriptionUntilDate: nil, verificationIconFileId: nil, sendPaidMessageStars: nil, linkedMonoforumId: nil)
+    private func channel(_ participationStatus: PhnogramChannelParticipationStatus, isBroadcast: Bool = true, flags: PhnogramChannelFlags = []) -> PhnogramChannel {
+        let info: PhnogramChannelInfo = isBroadcast ? .broadcast(PhnogramChannelBroadcastInfo(flags: [])) : .group(PhnogramChannelGroupInfo(flags: []))
+        return PhnogramChannel(id: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(1234)), accessHash: nil, title: "Channel", username: nil, photo: [], creationDate: 0, version: 0, participationStatus: participationStatus, info: info, flags: flags, restrictionInfo: nil, adminRights: nil, bannedRights: nil, defaultBannedRights: nil, usernames: [], storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, emojiStatus: nil, approximateBoostLevel: nil, subscriptionUntilDate: nil, verificationIconFileId: nil, sendPaidMessageStars: nil, linkedMonoforumId: nil)
     }
 
     private let legacyReset: PeerReadState = .idBased(maxIncomingReadId: 1, maxOutgoingReadId: 1, maxKnownId: 1, count: 0, markedUnread: false)
@@ -33,7 +33,7 @@ final class NonMemberChannelReadStateTests: XCTestCase {
 
     /// Basic groups (and users, secret chats) are not channels: unaffected even when left.
     func testOtherPeerKindsKeepReadState() {
-        let group = TelegramGroup(id: PeerId(namespace: Namespaces.Peer.CloudGroup, id: PeerId.Id._internalFromInt64Value(1)), title: "G", photo: [], participantCount: 1, role: .member, membership: .Left, flags: [], defaultBannedRights: nil, migrationReference: nil, creationDate: 0, version: 0)
+        let group = PhnogramGroup(id: PeerId(namespace: Namespaces.Peer.CloudGroup, id: PeerId.Id._internalFromInt64Value(1)), title: "G", photo: [], participantCount: 1, role: .member, membership: .Left, flags: [], defaultBannedRights: nil, migrationReference: nil, creationDate: 0, version: 0)
         XCTAssertTrue(peerKeepsReadState(group))
     }
 
@@ -124,7 +124,7 @@ final class NonMemberChannelReadStateTests: XCTestCase {
         XCTAssertFalse(channelJoinNeedsServerReadState(previous: self.channel(.member), updated: self.channel(.member)))
         XCTAssertFalse(channelJoinNeedsServerReadState(previous: self.channel(.member), updated: self.channel(.left)))
         XCTAssertFalse(channelJoinNeedsServerReadState(previous: self.channel(.left), updated: self.channel(.left)))
-        let group = TelegramGroup(id: PeerId(namespace: Namespaces.Peer.CloudGroup, id: PeerId.Id._internalFromInt64Value(1)), title: "G", photo: [], participantCount: 1, role: .member, membership: .Member, flags: [], defaultBannedRights: nil, migrationReference: nil, creationDate: 0, version: 0)
+        let group = PhnogramGroup(id: PeerId(namespace: Namespaces.Peer.CloudGroup, id: PeerId.Id._internalFromInt64Value(1)), title: "G", photo: [], participantCount: 1, role: .member, membership: .Member, flags: [], defaultBannedRights: nil, migrationReference: nil, creationDate: 0, version: 0)
         XCTAssertFalse(channelJoinNeedsServerReadState(previous: group, updated: group))
     }
 

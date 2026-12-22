@@ -370,14 +370,14 @@ class BackendSemanticContractCases: XCTestCase {
 
     // `test_notEditableRejectsInsertText` — the brief's third Step-5 case — is DELIBERATELY NOT
     // added here. `canvas.editPolicy` IS settable directly and both backends' production
-    // `lifecycleClient` reads it (`TelegramLifecycleInputClient.editPolicy { canvas.editPolicy }`,
+    // `lifecycleClient` reads it (`PhnogramLifecycleInputClient.editPolicy { canvas.editPolicy }`,
     // constructed once in `DocumentCanvasView.init` regardless of which backend attaches), which
     // made it look like a genuine, backend-agnostic gate — but a real red run against
     // `LegacyBackendSemanticTests` disproved that: `LegacyRichTextInputBackend.insertText(_:)` is,
     // since deviation D35, a PLAIN forward to `legacyCanvas?.legacyInsertText(text)`
     // (`LegacyRichTextInputBackend+Insertion.swift`) that consults `editPolicy`/`isEditable`
     // NOWHERE in its reachable body (grepped: zero hits in `DocumentCanvasView+UITextInput.swift`).
-    // `TelegramDocumentInputClient.prepareMutation`'s own `guard canvas.editPolicy.isEditable`
+    // `PhnogramDocumentInputClient.prepareMutation`'s own `guard canvas.editPolicy.isEditable`
     // gate — where the assertion's author expected the check to live — is reached only by the ID
     // backend's two-phase mutation transactions (`deleteBackward`/`setMarkedText`), never by
     // Legacy's structural `insertText`; `BackendEditPolicyTests`' OWN pre-existing

@@ -299,7 +299,7 @@ final class TDClient {
     private static let kStuckLoggingOutTimeout: TimeInterval = 15
 
     /// Recovery for the "TDLib is stuck on .loggingOut forever" failure mode
-    /// we hit when Telegram's backend force-terminates the session unilaterally
+    /// we hit when Phnogram's backend force-terminates the session unilaterally
     /// (e.g. anti-third-party-client heuristic kicks in). The local db is left
     /// marked "logging out, please confirm with server" but the corresponding
     /// auth_key is already gone server-side, so every reconnect to the home DC

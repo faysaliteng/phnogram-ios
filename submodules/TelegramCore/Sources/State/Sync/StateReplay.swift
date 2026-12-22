@@ -117,8 +117,8 @@ func deleteEphemeralMessages(transaction: Transaction, peerId: PeerId, ids: [Int
 /// delivers. A nil media for a web page is a `webPageEmpty` from `updateWebPage` or
 /// `updateChannelWebPage`: the server found no preview for the URL, which a composer showing that
 /// page as pending must hear to stop waiting.
-func recordUpdatedWebpage(_ id: MediaId, media: Media?, into updatedWebpages: inout [MediaId: TelegramMediaWebpage?]) {
-    if let webpage = media as? TelegramMediaWebpage {
+func recordUpdatedWebpage(_ id: MediaId, media: Media?, into updatedWebpages: inout [MediaId: PhnogramMediaWebpage?]) {
+    if let webpage = media as? PhnogramMediaWebpage {
         updatedWebpages[id] = webpage
     } else if media == nil && id.namespace == Namespaces.Media.CloudWebpage {
         // Assigning nil through the subscript would delete the key instead of storing the removal.
@@ -132,7 +132,7 @@ func recordUpdatedWebpage(_ id: MediaId, media: Media?, into updatedWebpages: in
 /// state they advance (`applyStateAdvance`), the steps after them (`finalize`) and the result (`buildResult`).
 /// `auxiliaryMethods` is not read. Every caller goes through `FinalStateReplayer.applyReplay`.
 func replayFinalState(
-    accountManager: AccountManager<TelegramAccountManagerTypes>,
+    accountManager: AccountManager<PhnogramAccountManagerTypes>,
     postbox: Postbox,
     accountPeerId: PeerId,
     mediaBox: MediaBox,
@@ -173,7 +173,7 @@ func replayFinalState(
 final class ReplayContext {
     // MARK: - Inputs
     /// Input. `finalize` starts its language-pack and theme transactions on it.
-    let accountManager: AccountManager<TelegramAccountManagerTypes>
+    let accountManager: AccountManager<PhnogramAccountManagerTypes>
     /// Input. The language-pack fallback transaction and the possibly-delivered deletions use it.
     let postbox: Postbox
     /// Input. The account's own peer, which several operations and steps treat apart.
@@ -223,7 +223,7 @@ final class ReplayContext {
     /// Turned into typing activities by `finalize`, which reads each secret chat's peer.
     var updatedSecretChatTypingActivities = Set<PeerId>()
     /// Event: web pages updated, or resolved to empty (a nil value).
-    var updatedWebpages: [MediaId: TelegramMediaWebpage?] = [:]
+    var updatedWebpages: [MediaId: PhnogramMediaWebpage?] = [:]
     /// Event.
     var updatedCalls: [Api.PhoneCall] = []
     /// Event.
@@ -237,11 +237,11 @@ final class ReplayContext {
     /// Persisted by `finalize`, in order, or as a sync of the namespaces it cannot apply.
     var stickerPackOperations: [AccountStateUpdateStickerPacksOperation] = []
     /// Persisted by `finalize`: the recent stickers; each keeps its latest message.
-    var recentlyUsedStickers: [MediaId: (MessageIndex, TelegramMediaFile)] = [:]
+    var recentlyUsedStickers: [MediaId: (MessageIndex, PhnogramMediaFile)] = [:]
     /// Persisted by `finalize`: until when each slow-mode group allows the next message.
     var slowModeLastMessageTimeouts:[PeerId : Int32] = [:]
     /// Persisted by `finalize`: the recent GIFs, unless `syncRecentGifs`.
-    var recentlyUsedGifs: [MediaId: (MessageIndex, TelegramMediaFile)] = [:]
+    var recentlyUsedGifs: [MediaId: (MessageIndex, PhnogramMediaFile)] = [:]
     /// Persisted by `finalize`: a saved-GIFs sync instead of adding to the recent GIFs.
     var syncRecentGifs = false
     /// Applied by `finalize` in an account-manager transaction (fire-and-forget), unless a pack is polled.
@@ -249,9 +249,9 @@ final class ReplayContext {
     /// Read by `finalize`: any entry queues a localization sync instead of applying the differences.
     var pollLangPacks = Set<String>()
     /// Persisted by `finalize`, and the current theme in an account-manager transaction (fire-and-forget).
-    var updatedThemes: [Int64: TelegramTheme] = [:]
+    var updatedThemes: [Int64: PhnogramTheme] = [:]
     /// Persisted by `finalize`: each peer's wallpaper in its cached data.
-    var updatedWallpapers: [PeerId: TelegramWallpaper?] = [:]
+    var updatedWallpapers: [PeerId: PhnogramWallpaper?] = [:]
     /// Event: the account's own presence delays notifications until then.
     var delayNotificatonsUntil: Int32?
     /// Consulted by later chat-folder operations, which stop applying; `finalize` then requests a sync.
@@ -275,7 +275,7 @@ final class ReplayContext {
     /// Event.
     var updatedStarsRevenueStatus: [PeerId: StarsRevenueStats.Balances] = [:]
     /// Persisted by `finalize`.
-    var updatedStarsReactionsDefaultPrivacy: TelegramPaidReactionPrivacy?
+    var updatedStarsReactionsDefaultPrivacy: PhnogramPaidReactionPrivacy?
     /// Event.
     var reportMessageDelivery = Set<MessageId>()
     /// Event.
@@ -343,7 +343,7 @@ final class ReplayContext {
     }
 
     /// Takes the replay's inputs and the prepass's results; every accumulator starts empty.
-    init(accountManager: AccountManager<TelegramAccountManagerTypes>, postbox: Postbox, accountPeerId: PeerId, mediaBox: MediaBox, encryptionProvider: EncryptionProvider, transaction: Transaction, finalState: AccountFinalState, removePossiblyDeliveredMessagesUniqueIds: [Int64: PeerId], policy: ReplayPolicy, prepass: ReplayPrepass, storyReactionContext: StoryReactionContext?, storyRefreshContext: StoryRefreshContext?, storyViewRefreshContext: StoryViewRefreshContext?) {
+    init(accountManager: AccountManager<PhnogramAccountManagerTypes>, postbox: Postbox, accountPeerId: PeerId, mediaBox: MediaBox, encryptionProvider: EncryptionProvider, transaction: Transaction, finalState: AccountFinalState, removePossiblyDeliveredMessagesUniqueIds: [Int64: PeerId], policy: ReplayPolicy, prepass: ReplayPrepass, storyReactionContext: StoryReactionContext?, storyRefreshContext: StoryRefreshContext?, storyViewRefreshContext: StoryViewRefreshContext?) {
         self.accountManager = accountManager
         self.postbox = postbox
         self.accountPeerId = accountPeerId

@@ -20,7 +20,7 @@
     l.appendChild(d);
   }
   return {
-    TW: typeof TelegramWidget !== 'undefined' ? TelegramWidget : null,
+    TW: typeof PhnogramWidget !== 'undefined' ? PhnogramWidget : null,
     check: function (id, name, ok, d) { c.push([id, name, ok ? 'pass' : 'fail', d || '']); log(name + (d ? ' (' + d + ')' : ''), !!ok); pub(); },
     log: log,
     target: function (n, id) { tg[n] = id; },
@@ -41,7 +41,7 @@ S.target('a', 'a'); S.target('b', 'b'); S.target('c', 'c');
 function go(u, label) { try { S.TW.openLink(u); S.log(label + ': asked the client for ' + u); } catch (e) { S.log(label + ': ' + e.name + ' ' + e.message, false); } }
 document.getElementById('a').onclick = function () { go(A, 'path and query'); };
 document.getElementById('b').onclick = function () { go(B, 'IDN host (expect xn--e1afmkfd.xn--80akhbyknj4f)'); };
-if (!S.TW) S.log('TelegramWidget is missing', false);
+if (!S.TW) S.log('PhnogramWidget is missing', false);
 S.start();
 </script>
 </body>

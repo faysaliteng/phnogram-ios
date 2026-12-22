@@ -11,7 +11,7 @@ func walletTonConnectRequestRoute(message: EngineMessage, accountPeerId: EngineP
         return nil
     }
     for media in message.media {
-        if let action = media as? TelegramMediaAction,
+        if let action = media as? PhnogramMediaAction,
            case let .walletTonConnectRequest(flags, sessionId, expires, topic, traceId, dappName) = action.action {
             return WalletTonConnectRequestMessage(messageId: message.id, flags: flags, sessionId: sessionId,
                 expires: expires, topic: topic, traceId: traceId, dappName: dappName)

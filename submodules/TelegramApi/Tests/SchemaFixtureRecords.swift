@@ -27,7 +27,7 @@ private final class LogCapture {
 private let logCapture = LogCapture()
 
 private func capturingLogs<R>(_ body: () -> R) -> (R, [String]) {
-    setTelegramApiLogger { line in logCapture.append(line) }
+    setPhnogramApiLogger { line in logCapture.append(line) }
     _ = logCapture.take()
     let result = body()
     return (result, logCapture.take())

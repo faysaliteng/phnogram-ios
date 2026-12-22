@@ -285,7 +285,7 @@ static id TGThunk_selectionContainerView(id self, SEL _cmd) {
 // `setContinuousSpellCheckingEnabled:`/`isContinuousSpellCheckingEnabled` is one of the 47
 // resolver-validated `incomingCallbacks` rows (the manifest's OWN `checking` capability group
 // names two members with these EXACT selectors, but on class `UITextInputController` with
-// `direction: outgoing` — i.e. calls TELEGRAM makes OUT to the kernel's real `activeController`,
+// `direction: outgoing` — i.e. calls PHNOGRAM makes OUT to the kernel's real `activeController`,
 // never something the kernel calls IN on us). So, like C6/C7/C12's own non-certified additions,
 // these are a documented, best-effort reconstruction — see DIVERGENCES.md entry 14 for the full
 // design-decision writeup, including why the setter ALSO reaches the kernel's outgoing capability

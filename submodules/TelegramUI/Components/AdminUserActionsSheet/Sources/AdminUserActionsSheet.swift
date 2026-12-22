@@ -63,7 +63,7 @@ private struct ParticipantRight: OptionSet {
     static let changeInfo = ParticipantRight(rawValue: 1 << 4)
 }
 
-private func rightsFromBannedRights(_ rights: TelegramChatBannedRightsFlags) -> (participantRights: ParticipantRight, mediaRights: MediaRight) {
+private func rightsFromBannedRights(_ rights: PhnogramChatBannedRightsFlags) -> (participantRights: ParticipantRight, mediaRights: MediaRight) {
     var participantResult: ParticipantRight = [
         .sendMessages,
         .addMembers,
@@ -127,8 +127,8 @@ private func rightsFromBannedRights(_ rights: TelegramChatBannedRightsFlags) -> 
     return (participantResult, mediaResult)
 }
 
-private func rightFlagsFromRights(participantRights: ParticipantRight, mediaRights: MediaRight) -> TelegramChatBannedRightsFlags {
-    var result: TelegramChatBannedRightsFlags = []
+private func rightFlagsFromRights(participantRights: ParticipantRight, mediaRights: MediaRight) -> PhnogramChatBannedRightsFlags {
+    var result: PhnogramChatBannedRightsFlags = []
     
     if !participantRights.contains(.sendMessages) {
         result.insert(.banSendText)
@@ -1183,7 +1183,7 @@ private final class AdminUserActionsSheetComponent: Component {
             self.banFromCommunity = false
 
             let signal = combineLatest(
-                component.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: communityId)),
+                component.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: communityId)),
                 component.context.engine.peers.fetchChannelParticipant(peerId: communityId, participantId: participantId),
                 component.context.engine.peers.communityParticipantJoinedChats(communityId: communityId, participantId: participantId)
             )
@@ -1192,7 +1192,7 @@ private final class AdminUserActionsSheetComponent: Component {
                     return .single((communityPeer, participant, joinedChats, [:]))
                 }
                 return component.context.engine.data.get(EngineDataMap(
-                    joinedChats.creatorChatIds.map(TelegramEngine.EngineData.Item.Peer.ParticipantCount.init)
+                    joinedChats.creatorChatIds.map(PhnogramEngine.EngineData.Item.Peer.ParticipantCount.init)
                 ))
                 |> map { participantCountMap -> (EnginePeer?, ChannelParticipant?, CommunityParticipantJoinedChats, [EnginePeer.Id: Int32]) in
                     var participantCounts: [EnginePeer.Id: Int32] = [:]
@@ -1260,7 +1260,7 @@ private final class AdminUserActionsSheetComponent: Component {
             var deleteAllFromPeers: [EnginePeer.Id] = []
             var deleteAllReactionsFromPeers: [EnginePeer.Id] = []
             var banPeers: [EnginePeer.Id] = []
-            var updateBannedRights: [EnginePeer.Id: TelegramChatBannedRights] = [:]
+            var updateBannedRights: [EnginePeer.Id: PhnogramChatBannedRights] = [:]
             
             for id in self.optionReportSelectedPeers.sorted() {
                 reportSpamPeers.append(id)
@@ -1279,7 +1279,7 @@ private final class AdminUserActionsSheetComponent: Component {
                 }
             } else {
                 let banFlags = rightFlagsFromRights(participantRights: self.participantRights, mediaRights: self.mediaRights)
-                let bannedRights = TelegramChatBannedRights(flags: banFlags, untilDate: Int32.max)
+                let bannedRights = PhnogramChatBannedRights(flags: banFlags, untilDate: Int32.max)
                 for id in self.optionBanSelectedPeers.sorted() {
                     updateBannedRights[id] = bannedRights
                 }
@@ -1859,10 +1859,10 @@ public class AdminUserActionsSheet: ViewControllerComponentContainer {
         public let deleteAllFromPeers: [EnginePeer.Id]
         public let deleteAllReactionsFromPeers: [EnginePeer.Id]
         public let banPeers: [EnginePeer.Id]
-        public let updateBannedRights: [EnginePeer.Id: TelegramChatBannedRights]
+        public let updateBannedRights: [EnginePeer.Id: PhnogramChatBannedRights]
         public let banFromCommunity: CommunityBanResult?
         
-        init(reportSpamPeers: [EnginePeer.Id], deleteAllFromPeers: [EnginePeer.Id], deleteAllReactionsFromPeers: [EnginePeer.Id], banPeers: [EnginePeer.Id], updateBannedRights: [EnginePeer.Id: TelegramChatBannedRights], banFromCommunity: CommunityBanResult?) {
+        init(reportSpamPeers: [EnginePeer.Id], deleteAllFromPeers: [EnginePeer.Id], deleteAllReactionsFromPeers: [EnginePeer.Id], banPeers: [EnginePeer.Id], updateBannedRights: [EnginePeer.Id: PhnogramChatBannedRights], banFromCommunity: CommunityBanResult?) {
             self.reportSpamPeers = reportSpamPeers
             self.deleteAllFromPeers = deleteAllFromPeers
             self.deleteAllReactionsFromPeers = deleteAllReactionsFromPeers

@@ -9,7 +9,7 @@ import ChatMessageItemCommon
 import ChatMessageAttachedContentNode
 
 public final class ChatMessageGameBubbleContentNode: ChatMessageBubbleContentNode {
-    private var game: TelegramMediaGame?
+    private var game: PhnogramMediaGame?
     
     private let contentNode: ChatMessageAttachedContentNode
     
@@ -47,11 +47,11 @@ public final class ChatMessageGameBubbleContentNode: ChatMessageBubbleContentNod
         let contentNodeLayout = self.contentNode.asyncLayout()
         
         return { [weak self] item, layoutConstants, preparePosition, _, constrainedSize, _ in
-            var game: TelegramMediaGame?
+            var game: PhnogramMediaGame?
             var messageEntities: [MessageTextEntity]?
             
             for media in item.message.media {
-                if let media = media as? TelegramMediaGame {
+                if let media = media as? PhnogramMediaGame {
                     game = media
                     break
                 }

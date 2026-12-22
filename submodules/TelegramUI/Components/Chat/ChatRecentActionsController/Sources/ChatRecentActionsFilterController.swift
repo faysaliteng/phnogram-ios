@@ -438,7 +438,7 @@ public func channelRecentActionsFilterController(context: AccountContext, update
     let antiSpamBotConfiguration = AntiSpamBotConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 })
     let antiSpamBotPeerPromise = Promise<RenderedChannelParticipant?>(nil)
     if let antiSpamBotId = antiSpamBotConfiguration.antiSpamBotId {
-        antiSpamBotPeerPromise.set(context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: antiSpamBotId))
+        antiSpamBotPeerPromise.set(context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: antiSpamBotId))
         |> map { peer in
             if let peer = peer, case let .user(user) = peer {
                 return RenderedChannelParticipant(participant: .member(id: user.id, invitedAt: 0, adminInfo: nil, banInfo: nil, rank: nil, subscriptionUntilDate: nil), peer: peer)

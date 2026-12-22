@@ -262,7 +262,7 @@ typedef struct {
 /// Tests only, between steps: the session's CPU and wall clocks (milliseconds) from now on; the thread's otherwise.
 - (void)setCpuClockForTesting:(double (^)(void))cpu wall:(double (^)(void))wall;
 
-/// A width or theme change rebuilds and flushes now; a theme change also queues the TelegramWidget.onTheme callbacks.
+/// A width or theme change rebuilds and flushes now; a theme change also queues the PhnogramWidget.onTheme callbacks.
 - (void)setWidth:(CGFloat)width;
 - (void)setDark:(BOOL)dark;
 /// The system's Reduce Motion (prefers-reduced-motion): the render tree rebuilds, and a task runs after which the media
@@ -289,7 +289,7 @@ typedef struct {
 - (void)setChatData:(nullable NSData *)chatData publicData:(nullable NSData *)publicData;
 /// SDK v1 §2.17 (widget-sandbox v0.4.0): what the client draws over the widget, in CSS px (checked: an inset 0–64, a
 /// corner 0–200, else 0). Before the boot it is what the first layout has, with no event; after it, a change lays out
-/// now and the widget gets a fresh TelegramWidget.contentSafeAreaInset and contentSafeAreaChanged, in a task. An equal
+/// now and the widget gets a fresh PhnogramWidget.contentSafeAreaInset and contentSafeAreaChanged, in a task. An equal
 /// value is nothing.
 - (void)setContentSafeAreaTop:(double)top right:(double)right bottom:(double)bottom left:(double)left cornerLeft:(double)cornerLeft cornerRight:(double)cornerRight;
 /// SDK v1 §2.14: the client's outcome for the widget's request `requestId` (its `request` or `wallet` bridge call),
@@ -309,7 +309,7 @@ typedef struct {
 @property (nonatomic, readonly) BOOL pressTakesTaps;
 /// The newest press's down task has not run yet: `gestureClaim` and `pressTakesTaps` still answer the press before it.
 @property (nonatomic, readonly) BOOL pressDownPending;
-/// The edge the widget asked to stay put when its height changes (`TelegramWidget.setResizeAnchor`), reported with the
+/// The edge the widget asked to stay put when its height changes (`PhnogramWidget.setResizeAnchor`), reported with the
 /// height; Top until it asks, and without a runtime.
 @property (nonatomic, readonly) WRResizeAnchor resizeAnchor;
 

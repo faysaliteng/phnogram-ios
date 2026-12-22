@@ -122,7 +122,7 @@ extension DocumentCanvasView {
     /// unchanged, and only the arithmetic differs (one claim per transaction, not one per endpoint).
     ///
     /// **Class 2, and it is the one that changes what Task 40b has to do: the runner DIES.**
-    /// `TelegramDocumentInputClientMutationTests
+    /// `PhnogramDocumentInputClientMutationTests
     /// .test_insertTextMutation_dispatchesToTheLegacyBody_notBackThroughTheRoutedWitness` and
     /// `…test_deleteBackwardMutation_…` both `detach()` the backend and then drive a mutation that
     /// reaches `editing`. `setSelection`'s `guard isAttached` fires
@@ -446,7 +446,7 @@ extension DocumentCanvasView {
             //
             // **AND THE PUBLISH IS SILENCED TOWARD THE HOST, for a reason specific to this site.**
             // `clearCompositionState()` ends in `publishState(reason: .markedText)`, which
-            // `TelegramLifecycleInputClient` maps onto `canvas.notifyContentSizeChanged()`. MEASURED:
+            // `PhnogramLifecycleInputClient` maps onto `canvas.notifyContentSizeChanged()`. MEASURED:
             // without this, `ExternalSynchronizationTests.test_noSiteAddsAHostContentSizeNotification`
             // reads 3 for a responder undo and 3 for a redo where BASE reads 2 — a new host callback
             // per undo, which is the exact regression class that test was written to catch. And it

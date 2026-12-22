@@ -17,7 +17,7 @@
 <div id="spark"></div>
 <div class="bar"><span id="note"></span><button id="refresh">Refresh</button><button id="like">♥ <span id="likes">0</span></button></div>
 <script>
-var T = TelegramWidget, points = [], timer = 0, inFlight = false;
+var T = PhnogramWidget, points = [], timer = 0, inFlight = false;
 function $(id) { return document.getElementById(id); }
 function draw() {
   var p = points[points.length - 1], prev = points[points.length - 2];

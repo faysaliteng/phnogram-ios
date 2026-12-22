@@ -24,11 +24,11 @@ private let subtitleFont = Font.regular(15.0)
 private let buttonFont = Font.regular(17.0)
 
 final class PasscodeEntryControllerNode: ASDisplayNode {
-    private let accountManager: AccountManager<TelegramAccountManagerTypes>
+    private let accountManager: AccountManager<PhnogramAccountManagerTypes>
     private var presentationData: PresentationData
     private var theme: PresentationTheme
     private var strings: PresentationStrings
-    private var wallpaper: TelegramWallpaper
+    private var wallpaper: PhnogramWallpaper
     private let passcodeType: PasscodeEntryFieldType
     private let biometricsType: LocalAuthBiometricAuthentication?
     private let arguments: PasscodeEntryControllerPresentationArguments
@@ -65,7 +65,7 @@ final class PasscodeEntryControllerNode: ASDisplayNode {
     var energyUsageSettings: EnergyUsageSettings = .default
     var energyUsageSettingsDisposable: Disposable?
     
-    init(accountManager: AccountManager<TelegramAccountManagerTypes>, presentationData: PresentationData, theme: PresentationTheme, strings: PresentationStrings, wallpaper: TelegramWallpaper, passcodeType: PasscodeEntryFieldType, biometricsType: LocalAuthBiometricAuthentication?, arguments: PasscodeEntryControllerPresentationArguments, modalPresentation: Bool) {
+    init(accountManager: AccountManager<PhnogramAccountManagerTypes>, presentationData: PresentationData, theme: PresentationTheme, strings: PresentationStrings, wallpaper: PhnogramWallpaper, passcodeType: PasscodeEntryFieldType, biometricsType: LocalAuthBiometricAuthentication?, arguments: PasscodeEntryControllerPresentationArguments, modalPresentation: Bool) {
         self.accountManager = accountManager
         self.presentationData = presentationData
         self.theme = theme

@@ -2279,7 +2279,7 @@ private final class WalletTransactionContentComponent: Component {
                     transferAnimation: transactionController?.transferAnimation,
                     completed: transactionController?.returnedToWallet
                 )
-            case .channel, .telegramGift, .onramp, .unsupported:
+            case .channel, .phnogramGift, .onramp, .unsupported:
                 return
             }
             sendScreen.navigationPresentation = .modal
@@ -2567,7 +2567,7 @@ private final class WalletTransactionContentComponent: Component {
             let showsMore = !self.isPreview || (self.isFinishedPreview && self.transaction != nil)
             if self.accountPeerDisposable == nil {
                 let accountPeerId = component.context.account.peerId
-                self.accountPeerDisposable = (component.context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: accountPeerId))
+                self.accountPeerDisposable = (component.context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: accountPeerId))
                 |> deliverOnMainQueue).start(next: { [weak self] peer in
                     guard let self else {
                         return
@@ -2578,7 +2578,7 @@ private final class WalletTransactionContentComponent: Component {
             }
             let headerGift: StarGift.UniqueGift? = transaction.kind == .keyChange ? nil : transaction.collectible?.nft?.gift
             let isOwnProfileGiftTransfer: Bool
-            if case .telegramGift(true) = transaction.peer {
+            if case .phnogramGift(true) = transaction.peer {
                 isOwnProfileGiftTransfer = true
             } else {
                 isOwnProfileGiftTransfer = false
@@ -2971,7 +2971,7 @@ private final class WalletTransactionContentComponent: Component {
             }
 
             var displaysCommentBubble = !self.isPreview || self.isFinishedPreview
-            if case .telegramGift = transaction.peer {
+            if case .phnogramGift = transaction.peer {
                 displaysCommentBubble = false
             }
             let displayedComment = transaction.commentEncrypted ? self.decryptedComment : walletTransactionComment(transaction.comment)
@@ -3138,8 +3138,8 @@ private final class WalletTransactionContentComponent: Component {
                 return value.isEmpty ? nil : value
             }
             var counterpartyName = peerDisplayName ?? transaction.peer.domain
-            if case .telegramGift = transaction.peer {
-                counterpartyName = environment.strings.Wallet_Transaction_Telegram
+            if case .phnogramGift = transaction.peer {
+                counterpartyName = environment.strings.Wallet_Transaction_Phnogram
             }
             let addressText: NSAttributedString?
             let addressComponent: AnyComponent<Empty>?
@@ -3224,7 +3224,7 @@ private final class WalletTransactionContentComponent: Component {
                 canSendToPeer = true
             case .address:
                 canSendToPeer = transaction.peer.address != nil
-            case .channel, .telegramGift, .onramp, .unsupported:
+            case .channel, .phnogramGift, .onramp, .unsupported:
                 canSendToPeer = false
             }
             let displaysSendButton: Bool
@@ -3242,7 +3242,7 @@ private final class WalletTransactionContentComponent: Component {
             switch transaction.peer {
             case .address:
                 alignSendButtonToTop = true
-            case .user, .channel, .telegramGift, .onramp, .unsupported:
+            case .user, .channel, .phnogramGift, .onramp, .unsupported:
                 alignSendButtonToTop = false
             }
             let counterpartyComponent: AnyComponent<Empty>
@@ -3329,7 +3329,7 @@ private final class WalletTransactionContentComponent: Component {
                 displaysSeparateAddress = true
             case .address:
                 displaysSeparateAddress = transaction.peer.domain != nil
-            case .telegramGift, .unsupported:
+            case .phnogramGift, .unsupported:
                 displaysSeparateAddress = false
             }
             if displaysSeparateAddress, let addressComponent {

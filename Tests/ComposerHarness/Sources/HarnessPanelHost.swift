@@ -15,7 +15,7 @@ import BrowserUI
 
 /// Owns the real panel and everything it needs to be laid out.
 ///
-/// **This is the design's weakest joint and it is marked as such.** In Telegram the panel is laid
+/// **This is the design's weakest joint and it is marked as such.** In Phnogram the panel is laid
 /// out by `ChatControllerNode`, which has keyboard machinery this class does not reproduce.
 /// Findings about HEIGHT or INSETS must be re-confirmed in the real app before being filed;
 /// findings about the model, caret, formatting, paste or send run through code this class does not
@@ -36,7 +36,7 @@ public final class HarnessPanelHost {
     /// The other side of the chat. The composer's placeholder is chosen from the rendered peer
     /// (`ChatTextInputPanelNode.swift`, the `renderedPeer` switch), so with none it stays empty;
     /// and a chat with the account's own peer is Saved Messages, not an ordinary conversation.
-    public static let chatPeer = TelegramUser(
+    public static let chatPeer = PhnogramUser(
         id: PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(777001)),
         accessHash: nil, firstName: "Harness", lastName: "Chat", username: nil, phone: nil,
         photo: [], botInfo: nil, restrictionInfo: nil, flags: [], emojiStatus: nil, usernames: [],

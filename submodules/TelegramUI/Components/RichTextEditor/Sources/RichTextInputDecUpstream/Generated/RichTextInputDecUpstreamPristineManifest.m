@@ -14,7 +14,7 @@
 // That file is the same manifest put through `Scripts/generate-contract-data.py`, which
 // deliberately TRANSFORMS it for the reconstruction's benefit (`Vendor/VENDOR.md:26-33`):
 //
-//   * 50 member `class` bindings are rewritten to Telegram stand-in classes --
+//   * 50 member `class` bindings are rewritten to Phnogram stand-in classes --
 //     47 x IDRichTextLayoutController -> TGRichTextInputDecLayoutController,
 //      3 x IDBlockTextView            -> TGRichTextInputDecCanvasABIWitness
 //   * `referenceOnly` is emptied, dropping all 53 rows.

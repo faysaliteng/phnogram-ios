@@ -7,7 +7,7 @@ import XCTest
 
 /// TASK F1 — the crash a user hit on a real debug build the first time they tapped into the field
 /// with Debug Settings ▸ Experiments ▸ "Text Field v2: InputDec backend" on
-/// (`Telegram-2026-08-26-171558.ips`, `EXC_BREAKPOINT` on the main thread):
+/// (`Phnogram-2026-08-26-171558.ips`, `EXC_BREAKPOINT` on the main thread):
 ///
 /// ```
 ///   DocumentCanvasView.performSingleTap(at:)
@@ -116,9 +116,9 @@ final class IDBackendCaretPlacementGeometryTests: XCTestCase {
         XCTAssertEqual(recordedFailures, [], "a foreign position is a caller error, not a kernel failure")
     }
 
-    /// THE CRASH, over the REAL Telegram clients rather than the fakes — the closest a unit test gets
+    /// THE CRASH, over the REAL Phnogram clients rather than the fakes — the closest a unit test gets
     /// to what the user did. `makeBackendHarness(backend: .inputDec)` builds an `IDDocumentCanvasView`
-    /// wired to the real `TelegramGeometryInputClient`/`TelegramDocumentInputClient` over a laid-out
+    /// wired to the real `PhnogramGeometryInputClient`/`PhnogramDocumentInputClient` over a laid-out
     /// two-paragraph fixture, and `caretRect(atGlobal: canvas.head)` is verbatim the expression
     /// `RichTextEditorView.scrollCaretIntoView(animated:)` evaluates on the crashing frame.
     ///

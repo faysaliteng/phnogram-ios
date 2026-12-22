@@ -100,14 +100,14 @@ public struct MediaAudioTrack: Codable, Equatable {
     public let artist: String?
     public let title: String?
     public let duration: Double
-    public let file: TelegramMediaFile?
+    public let file: PhnogramMediaFile?
     
     public init(
         path: String,
         artist: String?,
         title: String?,
         duration: Double,
-        file: TelegramMediaFile? = nil
+        file: PhnogramMediaFile? = nil
     ) {
         self.path = path
         self.artist = artist

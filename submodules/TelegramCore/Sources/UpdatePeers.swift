@@ -3,8 +3,8 @@ import Postbox
 internal import TelegramApi
 
 func isPeerHiddenByCollapsedCommunity(transaction: Transaction, peerId: PeerId, peer: Peer? = nil) -> Bool {
-    if let channel = (peer ?? transaction.getPeer(peerId)) as? TelegramChannel, let linkedCommunityId = channel.linkedCommunityId {
-        if let community = transaction.getPeer(linkedCommunityId) as? TelegramCommunity, community.collapsedInDialogs == true {
+    if let channel = (peer ?? transaction.getPeer(peerId)) as? PhnogramChannel, let linkedCommunityId = channel.linkedCommunityId {
+        if let community = transaction.getPeer(linkedCommunityId) as? PhnogramCommunity, community.collapsedInDialogs == true {
             return true
         }
     }
@@ -15,7 +15,7 @@ func isPeerHiddenByCollapsedCommunity(transaction: Transaction, peerId: PeerId, 
 /// Membership decides, not `in_news`. A joined channel appears everywhere, in News or not. A channel marked
 /// `in_news` without being joined is a light join (joinChannel for_news): it is followed in News and, like any
 /// channel the user is not a member of, stays out of Chats.
-func channelShouldBeExcludedFromChatList(_ channel: TelegramChannel, isHiddenByCollapsedCommunity: () -> Bool) -> Bool {
+func channelShouldBeExcludedFromChatList(_ channel: PhnogramChannel, isHiddenByCollapsedCommunity: () -> Bool) -> Bool {
     switch channel.participationStatus {
     case .member:
         return isHiddenByCollapsedCommunity()
@@ -29,7 +29,7 @@ func shouldExcludePeerFromChatList(transaction: Transaction, peerId: PeerId, pee
         return false
     }
 
-    if let group = peer as? TelegramGroup {
+    if let group = peer as? PhnogramGroup {
         if group.flags.contains(.deactivated) {
             return true
         }
@@ -39,11 +39,11 @@ func shouldExcludePeerFromChatList(transaction: Transaction, peerId: PeerId, pee
         default:
             return true
         }
-    } else if let channel = peer as? TelegramChannel {
+    } else if let channel = peer as? PhnogramChannel {
         return channelShouldBeExcludedFromChatList(channel, isHiddenByCollapsedCommunity: {
             return isPeerHiddenByCollapsedCommunity(transaction: transaction, peerId: peerId, peer: channel)
         })
-    } else if let community = peer as? TelegramCommunity {
+    } else if let community = peer as? PhnogramCommunity {
         return community.participationStatus != .member || community.collapsedInDialogs != true
     } else {
         return false
@@ -82,11 +82,11 @@ func updatePeerChatInclusionWithMinTimestamp(transaction: Transaction, id: PeerI
 }
 
 func minTimestampForPeerInclusion(_ peer: Peer) -> Int32? {
-    if let group = peer as? TelegramGroup {
+    if let group = peer as? PhnogramGroup {
         return group.creationDate
-    } else if let channel = peer as? TelegramChannel {
+    } else if let channel = peer as? PhnogramChannel {
         return channel.creationDate
-    } else if let community = peer as? TelegramCommunity {
+    } else if let community = peer as? PhnogramCommunity {
         return community.creationDate
     } else {
         return nil
@@ -142,8 +142,8 @@ func shouldKeepUserStoriesInFeed(peerId: PeerId, isContactOrMember: Bool) -> Boo
 func updatePeers(transaction: Transaction, accountPeerId: PeerId, peers: AccumulatedPeers) {
     var parsedPeers: [Peer] = []
     for (_, user) in peers.users {
-        if let telegramUser = TelegramUser.merge(transaction.getPeer(user.peerId) as? TelegramUser, rhs: user) {
-            parsedPeers.append(telegramUser)
+        if let phnogramUser = PhnogramUser.merge(transaction.getPeer(user.peerId) as? PhnogramUser, rhs: user) {
+            parsedPeers.append(phnogramUser)
             switch user {
             case let .user(userData):
                 let (flags, flags2, storiesMaxId) = (userData.flags, userData.flags2, userData.storiesMaxId)
@@ -168,7 +168,7 @@ func updatePeers(transaction: Transaction, accountPeerId: PeerId, peers: Accumul
                 
                 if !isMin {
                     let isContact = (flags & (1 << 11)) != 0
-                    _internal_updatePeerIsContact(transaction: transaction, user: telegramUser, isContact: isContact)
+                    _internal_updatePeerIsContact(transaction: transaction, user: phnogramUser, isContact: isContact)
                 }
             case .userEmpty:
                 break
@@ -209,7 +209,7 @@ func updatePeers(transaction: Transaction, accountPeerId: PeerId, peers: Accumul
     }
     let now = CFAbsoluteTimeGetCurrent()
     for (_, peer) in peers.peers {
-        if let channel = peer as? TelegramChannel {
+        if let channel = peer as? PhnogramChannel {
             // A server channel keeps the client's own recent Add to News / Remove from News (ChannelInNewsLocalChanges).
             parsedPeers.append(channelApplyingLocalInNews(channel, localInNews: ChannelInNewsLocalChanges.shared.localInNews(accountPeerId: accountPeerId, channelId: channel.id, at: now)))
         } else {
@@ -221,7 +221,7 @@ func updatePeers(transaction: Transaction, accountPeerId: PeerId, peers: Accumul
     updatePeerPresences(transaction: transaction, accountPeerId: accountPeerId, peerPresences: peers.users)
 }
 
-func _internal_updatePeerIsContact(transaction: Transaction, user: TelegramUser, isContact: Bool) {
+func _internal_updatePeerIsContact(transaction: Transaction, user: PhnogramUser, isContact: Bool) {
     let previousValue = shouldKeepUserStoriesInFeed(peerId: user.id, isContactOrMember: transaction.isPeerContact(peerId: user.id))
     let updatedValue = shouldKeepUserStoriesInFeed(peerId: user.id, isContactOrMember: isContact)
     
@@ -269,7 +269,7 @@ func _internal_updatePeerIsContact(transaction: Transaction, user: TelegramUser,
     }
 }
 
-private func _internal_updateChannelMembership(transaction: Transaction, channel: TelegramChannel, isMember: Bool, justJoined: Bool) {
+private func _internal_updateChannelMembership(transaction: Transaction, channel: PhnogramChannel, isMember: Bool, justJoined: Bool) {
     if isMember, let storiesHidden = channel.storiesHidden {
         if storiesHidden {
             if transaction.storySubscriptionsContains(key: .filtered, peerId: channel.id) {
@@ -322,20 +322,20 @@ public func updatePeersCustom(transaction: Transaction, peers: [Peer], update: (
         
         var updated = updated
         
-        if let previous = previous as? TelegramUser, let updatedUser = updated as? TelegramUser {
-            updated = TelegramUser.merge(lhs: previous, rhs: updatedUser)
+        if let previous = previous as? PhnogramUser, let updatedUser = updated as? PhnogramUser {
+            updated = PhnogramUser.merge(lhs: previous, rhs: updatedUser)
         }
         
-        if let updatedChannel = updated as? TelegramChannel {
+        if let updatedChannel = updated as? PhnogramChannel {
             var wasMember = false
             var wasHidden: Bool?
-            if let previous = previous as? TelegramChannel {
+            if let previous = previous as? PhnogramChannel {
                 wasMember = previous.participationStatus == .member
                 wasHidden = previous.storiesHidden
                 updated = mergeChannel(lhs: previous, rhs: updatedChannel)
             }
             
-            if let updated = updated as? TelegramChannel {
+            if let updated = updated as? PhnogramChannel {
                 let isMember = updated.participationStatus == .member
                 if isMember != wasMember || updated.storiesHidden != wasHidden {
                     _internal_updateChannelMembership(transaction: transaction, channel: updated, isMember: isMember, justJoined: previous == nil || wasHidden == nil)
@@ -347,13 +347,13 @@ public func updatePeersCustom(transaction: Transaction, peers: [Peer], update: (
                 }
             }
         }
-        if let updatedCommunity = updated as? TelegramCommunity {
-            updated = mergeCommunity(lhs: previous as? TelegramCommunity, rhs: updatedCommunity)
+        if let updatedCommunity = updated as? PhnogramCommunity {
+            updated = mergeCommunity(lhs: previous as? PhnogramCommunity, rhs: updatedCommunity)
         }
         
         switch peerId.namespace {
             case Namespaces.Peer.CloudUser:
-                if let updated = updated as? TelegramUser, let previous = previous as? TelegramUser {
+                if let updated = updated as? PhnogramUser, let previous = previous as? PhnogramUser {
                     if let storiesHidden = updated.storiesHidden, storiesHidden != previous.storiesHidden {
                         if storiesHidden {
                             if transaction.storySubscriptionsContains(key: .filtered, peerId: updated.id) {
@@ -387,7 +387,7 @@ public func updatePeersCustom(transaction: Transaction, peers: [Peer], update: (
                     }
                 }
             case Namespaces.Peer.CloudGroup:
-                if let group = updated as? TelegramGroup {
+                if let group = updated as? PhnogramGroup {
                     if group.flags.contains(.deactivated) {
                         transaction.updatePeerChatListInclusion(peerId, inclusion: .notIncluded)
                     } else {
@@ -402,7 +402,7 @@ public func updatePeersCustom(transaction: Transaction, peers: [Peer], update: (
                     assertionFailure()
                 }
             case Namespaces.Peer.CloudChannel:
-                if let channel = updated as? TelegramChannel {
+                if let channel = updated as? PhnogramChannel {
                     if case .personal = channel.accessHash {
                         switch channel.participationStatus {
                         case .member:
@@ -415,7 +415,7 @@ public func updatePeersCustom(transaction: Transaction, peers: [Peer], update: (
                             transaction.updatePeerChatListInclusion(peerId, inclusion: .notIncluded)
                         }
                     }
-                } else if let community = updated as? TelegramCommunity {
+                } else if let community = updated as? PhnogramCommunity {
                     if case .personal = community.accessHash {
                         switch community.participationStatus {
                         case .member:
@@ -432,7 +432,7 @@ public func updatePeersCustom(transaction: Transaction, peers: [Peer], update: (
                     assertionFailure()
                 }
             case Namespaces.Peer.SecretChat:
-                if let secretChat = updated as? TelegramSecretChat {
+                if let secretChat = updated as? PhnogramSecretChat {
                     let isActive: Bool
                     switch secretChat.embeddedState {
                         case .active, .handshake:
@@ -456,7 +456,7 @@ public func updatePeersCustom(transaction: Transaction, peers: [Peer], update: (
 func updatePeerPresences(transaction: Transaction, accountPeerId: PeerId, peerPresences: [PeerId: Api.User]) {
     var parsedPresences: [PeerId: PeerPresence] = [:]
     for (peerId, user) in peerPresences {
-        guard let presence = TelegramUserPresence(apiUser: user) else {
+        guard let presence = PhnogramUserPresence(apiUser: user) else {
             continue
         }
         switch presence.status {
@@ -480,8 +480,8 @@ func updatePeerPresences(transaction: Transaction, accountPeerId: PeerId, peerPr
     parsedPresences.removeValue(forKey: accountPeerId)
         
     transaction.updatePeerPresencesInternal(presences: parsedPresences, merge: { previous, updated in
-        if let previous = previous as? TelegramUserPresence, let updated = updated as? TelegramUserPresence, previous.lastActivity != updated.lastActivity {
-            return TelegramUserPresence(status: updated.status, lastActivity: max(previous.lastActivity, updated.lastActivity))
+        if let previous = previous as? PhnogramUserPresence, let updated = updated as? PhnogramUserPresence, previous.lastActivity != updated.lastActivity {
+            return PhnogramUserPresence(status: updated.status, lastActivity: max(previous.lastActivity, updated.lastActivity))
         }
         return updated
     })
@@ -490,7 +490,7 @@ func updatePeerPresences(transaction: Transaction, accountPeerId: PeerId, peerPr
 func updatePeerPresencesClean(transaction: Transaction, accountPeerId: PeerId, peerPresences: [PeerId: UpdatedApiPresence]) {
     var parsedPresences: [PeerId: PeerPresence] = [:]
     for (peerId, status) in peerPresences {
-        let presence = TelegramUserPresence(apiStatus: status.status)
+        let presence = PhnogramUserPresence(apiStatus: status.status)
         switch presence.status {
         case .present:
             parsedPresences[peerId] = presence
@@ -507,8 +507,8 @@ func updatePeerPresencesClean(transaction: Transaction, accountPeerId: PeerId, p
     }
     
     transaction.updatePeerPresencesInternal(presences: parsedPresences, merge: { previous, updated in
-        if let previous = previous as? TelegramUserPresence, let updated = updated as? TelegramUserPresence, previous.lastActivity != updated.lastActivity {
-            return TelegramUserPresence(status: updated.status, lastActivity: max(previous.lastActivity, updated.lastActivity))
+        if let previous = previous as? PhnogramUserPresence, let updated = updated as? PhnogramUserPresence, previous.lastActivity != updated.lastActivity {
+            return PhnogramUserPresence(status: updated.status, lastActivity: max(previous.lastActivity, updated.lastActivity))
         }
         return updated
     })
@@ -521,7 +521,7 @@ func updatePeerPresenceLastActivities(transaction: Transaction, accountPeerId: P
     }
     for (peerId, timestamp) in activities {
         transaction.updatePeerPresenceInternal(peerId: peerId, update: { previous in
-            if let previous = previous as? TelegramUserPresence, previous.lastActivity < timestamp {
+            if let previous = previous as? PhnogramUserPresence, previous.lastActivity < timestamp {
                 var updatedStatus = previous.status
                 switch updatedStatus {
                     case let .present(until):
@@ -531,7 +531,7 @@ func updatePeerPresenceLastActivities(transaction: Transaction, accountPeerId: P
                     default:
                         break
                 }
-                return TelegramUserPresence(status: updatedStatus, lastActivity: timestamp)
+                return PhnogramUserPresence(status: updatedStatus, lastActivity: timestamp)
             }
             return previous
         })

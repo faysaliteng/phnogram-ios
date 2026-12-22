@@ -18,7 +18,7 @@ public final class ChatMessageSelectionNode: ASDisplayNode {
     private var visibleTop: CGFloat = -.greatestFiniteMagnitude
     private var checkBubbleMode: Bool
     
-    public init(wallpaper: TelegramWallpaper, theme: PresentationTheme, bubbleMode: Bool = true, toggle: @escaping (Bool) -> Void) {
+    public init(wallpaper: PhnogramWallpaper, theme: PresentationTheme, bubbleMode: Bool = true, toggle: @escaping (Bool) -> Void) {
         self.toggle = toggle
         
         let style = ChatMessageSelectionNode.checkStyle(wallpaper: wallpaper, theme: theme, bubbleMode: bubbleMode)
@@ -44,7 +44,7 @@ public final class ChatMessageSelectionNode: ASDisplayNode {
         }
     }
     
-    private static func checkStyle(wallpaper: TelegramWallpaper, theme: PresentationTheme, bubbleMode: Bool) -> CheckNodeTheme.Style {
+    private static func checkStyle(wallpaper: PhnogramWallpaper, theme: PresentationTheme, bubbleMode: Bool) -> CheckNodeTheme.Style {
         if chatMessageSelectionCheckIsPlain(wallpaper: wallpaper, defaultWallpaper: theme.chat.defaultWallpaper, bubbleMode: bubbleMode) {
             return .plain
         }
@@ -53,7 +53,7 @@ public final class ChatMessageSelectionNode: ASDisplayNode {
     
     /// A selection node outlives a switch of bubble mode while the chat stays in selection: the ring follows the mode. With
     /// the mode unchanged nothing is restyled, as on master.
-    public func updateTheme(wallpaper: TelegramWallpaper, theme: PresentationTheme, bubbleMode: Bool) {
+    public func updateTheme(wallpaper: PhnogramWallpaper, theme: PresentationTheme, bubbleMode: Bool) {
         if bubbleMode != self.checkBubbleMode {
             self.checkBubbleMode = bubbleMode
             self.checkNode.theme = CheckNodeTheme(theme: theme, style: ChatMessageSelectionNode.checkStyle(wallpaper: wallpaper, theme: theme, bubbleMode: bubbleMode), hasInset: true)

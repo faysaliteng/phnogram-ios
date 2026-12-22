@@ -6,13 +6,13 @@ import RichTextEditorCore
 
 @available(iOS 13.0, *)
 @MainActor
-final class TelegramLifecycleInputClientTests: XCTestCase {
-    /// Mirrors the Task-12 fixture pattern (`TelegramDocumentInputClientReadTests.makeClient`). No
+final class PhnogramLifecycleInputClientTests: XCTestCase {
+    /// Mirrors the Task-12 fixture pattern (`PhnogramDocumentInputClientReadTests.makeClient`). No
     /// paragraphs/frame are needed here — every test below exercises lifecycle plumbing (policy reads,
     /// hook forwarding, publication routing), never layout/geometry.
-    private func makeClient() -> (DocumentCanvasView, TelegramLifecycleInputClient) {
+    private func makeClient() -> (DocumentCanvasView, PhnogramLifecycleInputClient) {
         let v = DocumentCanvasView()
-        return (v, TelegramLifecycleInputClient(canvas: v))
+        return (v, PhnogramLifecycleInputClient(canvas: v))
     }
 
     private func snapshot(revision: UInt64 = 0) -> RichTextInputStateSnapshot {
@@ -78,10 +78,10 @@ final class TelegramLifecycleInputClientTests: XCTestCase {
     /// gates entering edit mode. Under `.legacyUnrestricted` this must stay unconditionally
     /// `true`; red if a future edit ever threaded `editPolicy.isEditable` in here without updating this
     /// pin (which would still pass under `.legacyUnrestricted` alone). Task 14 is what first wires
-    /// `editPolicy` into a live decision, but it does so in `TelegramDocumentInputClient.prepareMutation`
+    /// `editPolicy` into a live decision, but it does so in `PhnogramDocumentInputClient.prepareMutation`
     /// (mutation preparation), not here — this lifecycle hook stays an unconditional stub. The case that
     /// actually catches a wiring regression is
-    /// `TelegramDocumentInputClientMutationTests.test_prepareUnderANonEditablePolicyIsTerminalNotEditable`.
+    /// `PhnogramDocumentInputClientMutationTests.test_prepareUnderANonEditablePolicyIsTerminalNotEditable`.
     func test_backendWillBeginEditingIsAlwaysTrueUnderLegacy() {
         // NOTE: `c` holds the canvas `unowned` — bind it (`v`), don't discard it, and extend its
         // lifetime across the assertion (see the footgun note on `test_defaultEditPolicyIsLegacyUnrestricted`).

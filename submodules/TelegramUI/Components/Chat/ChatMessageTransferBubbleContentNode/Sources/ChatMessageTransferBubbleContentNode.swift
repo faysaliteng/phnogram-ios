@@ -1764,7 +1764,7 @@ public final class ChatMessageTransferBubbleContentNode: ChatMessageBubbleConten
             return (contentProperties, nil, CGFloat.greatestFiniteMagnitude, { constrainedSize, _ in
                 let engineMessage = EngineMessage(item.message)
                 guard let action = item.message.media.first(where: { media in
-                    guard let action = media as? TelegramMediaAction else {
+                    guard let action = media as? PhnogramMediaAction else {
                         return false
                     }
                     if case .gramTransfer = action.action {
@@ -1772,7 +1772,7 @@ public final class ChatMessageTransferBubbleContentNode: ChatMessageBubbleConten
                     } else {
                         return false
                     }
-                }) as? TelegramMediaAction else {
+                }) as? PhnogramMediaAction else {
                     return (0.0, { _ in
                         return (CGSize(), { _, _, _ in })
                     })
@@ -1874,7 +1874,7 @@ public final class ChatMessageTransferBubbleContentNode: ChatMessageBubbleConten
                     insets: UIEdgeInsets()
                 ))
 
-                let peerName = item.message.id.peerId.isTelegramNotifications ? item.presentationData.strings.Notification_GramTransfer_UnknownUser : item.message.peers[item.message.id.peerId].flatMap(EnginePeer.init)?.displayTitle(strings: item.presentationData.strings, displayOrder: item.presentationData.nameDisplayOrder).uppercased() ?? ""
+                let peerName = item.message.id.peerId.isPhnogramNotifications ? item.presentationData.strings.Notification_GramTransfer_UnknownUser : item.message.peers[item.message.id.peerId].flatMap(EnginePeer.init)?.displayTitle(strings: item.presentationData.strings, displayOrder: item.presentationData.nameDisplayOrder).uppercased() ?? ""
                 let (nameLayout, nameApply) = makeNameLayout(TextNodeLayoutArguments(
                     attributedString: NSAttributedString(
                         string: peerName,
@@ -2282,7 +2282,7 @@ public final class ChatMessageTransferBubbleContentNode: ChatMessageBubbleConten
             x: point.x - textNodeFrame.minX,
             y: point.y - textNodeFrame.minY
         )) {
-            let possibleNames = [TelegramTextAttributes.URL, TelegramTextAttributes.PeerMention]
+            let possibleNames = [PhnogramTextAttributes.URL, PhnogramTextAttributes.PeerMention]
             for name in possibleNames where attributes[NSAttributedString.Key(rawValue: name)] != nil {
                 rects = self.labelNode.lineAndAttributeRects(name: name, at: index)
                 break
@@ -2328,7 +2328,7 @@ public final class ChatMessageTransferBubbleContentNode: ChatMessageBubbleConten
             x: point.x - self.labelNode.frame.minX,
             y: point.y - self.labelNode.frame.minY
         )) {
-            if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? String {
+            if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? String {
                 return ChatMessageBubbleContentTapAction(content: .custom({ [weak self] in
                     guard let self, let item = self.item else {
                         return
@@ -2344,7 +2344,7 @@ public final class ChatMessageTransferBubbleContentNode: ChatMessageBubbleConten
                         item.controllerInteraction.presentControllerInCurrent(controller, nil)
                     }
                 }))
-            } else if let peerMention = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerMention)] as? TelegramPeerMention {
+            } else if let peerMention = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerMention)] as? PhnogramPeerMention {
                 #if DEBUG
                 if !self.isIncomingTransfer {
                     return ChatMessageBubbleContentTapAction(content: .custom({ [weak self] in
@@ -2377,7 +2377,7 @@ public final class ChatMessageTransferBubbleContentNode: ChatMessageBubbleConten
 }
 
 private func walletTransferServiceMessageString(
-    presentationData: (PresentationTheme, TelegramWallpaper),
+    presentationData: (PresentationTheme, PhnogramWallpaper),
     strings: PresentationStrings,
     dateTimeFormat: PresentationDateTimeFormat,
     message: EngineMessage,
@@ -2393,7 +2393,7 @@ private func walletTransferServiceMessageString(
     let peerMentionAttributes: [NSAttributedString.Key: Any]
     if let peerId = conversationPeer?.id {
         peerMentionAttributes = [
-            NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerMention): TelegramPeerMention(peerId: peerId, mention: "")
+            NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerMention): PhnogramPeerMention(peerId: peerId, mention: "")
         ]
     } else {
         peerMentionAttributes = [:]
@@ -2408,11 +2408,11 @@ private func walletTransferServiceMessageString(
     let text: PresentationStrings.FormattedString
     if let fiatValue {
         text = isIncoming
-            ? (message.id.peerId.isTelegramNotifications ? strings.Notification_GramTransferUnknown_WithFiat(amountText, fiatValue) : strings.Notification_GramTransfer_WithFiat(peerName, amountText, fiatValue))
+            ? (message.id.peerId.isPhnogramNotifications ? strings.Notification_GramTransferUnknown_WithFiat(amountText, fiatValue) : strings.Notification_GramTransfer_WithFiat(peerName, amountText, fiatValue))
             : strings.Notification_GramTransfer_WithFiatYou(peerName, amountText, fiatValue)
     } else {
         text = isIncoming
-            ? (message.id.peerId.isTelegramNotifications ? strings.Notification_GramTransferUnknown(amountText) : strings.Notification_GramTransfer(peerName, amountText))
+            ? (message.id.peerId.isPhnogramNotifications ? strings.Notification_GramTransferUnknown(amountText) : strings.Notification_GramTransfer(peerName, amountText))
             : strings.Notification_GramTransferYou(peerName, amountText)
     }
     let result = NSMutableAttributedString(string: text.string, font: regularFont, textColor: primaryTextColor)

@@ -6,9 +6,9 @@ import TelegramUIPreferences
 
 public final class ChatPresentationThemeData: Equatable {
     public let theme: PresentationTheme
-    public let wallpaper: TelegramWallpaper
+    public let wallpaper: PhnogramWallpaper
     
-    public init(theme: PresentationTheme, wallpaper: TelegramWallpaper) {
+    public init(theme: PresentationTheme, wallpaper: PhnogramWallpaper) {
         self.theme = theme
         self.wallpaper = wallpaper
     }

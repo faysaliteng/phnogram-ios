@@ -231,8 +231,8 @@ public final class ChatAvatarNavigationNode: ASDisplayNode {
                     return
                 }
                 let cachedPeerData = peerView.cachedData as? CachedUserData
-                var personalPhoto: TelegramMediaImage?
-                var profilePhoto: TelegramMediaImage?
+                var personalPhoto: PhnogramMediaImage?
+                var profilePhoto: PhnogramMediaImage?
                 var isKnown = false
                 
                 if let cachedPeerData = cachedPeerData {

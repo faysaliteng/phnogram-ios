@@ -576,7 +576,7 @@ class DocumentCanvasView: UIView {
         // THE CALL. Never `body()`.**
         //
         // `synchronizeAfterExternalChange` ends in `publishState(reason: .externalSynchronization)`,
-        // and `TelegramLifecycleInputClient.backendDidPublishState` routes that reason — ungated at
+        // and `PhnogramLifecycleInputClient.backendDidPublishState` routes that reason — ungated at
         // that layer — to `canvas.notifyContentSizeChanged()` → `onContentSizeChange` → the facade's
         // `onChange` (a pure relay). That is a NEW host callback this task introduces, at EVERY site,
         // not just the width reflow where a pre-existing test happened to go red. MEASURED, both
@@ -1095,7 +1095,7 @@ class DocumentCanvasView: UIView {
     /// undos into a bare custom `UITextInput` (it owns no text here) and — like `UITextView` — never records
     /// cursor movements as undo steps.
     /// TASK 30 (Family 7): one-line router. The value is unchanged — the backend answers from
-    /// `RichTextInputCommandClient.undoManager`, which for the Telegram client IS this canvas's
+    /// `RichTextInputCommandClient.undoManager`, which for the Phnogram client IS this canvas's
     /// `effectiveUndoManager` (`Clients/TelegramCommandInputClient.swift`), i.e. the very expression
     /// this override used to evaluate. `UndoBufferIsolationTests
     /// .test_undoManager_isTheEditorsOwnManager` / `…_followsInjectedOverride` pin both halves of that
@@ -1163,17 +1163,17 @@ class DocumentCanvasView: UIView {
     /// the interim selection point; stage 2's `RichTextInputCanvasFactory` replaces the default.
     private(set) final var inputBackend: any RichTextInputBackend
 
-    /// The six Telegram clients the backend reaches through `RichTextInputHost`/`LegacyRichTextInputHost`.
+    /// The six Phnogram clients the backend reaches through `RichTextInputHost`/`LegacyRichTextInputHost`.
     /// Implicitly-unwrapped: Swift requires stored properties to be initialized before `super.init`,
     /// but every client captures `self` (`canvas: self`), so they cannot be built before then. Each is
     /// assigned in `init` IMMEDIATELY after `super.init(frame:)` and is never nil afterwards — the six
     /// `LegacyRichTextInputHost` vending properties below force-unwrap them.
-    private final var documentInputClient: TelegramDocumentInputClient!
-    private final var geometryInputClient: TelegramGeometryInputClient!
-    private final var annotationInputClient: TelegramAnnotationInputClient!
-    private final var presentationInputClient: TelegramPresentationInputClient!
-    private final var lifecycleInputClient: TelegramLifecycleInputClient!
-    private final var commandInputClient: TelegramCommandInputClient!
+    private final var documentInputClient: PhnogramDocumentInputClient!
+    private final var geometryInputClient: PhnogramGeometryInputClient!
+    private final var annotationInputClient: PhnogramAnnotationInputClient!
+    private final var presentationInputClient: PhnogramPresentationInputClient!
+    private final var lifecycleInputClient: PhnogramLifecycleInputClient!
+    private final var commandInputClient: PhnogramCommandInputClient!
 
     deinit {
         // `deinit` is always `nonisolated` (a hard Swift rule — no type, including a `@MainActor`
@@ -1243,12 +1243,12 @@ class DocumentCanvasView: UIView {
         // selected, above, before any of this ran; (3)-(5) `attach(to:)` seeds the initial
         // revision/selection and installs interactions; (6) first-responder activation is only
         // possible after `init` returns, so it is implicitly ordered after this block.
-        documentInputClient = TelegramDocumentInputClient(canvas: self)
-        geometryInputClient = TelegramGeometryInputClient(canvas: self)
-        annotationInputClient = TelegramAnnotationInputClient(canvas: self)
-        presentationInputClient = TelegramPresentationInputClient(canvas: self, facade: nil)
-        lifecycleInputClient = TelegramLifecycleInputClient(canvas: self)
-        commandInputClient = TelegramCommandInputClient(canvas: self, facade: nil)
+        documentInputClient = PhnogramDocumentInputClient(canvas: self)
+        geometryInputClient = PhnogramGeometryInputClient(canvas: self)
+        annotationInputClient = PhnogramAnnotationInputClient(canvas: self)
+        presentationInputClient = PhnogramPresentationInputClient(canvas: self, facade: nil)
+        lifecycleInputClient = PhnogramLifecycleInputClient(canvas: self)
+        commandInputClient = PhnogramCommandInputClient(canvas: self, facade: nil)
         do {
             try self.inputBackend.attach(to: self)
         } catch {
@@ -1370,7 +1370,7 @@ class DocumentCanvasView: UIView {
     ///
     /// **Separate from `legacyDidBecomeFirstResponder()` because ORDER is observable.** In the pre-seam
     /// body this ran AFTER `onBecameFirstResponder?()`, which is a public host callback the chat
-    /// composer sets (-> `TelegramLifecycleInputClient.backendDidBeginEditing()`) and drives on every
+    /// composer sets (-> `PhnogramLifecycleInputClient.backendDidBeginEditing()`) and drives on every
     /// touch-down, so it can run arbitrary synchronous work between the two segments. Under a
     /// zero-behaviour-change phase that is enough to preserve the order rather than argue it inert.
     /// Pinned by
@@ -2654,19 +2654,19 @@ class DocumentCanvasView: UIView {
         inputBackend.checkOnSelectionChange()   // TASK 34 (D37): once at the final caret of a coalesced drag
     }
 
-    // MARK: - Input backend seam (Task 18): `TelegramPresentationInputClient` hooks
+    // MARK: - Input backend seam (Task 18): `PhnogramPresentationInputClient` hooks
 
     /// Forces `selectionChromeContainer` into existence at attach time. It is `lazy` (declared above,
     /// near `loupeSessionStorage`) and would otherwise first appear on the first loupe drag, while the
     /// presentation client's `interactionContainerView` must have a container identity that is STABLE
     /// for the whole backend lifetime (spec requirement, `RichTextInputPresentationClient.swift`).
-    /// Called once from `TelegramPresentationInputClient.init`.
+    /// Called once from `PhnogramPresentationInputClient.init`.
     final func prepareInteractionContainer() {
         _ = selectionChromeContainer
     }
 
     /// The single presentation teardown entry point, wired ONLY from
-    /// `TelegramPresentationInputClient.tearDownPresentation()`. Does NOT change the selection (anchor/head
+    /// `PhnogramPresentationInputClient.tearDownPresentation()`. Does NOT change the selection (anchor/head
     /// are untouched) — it only hides/cancels the visible presentation surface.
     ///
     /// DEVIATION from the brief's literal `hideHandle(.anchor)` / `hideHandle(.head)` spelling: there is no
@@ -2689,7 +2689,7 @@ class DocumentCanvasView: UIView {
 
     /// Marks the two selection-handle lollipop views' own drawn content dirty WITHOUT repositioning or
     /// showing/hiding them — the handle counterpart to `setNeedsSpellUnderlineDisplay()`. Added for
-    /// `TelegramPresentationInputClient.invalidate(.handles)` (fix-round-1 item 1): `canvas.setNeedsDisplay()`
+    /// `PhnogramPresentationInputClient.invalidate(.handles)` (fix-round-1 item 1): `canvas.setNeedsDisplay()`
     /// cascades to `selectionHighlight`/`blockChromeOverlay`/`TableBackingView`s but never to
     /// `startHandleView`/`endHandleView`, so a caller invalidating `.handles` alone previously got zero
     /// effect. Positioning (and show/hide) stays `updateSelectionHandleViews()`'s job, reached through

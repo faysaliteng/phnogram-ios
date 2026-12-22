@@ -140,13 +140,13 @@ final class ChatMediaEditorGifTests: XCTestCase {
 
         let caption = NSMutableAttributedString(string: "gif bold")
         caption.addAttribute(ChatTextInputAttributes.bold, value: true as NSNumber, range: NSRange(location: 4, length: 4))
-        let original = TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: 4242), partialReference: nil, resource: LocalFileMediaResource(fileId: 4242), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "video/mp4", size: nil, attributes: [.Animated, .Video(duration: 2.0, size: PixelDimensions(width: 480, height: 272), flags: [], preloadSize: nil, coverTime: nil, videoCodec: nil)], alternativeRepresentations: [])
+        let original = PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: 4242), partialReference: nil, resource: LocalFileMediaResource(fileId: 4242), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "video/mp4", size: nil, attributes: [.Animated, .Video(duration: 2.0, size: PixelDimensions(width: 480, height: 272), flags: [], preloadSize: nil, coverTime: nil, videoCodec: nil)], alternativeRepresentations: [])
         let result = ChatMediaEditorResult(media: .video(path: "/tmp/g.mp4", values: values, duration: 2.0), thumbnail: nil, caption: caption, stickers: [], isAnimation: true)
         let message = try XCTUnwrap(chatMediaEditorEnqueueMessage(result: result, forceHd: false, originalMediaReference: .standalone(media: original), storeResourceData: { _, _ in }))
         guard case let .message(text, attributes, _, mediaReference, _, _, _, _, _, _) = message.message else {
             return XCTFail()
         }
-        let file = try XCTUnwrap(mediaReference?.media as? TelegramMediaFile)
+        let file = try XCTUnwrap(mediaReference?.media as? PhnogramMediaFile)
         XCTAssertTrue(file === original)
         XCTAssertEqual(text, "gif bold")
         let entities = try XCTUnwrap(attributes.compactMap { $0 as? TextEntitiesMessageAttribute }.first)
@@ -158,13 +158,13 @@ final class ChatMediaEditorGifTests: XCTestCase {
         guard case let .message(_, _, _, regularReference, _, _, _, _, _, _) = regularMessage.message else {
             return XCTFail()
         }
-        XCTAssertNotEqual((regularReference?.media as? TelegramMediaFile)?.fileId, original.fileId)
+        XCTAssertNotEqual((regularReference?.media as? PhnogramMediaFile)?.fileId, original.fileId)
 
         let noOriginalMessage = try XCTUnwrap(chatMediaEditorEnqueueMessage(result: result, forceHd: false, storeResourceData: { _, _ in }))
         guard case let .message(_, _, _, noOriginalReference, _, _, _, _, _, _) = noOriginalMessage.message else {
             return XCTFail()
         }
-        let rendered = try XCTUnwrap(noOriginalReference?.media as? TelegramMediaFile)
+        let rendered = try XCTUnwrap(noOriginalReference?.media as? PhnogramMediaFile)
         XCTAssertTrue(rendered.resource is LocalFileVideoMediaResource)
         XCTAssertTrue(rendered.isAnimated)
     }

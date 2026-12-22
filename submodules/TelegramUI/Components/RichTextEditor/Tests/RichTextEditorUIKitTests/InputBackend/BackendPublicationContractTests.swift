@@ -202,7 +202,7 @@ class BackendPublicationContractTests: BackendContractCases {
     /// reading it fresh at flush time), or (FIX ROUND 1, Major 2) the flush's reason were anything
     /// other than `"selection"` — the didSet's `publishState` call is the only publish site this
     /// suite doesn't otherwise pin a reason for, so a swap to e.g. `.content` (which would route to
-    /// the WRONG host channel — `TelegramLifecycleInputClient` sends `.selection` to
+    /// the WRONG host channel — `PhnogramLifecycleInputClient` sends `.selection` to
     /// `onSelectionChange` and `.content` to `notifyContentSizeChanged()`) previously stayed green.
     func test_coalescedSelectionDrag_publishesExactlyOneSnapshotAtTheEnd() {
         backend.suppressesSelectionNotifications = true

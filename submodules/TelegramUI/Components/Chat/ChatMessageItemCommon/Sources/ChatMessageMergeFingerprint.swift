@@ -2,10 +2,10 @@ import Foundation
 import TelegramCore
 
 private func mediaMergeableStyle(_ media: EngineRawMedia) -> ChatMessageMerge {
-    if let story = media as? TelegramMediaStory, story.isMention {
+    if let story = media as? PhnogramMediaStory, story.isMention {
         return .none
     }
-    if let file = media as? TelegramMediaFile {
+    if let file = media as? PhnogramMediaFile {
         for attribute in file.attributes {
             switch attribute {
                 case .Sticker:
@@ -20,10 +20,10 @@ private func mediaMergeableStyle(_ media: EngineRawMedia) -> ChatMessageMerge {
         }
         return .fullyMerged
     }
-    if let _ = media as? TelegramMediaAction {
+    if let _ = media as? PhnogramMediaAction {
         return .none
     }
-    if let _ = media as? TelegramMediaExpiredContent {
+    if let _ = media as? PhnogramMediaExpiredContent {
         return .none
     }
 
@@ -99,7 +99,7 @@ public struct ChatMessageMergeFingerprint: Equatable {
         var hasBroadcastProfiles = false
         var groupChannelId: EnginePeer.Id?
         var isMonoforumChannel = false
-        if let channel = message.peers[message.id.peerId] as? TelegramChannel {
+        if let channel = message.peers[message.id.peerId] as? PhnogramChannel {
             switch channel.info {
             case let .broadcast(info):
                 hasBroadcastProfiles = info.flags.contains(.messagesShouldHaveProfiles)

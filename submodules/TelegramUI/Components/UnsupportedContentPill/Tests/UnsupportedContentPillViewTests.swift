@@ -107,7 +107,7 @@ final class UnsupportedContentPillViewTests: XCTestCase {
     }
 
     /// A touch inside the button must hit-test to the BUTTON, not to the label sitting on top of
-    /// it. Telegram's bubble-wide tap recognizer bails out of arbitration only when the hit-test
+    /// it. Phnogram's bubble-wide tap recognizer bails out of arbitration only when the hit-test
     /// result *is* a `UIButton` (`TapLongTapOrDoubleTapGestureRecognizer.touchesBegan`); with an
     /// interactive label on top the recognizer instead claims the touch and cancels the button's
     /// tracking, so `touchUpInside` never fires and the pill reads as dead.

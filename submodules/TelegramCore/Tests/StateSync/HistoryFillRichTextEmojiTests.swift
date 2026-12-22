@@ -62,7 +62,7 @@ final class HistoryFillRichTextEmojiTests: StateSyncTestCase {
         self.addHistoryFillHole(peerId)
         let fileId: Int64 = 778
         self.fixture.transaction { transaction -> Void in
-            let file = TelegramMediaFile(fileId: MediaId(namespace: Namespaces.Media.CloudFile, id: fileId), partialReference: nil, resource: LocalFileMediaResource(fileId: fileId), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "application/x-tgsticker", size: nil, attributes: [], alternativeRepresentations: [])
+            let file = PhnogramMediaFile(fileId: MediaId(namespace: Namespaces.Media.CloudFile, id: fileId), partialReference: nil, resource: LocalFileMediaResource(fileId: fileId), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "application/x-tgsticker", size: nil, attributes: [], alternativeRepresentations: [])
             transaction.storeMediaIfNotPresent(media: file)
         }
         self.server.on(getHistory, .result(StateSyncApi.messages([

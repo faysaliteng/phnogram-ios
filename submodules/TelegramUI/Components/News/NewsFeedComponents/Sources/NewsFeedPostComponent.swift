@@ -23,8 +23,8 @@ import CoreListComponentHost
 import NewsFeedSupport
 
 private enum NewsPostThumbnail {
-    case image(TelegramMediaImage)
-    case video(TelegramMediaFile)
+    case image(PhnogramMediaImage)
+    case video(PhnogramMediaFile)
 
     var mediaId: EngineMedia.Id? {
         switch self {

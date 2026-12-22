@@ -6,7 +6,7 @@
 <html><head><meta charset="utf-8"><style>body{margin:0;padding:0} #pay,#sign{display:block;width:200px;height:60px}</style></head>
 <body><div id="pay">pay</div><div id="sign">sign</div>
 <script>
-var T = TelegramWidget, root = document.documentElement;
+var T = PhnogramWidget, root = document.documentElement;
 function log(s) { root.dataset.log = s; }
 log(T.wallet === null ? 'no-wallet' : 'wallet');
 document.getElementById('pay').onclick = function () {

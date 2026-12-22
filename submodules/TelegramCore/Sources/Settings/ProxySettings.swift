@@ -4,7 +4,7 @@ import SwiftSignalKit
 import MtProtoKit
 import WebProxyTransport
 
-public func updateProxySettingsInteractively(accountManager: AccountManager<TelegramAccountManagerTypes>, _ f: @escaping (ProxySettings) -> ProxySettings) -> Signal<Bool, NoError> {
+public func updateProxySettingsInteractively(accountManager: AccountManager<PhnogramAccountManagerTypes>, _ f: @escaping (ProxySettings) -> ProxySettings) -> Signal<Bool, NoError> {
     return accountManager.transaction { transaction -> Bool in
         return updateProxySettingsInteractively(transaction: transaction, f)
     }
@@ -116,15 +116,15 @@ public func parseWebProxySettingsLink(_ value: String) -> ProxyServerSettings? {
     }
 
     let scheme = components.scheme?.lowercased()
-    let isTelegramLink = scheme == "https"
+    let isPhnogramLink = scheme == "https"
         && components.host?.lowercased() == "phog.live"
         && components.path == "/webproxy"
         && (components.port == nil || components.port == Int(WebProxyConfiguration.port))
-    let isTelegramScheme = (scheme == "tg" || scheme == "phnogram")
+    let isPhnogramScheme = (scheme == "tg" || scheme == "phnogram")
         && components.host?.lowercased() == "webproxy"
         && (components.path.isEmpty || components.path == "/")
         && components.port == nil
-    guard isTelegramLink || isTelegramScheme else {
+    guard isPhnogramLink || isPhnogramScheme else {
         return nil
     }
 
@@ -156,7 +156,7 @@ private func webProxyPercentEncodedAddress(_ value: String) -> String {
     return value.addingPercentEncoding(withAllowedCharacters: allowed) ?? value
 }
 
-public func updateProxySettingsInteractively(transaction: AccountManagerModifier<TelegramAccountManagerTypes>, _ f: @escaping (ProxySettings) -> ProxySettings) -> Bool {
+public func updateProxySettingsInteractively(transaction: AccountManagerModifier<PhnogramAccountManagerTypes>, _ f: @escaping (ProxySettings) -> ProxySettings) -> Bool {
     var hasChanges = false
     transaction.updateSharedData(SharedDataKeys.proxySettings, { current in
         let previous = current?.get(ProxySettings.self) ?? ProxySettings.defaultSettings

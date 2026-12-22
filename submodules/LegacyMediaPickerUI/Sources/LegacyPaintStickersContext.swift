@@ -84,7 +84,7 @@ private class LegacyPaintStickerEntity: LegacyPaintEntity {
     }
     
     let postbox: Postbox
-    let file: TelegramMediaFile?
+    let file: PhnogramMediaFile?
     let entity: DrawingStickerEntity
     let animated: Bool
     let durationPromise = Promise<Double>()

@@ -48,7 +48,7 @@ public func uploadCustomWallpaper(context: AccountContext, wallpaper: WallpaperG
                 }
             }
         case let .contextResult(result):
-            var imageResource: TelegramMediaResource?
+            var imageResource: PhnogramMediaResource?
             switch result {
                 case let .externalReference(externalReference):
                     if let content = externalReference.content {
@@ -109,8 +109,8 @@ public func uploadCustomWallpaper(context: AccountContext, wallpaper: WallpaperG
             let autoNightModeTriggered = context.sharedContext.currentPresentationData.with {$0 }.autoNightModeTriggered
             let accountManager = context.sharedContext.accountManager
             let account = context.account
-            let updateWallpaper: (TelegramWallpaper) -> Void = { wallpaper in
-                var resource: TelegramMediaResource?
+            let updateWallpaper: (PhnogramWallpaper) -> Void = { wallpaper in
+                var resource: PhnogramMediaResource?
                 if case let .image(representations, _) = wallpaper, let representation = largestImageRepresentation(representations) {
                     resource = representation.resource
                 } else if case let .file(file) = wallpaper {
@@ -119,7 +119,7 @@ public func uploadCustomWallpaper(context: AccountContext, wallpaper: WallpaperG
                 
                 if let resource = resource {
                     let _ = accountManager.mediaBox.cachedResourceRepresentation(resource, representation: CachedScaledImageRepresentation(size: CGSize(width: 720.0, height: 720.0), mode: .aspectFit), complete: true, fetch: true).start(completed: {})
-                    let _ = TelegramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(resource), representation: CachedScaledImageRepresentation(size: CGSize(width: 720.0, height: 720.0), mode: .aspectFit), complete: true, fetch: true).start(completed: {})
+                    let _ = PhnogramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(resource), representation: CachedScaledImageRepresentation(size: CGSize(width: 720.0, height: 720.0), mode: .aspectFit), complete: true, fetch: true).start(completed: {})
                 }
                 
                 let _ = (updatePresentationThemeSettingsInteractively(accountManager: accountManager, { current in
@@ -143,7 +143,7 @@ public func uploadCustomWallpaper(context: AccountContext, wallpaper: WallpaperG
             
             let apply: () -> Void = {
                 let settings = WallpaperSettings(blur: mode.contains(.blur), motion: mode.contains(.motion), colors: [], intensity: nil)
-                let wallpaper: TelegramWallpaper = .image([TelegramMediaImageRepresentation(dimensions: PixelDimensions(thumbnailDimensions), resource: thumbnailResource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false), TelegramMediaImageRepresentation(dimensions: PixelDimensions(croppedImage.size), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)], settings)
+                let wallpaper: PhnogramWallpaper = .image([PhnogramMediaImageRepresentation(dimensions: PixelDimensions(thumbnailDimensions), resource: thumbnailResource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false), PhnogramMediaImageRepresentation(dimensions: PixelDimensions(croppedImage.size), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)], settings)
                 updateWallpaper(wallpaper)
                 DispatchQueue.main.async {
                     completion()
@@ -164,7 +164,7 @@ public func uploadCustomWallpaper(context: AccountContext, wallpaper: WallpaperG
     }).start()
 }
 
-public func getTemporaryCustomPeerWallpaper(context: AccountContext, wallpaper: WallpaperGalleryEntry, mode: WallpaperPresentationOptions, editedImage: UIImage?, cropRect: CGRect?, brightness: CGFloat?) -> Signal<TelegramWallpaper?, NoError> {
+public func getTemporaryCustomPeerWallpaper(context: AccountContext, wallpaper: WallpaperGalleryEntry, mode: WallpaperPresentationOptions, editedImage: UIImage?, cropRect: CGRect?, brightness: CGFloat?) -> Signal<PhnogramWallpaper?, NoError> {
     var imageSignal: Signal<UIImage, NoError>
     switch wallpaper {
         case .wallpaper:
@@ -182,7 +182,7 @@ public func getTemporaryCustomPeerWallpaper(context: AccountContext, wallpaper: 
                 }
             }
         case let .contextResult(result):
-            var imageResource: TelegramMediaResource?
+            var imageResource: PhnogramMediaResource?
             switch result {
                 case let .externalReference(externalReference):
                     if let content = externalReference.content {
@@ -215,7 +215,7 @@ public func getTemporaryCustomPeerWallpaper(context: AccountContext, wallpaper: 
     }
     
     return imageSignal
-    |> map { image -> TelegramWallpaper? in
+    |> map { image -> PhnogramWallpaper? in
         var croppedImage = UIImage()
         
         let finalCropRect: CGRect
@@ -248,7 +248,7 @@ public func getTemporaryCustomPeerWallpaper(context: AccountContext, wallpaper: 
             }
             
             let settings = WallpaperSettings(blur: mode.contains(.blur), motion: mode.contains(.motion), colors: [], intensity: intensity)
-            let temporaryWallpaper: TelegramWallpaper = .image([TelegramMediaImageRepresentation(dimensions: PixelDimensions(thumbnailDimensions), resource: thumbnailResource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false), TelegramMediaImageRepresentation(dimensions: PixelDimensions(croppedImage.size), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)], settings)
+            let temporaryWallpaper: PhnogramWallpaper = .image([PhnogramMediaImageRepresentation(dimensions: PixelDimensions(thumbnailDimensions), resource: thumbnailResource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false), PhnogramMediaImageRepresentation(dimensions: PixelDimensions(croppedImage.size), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)], settings)
                 
             return temporaryWallpaper
         }
@@ -295,7 +295,7 @@ public func uploadCustomPeerWallpaper(context: AccountContext, wallpaper: Wallpa
                 }
             }
         case let .contextResult(result):
-            var imageResource: TelegramMediaResource?
+            var imageResource: PhnogramMediaResource?
             switch result {
                 case let .externalReference(externalReference):
                     if let content = externalReference.content {
@@ -362,7 +362,7 @@ public func uploadCustomPeerWallpaper(context: AccountContext, wallpaper: Wallpa
             
             Queue.mainQueue().after(0.05) {
                 let settings = WallpaperSettings(blur: mode.contains(.blur), motion: mode.contains(.motion), colors: [], intensity: intensity)
-                let temporaryWallpaper: TelegramWallpaper = .image([TelegramMediaImageRepresentation(dimensions: PixelDimensions(thumbnailDimensions), resource: thumbnailResource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false), TelegramMediaImageRepresentation(dimensions: PixelDimensions(croppedImage.size), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)], settings)
+                let temporaryWallpaper: PhnogramWallpaper = .image([PhnogramMediaImageRepresentation(dimensions: PixelDimensions(thumbnailDimensions), resource: thumbnailResource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false), PhnogramMediaImageRepresentation(dimensions: PixelDimensions(croppedImage.size), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)], settings)
                 
                 context.account.pendingPeerMediaUploadManager.add(peerId: peerId, content: .wallpaper(wallpaper: temporaryWallpaper, forBoth: forBoth))
                 

@@ -413,7 +413,7 @@ func _internal_applySentQuickReplyMessage(transaction: Transaction, shortcut: St
     }
 }
 
-public final class TelegramBusinessRecipients: Codable, Equatable {
+public final class PhnogramBusinessRecipients: Codable, Equatable {
     public struct Categories: OptionSet {
         public var rawValue: Int32
         
@@ -468,7 +468,7 @@ public final class TelegramBusinessRecipients: Codable, Equatable {
         try container.encode(self.exclude, forKey: .exclude)
     }
     
-    public static func ==(lhs: TelegramBusinessRecipients, rhs: TelegramBusinessRecipients) -> Bool {
+    public static func ==(lhs: PhnogramBusinessRecipients, rhs: PhnogramBusinessRecipients) -> Bool {
         if lhs === rhs {
             return true
         }
@@ -490,7 +490,7 @@ public final class TelegramBusinessRecipients: Codable, Equatable {
     }
 }
 
-public final class TelegramBusinessGreetingMessage: Codable, Equatable {
+public final class PhnogramBusinessGreetingMessage: Codable, Equatable {
     private enum CodingKeys: String, CodingKey {
         case shortcutId
         case recipients
@@ -498,10 +498,10 @@ public final class TelegramBusinessGreetingMessage: Codable, Equatable {
     }
     
     public let shortcutId: Int32
-    public let recipients: TelegramBusinessRecipients
+    public let recipients: PhnogramBusinessRecipients
     public let inactivityDays: Int
     
-    public init(shortcutId: Int32, recipients: TelegramBusinessRecipients, inactivityDays: Int) {
+    public init(shortcutId: Int32, recipients: PhnogramBusinessRecipients, inactivityDays: Int) {
         self.shortcutId = shortcutId
         self.recipients = recipients
         self.inactivityDays = inactivityDays
@@ -511,7 +511,7 @@ public final class TelegramBusinessGreetingMessage: Codable, Equatable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         
         self.shortcutId = try container.decode(Int32.self, forKey: .shortcutId)
-        self.recipients = try container.decode(TelegramBusinessRecipients.self, forKey: .recipients)
+        self.recipients = try container.decode(PhnogramBusinessRecipients.self, forKey: .recipients)
         self.inactivityDays = Int(try container.decode(Int32.self, forKey: .inactivityDays))
     }
     
@@ -523,7 +523,7 @@ public final class TelegramBusinessGreetingMessage: Codable, Equatable {
         try container.encode(Int32(clamping: self.inactivityDays), forKey: .inactivityDays)
     }
     
-    public static func ==(lhs: TelegramBusinessGreetingMessage, rhs: TelegramBusinessGreetingMessage) -> Bool {
+    public static func ==(lhs: PhnogramBusinessGreetingMessage, rhs: PhnogramBusinessGreetingMessage) -> Bool {
         if lhs === rhs {
             return true
         }
@@ -542,21 +542,21 @@ public final class TelegramBusinessGreetingMessage: Codable, Equatable {
     }
 }
 
-extension TelegramBusinessGreetingMessage {
+extension PhnogramBusinessGreetingMessage {
     convenience init(apiGreetingMessage: Api.BusinessGreetingMessage) {
         switch apiGreetingMessage {
         case let .businessGreetingMessage(businessGreetingMessageData):
             let (shortcutId, recipients, noActivityDays) = (businessGreetingMessageData.shortcutId, businessGreetingMessageData.recipients, businessGreetingMessageData.noActivityDays)
             self.init(
                 shortcutId: shortcutId,
-                recipients: TelegramBusinessRecipients(apiValue: recipients),
+                recipients: PhnogramBusinessRecipients(apiValue: recipients),
                 inactivityDays: Int(noActivityDays)
             )
         }
     }
 }
 
-public final class TelegramBusinessAwayMessage: Codable, Equatable {
+public final class PhnogramBusinessAwayMessage: Codable, Equatable {
     public enum Schedule: Codable, Equatable {
         private enum CodingKeys: String, CodingKey {
             case discriminator
@@ -607,11 +607,11 @@ public final class TelegramBusinessAwayMessage: Codable, Equatable {
     }
     
     public let shortcutId: Int32
-    public let recipients: TelegramBusinessRecipients
+    public let recipients: PhnogramBusinessRecipients
     public let schedule: Schedule
     public let sendWhenOffline: Bool
     
-    public init(shortcutId: Int32, recipients: TelegramBusinessRecipients, schedule: Schedule, sendWhenOffline: Bool) {
+    public init(shortcutId: Int32, recipients: PhnogramBusinessRecipients, schedule: Schedule, sendWhenOffline: Bool) {
         self.shortcutId = shortcutId
         self.recipients = recipients
         self.schedule = schedule
@@ -622,7 +622,7 @@ public final class TelegramBusinessAwayMessage: Codable, Equatable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         
         self.shortcutId = try container.decode(Int32.self, forKey: .shortcutId)
-        self.recipients = try container.decode(TelegramBusinessRecipients.self, forKey: .recipients)
+        self.recipients = try container.decode(PhnogramBusinessRecipients.self, forKey: .recipients)
         self.schedule = try container.decode(Schedule.self, forKey: .schedule)
         self.sendWhenOffline = try container.decodeIfPresent(Bool.self, forKey: .sendWhenOffline) ?? false
     }
@@ -636,7 +636,7 @@ public final class TelegramBusinessAwayMessage: Codable, Equatable {
         try container.encode(self.sendWhenOffline, forKey: .sendWhenOffline)
     }
     
-    public static func ==(lhs: TelegramBusinessAwayMessage, rhs: TelegramBusinessAwayMessage) -> Bool {
+    public static func ==(lhs: PhnogramBusinessAwayMessage, rhs: PhnogramBusinessAwayMessage) -> Bool {
         if lhs === rhs {
             return true
         }
@@ -658,7 +658,7 @@ public final class TelegramBusinessAwayMessage: Codable, Equatable {
     }
 }
 
-public final class TelegramBusinessIntro: Codable, Equatable {
+public final class PhnogramBusinessIntro: Codable, Equatable {
     private enum CodingKeys: String, CodingKey {
         case title
         case text
@@ -667,9 +667,9 @@ public final class TelegramBusinessIntro: Codable, Equatable {
     
     public let title: String
     public let text: String
-    public let stickerFile: TelegramMediaFile?
+    public let stickerFile: PhnogramMediaFile?
     
-    public init(title: String, text: String, stickerFile: TelegramMediaFile?) {
+    public init(title: String, text: String, stickerFile: PhnogramMediaFile?) {
         self.title = title
         self.text = text
         self.stickerFile = stickerFile
@@ -682,7 +682,7 @@ public final class TelegramBusinessIntro: Codable, Equatable {
         self.text = try container.decode(String.self, forKey: .text)
         
         if let stickerFileData = try container.decodeIfPresent(Data.self, forKey: .stickerFile) {
-            self.stickerFile = TelegramMediaFile(decoder: PostboxDecoder(buffer: MemoryBuffer(data: stickerFileData)))
+            self.stickerFile = PhnogramMediaFile(decoder: PostboxDecoder(buffer: MemoryBuffer(data: stickerFileData)))
         } else {
             self.stickerFile = nil
         }
@@ -701,7 +701,7 @@ public final class TelegramBusinessIntro: Codable, Equatable {
         }
     }
     
-    public static func ==(lhs: TelegramBusinessIntro, rhs: TelegramBusinessIntro) -> Bool {
+    public static func ==(lhs: PhnogramBusinessIntro, rhs: PhnogramBusinessIntro) -> Bool {
         if lhs.title != rhs.title {
             return false
         }
@@ -715,7 +715,7 @@ public final class TelegramBusinessIntro: Codable, Equatable {
     }
 }
 
-extension TelegramBusinessAwayMessage {
+extension PhnogramBusinessAwayMessage {
     convenience init(apiAwayMessage: Api.BusinessAwayMessage) {
         switch apiAwayMessage {
         case let .businessAwayMessage(businessAwayMessageData):
@@ -735,7 +735,7 @@ extension TelegramBusinessAwayMessage {
             
             self.init(
                 shortcutId: shortcutId,
-                recipients: TelegramBusinessRecipients(apiValue: recipients),
+                recipients: PhnogramBusinessRecipients(apiValue: recipients),
                 schedule: mappedSchedule,
                 sendWhenOffline: sendWhenOffline
             )
@@ -743,13 +743,13 @@ extension TelegramBusinessAwayMessage {
     }
 }
 
-extension TelegramBusinessIntro {
+extension PhnogramBusinessIntro {
     convenience init(apiBusinessIntro: Api.BusinessIntro) {
         switch apiBusinessIntro {
         case let .businessIntro(businessIntroData):
             let (flags, title, description, sticker) = (businessIntroData.flags, businessIntroData.title, businessIntroData.description, businessIntroData.sticker)
             let _ = flags
-            self.init(title: title, text: description, stickerFile: sticker.flatMap { telegramMediaFileFromApiDocument($0, altDocuments: []) })
+            self.init(title: title, text: description, stickerFile: sticker.flatMap { phnogramMediaFileFromApiDocument($0, altDocuments: []) })
         }
     }
     
@@ -757,7 +757,7 @@ extension TelegramBusinessIntro {
         var flags: Int32 = 0
         var sticker: Api.InputDocument?
         if let stickerFile = self.stickerFile {
-            if let fileResource = stickerFile.resource as? CloudDocumentMediaResource, let resource = stickerFile.resource as? TelegramCloudMediaResourceWithFileReference, let reference = resource.fileReference {
+            if let fileResource = stickerFile.resource as? CloudDocumentMediaResource, let resource = stickerFile.resource as? PhnogramCloudMediaResourceWithFileReference, let reference = resource.fileReference {
                 flags |= 1 << 0
                 sticker = .inputDocument(.init(id: fileResource.fileId, accessHash: fileResource.accessHash, fileReference: Buffer(data: reference)))
             }
@@ -771,9 +771,9 @@ extension TelegramBusinessIntro {
     }
 }
 
-extension TelegramBusinessBotRights {
+extension PhnogramBusinessBotRights {
     init(apiValue: Api.BusinessBotRights) {
-        var value: TelegramBusinessBotRights = []
+        var value: PhnogramBusinessBotRights = []
         switch apiValue {
         case let .businessBotRights(businessBotRightsData):
             let flags = businessBotRightsData.flags
@@ -825,7 +825,7 @@ extension TelegramBusinessBotRights {
     }
 }
 
-extension TelegramBusinessRecipients {
+extension PhnogramBusinessRecipients {
     convenience init(apiValue: Api.BusinessRecipients) {
         switch apiValue {
         case let .businessRecipients(businessRecipientsData):
@@ -948,7 +948,7 @@ extension TelegramBusinessRecipients {
     }
 }
 
-func _internal_updateBusinessGreetingMessage(account: Account, greetingMessage: TelegramBusinessGreetingMessage?) -> Signal<Never, NoError> {
+func _internal_updateBusinessGreetingMessage(account: Account, greetingMessage: PhnogramBusinessGreetingMessage?) -> Signal<Never, NoError> {
     let remoteApply = account.postbox.transaction { transaction -> [Peer] in
         guard let greetingMessage else {
             return []
@@ -990,7 +990,7 @@ func _internal_updateBusinessGreetingMessage(account: Account, greetingMessage: 
     |> then(remoteApply)
 }
 
-func _internal_updateBusinessAwayMessage(account: Account, awayMessage: TelegramBusinessAwayMessage?) -> Signal<Never, NoError> {
+func _internal_updateBusinessAwayMessage(account: Account, awayMessage: PhnogramBusinessAwayMessage?) -> Signal<Never, NoError> {
     let remoteApply = account.postbox.transaction { transaction -> [Peer] in
         guard let awayMessage else {
             return []
@@ -1048,7 +1048,7 @@ func _internal_updateBusinessAwayMessage(account: Account, awayMessage: Telegram
     |> then(remoteApply)
 }
 
-func _internal_updateBusinessIntro(account: Account, intro: TelegramBusinessIntro?) -> Signal<Never, NoError> {
+func _internal_updateBusinessIntro(account: Account, intro: PhnogramBusinessIntro?) -> Signal<Never, NoError> {
     let remoteApply = account.postbox.transaction { transaction -> Void in
         return
     }
@@ -1081,15 +1081,15 @@ func _internal_updateBusinessIntro(account: Account, intro: TelegramBusinessIntr
     |> then(remoteApply)
 }
 
-public final class TelegramAccountConnectedBot: Codable, Equatable {
+public final class PhnogramAccountConnectedBot: Codable, Equatable {
     public let id: PeerId
-    public let recipients: TelegramBusinessRecipients
-    public let rights: TelegramBusinessBotRights
+    public let recipients: PhnogramBusinessRecipients
+    public let rights: PhnogramBusinessBotRights
     public let device: String?
     public let date: Int32?
     public let location: String?
     
-    public init(id: PeerId, recipients: TelegramBusinessRecipients, rights: TelegramBusinessBotRights, device: String? = nil, date: Int32? = nil, location: String? = nil) {
+    public init(id: PeerId, recipients: PhnogramBusinessRecipients, rights: PhnogramBusinessBotRights, device: String? = nil, date: Int32? = nil, location: String? = nil) {
         self.id = id
         self.recipients = recipients
         self.rights = rights
@@ -1098,7 +1098,7 @@ public final class TelegramAccountConnectedBot: Codable, Equatable {
         self.location = location
     }
     
-    public static func ==(lhs: TelegramAccountConnectedBot, rhs: TelegramAccountConnectedBot) -> Bool {
+    public static func ==(lhs: PhnogramAccountConnectedBot, rhs: PhnogramAccountConnectedBot) -> Bool {
         if lhs === rhs {
             return true
         }
@@ -1123,14 +1123,14 @@ public final class TelegramAccountConnectedBot: Codable, Equatable {
         return true
     }
     
-    fileprivate func preservingConnectionMetadata(from current: TelegramAccountConnectedBot?) -> TelegramAccountConnectedBot {
+    fileprivate func preservingConnectionMetadata(from current: PhnogramAccountConnectedBot?) -> PhnogramAccountConnectedBot {
         guard let current, current.id == self.id else {
             return self
         }
         if self.device != nil || self.date != nil || self.location != nil {
             return self
         }
-        return TelegramAccountConnectedBot(
+        return PhnogramAccountConnectedBot(
             id: self.id,
             recipients: self.recipients,
             rights: self.rights,
@@ -1141,7 +1141,7 @@ public final class TelegramAccountConnectedBot: Codable, Equatable {
     }
 }
 
-public struct TelegramBusinessBotRights: OptionSet, Codable {
+public struct PhnogramBusinessBotRights: OptionSet, Codable {
     public var rawValue: Int32
     
     public init() {
@@ -1152,22 +1152,22 @@ public struct TelegramBusinessBotRights: OptionSet, Codable {
         self.rawValue = rawValue
     }
     
-    public static let reply = TelegramBusinessBotRights(rawValue: 1 << 0)
-    public static let readMessages = TelegramBusinessBotRights(rawValue: 1 << 1)
-    public static let deleteSentMessages = TelegramBusinessBotRights(rawValue: 1 << 2)
-    public static let deleteReceivedMessages = TelegramBusinessBotRights(rawValue: 1 << 3)
-    public static let editName = TelegramBusinessBotRights(rawValue: 1 << 4)
-    public static let editBio = TelegramBusinessBotRights(rawValue: 1 << 5)
-    public static let editProfilePhoto = TelegramBusinessBotRights(rawValue: 1 << 6)
-    public static let editUsername = TelegramBusinessBotRights(rawValue: 1 << 7)
-    public static let viewGifts = TelegramBusinessBotRights(rawValue: 1 << 8)
-    public static let sellGifts = TelegramBusinessBotRights(rawValue: 1 << 9)
-    public static let changeGiftSettings = TelegramBusinessBotRights(rawValue: 1 << 10)
-    public static let transferAndUpgradeGifts = TelegramBusinessBotRights(rawValue: 1 << 11)
-    public static let transferStars = TelegramBusinessBotRights(rawValue: 1 << 12)
-    public static let manageStories = TelegramBusinessBotRights(rawValue: 1 << 13)
+    public static let reply = PhnogramBusinessBotRights(rawValue: 1 << 0)
+    public static let readMessages = PhnogramBusinessBotRights(rawValue: 1 << 1)
+    public static let deleteSentMessages = PhnogramBusinessBotRights(rawValue: 1 << 2)
+    public static let deleteReceivedMessages = PhnogramBusinessBotRights(rawValue: 1 << 3)
+    public static let editName = PhnogramBusinessBotRights(rawValue: 1 << 4)
+    public static let editBio = PhnogramBusinessBotRights(rawValue: 1 << 5)
+    public static let editProfilePhoto = PhnogramBusinessBotRights(rawValue: 1 << 6)
+    public static let editUsername = PhnogramBusinessBotRights(rawValue: 1 << 7)
+    public static let viewGifts = PhnogramBusinessBotRights(rawValue: 1 << 8)
+    public static let sellGifts = PhnogramBusinessBotRights(rawValue: 1 << 9)
+    public static let changeGiftSettings = PhnogramBusinessBotRights(rawValue: 1 << 10)
+    public static let transferAndUpgradeGifts = PhnogramBusinessBotRights(rawValue: 1 << 11)
+    public static let transferStars = PhnogramBusinessBotRights(rawValue: 1 << 12)
+    public static let manageStories = PhnogramBusinessBotRights(rawValue: 1 << 13)
     
-    public static let All: TelegramBusinessBotRights = [
+    public static let All: PhnogramBusinessBotRights = [
         .reply,
         .readMessages,
         .deleteSentMessages,
@@ -1187,7 +1187,7 @@ public struct TelegramBusinessBotRights: OptionSet, Codable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: StringCodingKey.self)
         let value = try? container.decode(Int32.self, forKey: "v")
-        self = TelegramBusinessBotRights(rawValue: value ?? 0)
+        self = PhnogramBusinessBotRights(rawValue: value ?? 0)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -1196,7 +1196,7 @@ public struct TelegramBusinessBotRights: OptionSet, Codable {
     }
 }
 
-public func _internal_setAccountConnectedBot(account: Account, bot: TelegramAccountConnectedBot?) -> Signal<Never, NoError> {
+public func _internal_setAccountConnectedBot(account: Account, bot: PhnogramAccountConnectedBot?) -> Signal<Never, NoError> {
     let remoteApply = account.postbox.transaction { transaction -> (Peer?, [Peer], [Peer]) in
         guard let bot else {
             return (nil, [], [])
@@ -1291,7 +1291,7 @@ public func _internal_setAccountConnectedBot(account: Account, bot: TelegramAcco
     |> then(remoteApply)
 }
 
-func _internal_updatePersonalChannel(account: Account, personalChannel: TelegramPersonalChannel?) -> Signal<Never, NoError> {
+func _internal_updatePersonalChannel(account: Account, personalChannel: PhnogramPersonalChannel?) -> Signal<Never, NoError> {
     let remoteApply = account.postbox.transaction { transaction -> Peer? in
         guard let personalChannel else {
             return nil

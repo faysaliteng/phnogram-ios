@@ -255,7 +255,7 @@ private func pushPeerReadState(network: Network, postbox: Postbox, stateManager:
     if peerId.namespace == Namespaces.Peer.SecretChat {
         // Decide whether a request is needed before looking the peer up: inputSecretChat goes
         // through loadedPeerWithId, which never emits when the peer row is missing and fails
-        // with .retry when it is not a TelegramSecretChat. Either would strand or respin an
+        // with .retry when it is not a PhnogramSecretChat. Either would strand or respin an
         // operation that has already been decided against.
         guard case let .indexBased(maxIncomingReadIndex, _, _, _) = readState else {
             return .single(readState)

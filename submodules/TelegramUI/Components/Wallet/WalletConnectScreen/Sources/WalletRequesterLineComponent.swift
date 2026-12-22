@@ -4,7 +4,7 @@ import Display
 import ComponentFlow
 import MultilineTextComponent
 
-/// The line that names a Telegram peer asking instead of a dApp (a message widget's bot, widget-sandbox v0.5.0, sdk-v1
+/// The line that names a Phnogram peer asking instead of a dApp (a message widget's bot, widget-sandbox v0.5.0, sdk-v1
 /// §5.13: name, username). The name is the bot's to choose, the username is not, so the username is never the part that
 /// gives way: the name on one line, shortened to what `· @username` leaves it; when that is not even a few of the name's
 /// letters, `@username` alone, shortened in the middle only when even it does not fit, so its `…_bot` end stays. The name

@@ -22,11 +22,11 @@ actor WalletStreamingURLProvider {
         let expires: Int64
     }
 
-    private let engine: TelegramEngine
+    private let engine: PhnogramEngine
     private let logger: WalletLogger
     private var cached: CachedValue?
 
-    init(engine: TelegramEngine, logger: WalletLogger) {
+    init(engine: PhnogramEngine, logger: WalletLogger) {
         self.engine = engine
         self.logger = logger
     }
@@ -1814,7 +1814,7 @@ extension WalletContextImpl {
                 if let key = walletAddressMappingKey(address) {
                     peerlessAddresses.insert(key)
                 }
-            case .channel, .telegramGift, .onramp, .unsupported:
+            case .channel, .phnogramGift, .onramp, .unsupported:
                 break
             }
         }
@@ -1826,7 +1826,7 @@ extension WalletContextImpl {
             case let .address(address, _):
                 guard let key = walletAddressMappingKey(address), peerlessAddresses.contains(key) else { return nil }
                 return transaction
-            case .telegramGift, .onramp, .unsupported:
+            case .phnogramGift, .onramp, .unsupported:
                 return nil
             }
         }

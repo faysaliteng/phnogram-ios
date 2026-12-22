@@ -4,7 +4,7 @@ import UIKit
 import RichTextEditorCore
 import RichTextEditorUIKit
 
-/// Maps between Telegram's value model and the engine's `attributedBlocks`.
+/// Maps between Phnogram's value model and the engine's `attributedBlocks`.
 ///
 /// It owns NO mapping logic of its own: `AttributedStringMapper` already goes both ways
 /// (`attributedString(for:)` and `runs(from:)`) and carries the InstantPage render metrics.

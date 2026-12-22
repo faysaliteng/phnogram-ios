@@ -15,12 +15,12 @@ import ChatMessageItemCommon
 import ChatControllerInteraction
 import Markdown
 
-private func communityChangedPeer(message: EngineRawMessage) -> (EnginePeer.Id, TelegramCommunity)? {
+private func communityChangedPeer(message: EngineRawMessage) -> (EnginePeer.Id, PhnogramCommunity)? {
     for media in message.media {
-        guard let action = media as? TelegramMediaAction else {
+        guard let action = media as? PhnogramMediaAction else {
             continue
         }
-        if case let .communityChanged(communityId) = action.action, let communityId, let community = message.peers[communityId] as? TelegramCommunity {
+        if case let .communityChanged(communityId) = action.action, let communityId, let community = message.peers[communityId] as? PhnogramCommunity {
             return (communityId, community)
         }
     }
@@ -129,8 +129,8 @@ public class ChatMessageCommunityChangedBubbleContentNode: ChatMessageBubbleCont
                 
                 var isGroup = false
                 let messagePeer = item.message.peers[item.message.id.peerId]
-                let isBot = messagePeer is TelegramUser
-                if let channel = messagePeer as? TelegramChannel, case .group = channel.info {
+                let isBot = messagePeer is PhnogramUser
+                if let channel = messagePeer as? PhnogramChannel, case .group = channel.info {
                     isGroup = true
                 }
                 

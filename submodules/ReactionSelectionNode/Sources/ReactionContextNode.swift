@@ -38,22 +38,22 @@ public final class ReactionItem {
     }
     
     public let reaction: ReactionItem.Reaction
-    public let appearAnimation: TelegramMediaFile.Accessor
-    public let stillAnimation: TelegramMediaFile.Accessor
-    public let listAnimation: TelegramMediaFile.Accessor
-    public let largeListAnimation: TelegramMediaFile.Accessor
-    public let applicationAnimation: TelegramMediaFile.Accessor?
-    public let largeApplicationAnimation: TelegramMediaFile.Accessor?
+    public let appearAnimation: PhnogramMediaFile.Accessor
+    public let stillAnimation: PhnogramMediaFile.Accessor
+    public let listAnimation: PhnogramMediaFile.Accessor
+    public let largeListAnimation: PhnogramMediaFile.Accessor
+    public let applicationAnimation: PhnogramMediaFile.Accessor?
+    public let largeApplicationAnimation: PhnogramMediaFile.Accessor?
     public let isCustom: Bool
     
     public init(
         reaction: ReactionItem.Reaction,
-        appearAnimation: TelegramMediaFile.Accessor,
-        stillAnimation: TelegramMediaFile.Accessor,
-        listAnimation: TelegramMediaFile.Accessor,
-        largeListAnimation: TelegramMediaFile.Accessor,
-        applicationAnimation: TelegramMediaFile.Accessor?,
-        largeApplicationAnimation: TelegramMediaFile.Accessor?,
+        appearAnimation: PhnogramMediaFile.Accessor,
+        stillAnimation: PhnogramMediaFile.Accessor,
+        listAnimation: PhnogramMediaFile.Accessor,
+        largeListAnimation: PhnogramMediaFile.Accessor,
+        applicationAnimation: PhnogramMediaFile.Accessor?,
+        largeApplicationAnimation: PhnogramMediaFile.Accessor?,
         isCustom: Bool
     ) {
         self.reaction = reaction
@@ -205,9 +205,9 @@ private final class TitleLabelView: UIView {
         
         let tintBody = MarkdownAttributeSet(font: Font.regular(13.0), textColor: .black)
         let tintBold = MarkdownAttributeSet(font: Font.semibold(13.0), textColor: .black)
-        let tintLink = MarkdownAttributeSet(font: Font.regular(13.0), textColor: .black, additionalAttributes: [TelegramTextAttributes.URL: true as NSNumber])
+        let tintLink = MarkdownAttributeSet(font: Font.regular(13.0), textColor: .black, additionalAttributes: [PhnogramTextAttributes.URL: true as NSNumber])
         let tintAttributes = MarkdownAttributes(body: tintBody, bold: tintBold, link: tintLink, linkAttribute: { _ in
-            return (TelegramTextAttributes.URL, "")
+            return (PhnogramTextAttributes.URL, "")
         })
         
         let contentSize = self.contentView.update(
@@ -414,7 +414,7 @@ public final class ReactionContextNode: ASDisplayNode, ASScrollViewDelegate {
     
     public var emojiSelected: ((String) -> Void)?
     public var reactionSelected: ((UpdateMessageReaction, Bool) -> Void)?
-    public var premiumReactionsSelected: ((TelegramMediaFile?) -> Void)?
+    public var premiumReactionsSelected: ((PhnogramMediaFile?) -> Void)?
     
     private var hapticFeedback: HapticFeedback?
     private var standaloneReactionAnimation: StandaloneReactionAnimation?
@@ -468,8 +468,8 @@ public final class ReactionContextNode: ASDisplayNode, ASScrollViewDelegate {
     }
     private var emojiSearchContext: EmojiSearchContext?
     
-    private var emptyResultEmojis: [TelegramMediaFile] = []
-    private var stableEmptyResultEmoji: TelegramMediaFile?
+    private var emptyResultEmojis: [PhnogramMediaFile] = []
+    private var stableEmptyResultEmoji: PhnogramMediaFile?
     private let stableEmptyResultEmojiDisposable = MetaDisposable()
     
     private var horizontalExpandRecognizer: UIPanGestureRecognizer?
@@ -499,7 +499,7 @@ public final class ReactionContextNode: ASDisplayNode, ASScrollViewDelegate {
     
     public static func randomGenericReactionEffect(context: AccountContext) -> Signal<String?, NoError> {
         return context.engine.stickers.loadedStickerPack(reference: .emojiGenericAnimations, forceActualized: false)
-        |> map { result -> TelegramMediaFile? in
+        |> map { result -> PhnogramMediaFile? in
             switch result {
             case let .result(_, items, _):
                 return items.randomElement()?.file._parse()
@@ -681,7 +681,7 @@ public final class ReactionContextNode: ASDisplayNode, ASScrollViewDelegate {
         if alwaysAllowPremiumReactions {
             self.hasPremium = true
         } else {
-            self.hasPremiumDisposable = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+            self.hasPremiumDisposable = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
                                          |> deliverOnMainQueue).start(next: { [weak self] peer in
                 guard let strongSelf = self else {
                     return
@@ -691,13 +691,13 @@ public final class ReactionContextNode: ASDisplayNode, ASScrollViewDelegate {
         }
         
         if let getEmojiContent = getEmojiContent, !self.reactionsLocked {
-            self.stableEmptyResultEmojiDisposable.set((self.context.engine.data.subscribe(TelegramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudFeaturedEmojiPacks))
+            self.stableEmptyResultEmojiDisposable.set((self.context.engine.data.subscribe(PhnogramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudFeaturedEmojiPacks))
             |> take(1)
             |> deliverOnMainQueue).start(next: { [weak self] items in
                 guard let strongSelf = self else {
                     return
                 }
-                var filteredFiles: [TelegramMediaFile] = []
+                var filteredFiles: [PhnogramMediaFile] = []
                 let filterList: [String] = ["😖", "😫", "🫠", "😨", "❓"]
                 for featuredEmojiPack in items.lazy.map({ $0.contents.get(FeaturedStickerPackItem.self)! }) {
                     for item in featuredEmojiPack.topItems {
@@ -1810,7 +1810,7 @@ public final class ReactionContextNode: ASDisplayNode, ASScrollViewDelegate {
                     return
                 }
                 
-                let _ = (strongSelf.context.engine.data.subscribe(TelegramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudFeaturedEmojiPacks))
+                let _ = (strongSelf.context.engine.data.subscribe(PhnogramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudFeaturedEmojiPacks))
                 |> take(1)
                 |> deliverOnMainQueue).start(next: { items in
                     guard let strongSelf = self else {
@@ -1910,7 +1910,7 @@ public final class ReactionContextNode: ASDisplayNode, ASScrollViewDelegate {
                             }
                         }
                     
-                        let hasPremium = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+                        let hasPremium = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
                         |> map { peer -> Bool in
                             guard case let .user(user) = peer else {
                                 return false
@@ -2113,7 +2113,7 @@ public final class ReactionContextNode: ASDisplayNode, ASScrollViewDelegate {
                                         localPacksSignal
                                     )
                                     |> map { rawItems, availableReactions, hasPremium, foundPacks, foundEmoji, foundLocalPacks -> (groups: [EmojiPagerContentComponent.ItemGroup], canLoadMore: Bool, isSearching: Bool, searchContext: EmojiSearchContext?) in
-                                        var result: [(String, TelegramMediaFile.Accessor?, String)] = []
+                                        var result: [(String, PhnogramMediaFile.Accessor?, String)] = []
                                         
                                         var allEmoticons: [String: String] = [:]
                                         for keyword in keywords {
@@ -2127,9 +2127,9 @@ public final class ReactionContextNode: ASDisplayNode, ASScrollViewDelegate {
                                                 switch attribute {
                                                 case let .CustomEmoji(_, _, alt, _):
                                                     if !alt.isEmpty, let keyword = allEmoticons[alt] {
-                                                        result.append((alt, TelegramMediaFile.Accessor(itemFile), keyword))
+                                                        result.append((alt, PhnogramMediaFile.Accessor(itemFile), keyword))
                                                     } else if alt == query {
-                                                        result.append((alt, TelegramMediaFile.Accessor(itemFile), alt))
+                                                        result.append((alt, PhnogramMediaFile.Accessor(itemFile), alt))
                                                     }
                                                 default:
                                                     break
@@ -2280,7 +2280,7 @@ public final class ReactionContextNode: ASDisplayNode, ASScrollViewDelegate {
                     self.emojiSearchContext = nil
                     let resultSignal: Signal<(items: [EmojiPagerContentComponent.ItemGroup], isFinalResult: Bool), NoError>
                     if self.isMessageEffects {
-                        let hasPremium = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+                        let hasPremium = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
                         |> map { peer -> Bool in
                             guard case let .user(user) = peer else {
                                 return false
@@ -2424,11 +2424,11 @@ public final class ReactionContextNode: ASDisplayNode, ASScrollViewDelegate {
                                     continue
                                 }
                                 existingIds.insert(itemFile.fileId)
-                                let animationData = EntityKeyboardAnimationData(file: TelegramMediaFile.Accessor(itemFile))
+                                let animationData = EntityKeyboardAnimationData(file: PhnogramMediaFile.Accessor(itemFile))
                                 let item = EmojiPagerContentComponent.Item(
                                     animationData: animationData,
                                     content: .animation(animationData),
-                                    itemFile: TelegramMediaFile.Accessor(itemFile),
+                                    itemFile: PhnogramMediaFile.Accessor(itemFile),
                                     subgroupId: nil,
                                     icon: .none,
                                     tintMode: animationData.isTemplate ? .primary : .none
@@ -2819,7 +2819,7 @@ public final class ReactionContextNode: ASDisplayNode, ASScrollViewDelegate {
         let additionalAnimationNode: DefaultAnimatedStickerNodeImpl?
         var genericAnimationView: AnimationView?
         
-        var additionalAnimation: TelegramMediaFile.Accessor?
+        var additionalAnimation: PhnogramMediaFile.Accessor?
         if self.didTriggerExpandedReaction {
             additionalAnimation = itemNode.item.largeApplicationAnimation
         } else {
@@ -3410,13 +3410,13 @@ public final class StandaloneReactionAnimation: ASDisplayNode {
         self.isUserInteractionEnabled = false
     }
     
-    public func animateReactionSelection(context: AccountContext, theme: PresentationTheme, animationCache: AnimationCache, reaction: ReactionItem, customEffectResource: TelegramMediaResource? = nil, avatarPeers: [EnginePeer], playHaptic: Bool, isLarge: Bool, playCenterReaction: Bool = true, forceSmallEffectAnimation: Bool = false, hideCenterAnimation: Bool = false, targetView: UIView, addStandaloneReactionAnimation: ((StandaloneReactionAnimation) -> Void)?, onHit: (() -> Void)? = nil, completion: @escaping () -> Void) {
+    public func animateReactionSelection(context: AccountContext, theme: PresentationTheme, animationCache: AnimationCache, reaction: ReactionItem, customEffectResource: PhnogramMediaResource? = nil, avatarPeers: [EnginePeer], playHaptic: Bool, isLarge: Bool, playCenterReaction: Bool = true, forceSmallEffectAnimation: Bool = false, hideCenterAnimation: Bool = false, targetView: UIView, addStandaloneReactionAnimation: ((StandaloneReactionAnimation) -> Void)?, onHit: (() -> Void)? = nil, completion: @escaping () -> Void) {
         self.animateReactionSelection(context: context, theme: theme, animationCache: animationCache, reaction: reaction, customEffectResource: customEffectResource, avatarPeers: avatarPeers, playHaptic: playHaptic, isLarge: isLarge, playCenterReaction: playCenterReaction, forceSmallEffectAnimation: forceSmallEffectAnimation, hideCenterAnimation: hideCenterAnimation, targetView: targetView, addStandaloneReactionAnimation: addStandaloneReactionAnimation, currentItemNode: nil, onHit: onHit, completion: completion)
     }
         
     public var currentDismissAnimation: (() -> Void)?
     
-    public func animateReactionSelection(context: AccountContext, theme: PresentationTheme, animationCache: AnimationCache, reaction: ReactionItem, customEffectResource: TelegramMediaResource? = nil, avatarPeers: [EnginePeer], playHaptic: Bool, isLarge: Bool, playCenterReaction: Bool = true, forceSmallEffectAnimation: Bool = false, hideCenterAnimation: Bool = false, targetView: UIView, addStandaloneReactionAnimation: ((StandaloneReactionAnimation) -> Void)?, currentItemNode: ReactionNode?, onHit: (() -> Void)? = nil, completion: @escaping () -> Void) {
+    public func animateReactionSelection(context: AccountContext, theme: PresentationTheme, animationCache: AnimationCache, reaction: ReactionItem, customEffectResource: PhnogramMediaResource? = nil, avatarPeers: [EnginePeer], playHaptic: Bool, isLarge: Bool, playCenterReaction: Bool = true, forceSmallEffectAnimation: Bool = false, hideCenterAnimation: Bool = false, targetView: UIView, addStandaloneReactionAnimation: ((StandaloneReactionAnimation) -> Void)?, currentItemNode: ReactionNode?, onHit: (() -> Void)? = nil, completion: @escaping () -> Void) {
         guard let sourceSnapshotView = targetView.snapshotContentTree() else {
             completion()
             return
@@ -3537,7 +3537,7 @@ public final class StandaloneReactionAnimation: ASDisplayNode {
             itemNode.updateLayout(size: expandedFrame.size, isExpanded: true, largeExpanded: isLarge, isPreviewing: false, transition: .immediate)
         }
         
-        var additionalAnimationResource: TelegramMediaResource?
+        var additionalAnimationResource: PhnogramMediaResource?
         if isLarge && !forceSmallEffectAnimation {
             additionalAnimationResource = reaction.largeApplicationAnimation?._parse().resource
         } else if case .stars = reaction.reaction.rawValue {
@@ -3986,7 +3986,7 @@ public final class StandaloneReactionAnimation: ASDisplayNode {
         let additionalAnimationNode: DefaultAnimatedStickerNodeImpl?
         var genericAnimationView: AnimationView?
         
-        var additionalAnimation: TelegramMediaFile?
+        var additionalAnimation: PhnogramMediaFile?
         if didTriggerExpandedReaction {
             additionalAnimation = item.largeApplicationAnimation?._parse()
         } else {

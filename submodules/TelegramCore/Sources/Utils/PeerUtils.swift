@@ -24,13 +24,13 @@ extension Array where Element == RestrictionRule {
 public extension Peer {
     var debugDisplayTitle: String {
         switch self {
-        case let user as TelegramUser:
+        case let user as PhnogramUser:
             return user.nameOrPhone
-        case let group as TelegramGroup:
+        case let group as PhnogramGroup:
             return group.title
-        case let channel as TelegramChannel:
+        case let channel as PhnogramChannel:
             return channel.title
-        case let community as TelegramCommunity:
+        case let community as PhnogramCommunity:
             return community.title
         default:
             return ""
@@ -40,9 +40,9 @@ public extension Peer {
     func restrictionText(platform: String, contentSettings: ContentSettings) -> String? {
         var restrictionInfo: PeerAccessRestrictionInfo?
         switch self {
-        case let user as TelegramUser:
+        case let user as PhnogramUser:
             restrictionInfo = user.restrictionInfo
-        case let channel as TelegramChannel:
+        case let channel as PhnogramChannel:
             restrictionInfo = channel.restrictionInfo
         default:
             break
@@ -67,28 +67,28 @@ public extension Peer {
         
     var addressName: String? {
         switch self {
-        case let user as TelegramUser:
+        case let user as PhnogramUser:
             return user.usernames.first(where: { $0.isActive }).map { $0.username } ?? user.username
-        case _ as TelegramGroup:
+        case _ as PhnogramGroup:
             return nil
-        case let channel as TelegramChannel:
+        case let channel as PhnogramChannel:
             return channel.usernames.first(where: { $0.isActive }).map { $0.username } ?? channel.username
-        case _ as TelegramCommunity:
+        case _ as PhnogramCommunity:
             return nil
         default:
             return nil
         }
     }
     
-    var usernames: [TelegramPeerUsername] {
+    var usernames: [PhnogramPeerUsername] {
         switch self {
-        case let user as TelegramUser:
+        case let user as PhnogramUser:
             return user.usernames
-        case _ as TelegramGroup:
+        case _ as PhnogramGroup:
             return []
-        case let channel as TelegramChannel:
+        case let channel as PhnogramChannel:
             return channel.usernames
-        case _ as TelegramCommunity:
+        case _ as PhnogramCommunity:
             return []
         default:
             return []
@@ -97,13 +97,13 @@ public extension Peer {
     
     var editableUsername: String? {
         switch self {
-        case let user as TelegramUser:
+        case let user as PhnogramUser:
             return user.usernames.first(where: { $0.flags.contains(.isEditable) }).map { $0.username } ?? user.username
-        case _ as TelegramGroup:
+        case _ as PhnogramGroup:
             return nil
-        case let channel as TelegramChannel:
+        case let channel as PhnogramChannel:
             return channel.usernames.first(where: { $0.flags.contains(.isEditable) }).map { $0.username } ?? channel.username
-        case _ as TelegramCommunity:
+        case _ as PhnogramCommunity:
             return nil
         default:
             return nil
@@ -112,7 +112,7 @@ public extension Peer {
     
     var displayLetters: [String] {
         switch self {
-        case let user as TelegramUser:
+        case let user as PhnogramUser:
             if let firstName = user.firstName, let lastName = user.lastName, !firstName.isEmpty && !lastName.isEmpty {
                 return [
                     String(firstName[..<firstName.index(after: firstName.startIndex)].uppercased()),
@@ -129,7 +129,7 @@ public extension Peer {
             }
             
             return []
-        case let group as TelegramGroup:
+        case let group as PhnogramGroup:
             if group.title.startIndex != group.title.endIndex {
                 return [
                     String(group.title[..<group.title.index(after: group.title.startIndex)].uppercased()),
@@ -137,7 +137,7 @@ public extension Peer {
             } else {
                 return []
             }
-        case let channel as TelegramChannel:
+        case let channel as PhnogramChannel:
             if channel.title.startIndex != channel.title.endIndex {
                 return [
                     String(channel.title[..<channel.title.index(after: channel.title.startIndex)].uppercased()),
@@ -145,7 +145,7 @@ public extension Peer {
             } else {
                 return []
             }
-        case let community as TelegramCommunity:
+        case let community as PhnogramCommunity:
             if community.title.startIndex != community.title.endIndex {
                 return [
                     String(community.title[..<community.title.index(after: community.title.startIndex)].uppercased()),
@@ -158,30 +158,30 @@ public extension Peer {
         }
     }
     
-    var profileImageRepresentations: [TelegramMediaImageRepresentation] {
-        if let user = self as? TelegramUser {
+    var profileImageRepresentations: [PhnogramMediaImageRepresentation] {
+        if let user = self as? PhnogramUser {
             return user.photo
-        } else if let group = self as? TelegramGroup {
+        } else if let group = self as? PhnogramGroup {
             return group.photo
-        } else if let channel = self as? TelegramChannel {
+        } else if let channel = self as? PhnogramChannel {
             return channel.photo
-        } else if let community = self as? TelegramCommunity {
+        } else if let community = self as? PhnogramCommunity {
             return community.photo
         }
         return []
     }
     
-    var smallProfileImage: TelegramMediaImageRepresentation? {
+    var smallProfileImage: PhnogramMediaImageRepresentation? {
         return smallestImageRepresentation(self.profileImageRepresentations)
     }
     
-    var largeProfileImage: TelegramMediaImageRepresentation? {
+    var largeProfileImage: PhnogramMediaImageRepresentation? {
         return largestImageRepresentation(self.profileImageRepresentations)
     }
         
     var isDeleted: Bool {
         switch self {
-        case let user as TelegramUser:
+        case let user as PhnogramUser:
             return user.firstName == nil && user.lastName == nil
         default:
             return false
@@ -190,7 +190,7 @@ public extension Peer {
     
     var isGenericUser: Bool {
         switch self {
-        case let user as TelegramUser:
+        case let user as PhnogramUser:
             if user.isDeleted {
                 return false
             }
@@ -200,7 +200,7 @@ public extension Peer {
             if user.id.isRepliesOrVerificationCodes {
                 return false
             }
-            if user.id.isTelegramNotifications {
+            if user.id.isPhnogramNotifications {
                 return false
             }
             return true
@@ -211,9 +211,9 @@ public extension Peer {
     
     var isScam: Bool {
         switch self {
-        case let user as TelegramUser:
+        case let user as PhnogramUser:
             return user.flags.contains(.isScam)
-        case let channel as TelegramChannel:
+        case let channel as PhnogramChannel:
             return channel.flags.contains(.isScam)
         default:
             return false
@@ -222,9 +222,9 @@ public extension Peer {
     
     var isFake: Bool {
         switch self {
-        case let user as TelegramUser:
+        case let user as PhnogramUser:
             return user.flags.contains(.isFake)
-        case let channel as TelegramChannel:
+        case let channel as PhnogramChannel:
             return channel.flags.contains(.isFake)
         default:
             return false
@@ -233,9 +233,9 @@ public extension Peer {
         
     var isVerified: Bool {
         switch self {
-        case let user as TelegramUser:
+        case let user as PhnogramUser:
             return user.flags.contains(.isVerified)
-        case let channel as TelegramChannel:
+        case let channel as PhnogramChannel:
             return channel.flags.contains(.isVerified)
         default:
             return false
@@ -244,7 +244,7 @@ public extension Peer {
     
     var isPremium: Bool {
         switch self {
-        case let user as TelegramUser:
+        case let user as PhnogramUser:
             return user.flags.contains(.isPremium)
         default:
             return false
@@ -253,7 +253,7 @@ public extension Peer {
     
     var isSubscription: Bool {
         switch self {
-        case let channel as TelegramChannel:
+        case let channel as PhnogramChannel:
             return channel.subscriptionUntilDate != nil
         default:
             return false
@@ -262,7 +262,7 @@ public extension Peer {
     
     var isCloseFriend: Bool {
         switch self {
-        case let user as TelegramUser:
+        case let user as PhnogramUser:
             return user.flags.contains(.isCloseFriend)
         default:
             return false
@@ -271,9 +271,9 @@ public extension Peer {
     
     var isCopyProtectionEnabled: Bool {
         switch self {
-        case let group as TelegramGroup:
+        case let group as PhnogramGroup:
             return group.flags.contains(.copyProtectionEnabled)
-        case let channel as TelegramChannel:
+        case let channel as PhnogramChannel:
             return channel.flags.contains(.copyProtectionEnabled)
         default:
             return false
@@ -283,9 +283,9 @@ public extension Peer {
     func hasSensitiveContent(platform: String, contentSettings: ContentSettings) -> Bool {
         var restrictionInfo: PeerAccessRestrictionInfo?
         switch self {
-        case let user as TelegramUser:
+        case let user as PhnogramUser:
             restrictionInfo = user.restrictionInfo
-        case let channel as TelegramChannel:
+        case let channel as PhnogramChannel:
             restrictionInfo = channel.restrictionInfo
         default:
             break
@@ -298,9 +298,9 @@ public extension Peer {
     }
     
     var isForum: Bool {
-        if let channel = self as? TelegramChannel {
+        if let channel = self as? PhnogramChannel {
             return channel.flags.contains(.isForum)
-        } else if let user = self as? TelegramUser, let botInfo = user.botInfo {
+        } else if let user = self as? PhnogramUser, let botInfo = user.botInfo {
             return botInfo.flags.contains(.hasForum)
         } else {
             return false
@@ -308,7 +308,7 @@ public extension Peer {
     }
     
     var isMonoForum: Bool {
-        if let channel = self as? TelegramChannel {
+        if let channel = self as? PhnogramChannel {
             return channel.flags.contains(.isMonoforum)
         } else {
             return false
@@ -316,9 +316,9 @@ public extension Peer {
     }
     
     var displayForumAsTabs: Bool {
-        if let channel = self as? TelegramChannel, isForum {
+        if let channel = self as? PhnogramChannel, isForum {
             return channel.flags.contains(.displayForumAsTabs)
-        } else if self is TelegramUser {
+        } else if self is PhnogramUser {
             return true
         } else {
             return false
@@ -326,9 +326,9 @@ public extension Peer {
     }
     
     var isForumOrMonoForum: Bool {
-        if let channel = self as? TelegramChannel {
+        if let channel = self as? PhnogramChannel {
             return channel.flags.contains(.isForum) || channel.flags.contains(.isMonoforum)
-        } else if let user = self as? TelegramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasForum) {
+        } else if let user = self as? PhnogramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasForum) {
             return true
         } else {
             return false
@@ -337,13 +337,13 @@ public extension Peer {
     
     var nameColor: PeerColor? {
         switch self {
-        case let user as TelegramUser:
+        case let user as PhnogramUser:
             if let nameColor = user.nameColor {
                 return nameColor
             } else {
                 return .preset(PeerNameColor(rawValue: Int32(self.id.id._internalGetInt64Value() % 7)))
             }
-        case let channel as TelegramChannel:
+        case let channel as PhnogramChannel:
             if let nameColor = channel.nameColor {
                 return .preset(nameColor)
             } else {
@@ -356,9 +356,9 @@ public extension Peer {
     
     var verificationIconFileId: Int64? {
         switch self {
-        case let user as TelegramUser:
+        case let user as PhnogramUser:
             return user.verificationIconFileId
-        case let channel as TelegramChannel:
+        case let channel as PhnogramChannel:
             return channel.verificationIconFileId
         default:
             return nil
@@ -367,9 +367,9 @@ public extension Peer {
     
     var profileColor: PeerNameColor? {
         switch self {
-        case let user as TelegramUser:
+        case let user as PhnogramUser:
             return user.profileColor
-        case let channel as TelegramChannel:
+        case let channel as PhnogramChannel:
             return channel.profileColor
         default:
             return nil
@@ -384,9 +384,9 @@ public extension Peer {
             break
         }
         switch self {
-        case let user as TelegramUser:
+        case let user as PhnogramUser:
             return user.profileColor
-        case let channel as TelegramChannel:
+        case let channel as PhnogramChannel:
             return channel.profileColor
         default:
             return nil
@@ -403,9 +403,9 @@ public extension Peer {
     
     var emojiStatus: PeerEmojiStatus? {
         switch self {
-        case let user as TelegramUser:
+        case let user as PhnogramUser:
             return user.emojiStatus
-        case let channel as TelegramChannel:
+        case let channel as PhnogramChannel:
             return channel.emojiStatus
         default:
             return nil
@@ -414,9 +414,9 @@ public extension Peer {
     
     var backgroundEmojiId: Int64? {
         switch self {
-        case let user as TelegramUser:
+        case let user as PhnogramUser:
             return user.backgroundEmojiId
-        case let channel as TelegramChannel:
+        case let channel as PhnogramChannel:
             return channel.backgroundEmojiId
         default:
             return nil
@@ -433,9 +433,9 @@ public extension Peer {
             }
         }
         switch self {
-        case let user as TelegramUser:
+        case let user as PhnogramUser:
             return user.profileBackgroundEmojiId
-        case let channel as TelegramChannel:
+        case let channel as PhnogramChannel:
             return channel.profileBackgroundEmojiId
         default:
             return nil
@@ -443,7 +443,7 @@ public extension Peer {
     }
 }
 
-public extension TelegramPeerUsername {
+public extension PhnogramPeerUsername {
     var isActive: Bool {
         return self.flags.contains(.isActive)
     }
@@ -490,7 +490,7 @@ public func peerDebugDisplayTitles(_ peers: [Peer]) -> String {
 
 public func messageMainPeer(_ message: EngineMessage) -> EnginePeer? {
     if let peer = message.peers[message.id.peerId] {
-        if let peer = peer as? TelegramSecretChat {
+        if let peer = peer as? PhnogramSecretChat {
             return message.peers[peer.regularPeerId].flatMap(EnginePeer.init)
         } else {
             return EnginePeer(peer)
@@ -502,7 +502,7 @@ public func messageMainPeer(_ message: EngineMessage) -> EnginePeer? {
 
 public func peerViewMainPeer(_ view: PeerView) -> Peer? {
     if let peer = view.peers[view.peerId] {
-        if let peer = peer as? TelegramSecretChat {
+        if let peer = peer as? PhnogramSecretChat {
             return view.peers[peer.regularPeerId]
         } else {
             return peer
@@ -522,11 +522,11 @@ public extension RenderedPeer {
         let peerId = message.id.peerId
         if let peer = message.peers[peerId] {
             peers[peer.id] = peer
-            if let peer = peer as? TelegramSecretChat {
+            if let peer = peer as? PhnogramSecretChat {
                 if let regularPeer = message.peers[peer.regularPeerId] {
                     peers[regularPeer.id] = regularPeer
                 }
-            } else if let peer = peer as? TelegramChannel, peer.isMonoForum, let linkedMonoforumId = peer.linkedMonoforumId {
+            } else if let peer = peer as? PhnogramChannel, peer.isMonoForum, let linkedMonoforumId = peer.linkedMonoforumId {
                 if let regularPeer = message.peers[linkedMonoforumId] {
                     peers[regularPeer.id] = regularPeer
                 }
@@ -537,7 +537,7 @@ public extension RenderedPeer {
     
     var chatMainPeer: Peer? {
         if let peer = self.peers[self.peerId] {
-            if let peer = peer as? TelegramSecretChat {
+            if let peer = peer as? PhnogramSecretChat {
                 return self.peers[peer.regularPeerId]
             } else {
                 return peer
@@ -548,7 +548,7 @@ public extension RenderedPeer {
     }
     
     var chatOrMonoforumMainPeer: Peer? {
-        if let channel = self.peer as? TelegramChannel {
+        if let channel = self.peer as? PhnogramChannel {
             if channel.flags.contains(.isMonoforum), let linkedMonoforumId = channel.linkedMonoforumId {
                 return self.peers[linkedMonoforumId]
             } else {
@@ -561,7 +561,7 @@ public extension RenderedPeer {
 }
 
 public func isServicePeer(_ peer: Peer) -> Bool {
-    if let peer = peer as? TelegramUser {
+    if let peer = peer as? PhnogramUser {
         if peer.id.isReplies {
             return true
         }
@@ -574,7 +574,7 @@ public func isServicePeer(_ peer: Peer) -> Bool {
 }
 
 public extension PeerId {
-    var isTelegramNotifications: Bool {
+    var isPhnogramNotifications: Bool {
         if self.namespace == Namespaces.Peer.CloudUser {
             if self.id._internalGetInt64Value() == 777000 {
                 return true

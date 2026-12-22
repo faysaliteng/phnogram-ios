@@ -629,7 +629,7 @@ final class VoiceChatMainStageNode: ASDisplayNode {
                 self.speakingAudioLevelView = nil
             }
             
-            self.speakingPeerDisposable.set((self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+            self.speakingPeerDisposable.set((self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
             |> mapToSignal { peer -> Signal<EnginePeer, NoError> in
                 if let peer {
                     return .single(peer)

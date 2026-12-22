@@ -47,7 +47,7 @@ public enum AdminLogEventAction {
     case changeTitle(prev: String, new: String)
     case changeAbout(prev: String, new: String)
     case changeUsername(prev: String, new: String)
-    case changePhoto(prev: ([TelegramMediaImageRepresentation], [TelegramMediaImage.VideoRepresentation]), new: ([TelegramMediaImageRepresentation], [TelegramMediaImage.VideoRepresentation]))
+    case changePhoto(prev: ([PhnogramMediaImageRepresentation], [PhnogramMediaImage.VideoRepresentation]), new: ([PhnogramMediaImageRepresentation], [PhnogramMediaImage.VideoRepresentation]))
     case toggleInvites(Bool)
     case toggleSignatures(Bool)
     case toggleSignatureProfiles(Bool)
@@ -61,7 +61,7 @@ public enum AdminLogEventAction {
     case participantToggleAdmin(prev: RenderedChannelParticipant, new: RenderedChannelParticipant)
     case changeStickerPack(prev: StickerPackReference?, new: StickerPackReference?)
     case togglePreHistoryHidden(Bool)
-    case updateDefaultBannedRights(prev: TelegramChatBannedRights, new: TelegramChatBannedRights)
+    case updateDefaultBannedRights(prev: PhnogramChatBannedRights, new: PhnogramChatBannedRights)
     case pollStopped(Message)
     case linkedPeerUpdated(previous: Peer?, updated: Peer?)
     case changeGeoLocation(previous: PeerGeoLocation?, updated: PeerGeoLocation?)
@@ -90,7 +90,7 @@ public enum AdminLogEventAction {
     case toggleAntiSpam(isEnabled: Bool)
     case changeNameColor(prevColor: PeerNameColor, prevIcon: Int64?, newColor: PeerNameColor, newIcon: Int64?)
     case changeProfileColor(prevColor: PeerNameColor?, prevIcon: Int64?, newColor: PeerNameColor?, newIcon: Int64?)
-    case changeWallpaper(prev: TelegramWallpaper?, new: TelegramWallpaper?)
+    case changeWallpaper(prev: PhnogramWallpaper?, new: PhnogramWallpaper?)
     case changeStatus(prev: PeerEmojiStatus?, new: PeerEmojiStatus?)
     case changeEmojiPack(prev: StickerPackReference?, new: StickerPackReference?)
     case participantSubscriptionExtended(prev: RenderedChannelParticipant, new: RenderedChannelParticipant)
@@ -175,12 +175,12 @@ func channelAdminLogEvents(accountPeerId: PeerId, postbox: Postbox, network: Net
                     return postbox.transaction { transaction -> AdminLogEventsResult in
                         var peers: [PeerId: Peer] = [:]
                         for apiChat in apiChats {
-                            if let peer = parseTelegramGroupOrChannel(chat: apiChat) {
+                            if let peer = parsePhnogramGroupOrChannel(chat: apiChat) {
                                 peers[peer.id] = peer
                             }
                         }
                         for apiUser in apiUsers {
-                            let peer = TelegramUser(user: apiUser)
+                            let peer = PhnogramUser(user: apiUser)
                             peers[peer.id] = peer
                         }
                         let parsedPeers = AccumulatedPeers(transaction: transaction, chats: apiChats, users: apiUsers)
@@ -235,8 +235,8 @@ func channelAdminLogEvents(accountPeerId: PeerId, postbox: Postbox, network: Net
                                     action = .changeUsername(prev: prev, new: new)
                                 case let .channelAdminLogEventActionChangePhoto(channelAdminLogEventActionChangePhotoData):
                                     let (prev, new) = (channelAdminLogEventActionChangePhotoData.prevPhoto, channelAdminLogEventActionChangePhotoData.newPhoto)
-                                    let previousImage = telegramMediaImageFromApiPhoto(prev)
-                                    let newImage = telegramMediaImageFromApiPhoto(new)
+                                    let previousImage = phnogramMediaImageFromApiPhoto(prev)
+                                    let newImage = phnogramMediaImageFromApiPhoto(new)
                                     action = .changePhoto(prev: (previousImage?.representations ?? [], previousImage?.videoRepresentations ?? []) , new: (newImage?.representations ?? [], newImage?.videoRepresentations ?? []))
                                 case let .channelAdminLogEventActionToggleInvites(channelAdminLogEventActionToggleInvitesData):
                                     action = .toggleInvites(boolFromApiValue(channelAdminLogEventActionToggleInvitesData.newValue))
@@ -293,7 +293,7 @@ func channelAdminLogEvents(accountPeerId: PeerId, postbox: Postbox, network: Net
                                     action = .togglePreHistoryHidden(channelAdminLogEventActionTogglePreHistoryHiddenData.newValue == .boolTrue)
                                 case let .channelAdminLogEventActionDefaultBannedRights(channelAdminLogEventActionDefaultBannedRightsData):
                                     let (prevBannedRights, newBannedRights) = (channelAdminLogEventActionDefaultBannedRightsData.prevBannedRights, channelAdminLogEventActionDefaultBannedRightsData.newBannedRights)
-                                    action = .updateDefaultBannedRights(prev: TelegramChatBannedRights(apiBannedRights: prevBannedRights), new: TelegramChatBannedRights(apiBannedRights: newBannedRights))
+                                    action = .updateDefaultBannedRights(prev: PhnogramChatBannedRights(apiBannedRights: prevBannedRights), new: PhnogramChatBannedRights(apiBannedRights: newBannedRights))
                                 case let .channelAdminLogEventActionStopPoll(channelAdminLogEventActionStopPollData):
                                     if let message = StoreMessage(apiMessage: channelAdminLogEventActionStopPollData.message, accountPeerId: accountPeerId, peerIsForum: peer.isForum), let rendered = renderedMessage(message: message) {
                                         action = .pollStopped(rendered)
@@ -439,7 +439,7 @@ func channelAdminLogEvents(accountPeerId: PeerId, postbox: Postbox, network: Net
                                     action = .changeProfileColor(prevColor: prevColor.flatMap(PeerNameColor.init(rawValue:)), prevIcon: prevBackgroundEmojiId, newColor: newColor.flatMap(PeerNameColor.init(rawValue:)), newIcon: newBackgroundEmojiId)
                                 case let .channelAdminLogEventActionChangeWallpaper(channelAdminLogEventActionChangeWallpaperData):
                                     let (prevValue, newValue) = (channelAdminLogEventActionChangeWallpaperData.prevValue, channelAdminLogEventActionChangeWallpaperData.newValue)
-                                    let prev: TelegramWallpaper?
+                                    let prev: PhnogramWallpaper?
                                     if case let .wallPaperNoFile(wallPaperNoFileData) = prevValue {
                                         let (_, _, settings) = (wallPaperNoFileData.id, wallPaperNoFileData.flags, wallPaperNoFileData.settings)
                                         if settings == nil {
@@ -447,12 +447,12 @@ func channelAdminLogEvents(accountPeerId: PeerId, postbox: Postbox, network: Net
                                         } else if case let .wallPaperSettings(wallPaperSettingsData) = settings, wallPaperSettingsData.flags == 0 {
                                             prev = nil
                                         } else {
-                                            prev = TelegramWallpaper(apiWallpaper: prevValue)
+                                            prev = PhnogramWallpaper(apiWallpaper: prevValue)
                                         }
                                     } else {
-                                        prev = TelegramWallpaper(apiWallpaper: prevValue)
+                                        prev = PhnogramWallpaper(apiWallpaper: prevValue)
                                     }
-                                    let new: TelegramWallpaper?
+                                    let new: PhnogramWallpaper?
                                     if case let .wallPaperNoFile(wallPaperNoFileData) = newValue {
                                         let (_, _, settings) = (wallPaperNoFileData.id, wallPaperNoFileData.flags, wallPaperNoFileData.settings)
                                         if settings == nil {
@@ -460,10 +460,10 @@ func channelAdminLogEvents(accountPeerId: PeerId, postbox: Postbox, network: Net
                                         } else if case let .wallPaperSettings(wallPaperSettingsData) = settings, wallPaperSettingsData.flags == 0 {
                                             new = nil
                                         } else {
-                                            new = TelegramWallpaper(apiWallpaper: newValue)
+                                            new = PhnogramWallpaper(apiWallpaper: newValue)
                                         }
                                     } else {
-                                        new = TelegramWallpaper(apiWallpaper: newValue)
+                                        new = PhnogramWallpaper(apiWallpaper: newValue)
                                     }
                                     action = .changeWallpaper(prev: prev, new: new)
                                 case let .channelAdminLogEventActionChangeEmojiStatus(channelAdminLogEventActionChangeEmojiStatusData):

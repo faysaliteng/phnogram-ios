@@ -150,7 +150,7 @@ public final class ChatControllerInteraction: ChatControllerInteractionProtocol 
     public struct OpenUrl {
         public var url: String
         public var concealed: Bool
-        /// Ask "Open link?" whatever the URL: `parseUrl` clears `concealed` for Telegram's own hosts and `tel:`.
+        /// Ask "Open link?" whatever the URL: `parseUrl` clears `concealed` for Phnogram's own hosts and `tel:`.
         public var forceConcealed: Bool
         public var external: Bool?
         public var message: EngineRawMessage?
@@ -207,8 +207,8 @@ public final class ChatControllerInteraction: ChatControllerInteractionProtocol 
     }
     
     public enum PollMediaSubject {
-        case option(TelegramMediaPollOption)
-        case solution(TelegramMediaPollResults.Solution)
+        case option(PhnogramMediaPollOption)
+        case solution(PhnogramMediaPollResults.Solution)
     }
     
     public let openMessage: (EngineRawMessage, OpenMessageParams) -> Bool
@@ -283,12 +283,12 @@ public final class ChatControllerInteraction: ChatControllerInteractionProtocol 
     public let openMessagePollResults: (EngineMessage.Id, Data) -> Void
     public let openPollCreation: (EngineMessage.Id?, Bool?) -> Void
     public let openPollMedia: (EngineRawMessage, PollMediaSubject) -> Void
-    public let displayPollSolution: (TelegramMediaPollResults.Solution?, ASDisplayNode?) -> Void
+    public let displayPollSolution: (PhnogramMediaPollResults.Solution?, ASDisplayNode?) -> Void
     public let displayPsa: (String, ASDisplayNode) -> Void
-    public let displayDiceTooltip: (TelegramMediaDice) -> Void
+    public let displayDiceTooltip: (PhnogramMediaDice) -> Void
     public let animateDiceSuccess: (Bool, Bool) -> Void
-    public let displayPremiumStickerTooltip: (TelegramMediaFile, EngineRawMessage) -> Void
-    public let displayEmojiPackTooltip: (TelegramMediaFile, EngineRawMessage) -> Void
+    public let displayPremiumStickerTooltip: (PhnogramMediaFile, EngineRawMessage) -> Void
+    public let displayEmojiPackTooltip: (PhnogramMediaFile, EngineRawMessage) -> Void
     public let openPeerContextMenu: (EngineRawPeer, EngineMessage.Id?, ASDisplayNode, CGRect, ContextGesture?) -> Void
     public let openMessageReplies: (EngineMessage.Id, Bool, Bool) -> Void
     public let openReplyThreadOriginalMessage: (EngineRawMessage) -> Void
@@ -299,8 +299,8 @@ public final class ChatControllerInteraction: ChatControllerInteractionProtocol 
     public let isAnimatingMessage: (UInt32) -> Bool
     public let getMessageTransitionNode: () -> ChatMessageTransitionProtocol?
     public let updateChoosingSticker: (Bool) -> Void
-    public let commitEmojiInteraction: (EngineMessage.Id, String, EmojiInteraction, TelegramMediaFile) -> Void
-    public let openLargeEmojiInfo: (String, String?, TelegramMediaFile) -> Void
+    public let commitEmojiInteraction: (EngineMessage.Id, String, EmojiInteraction, PhnogramMediaFile) -> Void
+    public let openLargeEmojiInfo: (String, String?, PhnogramMediaFile) -> Void
     public let openJoinLink: (String) -> Void
     /// The trailing promise reports the open request's progress. Supply one from a surface that can
     /// show the loading state on the button itself (an InstantPage V2 pill); pass nil from a surface
@@ -478,12 +478,12 @@ public final class ChatControllerInteraction: ChatControllerInteractionProtocol 
         openMessagePollResults: @escaping (EngineMessage.Id, Data) -> Void,
         openPollCreation: @escaping (EngineMessage.Id?, Bool?) -> Void,
         openPollMedia: @escaping (EngineRawMessage, PollMediaSubject) -> Void,
-        displayPollSolution: @escaping (TelegramMediaPollResults.Solution?, ASDisplayNode?) -> Void,
+        displayPollSolution: @escaping (PhnogramMediaPollResults.Solution?, ASDisplayNode?) -> Void,
         displayPsa: @escaping (String, ASDisplayNode) -> Void,
-        displayDiceTooltip: @escaping (TelegramMediaDice) -> Void,
+        displayDiceTooltip: @escaping (PhnogramMediaDice) -> Void,
         animateDiceSuccess: @escaping (Bool, Bool) -> Void,
-        displayPremiumStickerTooltip: @escaping (TelegramMediaFile, EngineRawMessage) -> Void,
-        displayEmojiPackTooltip: @escaping (TelegramMediaFile, EngineRawMessage) -> Void,
+        displayPremiumStickerTooltip: @escaping (PhnogramMediaFile, EngineRawMessage) -> Void,
+        displayEmojiPackTooltip: @escaping (PhnogramMediaFile, EngineRawMessage) -> Void,
         openPeerContextMenu: @escaping (EngineRawPeer, EngineMessage.Id?, ASDisplayNode, CGRect, ContextGesture?) -> Void,
         openMessageReplies: @escaping (EngineMessage.Id, Bool, Bool) -> Void,
         openReplyThreadOriginalMessage: @escaping (EngineRawMessage) -> Void,
@@ -494,8 +494,8 @@ public final class ChatControllerInteraction: ChatControllerInteractionProtocol 
         isAnimatingMessage: @escaping (UInt32) -> Bool,
         getMessageTransitionNode: @escaping () -> ChatMessageTransitionProtocol?,
         updateChoosingSticker: @escaping (Bool) -> Void,
-        commitEmojiInteraction: @escaping (EngineMessage.Id, String, EmojiInteraction, TelegramMediaFile) -> Void,
-        openLargeEmojiInfo: @escaping (String, String?, TelegramMediaFile) -> Void,
+        commitEmojiInteraction: @escaping (EngineMessage.Id, String, EmojiInteraction, PhnogramMediaFile) -> Void,
+        openLargeEmojiInfo: @escaping (String, String?, PhnogramMediaFile) -> Void,
         openJoinLink: @escaping (String) -> Void,
         openWebView: @escaping (String, String, Bool, ChatOpenWebViewSource, Promise<Bool>?) -> Void,
         activateAdAction: @escaping (EngineMessage.Id, Promise<Bool>?, Bool, Bool) -> Void,

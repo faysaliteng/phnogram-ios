@@ -7,8 +7,8 @@ import TelegramUIPreferences
 import MediaResources
 import AccountContext
 
-private extension TelegramWallpaper {
-    var mainResource: TelegramMediaResource? {
+private extension PhnogramWallpaper {
+    var mainResource: PhnogramMediaResource? {
         switch self {
             case let .image(representations, _):
                 return largestImageRepresentation(representations)?.resource
@@ -21,10 +21,10 @@ private extension TelegramWallpaper {
 }
 
 private final class WallpaperUploadContext {
-    let wallpaper: TelegramWallpaper
+    let wallpaper: PhnogramWallpaper
     private let disposable: Disposable
     
-    init(wallpaper: TelegramWallpaper, disposable: Disposable) {
+    init(wallpaper: PhnogramWallpaper, disposable: Disposable) {
         self.wallpaper = wallpaper
         self.disposable = disposable
     }
@@ -34,7 +34,7 @@ private final class WallpaperUploadContext {
     }
 }
 
-private func areMediaResourcesEqual(_ lhs: TelegramMediaResource?, _ rhs: TelegramMediaResource?) -> Bool {
+private func areMediaResourcesEqual(_ lhs: PhnogramMediaResource?, _ rhs: PhnogramMediaResource?) -> Bool {
     if let lhs = lhs, let rhs = rhs {
         return lhs.isEqual(to: rhs)
     } else {
@@ -95,7 +95,7 @@ final class WallpaperUploadManagerImpl: WallpaperUploadManager {
                             case let .complete(wallpaper):
                                 if case let .file(file) = wallpaper {
                                     sharedContext.accountManager.resources.moveResourceData(from: EngineMediaResource.Id(currentResource.id), to: EngineMediaResource.Id(file.file.resource.id))
-                                    TelegramEngine(account: account).resources.moveResourceData(from: EngineMediaResource.Id(currentResource.id), to: EngineMediaResource.Id(file.file.resource.id))
+                                    PhnogramEngine(account: account).resources.moveResourceData(from: EngineMediaResource.Id(currentResource.id), to: EngineMediaResource.Id(file.file.resource.id))
                                 }
                             default:
                                 break
@@ -106,14 +106,14 @@ final class WallpaperUploadManagerImpl: WallpaperUploadManager {
                     let autoNightModeTriggered = presentationData.autoNightModeTriggered
                     disposable.set(uploadSignal.start(next: { status in
                         if case let .complete(wallpaper) = status {
-                            let updateWallpaper: (TelegramWallpaper) -> Void = { wallpaper in
+                            let updateWallpaper: (PhnogramWallpaper) -> Void = { wallpaper in
                                 if let resource = wallpaper.mainResource {
-                                    let _ = TelegramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(resource), representation: CachedScaledImageRepresentation(size: CGSize(width: 720.0, height: 720.0), mode: .aspectFit), complete: true, fetch: true).start(completed: {})
+                                    let _ = PhnogramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(resource), representation: CachedScaledImageRepresentation(size: CGSize(width: 720.0, height: 720.0), mode: .aspectFit), complete: true, fetch: true).start(completed: {})
                                     let _ = sharedContext.accountManager.mediaBox.cachedResourceRepresentation(resource, representation: CachedScaledImageRepresentation(size: CGSize(width: 720.0, height: 720.0), mode: .aspectFit), complete: true, fetch: true).start(completed: {})
                                 }
                                 
                                 let _ = (updatePresentationThemeSettingsInteractively(accountManager: sharedContext.accountManager, { current in
-                                    let updatedWallpaper: TelegramWallpaper
+                                    let updatedWallpaper: PhnogramWallpaper
                                     if let currentSettings = currentWallpaper.settings {
                                         updatedWallpaper = wallpaper.withUpdatedSettings(currentSettings)
                                     } else {
@@ -133,7 +133,7 @@ final class WallpaperUploadManagerImpl: WallpaperUploadManager {
                             }
                             
                             if case let .file(file) = wallpaper, file.settings.blur {
-                                let _ = TelegramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(file.file.resource), representation: CachedBlurredWallpaperRepresentation(), complete: true, fetch: true).start(completed: {
+                                let _ = PhnogramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(file.file.resource), representation: CachedBlurredWallpaperRepresentation(), complete: true, fetch: true).start(completed: {
                                 })
                                 let _ = sharedContext.accountManager.mediaBox.cachedResourceRepresentation(file.file.resource, representation: CachedBlurredWallpaperRepresentation(), complete: true, fetch: true).start(completed: {
                                     updateWallpaper(wallpaper)

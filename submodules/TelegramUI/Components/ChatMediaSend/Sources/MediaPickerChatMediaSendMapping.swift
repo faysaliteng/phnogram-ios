@@ -51,10 +51,10 @@ private func mediaPickerChatMediaSendHasAnimatedEntities(_ values: MediaEditorVa
 
 public struct ChatMediaSendLegacyMedia {
     public var media: EngineRawMedia
-    public var stickers: [TelegramMediaFile]
+    public var stickers: [PhnogramMediaFile]
     public var isAnimation: Bool
 
-    public init(media: EngineRawMedia, stickers: [TelegramMediaFile], isAnimation: Bool) {
+    public init(media: EngineRawMedia, stickers: [PhnogramMediaFile], isAnimation: Bool) {
         self.media = media
         self.stickers = stickers
         self.isAnimation = isAnimation
@@ -66,7 +66,7 @@ public func chatMediaSendLegacyMedia(messages: [LegacyAssetPickerEnqueueMessage]
         guard case let .message(_, attributes, _, mediaReference, _, _, _, _, _, _) = message.message, var media = mediaReference?.media else {
             continue
         }
-        if let paidContent = media as? TelegramMediaPaidContent {
+        if let paidContent = media as? PhnogramMediaPaidContent {
             var inner: EngineRawMedia?
             for extendedMedia in paidContent.extendedMedia {
                 if case let .full(fullMedia) = extendedMedia {
@@ -79,13 +79,13 @@ public func chatMediaSendLegacyMedia(messages: [LegacyAssetPickerEnqueueMessage]
             }
             media = inner
         }
-        var stickers: [TelegramMediaFile] = []
+        var stickers: [PhnogramMediaFile] = []
         for attribute in attributes {
             if let attribute = attribute as? EmbeddedMediaStickersMessageAttribute {
                 stickers.append(contentsOf: attribute.files)
             }
         }
-        let isAnimation = (media as? TelegramMediaFile)?.isAnimated ?? false
+        let isAnimation = (media as? PhnogramMediaFile)?.isAnimated ?? false
         return ChatMediaSendLegacyMedia(media: media, stickers: stickers, isAnimation: isAnimation)
     }
     return nil

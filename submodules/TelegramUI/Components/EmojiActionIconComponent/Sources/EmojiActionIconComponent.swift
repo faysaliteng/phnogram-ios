@@ -10,13 +10,13 @@ public final class EmojiActionIconComponent: Component {
     public let context: AccountContext
     public let color: UIColor
     public let fileId: Int64?
-    public let file: TelegramMediaFile?
+    public let file: PhnogramMediaFile?
     
     public init(
         context: AccountContext,
         color: UIColor,
         fileId: Int64?,
-        file: TelegramMediaFile?
+        file: PhnogramMediaFile?
     ) {
         self.context = context
         self.color = color

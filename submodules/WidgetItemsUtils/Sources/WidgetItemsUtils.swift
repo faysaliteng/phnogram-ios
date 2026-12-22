@@ -7,9 +7,9 @@ public extension WidgetDataPeer.Message {
         var content: WidgetDataPeer.Message.Content = .text
         for media in message.media {
             switch media {
-            case _ as TelegramMediaImage:
+            case _ as PhnogramMediaImage:
                 content = .image(WidgetDataPeer.Message.Content.Image())
-            case let file as TelegramMediaFile:
+            case let file as PhnogramMediaFile:
                 var fileName = "file"
                 for attribute in file.attributes {
                     if case let .FileName(value) = attribute {
@@ -38,14 +38,14 @@ public extension WidgetDataPeer.Message {
                         break
                     }
                 }
-            case let action as TelegramMediaAction:
+            case let action as PhnogramMediaAction:
                 switch action.action {
                 case let .phoneCall(_, _, _, isVideo):
                     content = .call(WidgetDataPeer.Message.Content.Call(isVideo: isVideo))
                 default:
                     break
                 }
-            case _ as TelegramMediaMap:
+            case _ as PhnogramMediaMap:
                 content = .mapLocation(WidgetDataPeer.Message.Content.MapLocation())
             default:
                 break
@@ -53,11 +53,11 @@ public extension WidgetDataPeer.Message {
         }
         
         var author: Author?
-        if let _ = message.peers[message.id.peerId] as? TelegramGroup {
+        if let _ = message.peers[message.id.peerId] as? PhnogramGroup {
             if let authorPeer = message.author {
                 author = Author(isMe: authorPeer.id == accountPeerId, title: authorPeer.debugDisplayTitle)
             }
-        } else if let channel = message.peers[message.id.peerId] as? TelegramChannel, case .group = channel.info {
+        } else if let channel = message.peers[message.id.peerId] as? PhnogramChannel, case .group = channel.info {
             if let authorPeer = message.author {
                 author = Author(isMe: authorPeer.id == accountPeerId, title: authorPeer.debugDisplayTitle)
             }

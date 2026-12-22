@@ -31,7 +31,7 @@ func _internal_updateBotName(account: Account, peerId: PeerId, name: String) -> 
                         })
                         updatePeersCustom(transaction: transaction, peers: [peer]) { _, peer in
                             var updatedPeer = peer
-                            if let user = peer as? TelegramUser, user.firstName == previousBotName {
+                            if let user = peer as? PhnogramUser, user.firstName == previousBotName {
                                 updatedPeer = user.withUpdatedNames(firstName: name, lastName: nil)
                             }
                             return updatedPeer

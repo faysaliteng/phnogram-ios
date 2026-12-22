@@ -180,7 +180,7 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
             if settings.proxySettings.enabled, let activeServer = settings.proxySettings.activeServer {
                 switch activeServer.connection {
                 case .mtp:
-                    proxyType = presentationData.strings.SocksProxySetup_ProxyTelegram
+                    proxyType = presentationData.strings.SocksProxySetup_ProxyPhnogram
                 case .web:
                     proxyType = presentationData.strings.SocksProxySetup_ProxyWeb
                 case .socks5:
@@ -417,7 +417,7 @@ func settingsEditingItems(data: PeerInfoScreenData?, state: PeerInfoState, conte
         }))
     }
     
-    var birthday: TelegramBirthday?
+    var birthday: PhnogramBirthday?
     if let updatingBirthDate = state.updatingBirthDate {
         birthday = updatingBirthDate
     } else {

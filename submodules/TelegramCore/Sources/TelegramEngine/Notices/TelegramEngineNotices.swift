@@ -2,7 +2,7 @@ import Foundation
 import SwiftSignalKit
 import Postbox
 
-public extension TelegramEngine {
+public extension PhnogramEngine {
     final class Notices {
         private let account: Account
 

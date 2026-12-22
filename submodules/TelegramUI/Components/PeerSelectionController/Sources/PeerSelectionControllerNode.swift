@@ -288,7 +288,7 @@ final class PeerSelectionControllerNode: ASDisplayNode {
 
             if let (peerId, isMonoforum) = self.forumPeerId, isMonoforum {
                 let _ = (self.context.engine.data.get(
-                    TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)
+                    PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
                 )
                 |> deliverOnMainQueue).startStandalone(next: { [weak self] mainPeer in
                     guard let self, let mainPeer else {
@@ -309,7 +309,7 @@ final class PeerSelectionControllerNode: ASDisplayNode {
 
             if let (peerId, isMonoforum) = self.forumPeerId, isMonoforum {
                 let _ = (self.context.engine.data.get(
-                    TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)
+                    PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
                 )
                 |> deliverOnMainQueue).startStandalone(next: { [weak self] mainPeer in
                     guard let self, let mainPeer else {
@@ -494,12 +494,12 @@ final class PeerSelectionControllerNode: ASDisplayNode {
 
                     var isDice = false
                     for media in message.media {
-                        if media is TelegramMediaDice || media is TelegramMediaWidget {
+                        if media is PhnogramMediaDice || media is PhnogramMediaWidget {
                             // A widget, as a dice, is never forwarded without its sender (widget-sandbox v0.2).
                             isDice = true
-                        } else if (media as? TelegramMediaFile)?.isMusic != true {
+                        } else if (media as? PhnogramMediaFile)?.isMusic != true {
                             if !message.text.isEmpty {
-                                if media is TelegramMediaImage || media is TelegramMediaFile {
+                                if media is PhnogramMediaImage || media is PhnogramMediaFile {
                                     hasCaptions = true
                                 }
                             }
@@ -1580,7 +1580,7 @@ final class PeerSelectionControllerNode: ASDisplayNode {
                     } else {
                         switch peer {
                             case let .peer(peer, _, _):
-                                let _ = (strongSelf.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peer.id))
+                                let _ = (strongSelf.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peer.id))
                                 |> deliverOnMainQueue).start(next: { peer in
                                     if let strongSelf = self, let peer = peer {
                                         strongSelf.requestOpenPeerFromSearch?(peer, nil)
@@ -1772,7 +1772,7 @@ final class PeerSelectionControllerNode: ASDisplayNode {
     }
 }
 
-public func stringForAdminRights(strings: PresentationStrings, adminRights: TelegramChatAdminRights, isChannel: Bool) -> String {
+public func stringForAdminRights(strings: PresentationStrings, adminRights: PhnogramChatAdminRights, isChannel: Bool) -> String {
     var rights: [String] = []
     func append(_ string: String) {
         rights.append("•  \(string)")

@@ -40,7 +40,7 @@ public struct UpgradedGift: Codable, Equatable, Hashable, Identifiable {
     /// True, if the gift was craft from another gifts
     public let isCrafted: Bool
 
-    /// True, if the original gift could have been bought only by Telegram Premium subscribers
+    /// True, if the original gift could have been bought only by Phnogram Premium subscribers
     public let isPremium: Bool
 
     /// True, if the gift can be used to set a theme in a chat

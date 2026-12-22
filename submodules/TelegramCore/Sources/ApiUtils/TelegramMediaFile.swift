@@ -2,7 +2,7 @@ import Foundation
 import Postbox
 internal import TelegramApi
 
-func dimensionsForFileAttributes(_ attributes: [TelegramMediaFileAttribute]) -> PixelDimensions? {
+func dimensionsForFileAttributes(_ attributes: [PhnogramMediaFileAttribute]) -> PixelDimensions? {
     for attribute in attributes {
         switch attribute {
             case let .Video(_, size, _, _, _, _):
@@ -16,7 +16,7 @@ func dimensionsForFileAttributes(_ attributes: [TelegramMediaFileAttribute]) -> 
     return nil
 }
 
-func durationForFileAttributes(_ attributes: [TelegramMediaFileAttribute]) -> Double? {
+func durationForFileAttributes(_ attributes: [PhnogramMediaFileAttribute]) -> Double? {
     for attribute in attributes {
         switch attribute {
             case let .Video(duration, _, _, _, _, _):
@@ -30,7 +30,7 @@ func durationForFileAttributes(_ attributes: [TelegramMediaFileAttribute]) -> Do
     return nil
 }
 
-public extension TelegramMediaFile {
+public extension PhnogramMediaFile {
     var dimensions: PixelDimensions? {
         if let value = dimensionsForFileAttributes(self.attributes) {
             return value
@@ -46,7 +46,7 @@ public extension TelegramMediaFile {
     }
 }
 
-public extension TelegramMediaFile {
+public extension PhnogramMediaFile {
     func isValidForDisplay(chatPeerId: PeerId) -> Bool {
         if chatPeerId.namespace == Namespaces.Peer.SecretChat {
             if self.isAnimatedSticker {
@@ -108,8 +108,8 @@ extension StickerMaskCoords {
     }
 }
 
-func telegramMediaFileAttributesFromApiAttributes(_ attributes: [Api.DocumentAttribute]) -> [TelegramMediaFileAttribute] {
-    var result: [TelegramMediaFileAttribute] = []
+func phnogramMediaFileAttributesFromApiAttributes(_ attributes: [Api.DocumentAttribute]) -> [PhnogramMediaFileAttribute] {
+    var result: [PhnogramMediaFileAttribute] = []
     for attribute in attributes {
         switch attribute {
             case let .documentAttributeFilename(documentAttributeFilenameData):
@@ -127,7 +127,7 @@ func telegramMediaFileAttributesFromApiAttributes(_ attributes: [Api.DocumentAtt
                 result.append(.Animated)
             case let .documentAttributeVideo(documentAttributeVideoData):
                 let (flags, duration, w, h, preloadSize, videoStart, videoCodec) = (documentAttributeVideoData.flags, documentAttributeVideoData.duration, documentAttributeVideoData.w, documentAttributeVideoData.h, documentAttributeVideoData.preloadPrefixSize, documentAttributeVideoData.videoStartTs, documentAttributeVideoData.videoCodec)
-                var videoFlags = TelegramMediaVideoFlags()
+                var videoFlags = PhnogramMediaVideoFlags()
                 if (flags & (1 << 0)) != 0 {
                     videoFlags.insert(.instantRoundVideo)
                 }
@@ -153,7 +153,7 @@ func telegramMediaFileAttributesFromApiAttributes(_ attributes: [Api.DocumentAtt
     return result
 }
 
-public func fileNameFromFileAttributes(_ attributes: [TelegramMediaFileAttribute]) -> String? {
+public func fileNameFromFileAttributes(_ attributes: [PhnogramMediaFileAttribute]) -> String? {
     for attribute in attributes {
         if case let .FileName(value) = attribute {
             return value
@@ -162,23 +162,23 @@ public func fileNameFromFileAttributes(_ attributes: [TelegramMediaFileAttribute
     return nil
 }
 
-func telegramMediaFileThumbnailRepresentationsFromApiSizes(datacenterId: Int32, documentId: Int64, accessHash: Int64, fileReference: Data?, sizes: [Api.PhotoSize]) -> (immediateThumbnail: Data?, representations:  [TelegramMediaImageRepresentation]) {
+func phnogramMediaFileThumbnailRepresentationsFromApiSizes(datacenterId: Int32, documentId: Int64, accessHash: Int64, fileReference: Data?, sizes: [Api.PhotoSize]) -> (immediateThumbnail: Data?, representations:  [PhnogramMediaImageRepresentation]) {
     var immediateThumbnailData: Data?
-    var representations: [TelegramMediaImageRepresentation] = []
+    var representations: [PhnogramMediaImageRepresentation] = []
     for size in sizes {
         switch size {
             case let .photoCachedSize(photoCachedSizeData):
                 let (type, w, h, _) = (photoCachedSizeData.type, photoCachedSizeData.w, photoCachedSizeData.h, photoCachedSizeData.bytes)
                 let resource = CloudDocumentSizeMediaResource(datacenterId: datacenterId, documentId: documentId, accessHash: accessHash, sizeSpec: type, fileReference: fileReference)
-                representations.append(TelegramMediaImageRepresentation(dimensions: PixelDimensions(width: w, height: h), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false))
+                representations.append(PhnogramMediaImageRepresentation(dimensions: PixelDimensions(width: w, height: h), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false))
             case let .photoSize(photoSizeData):
                 let (type, w, h, _) = (photoSizeData.type, photoSizeData.w, photoSizeData.h, photoSizeData.size)
                 let resource = CloudDocumentSizeMediaResource(datacenterId: datacenterId, documentId: documentId, accessHash: accessHash, sizeSpec: type, fileReference: fileReference)
-                representations.append(TelegramMediaImageRepresentation(dimensions: PixelDimensions(width: w, height: h), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false))
+                representations.append(PhnogramMediaImageRepresentation(dimensions: PixelDimensions(width: w, height: h), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false))
             case let .photoSizeProgressive(photoSizeProgressiveData):
                 let (type, w, h, sizes) = (photoSizeProgressiveData.type, photoSizeProgressiveData.w, photoSizeProgressiveData.h, photoSizeProgressiveData.sizes)
                 let resource = CloudDocumentSizeMediaResource(datacenterId: datacenterId, documentId: documentId, accessHash: accessHash, sizeSpec: type, fileReference: fileReference)
-                representations.append(TelegramMediaImageRepresentation(dimensions: PixelDimensions(width: w, height: h), resource: resource, progressiveSizes: sizes, immediateThumbnailData: nil, hasVideo: false, isPersonal: false))
+                representations.append(PhnogramMediaImageRepresentation(dimensions: PixelDimensions(width: w, height: h), resource: resource, progressiveSizes: sizes, immediateThumbnailData: nil, hasVideo: false, isPersonal: false))
             case let .photoPathSize(photoPathSizeData):
                 let (_, data) = (photoPathSizeData.type, photoPathSizeData.bytes)
                 immediateThumbnailData = data.makeData()
@@ -192,11 +192,11 @@ func telegramMediaFileThumbnailRepresentationsFromApiSizes(datacenterId: Int32, 
     return (immediateThumbnailData, representations)
 }
 
-func telegramMediaFileFromApiDocument(_ document: Api.Document, altDocuments: [Api.Document]?, videoCover: Api.Photo? = nil) -> TelegramMediaFile? {
+func phnogramMediaFileFromApiDocument(_ document: Api.Document, altDocuments: [Api.Document]?, videoCover: Api.Photo? = nil) -> PhnogramMediaFile? {
     switch document {
         case let .document(documentData):
             let (id, accessHash, fileReference, mimeType, size, thumbs, videoThumbs, dcId, attributes) = (documentData.id, documentData.accessHash, documentData.fileReference, documentData.mimeType, documentData.size, documentData.thumbs, documentData.videoThumbs, documentData.dcId, documentData.attributes)
-            var parsedAttributes = telegramMediaFileAttributesFromApiAttributes(attributes)
+            var parsedAttributes = phnogramMediaFileAttributesFromApiAttributes(attributes)
             var isSticker = false
             var isAnimated = false
             for attribute in parsedAttributes {
@@ -213,18 +213,18 @@ func telegramMediaFileFromApiDocument(_ document: Api.Document, altDocuments: [A
                 parsedAttributes.append(.hintIsValidated)
             }
             
-            let (immediateThumbnail, previewRepresentations) = telegramMediaFileThumbnailRepresentationsFromApiSizes(datacenterId: dcId, documentId: id, accessHash: accessHash, fileReference: fileReference.makeData(), sizes: thumbs ?? [])
+            let (immediateThumbnail, previewRepresentations) = phnogramMediaFileThumbnailRepresentationsFromApiSizes(datacenterId: dcId, documentId: id, accessHash: accessHash, fileReference: fileReference.makeData(), sizes: thumbs ?? [])
         
-            var videoThumbnails: [TelegramMediaFile.VideoThumbnail] = []
+            var videoThumbnails: [PhnogramMediaFile.VideoThumbnail] = []
             if let videoThumbs = videoThumbs {
                 for thumb in videoThumbs {
                     switch thumb {
                     case let .videoSize(videoSizeData):
                         let (_, type, w, h, _, _) = (videoSizeData.flags, videoSizeData.type, videoSizeData.w, videoSizeData.h, videoSizeData.size, videoSizeData.videoStartTs)
-                        let resource: TelegramMediaResource
+                        let resource: PhnogramMediaResource
                         resource = CloudDocumentSizeMediaResource(datacenterId: dcId, documentId: id, accessHash: accessHash, sizeSpec: type, fileReference: fileReference.makeData())
                         
-                        videoThumbnails.append(TelegramMediaFile.VideoThumbnail(
+                        videoThumbnails.append(PhnogramMediaFile.VideoThumbnail(
                             dimensions: PixelDimensions(width: w, height: h),
                             resource: resource))
                     case .videoSizeEmojiMarkup, .videoSizeStickerMarkup:
@@ -233,12 +233,12 @@ func telegramMediaFileFromApiDocument(_ document: Api.Document, altDocuments: [A
                 }
             }
         
-            var alternativeRepresentations: [TelegramMediaFile] = []
+            var alternativeRepresentations: [PhnogramMediaFile] = []
             if let altDocuments {
-                alternativeRepresentations = altDocuments.compactMap { telegramMediaFileFromApiDocument($0, altDocuments: []) }
+                alternativeRepresentations = altDocuments.compactMap { phnogramMediaFileFromApiDocument($0, altDocuments: []) }
             }
             
-            return TelegramMediaFile(fileId: MediaId(namespace: Namespaces.Media.CloudFile, id: id), partialReference: nil, resource: CloudDocumentMediaResource(datacenterId: Int(dcId), fileId: id, accessHash: accessHash, size: size, fileReference: fileReference.makeData(), fileName: fileNameFromFileAttributes(parsedAttributes)), previewRepresentations: previewRepresentations, videoThumbnails: videoThumbnails, videoCover: videoCover.flatMap({ telegramMediaImageFromApiPhoto($0) }), immediateThumbnailData: immediateThumbnail, mimeType: mimeType, size: size, attributes: parsedAttributes, alternativeRepresentations: alternativeRepresentations)
+            return PhnogramMediaFile(fileId: MediaId(namespace: Namespaces.Media.CloudFile, id: id), partialReference: nil, resource: CloudDocumentMediaResource(datacenterId: Int(dcId), fileId: id, accessHash: accessHash, size: size, fileReference: fileReference.makeData(), fileName: fileNameFromFileAttributes(parsedAttributes)), previewRepresentations: previewRepresentations, videoThumbnails: videoThumbnails, videoCover: videoCover.flatMap({ phnogramMediaImageFromApiPhoto($0) }), immediateThumbnailData: immediateThumbnail, mimeType: mimeType, size: size, attributes: parsedAttributes, alternativeRepresentations: alternativeRepresentations)
         case .documentEmpty:
             return nil
     }

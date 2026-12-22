@@ -38,7 +38,7 @@ func siriSendMessageTarget(conversationIdentifier: String?, recipientCustomIdent
 /// Messages), which is never gated.
 func peerAcceptsSiriMessages(_ peer: Peer, cachedData: CachedPeerData? = nil, accountIsPremium: Bool = false, isAccountPeer: Bool = false) -> Bool {
     switch peer {
-    case let user as TelegramUser:
+    case let user as PhnogramUser:
         if user.isDeleted || isServicePeer(user) {
             return false
         }
@@ -58,7 +58,7 @@ func peerAcceptsSiriMessages(_ peer: Peer, cachedData: CachedPeerData? = nil, ac
         case nil:
             return true
         }
-    case let group as TelegramGroup:
+    case let group as PhnogramGroup:
         if group.membership != .Member {
             return false
         }
@@ -66,7 +66,7 @@ func peerAcceptsSiriMessages(_ peer: Peer, cachedData: CachedPeerData? = nil, ac
             return false
         }
         return !group.hasBannedPermission(.banSendText)
-    case let channel as TelegramChannel:
+    case let channel as PhnogramChannel:
         if case .broadcast = channel.info {
             return false
         }

@@ -87,7 +87,7 @@ public indirect enum InstantPageBlock: PostboxCoding, Equatable {
     case postEmbed(url: String, webpageId: MediaId?, avatarId: MediaId?, author: String, date: Int32, blocks: [InstantPageBlock], caption: InstantPageCaption)
     case collage(items: [InstantPageBlock], caption: InstantPageCaption)
     case slideshow(items: [InstantPageBlock], caption: InstantPageCaption)
-    case channelBanner(TelegramChannel?)
+    case channelBanner(PhnogramChannel?)
     case kicker(RichText)
     case thinking(RichText)
     case table(title: RichText, rows: [InstantPageTableRow], bordered: Bool, striped: Bool, compact: Bool)
@@ -172,7 +172,7 @@ public indirect enum InstantPageBlock: PostboxCoding, Equatable {
             case InstantPageBlockType.slideshow.rawValue:
                 self = .slideshow(items: decoder.decodeObjectArrayWithDecoderForKey("b"), caption: decodeCaption(decoder))
             case InstantPageBlockType.channelBanner.rawValue:
-                self = .channelBanner(decoder.decodeObjectForKey("c") as? TelegramChannel)
+                self = .channelBanner(decoder.decodeObjectForKey("c") as? PhnogramChannel)
             case InstantPageBlockType.audio.rawValue:
                 self = .audio(id: MediaId(namespace: decoder.decodeInt32ForKey("i.n", orElse: 0), id: decoder.decodeInt64ForKey("i.i", orElse: 0)), caption: decodeCaption(decoder))
             case InstantPageBlockType.document.rawValue:
@@ -760,7 +760,7 @@ public indirect enum InstantPageBlock: PostboxCoding, Equatable {
             guard let value = flatBuffersObject.value(type: TelegramCore_InstantPageBlock_ChannelBanner.self) else {
                 throw FlatBuffersError.missingRequiredField()
             }
-            let channel = try value.channel.flatMap { try TelegramChannel(flatBuffersObject: $0) }
+            let channel = try value.channel.flatMap { try PhnogramChannel(flatBuffersObject: $0) }
             self = .channelBanner(channel)
         case .instantpageblockKicker:
             guard let value = flatBuffersObject.value(type: TelegramCore_InstantPageBlock_Kicker.self) else {
@@ -1714,7 +1714,7 @@ public final class InstantPage: PostboxCoding, Equatable {
         
         var media: [MediaId: Media] = [:]
         for i in 0 ..< flatBuffersObject.mediaCount {
-            let parsedMedia = try TelegramMedia_parse(flatBuffersObject: flatBuffersObject.media(at: i)!)
+            let parsedMedia = try PhnogramMedia_parse(flatBuffersObject: flatBuffersObject.media(at: i)!)
             if let id = parsedMedia.id {
                 media[id] = parsedMedia
             }
@@ -1736,7 +1736,7 @@ public final class InstantPage: PostboxCoding, Equatable {
         
         var mediaOffsets: [Offset] = []
         for (_, media) in self.rawMedia.sorted(by: { $0.key < $1.key }) {
-            if let offset = TelegramMedia_serialize(media: media, flatBuffersBuilder: &builder) {
+            if let offset = PhnogramMedia_serialize(media: media, flatBuffersBuilder: &builder) {
                 mediaOffsets.append(offset)
             }
         }
@@ -1922,12 +1922,12 @@ public extension InstantPage.Accessor {
             }
         }
 
-        mutating public func next() -> (MediaId, TelegramMedia.Accessor)? {
+        mutating public func next() -> (MediaId, PhnogramMedia.Accessor)? {
             if self.wrappedInstantPageIterator != nil {
                 guard let (id, value) = self.wrappedInstantPageIterator!.next() else {
                     return nil
                 }
-                return (id, TelegramMedia.Accessor(value))
+                return (id, PhnogramMedia.Accessor(value))
             }
             
             if self.wrappedCurrentIndex >= self.accessor._wrapped!.mediaCount {
@@ -1936,7 +1936,7 @@ public extension InstantPage.Accessor {
             let index = self.wrappedCurrentIndex
             self.wrappedCurrentIndex += 1
             let media = self.accessor._wrapped!.media(at: index)!
-            let parsedMedia = TelegramMedia.Accessor(media)
+            let parsedMedia = PhnogramMedia.Accessor(media)
             if let id = parsedMedia.id {
                 return (id, parsedMedia)
             } else {

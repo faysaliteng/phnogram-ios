@@ -15,11 +15,11 @@ public enum CreateGroupError {
 
 public struct CreateGroupResult {
     public var peerId: EnginePeer.Id
-    public var result: TelegramInvitePeersResult
+    public var result: PhnogramInvitePeersResult
     
     public init(
         peerId: EnginePeer.Id,
-        result: TelegramInvitePeersResult
+        result: PhnogramInvitePeersResult
     ) {
         self.peerId = peerId
         self.result = result
@@ -76,14 +76,14 @@ func _internal_createGroup(account: Account, title: String, peerIds: [PeerId], t
                     return account.postbox.transaction { transaction -> CreateGroupResult in
                         return CreateGroupResult(
                             peerId: peerId,
-                            result: TelegramInvitePeersResult(forbiddenPeers: missingInviteesValue.compactMap { invitee -> TelegramForbiddenInvitePeer? in
+                            result: PhnogramInvitePeersResult(forbiddenPeers: missingInviteesValue.compactMap { invitee -> PhnogramForbiddenInvitePeer? in
                                 switch invitee {
                                 case let .missingInvitee(missingInviteeData):
                                     let (flags, userId) = (missingInviteeData.flags, missingInviteeData.userId)
                                     guard let peer = transaction.getPeer(PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(userId))) else {
                                         return nil
                                     }
-                                    return TelegramForbiddenInvitePeer(
+                                    return PhnogramForbiddenInvitePeer(
                                         peer: EnginePeer(peer),
                                         canInviteWithPremium: (flags & (1 << 0)) != 0,
                                         premiumRequiredToContact: (flags & (1 << 1)) != 0

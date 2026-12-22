@@ -129,14 +129,14 @@ func openWebAppImpl(
             
     let botAppData: Signal<(BotAppSettings?, Bool, [AttachMenuBot], AttachMenuBot?), NoError>
     if isOnramp {
-        botAppData = context.engine.data.get(TelegramEngine.EngineData.Item.Peer.BotAppSettings(id: botPeer.id))
+        botAppData = context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.BotAppSettings(id: botPeer.id))
         |> map { appSettings in
             return (appSettings, false, [], nil)
         }
         |> deliverOnMainQueue
     } else {
         botAppData = combineLatest(queue: Queue.mainQueue(),
-            context.engine.data.get(TelegramEngine.EngineData.Item.Peer.BotAppSettings(id: botPeer.id)),
+            context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.BotAppSettings(id: botPeer.id)),
             ApplicationSpecificNotice.getBotGameNotice(accountManager: context.sharedContext.accountManager, peerId: botPeer.id),
             context.engine.messages.attachMenuBots(),
             context.engine.messages.getAttachMenuBot(botId: botPeer.id, cached: true)
@@ -169,7 +169,7 @@ func openWebAppImpl(
                 
                 var fullSize = false
                 var isFullscreen = false
-                if isTelegramMeLink(url), let internalUrl = parseFullInternalUrl(sharedContext: context.sharedContext, context: context, url: url), case .peer(_, .appStart) = internalUrl {
+                if isPhnogramMeLink(url), let internalUrl = parseFullInternalUrl(sharedContext: context.sharedContext, context: context, url: url), case .peer(_, .appStart) = internalUrl {
                     if url.contains("mode=fullscreen") {
                         isFullscreen = true
                         fullSize = true
@@ -467,7 +467,7 @@ private func presentJoinChatWebViewDecisionToast(context: AccountContext, parent
         parentController?.present(UndoOverlayController(presentationData: presentationData, content: content, elevatedLayout: true, animateInAsReplacement: false, action: { _ in return false }), in: .window(.root))
     }
 
-    let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: decision.peerId))
+    let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: decision.peerId))
     |> deliverOnMainQueue).startStandalone(next: { peer in
         present(peer)
     })
@@ -668,7 +668,7 @@ public extension ChatControllerImpl {
             if let controller {
                 controller.push(peerController)
             } else {
-                ((context.sharedContext.mainWindow?.viewController as? TelegramRootControllerInterface)?.viewControllers.last as? ViewController)?.push(peerController)
+                ((context.sharedContext.mainWindow?.viewController as? PhnogramRootControllerInterface)?.viewControllers.last as? ViewController)?.push(peerController)
             }
         } else {
             activateSwitchInline(nil)
@@ -676,7 +676,7 @@ public extension ChatControllerImpl {
     }
     
     private static func botOpenPeer(context: AccountContext, peerId: EnginePeer.Id, navigation: ChatControllerInteractionNavigateToPeer, navigationController: NavigationController) {
-        let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+        let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
         |> deliverOnMainQueue).startStandalone(next: { peer in
             guard let peer else {
                 return
@@ -851,7 +851,7 @@ public extension ChatControllerImpl {
             }
             
             if isOnramp {
-                let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.BotAppSettings(id: botPeer.id))
+                let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.BotAppSettings(id: botPeer.id))
                 |> deliverOnMainQueue).startStandalone(next: { [weak chatController] appSettings in
                     chatController?.chatDisplayNode.dismissInput()
                     openBotApp(false, false, appSettings)
@@ -868,7 +868,7 @@ public extension ChatControllerImpl {
                 |> `catch` { _ -> Signal<AttachMenuBot?, NoError> in
                     return .single(nil)
                 },
-                context.engine.data.get(TelegramEngine.EngineData.Item.Peer.BotAppSettings(id: botPeer.id))
+                context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.BotAppSettings(id: botPeer.id))
             ).startStandalone(next: { [weak parentController, weak chatController] noticed, attachMenuBots, attachMenuBot, appSettings in
                 chatController?.chatDisplayNode.dismissInput()
                 

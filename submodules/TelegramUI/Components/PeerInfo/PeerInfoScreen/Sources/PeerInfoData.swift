@@ -19,7 +19,7 @@ import WalletContext
 
 enum PeerInfoUpdatingAvatar {
     case none
-    case image(TelegramMediaImageRepresentation)
+    case image(PhnogramMediaImageRepresentation)
 }
 
 enum AvatarUploadProgress {
@@ -38,8 +38,8 @@ final class PeerInfoState {
     let avatarUploadProgress: AvatarUploadProgress?
     let highlightedButton: PeerInfoHeaderButtonKey?
     let isEditingBirthDate: Bool
-    let updatingBirthDate: TelegramBirthday??
-    let personalChannels: [TelegramAdminedPublicChannel]?
+    let updatingBirthDate: PhnogramBirthday??
+    let personalChannels: [PhnogramAdminedPublicChannel]?
     
     init(
         isEditing: Bool,
@@ -52,8 +52,8 @@ final class PeerInfoState {
         avatarUploadProgress: AvatarUploadProgress?,
         highlightedButton: PeerInfoHeaderButtonKey?,
         isEditingBirthDate: Bool,
-        updatingBirthDate: TelegramBirthday??,
-        personalChannels: [TelegramAdminedPublicChannel]?
+        updatingBirthDate: PhnogramBirthday??,
+        personalChannels: [PhnogramAdminedPublicChannel]?
     ) {
         self.isEditing = isEditing
         self.selectedMessageIds = selectedMessageIds
@@ -239,7 +239,7 @@ final class PeerInfoState {
         )
     }
     
-    func withUpdatingBirthDate(_ updatingBirthDate: TelegramBirthday??) -> PeerInfoState {
+    func withUpdatingBirthDate(_ updatingBirthDate: PhnogramBirthday??) -> PeerInfoState {
         return PeerInfoState(
             isEditing: self.isEditing,
             selectedMessageIds: self.selectedMessageIds,
@@ -256,7 +256,7 @@ final class PeerInfoState {
         )
     }
     
-    func withPersonalChannels(_ personalChannels: [TelegramAdminedPublicChannel]?) -> PeerInfoState {
+    func withPersonalChannels(_ personalChannels: [PhnogramAdminedPublicChannel]?) -> PeerInfoState {
         return PeerInfoState(
             isEditing: self.isEditing,
             selectedMessageIds: self.selectedMessageIds,
@@ -274,7 +274,7 @@ final class PeerInfoState {
     }
 }
 
-final class TelegramGlobalSettings {
+final class PhnogramGlobalSettings {
     let suggestPhoneNumberConfirmation: Bool
     let suggestPasswordConfirmation: Bool
     let suggestPasswordSetup: Bool
@@ -391,10 +391,10 @@ final class PeerInfoPersonalChannelData: Equatable {
 }
 
 final class PeerInfoLinkedCommunityData {
-    let peer: TelegramCommunity
+    let peer: PhnogramCommunity
     let cachedData: CachedCommunityData?
 
-    init(peer: TelegramCommunity, cachedData: CachedCommunityData?) {
+    init(peer: PhnogramCommunity, cachedData: CachedCommunityData?) {
         self.peer = peer
         self.cachedData = cachedData
     }
@@ -419,8 +419,8 @@ final class PeerInfoScreenData {
     let cachedData: EngineCachedPeerData?
     let firstWelcomeMessageText: String?
     let status: PeerInfoStatusData?
-    let peerNotificationSettings: TelegramPeerNotificationSettings?
-    let threadNotificationSettings: TelegramPeerNotificationSettings?
+    let peerNotificationSettings: PhnogramPeerNotificationSettings?
+    let threadNotificationSettings: PhnogramPeerNotificationSettings?
     let globalNotificationSettings: EngineGlobalNotificationSettings?
     let availablePanes: [PeerInfoPaneKey]
     let groupsInCommon: GroupsInCommonContext?
@@ -432,7 +432,7 @@ final class PeerInfoScreenData {
     let storyArchiveListContext: StoryListContext?
     let botPreviewStoryListContext: StoryListContext?
     let encryptionKeyFingerprint: SecretChatKeyFingerprint?
-    let globalSettings: TelegramGlobalSettings?
+    let globalSettings: PhnogramGlobalSettings?
     let invitations: PeerExportedInvitationsState?
     let requests: PeerInvitationImportersState?
     let requestsContext: PeerInvitationImportersContext?
@@ -484,8 +484,8 @@ final class PeerInfoScreenData {
         cachedData: EngineCachedPeerData?,
         firstWelcomeMessageText: String?,
         status: PeerInfoStatusData?,
-        peerNotificationSettings: TelegramPeerNotificationSettings?,
-        threadNotificationSettings: TelegramPeerNotificationSettings?,
+        peerNotificationSettings: PhnogramPeerNotificationSettings?,
+        threadNotificationSettings: PhnogramPeerNotificationSettings?,
         globalNotificationSettings: EngineGlobalNotificationSettings?,
         isContact: Bool,
         availablePanes: [PeerInfoPaneKey],
@@ -498,7 +498,7 @@ final class PeerInfoScreenData {
         storyArchiveListContext: StoryListContext?,
         botPreviewStoryListContext: StoryListContext?,
         encryptionKeyFingerprint: SecretChatKeyFingerprint?,
-        globalSettings: TelegramGlobalSettings?,
+        globalSettings: PhnogramGlobalSettings?,
         invitations: PeerExportedInvitationsState?,
         requests: PeerInvitationImportersState?,
         requestsContext: PeerInvitationImportersContext?,
@@ -710,7 +710,7 @@ enum PeerInfoMembersData: Equatable {
 
 private func peerInfoScreenInputData(context: AccountContext, peerId: EnginePeer.Id, isSettings: Bool) -> Signal<PeerInfoScreenInputData, NoError> {
     return `deferred` {
-        return context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+        return context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
         |> mapToSignal { peer -> Signal<PeerInfoScreenInputData, NoError> in
             guard let peer = peer else {
                 return .single(.none)
@@ -778,19 +778,19 @@ public func keepPeerInfoScreenDataHot(context: AccountContext, peerId: EnginePee
 }
 
 private func peerInfoPersonalOrLinkedChannel(context: AccountContext, peerId: EnginePeer.Id, isSettings: Bool) -> Signal<PeerInfoPersonalChannelData?, NoError> {
-    let personalChannel: Signal<TelegramEngine.EngineData.Item.Peer.PersonalChannel.Result, NoError> = context.engine.data.subscribe(
-        TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)
+    let personalChannel: Signal<PhnogramEngine.EngineData.Item.Peer.PersonalChannel.Result, NoError> = context.engine.data.subscribe(
+        PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
     )
-    |> mapToSignal { peer -> Signal<TelegramEngine.EngineData.Item.Peer.PersonalChannel.Result, NoError> in
+    |> mapToSignal { peer -> Signal<PhnogramEngine.EngineData.Item.Peer.PersonalChannel.Result, NoError> in
         guard let peer else {
             return .single(.known(nil))
         }
         if case .user = peer {
             return context.engine.data.subscribe(
-                TelegramEngine.EngineData.Item.Peer.PersonalChannel(id: peerId)
+                PhnogramEngine.EngineData.Item.Peer.PersonalChannel(id: peerId)
             )
         } else if case let .channel(channel) = peer, case let .broadcast(info) = channel.info, info.flags.contains(.hasMonoforum), let linkedMonoforumId = channel.linkedMonoforumId {
-            return .single(CachedTelegramPersonalChannel.known(TelegramPersonalChannel(peerId: linkedMonoforumId, subscriberCount: nil, topMessageId: nil)))
+            return .single(CachedPhnogramPersonalChannel.known(PhnogramPersonalChannel(peerId: linkedMonoforumId, subscriberCount: nil, topMessageId: nil)))
         }
         return .single(.known(nil))
     }
@@ -803,8 +803,8 @@ private func peerInfoPersonalOrLinkedChannel(context: AccountContext, peerId: En
         }
         
         return context.engine.data.subscribe(
-            TelegramEngine.EngineData.Item.Peer.RenderedPeer(id: personalChannelValue.peerId),
-            TelegramEngine.EngineData.Item.Peer.ParticipantCount(id: personalChannelValue.peerId)
+            PhnogramEngine.EngineData.Item.Peer.RenderedPeer(id: personalChannelValue.peerId),
+            PhnogramEngine.EngineData.Item.Peer.ParticipantCount(id: personalChannelValue.peerId)
         )
         |> mapToSignal { channelRenderedPeer, participantCount -> Signal<PeerInfoPersonalChannelData?, NoError> in
             guard let channelRenderedPeer, let channelPeer = channelRenderedPeer.peer else {
@@ -822,7 +822,7 @@ private func peerInfoPersonalOrLinkedChannel(context: AccountContext, peerId: En
             return combineLatest(
                 context.account.postbox.aroundMessageHistoryViewForLocation(.peer(peerId: channelPeer.id, threadId: nil), anchor: .upperBound, ignoreMessagesInTimestampRange: nil, ignoreMessageIds: Set(), count: 10, clipHoles: false, fixedCombinedReadStates: nil, topTaggedMessageIdNamespaces: Set(), tag: nil, appendMessagesFromTheSameGroup: false, namespaces: .not(Namespaces.Message.allNonRegular), orderStatistics: []),
                 context.engine.data.subscribe(
-                    TelegramEngine.EngineData.Item.Peer.StoryStats(id: channelPeer.id)
+                    PhnogramEngine.EngineData.Item.Peer.StoryStats(id: channelPeer.id)
                 ),
                 polledChannel
             )
@@ -869,7 +869,7 @@ private func contactsPermissionWarning(context: AccountContext) -> Signal<Bool, 
     return combineLatest(
         DeviceAccess.authorizationStatus(subject: .contacts),
         context.sharedContext.accountManager.noticeEntry(key: ApplicationSpecificNotice.permissionWarningKey(permission: .contacts)!),
-        context.engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.contactsSettings))
+        context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.contactsSettings))
     )
     |> map { status, noticeView, preferences -> Bool in
         let settings: ContactsSettings = preferences?.get(ContactsSettings.self) ?? ContactsSettings.defaultSettings
@@ -947,11 +947,11 @@ func peerInfoScreenSettingsData(context: AccountContext, peerId: EnginePeer.Id, 
     let botsKey = EngineDataBuffer(length: 8)
     botsKey.setInt64(0, value: 0)
     
-    let bots = context.engine.data.subscribe(TelegramEngine.EngineData.Item.ItemCache.Item(collectionId: Namespaces.CachedItemCollection.attachMenuBots, id: botsKey))
+    let bots = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.ItemCache.Item(collectionId: Namespaces.CachedItemCollection.attachMenuBots, id: botsKey))
     |> mapToSignal { entry -> Signal<[AttachMenuBot], NoError> in
         let bots: [AttachMenuBots.Bot] = entry?.get(AttachMenuBots.self)?.bots ?? []
         return context.engine.data.subscribe(
-            EngineDataMap(bots.map(\.peerId).map(TelegramEngine.EngineData.Item.Peer.Peer.init))
+            EngineDataMap(bots.map(\.peerId).map(PhnogramEngine.EngineData.Item.Peer.Peer.init))
         )
         |> mapToSignal { peersMap -> Signal<[AttachMenuBot], NoError> in
             var result: [Signal<AttachMenuBot?, NoError>] = []
@@ -1007,7 +1007,7 @@ func peerInfoScreenSettingsData(context: AccountContext, peerId: EnginePeer.Id, 
     let profileGiftsContext = ProfileGiftsContext(account: context.account, peerId: peerId)
     
     let businessConnectedBot = context.engine.data.subscribe(
-        TelegramEngine.EngineData.Item.Peer.BusinessConnectedBot(id: context.account.peerId)
+        PhnogramEngine.EngineData.Item.Peer.BusinessConnectedBot(id: context.account.peerId)
     )
     |> map { bot -> EnginePeer.Id? in
         return bot?.id
@@ -1017,7 +1017,7 @@ func peerInfoScreenSettingsData(context: AccountContext, peerId: EnginePeer.Id, 
         guard let botPeerId else {
             return .single(nil)
         }
-        return context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: botPeerId))
+        return context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: botPeerId))
     }
     
     return combineLatest(
@@ -1029,11 +1029,11 @@ func peerInfoScreenSettingsData(context: AccountContext, peerId: EnginePeer.Id, 
         combineLatest(notificationExceptions, notificationsAuthorizationStatus.get(), notificationsWarningSuppressed.get(), contactsPermissionWarning(context: context)),
         combineLatest(context.account.viewTracker.featuredStickerPacks(), archivedStickerPacks),
         hasPassport,
-        context.engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.appConfiguration)),
+        context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.appConfiguration)),
         context.engine.notices.getServerProvidedSuggestions(),
         context.engine.data.get(
-            TelegramEngine.EngineData.Item.Configuration.UserLimits(isPremium: false),
-            TelegramEngine.EngineData.Item.Configuration.UserLimits(isPremium: true)
+            PhnogramEngine.EngineData.Item.Configuration.UserLimits(isPremium: false),
+            PhnogramEngine.EngineData.Item.Configuration.UserLimits(isPremium: true)
         ),
         hasPassword,
         context.sharedContext.automaticMediaDownloadSettings
@@ -1072,7 +1072,7 @@ func peerInfoScreenSettingsData(context: AccountContext, peerId: EnginePeer.Id, 
         }
         
         let peer = peerView.peers[peerId]
-        let globalSettings = TelegramGlobalSettings(
+        let globalSettings = PhnogramGlobalSettings(
             suggestPhoneNumberConfirmation: suggestions.contains(.validatePhoneNumber),
             suggestPasswordConfirmation: suggestions.contains(.validatePassword),
             suggestPasswordSetup: suggestPasswordSetup,
@@ -1267,13 +1267,13 @@ func peerInfoScreenData(
             
             enum StatusInputData: Equatable {
                 case none
-                case presence(TelegramUserPresence)
+                case presence(PhnogramUserPresence)
                 case bot(subscriberCount: Int32?)
                 case support
             }
             let status = Signal<PeerInfoStatusData?, NoError> { subscriber in
                 class Manager {
-                    var currentValue: TelegramUserPresence? = nil
+                    var currentValue: PhnogramUserPresence? = nil
                     var updateManager: QueueLocalObject<PeerPresenceStatusManager>? = nil
                 }
                 let manager = Atomic<Manager>(value: Manager())
@@ -1298,7 +1298,7 @@ func peerInfoScreenData(
                 }
                 let disposable = (context.account.viewTracker.peerView(userPeerId, updateData: false)
                 |> map { view -> StatusInputData in
-                    guard let user = view.peers[userPeerId] as? TelegramUser else {
+                    guard let user = view.peers[userPeerId] as? PhnogramUser else {
                         return .none
                     }
                     if user.id == context.account.peerId {
@@ -1313,7 +1313,7 @@ func peerInfoScreenData(
                     if user.botInfo != nil {
                         return .bot(subscriberCount: user.subscriberCount)
                     }
-                    guard let presence = view.peerPresences[userPeerId] as? TelegramUserPresence else {
+                    guard let presence = view.peerPresences[userPeerId] as? PhnogramUserPresence else {
                         return .none
                     }
                     return .presence(presence)
@@ -1329,7 +1329,7 @@ func peerInfoScreenData(
                     case .support:
                         subscriber.putNext(PeerInfoStatusData(text: strings.Bot_GenericSupportStatus, isActivity: false, key: nil))
                     default:
-                        var presence: TelegramUserPresence?
+                        var presence: PhnogramUserPresence?
                         if case let .presence(value) = inputData {
                             presence = value
                         }
@@ -1362,7 +1362,7 @@ func peerInfoScreenData(
             
             var secretChatKeyFingerprint: Signal<EngineSecretChatKeyFingerprint?, NoError> = .single(nil)
             if let secretChatId {
-                secretChatKeyFingerprint = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.SecretChatKeyFingerprint(id: secretChatId))
+                secretChatKeyFingerprint = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.SecretChatKeyFingerprint(id: secretChatId))
             }
             
             let storyListContext = PeerStoryListContext(account: context.account, peerId: peerId, isArchived: false, folderId: nil)
@@ -1392,7 +1392,7 @@ func peerInfoScreenData(
                 hasStoryArchive = .single(false)
             }
                         
-            let accountIsPremium = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+            let accountIsPremium = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
             |> map { peer -> Bool in
                 return peer?.isPremium ?? false
             }
@@ -1400,7 +1400,7 @@ func peerInfoScreenData(
             
             let savedMessagesPeer: Signal<EnginePeer?, NoError>
             if peerId == context.account.peerId, case let .replyThread(replyThreadMessage) = chatLocation {
-                savedMessagesPeer = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: EnginePeer.Id(replyThreadMessage.threadId)))
+                savedMessagesPeer = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: EnginePeer.Id(replyThreadMessage.threadId)))
             } else {
                 savedMessagesPeer = .single(nil)
             }
@@ -1408,7 +1408,7 @@ func peerInfoScreenData(
             let hasSavedMessages: Signal<Bool, NoError>
             let hasSavedMessagesChats: Signal<Bool, NoError>
             if case .peer = chatLocation {
-                hasSavedMessages = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Messages.MessageCount(peerId: context.account.peerId, threadId: peerId.toInt64(), tag: EngineMessage.Tags()))
+                hasSavedMessages = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Messages.MessageCount(peerId: context.account.peerId, threadId: peerId.toInt64(), tag: EngineMessage.Tags()))
                 |> map { count -> Bool in
                     if let count, count != 0 {
                         return true
@@ -1422,7 +1422,7 @@ func peerInfoScreenData(
                     hasSavedMessagesChats = combineLatest(
                         context.engine.messages.savedMessagesHasPeersOtherThanSaved(),
                         context.engine.data.get(
-                            TelegramEngine.EngineData.Item.Peer.DisplaySavedChatsAsTopics()
+                            PhnogramEngine.EngineData.Item.Peer.DisplaySavedChatsAsTopics()
                         )
                     )
                     |> map { hasChats, displayAsTopics -> Bool in
@@ -1446,7 +1446,7 @@ func peerInfoScreenData(
                 if case .peer = chatLocation {
                     if peerId != context.account.peerId {
                         hasSavedMessageTags = context.engine.data.subscribe(
-                            TelegramEngine.EngineData.Item.Messages.SavedMessageTagStats(peerId: context.account.peerId, threadId: peerId.toInt64())
+                            PhnogramEngine.EngineData.Item.Messages.SavedMessageTagStats(peerId: context.account.peerId, threadId: peerId.toInt64())
                         )
                         |> map { tags -> Bool in
                             return !tags.isEmpty
@@ -1454,7 +1454,7 @@ func peerInfoScreenData(
                         |> distinctUntilChanged
                     } else {
                         hasSavedMessageTags = context.engine.data.subscribe(
-                            TelegramEngine.EngineData.Item.Messages.SavedMessageTagStats(peerId: context.account.peerId, threadId: nil)
+                            PhnogramEngine.EngineData.Item.Messages.SavedMessageTagStats(peerId: context.account.peerId, threadId: nil)
                         )
                         |> map { tags -> Bool in
                             return !tags.isEmpty
@@ -1463,7 +1463,7 @@ func peerInfoScreenData(
                     }
                 } else {
                     hasSavedMessageTags = context.engine.data.subscribe(
-                        TelegramEngine.EngineData.Item.Messages.SavedMessageTagStats(peerId: context.account.peerId, threadId: peerId.toInt64())
+                        PhnogramEngine.EngineData.Item.Messages.SavedMessageTagStats(peerId: context.account.peerId, threadId: peerId.toInt64())
                     )
                     |> map { tags -> Bool in
                         return !tags.isEmpty
@@ -1504,9 +1504,9 @@ func peerInfoScreenData(
                 |> distinctUntilChanged
                 
                 starsRevenueContextAndState = combineLatest(
-                    context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+                    context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
                     |> distinctUntilChanged,
-                    context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.CanViewRevenue(id: peerId))
+                    context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.CanViewRevenue(id: peerId))
                     |> distinctUntilChanged
                 )
                 |> mapToSignal { peer, canViewRevenue -> Signal<(StarsRevenueStatsContext?, StarsRevenueStats?), NoError> in
@@ -1529,9 +1529,9 @@ func peerInfoScreenData(
                 }
                 
                 revenueContextAndState = combineLatest(
-                    context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+                    context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
                     |> distinctUntilChanged,
-                    context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.CanViewRevenue(id: peerId))
+                    context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.CanViewRevenue(id: peerId))
                     |> distinctUntilChanged
                 )
                 |> mapToSignal { peer, canViewRevenue -> Signal<(StarsRevenueStatsContext?, StarsRevenueStats?), NoError> in
@@ -1552,7 +1552,7 @@ func peerInfoScreenData(
                     }
                 }
                 
-                webAppPermissions = context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+                webAppPermissions = context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
                 |> mapToSignal { peer -> Signal<WebAppPermissionsState?, NoError> in
                     if let peer, case let .user(user) = peer, let _ = user.botInfo {
                         return webAppPermissionsState(context: context, peerId: peerId)
@@ -1573,7 +1573,7 @@ func peerInfoScreenData(
             let businessConnectedBot: Signal<EnginePeer?, NoError>
             if isMyProfile {
                 businessConnectedBot = context.engine.data.subscribe(
-                    TelegramEngine.EngineData.Item.Peer.BusinessConnectedBot(id: context.account.peerId)
+                    PhnogramEngine.EngineData.Item.Peer.BusinessConnectedBot(id: context.account.peerId)
                 )
                 |> map { bot -> EnginePeer.Id? in
                     return bot?.id
@@ -1583,7 +1583,7 @@ func peerInfoScreenData(
                     guard let botPeerId else {
                         return .single(nil)
                     }
-                    return context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: botPeerId))
+                    return context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: botPeerId))
                 }
             } else {
                 businessConnectedBot = .single(nil)
@@ -1591,7 +1591,7 @@ func peerInfoScreenData(
             
             let sharedMediaPeer: Signal<EnginePeer?, NoError>
             if let sharedMediaFromForumTopic {
-                sharedMediaPeer = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: sharedMediaFromForumTopic.0))
+                sharedMediaPeer = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: sharedMediaFromForumTopic.0))
             } else {
                 sharedMediaPeer = .single(nil)
             }
@@ -1616,7 +1616,7 @@ func peerInfoScreenData(
             return combineLatest(
                 context.account.viewTracker.peerView(peerId, updateData: true),
                 peerInfoAvailableMediaPanes(context: context, peerId: peerId, chatLocation: chatLocation, isMyProfile: isMyProfile, chatLocationContextHolder: chatLocationContextHolder, sharedMediaFromForumTopic: sharedMediaFromForumTopic),
-                context.engine.data.subscribe(TelegramEngine.EngineData.Item.NotificationSettings.Global()),
+                context.engine.data.subscribe(PhnogramEngine.EngineData.Item.NotificationSettings.Global()),
                 secretChatKeyFingerprint,
                 status,
                 hasStories,
@@ -1651,7 +1651,7 @@ func peerInfoScreenData(
                         availablePanes?.append(.storyArchive)
                     }
                 } else if let hasStories {
-                    if hasStories, peerView.peers[peerView.peerId] is TelegramUser, peerView.peerId != context.account.peerId {
+                    if hasStories, peerView.peers[peerView.peerId] is PhnogramUser, peerView.peerId != context.account.peerId {
                         availablePanes?.insert(.stories, at: 0)
                     }
                     
@@ -1683,7 +1683,7 @@ func peerInfoScreenData(
                             }
                         }
                         
-                        if let user = peerView.peers[peerView.peerId] as? TelegramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasWebApp), botInfo.flags.contains(.canEdit) {
+                        if let user = peerView.peers[peerView.peerId] as? PhnogramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasWebApp), botInfo.flags.contains(.canEdit) {
                             availablePanes?.insert(.botPreview, at: 0)
                         } else if let cachedData = peerView.cachedData as? CachedUserData, let botPreview = cachedData.botPreview, !botPreview.items.isEmpty {
                             availablePanes?.insert(.botPreview, at: 0)
@@ -1715,9 +1715,9 @@ func peerInfoScreenData(
                     }
                 }
                 
-                var globalSettings: TelegramGlobalSettings?
+                var globalSettings: PhnogramGlobalSettings?
                 if let privacySettings {
-                    globalSettings = TelegramGlobalSettings(
+                    globalSettings = PhnogramGlobalSettings(
                         suggestPhoneNumberConfirmation: false,
                         suggestPasswordConfirmation: false,
                         suggestPasswordSetup: false,
@@ -1744,15 +1744,15 @@ func peerInfoScreenData(
                 }
                 
                 let linkedCommunityData: Signal<PeerInfoLinkedCommunityData?, NoError>
-                if let user = peerViewMainPeer(peerView) as? TelegramUser, let linkedCommunityId = user.linkedCommunityId {
+                if let user = peerViewMainPeer(peerView) as? PhnogramUser, let linkedCommunityId = user.linkedCommunityId {
                     let previousLinkedCommunityId = forcedLinkedCommunityId.swap(linkedCommunityId)
                     if previousLinkedCommunityId != linkedCommunityId {
                         context.account.viewTracker.forceUpdateCachedPeerData(peerId: linkedCommunityId)
                     }
 
                     linkedCommunityData = combineLatest(
-                        context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: linkedCommunityId)),
-                        context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.CachedData(id: linkedCommunityId))
+                        context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: linkedCommunityId)),
+                        context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.CachedData(id: linkedCommunityId))
                     )
                     |> map { peer, cachedData -> PeerInfoLinkedCommunityData? in
                         guard let peer else {
@@ -1783,7 +1783,7 @@ func peerInfoScreenData(
                         cachedData: peerView.cachedData,
                         firstWelcomeMessageText: nil,
                         status: status,
-                        peerNotificationSettings: peerView.notificationSettings as? TelegramPeerNotificationSettings,
+                        peerNotificationSettings: peerView.notificationSettings as? PhnogramPeerNotificationSettings,
                         threadNotificationSettings: nil,
                         globalNotificationSettings: globalNotificationSettings,
                         isContact: peerView.peerIsContact,
@@ -1833,7 +1833,7 @@ func peerInfoScreenData(
         case .channel:
             let status = context.account.viewTracker.peerView(peerId, updateData: false)
             |> map { peerView -> PeerInfoStatusData? in
-                guard let _ = peerView.peers[peerId] as? TelegramChannel else {
+                guard let _ = peerView.peers[peerId] as? PhnogramChannel else {
                     return PeerInfoStatusData(text: strings.Channel_Status, isActivity: false, key: nil)
                 }
                 if let cachedChannelData = peerView.cachedData as? CachedChannelData, let memberCount = cachedChannelData.participantsSummary.memberCount, memberCount != 0 {
@@ -1860,7 +1860,7 @@ func peerInfoScreenData(
             }
             |> distinctUntilChanged
             
-            let accountIsPremium = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+            let accountIsPremium = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
             |> map { peer -> Bool in
                 return peer?.isPremium ?? false
             }
@@ -1869,7 +1869,7 @@ func peerInfoScreenData(
             let hasSavedMessages: Signal<Bool, NoError>
             let hasSavedMessagesChats: Signal<Bool, NoError>
             if case .peer = chatLocation {
-                hasSavedMessages = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Messages.MessageCount(peerId: context.account.peerId, threadId: peerId.toInt64(), tag: EngineMessage.Tags()))
+                hasSavedMessages = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Messages.MessageCount(peerId: context.account.peerId, threadId: peerId.toInt64(), tag: EngineMessage.Tags()))
                 |> map { count -> Bool in
                     if let count, count != 0 {
                         return true
@@ -1891,7 +1891,7 @@ func peerInfoScreenData(
             let hasSavedMessageTags: Signal<Bool, NoError>
             if let peerId = chatLocation.peerId {
                 hasSavedMessageTags = context.engine.data.subscribe(
-                    TelegramEngine.EngineData.Item.Messages.SavedMessageTagStats(peerId: context.account.peerId, threadId: peerId.toInt64())
+                    PhnogramEngine.EngineData.Item.Messages.SavedMessageTagStats(peerId: context.account.peerId, threadId: peerId.toInt64())
                 )
                 |> map { tags -> Bool in
                     return !tags.isEmpty
@@ -1904,7 +1904,7 @@ func peerInfoScreenData(
             let isPremiumRequiredForStoryPosting: Signal<Bool, NoError> = isPremiumRequiredForStoryPosting(context: context)
             
             let starsRevenueContextAndState = context.engine.data.subscribe(
-                TelegramEngine.EngineData.Item.Peer.CanViewStarsRevenue(id: peerId)
+                PhnogramEngine.EngineData.Item.Peer.CanViewStarsRevenue(id: peerId)
             )
             |> distinctUntilChanged
             |> mapToSignal { canViewStarsRevenue -> Signal<(StarsRevenueStatsContext?, StarsRevenueStats?), NoError> in
@@ -1919,7 +1919,7 @@ func peerInfoScreenData(
             }
             
             let revenueContextAndState = context.engine.data.subscribe(
-                TelegramEngine.EngineData.Item.Peer.CanViewRevenue(id: peerId)
+                PhnogramEngine.EngineData.Item.Peer.CanViewRevenue(id: peerId)
             )
             |> distinctUntilChanged
             |> mapToSignal { canViewRevenue -> Signal<(StarsRevenueStatsContext?, StarsRevenueStats?), NoError> in
@@ -1948,7 +1948,7 @@ func peerInfoScreenData(
             return combineLatest(
                 context.account.viewTracker.peerView(peerId, updateData: true),
                 peerInfoAvailableMediaPanes(context: context, peerId: peerId, chatLocation: chatLocation, isMyProfile: false, chatLocationContextHolder: chatLocationContextHolder, sharedMediaFromForumTopic: sharedMediaFromForumTopic),
-                context.engine.data.subscribe(TelegramEngine.EngineData.Item.NotificationSettings.Global()),
+                context.engine.data.subscribe(PhnogramEngine.EngineData.Item.NotificationSettings.Global()),
                 status,
                 invitationsContextPromise.get(),
                 invitationsStatePromise.get(),
@@ -1969,7 +1969,7 @@ func peerInfoScreenData(
             |> mapToSignal { peerView, availablePanes, globalNotificationSettings, status, currentInvitationsContext, invitations, currentRequestsContext, requests, hasStories, accountIsPremium, recommendedChannels, hasSavedMessages, hasSavedMessagesChats, hasSavedMessageTags, isPremiumRequiredForStoryPosting, starsRevenueContextAndState, revenueContextAndState, profileGiftsState, personalChannelAndFirstWelcomeMessageText -> Signal<PeerInfoScreenData, NoError> in
                 let (personalChannel, firstWelcomeMessageText) = personalChannelAndFirstWelcomeMessageText
 
-                if let channel = peerViewMainPeer(peerView) as? TelegramChannel, channel.hasPermission(.manageWelcomeMessages) {
+                if let channel = peerViewMainPeer(peerView) as? PhnogramChannel, channel.hasPermission(.manageWelcomeMessages) {
                     let wasRefreshed = didRefreshWelcomeMessages.swap(true)
                     if !wasRefreshed {
                         let _ = context.engine.messages.refreshWelcomeMessages(peerId: peerId).startStandalone()
@@ -2022,12 +2022,12 @@ func peerInfoScreenData(
                 }
 
                 var monoforumPeer: EnginePeer?
-                if let channel = peerViewMainPeer(peerView) as? TelegramChannel, case let .broadcast(info) = channel.info, info.flags.contains(.hasMonoforum), let linkedMonoforumId = channel.linkedMonoforumId {
+                if let channel = peerViewMainPeer(peerView) as? PhnogramChannel, case let .broadcast(info) = channel.info, info.flags.contains(.hasMonoforum), let linkedMonoforumId = channel.linkedMonoforumId {
                     monoforumPeer = peerView.peers[linkedMonoforumId].flatMap(EnginePeer.init)
                 }
                 
                 var canManageInvitations = false
-                if let channel = peerViewMainPeer(peerView) as? TelegramChannel, let _ = peerView.cachedData as? CachedChannelData, channel.flags.contains(.isCreator) || (channel.adminRights?.rights.contains(.canInviteUsers) == true) {
+                if let channel = peerViewMainPeer(peerView) as? PhnogramChannel, let _ = peerView.cachedData as? CachedChannelData, channel.flags.contains(.isCreator) || (channel.adminRights?.rights.contains(.canInviteUsers) == true) {
                     canManageInvitations = true
                 }
                 if currentInvitationsContext == nil {
@@ -2047,15 +2047,15 @@ func peerInfoScreenData(
                 }
                 
                 let linkedCommunityData: Signal<PeerInfoLinkedCommunityData?, NoError>
-                if let channel = peerViewMainPeer(peerView) as? TelegramChannel, let linkedCommunityId = channel.linkedCommunityId {
+                if let channel = peerViewMainPeer(peerView) as? PhnogramChannel, let linkedCommunityId = channel.linkedCommunityId {
                     let previousLinkedCommunityId = forcedLinkedCommunityId.swap(linkedCommunityId)
                     if previousLinkedCommunityId != linkedCommunityId {
                         context.account.viewTracker.forceUpdateCachedPeerData(peerId: linkedCommunityId)
                     }
 
                     linkedCommunityData = combineLatest(
-                        context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: linkedCommunityId)),
-                        context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.CachedData(id: linkedCommunityId))
+                        context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: linkedCommunityId)),
+                        context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.CachedData(id: linkedCommunityId))
                     )
                     |> map { peer, cachedData -> PeerInfoLinkedCommunityData? in
                         guard let peer else {
@@ -2086,7 +2086,7 @@ func peerInfoScreenData(
                         cachedData: peerView.cachedData,
                         firstWelcomeMessageText: firstWelcomeMessageText,
                         status: status,
-                        peerNotificationSettings: peerView.notificationSettings as? TelegramPeerNotificationSettings,
+                        peerNotificationSettings: peerView.notificationSettings as? PhnogramPeerNotificationSettings,
                         threadNotificationSettings: nil,
                         globalNotificationSettings: globalNotificationSettings,
                         isContact: peerView.peerIsContact,
@@ -2134,7 +2134,7 @@ func peerInfoScreenData(
             if peerId.namespace == Namespaces.Peer.CloudChannel {
                 onlineMemberCount = context.account.viewTracker.peerView(groupId, updateData: false)
                 |> map { view -> Bool? in
-                    if let cachedData = view.cachedData as? CachedChannelData, let peer = peerViewMainPeer(view) as? TelegramChannel {
+                    if let cachedData = view.cachedData as? CachedChannelData, let peer = peerViewMainPeer(view) as? PhnogramChannel {
                         if case .broadcast = peer.info {
                             return nil
                         } else if let memberCount = cachedData.participantsSummary.memberCount, memberCount > 50 {
@@ -2183,12 +2183,12 @@ func peerInfoScreenData(
                     } else if memberCount > 0 {
                         return PeerInfoStatusData(text: strings.Conversation_StatusMembers(Int32(memberCount)), isActivity: false, key: nil)
                     }
-                } else if let group = peerView.peers[groupId] as? TelegramGroup, let cachedGroupData = peerView.cachedData as? CachedGroupData {
+                } else if let group = peerView.peers[groupId] as? PhnogramGroup, let cachedGroupData = peerView.cachedData as? CachedGroupData {
                     var onlineCount = 0
                     if let participants = cachedGroupData.participants {
                         let timestamp = CFAbsoluteTimeGetCurrent() + NSTimeIntervalSince1970
                         for participant in participants.participants {
-                            if let presence = peerView.peerPresences[participant.peerId] as? TelegramUserPresence {
+                            if let presence = peerView.peerPresences[participant.peerId] as? PhnogramUserPresence {
                                 let relativeStatus = relativeUserPresenceStatus(EnginePeer.Presence(presence), relativeTo: Int32(timestamp))
                                 switch relativeStatus {
                                 case .online:
@@ -2256,12 +2256,12 @@ func peerInfoScreenData(
             let threadData: Signal<MessageHistoryThreadData?, NoError>
             if case let .replyThread(message) = chatLocation {
                 let threadId = message.threadId
-                threadData = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Messages.ThreadInfo(peerId: peerId, threadId: threadId))
+                threadData = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Messages.ThreadInfo(peerId: peerId, threadId: threadId))
             } else {
                 threadData = .single(nil)
             }
             
-            let accountIsPremium = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+            let accountIsPremium = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
             |> map { peer -> Bool in
                 return peer?.isPremium ?? false
             }
@@ -2270,7 +2270,7 @@ func peerInfoScreenData(
             let hasSavedMessages: Signal<Bool, NoError>
             let hasSavedMessagesChats: Signal<Bool, NoError>
             if case .peer = chatLocation {
-                hasSavedMessages = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Messages.MessageCount(peerId: context.account.peerId, threadId: peerId.toInt64(), tag: EngineMessage.Tags()))
+                hasSavedMessages = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Messages.MessageCount(peerId: context.account.peerId, threadId: peerId.toInt64(), tag: EngineMessage.Tags()))
                 |> map { count -> Bool in
                     if let count, count != 0 {
                         return true
@@ -2292,7 +2292,7 @@ func peerInfoScreenData(
             let hasSavedMessageTags: Signal<Bool, NoError>
             if let peerId = chatLocation.peerId {
                 hasSavedMessageTags = context.engine.data.subscribe(
-                    TelegramEngine.EngineData.Item.Messages.SavedMessageTagStats(peerId: context.account.peerId, threadId: peerId.toInt64())
+                    PhnogramEngine.EngineData.Item.Messages.SavedMessageTagStats(peerId: context.account.peerId, threadId: peerId.toInt64())
                 )
                 |> map { tags -> Bool in
                     return !tags.isEmpty
@@ -2303,7 +2303,7 @@ func peerInfoScreenData(
             }
             
             let starsRevenueContextAndState = context.engine.data.subscribe(
-                TelegramEngine.EngineData.Item.Peer.CanViewStarsRevenue(id: peerId)
+                PhnogramEngine.EngineData.Item.Peer.CanViewStarsRevenue(id: peerId)
             )
             |> distinctUntilChanged
             |> mapToSignal { canViewStarsRevenue -> Signal<(StarsRevenueStatsContext?, StarsRevenueStats?), NoError> in
@@ -2328,7 +2328,7 @@ func peerInfoScreenData(
             return combineLatest(queue: .mainQueue(),
                 context.account.viewTracker.peerView(groupId, updateData: true),
                 peerInfoAvailableMediaPanes(context: context, peerId: groupId, chatLocation: chatLocation, isMyProfile: false, chatLocationContextHolder: chatLocationContextHolder, sharedMediaFromForumTopic: sharedMediaFromForumTopic),
-                context.engine.data.subscribe(TelegramEngine.EngineData.Item.NotificationSettings.Global()),
+                context.engine.data.subscribe(PhnogramEngine.EngineData.Item.NotificationSettings.Global()),
                 status,
                 membersData,
                 invitationsContextPromise.get(),
@@ -2337,7 +2337,7 @@ func peerInfoScreenData(
                 requestsStatePromise.get(),
                 hasStories,
                 threadData,
-                context.engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.appConfiguration)),
+                context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.appConfiguration)),
                 accountIsPremium,
                 hasSavedMessages,
                 hasSavedMessagesChats,
@@ -2348,7 +2348,7 @@ func peerInfoScreenData(
             |> mapToSignal { peerView, availablePanes, globalNotificationSettings, status, membersData, currentInvitationsContext, invitations, currentRequestsContext, requests, hasStories, threadData, preferencesView, accountIsPremium, hasSavedMessages, hasSavedMessagesChats, hasSavedMessageTags, isPremiumRequiredForStoryPosting, starsRevenueContextAndStateAndFirstWelcomeMessageText -> Signal<PeerInfoScreenData, NoError> in
                 let (starsRevenueContextAndState, firstWelcomeMessageText) = starsRevenueContextAndStateAndFirstWelcomeMessageText
 
-                if let group = peerViewMainPeer(peerView) as? TelegramGroup {
+                if let group = peerViewMainPeer(peerView) as? PhnogramGroup {
                     if group.hasPermission(.manageWelcomeMessages) {
                         let wasRefreshed = didRefreshWelcomeMessages.swap(true)
                         if !wasRefreshed {
@@ -2363,7 +2363,7 @@ func peerInfoScreenData(
                 }
 
                 var monoforumPeer: EnginePeer?
-                if let channel = peerViewMainPeer(peerView) as? TelegramChannel, case let .broadcast(info) = channel.info, info.flags.contains(.hasMonoforum), let linkedMonoforumId = channel.linkedMonoforumId {
+                if let channel = peerViewMainPeer(peerView) as? PhnogramChannel, case let .broadcast(info) = channel.info, info.flags.contains(.hasMonoforum), let linkedMonoforumId = channel.linkedMonoforumId {
                     monoforumPeer = peerView.peers[linkedMonoforumId].flatMap(EnginePeer.init)
                 }
                                 
@@ -2395,7 +2395,7 @@ func peerInfoScreenData(
                 }
                                 
                 var canManageInvitations = false
-                if let group = peerViewMainPeer(peerView) as? TelegramGroup {
+                if let group = peerViewMainPeer(peerView) as? PhnogramGroup {
                     let previousValue = wasUpgradedGroup.swap(group.migrationReference != nil)
                     if group.migrationReference != nil, let previousValue, !previousValue {
                         return .never()
@@ -2406,7 +2406,7 @@ func peerInfoScreenData(
                     } else if case let .admin(rights, _) = group.role, rights.rights.contains(.canInviteUsers) {
                         canManageInvitations = true
                     }
-                } else if let channel = peerViewMainPeer(peerView) as? TelegramChannel, channel.flags.contains(.isCreator) || (channel.adminRights?.rights.contains(.canInviteUsers) == true) {
+                } else if let channel = peerViewMainPeer(peerView) as? PhnogramChannel, channel.flags.contains(.isCreator) || (channel.adminRights?.rights.contains(.canInviteUsers) == true) {
                     canManageInvitations = true
                 }
                 if currentInvitationsContext == nil {
@@ -2425,21 +2425,21 @@ func peerInfoScreenData(
                     }
                 }
                 
-                let peerNotificationSettings = peerView.notificationSettings as? TelegramPeerNotificationSettings
+                let peerNotificationSettings = peerView.notificationSettings as? PhnogramPeerNotificationSettings
                 let threadNotificationSettings = threadData?.notificationSettings
 
                 let appConfiguration: AppConfiguration = preferencesView?.get(AppConfiguration.self) ?? .defaultValue
 
                 let linkedCommunityData: Signal<PeerInfoLinkedCommunityData?, NoError>
-                if let channel = peerViewMainPeer(peerView) as? TelegramChannel, let linkedCommunityId = channel.linkedCommunityId {
+                if let channel = peerViewMainPeer(peerView) as? PhnogramChannel, let linkedCommunityId = channel.linkedCommunityId {
                     let previousLinkedCommunityId = forcedLinkedCommunityId.swap(linkedCommunityId)
                     if previousLinkedCommunityId != linkedCommunityId {
                         context.account.viewTracker.forceUpdateCachedPeerData(peerId: linkedCommunityId)
                     }
 
                     linkedCommunityData = combineLatest(
-                        context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: linkedCommunityId)),
-                        context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.CachedData(id: linkedCommunityId))
+                        context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: linkedCommunityId)),
+                        context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.CachedData(id: linkedCommunityId))
                     )
                     |> map { peer, cachedData -> PeerInfoLinkedCommunityData? in
                         guard let peer else {
@@ -2720,13 +2720,13 @@ func peerInfoHeaderActionButtons(peer: EnginePeer?, isSecretChat: Bool, isContac
 
 /// Whether a user's profile (or a secret chat's, which reports its user) offers Report. It is in the More menu, and
 /// where the header has no More (`peerInfoUserHeaderHasMore`) a list row offers it instead.
-func peerInfoCanReportUser(_ user: TelegramUser, accountPeerId: EnginePeer.Id) -> Bool {
+func peerInfoCanReportUser(_ user: PhnogramUser, accountPeerId: EnginePeer.Id) -> Bool {
     return user.id != accountPeerId && !user.isDeleted && user.botInfo == nil && !user.flags.contains(.isSupport) && !EnginePeer.user(user).isService
 }
 
 /// Whether a user's (or a secret chat's) profile header has the More button. The profile's list offers what the menu
 /// would otherwise hold (Report) when it has none.
-func peerInfoUserHeaderHasMore(_ user: TelegramUser, isSecretChat: Bool, isContact: Bool) -> Bool {
+func peerInfoUserHeaderHasMore(_ user: PhnogramUser, isSecretChat: Bool, isContact: Bool) -> Bool {
     return !(isSecretChat && !isContact) && !user.flags.contains(.isSupport)
 }
 
@@ -2915,8 +2915,8 @@ func peerInfoCanEdit(peer: EnginePeer?, chatLocation: ChatLocation, threadData: 
     return false
 }
 
-func peerInfoIsChatMuted(peer: EnginePeer?, peerNotificationSettings: TelegramPeerNotificationSettings?, threadNotificationSettings: TelegramPeerNotificationSettings?, globalNotificationSettings: EngineGlobalNotificationSettings?) -> Bool {
-    func isPeerMuted(peer: EnginePeer?, peerNotificationSettings: TelegramPeerNotificationSettings?, globalNotificationSettings: EngineGlobalNotificationSettings?) -> Bool {
+func peerInfoIsChatMuted(peer: EnginePeer?, peerNotificationSettings: PhnogramPeerNotificationSettings?, threadNotificationSettings: PhnogramPeerNotificationSettings?, globalNotificationSettings: EngineGlobalNotificationSettings?) -> Bool {
+    func isPeerMuted(peer: EnginePeer?, peerNotificationSettings: PhnogramPeerNotificationSettings?, globalNotificationSettings: EngineGlobalNotificationSettings?) -> Bool {
         var peerIsMuted = false
         if let peerNotificationSettings {
             if case .muted = peerNotificationSettings.muteState {

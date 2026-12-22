@@ -105,7 +105,7 @@ func instantPageBlocks(from content: ChatInputContent, collectingMediaInto media
             switch item.kind {
             case .image, .video, .audio, .document:
                 // Stash the Media in the page's `media` dict, keyed by its own MediaId; the block carries only the id.
-                // image/video/audio/document are always a concrete TelegramMediaImage/TelegramMediaFile with an id;
+                // image/video/audio/document are always a concrete PhnogramMediaImage/PhnogramMediaFile with an id;
                 // a nil-id medium is dropped (it could not be resolved back from the dict anyway).
                 guard let mediaId = item.media.id else {
                     break
@@ -126,10 +126,10 @@ func instantPageBlocks(from content: ChatInputContent, collectingMediaInto media
                     result.append(.video(id: mediaId, caption: caption, autoplay: false, loop: false, spoiler: item.isSpoiler))
                 }
             case .location:
-                // A location is a `TelegramMediaMap` (id-less): the InstantPage `.map` block carries its coordinates
+                // A location is a `PhnogramMediaMap` (id-less): the InstantPage `.map` block carries its coordinates
                 // inline, so nothing goes in the page `media` dict. zoom/dimensions are render hints (15 / 600x300
                 // fallback). venue is not representable here — the caption already carries the venue title.
-                if let map = item.media as? TelegramMediaMap {
+                if let map = item.media as? PhnogramMediaMap {
                     let dimensions: PixelDimensions
                     if item.naturalSize.width > 0, item.naturalSize.height > 0 {
                         dimensions = PixelDimensions(width: Int32(item.naturalSize.width), height: Int32(item.naturalSize.height))
@@ -258,15 +258,15 @@ public func chatInputContent(fromInstantPage page: InstantPage) -> ChatInputCont
 
 /// Recover a media block's natural size (aspect) from the resolved `Media`. The InstantPage image/video block
 /// carries no size field, so the dimensions live only on the `Media` itself — an image's largest representation
-/// (`.last`, the convention), or a video/image file's `.Video`/`.ImageSize` attribute (`TelegramMediaFile.dimensions`).
+/// (`.last`, the convention), or a video/image file's `.Video`/`.ImageSize` attribute (`PhnogramMediaFile.dimensions`).
 /// This mirrors the size the editor derives at insertion (`RichTextAttachmentScreen`), so a
 /// `Document → InstantPage → Document` round-trip preserves the aspect instead of collapsing to the editor's 16:9
 /// fallback (`MediaBlockBox.imageDisplaySize`). Falls back to `.zero` when the media carries no dimensions.
 private func chatInputNaturalSize(fromMedia media: Media) -> ChatInputSize {
     let dimensions: PixelDimensions?
-    if let image = media as? TelegramMediaImage {
+    if let image = media as? PhnogramMediaImage {
         dimensions = image.representations.last?.dimensions
-    } else if let file = media as? TelegramMediaFile {
+    } else if let file = media as? PhnogramMediaFile {
         dimensions = file.dimensions
     } else {
         dimensions = nil
@@ -426,14 +426,14 @@ func chatInputBlocks(fromInstantPageBlocks blocks: [InstantPageBlock], media: [M
                                                     caption: chatInputRuns(fromRichText: caption.text))))
             }
         case let .audio(id, caption):
-            // Resolve the concrete `TelegramMediaFile` from the page `media` dict (the forward always stores it).
+            // Resolve the concrete `PhnogramMediaFile` from the page `media` dict (the forward always stores it).
             // naturalSize/displayWidth/alignment restore the editor's media defaults, matching .image/.video.
             // Music vs voice is intrinsic to the file (`.Audio(isVoice:)`), so a single `.audio` kind suffices.
             if let media = media[id] {
                 result.append(.media(ChatInputMedia(media: media, kind: .audio, naturalSize: ChatInputSize(width: 0.0, height: 0.0), displayWidth: nil, alignment: .center, caption: chatInputRuns(fromRichText: caption.text))))
             }
         case let .document(id, caption):
-            // Mirror of `.audio`: resolve the concrete `TelegramMediaFile` from the page `media` dict (the
+            // Mirror of `.audio`: resolve the concrete `PhnogramMediaFile` from the page `media` dict (the
             // forward always stores it). naturalSize/displayWidth/alignment restore the editor's media
             // defaults; the caption rides the chat currency even though the editor renders none (a document
             // is caption-less on screen — `MediaBlockBox` drops it at that boundary).
@@ -441,11 +441,11 @@ func chatInputBlocks(fromInstantPageBlocks blocks: [InstantPageBlock], media: [M
                 result.append(.media(ChatInputMedia(media: media, kind: .document, naturalSize: ChatInputSize(width: 0.0, height: 0.0), displayWidth: nil, alignment: .center, caption: chatInputRuns(fromRichText: caption.text))))
             }
         case let .map(latitude, longitude, _, _, caption):
-            // Reconstruct a `TelegramMediaMap` from the inline coordinates (no media-dict lookup — a `.map` block
+            // Reconstruct a `PhnogramMediaMap` from the inline coordinates (no media-dict lookup — a `.map` block
             // stores none). zoom/dimensions are render-only and dropped; venue is not in the block (the caption
             // carried the title forward). naturalSize/displayWidth/alignment restore the editor's media defaults,
             // matching the .image/.video canonicalization above.
-            let map = TelegramMediaMap(latitude: latitude, longitude: longitude, heading: nil, accuracyRadius: nil, venue: nil)
+            let map = PhnogramMediaMap(latitude: latitude, longitude: longitude, heading: nil, accuracyRadius: nil, venue: nil)
             result.append(.media(ChatInputMedia(media: map, kind: .location, naturalSize: ChatInputSize(width: 0.0, height: 0.0), displayWidth: nil, alignment: .center, caption: chatInputRuns(fromRichText: caption.text))))
         case let .table(_, rows, bordered, _, compact):
             // Rebuild the `ChatInputTable`. Columns are inferred from the widest row's SPANNED cell count (each

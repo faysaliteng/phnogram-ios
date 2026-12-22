@@ -51,7 +51,7 @@ import UIKit
 ///     changes who owns the call but not where it sits in the order this paragraph is about —
 ///     `onBecameFirstResponder?()`. Folding it into the same hook as the caret work moves it ahead.
 ///     `onBecameFirstResponder` reaches the composer through
-///     `TelegramLifecycleInputClient.backendDidBeginEditing()` on a path the composer drives on every
+///     `PhnogramLifecycleInputClient.backendDidBeginEditing()` on a path the composer drives on every
 ///     touch-down, so "the host callback cannot observe the install" is not a claim available cheaply.
 ///     Preserved rather than argued away, and pinned by
 ///     `…test_becomeFirstResponder_runsTheNativeCheckingInstallAfterTheHostCallback`.
@@ -270,7 +270,7 @@ extension LegacyRichTextInputBackend {
     /// caret/handles -> (flag, host callback) -> native-checking install.
     ///
     /// `host.lifecycleClient.backendDidBeginEditing()` is what reaches `canvas.onBecameFirstResponder?()`
-    /// (`TelegramLifecycleInputClient`) — the same callback, through the seam's declared channel.
+    /// (`PhnogramLifecycleInputClient`) — the same callback, through the seam's declared channel.
     ///
     /// **The four-axis divergence audit, per axis.**
     /// 1. *Clamp vs reject* — N/A.
@@ -556,7 +556,7 @@ extension LegacyRichTextInputBackend {
     /// dismiss this would duplicate. It is nevertheless ZERO-BEHAVIOR-CHANGE in production TODAY, for
     /// two INDEPENDENT reasons, both required:
     /// 1. **Nothing production-side ever sets `canvas.editPolicy`.** A grep across `submodules/` and
-    ///    `Telegram/` finds `editPolicy =` at **FOUR** sites, every one of them a test:
+    ///    `Phnogram/` finds `editPolicy =` at **FOUR** sites, every one of them a test:
     ///    `TelegramLifecycleInputClientTests.swift:54`,
     ///    `TelegramDocumentInputClientMutationTests.swift:136`, and `ResponderRouterTests.swift:259`
     ///    and `:264` — Task 31 added TWO, not one. (Re-derived at phase 3b, which needed this exact
@@ -568,7 +568,7 @@ extension LegacyRichTextInputBackend {
     ///    So the `didSet`'s inequality guard never fires in production, and `editPolicyDidChange()` is
     ///    never called at all.
     /// 2. **Even if it were called, the guard below exits immediately** — production's policy is
-    ///    `TelegramLifecycleInputClient.editPolicy` -> `canvas.editPolicy`, which defaults to
+    ///    `PhnogramLifecycleInputClient.editPolicy` -> `canvas.editPolicy`, which defaults to
     ///    `.legacyUnrestricted` (`isEditable == true`), so `guard !editPolicy.isEditable else { return
     ///    }` returns before `dismissEditMenu` is ever reached.
     /// Either gate alone would already make this dormant; BOTH holding is what makes the phase's

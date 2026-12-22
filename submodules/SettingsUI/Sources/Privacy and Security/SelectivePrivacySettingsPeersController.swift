@@ -215,7 +215,7 @@ private enum SelectivePrivacyPeersEntry: ItemListNodeEntry {
         let arguments = arguments as! SelectivePrivacyPeersControllerArguments
         switch self {
         case let .premiumUsersItem(editing, enabled):
-            let peer: EnginePeer = .user(TelegramUser(
+            let peer: EnginePeer = .user(PhnogramUser(
                 id: EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: EnginePeer.Id.Id._internalFromInt64Value(1)), accessHash: nil, firstName: presentationData.strings.PrivacySettings_CategoryPremiumUsers, lastName: nil, username: nil, phone: nil, photo: [], botInfo: nil, restrictionInfo: nil, flags: [], emojiStatus: nil, usernames: [], storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, subscriberCount: nil, verificationIconFileId: nil))
             return ItemListPeerItem(presentationData: presentationData, systemStyle: .glass, dateTimeFormat: PresentationDateTimeFormat(), nameDisplayOrder: .firstLast, context: arguments.context, peer: peer, customAvatarIcon: premiumAvatarIcon, presence: nil, text: .none, label: .none, editing: editing, switchValue: nil, enabled: enabled, selectable: true, sectionId: self.section, action: {
             }, setPeerIdWithRevealedOptions: { previousId, id in
@@ -224,7 +224,7 @@ private enum SelectivePrivacyPeersEntry: ItemListNodeEntry {
                 arguments.removePremiumUsers()
             })
         case let .botsItem(editing, enabled):
-            let peer: EnginePeer = .user(TelegramUser(
+            let peer: EnginePeer = .user(PhnogramUser(
                 id: EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: EnginePeer.Id.Id._internalFromInt64Value(2)), accessHash: nil, firstName: presentationData.strings.PrivacySettings_CategoryBots, lastName: nil, username: nil, phone: nil, photo: [], botInfo: nil, restrictionInfo: nil, flags: [], emojiStatus: nil, usernames: [], storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, subscriberCount: nil, verificationIconFileId: nil))
             return ItemListPeerItem(presentationData: presentationData, systemStyle: .glass, dateTimeFormat: PresentationDateTimeFormat(), nameDisplayOrder: .firstLast, context: arguments.context, peer: peer, customAvatarIcon: botsIcon, presence: nil, text: .none, label: .none, editing: editing, switchValue: nil, enabled: enabled, selectable: true, sectionId: self.section, action: {
             }, setPeerIdWithRevealedOptions: { previousId, id in
@@ -234,9 +234,9 @@ private enum SelectivePrivacyPeersEntry: ItemListNodeEntry {
             })
         case let .peerItem(_, dateTimeFormat, nameDisplayOrder, peer, editing, enabled):
             var text: ItemListPeerItemText = .none
-            if let group = peer.peer as? TelegramGroup {
+            if let group = peer.peer as? PhnogramGroup {
                 text = .text(presentationData.strings.Conversation_StatusMembers(Int32(group.participantCount)), .secondary)
-            } else if let channel = peer.peer as? TelegramChannel {
+            } else if let channel = peer.peer as? PhnogramChannel {
                 if let participantCount = peer.participantCount {
                     text = .text(presentationData.strings.Conversation_StatusMembers(Int32(participantCount)), .secondary)
                 } else {
@@ -456,8 +456,8 @@ public func selectivePrivacyPeersController(context: AccountContext, title: Stri
                     }
                 }
                 return context.engine.data.get(
-                    EngineDataMap(filteredPeerIds.map(TelegramEngine.EngineData.Item.Peer.Peer.init)),
-                    EngineDataMap(filteredPeerIds.map(TelegramEngine.EngineData.Item.Peer.ParticipantCount.init))
+                    EngineDataMap(filteredPeerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init)),
+                    EngineDataMap(filteredPeerIds.map(PhnogramEngine.EngineData.Item.Peer.ParticipantCount.init))
                 )
                 |> map { peerMap, participantCountMap -> [SelectivePrivacyPeer] in
                     var updatedPeers = peers

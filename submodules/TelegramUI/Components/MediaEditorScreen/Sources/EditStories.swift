@@ -46,7 +46,7 @@ public extension MediaEditorScreenImpl {
                         )
                     } else {
                         var duration: Double?
-                        if let file = media as? TelegramMediaFile {
+                        if let file = media as? PhnogramMediaFile {
                             duration = file.duration
                         }
                         let symlinkPath = data.path + ".mp4"
@@ -141,7 +141,7 @@ public extension MediaEditorScreenImpl {
                     
                     completed()
                     
-                    let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: targetPeerId))
+                    let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: targetPeerId))
                     |> deliverOnMainQueue).startStandalone(next: { peer in
                         guard let peer else {
                             return
@@ -156,7 +156,7 @@ public extension MediaEditorScreenImpl {
                         
                         let forwardInfo = Stories.PendingForwardInfo(peerId: peerReference.id, storyId: storyItem.id, isModified: result.media != nil)
                         
-                        if let rootController = context.sharedContext.mainWindow?.viewController as? TelegramRootControllerInterface {
+                        if let rootController = context.sharedContext.mainWindow?.viewController as? PhnogramRootControllerInterface {
                             var existingMedia: EngineMedia?
                             if let _ = result.media {
                             } else {
@@ -211,7 +211,7 @@ public extension MediaEditorScreenImpl {
                                 let digest = EngineMemoryBuffer(data: data.md5Digest())
                                 let adjustments = VideoMediaResourceAdjustments(data: data, digest: digest, isStory: true)
                                 
-                                let resource: TelegramMediaResource
+                                let resource: PhnogramMediaResource
                                 switch content {
                                 case let .imageFile(path):
                                     resource = LocalFileVideoMediaResource(randomId: Int64.random(in: .min ... .max), path: path, adjustments: adjustments)
@@ -258,7 +258,7 @@ public extension MediaEditorScreenImpl {
                         var media: EngineStoryInputMedia?
                         if let updatedCoverTimestamp {
                             if case let .file(file) = storyItem.media {
-                                var updatedAttributes: [TelegramMediaFileAttribute] = []
+                                var updatedAttributes: [PhnogramMediaFileAttribute] = []
                                 for attribute in file.attributes {
                                     if case let .Video(duration, size, flags, preloadSize, _, videoCodec) = attribute {
                                         updatedAttributes.append(.Video(duration: duration, size: size, flags: flags, preloadSize: preloadSize, coverTime: min(duration, updatedCoverTimestamp), videoCodec: videoCodec))

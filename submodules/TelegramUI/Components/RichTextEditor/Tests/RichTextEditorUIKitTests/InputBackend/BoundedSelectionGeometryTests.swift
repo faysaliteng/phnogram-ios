@@ -8,14 +8,14 @@ import RichTextEditorCore
 @MainActor
 final class BoundedSelectionGeometryTests: XCTestCase {
     private func makeLongDocument(_ count: Int = 500)
-        -> (DocumentCanvasView, TelegramGeometryInputClient) {
+        -> (DocumentCanvasView, PhnogramGeometryInputClient) {
         let v = DocumentCanvasView()
         v.setBlocks((0..<count).map {
             .paragraph(ParagraphBlock(id: BlockID("p\($0)"),
                                       runs: [TextRun(text: "Paragraph number \($0) with some text")]))
         }, width: 320)
         v.frame = CGRect(x: 0, y: 0, width: 320, height: 640); v.layoutIfNeeded()
-        return (v, TelegramGeometryInputClient(canvas: v))
+        return (v, PhnogramGeometryInputClient(canvas: v))
     }
     private func wholeDocumentRequest(_ v: DocumentCanvasView, visible: CGRect?)
         -> RichTextInputSelectionGeometryRequest {
@@ -31,7 +31,7 @@ final class BoundedSelectionGeometryTests: XCTestCase {
     /// `DocumentCanvasView+UITextInput.swift`, before Task 25 routed it) over the UNTOUCHED
     /// `selectionRects(globalFrom:globalTo:)` helper — NEVER over `v.selectionRects(for:)`, which Task
     /// 25 routed through `LegacyRichTextInputBackend` and therefore through the SAME
-    /// `legacySelectionSegments` `TelegramGeometryInputClient.selectionSegments(for:revision:)` calls.
+    /// `legacySelectionSegments` `PhnogramGeometryInputClient.selectionSegments(for:revision:)` calls.
     /// Comparing `viaClient` against `v.selectionRects(for:)` post-routing would be tautological (both
     /// sides run the same function) — this helper is what makes the two tests below genuine oracles
     /// again, not a convenience rename.
@@ -141,7 +141,7 @@ final class BoundedSelectionGeometryTests: XCTestCase {
             .paragraph(ParagraphBlock(id: BlockID("b"), runs: [TextRun(text: "Below")])),
         ], width: 300)
         v.frame = CGRect(x: 0, y: 0, width: 300, height: 400); v.layoutIfNeeded()
-        let c = TelegramGeometryInputClient(canvas: v)
+        let c = PhnogramGeometryInputClient(canvas: v)
 
         let img = v.boxes[1] as! MediaBlockBox
         let from = v.boxes[0].textStart

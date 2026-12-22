@@ -41,7 +41,7 @@ public func feedMessageWidgetApplicationState(context: AccountContext) {
     })
 }
 
-/// A widget message (`TelegramMediaWidget`) in its own bubble: the widget runs on `MessageWidgetRegistry` /
+/// A widget message (`PhnogramMediaWidget`) in its own bubble: the widget runs on `MessageWidgetRegistry` /
 /// `MessageWidgetInstance`, edge to edge inside the bubble, sized from its anchors (`MessageWidgetBubbleSize`, widget-sandbox
 /// v0.1.0 integration.md "Bubble sizing") and hard-clipped at the bubble's height. When it cannot run (rendering off, a
 /// payload that does not decode, a widget that fails to start) the bubble shows the unsupported-media pill instead, with
@@ -219,10 +219,10 @@ public final class ChatMessageWidgetBubbleContentNode: ChatMessageBubbleContentN
             case .watchPublicData:
                 // The polling follows `onPublicDataPollingChange`, which the same change has reported.
                 break
-            case let .openTelegramLink(url):
-                // widget-sandbox v0.3.0 (SDK v1 §5.2, "Telegram links open without a confirmation"): as a tapped phog.live
+            case let .openPhnogramLink(url):
+                // widget-sandbox v0.3.0 (SDK v1 §5.2, "Phnogram links open without a confirmation"): as a tapped phog.live
                 // link in a message, with no "Open link?" of the widget's own; the chat's own phog.live handling keeps the
-                // confirmations it has (joining a chat, a proxy, a login). The runtime lets only Telegram's hosts here,
+                // confirmations it has (joining a chat, a proxy, a login). The runtime lets only Phnogram's hosts here,
                 // one call per tap.
                 item.controllerInteraction.openUrl(ChatControllerInteraction.OpenUrl(url: url, concealed: false, message: item.message))
             case let .openLink(url):
@@ -314,7 +314,7 @@ public final class ChatMessageWidgetBubbleContentNode: ChatMessageBubbleContentN
         return { [weak self] item, layoutConstants, _, _, _, _ in
             let contentProperties = ChatMessageBubbleContentProperties(hidesSimpleAuthorHeader: true, headerSpacing: 5.0, hidesBackground: .never, forceFullCorners: false, forceAlignment: .none)
 
-            let widget = item.message.media.first(where: { $0 is TelegramMediaWidget }) as? TelegramMediaWidget
+            let widget = item.message.media.first(where: { $0 is PhnogramMediaWidget }) as? PhnogramMediaWidget
             let anchors = MessageWidgetAnchors(width: widget?.width ?? 0, height: widget?.height ?? 0)
             let source = widget?.html() ?? ""
             // Whether the widget may run at all: the client's flag, and a payload that decodes to some HTML.
@@ -378,7 +378,7 @@ public final class ChatMessageWidgetBubbleContentNode: ChatMessageBubbleContentN
                         } else if let attribute = attribute as? ViewCountMessageAttribute {
                             viewCount = attribute.count
                         } else if let attribute = attribute as? ReplyThreadMessageAttribute, case .peer = item.chatLocation {
-                            if let channel = item.message.peers[item.message.id.peerId] as? TelegramChannel, case .group = channel.info {
+                            if let channel = item.message.peers[item.message.id.peerId] as? PhnogramChannel, case .group = channel.info {
                                 dateReplies = Int(attribute.count)
                             }
                         } else if let attribute = attribute as? PaidStarsMessageAttribute, item.message.id.peerId.namespace == Namespaces.Peer.CloudChannel {
@@ -897,7 +897,7 @@ public final class ChatMessageWidgetBubbleContentNode: ChatMessageBubbleContentN
     /// registration; a new state comes back as an edit of the stored message.
     private func updatePublicDataPolling() {
         var key: PublicDataPollingKey?
-        if let item = self.item, item.message.id.namespace == Namespaces.Message.Cloud, let widget = item.message.media.first(where: { $0 is TelegramMediaWidget }) as? TelegramMediaWidget, let widgetId = widget.widgetId, self.registry.wantsPublicDataPolling(path: ChatMessageWidgetBubbleContentNode.path) {
+        if let item = self.item, item.message.id.namespace == Namespaces.Message.Cloud, let widget = item.message.media.first(where: { $0 is PhnogramMediaWidget }) as? PhnogramMediaWidget, let widgetId = widget.widgetId, self.registry.wantsPublicDataPolling(path: ChatMessageWidgetBubbleContentNode.path) {
             key = PublicDataPollingKey(messageId: item.message.id, widgetId: widgetId)
         }
         if key == self.publicDataPollingKey {

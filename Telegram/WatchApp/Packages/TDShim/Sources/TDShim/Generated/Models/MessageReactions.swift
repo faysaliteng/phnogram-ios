@@ -13,7 +13,7 @@ import Foundation
 /// Contains a list of reactions added to a message
 public struct MessageReactions: Codable, Equatable, Hashable {
 
-    /// True, if the reactions are tags and Telegram Premium users can filter messages by them
+    /// True, if the reactions are tags and Phnogram Premium users can filter messages by them
     public let areTags: Bool
 
     /// True, if the list of added reactions is available using getMessageAddedReactions

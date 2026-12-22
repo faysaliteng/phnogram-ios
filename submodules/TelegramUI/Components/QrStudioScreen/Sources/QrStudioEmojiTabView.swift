@@ -145,11 +145,11 @@ final class QrStudioEmojiTabView: UIView {
         return content.withUpdatedItemGroups(panelItemGroups: reorder(content.panelItemGroups), contentItemGroups: reorder(content.contentItemGroups), itemContentUniqueId: content.itemContentUniqueId, emptySearchResults: content.emptySearchResults, searchState: content.searchState)
     }
 
-    static func isSupported(_ file: TelegramMediaFile) -> Bool {
+    static func isSupported(_ file: PhnogramMediaFile) -> Bool {
         return !file.isStaticEmoji && !file.isVideoEmoji && !file.isCustomTemplateEmoji
     }
 
-    static func isSupported(_ file: TelegramMediaFile.Accessor) -> Bool {
+    static func isSupported(_ file: PhnogramMediaFile.Accessor) -> Bool {
         return !file.isStaticEmoji && !file.isVideoEmoji && !file.isCustomTemplateEmoji
     }
 
@@ -237,12 +237,12 @@ final class QrStudioEmojiTabView: UIView {
         )
     }
 
-    private static func fileItem(_ file: TelegramMediaFile) -> EmojiPagerContentComponent.Item {
-        let animationData = EntityKeyboardAnimationData(file: TelegramMediaFile.Accessor(file))
+    private static func fileItem(_ file: PhnogramMediaFile) -> EmojiPagerContentComponent.Item {
+        let animationData = EntityKeyboardAnimationData(file: PhnogramMediaFile.Accessor(file))
         return EmojiPagerContentComponent.Item(
             animationData: animationData,
             content: .animation(animationData),
-            itemFile: TelegramMediaFile.Accessor(file),
+            itemFile: PhnogramMediaFile.Accessor(file),
             subgroupId: nil,
             icon: .none,
             tintMode: animationData.isTemplate ? .primary : .none

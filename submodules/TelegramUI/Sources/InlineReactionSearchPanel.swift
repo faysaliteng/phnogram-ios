@@ -21,10 +21,10 @@ import ComponentDisplayAdapters
 
 private final class InlineReactionSearchStickersNode: ASDisplayNode, ASScrollViewDelegate {
     private final class DisplayItem {
-        let file: TelegramMediaFile
+        let file: PhnogramMediaFile
         let frame: CGRect
         
-        init(file: TelegramMediaFile, frame: CGRect) {
+        init(file: PhnogramMediaFile, frame: CGRect) {
             self.file = file
             self.frame = frame
         }
@@ -36,7 +36,7 @@ private final class InlineReactionSearchStickersNode: ASDisplayNode, ASScrollVie
     private let peerId: EnginePeer.Id?
     
     private let scrollNode: ASScrollNode
-    private var items: [TelegramMediaFile] = []
+    private var items: [PhnogramMediaFile] = []
     private var displayItems: [DisplayItem] = []
     private var topInset: CGFloat?
     private var itemNodes: [EngineMedia.Id: HorizontalStickerGridItemNode] = [:]
@@ -48,7 +48,7 @@ private final class InlineReactionSearchStickersNode: ASDisplayNode, ASScrollVie
     
     private weak var peekController: PeekController?
     
-    var previewedStickerItem: TelegramMediaFile?
+    var previewedStickerItem: PhnogramMediaFile?
     
     var updateBackgroundOffset: ((CGFloat, Bool, ContainedViewLayoutTransition) -> Void)?
     var sendSticker: ((FileMediaReference, UIView, CGRect) -> Void)?
@@ -235,7 +235,7 @@ private final class InlineReactionSearchStickersNode: ASDisplayNode, ASScrollVie
                 return nil
             }, updateContent: { [weak self] content in
                 if let strongSelf = self {
-                    var item: TelegramMediaFile?
+                    var item: PhnogramMediaFile?
                     if let content = content as? StickerPreviewPeekContent, case let .pack(contentItem) = content.item {
                         item = contentItem
                     }
@@ -244,7 +244,7 @@ private final class InlineReactionSearchStickersNode: ASDisplayNode, ASScrollVie
         }))
     }
     
-    private func updatePreviewingItem(file: TelegramMediaFile?, animated: Bool) {
+    private func updatePreviewingItem(file: PhnogramMediaFile?, animated: Bool) {
         if self.previewedStickerItem?.fileId != file?.fileId {
             self.previewedStickerItem = file
             
@@ -301,7 +301,7 @@ private final class InlineReactionSearchStickersNode: ASDisplayNode, ASScrollVie
         self.scrollNode.view.contentSize = CGSize(width: size.width, height: max(contentHeight, size.height))
     }
     
-    func updateItems(items: [TelegramMediaFile]) {
+    func updateItems(items: [PhnogramMediaFile]) {
         self.items = items
         
         var previousBackgroundOffset: CGFloat?
@@ -556,7 +556,7 @@ final class InlineReactionSearchPanel: ChatInputContextPanelNode {
         self.choosingStickerDisposable?.dispose()
     }
     
-    func updateResults(results: [TelegramMediaFile], query: String?) {
+    func updateResults(results: [PhnogramMediaFile], query: String?) {
         self.query = query
         self.stickersNode.updateItems(items: results)
     }

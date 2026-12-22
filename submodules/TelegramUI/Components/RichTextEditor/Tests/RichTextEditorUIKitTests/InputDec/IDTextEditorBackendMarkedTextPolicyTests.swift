@@ -134,7 +134,7 @@ final class IDTextEditorBackendMarkedTextPolicyTests: XCTestCase {
 
     // MARK: - `.preserveIfRebasable` discards on a failed rebase, short-circuiting the second endpoint
 
-    /// D32 (the real `TelegramDocumentInputClient`'s documented contract): AT MOST ONE rebase attempt
+    /// D32 (the real `PhnogramDocumentInputClient`'s documented contract): AT MOST ONE rebase attempt
     /// per endpoint — the first (failing) endpoint's rebase must short-circuit the second.
     func test_preserveIfRebasable_discardsWhenTheFirstEndpointFailsToRebase_andNeverAttemptsTheSecond() {
         var rebaseCallCount = 0

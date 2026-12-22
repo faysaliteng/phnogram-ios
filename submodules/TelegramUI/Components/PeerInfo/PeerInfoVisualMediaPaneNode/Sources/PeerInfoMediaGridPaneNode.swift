@@ -467,7 +467,7 @@ public final class PeerInfoMediaGridPaneNode: ASDisplayNode, PeerInfoVisualMedia
         default:
             break
         }
-        let items = summaries.map { TelegramEngine.EngineData.Item.Messages.MessageCount(peerId: peerId, threadId: threadId, tag: $0) }
+        let items = summaries.map { PhnogramEngine.EngineData.Item.Messages.MessageCount(peerId: peerId, threadId: threadId, tag: $0) }
         return context.engine.data.subscribe(EngineDataMap(items))
         |> map { summaries -> (PeerInfoVisualMediaPaneNode.ContentType, [EngineMessage.Tags: Int32]) in
             var result: [EngineMessage.Tags: Int32] = [:]

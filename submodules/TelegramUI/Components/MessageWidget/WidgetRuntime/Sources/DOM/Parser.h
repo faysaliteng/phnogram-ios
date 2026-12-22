@@ -1,4 +1,4 @@
-// HTML parsing through gumbo (Telegram's fork, third-party/gumbo). Markup becomes DOM nodes directly from gumbo's
+// HTML parsing through gumbo (Phnogram's fork, third-party/gumbo). Markup becomes DOM nodes directly from gumbo's
 // tree.
 #pragma once
 

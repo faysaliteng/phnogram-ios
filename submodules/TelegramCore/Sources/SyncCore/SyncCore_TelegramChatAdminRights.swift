@@ -2,7 +2,7 @@ import Postbox
 import FlatBuffers
 import FlatSerialization
 
-public struct TelegramChatAdminRightsFlags: OptionSet, Hashable {
+public struct PhnogramChatAdminRightsFlags: OptionSet, Hashable {
     public var rawValue: Int32
     
     public init(rawValue: Int32) {
@@ -13,38 +13,38 @@ public struct TelegramChatAdminRightsFlags: OptionSet, Hashable {
         self.rawValue = 0
     }
     
-    public static let canChangeInfo = TelegramChatAdminRightsFlags(rawValue: 1 << 0)
-    public static let canPostMessages = TelegramChatAdminRightsFlags(rawValue: 1 << 1)
-    public static let canEditMessages = TelegramChatAdminRightsFlags(rawValue: 1 << 2)
-    public static let canDeleteMessages = TelegramChatAdminRightsFlags(rawValue: 1 << 3)
-    public static let canBanUsers = TelegramChatAdminRightsFlags(rawValue: 1 << 4)
-    public static let canInviteUsers = TelegramChatAdminRightsFlags(rawValue: 1 << 5)
-    public static let canPinMessages = TelegramChatAdminRightsFlags(rawValue: 1 << 7)
-    public static let canAddAdmins = TelegramChatAdminRightsFlags(rawValue: 1 << 9)
-    public static let canBeAnonymous = TelegramChatAdminRightsFlags(rawValue: 1 << 10)
-    public static let canManageCalls = TelegramChatAdminRightsFlags(rawValue: 1 << 11)
-    public static let canManageTopics = TelegramChatAdminRightsFlags(rawValue: 1 << 13)
-    public static let canPostStories = TelegramChatAdminRightsFlags(rawValue: 1 << 14)
-    public static let canEditStories = TelegramChatAdminRightsFlags(rawValue: 1 << 15)
-    public static let canDeleteStories = TelegramChatAdminRightsFlags(rawValue: 1 << 16)
-    public static let canManageDirect = TelegramChatAdminRightsFlags(rawValue: 1 << 17)
-    public static let canManageRanks = TelegramChatAdminRightsFlags(rawValue: 1 << 18)
-    public static let canManageLinkedPeers = TelegramChatAdminRightsFlags(rawValue: 1 << 19)
-    public static let canManageWelcomeMessages = TelegramChatAdminRightsFlags(rawValue: 1 << 20)
+    public static let canChangeInfo = PhnogramChatAdminRightsFlags(rawValue: 1 << 0)
+    public static let canPostMessages = PhnogramChatAdminRightsFlags(rawValue: 1 << 1)
+    public static let canEditMessages = PhnogramChatAdminRightsFlags(rawValue: 1 << 2)
+    public static let canDeleteMessages = PhnogramChatAdminRightsFlags(rawValue: 1 << 3)
+    public static let canBanUsers = PhnogramChatAdminRightsFlags(rawValue: 1 << 4)
+    public static let canInviteUsers = PhnogramChatAdminRightsFlags(rawValue: 1 << 5)
+    public static let canPinMessages = PhnogramChatAdminRightsFlags(rawValue: 1 << 7)
+    public static let canAddAdmins = PhnogramChatAdminRightsFlags(rawValue: 1 << 9)
+    public static let canBeAnonymous = PhnogramChatAdminRightsFlags(rawValue: 1 << 10)
+    public static let canManageCalls = PhnogramChatAdminRightsFlags(rawValue: 1 << 11)
+    public static let canManageTopics = PhnogramChatAdminRightsFlags(rawValue: 1 << 13)
+    public static let canPostStories = PhnogramChatAdminRightsFlags(rawValue: 1 << 14)
+    public static let canEditStories = PhnogramChatAdminRightsFlags(rawValue: 1 << 15)
+    public static let canDeleteStories = PhnogramChatAdminRightsFlags(rawValue: 1 << 16)
+    public static let canManageDirect = PhnogramChatAdminRightsFlags(rawValue: 1 << 17)
+    public static let canManageRanks = PhnogramChatAdminRightsFlags(rawValue: 1 << 18)
+    public static let canManageLinkedPeers = PhnogramChatAdminRightsFlags(rawValue: 1 << 19)
+    public static let canManageWelcomeMessages = PhnogramChatAdminRightsFlags(rawValue: 1 << 20)
     
-    public static var all: TelegramChatAdminRightsFlags {
+    public static var all: PhnogramChatAdminRightsFlags {
         return [.canChangeInfo, .canPostMessages, .canEditMessages, .canDeleteMessages, .canBanUsers, .canInviteUsers, .canPinMessages, .canAddAdmins, .canBeAnonymous, .canManageCalls, .canManageTopics, .canPostStories, .canEditStories, .canDeleteStories, .canManageRanks, .canManageLinkedPeers, .canManageWelcomeMessages]
     }
     
-    public static var allChannel: TelegramChatAdminRightsFlags {
+    public static var allChannel: PhnogramChatAdminRightsFlags {
         return [.canChangeInfo, .canPostMessages, .canEditMessages, .canDeleteMessages, .canBanUsers, .canInviteUsers, .canPinMessages, .canAddAdmins, .canManageCalls, .canManageTopics, .canPostStories, .canEditStories, .canDeleteStories, .canManageDirect, .canManageWelcomeMessages]
     }
     
-    public static var allCommunity: TelegramChatAdminRightsFlags {
+    public static var allCommunity: PhnogramChatAdminRightsFlags {
         return [.canChangeInfo, .canBanUsers, .canManageLinkedPeers, .canAddAdmins]
     }
     
-    public static let internal_groupSpecific: TelegramChatAdminRightsFlags = [
+    public static let internal_groupSpecific: PhnogramChatAdminRightsFlags = [
         .canChangeInfo,
         .canDeleteMessages,
         .canBanUsers,
@@ -60,7 +60,7 @@ public struct TelegramChatAdminRightsFlags: OptionSet, Hashable {
         .canManageWelcomeMessages
     ]
     
-    public static let internal_broadcastSpecific: TelegramChatAdminRightsFlags = [
+    public static let internal_broadcastSpecific: PhnogramChatAdminRightsFlags = [
         .canChangeInfo,
         .canPostMessages,
         .canEditMessages,
@@ -76,7 +76,7 @@ public struct TelegramChatAdminRightsFlags: OptionSet, Hashable {
         .canManageWelcomeMessages
     ]
     
-    public static func peerSpecific(peer: EnginePeer) -> TelegramChatAdminRightsFlags {
+    public static func peerSpecific(peer: EnginePeer) -> PhnogramChatAdminRightsFlags {
         if case let .channel(channel) = peer {
             if channel.flags.contains(.isForum) {
                 return internal_groupSpecific.union(.canManageTopics)
@@ -110,21 +110,21 @@ public struct TelegramChatAdminRightsFlags: OptionSet, Hashable {
     }
 }
 
-public struct TelegramChatAdminRights: PostboxCoding, Codable, Equatable {
-    public let rights: TelegramChatAdminRightsFlags
+public struct PhnogramChatAdminRights: PostboxCoding, Codable, Equatable {
+    public let rights: PhnogramChatAdminRightsFlags
     
-    public init(rights: TelegramChatAdminRightsFlags) {
+    public init(rights: PhnogramChatAdminRightsFlags) {
         self.rights = rights
     }
     
     public init(decoder: PostboxDecoder) {
-        self.rights = TelegramChatAdminRightsFlags(rawValue: decoder.decodeInt32ForKey("f", orElse: 0))
+        self.rights = PhnogramChatAdminRightsFlags(rawValue: decoder.decodeInt32ForKey("f", orElse: 0))
     }
     
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: StringCodingKey.self)
         
-        self.rights = TelegramChatAdminRightsFlags(rawValue: try container.decode(Int32.self, forKey: "f"))
+        self.rights = PhnogramChatAdminRightsFlags(rawValue: try container.decode(Int32.self, forKey: "f"))
     }
     
     public func encode(_ encoder: PostboxEncoder) {
@@ -137,17 +137,17 @@ public struct TelegramChatAdminRights: PostboxCoding, Codable, Equatable {
         try container.encode(self.rights.rawValue, forKey: "f")
     }
     
-    public static func ==(lhs: TelegramChatAdminRights, rhs: TelegramChatAdminRights) -> Bool {
+    public static func ==(lhs: PhnogramChatAdminRights, rhs: PhnogramChatAdminRights) -> Bool {
         return lhs.rights == rhs.rights
     }
     
-    public init(flatBuffersObject: TelegramCore_TelegramChatAdminRights) throws {
-        self.rights = TelegramChatAdminRightsFlags(rawValue: flatBuffersObject.rights)
+    public init(flatBuffersObject: TelegramCore_PhnogramChatAdminRights) throws {
+        self.rights = PhnogramChatAdminRightsFlags(rawValue: flatBuffersObject.rights)
     }
     
     public func encodeToFlatBuffers(builder: inout FlatBufferBuilder) -> Offset {
-        let start = TelegramCore_TelegramChatAdminRights.startTelegramChatAdminRights(&builder)
-        TelegramCore_TelegramChatAdminRights.add(rights: self.rights.rawValue, &builder)
-        return TelegramCore_TelegramChatAdminRights.endTelegramChatAdminRights(&builder, start: start)
+        let start = TelegramCore_PhnogramChatAdminRights.startPhnogramChatAdminRights(&builder)
+        TelegramCore_PhnogramChatAdminRights.add(rights: self.rights.rawValue, &builder)
+        return TelegramCore_PhnogramChatAdminRights.endPhnogramChatAdminRights(&builder, start: start)
     }
 }

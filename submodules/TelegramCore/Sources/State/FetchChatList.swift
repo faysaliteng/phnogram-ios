@@ -89,7 +89,7 @@ private func parseDialogs(accountPeerId: PeerId, apiDialogs: [Api.Dialog], apiMe
                 let (flags, peer, topMessage, readInboxMaxId, readOutboxMaxId, unreadCount, unreadMentionsCount, unreadReactionsCount, unreadPollVoteCount, peerNotificationSettings, pts, ttlPeriod) = (dialogData.flags, dialogData.peer, dialogData.topMessage, dialogData.readInboxMaxId, dialogData.readOutboxMaxId, dialogData.unreadCount, dialogData.unreadMentionsCount, dialogData.unreadReactionsCount, dialogData.unreadPollVotesCount, dialogData.notifySettings, dialogData.pts, dialogData.ttlPeriod)
                 if let peer = peers.get(peer.peerId) {
                     var isExluded = false
-                    if let group = peer as? TelegramGroup {
+                    if let group = peer as? PhnogramGroup {
                         if group.flags.contains(.deactivated) {
                             isExluded = true
                         }
@@ -150,13 +150,13 @@ private func parseDialogs(accountPeerId: PeerId, apiDialogs: [Api.Dialog], apiMe
                     channelStates[peerId] = apiChannelPts
                 }
                 
-                notificationSettings[peerId] = TelegramPeerNotificationSettings(apiSettings: apiNotificationSettings)
+                notificationSettings[peerId] = PhnogramPeerNotificationSettings(apiSettings: apiNotificationSettings)
             case let .dialogCommunity(dialogCommunityData):
                 let peerId = peerIdFromApiCommunityId(dialogCommunityData.communityId)
-                if let community = peers.get(peerId) as? TelegramCommunity, community.collapsedInDialogs == true {
+                if let community = peers.get(peerId) as? PhnogramCommunity, community.collapsedInDialogs == true {
                     itemIds.append(peerId)
                 }
-                notificationSettings[peerId] = TelegramPeerNotificationSettings(apiSettings: dialogCommunityData.notifySettings)
+                notificationSettings[peerId] = PhnogramPeerNotificationSettings(apiSettings: dialogCommunityData.notifySettings)
             case let .dialogFolder(dialogFolderData):
                 let (folder, unreadMutedPeersCount, unreadMutedMessagesCount) = (dialogFolderData.folder, dialogFolderData.unreadMutedPeersCount, dialogFolderData.unreadMutedMessagesCount)
                 switch folder {

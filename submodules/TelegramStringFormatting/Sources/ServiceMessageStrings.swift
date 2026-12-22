@@ -12,7 +12,7 @@ private let titleFont = Font.regular(13.0)
 private let titleBoldFont = Font.bold(13.0)
 
 private func spoilerAttributes(primaryTextColor: UIColor) -> MarkdownAttributeSet {
-    return MarkdownAttributeSet(font: titleFont, textColor: primaryTextColor, additionalAttributes: [TelegramTextAttributes.Spoiler: true])
+    return MarkdownAttributeSet(font: titleFont, textColor: primaryTextColor, additionalAttributes: [PhnogramTextAttributes.Spoiler: true])
 }
 
 private func customEmojiAttributes(primaryTextColor: UIColor, emoji: ChatTextInputTextCustomEmojiAttribute) -> MarkdownAttributeSet {
@@ -46,9 +46,9 @@ private func addServiceMessageTextEntities(_ entities: [MessageTextEntity], to a
         let entityRange = NSRange(location: range.location + entity.range.lowerBound, length: length)
         switch entity.type {
         case .Spoiler:
-            attributedString.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler), value: true, range: entityRange)
+            attributedString.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler), value: true, range: entityRange)
         case let .CustomEmoji(_, fileId):
-            attributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: fileId, file: message.associatedMedia[EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: fileId)] as? TelegramMediaFile), range: entityRange)
+            attributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: fileId, file: message.associatedMedia[EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: fileId)] as? PhnogramMediaFile), range: entityRange)
         default:
             break
         }
@@ -56,7 +56,7 @@ private func addServiceMessageTextEntities(_ entities: [MessageTextEntity], to a
 }
 
 private func peerMentionAttributes(primaryTextColor: UIColor, peerId: EnginePeer.Id) -> MarkdownAttributeSet {
-    return MarkdownAttributeSet(font: titleBoldFont, textColor: primaryTextColor, additionalAttributes: [TelegramTextAttributes.PeerMention: TelegramPeerMention(peerId: peerId, mention: "")])
+    return MarkdownAttributeSet(font: titleBoldFont, textColor: primaryTextColor, additionalAttributes: [PhnogramTextAttributes.PeerMention: PhnogramPeerMention(peerId: peerId, mention: "")])
 }
 
 private func peerMentionsAttributes(primaryTextColor: UIColor, peerIds: [(Int, EnginePeer.Id?)]) -> [Int: MarkdownAttributeSet] {
@@ -74,7 +74,7 @@ public func plainServiceMessageString(strings: PresentationStrings, nameDisplayO
         var ranges: [NSRange] = []
         var customEmojiRanges: [(NSRange, ChatTextInputTextCustomEmojiAttribute)] = []
         attributedString.enumerateAttributes(in: NSRange(location: 0, length: attributedString.length), options: [], using: { attributes, range, _ in
-            if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler)] {
+            if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler)] {
                 ranges.append(range)
             } else if let value = attributes[ChatTextInputAttributes.customEmoji] as? ChatTextInputTextCustomEmojiAttribute {
                 customEmojiRanges.append((range, value))
@@ -114,7 +114,7 @@ private func peerDisplayTitles(_ peers: [EnginePeer], strings: PresentationStrin
     }
 }
 
-public func universalServiceMessageString(presentationData: (PresentationTheme, TelegramWallpaper)?, strings: PresentationStrings, nameDisplayOrder: PresentationPersonNameOrder, dateTimeFormat: PresentationDateTimeFormat, message: EngineMessage, messageCount: Int? = nil, accountPeerId: EnginePeer.Id, forChatList: Bool, forForumOverview: Bool, forAdditionalServiceMessage: Bool = false) -> NSAttributedString? {
+public func universalServiceMessageString(presentationData: (PresentationTheme, PhnogramWallpaper)?, strings: PresentationStrings, nameDisplayOrder: PresentationPersonNameOrder, dateTimeFormat: PresentationDateTimeFormat, message: EngineMessage, messageCount: Int? = nil, accountPeerId: EnginePeer.Id, forChatList: Bool, forForumOverview: Bool, forAdditionalServiceMessage: Bool = false) -> NSAttributedString? {
     var attributedString: NSAttributedString?
     
     let primaryTextColor: UIColor
@@ -155,13 +155,13 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
     }
     
     for media in message.media {
-        if let action = media as? TelegramMediaAction {
+        if let action = media as? PhnogramMediaAction {
             let authorName = message.author?.displayTitle(strings: strings, displayOrder: nameDisplayOrder) ?? ""
             let compactAuthorName = message.author?.compactDisplayTitle ?? ""
             
             var isChannel = false
             var isMonoforum = false
-            if message.id.peerId.namespace == Namespaces.Peer.CloudChannel, let peer = message.peers[message.id.peerId] as? TelegramChannel {
+            if message.id.peerId.namespace == Namespaces.Peer.CloudChannel, let peer = message.peers[message.id.peerId] as? PhnogramChannel {
                 if case .broadcast = peer.info {
                     isChannel = true
                 }
@@ -185,7 +185,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                 }
             case let .addedMembers(peerIds):
                 if let peerId = peerIds.first, peerId == message.author?.id {
-                    if let peer = message.peers[message.id.peerId] as? TelegramChannel, case .broadcast = peer.info {
+                    if let peer = message.peers[message.id.peerId] as? PhnogramChannel, case .broadcast = peer.info {
                         attributedString = addAttributesToStringWithRanges(strings.Notification_JoinedChannel(authorName)._tuple, body: bodyAttributes, argumentAttributes: peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: [(0, peerId)]))
                     } else {
                         attributedString = addAttributesToStringWithRanges(strings.Notification_JoinedChat(authorName)._tuple, body: bodyAttributes, argumentAttributes: peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: [(0, peerId)]))
@@ -204,7 +204,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                 }
             case let .removedMembers(peerIds):
                 if peerIds.first == message.author?.id {
-                    if let peer = message.peers[message.id.peerId] as? TelegramChannel, case .broadcast = peer.info {
+                    if let peer = message.peers[message.id.peerId] as? PhnogramChannel, case .broadcast = peer.info {
                         attributedString = addAttributesToStringWithRanges(strings.Notification_LeftChannel(authorName)._tuple, body: bodyAttributes, argumentAttributes: peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: [(0, message.author?.id)]))
                     } else {
                         attributedString = addAttributesToStringWithRanges(strings.Notification_LeftChat(authorName)._tuple, body: bodyAttributes, argumentAttributes: peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: [(0, message.author?.id)]))
@@ -269,7 +269,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                     case sticker
                     case location
                     case contact
-                    case poll(TelegramMediaPollKind)
+                    case poll(PhnogramMediaPollKind)
                     case deleted
                 }
                 
@@ -292,13 +292,13 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                     }
                     type = .text(pinnedMessage.text, entities)
                     inner: for media in pinnedMessage.media {
-                        if media is TelegramMediaGame {
+                        if media is PhnogramMediaGame {
                             type = .game
                             break inner
                         }
-                        if let _ = media as? TelegramMediaImage {
+                        if let _ = media as? PhnogramMediaImage {
                             type = .photo
-                        } else if let file = media as? TelegramMediaFile {
+                        } else if let file = media as? PhnogramMediaFile {
                             type = .file
                             if file.isAnimated {
                                 type = .gif
@@ -328,11 +328,11 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                                     }
                                 }
                             }
-                        } else if let _ = media as? TelegramMediaMap {
+                        } else if let _ = media as? PhnogramMediaMap {
                             type = .location
-                        } else if let _ = media as? TelegramMediaContact {
+                        } else if let _ = media as? PhnogramMediaContact {
                             type = .contact
-                        } else if let poll = media as? TelegramMediaPoll {
+                        } else if let poll = media as? PhnogramMediaPoll {
                             type = .poll(poll.kind)
                         }
                     }
@@ -379,7 +379,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                             case let .CustomEmoji(_, fileId):
                                 let index = ranges.count
                                 ranges.append((ranges.count, NSRange(location: location, length: length)))
-                                attributes[index] = customEmojiAttributes(primaryTextColor: primaryTextColor, emoji: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: fileId, file: message.associatedMedia[EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: fileId)] as? TelegramMediaFile))
+                                attributes[index] = customEmojiAttributes(primaryTextColor: primaryTextColor, emoji: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: fileId, file: message.associatedMedia[EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: fileId)] as? PhnogramMediaFile))
                             default:
                                 break
                             }
@@ -447,7 +447,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                 if timeout > 0 {
                     let timeValue = timeIntervalString(strings: strings, value: timeout, preferLowerValue: false)
                     
-                    if let user = messagePeer as? TelegramUser {
+                    if let user = messagePeer as? PhnogramUser {
                         if let autoSourcePeerId = autoSourcePeerId {
                             if autoSourcePeerId == accountPeerId {
                                 attributedString = NSAttributedString(string: strings.Conversation_AutoremoveTimerSetUserGlobalYou(timeValue).string, font: titleFont, textColor: primaryTextColor)
@@ -459,13 +459,13 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                         } else {
                             attributedString = NSAttributedString(string: strings.Conversation_AutoremoveTimerSetUser(authorString, timeValue).string, font: titleFont, textColor: primaryTextColor)
                         }
-                    } else if let _ = messagePeer as? TelegramGroup {
+                    } else if let _ = messagePeer as? PhnogramGroup {
                         if message.author?.id == accountPeerId {
                             attributedString = NSAttributedString(string: strings.Conversation_AutoremoveTimerSetUserYou(timeValue).string, font: titleFont, textColor: primaryTextColor)
                         } else {
                             attributedString = NSAttributedString(string: strings.Conversation_AutoremoveTimerSetGroup(timeValue).string, font: titleFont, textColor: primaryTextColor)
                         }
-                    } else if let channel = messagePeer as? TelegramChannel {
+                    } else if let channel = messagePeer as? PhnogramChannel {
                         if message.author?.id == accountPeerId {
                             attributedString = NSAttributedString(string: strings.Conversation_AutoremoveTimerSetUserYou(timeValue).string, font: titleFont, textColor: primaryTextColor)
                         } else {
@@ -484,19 +484,19 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                     }
                 } else {
                     let string: String
-                    if let _ = messagePeer as? TelegramUser {
+                    if let _ = messagePeer as? PhnogramUser {
                         if message.author?.id == accountPeerId {
                             string = strings.Conversation_AutoremoveTimerRemovedUserYou
                         } else {
                             string = strings.Conversation_AutoremoveTimerRemovedUser(authorString).string
                         }
-                    } else if let _ = messagePeer as? TelegramGroup {
+                    } else if let _ = messagePeer as? PhnogramGroup {
                         if message.author?.id == accountPeerId {
                             string = strings.Conversation_AutoremoveTimerRemovedUserYou
                         } else {
                             string = strings.Conversation_AutoremoveTimerRemovedGroup
                         }
-                    } else if let channel = messagePeer as? TelegramChannel {
+                    } else if let channel = messagePeer as? PhnogramChannel {
                         if case .group = channel.info {
                             if message.author?.id == accountPeerId {
                                 string = strings.Conversation_AutoremoveTimerRemovedUserYou
@@ -530,7 +530,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                 inner: for attribute in message.attributes {
                     if let attribute = attribute as? ReplyMessageAttribute, let message = message.associatedMessages[attribute.messageId] {
                         for media in message.media {
-                            if let game = media as? TelegramMediaGame {
+                            if let game = media as? PhnogramMediaGame {
                                 gameTitle = game.title
                                 break inner
                             }
@@ -576,7 +576,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                 var invoiceTitle: String?
                 if let invoiceMessage = invoiceMessage {
                     for media in invoiceMessage.media {
-                        if let invoice = media as? TelegramMediaInvoice {
+                        if let invoice = media as? PhnogramMediaInvoice {
                             invoiceTitle = invoice.title
                         }
                     }
@@ -826,7 +826,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                     case let .emoticon(emoticon):
                         emoji = emoticon
                     case let .gift(starGift, _):
-                        var file: TelegramMediaFile?
+                        var file: PhnogramMediaFile?
                         
                         if case let .unique(uniqueGift) = starGift {
                             giftTitle = "\(uniqueGift.title) #\(formatCollectibleNumber(uniqueGift.number, dateTimeFormat: dateTimeFormat))"
@@ -1072,7 +1072,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
             case let .setChatWallpaper(_, forBoth):
                 var isGroup = false
                 let messagePeer = message.peers[message.id.peerId]
-                if let channel = messagePeer as? TelegramChannel, case .group = channel.info {
+                if let channel = messagePeer as? PhnogramChannel, case .group = channel.info {
                     isGroup = true
                 }
                 if message.author?.id == accountPeerId {
@@ -1121,7 +1121,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
             case let .giveawayLaunched(stars):
                 var isGroup = false
                 let messagePeer = message.peers[message.id.peerId]
-                if let channel = messagePeer as? TelegramChannel, case .group = channel.info {
+                if let channel = messagePeer as? PhnogramChannel, case .group = channel.info {
                     isGroup = true
                 }
                 let resultTitleString: PresentationStrings.FormattedString
@@ -1137,7 +1137,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
             case let .giveawayResults(winners, unclaimed, stars):
                 var isGroup = false
                 let messagePeer = message.peers[message.id.peerId]
-                if let channel = messagePeer as? TelegramChannel, case .group = channel.info {
+                if let channel = messagePeer as? PhnogramChannel, case .group = channel.info {
                     isGroup = true
                 }
                 if winners == 0 {
@@ -1206,7 +1206,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                 if range.location != NSNotFound {
                     let peerName = message.peers[peerId].flatMap { EnginePeer($0) }?.compactDisplayTitle ?? ""
                     mutableString.replaceCharacters(in: range, with: NSAttributedString(string: peerName, font: titleBoldFont, textColor: primaryTextColor))
-                    mutableString.addAttribute(NSAttributedString.Key(TelegramTextAttributes.PeerMention), value: TelegramPeerMention(peerId: peerId, mention: ""), range: NSMakeRange(range.location, (peerName as NSString).length))
+                    mutableString.addAttribute(NSAttributedString.Key(PhnogramTextAttributes.PeerMention), value: PhnogramPeerMention(peerId: peerId, mention: ""), range: NSMakeRange(range.location, (peerName as NSString).length))
                 }
                 attributedString = mutableString
             case .prizeStars:
@@ -1238,7 +1238,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                     }
                     if isAuctionAcquired {
                         attributedString = addAttributesToStringWithRanges(strings.Notification_GiftAuction_Acquired(starsPrice)._tuple, body: bodyAttributes, argumentAttributes: [0: boldAttributes])
-                    } else if message.id.peerId.isTelegramNotifications && senderId == nil {
+                    } else if message.id.peerId.isPhnogramNotifications && senderId == nil {
                         attributedString = NSAttributedString(string: strings.Notification_StarsGift_SentSomeone, font: titleFont, textColor: primaryTextColor)
                     } else if message.id.peerId == accountPeerId {
                         attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_Self_Bought(starsPrice)._tuple, body: bodyAttributes, argumentAttributes: [0: boldAttributes])
@@ -1310,7 +1310,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                         var peerName = EnginePeer(messagePeer).compactDisplayTitle
                         var peerIds: [(Int, EnginePeer.Id?)] = [(0, messagePeer.id)]
                         if isUpgrade {
-                            if message.id.peerId.isTelegramNotifications {
+                            if message.id.peerId.isPhnogramNotifications {
                                 attributedString = NSAttributedString(string: strings.Notification_StarsGift_UpgradeChannel, font: titleFont, textColor: primaryTextColor)
                             } else if message.id.peerId == accountPeerId {
                                 attributedString = NSAttributedString(string: strings.Notification_StarsGift_UpgradeSelf, font: titleFont, textColor: primaryTextColor)
@@ -1362,7 +1362,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                                 attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_Assigned(giftTitle)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                             } else if !"".isEmpty, nameHidden && senderId != accountPeerId && message.author?.id != accountPeerId {
                                 attributedString = NSAttributedString(string: strings.Notification_StarsGift_SentSomeone, font: titleFont, textColor: primaryTextColor)
-                            } else if message.id.peerId.isTelegramNotifications && senderId == nil {
+                            } else if message.id.peerId.isPhnogramNotifications && senderId == nil {
                                 attributedString = NSAttributedString(string: strings.Notification_StarsGift_SentSomeone, font: titleFont, textColor: primaryTextColor)
                             } else if message.author?.id == accountPeerId {
                                 if let resaleStars {
@@ -1435,12 +1435,12 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                 if message.author?.id == accountPeerId, let messagePeerValue = message.peers[message.id.peerId] {
                     isOutgoing = true
                     messagePeer = EnginePeer(messagePeerValue)
-                } else if message.id.peerId.namespace == Namespaces.Peer.CloudChannel, let peer = message.peers[message.id.peerId] as? TelegramChannel, peer.isMonoForum {
+                } else if message.id.peerId.namespace == Namespaces.Peer.CloudChannel, let peer = message.peers[message.id.peerId] as? PhnogramChannel, peer.isMonoForum {
                     if let author = message.author, let threadId = message.threadId, let threadPeer = message.peers[EnginePeer.Id(threadId)], author.id != threadPeer.id {
                         if case .channel = author {
                             var isUser = true
-                            if let peer = message.peers[message.id.peerId] as? TelegramChannel {
-                                if peer.isMonoForum, let linkedMonoforumId = peer.linkedMonoforumId, let mainChannel = message.peers[linkedMonoforumId] as? TelegramChannel, mainChannel.hasPermission(.manageDirect) {
+                            if let peer = message.peers[message.id.peerId] as? PhnogramChannel {
+                                if peer.isMonoForum, let linkedMonoforumId = peer.linkedMonoforumId, let mainChannel = message.peers[linkedMonoforumId] as? PhnogramChannel, mainChannel.hasPermission(.manageDirect) {
                                     isUser = false
                                 }
                             }
@@ -1492,7 +1492,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                             resultString = PresentationStrings.FormattedString(string: rawString, ranges: [])
                         }
                     } else {
-                        if let channel = message.peers[message.id.peerId] as? TelegramChannel, case .broadcast = channel.info {
+                        if let channel = message.peers[message.id.peerId] as? PhnogramChannel, case .broadcast = channel.info {
                             resultString = strings.Notification_ChannelMessageDisabled(peerName)
                         } else {
                             resultString = strings.Notification_PaidMessagePriceChanged(peerName, starsString)
@@ -1501,11 +1501,11 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                     attributedString = addAttributesToStringWithRanges(resultString._tuple, body: bodyAttributes, argumentAttributes: attributes)
                 }
             case let .todoCompletions(completed, incompleted):
-                var todo: TelegramMediaTodo?
+                var todo: PhnogramMediaTodo?
                 for attribute in message.attributes {
                     if let attribute = attribute as? ReplyMessageAttribute, let message = message.associatedMessages[attribute.messageId] {
                         for media in message.media {
-                            if let media = media as? TelegramMediaTodo {
+                            if let media = media as? PhnogramMediaTodo {
                                 todo = media
                             }
                         }
@@ -1563,7 +1563,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                 for attribute in message.attributes {
                     if let attribute = attribute as? ReplyMessageAttribute, let message = message.associatedMessages[attribute.messageId] {
                         for media in message.media {
-                            if let todo = media as? TelegramMediaTodo {
+                            if let todo = media as? PhnogramMediaTodo {
                                 todoTitle = todo.text
                             }
                         }
@@ -1632,9 +1632,9 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
             case let .suggestedPostSuccess(amount):
                 var isUser = true
                 var channelName: String = ""
-                if let peer = message.peers[message.id.peerId] as? TelegramChannel {
+                if let peer = message.peers[message.id.peerId] as? PhnogramChannel {
                     channelName = peer.title
-                    if peer.isMonoForum, let linkedMonoforumId = peer.linkedMonoforumId, let mainChannel = message.peers[linkedMonoforumId] as? TelegramChannel, mainChannel.hasPermission(.manageDirect) {
+                    if peer.isMonoForum, let linkedMonoforumId = peer.linkedMonoforumId, let mainChannel = message.peers[linkedMonoforumId] as? PhnogramChannel, mainChannel.hasPermission(.manageDirect) {
                         isUser = false
                     }
                 }
@@ -1651,9 +1651,9 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
             case let .suggestedPostRefund(info):
                 var isUser = true
                 var channelName: String = ""
-                if let peer = message.peers[message.id.peerId] as? TelegramChannel {
+                if let peer = message.peers[message.id.peerId] as? PhnogramChannel {
                     channelName = peer.title
-                    if peer.isMonoForum, let linkedMonoforumId = peer.linkedMonoforumId, let mainChannel = message.peers[linkedMonoforumId] as? TelegramChannel, mainChannel.hasPermission(.manageDirect) {
+                    if peer.isMonoForum, let linkedMonoforumId = peer.linkedMonoforumId, let mainChannel = message.peers[linkedMonoforumId] as? PhnogramChannel, mainChannel.hasPermission(.manageDirect) {
                         isUser = false
                     }
                 }
@@ -1708,7 +1708,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                 )
                 let text: String
                 if message.effectivelyIncoming(accountPeerId) {
-                    if message.id.peerId.isTelegramNotifications {
+                    if message.id.peerId.isPhnogramNotifications {
                         text = strings.Notification_GramTransferUnknown(amountText).string
                     } else {
                         text = strings.Notification_GramTransfer(compactAuthorName, amountText).string
@@ -1936,13 +1936,13 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
             case let .communityChanged(communityId):
                 var communityName = ""
                 let peerName = message.author?.compactDisplayTitle ?? ""
-                if let communityId, let community = message.peers[communityId] as? TelegramCommunity {
+                if let communityId, let community = message.peers[communityId] as? PhnogramCommunity {
                     communityName = community.title
                 }
                 var isGroup = false
                 let messagePeer = message.peers[message.id.peerId]
-                let isBot = messagePeer is TelegramUser
-                if let channel = messagePeer as? TelegramChannel, case .group = channel.info {
+                let isBot = messagePeer is PhnogramUser
+                if let channel = messagePeer as? PhnogramChannel, case .group = channel.info {
                     isGroup = true
                 }
                 if message.author?.id == accountPeerId || !isGroup || isBot {
@@ -1997,7 +1997,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                 attributedString = nil
             }
             break
-        } else if let expiredMedia = media as? TelegramMediaExpiredContent {
+        } else if let expiredMedia = media as? PhnogramMediaExpiredContent {
             switch expiredMedia.data {
             case .image:
                 attributedString = NSAttributedString(string: strings.Message_ImageExpired, font: titleFont, textColor: primaryTextColor)
@@ -2008,7 +2008,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
             case .voiceMessage:
                 attributedString = NSAttributedString(string: strings.Message_VoiceMessageExpired, font: titleFont, textColor: primaryTextColor)
             }
-        } else if let _ = media as? TelegramMediaStory {
+        } else if let _ = media as? PhnogramMediaStory {
             let compactPeerName = message.peers[message.id.peerId].flatMap(EnginePeer.init)?.compactDisplayTitle ?? ""
             
             let resultTitleString: PresentationStrings.FormattedString
@@ -2018,7 +2018,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                 resultTitleString = strings.Conversation_StoryExpiredMentionTextOutgoing(compactPeerName)
             }
             attributedString = addAttributesToStringWithRanges(resultTitleString._tuple, body: bodyAttributes, argumentAttributes: [0: boldAttributes])
-        } else if let dice = media as? TelegramMediaDice, let gameOutcome = dice.gameOutcome {
+        } else if let dice = media as? PhnogramMediaDice, let gameOutcome = dice.gameOutcome {
             if let value = dice.value {
                 let isAccountPeerOutcome: Bool
                 if let forwardInfo = message.forwardInfo {
@@ -2085,13 +2085,13 @@ public func incomingGramTransferPreview(message: EngineMessage, accountPeerId: E
         return nil
     }
     for media in message.media {
-        guard let media = media as? TelegramMediaAction, case let .gramTransfer(amount, _, _, _, _) = media.action else {
+        guard let media = media as? PhnogramMediaAction, case let .gramTransfer(amount, _, _, _, _) = media.action else {
             continue
         }
         let amountText = formatTonAmountText(amount, dateTimeFormat: dateTimeFormat, maxDecimalPositions: 3, formatString: strings.Currency_Grams)
         let prefix = includeDiamond ? "💎" : ""
         let formatted: PresentationStrings.FormattedString
-        if message.id.peerId.isTelegramNotifications {
+        if message.id.peerId.isPhnogramNotifications {
             formatted = strings.Notification_GramTransferUnknown(prefix + amountText)
         } else {
             formatted = strings.Notification_GramTransfer_Compact(prefix + amountText)

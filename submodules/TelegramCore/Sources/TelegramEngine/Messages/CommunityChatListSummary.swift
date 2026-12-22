@@ -64,7 +64,7 @@ private func communityChatListLinkedPeers(postbox: Postbox, communityIds: [PeerI
                 }
                 return linkedPeer.peerId
             })
-            if let community = view.peers[communityId] as? TelegramCommunity, community.collapsedInDialogs == true {
+            if let community = view.peers[communityId] as? PhnogramCommunity, community.collapsedInDialogs == true {
                 collapsedCommunityIds.insert(communityId)
             }
         }

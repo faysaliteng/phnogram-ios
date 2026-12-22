@@ -68,8 +68,8 @@ private final class PeerWalletOverlayComponent: Component {
             self.updateCard(card, context: context)
 
             self.disposables.add((context.engine.data.subscribe(
-                TelegramEngine.EngineData.Item.Peer.Peer(id: peer.id),
-                TelegramEngine.EngineData.Item.Peer.CachedData(id: peer.id)
+                PhnogramEngine.EngineData.Item.Peer.Peer(id: peer.id),
+                PhnogramEngine.EngineData.Item.Peer.CachedData(id: peer.id)
             )
             |> deliverOnMainQueue).startStrict(next: { [weak self] peer, cachedData in
                 guard let self else { return }

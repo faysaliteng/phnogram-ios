@@ -11,7 +11,7 @@ import TelegramCore
 /// notifies, so its notifications are not named. One for another account can still arrive then,
 /// sent before the app unregistered that account (after a switch of the current account), and it
 /// is named: it is not from the account the user is looking at.
-func notificationsNameRecipientAccount(records: [AccountRecord<TelegramAccountManagerTypes.Attribute>], notificationsFromAllAccounts: Bool, isCurrentAccount: Bool) -> Bool {
+func notificationsNameRecipientAccount(records: [AccountRecord<PhnogramAccountManagerTypes.Attribute>], notificationsFromAllAccounts: Bool, isCurrentAccount: Bool) -> Bool {
     if !notificationsFromAllAccounts && isCurrentAccount {
         return false
     }

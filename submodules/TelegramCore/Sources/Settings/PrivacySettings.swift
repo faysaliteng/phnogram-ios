@@ -29,7 +29,7 @@ public final class SelectivePrivacyPeer: Equatable {
     public var userCount: Int {
         if let participantCount = self.participantCount {
             return Int(participantCount)
-        } else if let group = self.peer as? TelegramGroup {
+        } else if let group = self.peer as? PhnogramGroup {
             return group.participantCount
         } else {
             return 1
@@ -305,7 +305,7 @@ func updateGlobalMessageAutoremoveTimeoutSettings(transaction: Transaction, _ f:
     })
 }
 
-public struct TelegramDisallowedGifts: OptionSet, Codable {
+public struct PhnogramDisallowedGifts: OptionSet, Codable {
     public var rawValue: Int32
     
     public init() {
@@ -316,13 +316,13 @@ public struct TelegramDisallowedGifts: OptionSet, Codable {
         self.rawValue = rawValue
     }
     
-    public static let unlimited = TelegramDisallowedGifts(rawValue: 1 << 0)
-    public static let limited = TelegramDisallowedGifts(rawValue: 1 << 1)
-    public static let unique = TelegramDisallowedGifts(rawValue: 1 << 2)
-    public static let premium = TelegramDisallowedGifts(rawValue: 1 << 3)
-    public static let channel = TelegramDisallowedGifts(rawValue: 1 << 4)
+    public static let unlimited = PhnogramDisallowedGifts(rawValue: 1 << 0)
+    public static let limited = PhnogramDisallowedGifts(rawValue: 1 << 1)
+    public static let unique = PhnogramDisallowedGifts(rawValue: 1 << 2)
+    public static let premium = PhnogramDisallowedGifts(rawValue: 1 << 3)
+    public static let channel = PhnogramDisallowedGifts(rawValue: 1 << 4)
     
-    public static let All: TelegramDisallowedGifts = [
+    public static let All: PhnogramDisallowedGifts = [
         .unlimited,
         .limited,
         .unique,
@@ -332,7 +332,7 @@ public struct TelegramDisallowedGifts: OptionSet, Codable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: StringCodingKey.self)
         let value = try? container.decode(Int32.self, forKey: "v")
-        self = TelegramDisallowedGifts(rawValue: value ?? 0)
+        self = PhnogramDisallowedGifts(rawValue: value ?? 0)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -341,9 +341,9 @@ public struct TelegramDisallowedGifts: OptionSet, Codable {
     }
 }
 
-extension TelegramDisallowedGifts {
+extension PhnogramDisallowedGifts {
     init(apiDisallowedGifts: Api.DisallowedGiftsSettings?) {
-        var disallowedGifts: TelegramDisallowedGifts = []
+        var disallowedGifts: PhnogramDisallowedGifts = []
         switch apiDisallowedGifts {
         case let .disallowedGiftsSettings(disallowedGiftsSettingsData):
             let giftFlags = disallowedGiftsSettingsData.flags
@@ -420,7 +420,7 @@ public struct GlobalPrivacySettings: Equatable, Codable {
     public var keepArchivedFolders: Bool
     public var hideReadTime: Bool
     public var nonContactChatsPrivacy: NonContactChatsPrivacy
-    public var disallowedGifts: TelegramDisallowedGifts
+    public var disallowedGifts: PhnogramDisallowedGifts
     public var displayGiftButton: Bool
 
     public init(
@@ -429,7 +429,7 @@ public struct GlobalPrivacySettings: Equatable, Codable {
         keepArchivedFolders: Bool,
         hideReadTime: Bool,
         nonContactChatsPrivacy: NonContactChatsPrivacy,
-        disallowedGifts: TelegramDisallowedGifts,
+        disallowedGifts: PhnogramDisallowedGifts,
         displayGiftButton: Bool
     ) {
         self.automaticallyArchiveAndMuteNonContacts = automaticallyArchiveAndMuteNonContacts

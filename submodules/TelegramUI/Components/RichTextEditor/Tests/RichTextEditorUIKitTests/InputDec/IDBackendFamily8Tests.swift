@@ -47,7 +47,7 @@ final class IDBackendFamily8Tests: XCTestCase {
         self.window = window
 
         // Control: the default permissive lifecycle client answers `true` ("no veto hook exists
-        // today" — `TelegramLifecycleInputClient.backendWillBeginEditing()`'s own doc comment) —
+        // today" — `PhnogramLifecycleInputClient.backendWillBeginEditing()`'s own doc comment) —
         // the SAME answer `FakeInputLifecycleClient.willBeginEditingAllowed`'s default gives.
         XCTAssertTrue(h.canvas.becomeFirstResponder(),
                      "control: becomeFirstResponder must succeed under the default permissive policy")

@@ -1372,7 +1372,7 @@ private final class StoryContainerScreenComponent: Component {
                 })
                 
                 self.stealthModeDisposable = (component.context.engine.data.subscribe(
-                    TelegramEngine.EngineData.Item.Configuration.StoryConfigurationState()
+                    PhnogramEngine.EngineData.Item.Configuration.StoryConfigurationState()
                 )
                 |> deliverOnMainQueue).start(next: { [weak self] state in
                     guard let self else {
@@ -1435,7 +1435,7 @@ private final class StoryContainerScreenComponent: Component {
                     )
                     
                     self.closeFriendsPromise.set(
-                        component.context.engine.data.get(TelegramEngine.EngineData.Item.Contacts.CloseFriends())
+                        component.context.engine.data.get(PhnogramEngine.EngineData.Item.Contacts.CloseFriends())
                     )
                     
                     self.blockedPeers = BlockedPeersContext(account: component.context.account, subject: .stories)
@@ -2448,7 +2448,7 @@ public class StoryContainerScreen: ViewControllerComponentContainer, KeyShortcut
 }
 
 func allowedStoryReactions(context: AccountContext) -> Signal<[ReactionItem], NoError> {
-    let topReactions = context.engine.data.subscribe(TelegramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudTopReactions))
+    let topReactions = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudTopReactions))
     |> map { items -> [RecentReactionItem] in
         return items.compactMap { item -> RecentReactionItem? in
             return item.contents.get(RecentReactionItem.self)

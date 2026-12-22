@@ -34,7 +34,7 @@ final class BrowserInstantPageContent: UIView, BrowserContent, UIScrollViewDeleg
     private var originalContent: BrowserContent?
     private let url: String
     
-    private var webPage: (webPage: TelegramMediaWebpage, instantPage: InstantPage?)?
+    private var webPage: (webPage: PhnogramMediaWebpage, instantPage: InstantPage?)?
     
     let uuid: UUID
     
@@ -106,7 +106,7 @@ final class BrowserInstantPageContent: UIView, BrowserContent, UIScrollViewDeleg
     init(
         context: AccountContext,
         presentationData: PresentationData,
-        webPage: TelegramMediaWebpage,
+        webPage: PhnogramMediaWebpage,
         anchor: String?,
         url: String,
         sourceLocation: InstantPageSourceLocation,
@@ -298,7 +298,7 @@ final class BrowserInstantPageContent: UIView, BrowserContent, UIScrollViewDeleg
         }
     }
     
-    private func updateWebPage(_ webPage: TelegramMediaWebpage?, anchor: String?, state: InstantPageStoredState? = nil) {
+    private func updateWebPage(_ webPage: PhnogramMediaWebpage?, anchor: String?, state: InstantPageStoredState? = nil) {
         if self.webPage?.webPage != webPage {
             if self.webPage != nil && self.currentLayout != nil {
                 if let snapshotView = self.scrollNode.view.snapshotView(afterScreenUpdates: false) {
@@ -658,7 +658,7 @@ final class BrowserInstantPageContent: UIView, BrowserContent, UIScrollViewDeleg
             if item is InstantPageWebEmbedItem {
                 embedIndex += 1
             }
-            if let imageItem = item as? InstantPageImageItem, imageItem.media.media._asMedia() is TelegramMediaWebpage {
+            if let imageItem = item as? InstantPageImageItem, imageItem.media.media._asMedia() is PhnogramMediaWebpage {
                 embedIndex += 1
             }
             if item is InstantPageDetailsItem {
@@ -1209,7 +1209,7 @@ final class BrowserInstantPageContent: UIView, BrowserContent, UIScrollViewDeleg
         return false
     }
     
-    private func resolvedWebPage() -> (webPage: TelegramMediaWebpage, instantPage: InstantPage?)? {
+    private func resolvedWebPage() -> (webPage: PhnogramMediaWebpage, instantPage: InstantPage?)? {
         guard let (webPage, instantPage) = self.webPage else {
             return nil
         }
@@ -1234,7 +1234,7 @@ final class BrowserInstantPageContent: UIView, BrowserContent, UIScrollViewDeleg
         }
         
         var imageUpdated = false
-        let effectiveImage = content.image.map { image -> TelegramMediaImage in
+        let effectiveImage = content.image.map { image -> PhnogramMediaImage in
             if let updated = self.updatedImageIfNeeded(image) {
                 imageUpdated = true
                 return updated
@@ -1244,7 +1244,7 @@ final class BrowserInstantPageContent: UIView, BrowserContent, UIScrollViewDeleg
         }
         
         var fileUpdated = false
-        let effectiveFile = content.file.map { file -> TelegramMediaFile in
+        let effectiveFile = content.file.map { file -> PhnogramMediaFile in
             if let updated = self.updatedFileIfNeeded(file) {
                 fileUpdated = true
                 return updated
@@ -1257,7 +1257,7 @@ final class BrowserInstantPageContent: UIView, BrowserContent, UIScrollViewDeleg
             return (webPage, instantPage)
         }
         
-        let effectiveContent = TelegramMediaWebpageLoadedContent(
+        let effectiveContent = PhnogramMediaWebpageLoadedContent(
             url: content.url,
             displayUrl: content.displayUrl,
             hash: content.hash,
@@ -1278,7 +1278,7 @@ final class BrowserInstantPageContent: UIView, BrowserContent, UIScrollViewDeleg
             attributes: content.attributes,
             instantPage: effectiveInstantPage
         )
-        return (TelegramMediaWebpage(webpageId: webPage.webpageId, content: .Loaded(effectiveContent)), effectiveInstantPage)
+        return (PhnogramMediaWebpage(webpageId: webPage.webpageId, content: .Loaded(effectiveContent)), effectiveInstantPage)
     }
     
     private func updatedMediaIfNeeded(_ media: EngineMedia) -> EngineMedia? {
@@ -1292,7 +1292,7 @@ final class BrowserInstantPageContent: UIView, BrowserContent, UIScrollViewDeleg
         }
     }
     
-    private func updatedImageIfNeeded(_ image: TelegramMediaImage) -> TelegramMediaImage? {
+    private func updatedImageIfNeeded(_ image: PhnogramMediaImage) -> PhnogramMediaImage? {
         guard let dimensions = self.resolvedExternalMediaDimensions[image.imageId] else {
             return nil
         }
@@ -1304,7 +1304,7 @@ final class BrowserInstantPageContent: UIView, BrowserContent, UIScrollViewDeleg
             guard representation.resource is InstantPageExternalMediaResource, representation.dimensions != dimensions else {
                 continue
             }
-            updatedRepresentations[i] = TelegramMediaImageRepresentation(
+            updatedRepresentations[i] = PhnogramMediaImageRepresentation(
                 dimensions: dimensions,
                 resource: representation.resource,
                 progressiveSizes: representation.progressiveSizes,
@@ -1319,7 +1319,7 @@ final class BrowserInstantPageContent: UIView, BrowserContent, UIScrollViewDeleg
         guard didUpdate else {
             return nil
         }
-        return TelegramMediaImage(
+        return PhnogramMediaImage(
             imageId: image.imageId,
             representations: updatedRepresentations,
             videoRepresentations: image.videoRepresentations,
@@ -1332,7 +1332,7 @@ final class BrowserInstantPageContent: UIView, BrowserContent, UIScrollViewDeleg
         )
     }
     
-    private func updatedFileIfNeeded(_ file: TelegramMediaFile) -> TelegramMediaFile? {
+    private func updatedFileIfNeeded(_ file: PhnogramMediaFile) -> PhnogramMediaFile? {
         guard let dimensions = self.resolvedExternalMediaDimensions[file.fileId], file.resource is InstantPageExternalMediaResource else {
             return nil
         }
@@ -1342,7 +1342,7 @@ final class BrowserInstantPageContent: UIView, BrowserContent, UIScrollViewDeleg
             return nil
         }
         
-        return TelegramMediaFile(
+        return PhnogramMediaFile(
             fileId: file.fileId,
             partialReference: file.partialReference,
             resource: file.resource,
@@ -1357,8 +1357,8 @@ final class BrowserInstantPageContent: UIView, BrowserContent, UIScrollViewDeleg
         )
     }
     
-    private func fileAttributesWithResolvedDimensions(_ attributes: [TelegramMediaFileAttribute], dimensions: PixelDimensions) -> ([TelegramMediaFileAttribute], Bool) {
-        var updatedAttributes: [TelegramMediaFileAttribute] = []
+    private func fileAttributesWithResolvedDimensions(_ attributes: [PhnogramMediaFileAttribute], dimensions: PixelDimensions) -> ([PhnogramMediaFileAttribute], Bool) {
+        var updatedAttributes: [PhnogramMediaFileAttribute] = []
         var didUpdate = false
         var hasSizeAttribute = false
         
@@ -1471,7 +1471,7 @@ final class BrowserInstantPageContent: UIView, BrowserContent, UIScrollViewDeleg
                                         strongSelf.context.sharedContext.navigateToChatController(NavigateToChatControllerParams(navigationController: navigationController, context: strongSelf.context, chatLocation: .peer(peer), botAppStart: botAppStart))
                                     }
                                 case .info:
-                                    let _ = (strongSelf.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peer.id))
+                                    let _ = (strongSelf.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peer.id))
                                     |> deliverOnMainQueue).start(next: { peer in
                                         if let strongSelf = self, let peer = peer {
                                             if let controller = strongSelf.context.sharedContext.makePeerInfoController(context: strongSelf.context, updatedPresentationData: nil, peer: peer, mode: .generic, avatarInitiallyExpanded: false, fromChat: false, requestsContext: nil) {
@@ -1542,7 +1542,7 @@ final class BrowserInstantPageContent: UIView, BrowserContent, UIScrollViewDeleg
             }, openUrl: { _ in }, openPeer: { _ in
             }, showAll: false)
             
-            let peer = TelegramUser(id: EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: EnginePeer.Id.Id._internalFromInt64Value(0)), accessHash: nil, firstName: "", lastName: nil, username: nil, phone: nil, photo: [], botInfo: nil, restrictionInfo: nil, flags: [], emojiStatus: nil, usernames: [], storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, subscriberCount: nil, verificationIconFileId: nil)
+            let peer = PhnogramUser(id: EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: EnginePeer.Id.Id._internalFromInt64Value(0)), accessHash: nil, firstName: "", lastName: nil, username: nil, phone: nil, photo: [], botInfo: nil, restrictionInfo: nil, flags: [], emojiStatus: nil, usernames: [], storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, subscriberCount: nil, verificationIconFileId: nil)
             let message = EngineMessage(stableId: 0, stableVersion: 0, id: EngineMessage.Id(peerId: peer.id, namespace: 0, id: 0), globallyUniqueId: nil, groupingKey: nil, groupInfo: nil, threadId: nil, timestamp: 0, flags: [], tags: [], globalTags: [], localTags: [], customTags: [], forwardInfo: nil, author: .user(peer), text: "", attributes: [], media: [.geo(map)], peers: [:], associatedMessages: [:], associatedMessageIds: [], associatedMedia: [:], associatedThreadInfo: nil, associatedStories: [:])
             
             let controller = LocationViewController(context: self.context, subject: message, params: controllerParams)
@@ -1634,17 +1634,17 @@ final class BrowserInstantPageContent: UIView, BrowserContent, UIScrollViewDeleg
     
     private func longPressMedia(_ media: InstantPageMedia) {
         let controller = makeContextMenuController(actions: [ContextMenuAction(content: .text(title: self.presentationData.strings.Conversation_ContextMenuCopy, accessibilityLabel: self.presentationData.strings.Conversation_ContextMenuCopy), action: { [weak self] in
-            if let self, let image = media.media._asMedia() as? TelegramMediaImage {
-                let media = TelegramMediaImage(imageId: EngineMedia.Id(namespace: 0, id: 0), representations: image.representations, immediateThumbnailData: image.immediateThumbnailData, reference: nil, partialReference: nil, flags: [])
+            if let self, let image = media.media._asMedia() as? PhnogramMediaImage {
+                let media = PhnogramMediaImage(imageId: EngineMedia.Id(namespace: 0, id: 0), representations: image.representations, immediateThumbnailData: image.immediateThumbnailData, reference: nil, partialReference: nil, flags: [])
                 let _ = copyToPasteboard(context: self.context, userLocation: self.sourceLocation.userLocation, mediaReference: .standalone(media: media)).start()
             }
         }), ContextMenuAction(content: .text(title: self.presentationData.strings.Conversation_LinkDialogSave, accessibilityLabel: self.presentationData.strings.Conversation_LinkDialogSave), action: { [weak self] in
-            if let self, let image = media.media._asMedia() as? TelegramMediaImage {
-                let media = TelegramMediaImage(imageId: EngineMedia.Id(namespace: 0, id: 0), representations: image.representations, immediateThumbnailData: image.immediateThumbnailData, reference: nil, partialReference: nil, flags: [])
+            if let self, let image = media.media._asMedia() as? PhnogramMediaImage {
+                let media = PhnogramMediaImage(imageId: EngineMedia.Id(namespace: 0, id: 0), representations: image.representations, immediateThumbnailData: image.immediateThumbnailData, reference: nil, partialReference: nil, flags: [])
                 let _ = saveToCameraRoll(context: self.context, userLocation: self.sourceLocation.userLocation, mediaReference: .standalone(media: media)).start()
             }
         }), ContextMenuAction(content: .text(title: self.presentationData.strings.Conversation_ContextMenuShare, accessibilityLabel: self.presentationData.strings.Conversation_ContextMenuShare), action: { [weak self] in
-            if let self, let (webPage, _) = self.webPage, let image = media.media._asMedia() as? TelegramMediaImage {
+            if let self, let (webPage, _) = self.webPage, let image = media.media._asMedia() as? PhnogramMediaImage {
                 self.present(self.context.sharedContext.makeShareScreen(context: self.context, params: ShareControllerParams(subject: .image(image.representations.map({ ImageRepresentationWithReference(representation: $0, reference: MediaResourceReference.media(media: .webPage(webPage: WebpageReference(webPage), media: image), resource: $0.resource)) })))), nil)
             }
         })], catchTapsOutside: true)

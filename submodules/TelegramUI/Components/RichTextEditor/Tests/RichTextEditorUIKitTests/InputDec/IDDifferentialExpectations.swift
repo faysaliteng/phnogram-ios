@@ -4,9 +4,9 @@ import UIKit
 import RichTextEditorDifferentialHarness
 import RichTextEditorUIKit
 
-/// Task D4b — the ID-backend twin of `TelegramDifferentialExpectations` (stage 1, Task 9d).
+/// Task D4b — the ID-backend twin of `PhnogramDifferentialExpectations` (stage 1, Task 9d).
 ///
-/// Reuses `ObservedDifference` and `TelegramDifferentialExpectation` verbatim (both are declared
+/// Reuses `ObservedDifference` and `PhnogramDifferentialExpectation` verbatim (both are declared
 /// `internal` in `Differential/TelegramDifferentialExpectations.swift` and are backend-agnostic —
 /// neither type names a backend). **This is a SEPARATE table, not an extension of the legacy one**,
 /// on purpose: `ObservedDifference.leftHostKind`/`rightHostKind` are `IDTextInputHostKind` values
@@ -35,12 +35,12 @@ import RichTextEditorUIKit
 /// Each entry's doc comment below states which of (a)/(b)/(c) it is and cites its evidence.
 enum IDDifferentialExpectations {
 
-    static let all: [TelegramDifferentialExpectation] = [
+    static let all: [PhnogramDifferentialExpectation] = [
 
         // ------------------------------------------------------------------ shared-with-legacy: no pending caret format
 
         /// **Not category (a)/(b)/(c) — a FOURTH class this task's own report names explicitly: a
-        /// divergence ALREADY characterized under the legacy backend (`TelegramDifferentialExpectations
+        /// divergence ALREADY characterized under the legacy backend (`PhnogramDifferentialExpectations
         /// .all`'s own "editor-has-no-pending-caret-format", stage 1 Task 9d), reproduced here because
         /// it is BACKEND-AGNOSTIC canvas code, not because `.inputDec` introduces anything new.
         ///
@@ -48,13 +48,13 @@ enum IDDifferentialExpectations {
         /// selFrom < selTo else { return [] }` — a COLLAPSED caret never carries a pending format, for
         /// EITHER backend, because `applyCharacterToggle`/`toggleBold()` etc. are pure canvas-level
         /// code that never reads `inputBackend` at all (confirmed directly, Task D4b: the toggle
-        /// closure `TelegramInputDecDifferentialInputFactory` registers calls `canvas.toggleBold()`
+        /// closure `PhnogramInputDecDifferentialInputFactory` registers calls `canvas.toggleBold()`
         /// unconditionally, identically to the legacy factory's own closure). So a `UITextView`
         /// carries a caret-toggled format in `typingAttributes` and types bold; this editor does not,
         /// under EITHER backend. Measured here: `caret-bold-type`, `caret-bold-return-type`,
         /// `caret-combined-traits`, `caret-move-away`, `undo-formatted-typing` — the same five-scenario
         /// shape stage 1 named, now confirmed present under `.inputDec` too.
-        TelegramDifferentialExpectation(
+        PhnogramDifferentialExpectation(
             name: "editor-has-no-pending-caret-format-inputdec",
             reason: """
             Reproduction, under `.inputDec`, of stage 1's "editor-has-no-pending-caret-format" \
@@ -62,21 +62,21 @@ enum IDDifferentialExpectations {
             returns `[]` for a collapsed caret, canvas-level and backend-agnostic), so it is expected \
             to appear again here rather than being ID-specific. Named separately because this table is \
             deliberately not shared with legacy's (see this file's header) — NOT because the mechanism \
-            differs. Both predicates require the TELEGRAM side to be the one with NO traits; a range- \
+            differs. Both predicates require the PHNOGRAM side to be the one with NO traits; a range- \
             selection format disagreement, or the editor applying a format stock does not, still fails.
             """,
             matches: { difference in
                 guard difference.isAgainstStock else { return false }
                 if difference.fieldPath == "typingInlineTraits" {
                     guard let stock = difference.stockValue as? [String],
-                          let telegram = difference.telegramValue as? [String] else { return false }
-                    return telegram.isEmpty && !stock.isEmpty
+                          let phnogram = difference.phnogramValue as? [String] else { return false }
+                    return phnogram.isEmpty && !stock.isEmpty
                 }
                 guard difference.fieldPath == "inlineRuns",
                       let stock = difference.stockValue as? [[String: Any]],
-                      let telegram = difference.telegramValue as? [[String: Any]] else { return false }
+                      let phnogram = difference.phnogramValue as? [[String: Any]] else { return false }
                 func traits(_ runs: [[String: Any]]) -> [[String]] { runs.map { ($0["traits"] as? [String]) ?? [] } }
-                return traits(telegram).allSatisfy(\.isEmpty) && traits(stock).contains { !$0.isEmpty }
+                return traits(phnogram).allSatisfy(\.isEmpty) && traits(stock).contains { !$0.isEmpty }
             }),
 
         // ------------------------------------------------------------------ shared-with-legacy: caret + selection geometry
@@ -84,7 +84,7 @@ enum IDDifferentialExpectations {
         // TASK F1 RECLASSIFIED BOTH ENTRIES BELOW, and re-measured the predicates rather than
         // re-labelling them. They were category (a), "known-unreachable kernel geometry bypass": the
         // kernel laid caret and selection geometry out through its own synthetic, unstyled
-        // `NSTextContainer` and never asked Telegram anything, so nothing about either field was
+        // `NSTextContainer` and never asked Phnogram anything, so nothing about either field was
         // expected to agree. F1 rerouted all eight Family-2 witnesses onto the host geometry client
         // (`IDTextEditorBackend+Geometry.swift`) — the SAME client
         // `LegacyRichTextInputBackend+Geometry.swift` has always used — so both fields are now
@@ -106,7 +106,7 @@ enum IDDifferentialExpectations {
         /// caret's SHAPE — width and height must be EQUAL — so a caret that changed size, or
         /// vanished, still fails the run. That certification is NEW here: it was unavailable while
         /// the kernel owned this field.
-        TelegramDifferentialExpectation(
+        PhnogramDifferentialExpectation(
             name: "caret-origin-differs-because-the-arms-use-different-text-metrics-inputdec",
             reason: """
             Reproduction, under `.inputDec`, of stage 1's \
@@ -129,10 +129,10 @@ enum IDDifferentialExpectations {
             matches: { difference in
                 guard difference.isAgainstStock, difference.fieldPath == "caretRect",
                       let stock = difference.stockValue as? [String: Any],
-                      let telegram = difference.telegramValue as? [String: Any] else { return false }
+                      let phnogram = difference.phnogramValue as? [String: Any] else { return false }
                 func number(_ value: Any?) -> Double? { (value as? NSNumber)?.doubleValue }
-                guard let sw = number(stock["width"]), let tw = number(telegram["width"]),
-                      let th = number(telegram["height"]) else { return false }
+                guard let sw = number(stock["width"]), let tw = number(phnogram["width"]),
+                      let th = number(phnogram["height"]) else { return false }
                 return sw == tw && th == differentialBodyLinePitch
             }),
 
@@ -149,7 +149,7 @@ enum IDDifferentialExpectations {
         /// gets nothing to draw). The predicate requires the EDITOR's side to be empty, so a
         /// non-empty disagreement about selection geometry — the case this field exists to catch —
         /// still fails the run.
-        TelegramDifferentialExpectation(
+        PhnogramDifferentialExpectation(
             name: "editor-returns-no-selection-rects-for-a-collapsed-range-inputdec",
             reason: """
             Reproduction, under `.inputDec`, of stage 1's \
@@ -165,7 +165,7 @@ enum IDDifferentialExpectations {
             """,
             matches: { difference in
                 guard difference.isAgainstStock, difference.fieldPath == "selectionRects",
-                      let telegram = difference.telegramValue as? [Any], telegram.isEmpty,
+                      let phnogram = difference.phnogramValue as? [Any], phnogram.isEmpty,
                       let stock = difference.stockValue as? [Any], !stock.isEmpty else { return false }
                 return true
             }),
@@ -175,47 +175,47 @@ enum IDDifferentialExpectations {
         /// Shared-with-legacy (see the header's "fourth class" note on the pending-caret-format
         /// entry above) — `RichTextInputAffinity`'s one producer
         /// (`TelegramGeometryInputClient.swift:99`) returns `.downstream` unconditionally, and that
-        /// client is one of the SIX Telegram-side clients BOTH backends share
+        /// client is one of the SIX Phnogram-side clients BOTH backends share
         /// (`RichTextInputHost.geometryClient`) — not legacy-specific code, so the same constant
         /// answer is expected under `.inputDec` too. Measured: same direction as legacy
-        /// (stock `backward`, telegram `forward`), same trigger (a composition caret at the START of
+        /// (stock `backward`, phnogram `forward`), same trigger (a composition caret at the START of
         /// the marked text — every affected scenario here is `*-candidate-commit`/`*-ordinary-commit`/
         /// `*-cancel`/`*-responder-loss`/`*-return-commit-then-undo`, IME's own compositions).
-        TelegramDifferentialExpectation(
+        PhnogramDifferentialExpectation(
             name: "editor-does-not-model-selection-affinity-inputdec",
             reason: """
             Reproduction, under `.inputDec`, of stage 1's "editor-does-not-model-selection-affinity" — \
-            `TelegramGeometryInputClient` is shared, backend-agnostic code, so its constant `.downstream` \
-            answer is expected here too. Directional predicate: stock `backward` vs telegram `forward`; \
+            `PhnogramGeometryInputClient` is shared, backend-agnostic code, so its constant `.downstream` \
+            answer is expected here too. Directional predicate: stock `backward` vs phnogram `forward`; \
             any other affinity disagreement still fails.
             """,
             matches: { difference in
                 guard difference.isAgainstStock, difference.fieldPath == "affinity" else { return false }
                 return (difference.stockValue as? String) == "backward"
-                    && (difference.telegramValue as? String) == "forward"
+                    && (difference.phnogramValue as? String) == "forward"
             }),
 
         /// Shared-with-legacy. `notifyingContentAndSelectionChange` (the `editing{}`/composition
         /// bracket that produces this trace) is canvas-level, backend-agnostic code — the SAME
         /// mechanism legacy's "editor-notifies-the-input-delegate-where-stock-stays-silent" already
-        /// names. Predicate identical to stage 1's: a SUBSEQUENCE test (telegram's trace must CONTAIN
+        /// names. Predicate identical to stage 1's: a SUBSEQUENCE test (phnogram's trace must CONTAIN
         /// stock's, in order), so a notification the editor FAILS to send still fails the run.
-        TelegramDifferentialExpectation(
+        PhnogramDifferentialExpectation(
             name: "editor-notifies-the-input-delegate-where-stock-stays-silent-inputdec",
             reason: """
             Reproduction, under `.inputDec`, of stage 1's "editor-notifies-the-input-delegate-where-\
             stock-stays-silent" — the bracket is canvas-level and backend-agnostic. Predicate is a \
-            SUBSEQUENCE test: telegram's trace must contain stock's in order; a notification the \
+            SUBSEQUENCE test: phnogram's trace must contain stock's in order; a notification the \
             editor fails to send is not matched and still fails the run.
             """,
             matches: { difference in
                 guard difference.isAgainstStock, difference.fieldPath == "inputDelegateTrace",
                       let stock = difference.stockValue as? [String],
-                      let telegram = difference.telegramValue as? [String] else { return false }
-                var index = telegram.startIndex
+                      let phnogram = difference.phnogramValue as? [String] else { return false }
+                var index = phnogram.startIndex
                 for event in stock {
-                    guard let found = telegram[index...].firstIndex(of: event) else { return false }
-                    index = telegram.index(after: found)
+                    guard let found = phnogram[index...].firstIndex(of: event) else { return false }
+                    index = phnogram.index(after: found)
                 }
                 return true
             }),
@@ -228,11 +228,11 @@ enum IDDifferentialExpectations {
         /// the restored RANGE — canvas-level, backend-agnostic undo-registration code (confirmed:
         /// `registerUndo`'s caller, `performEditing`, never reads `inputBackend` to decide the
         /// restored selection shape). Measured here (autocorrection family, all 9 `*-undo-*`
-        /// scenarios): stock `{location 8, length 6}` (or `{15, 6}` after-boundary) vs telegram
-        /// `{location 14, length 0}` (or `{21, 0}`) — telegram's collapsed caret sits exactly at
+        /// scenarios): stock `{location 8, length 6}` (or `{15, 6}` after-boundary) vs phnogram
+        /// `{location 14, length 0}` (or `{21, 0}`) — phnogram's collapsed caret sits exactly at
         /// `stockLocation + stockLength` in every case, matching legacy's own measured example
         /// (`{8,6}` → `{14,0}`) exactly.
-        TelegramDifferentialExpectation(
+        PhnogramDifferentialExpectation(
             name: "undo-restores-the-pre-edit-caret-where-stock-re-selects-the-restored-range-inputdec",
             reason: """
             Reproduction, under `.inputDec`, of stage 1's identically-named entry — the undo-selection \
@@ -243,19 +243,19 @@ enum IDDifferentialExpectations {
             matches: { difference in
                 guard difference.isAgainstStock, difference.fieldPath == "selection",
                       let stock = difference.stockValue as? [String: Any],
-                      let telegram = difference.telegramValue as? [String: Any],
+                      let phnogram = difference.phnogramValue as? [String: Any],
                       let stockLocation = (stock["location"] as? NSNumber)?.intValue,
                       let stockLength = (stock["length"] as? NSNumber)?.intValue,
-                      let telegramLocation = (telegram["location"] as? NSNumber)?.intValue,
-                      let telegramLength = (telegram["length"] as? NSNumber)?.intValue else { return false }
-                return stockLength > 0 && telegramLength == 0
-                    && telegramLocation == stockLocation + stockLength
+                      let phnogramLocation = (phnogram["location"] as? NSNumber)?.intValue,
+                      let phnogramLength = (phnogram["length"] as? NSNumber)?.intValue else { return false }
+                return stockLength > 0 && phnogramLength == 0
+                    && phnogramLocation == stockLocation + stockLength
             }),
     ]
 
     // MARK: - Classification
 
-    static func expectation(for difference: ObservedDifference) -> TelegramDifferentialExpectation? {
+    static func expectation(for difference: ObservedDifference) -> PhnogramDifferentialExpectation? {
         all.first { $0.matches(difference) }
     }
 }

@@ -1,9 +1,9 @@
-// TELEGRAM-AUTHORED (not ported). See the header.
+// PHNOGRAM-AUTHORED (not ported). See the header.
 
 #import "IDStockParityRuntime.h"
 // BY DIRECTORY, never by bare name. TWO headers are called IDSpellingReadinessProbe.h: this
 // package's (Tests/StockParitySupport/include/), which declares IDRunMainRunLoopForInterval and
-// IDStockTemporaryRenderingRanges under its TELEGRAM ADDITION pragma, and upstream's own
+// IDStockTemporaryRenderingRanges under its PHNOGRAM ADDITION pragma, and upstream's own
 // (Host/Engine/Tests/), which declares NEITHER. A bare quoted import resolved to upstream's, so the
 // two calls below became implicit declarations — an ERROR in current clang, which took the whole
 // InputDecHostTests bundle out of the build. A quoted import resolves relative to the including

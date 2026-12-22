@@ -1,7 +1,7 @@
 import SwiftSignalKit
 import Postbox
 
-public extension TelegramEngine {
+public extension PhnogramEngine {
     final class Privacy {
         private let account: Account
 

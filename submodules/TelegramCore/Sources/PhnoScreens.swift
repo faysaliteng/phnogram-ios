@@ -4,9 +4,9 @@ import Postbox
 import SwiftSignalKit
 
 /// Signs a made-up person in on this device only, so that pictures of a signed-in app need no server.
-public func phnoSignInMadeUpAccount(accountManager: AccountManager<TelegramAccountManagerTypes>, account: UnauthorizedAccount) -> Signal<Void, NoError> {
+public func phnoSignInMadeUpAccount(accountManager: AccountManager<PhnogramAccountManagerTypes>, account: UnauthorizedAccount) -> Signal<Void, NoError> {
     return account.postbox.transaction { transaction -> Void in
-        let user = TelegramUser(id: PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(1000)), accessHash: nil, firstName: "Alex", lastName: "Example", username: "example", phone: "12025550123", photo: [], botInfo: nil, restrictionInfo: nil, flags: [], emojiStatus: nil, usernames: [], storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, subscriberCount: nil, verificationIconFileId: nil)
+        let user = PhnogramUser(id: PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(1000)), accessHash: nil, firstName: "Alex", lastName: "Example", username: "example", phone: "12025550123", photo: [], botInfo: nil, restrictionInfo: nil, flags: [], emojiStatus: nil, usernames: [], storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, subscriberCount: nil, verificationIconFileId: nil)
         updatePeersCustom(transaction: transaction, peers: [user], update: { _, updated in
             return updated
         })
@@ -22,7 +22,7 @@ public func phnoSignInMadeUpAccount(accountManager: AccountManager<TelegramAccou
 
 /// Languages come from the server, so the right-to-left picture brings the few Arabic texts of the phone number screen itself.
 /// The app shows them from its next start.
-public func phnoUseArabicPhoneScreen(accountManager: AccountManager<TelegramAccountManagerTypes>) -> Signal<Void, NoError> {
+public func phnoUseArabicPhoneScreen(accountManager: AccountManager<PhnogramAccountManagerTypes>) -> Signal<Void, NoError> {
     let texts: [(String, String)] = [
         ("Login.PhoneTitle", "هاتفك"),
         ("Login.PhoneAndCountryHelp", "يرجى تأكيد رمز بلدك\nوإدخال رقم هاتفك."),

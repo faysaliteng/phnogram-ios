@@ -2,7 +2,7 @@
 import UIKit
 
 /// The first (and, for stage 1, only) `RichTextInputBackend` conformer: it forwards to
-/// `DocumentCanvasView` via the six Telegram clients (Tasks 12-19) and the `legacyCanvas` escape
+/// `DocumentCanvasView` via the six Phnogram clients (Tasks 12-19) and the `legacyCanvas` escape
 /// hatch (deviation D24). Constructed and attached once per canvas
 /// (`DocumentCanvasView.init(mapper:inputBackend:)`), torn down at `deinit`.
 ///
@@ -416,7 +416,7 @@ final class LegacyRichTextInputBackend: RichTextInputBackend {
     ///     doc comment, which enumerates them).
     ///   * `bumpLayoutGeneration()` — **8** sites, in eight distinct members:
     ///     `legacyViewportDidChange()`, `tableDidScroll(_:)` and `layoutContent()` on the canvas, plus
-    ///     **all five** members of `TelegramAnnotationInputClient` (`addAnnotation`, `removeAnnotation`,
+    ///     **all five** members of `PhnogramAnnotationInputClient` (`addAnnotation`, `removeAnnotation`,
     ///     `addRenderingAttributes`, `removeRenderingAttributes`, `invalidateTemporaryAttributes`).
     ///
     /// Only `layoutContent()` notifies, so this field tracks *the generation as of the last LAYOUT
@@ -669,7 +669,7 @@ final class LegacyRichTextInputBackend: RichTextInputBackend {
     ///
     /// FIX ROUND 1: this must publish. The spec's published snapshot is
     /// `(documentRevision, selection, markedRange, isComposing)`, and `backendDidPublishState` is
-    /// "the only input-state publication into Telegram rendering and facade callbacks" — this
+    /// "the only input-state publication into Phnogram rendering and facade callbacks" — this
     /// mutates TWO of those four fields (`markedRange` and, via it, `isComposing`). A silent member
     /// here would be a real inconsistency, not a stylistic one — a caller outside a larger publish
     /// bracket would desynchronize the composing indicator/marked-text underline from the backend's
@@ -800,7 +800,7 @@ final class LegacyRichTextInputBackend: RichTextInputBackend {
         //     WRITE, not once per transaction;
         //   * **class 2, the trapped runner** — `setSelection`'s `guard isAttached` fires
         //     `RichTextInputContractViolation.report` (`assertionFailure` in DEBUG), which kills the
-        //     xctest process in the two `TelegramDocumentInputClientMutationTests` probes that
+        //     xctest process in the two `PhnogramDocumentInputClientMutationTests` probes that
         //     `detach()` and then drive a mutation reaching `editing`. No characterization
         //     re-recording addresses a trapped process.
         // Three of the 78 are sharper still: `+Emoji:29,37` and `+Formula:42-48` are container-snaps
@@ -1151,7 +1151,7 @@ final class LegacyRichTextInputBackend: RichTextInputBackend {
     /// range rather than always dropping it.
     ///
     /// FIX ROUND 1 (review Major 4) — DISCLOSED: that "genuinely different" keep path is itself
-    /// UNREACHABLE against the real `TelegramDocumentInputClient` by D32 construction, exactly the
+    /// UNREACHABLE against the real `PhnogramDocumentInputClient` by D32 construction, exactly the
     /// same shape `ensureCanonicalSelectionIsCurrent` discloses about itself
     /// (`+Mutation.swift:122-130`). The real client's `rebase` is `fromRevision == revision ? position
     /// : nil` (`Clients/TelegramDocumentInputClient.swift:67-69`); by the time
@@ -1179,7 +1179,7 @@ final class LegacyRichTextInputBackend: RichTextInputBackend {
     /// paying for: a duplicated record is only durable if every task that touches either copy touches
     /// both.) The general D32 identity-or-nil truth already has a dedicated
     /// production-truth test at the real client
-    /// (`TelegramDocumentInputClientMutationTests.test_rebase_isIdentityAtTheCurrentRevision_andNilForAStalePriorRevision`)
+    /// (`PhnogramDocumentInputClientMutationTests.test_rebase_isIdentityAtTheCurrentRevision_andNilForAStalePriorRevision`)
     /// covering the same claim this branch relies on, so this fix round does not duplicate it here;
     /// `test_preserveIfRebasable_keepsMarkedRange_whenRebaseSucceeds`'s "keep" path is reachable ONLY
     /// through the FAKE's `rebaseResultsQueue`, configured to return a non-identity result D32 says the
@@ -1264,7 +1264,7 @@ final class LegacyRichTextInputBackend: RichTextInputBackend {
             // REASON-scoped and revision-blind. The two differ on one input shape — a
             // `.preserveIfRebasable` change carrying a text-MOVING reason whose revision nevertheless
             // did not move — where the old key returned early and the new one makes two `rebase`
-            // callouts. The OUTCOME is identical against the real `TelegramDocumentInputClient`
+            // callouts. The OUTCOME is identical against the real `PhnogramDocumentInputClient`
             // (equal revisions ⇒ identity rebase ⇒ the same range back), and no production site
             // produces that shape today, since the only reason that leaves the revision unmoved is
             // `.layoutOnly`, which the new key catches. It is stated anyway because it is a change in

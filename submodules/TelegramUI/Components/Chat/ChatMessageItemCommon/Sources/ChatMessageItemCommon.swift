@@ -175,15 +175,15 @@ public func canViewMessageReactionList(message: EngineMessage) -> Bool {
     }
     
     if let peer = message.peers[message.id.peerId] {
-        if let channel = peer as? TelegramChannel {
+        if let channel = peer as? PhnogramChannel {
             if case .broadcast = channel.info {
                 return false
             } else {
                 return canViewList
             }
-        } else if let _ = peer as? TelegramGroup {
+        } else if let _ = peer as? PhnogramGroup {
             return canViewList
-        } else if let _ = peer as? TelegramUser {
+        } else if let _ = peer as? PhnogramUser {
             return true
         } else {
             return false
@@ -225,7 +225,7 @@ public func transcribedText(message: EngineMessage) -> TranscribedText? {
     return nil
 }
 
-public func isPollEffectivelyClosed(message: EngineMessage, poll: TelegramMediaPoll) -> Bool {
+public func isPollEffectivelyClosed(message: EngineMessage, poll: PhnogramMediaPoll) -> Bool {
     if poll.isClosed {
         return true
     } else {
@@ -261,7 +261,7 @@ public func messageIsEligibleForLargeCustomEmoji(_ message: EngineMessage) -> Bo
     }
     for entity in entities {
         if case let .CustomEmoji(_, fileId) = entity.type {
-            if let _ = message.associatedMedia[EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: fileId)] as? TelegramMediaFile {
+            if let _ = message.associatedMedia[EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: fileId)] as? PhnogramMediaFile {
                 
             } else {
                 return false
@@ -278,14 +278,14 @@ public func canAddMessageReactions(message: EngineMessage) -> Bool {
         return false
     }
     if let peer = message.peers[message.id.peerId] {
-        if let _ = peer as? TelegramSecretChat {
+        if let _ = peer as? PhnogramSecretChat {
             return false
         }
     } else {
         return false
     }
     for media in message.media {
-        if let action = media as? TelegramMediaAction {
+        if let action = media as? PhnogramMediaAction {
             if message.flags.contains(.ReactionsArePossible) {
                 return true
             } else {

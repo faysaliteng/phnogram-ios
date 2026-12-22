@@ -117,7 +117,7 @@ func chatHistoryViewForLocation(
                 let isPossibleIntroLoaded: Signal<Bool, NoError>
                 if case let .peer(id) = chatLocation, id.namespace == Namespaces.Peer.CloudUser {
                     isPossibleIntroLoaded = context.engine.data.subscribe(
-                        TelegramEngine.EngineData.Item.Peer.BusinessIntro(id: id)
+                        PhnogramEngine.EngineData.Item.Peer.BusinessIntro(id: id)
                     )
                     |> map { result -> Bool in
                         switch result {
@@ -138,7 +138,7 @@ func chatHistoryViewForLocation(
                     var effectiveIsAddedToChatList = view.isAddedToChatList
                     
                     let (cachedData, cachedDataMessages, readStateData, peers) = extractAdditionalData(view: view, chatLocation: chatLocation)
-                    if case let .peer(peerId) = chatLocation, let channel = peers[peerId] as? TelegramChannel, let linkedCommunityId = channel.linkedCommunityId, let community = peers[linkedCommunityId] as? TelegramCommunity {
+                    if case let .peer(peerId) = chatLocation, let channel = peers[peerId] as? PhnogramChannel, let linkedCommunityId = channel.linkedCommunityId, let community = peers[linkedCommunityId] as? PhnogramCommunity {
                         if community.collapsedInDialogs == true {
                             effectiveIsAddedToChatList = true
                         }

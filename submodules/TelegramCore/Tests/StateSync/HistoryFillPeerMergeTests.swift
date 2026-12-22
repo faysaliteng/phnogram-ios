@@ -11,7 +11,7 @@ private let getMessages = "messages.getMessages"
 /// Api values only these tests need.
 private enum PeerMergeApi {
     /// `user#b1b8cc83` as `StateSyncApi.user`, with `min` (flags.20): the copy the server sends where the
-    /// account may not see the full user. `TelegramUser.merge` keeps the stored user's name and access hash
+    /// account may not see the full user. `PhnogramUser.merge` keeps the stored user's name and access hash
     /// for it.
     static func minUser(id: Int64, accessHash: Int64, firstName: String) -> Api.User {
         let flags: Int32 = (1 << 0) | (1 << 1) | (1 << 20)
@@ -19,7 +19,7 @@ private enum PeerMergeApi {
     }
 
     /// `channel#d49f34c6` as `StateSyncApi.broadcastChannel`, with `min` (flags.12). Parsed on its own
-    /// (`parseTelegramGroupOrChannel`), its access hash is `.genericPublic`.
+    /// (`parsePhnogramGroupOrChannel`), its access hash is `.genericPublic`.
     static func minBroadcastChannel(id: Int64, accessHash: Int64, title: String) -> Api.Chat {
         let flags: Int32 = (1 << 5) | (1 << 12) | (1 << 13)
         return .channel(.init(flags: flags, flags2: 0, id: id, accessHash: accessHash, title: title, username: nil, photo: .chatPhotoEmpty, date: 1, restrictionReason: nil, adminRights: nil, bannedRights: nil, defaultBannedRights: nil, participantsCount: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, emojiStatus: nil, level: nil, subscriptionUntilDate: nil, botVerificationIcon: nil, sendPaidMessagesStars: nil, linkedMonoforumId: nil, linkedCommunityId: nil, pinnedMsgId: nil))
@@ -51,10 +51,10 @@ final class HistoryFillPeerMergeTests: StateSyncTestCase {
         let _ = self.runHistoryFill(peerInput: .direct(peerId: peerId, threadId: nil), direction: self.downwardFillDirection(peerId))
 
         XCTAssertEqual(self.server.requestNames, [getHistory, getMessages])
-        let user = self.fixture.peer(peerId) as? TelegramUser
+        let user = self.fixture.peer(peerId) as? PhnogramUser
         XCTAssertEqual(user?.firstName, "From the fill", "the confirmation's min copy of the user replaced the fill's full copy")
         XCTAssertEqual(user?.accessHash, .personal(77))
-        let channel = self.fixture.peer(channelId) as? TelegramChannel
+        let channel = self.fixture.peer(channelId) as? PhnogramChannel
         XCTAssertEqual(channel?.title, "From the fill", "the confirmation's min copy of the channel replaced the fill's full copy")
         XCTAssertEqual(channel?.accessHash, .personal(77))
     }
@@ -69,7 +69,7 @@ final class HistoryFillPeerMergeTests: StateSyncTestCase {
         self.fixture.seedAccount(state: self.state(pts: 100))
         let peerId = self.seedUserChat(500)
         let channelId = StateSyncFixture.channelPeerId(900)
-        let adminRights = TelegramChatAdminRights(rights: [.canChangeInfo, .canPostMessages])
+        let adminRights = PhnogramChatAdminRights(rights: [.canChangeInfo, .canPostMessages])
         self.fixture.seedChannel(StateSyncFixture.makeChannel(id: channelId, accessHash: 77, title: "C900", adminRights: adminRights), state: nil)
         self.storeHistoryFillMessages(peerId: peerId, ids: [10, 11])
         self.addHistoryFillHole(peerId)
@@ -83,7 +83,7 @@ final class HistoryFillPeerMergeTests: StateSyncTestCase {
         let _ = self.runHistoryFill(peerInput: .direct(peerId: peerId, threadId: nil), direction: self.downwardFillDirection(peerId))
 
         XCTAssertEqual(self.server.requestNames, [getHistory, getMessages])
-        let channel = self.fixture.peer(channelId) as? TelegramChannel
+        let channel = self.fixture.peer(channelId) as? PhnogramChannel
         XCTAssertEqual(channel?.adminRights, adminRights, "the confirmation's min copy of the channel dropped the stored admin rights")
         XCTAssertEqual(channel?.accessHash, .personal(77))
         XCTAssertEqual(channel?.title, "From the confirmation", "a min copy still updates what it carries")
@@ -105,7 +105,7 @@ final class HistoryFillPeerMergeTests: StateSyncTestCase {
         let _ = self.runHistoryFill(peerInput: .direct(peerId: peerId, threadId: nil), direction: self.downwardFillDirection(peerId))
 
         XCTAssertEqual(self.server.requestNames, [getHistory, getMessages])
-        let user = self.fixture.peer(peerId) as? TelegramUser
+        let user = self.fixture.peer(peerId) as? PhnogramUser
         XCTAssertEqual(user?.firstName, "From the confirmation")
         XCTAssertEqual(user?.accessHash, .personal(99))
     }

@@ -11,7 +11,7 @@ import TelegramCore
 /// page of the gallery's item, as a chat album or the standalone gallery's source does.
 final class InstantPageV2SlideshowGalleryFollowTests: XCTestCase {
     private func media(index: Int, id: Int64) -> InstantPageMedia {
-        let image = TelegramMediaImage(
+        let image = PhnogramMediaImage(
             imageId: EngineMedia.Id(namespace: Namespaces.Media.CloudImage, id: id),
             representations: [],
             immediateThumbnailData: nil,

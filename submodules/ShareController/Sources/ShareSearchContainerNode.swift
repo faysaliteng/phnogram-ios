@@ -285,7 +285,7 @@ final class ShareSearchContainerNode: ASDisplayNode, ShareContentContainerNode {
         let foundItems = combineLatest(self.searchQuery.get(), self.themePromise.get())
         |> mapToSignal { query, theme -> Signal<([ShareSearchPeerEntry]?, Bool), NoError> in
             if !query.isEmpty {
-                let accountPeer = context.engineData.get(TelegramEngine.EngineData.Item.Peer.Peer(id: context.accountPeerId))
+                let accountPeer = context.engineData.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.accountPeerId))
                 |> mapToSignal { peer -> Signal<EnginePeer, NoError> in
                     if let peer {
                         return .single(peer)
@@ -357,7 +357,7 @@ final class ShareSearchContainerNode: ASDisplayNode, ShareContentContainerNode {
                     
                     return context.engineData.subscribe(
                         EngineDataMap(
-                            peerIds.map(TelegramEngine.EngineData.Item.Peer.IsPremiumRequiredForMessaging.init(id:))
+                            peerIds.map(PhnogramEngine.EngineData.Item.Peer.IsPremiumRequiredForMessaging.init(id:))
                         )
                     )
                 }

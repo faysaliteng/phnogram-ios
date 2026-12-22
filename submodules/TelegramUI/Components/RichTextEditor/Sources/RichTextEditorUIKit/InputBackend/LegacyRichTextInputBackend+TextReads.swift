@@ -14,7 +14,7 @@ import UIKit
 ///      `textRange(from:to:)`, `compare(_:to:)`, `offset(from:to:)`, `position(within:farthestIn:)` —
 ///      these never touched canvas state at all, so they need neither a client nor `legacyCanvas`, and
 ///      carry no `host`-reachability guard for the same reason.
-///   2. **The document client** (`TelegramDocumentInputClient`, via `document.utf16Length`) — used
+///   2. **The document client** (`PhnogramDocumentInputClient`, via `document.utf16Length`) — used
 ///      ONLY for a pure document-length value read (`endOfDocument`, `characterRange(byExtending:in:)`,
 ///      `position(from:offset:)`'s bounds check), where the client's value is provably identical to
 ///      the canvas's own `documentSize` with no differing bounds-rejection semantics to worry about.
@@ -27,7 +27,7 @@ import UIKit
 ///      it, or (for `text(in:)` specifically) because the document client's OWN `plainText(in:)`
 ///      rejects an out-of-bounds range instead of clamping it, a real behavior change relative to the
 ///      original witness — see that member's own comment. **Filed, not fixed**: this means
-///      `TelegramDocumentInputClient.plainText(in:)` currently has zero production consumers — a
+///      `PhnogramDocumentInputClient.plainText(in:)` currently has zero production consumers — a
 ///      provably behavior-identical client-based version exists (clamp both endpoints to
 ///      `[0, utf16Length]` before calling the client) but is deliberately NOT adopted here; it is the
 ///      D27 follow-on project's to pick up (see that deviation's row, corrected by this fix round).
@@ -119,7 +119,7 @@ extension LegacyRichTextInputBackend {
     /// composes via `insertText` + a ranged `selectedTextRange` set + `deleteBackward`, never
     /// `setMarkedText`, and relies on this separator to avoid recomposing a syllable across an
     /// invisible line break). Routed to `legacyCanvas.legacyPlainText(globalFrom:globalTo:)` directly,
-    /// NOT `TelegramDocumentInputClient.plainText(in:)`: the client REJECTS (returns `nil`) an
+    /// NOT `PhnogramDocumentInputClient.plainText(in:)`: the client REJECTS (returns `nil`) an
     /// out-of-bounds `NSRange`, while `legacyPlainText` CLAMPS (via `clampGlobal`) exactly like the
     /// original witness relied on. Going through the client here would be a real, if rare, behavior
     /// change for a stale/out-of-range range object — this preserves the edge case exactly (filed

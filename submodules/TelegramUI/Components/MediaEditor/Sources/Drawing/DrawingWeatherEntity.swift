@@ -36,7 +36,7 @@ public final class DrawingWeatherEntity: DrawingEntity, Codable {
     
     
     public var style: Style
-    public var icon: TelegramMediaFile?
+    public var icon: PhnogramMediaFile?
     public var emoji: String
     public var temperature: Double
     
@@ -75,7 +75,7 @@ public final class DrawingWeatherEntity: DrawingEntity, Codable {
         return false
     }
     
-    public init(emoji: String, emojiFile: TelegramMediaFile?, temperature: Double, style: Style) {
+    public init(emoji: String, emojiFile: PhnogramMediaFile?, temperature: Double, style: Style) {
         self.uuid = UUID()
         
         self.emoji = emoji
@@ -100,7 +100,7 @@ public final class DrawingWeatherEntity: DrawingEntity, Codable {
         self.hasCustomColor = try container.decodeIfPresent(Bool.self, forKey: .hasCustomColor) ?? false
         
         if let iconData = try container.decodeIfPresent(Data.self, forKey: .icon) {
-            self.icon = EnginePostboxDecoder(buffer: EngineMemoryBuffer(data: iconData)).decodeRootObject() as? TelegramMediaFile
+            self.icon = EnginePostboxDecoder(buffer: EngineMemoryBuffer(data: iconData)).decodeRootObject() as? PhnogramMediaFile
         }
 
         self.referenceDrawingSize = try container.decode(CGSize.self, forKey: .referenceDrawingSize)

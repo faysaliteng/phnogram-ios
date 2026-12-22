@@ -12,16 +12,16 @@ import AccountContext
 import WallpaperGalleryScreen
 
 final class ThemeColorsGridControllerInteraction {
-    let openWallpaper: (TelegramWallpaper) -> Void
+    let openWallpaper: (PhnogramWallpaper) -> Void
     
-    init(openWallpaper: @escaping (TelegramWallpaper) -> Void) {
+    init(openWallpaper: @escaping (PhnogramWallpaper) -> Void) {
         self.openWallpaper = openWallpaper
     }
 }
 
 private struct ThemeColorsGridControllerEntry: Comparable, Identifiable {
     let index: Int
-    let wallpaper: TelegramWallpaper
+    let wallpaper: PhnogramWallpaper
     let selected: Bool
     
     static func ==(lhs: ThemeColorsGridControllerEntry, rhs: ThemeColorsGridControllerEntry) -> Bool {
@@ -180,9 +180,9 @@ final class ThemeColorsGridControllerNode: ASDisplayNode {
         })
         self.controllerInteraction = interaction
         
-        var wallpapers: [TelegramWallpaper] = []
-        wallpapers.append(contentsOf: gradients.map { TelegramWallpaper.gradient(TelegramWallpaper.Gradient(id: nil, colors: $0, settings: WallpaperSettings())) })
-        wallpapers.append(contentsOf: colors.map { TelegramWallpaper.color($0) })
+        var wallpapers: [PhnogramWallpaper] = []
+        wallpapers.append(contentsOf: gradients.map { PhnogramWallpaper.gradient(PhnogramWallpaper.Gradient(id: nil, colors: $0, settings: WallpaperSettings())) })
+        wallpapers.append(contentsOf: colors.map { PhnogramWallpaper.color($0) })
         let transition = context.sharedContext.presentationData
         |> map { presentationData -> (ThemeColorsGridEntryTransition, Bool) in
             var entries: [ThemeColorsGridControllerEntry] = []

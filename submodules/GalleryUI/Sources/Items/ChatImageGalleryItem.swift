@@ -70,9 +70,9 @@ final class ChatMediaGalleryThumbnailItem: GalleryThumbnailItem {
     init?(account: Account, userLocation: MediaResourceUserLocation, mediaReference: AnyMediaReference) {
         self.account = account
         self.userLocation = userLocation
-        if let imageReference = mediaReference.concrete(TelegramMediaImage.self) {
+        if let imageReference = mediaReference.concrete(PhnogramMediaImage.self) {
             self.thumbnail = .image(imageReference)
-        } else if let fileReference = mediaReference.concrete(TelegramMediaFile.self) {
+        } else if let fileReference = mediaReference.concrete(PhnogramMediaFile.self) {
             if fileReference.media.isVideo {
                 self.thumbnail = .video(fileReference)
             } else {
@@ -157,9 +157,9 @@ class ChatImageGalleryItem: GalleryItem {
         
         node.setMessage(self.message, mediaSubject: self.mediaSubject, displayInfo: !self.displayInfoOnTop, translateToLanguage: self.translateToLanguage, peerIsCopyProtected: self.peerIsCopyProtected, isSecret: self.isSecret, location: self.location)
         if let (media, _) = selectedMediaAndMediaImageForMessage(message: self.message, mediaSubject: self.mediaSubject) {
-            if let image = media as? TelegramMediaImage {
+            if let image = media as? PhnogramMediaImage {
                 node.setImage(userLocation: .peer(self.message.id.peerId), imageReference: .message(message: MessageReference(self.message), media: image))
-            } else if let file = media as? TelegramMediaFile, file.mimeType.hasPrefix("image/") {
+            } else if let file = media as? PhnogramMediaFile, file.mimeType.hasPrefix("image/") {
                 node.setFile(context: self.context, userLocation: .peer(self.message.id.peerId), fileReference: .message(message: MessageReference(self.message), media: file))
             }
         }
@@ -180,7 +180,7 @@ class ChatImageGalleryItem: GalleryItem {
             if case let .paidMediaIndex(index) = self.mediaSubject {
                 mediaIndex = index
             }
-            if case let .full(fullMedia) = paidContent.extendedMedia[Int(mediaIndex)], let m = fullMedia as? TelegramMediaImage {
+            if case let .full(fullMedia) = paidContent.extendedMedia[Int(mediaIndex)], let m = fullMedia as? PhnogramMediaImage {
                 mediaReference = .message(message: MessageReference(self.message), media: m)
             }
             if let mediaReference {
@@ -188,9 +188,9 @@ class ChatImageGalleryItem: GalleryItem {
                     return (0, item)
                 }
             }
-        } else if let poll = self.message.media.first(where: { $0 is TelegramMediaPoll }) as? TelegramMediaPoll, case let .pollOption(opaqueIdentifier) = self.mediaSubject {
+        } else if let poll = self.message.media.first(where: { $0 is PhnogramMediaPoll }) as? PhnogramMediaPoll, case let .pollOption(opaqueIdentifier) = self.mediaSubject {
             var mediaReference: AnyMediaReference?
-            if let optionMedia = poll.options.first(where: { $0.opaqueIdentifier == opaqueIdentifier })?.media as? TelegramMediaImage {
+            if let optionMedia = poll.options.first(where: { $0.opaqueIdentifier == opaqueIdentifier })?.media as? PhnogramMediaImage {
                 mediaReference = .message(message: MessageReference(self.message), media: optionMedia)
             }
             if let mediaReference {
@@ -201,9 +201,9 @@ class ChatImageGalleryItem: GalleryItem {
         } else if let id = self.message.groupInfo?.stableId {
             var mediaReference: AnyMediaReference?
             for m in self.message.media {
-                if let m = m as? TelegramMediaImage {
+                if let m = m as? PhnogramMediaImage {
                     mediaReference = .message(message: MessageReference(self.message), media: m)
-                } else if let m = m as? TelegramMediaFile {
+                } else if let m = m as? PhnogramMediaFile {
                     mediaReference = .message(message: MessageReference(self.message), media: m)
                 }
             }
@@ -708,7 +708,7 @@ final class ChatImageGalleryItemNode: ZoomableContentGalleryItemNode {
     private func contextMenuMainItems() -> Signal<[ContextMenuItem], NoError> {
         let peer: Signal<EnginePeer?, NoError>
         if let message = self.message {
-            peer = self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: message.id.peerId))
+            peer = self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: message.id.peerId))
         } else {
             peer = .single(nil)
         }
@@ -1173,7 +1173,7 @@ final class ChatImageGalleryItemNode: ZoomableContentGalleryItemNode {
     override func visibilityUpdated(isVisible: Bool) {
         super.visibilityUpdated(isVisible: isVisible)
         
-        /*if let (_, mediaReference) = self.contextAndMedia, let _ = mediaReference.concrete(TelegramMediaFile.self) {
+        /*if let (_, mediaReference) = self.contextAndMedia, let _ = mediaReference.concrete(PhnogramMediaFile.self) {
             if isVisible {
             } else {
                 self.fetchDisposable.set(nil)
@@ -1201,10 +1201,10 @@ final class ChatImageGalleryItemNode: ZoomableContentGalleryItemNode {
         if let (_, mediaReference) = self.contextAndMedia, let status = self.status {
             var resource: MediaResourceReference?
             var statsCategory: MediaResourceStatsCategory?
-            if let fileReference = mediaReference.concrete(TelegramMediaFile.self) {
+            if let fileReference = mediaReference.concrete(PhnogramMediaFile.self) {
                 resource = fileReference.resourceReference(fileReference.media.resource)
                 statsCategory = statsCategoryForFileWithAttributes(fileReference.media.attributes)
-            } else if let imageReference = mediaReference.concrete(TelegramMediaImage.self ) {
+            } else if let imageReference = mediaReference.concrete(PhnogramMediaImage.self ) {
                 resource = (largestImageRepresentation(imageReference.media.representations)?.resource).flatMap(imageReference.resourceReference)
                 statsCategory = .image
             }
@@ -1233,11 +1233,11 @@ final class ChatImageGalleryItemNode: ZoomableContentGalleryItemNode {
         }
         var canDelete = false
         if let peer = message.peers[message.id.peerId] {
-            if peer is TelegramUser || peer is TelegramSecretChat {
+            if peer is PhnogramUser || peer is PhnogramSecretChat {
                 canDelete = true
-            } else if let _ = peer as? TelegramGroup {
+            } else if let _ = peer as? PhnogramGroup {
                 canDelete = true
-            } else if let channel = peer as? TelegramChannel {
+            } else if let channel = peer as? PhnogramChannel {
                 if message.flags.contains(.Incoming) {
                     canDelete = channel.hasPermission(.deleteAllMessages)
                 } else {
@@ -1249,7 +1249,7 @@ final class ChatImageGalleryItemNode: ZoomableContentGalleryItemNode {
         } else {
             canDelete = false
         }
-        if let _ = message.media.first(where: { $0 is TelegramMediaPoll }) {
+        if let _ = message.media.first(where: { $0 is PhnogramMediaPoll }) {
             canDelete = false
         }
         return canDelete

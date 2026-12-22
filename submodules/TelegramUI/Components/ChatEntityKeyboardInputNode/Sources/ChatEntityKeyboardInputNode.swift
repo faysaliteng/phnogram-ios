@@ -152,7 +152,7 @@ public final class ChatEntityKeyboardInputNode: ChatInputNode {
         if premiumIfSavedMessages, let chatPeerId = chatPeerId, chatPeerId == context.account.peerId {
             hasPremium = .single(true)
         } else {
-            hasPremium = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+            hasPremium = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
             |> map { peer -> Bool in
                 guard case let .user(user) = peer else {
                     return false
@@ -226,7 +226,7 @@ public final class ChatEntityKeyboardInputNode: ChatInputNode {
             stickerItems = .single(nil)
         }
 
-        let reactions: Signal<[String], NoError> = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.App())
+        let reactions: Signal<[String], NoError> = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Configuration.App())
         |> map { appConfiguration -> [String] in
             let defaultReactions: [String] = ["👍", "👎", "😍", "😂", "😯", "😕", "😢", "😡", "💪", "👏", "🙈", "😒"]
 
@@ -757,7 +757,7 @@ public final class ChatEntityKeyboardInputNode: ChatInputNode {
                                 }
 
                                 if suggestSavedMessages {
-                                    let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+                                    let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
                                     |> deliverOnMainQueue).start(next: { peer in
                                         guard let peer = peer, let navigationController = interaction.getNavigationController() else {
                                             return
@@ -835,7 +835,7 @@ public final class ChatEntityKeyboardInputNode: ChatInputNode {
                     return
                 }
 
-                let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Collections.FeaturedEmojiPacks())
+                let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Collections.FeaturedEmojiPacks())
                 |> deliverOnMainQueue).start(next: { featuredEmojiPacks in
                     for featuredEmojiPack in featuredEmojiPacks {
                         if featuredEmojiPack.info.id == collectionId {
@@ -863,7 +863,7 @@ public final class ChatEntityKeyboardInputNode: ChatInputNode {
                     })
                     interaction.presentGlobalOverlayController(contextController, nil)
                 } else if groupId == AnyHashable("featuredTop") {
-                    let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Collections.FeaturedEmojiPacks())
+                    let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Collections.FeaturedEmojiPacks())
                     |> deliverOnMainQueue).start(next: { featuredEmojiPacks in
                         var emojiPackIds: [Int64] = []
                         for featuredEmojiPack in featuredEmojiPacks {
@@ -938,7 +938,7 @@ public final class ChatEntityKeyboardInputNode: ChatInputNode {
                             }
                         }
 
-                        let hasPremium = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+                        let hasPremium = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
                         |> map { peer -> Bool in
                             guard case let .user(user) = peer else {
                                 return false
@@ -1017,11 +1017,11 @@ public final class ChatEntityKeyboardInputNode: ChatInputNode {
                                     if itemFile.isPremiumEmoji && !hasPremium {
                                         continue
                                     }
-                                    let animationData = EntityKeyboardAnimationData(file: TelegramMediaFile.Accessor(itemFile))
+                                    let animationData = EntityKeyboardAnimationData(file: PhnogramMediaFile.Accessor(itemFile))
                                     let item = EmojiPagerContentComponent.Item(
                                         animationData: animationData,
                                         content: .animation(animationData),
-                                        itemFile: TelegramMediaFile.Accessor(itemFile),
+                                        itemFile: PhnogramMediaFile.Accessor(itemFile),
                                         subgroupId: nil,
                                         icon: .none,
                                         tintMode: animationData.isTemplate ? .primary : .none
@@ -1135,11 +1135,11 @@ public final class ChatEntityKeyboardInputNode: ChatInputNode {
                                 continue
                             }
                             existingIds.insert(itemFile.fileId)
-                            let animationData = EntityKeyboardAnimationData(file: TelegramMediaFile.Accessor(itemFile))
+                            let animationData = EntityKeyboardAnimationData(file: PhnogramMediaFile.Accessor(itemFile))
                             let item = EmojiPagerContentComponent.Item(
                                 animationData: animationData,
                                 content: .animation(animationData),
-                                itemFile: TelegramMediaFile.Accessor(itemFile),
+                                itemFile: PhnogramMediaFile.Accessor(itemFile),
                                 subgroupId: nil,
                                 icon: .none,
                                 tintMode: animationData.isTemplate ? .primary : .none
@@ -1336,7 +1336,7 @@ public final class ChatEntityKeyboardInputNode: ChatInputNode {
                     return
                 }
 
-                let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Collections.FeaturedStickerPacks())
+                let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Collections.FeaturedStickerPacks())
                 |> deliverOnMainQueue).start(next: { featuredStickerPacks in
                     for featuredStickerPack in featuredStickerPacks {
                         if featuredStickerPack.info.id == collectionId {
@@ -1378,7 +1378,7 @@ public final class ChatEntityKeyboardInputNode: ChatInputNode {
                     })
                     interaction.presentGlobalOverlayController(contextController, nil)
                 } else if groupId == AnyHashable("featuredTop") {
-                    let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Collections.FeaturedStickerPacks())
+                    let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Collections.FeaturedStickerPacks())
                     |> deliverOnMainQueue).start(next: { featuredStickerPacks in
                         var stickerPackIds: [Int64] = []
                         for featuredStickerPack in featuredStickerPacks {
@@ -1466,11 +1466,11 @@ public final class ChatEntityKeyboardInputNode: ChatInputNode {
                                 continue
                             }
                             existingIds.insert(itemFile.fileId)
-                            let animationData = EntityKeyboardAnimationData(file: TelegramMediaFile.Accessor(itemFile))
+                            let animationData = EntityKeyboardAnimationData(file: PhnogramMediaFile.Accessor(itemFile))
                             let item = EmojiPagerContentComponent.Item(
                                 animationData: animationData,
                                 content: .animation(animationData),
-                                itemFile: TelegramMediaFile.Accessor(itemFile),
+                                itemFile: PhnogramMediaFile.Accessor(itemFile),
                                 subgroupId: nil,
                                 icon: itemFile.isPremiumSticker ? .premium : .none,
                                 tintMode: animationData.isTemplate ? .primary : .none
@@ -1710,7 +1710,7 @@ public final class ChatEntityKeyboardInputNode: ChatInputNode {
         }
 
         if self.currentInputData.gifs != nil {
-            let hasRecentGifs = context.engine.data.subscribe(TelegramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudRecentGifs))
+            let hasRecentGifs = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudRecentGifs))
             |> map { savedGifs -> Bool in
                 return !savedGifs.isEmpty
             }
@@ -1834,7 +1834,7 @@ public final class ChatEntityKeyboardInputNode: ChatInputNode {
 
         var stickersEnabled = true
         var emojiEnabled = true
-        if let peer = interfaceState.renderedPeer?.peer as? TelegramChannel {
+        if let peer = interfaceState.renderedPeer?.peer as? PhnogramChannel {
             if let boostsToUnrestrict = interfaceState.boostsToUnrestrict, boostsToUnrestrict > 0 {
 
             } else {
@@ -1845,7 +1845,7 @@ public final class ChatEntityKeyboardInputNode: ChatInputNode {
                     emojiEnabled = false
                 }
             }
-        } else if let peer = interfaceState.renderedPeer?.peer as? TelegramGroup {
+        } else if let peer = interfaceState.renderedPeer?.peer as? PhnogramGroup {
             if peer.hasBannedPermission(.banSendStickers) {
                 stickersEnabled = false
             }
@@ -2698,15 +2698,15 @@ public final class EntityInputView: UIInputView, LegacyMessageInputPanelInputVie
 public final class EmojiContentPeekBehaviorImpl: EmojiContentPeekBehavior {
     public class Interaction {
         public let sendSticker: (FileMediaReference, Bool, Bool, String?, Bool, UIView?, CGRect?, CALayer?, [ItemCollectionId]) -> Bool
-        public let sendEmoji: (TelegramMediaFile) -> Void
-        public let setStatus: (TelegramMediaFile) -> Void
-        public let copyEmoji: (TelegramMediaFile) -> Void
+        public let sendEmoji: (PhnogramMediaFile) -> Void
+        public let setStatus: (PhnogramMediaFile) -> Void
+        public let copyEmoji: (PhnogramMediaFile) -> Void
         public let presentController: (ViewController, Any?) -> Void
         public let presentGlobalOverlayController: (ViewController, Any?) -> Void
         public let navigationController: () -> NavigationController?
         public let updateIsPreviewing: (Bool) -> Void
 
-        public init(sendSticker: @escaping (FileMediaReference, Bool, Bool, String?, Bool, UIView?, CGRect?, CALayer?, [ItemCollectionId]) -> Bool, sendEmoji: @escaping (TelegramMediaFile) -> Void, setStatus: @escaping (TelegramMediaFile) -> Void, copyEmoji: @escaping (TelegramMediaFile) -> Void, presentController: @escaping (ViewController, Any?) -> Void, presentGlobalOverlayController: @escaping (ViewController, Any?) -> Void, navigationController: @escaping () -> NavigationController?, updateIsPreviewing: @escaping (Bool) -> Void) {
+        public init(sendSticker: @escaping (FileMediaReference, Bool, Bool, String?, Bool, UIView?, CGRect?, CALayer?, [ItemCollectionId]) -> Bool, sendEmoji: @escaping (PhnogramMediaFile) -> Void, setStatus: @escaping (PhnogramMediaFile) -> Void, copyEmoji: @escaping (PhnogramMediaFile) -> Void, presentController: @escaping (ViewController, Any?) -> Void, presentGlobalOverlayController: @escaping (ViewController, Any?) -> Void, navigationController: @escaping () -> NavigationController?, updateIsPreviewing: @escaping (Bool) -> Void) {
             self.sendSticker = sendSticker
             self.sendEmoji = sendEmoji
             self.setStatus = setStatus
@@ -2809,7 +2809,7 @@ public final class EmojiContentPeekBehaviorImpl: EmojiContentPeekBehavior {
         interaction.presentGlobalOverlayController(controller, nil)
     }
 
-    public func setGestureRecognizerEnabled(view: UIView, isEnabled: Bool, itemAtPoint: @escaping (CGPoint) -> (AnyHashable, CALayer, TelegramMediaFile)?) {
+    public func setGestureRecognizerEnabled(view: UIView, isEnabled: Bool, itemAtPoint: @escaping (CGPoint) -> (AnyHashable, CALayer, PhnogramMediaFile)?) {
         self.viewRecords = self.viewRecords.filter({ $0.view != nil })
 
         let viewRecord = self.viewRecords.first(where: { $0.view === view })
@@ -2838,7 +2838,7 @@ public final class EmojiContentPeekBehaviorImpl: EmojiContentPeekBehavior {
                 let chatPeerId = strongSelf.chatPeerId
 
                 if file.isCustomEmoji {
-                    return context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: accountPeerId)) |> map { peer -> Bool in
+                    return context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: accountPeerId)) |> map { peer -> Bool in
                         var hasPremium = false
                         if case let .user(user) = peer, user.isPremium {
                             hasPremium = true
@@ -2863,13 +2863,13 @@ public final class EmojiContentPeekBehaviorImpl: EmojiContentPeekBehavior {
                         }
 
                         if let interaction = strongSelf.interaction {
-                            let sendEmoji: (TelegramMediaFile) -> Void = { file in
+                            let sendEmoji: (PhnogramMediaFile) -> Void = { file in
                                 interaction.sendEmoji(file)
                             }
-                            let setStatus: (TelegramMediaFile) -> Void = { file in
+                            let setStatus: (PhnogramMediaFile) -> Void = { file in
                                 interaction.setStatus(file)
                             }
-                            let copyEmoji: (TelegramMediaFile) -> Void = { file in
+                            let copyEmoji: (PhnogramMediaFile) -> Void = { file in
                                 interaction.copyEmoji(file)
                             }
 
@@ -2942,14 +2942,14 @@ public final class EmojiContentPeekBehaviorImpl: EmojiContentPeekBehavior {
                 } else {
                     let sendPaidMessageStars: Signal<StarsAmount?, NoError>
                     if let chatPeerId = strongSelf.chatPeerId {
-                        sendPaidMessageStars = context.engine.data.get(TelegramEngine.EngineData.Item.Peer.SendPaidMessageStars(id: chatPeerId))
+                        sendPaidMessageStars = context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.SendPaidMessageStars(id: chatPeerId))
                     } else {
                         sendPaidMessageStars = .single(nil)
                     }
 
                     return combineLatest(
                         context.engine.stickers.isStickerSaved(id: file.fileId),
-                        context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: accountPeerId)) |> map { peer -> Bool in
+                        context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: accountPeerId)) |> map { peer -> Bool in
                             var hasPremium = false
                             if case let .user(user) = peer, user.isPremium {
                                 hasPremium = true

@@ -107,15 +107,15 @@ public class ChatMessageFileBubbleContentNode: ChatMessageBubbleContentNode {
         let interactiveFileLayout = self.interactiveFileNode.asyncLayout()
         
         return { [weak self] item, layoutConstants, preparePosition, selection, constrainedSize, _ in
-            var selectedFile: TelegramMediaFile?
+            var selectedFile: PhnogramMediaFile?
             for media in item.message.media {
-                if let telegramFile = media as? TelegramMediaFile {
-                    selectedFile = telegramFile
-                } else if let poll = media as? TelegramMediaPoll, let telegramFile = poll.attachedMedia as? TelegramMediaFile {
-                    selectedFile = telegramFile
+                if let phnogramFile = media as? PhnogramMediaFile {
+                    selectedFile = phnogramFile
+                } else if let poll = media as? PhnogramMediaPoll, let phnogramFile = poll.attachedMedia as? PhnogramMediaFile {
+                    selectedFile = phnogramFile
                 }
             }
-            if let updatingMedia = item.attributes.updatingMedia, case let .update(media) = updatingMedia.media, let file = media.media as? TelegramMediaFile {
+            if let updatingMedia = item.attributes.updatingMedia, case let .update(media) = updatingMedia.media, let file = media.media as? PhnogramMediaFile {
                 selectedFile = file
             }
             

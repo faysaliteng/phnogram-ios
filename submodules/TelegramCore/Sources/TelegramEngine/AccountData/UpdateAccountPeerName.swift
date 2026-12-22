@@ -77,7 +77,7 @@ private final class AccountPeerColorRequestDependencyTag: NetworkRequestDependen
     }
 }
 
-private func _internal_applyAccountPeerColor(postbox: Postbox, network: Network, peerId: PeerId, forProfile: Bool, color: Api.PeerColor, update: @escaping (TelegramUser) -> TelegramUser) -> Signal<Bool, NoError> {
+private func _internal_applyAccountPeerColor(postbox: Postbox, network: Network, peerId: PeerId, forProfile: Bool, color: Api.PeerColor, update: @escaping (PhnogramUser) -> PhnogramUser) -> Signal<Bool, NoError> {
     var flags: Int32 = 1 << 2
     if forProfile {
         flags |= 1 << 1
@@ -93,7 +93,7 @@ private func _internal_applyAccountPeerColor(postbox: Postbox, network: Network,
     |> mapToSignal { accepted -> Signal<Bool, NoError> in
         guard accepted else { return .single(false) }
         return postbox.transaction { transaction -> Bool in
-            if let peer = transaction.getPeer(peerId) as? TelegramUser {
+            if let peer = transaction.getPeer(peerId) as? PhnogramUser {
                 updatePeersCustom(transaction: transaction, peers: [update(peer)], update: { _, updated in updated })
             }
             return true
@@ -131,7 +131,7 @@ func _internal_updateNameColorAndEmoji(account: Account, nameColor: UpdateNameCo
     }
     let inputProfileColor = Api.PeerColor.peerColor(.init(flags: flagsProfile, color: profileColor?.rawValue, backgroundEmojiId: profileBackgroundEmojiId))
     return postbox.transaction { transaction -> Bool in
-        return transaction.getPeer(peerId) is TelegramUser
+        return transaction.getPeer(peerId) is PhnogramUser
     }
     |> castError(UpdateNameColorAndEmojiError.self)
     |> mapToSignal { hasPeer -> Signal<Void, UpdateNameColorAndEmojiError> in

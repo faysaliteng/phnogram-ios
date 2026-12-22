@@ -665,7 +665,7 @@ final class StickerPaneSearchContentNode: ASDisplayNode, PaneSearchContentNode {
                 )
             }
 
-            let installedPackIds = context.engine.data.subscribe(TelegramEngine.EngineData.Item.ItemCollections.InstalledPackInfos(namespace: Namespaces.ItemCollection.CloudStickerPacks))
+            let installedPackIds = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.ItemCollections.InstalledPackInfos(namespace: Namespaces.ItemCollection.CloudStickerPacks))
             |> map { entries -> Set<EngineItemCollectionId> in
                 var installedPacks = Set<EngineItemCollectionId>()
                 for entry in entries {

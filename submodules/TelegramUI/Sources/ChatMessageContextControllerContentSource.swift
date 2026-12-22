@@ -37,7 +37,7 @@ final class ChatMessageContextExtractedContentSource: ContextExtractedContentSou
     
     private weak var chatController: ChatControllerImpl?
     private weak var chatNode: ChatControllerNode?
-    private let engine: TelegramEngine
+    private let engine: PhnogramEngine
     private let message: EngineMessage
     private let selectAll: Bool
     private let snapshot: Bool
@@ -50,7 +50,7 @@ final class ChatMessageContextExtractedContentSource: ContextExtractedContentSou
             return .single(false)
         }
     
-        return self.engine.data.subscribe(TelegramEngine.EngineData.Item.Messages.Message(id: self.message.id))
+        return self.engine.data.subscribe(PhnogramEngine.EngineData.Item.Messages.Message(id: self.message.id))
         |> map { message -> Bool in
             if let _ = message {
                 return false
@@ -76,7 +76,7 @@ final class ChatMessageContextExtractedContentSource: ContextExtractedContentSou
         return style.isBubbleless ? .left : .default
     }
     
-    init(chatController: ChatControllerImpl, chatNode: ChatControllerNode, engine: TelegramEngine, message: EngineMessage, selectAll: Bool, centerVertically: Bool = false, keepDefaultContentTouches: Bool = false, snapshot: Bool = false) {
+    init(chatController: ChatControllerImpl, chatNode: ChatControllerNode, engine: PhnogramEngine, message: EngineMessage, selectAll: Bool, centerVertically: Bool = false, keepDefaultContentTouches: Bool = false, snapshot: Bool = false) {
         self.chatController = chatController
         self.chatNode = chatNode
         self.engine = engine
@@ -160,7 +160,7 @@ final class ChatViewOnceMessageContextExtractedContentSource: ContextExtractedCo
     private let presentationData: PresentationData
     private weak var chatNode: ChatControllerNode?
     private weak var backgroundNode: WallpaperBackgroundNode?
-    private let engine: TelegramEngine
+    private let engine: PhnogramEngine
     private let message: EngineMessage
     private let present: (ViewController) -> Void
 
@@ -194,7 +194,7 @@ final class ChatViewOnceMessageContextExtractedContentSource: ContextExtractedCo
         )
     }
     
-    init(context: AccountContext, presentationData: PresentationData, chatNode: ChatControllerNode, backgroundNode: WallpaperBackgroundNode, engine: TelegramEngine, message: EngineMessage, present: @escaping (ViewController) -> Void) {
+    init(context: AccountContext, presentationData: PresentationData, chatNode: ChatControllerNode, backgroundNode: WallpaperBackgroundNode, engine: PhnogramEngine, message: EngineMessage, present: @escaping (ViewController) -> Void) {
         self.context = context
         self.presentationData = presentationData
         self.chatNode = chatNode
@@ -217,7 +217,7 @@ final class ChatViewOnceMessageContextExtractedContentSource: ContextExtractedCo
         self.idleTimerExtensionDisposable.set(self.context.sharedContext.applicationBindings.pushIdleTimerExtension())
         
         let isIncoming = self.message.effectivelyIncoming(self.context.account.peerId)
-        let isVideo = (self.message.media.first(where: { $0 is TelegramMediaFile }) as? TelegramMediaFile)?.isInstantVideo ?? false
+        let isVideo = (self.message.media.first(where: { $0 is PhnogramMediaFile }) as? PhnogramMediaFile)?.isInstantVideo ?? false
         
         var result: ContextControllerTakeViewInfo?
         var sourceNode: ContextExtractedContentContainingNode?
@@ -452,7 +452,7 @@ final class ChatMessageReactionContextExtractedContentSource: ContextExtractedCo
     let actionsHorizontalAlignment: ContextActionsHorizontalAlignment = .center
     
     private weak var chatNode: ChatControllerNode?
-    private let engine: TelegramEngine
+    private let engine: PhnogramEngine
     private let message: EngineMessage
     private let contentView: ContextExtractedContentContainingView
     
@@ -461,7 +461,7 @@ final class ChatMessageReactionContextExtractedContentSource: ContextExtractedCo
             return .single(false)
         }
         
-        return self.engine.data.subscribe(TelegramEngine.EngineData.Item.Messages.Message(id: self.message.id))
+        return self.engine.data.subscribe(PhnogramEngine.EngineData.Item.Messages.Message(id: self.message.id))
         |> map { message -> Bool in
             if let _ = message {
                 return false
@@ -472,7 +472,7 @@ final class ChatMessageReactionContextExtractedContentSource: ContextExtractedCo
         |> distinctUntilChanged
     }
     
-    init(chatNode: ChatControllerNode, engine: TelegramEngine, message: EngineMessage, contentView: ContextExtractedContentContainingView) {
+    init(chatNode: ChatControllerNode, engine: PhnogramEngine, message: EngineMessage, contentView: ContextExtractedContentContainingView) {
         self.chatNode = chatNode
         self.engine = engine
         self.message = message

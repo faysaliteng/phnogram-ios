@@ -195,7 +195,7 @@ final class ExternalSynchronizationTests: XCTestCase {
     }
 
     /// The `.layoutOnly` sync must not reach the HOST. `synchronizeAfterExternalChange` ends in
-    /// `publishState(reason: .externalSynchronization)`, which `TelegramLifecycleInputClient` maps onto
+    /// `publishState(reason: .externalSynchronization)`, which `PhnogramLifecycleInputClient` maps onto
     /// `canvas.notifyContentSizeChanged()`; `setParagraphsWidthIfNeeded`'s one production caller is
     /// `RichTextEditorView.performLayout`, so that would fire `onChange` from inside the host's own
     /// layout pass — the recursion the facade's layout contract forbids. The site therefore holds
@@ -378,7 +378,7 @@ final class ExternalSynchronizationTests: XCTestCase {
 
     /// FIX ROUND 1 (review Major 1) — **the enumeration the first round did not do.** The chain
     /// `synchronizeAfterExternalChange` → `publishState(.externalSynchronization)` →
-    /// `TelegramLifecycleInputClient.backendDidPublishState` → `canvas.notifyContentSizeChanged()` →
+    /// `PhnogramLifecycleInputClient.backendDidPublishState` → `canvas.notifyContentSizeChanged()` →
     /// `onContentSizeChange` → the facade's `onChange` fires at EVERY site, not just the width reflow
     /// where a pre-existing test happened to notice. `synchronizingExternalChange` therefore holds
     /// `suppressHostChangeNotification` across the synchronize call itself — and around ONLY that call,

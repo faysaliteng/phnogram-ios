@@ -269,7 +269,7 @@ final class MessageWidgetCore {
         self.drain(at: CACurrentMediaTime() * 1000.0)
     }
 
-    /// The theme: the session rebuilds now and queues the TelegramWidget.onTheme callbacks, which run in this task.
+    /// The theme: the session rebuilds now and queues the PhnogramWidget.onTheme callbacks, which run in this task.
     func setTheme(_ theme: MessageWidgetInstance.Theme) {
         guard self.state == .live, let session = self.session else {
             return
@@ -594,7 +594,7 @@ final class MessageWidgetCore {
         let args = (try? JSONSerialization.jsonObject(with: Data(argsJson.utf8), options: [.fragmentsAllowed])) as? [Any] ?? []
         let first = args.first as? String ?? ""
         switch method {
-        case "openLink", "openTelegramLink":
+        case "openLink", "openPhnogramLink":
             guard !first.isEmpty else {
                 return
             }
@@ -602,7 +602,7 @@ final class MessageWidgetCore {
                 self.appendDiag("bridge-refused", "\(method): URL longer than \(MessageWidgetInstance.maximumLinkLength) bytes")
                 return
             }
-            self.bridgeCalls.append(method == "openLink" ? .openLink(first) : .openTelegramLink(first))
+            self.bridgeCalls.append(method == "openLink" ? .openLink(first) : .openPhnogramLink(first))
         case "haptic":
             guard !first.isEmpty else {
                 return

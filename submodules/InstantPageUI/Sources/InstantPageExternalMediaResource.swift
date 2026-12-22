@@ -14,7 +14,7 @@ public struct InstantPageExternalMediaResourceId {
     }
 }
 
-public class InstantPageExternalMediaResource: TelegramMediaResource {
+public class InstantPageExternalMediaResource: PhnogramMediaResource {
     public let url: String
 
     public var size: Int64? {

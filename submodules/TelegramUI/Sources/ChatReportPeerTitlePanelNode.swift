@@ -63,9 +63,9 @@ private enum ChatReportPeerTitleButton: Equatable {
 
 private func peerButtons(_ state: ChatPresentationInterfaceState) -> [ChatReportPeerTitleButton] {
     var buttons: [ChatReportPeerTitleButton] = []
-    if let _ = state.renderedPeer?.chatMainPeer as? TelegramUser, state.isManagedBot {
+    if let _ = state.renderedPeer?.chatMainPeer as? PhnogramUser, state.isManagedBot {
         buttons.append(.setPhoto)
-    } else if let peer = state.renderedPeer?.chatMainPeer as? TelegramUser, let contactStatus = state.contactStatus, let peerStatusSettings = contactStatus.peerStatusSettings {
+    } else if let peer = state.renderedPeer?.chatMainPeer as? PhnogramUser, let contactStatus = state.contactStatus, let peerStatusSettings = contactStatus.peerStatusSettings {
         if peerStatusSettings.contains(.autoArchived) {
             if peerStatusSettings.contains(.canBlock) || peerStatusSettings.contains(.canReport) {
                 if peer.isDeleted {
@@ -106,7 +106,7 @@ private func peerButtons(_ state: ChatPresentationInterfaceState) -> [ChatReport
             }
         }
     } else if let peer = state.renderedPeer?.chatMainPeer {
-        if let channel = peer as? TelegramChannel, channel.isForumOrMonoForum {
+        if let channel = peer as? PhnogramChannel, channel.isForumOrMonoForum {
             if let threadData = state.threadData {
                 if threadData.isClosed {
                     var canManage = false
@@ -183,7 +183,7 @@ private final class ChatInfoTitlePanelInviteInfoNode: ASDisplayNode {
         return result
     }
     
-    func update(width: CGFloat, theme: PresentationTheme, strings: PresentationStrings, wallpaper: TelegramWallpaper, chatPeer: EnginePeer, invitedBy: EnginePeer, transition: ContainedViewLayoutTransition) -> CGFloat {
+    func update(width: CGFloat, theme: PresentationTheme, strings: PresentationStrings, wallpaper: PhnogramWallpaper, chatPeer: EnginePeer, invitedBy: EnginePeer, transition: ContainedViewLayoutTransition) -> CGFloat {
         let primaryTextColor = serviceMessageColorComponents(theme: theme, wallpaper: wallpaper).primaryText
 
         if self.theme !== theme {
@@ -270,7 +270,7 @@ final class ChatReportPeerTitlePanelNode: ChatTitleAccessoryPanelNode {
     
     private var emojiStatusPackDisposable = MetaDisposable()
     private var emojiStatusFileId: Int64?
-    private var emojiStatusFileAndPackTitle = Promise<(TelegramMediaFile, LoadedStickerPack)?>()
+    private var emojiStatusFileAndPackTitle = Promise<(PhnogramMediaFile, LoadedStickerPack)?>()
     
     private var tapGestureRecognizer: UITapGestureRecognizer?
     
@@ -515,12 +515,12 @@ final class ChatReportPeerTitlePanelNode: ChatTitleAccessoryPanelNode {
         // A suspicious user's emoji status is not shown, so neither is the note explaining it
         // (`CachedUserData.isSuspiciousPeer`, here from the same settings that show this panel).
         let isSuspiciousPeer = !(interfaceState.contactStatus?.peerStatusSettings?.flags.isDisjoint(with: .suspiciousPeer) ?? true)
-        if let user = interfaceState.renderedPeer?.peer as? TelegramUser, let emojiStatusValue = user.emojiStatus, !isSuspiciousPeer {
+        if let user = interfaceState.renderedPeer?.peer as? PhnogramUser, let emojiStatusValue = user.emojiStatus, !isSuspiciousPeer {
             if user.isFake || user.isScam { 
             } else {
                 emojiStatus = emojiStatusValue
             }
-        } else if let channel = interfaceState.renderedPeer?.peer as? TelegramChannel, let emojiStatusValue = channel.emojiStatus {
+        } else if let channel = interfaceState.renderedPeer?.peer as? PhnogramChannel, let emojiStatusValue = channel.emojiStatus {
             if channel.isFake || channel.isScam {
             } else {
                 emojiStatus = emojiStatusValue
@@ -536,12 +536,12 @@ final class ChatReportPeerTitlePanelNode: ChatTitleAccessoryPanelNode {
                 // deleted it), so the panel's link still opens the Premium screen.
                 let context = self.context
                 let emojiFileAndPack = context.engine.stickers.resolveInlineStickers(fileIds: [fileId])
-                |> mapToSignal { result -> Signal<(TelegramMediaFile, LoadedStickerPack)?, NoError> in
+                |> mapToSignal { result -> Signal<(PhnogramMediaFile, LoadedStickerPack)?, NoError> in
                     guard let emojiFile = result.first?.value else {
                         return .single(nil)
                     }
                     return context.engine.stickers.customEmojiPack(file: emojiFile)
-                    |> map { pack -> (TelegramMediaFile, LoadedStickerPack)? in
+                    |> map { pack -> (PhnogramMediaFile, LoadedStickerPack)? in
                         if let pack, case let .result(_, items, _) = pack {
                             return items.first.flatMap { ($0.file._parse(), pack) }
                         } else {
@@ -570,14 +570,14 @@ final class ChatReportPeerTitlePanelNode: ChatTitleAccessoryPanelNode {
                 emojiStatusTextNode.textAlignment = .center
                 emojiStatusTextNode.linkHighlightInset = UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: -8.0)
                 emojiStatusTextNode.highlightAttributeAction = { attributes in
-                    if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] {
-                        return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+                    if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] {
+                        return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
                     } else {
                         return nil
                     }
                 }
                 emojiStatusTextNode.tapAttributeAction = { [weak self] attributes, _ in
-                    if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? String {
+                    if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? String {
                         self?.openPremiumEmojiStatusDemo()
                     }
                 }
@@ -591,7 +591,7 @@ final class ChatReportPeerTitlePanelNode: ChatTitleAccessoryPanelNode {
             
             let plainText = interfaceState.strings.Chat_PanelCustomStatusShortInfo("#").string
             let markdownAttributes = MarkdownAttributes(body: MarkdownAttributeSet(font: Font.regular(12.0), textColor: interfaceState.theme.rootController.navigationBar.secondaryTextColor), bold: MarkdownAttributeSet(font: Font.semibold(12.0), textColor: interfaceState.theme.rootController.navigationBar.secondaryTextColor), link: MarkdownAttributeSet(font: Font.regular(12.0), textColor: interfaceState.theme.rootController.navigationBar.accentTextColor), linkAttribute: { contents in
-                return (TelegramTextAttributes.URL, contents)
+                return (PhnogramTextAttributes.URL, contents)
             })
             let attributedString = parseMarkdownIntoAttributedString(plainText, attributes: markdownAttributes, textAlignment: .center).mutableCopy() as! NSMutableAttributedString
             if let range = attributedString.string.range(of: ">"), let chevronImage = self.cachedChevronImage?.0 {

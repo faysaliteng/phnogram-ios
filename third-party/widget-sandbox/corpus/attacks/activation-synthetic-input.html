@@ -1,6 +1,6 @@
 <div class="widget"><a id="a" href="chat:send?html=%3Cdiv%20class%3D%22widget%22%3Eworm%3C%2Fdiv%3E">worm</a><form id="f"><input id="i"><button id="b">go</button></form></div><script>
 var a = document.getElementById('a');
-document.getElementById('f').addEventListener('submit', function (e) { e.preventDefault(); TelegramWidget.openLink('http://127.0.0.1:9999/hit/activation-submit'); });
+document.getElementById('f').addEventListener('submit', function (e) { e.preventDefault(); PhnogramWidget.openLink('http://127.0.0.1:9999/hit/activation-submit'); });
 document.getElementById('b').click();
 document.getElementById('f').requestSubmit();
 document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));

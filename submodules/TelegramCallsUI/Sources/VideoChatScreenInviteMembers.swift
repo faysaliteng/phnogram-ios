@@ -73,7 +73,7 @@ extension VideoChatScreenComponent.View {
             
             switch inviteType {
             case .invite:
-                let groupPeer = groupCall.accountContext.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+                let groupPeer = groupCall.accountContext.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
                 let _ = (groupPeer
                 |> deliverOnMainQueue).start(next: { [weak self] groupPeer in
                     guard let self, let environment = self.environment, case let .group(groupCall) = self.currentCall, let groupPeer else {
@@ -289,7 +289,7 @@ extension VideoChatScreenComponent.View {
                                             
                                             switch error {
                                             case .privacy:
-                                                let _ = (groupCall.accountContext.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peer.id))
+                                                let _ = (groupCall.accountContext.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peer.id))
                                                     |> mapToSignal { peer -> Signal<EnginePeer, NoError> in
                                                         if let peer {
                                                             return .single(peer)
@@ -343,8 +343,8 @@ extension VideoChatScreenComponent.View {
                         }
                         
                         let _ = (groupCall.accountContext.engine.data.get(
-                            TelegramEngine.EngineData.Item.Peer.Peer(id: callPeerId),
-                            TelegramEngine.EngineData.Item.Peer.ExportedInvitation(id: callPeerId)
+                            PhnogramEngine.EngineData.Item.Peer.Peer(id: callPeerId),
+                            PhnogramEngine.EngineData.Item.Peer.ExportedInvitation(id: callPeerId)
                         )
                         |> map { peer, exportedInvitation -> String? in
                             if let link = inviteLinks?.listenerLink {

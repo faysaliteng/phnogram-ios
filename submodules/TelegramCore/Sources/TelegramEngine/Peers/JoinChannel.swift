@@ -26,7 +26,7 @@ func _internal_joinChannel(account: Account, peerId: PeerId, hash: String?, forN
         if let hash = hash {
             request = account.network.request(Api.functions.messages.importChatInvite(hash: hash))
         } else if let inputChannel = apiInputChannel(peer) {
-#if TELEGRAM_NEWS_FEED_API
+#if PHNOGRAM_NEWS_FEED_API
             request = account.network.request(Api.functions.channels.joinChannel(flags: forNews ? (1 << 0) : 0, channel: inputChannel))
 #else
             // The feed API is parked (layer 233 has none): there is no News-only join; with News hidden nothing asks for one.
@@ -68,7 +68,7 @@ func _internal_joinChannel(account: Account, peerId: PeerId, hash: String?, forN
                 |> switchToLatest
             }
 
-#if TELEGRAM_NEWS_FEED_API
+#if PHNOGRAM_NEWS_FEED_API
             if forNews {
                 // The client owns `in_news` for a while: it is stored before success is reported, and server channel
                 // objects keep it (ChannelInNewsLocalChanges), the ones in these updates and in responses to requests
@@ -89,7 +89,7 @@ func _internal_joinChannel(account: Account, peerId: PeerId, hash: String?, forN
                 let _ = _internal_requestRecommendedChannels(account: account, peerId: peerId, forceUpdate: true).startStandalone()
             }
 
-            let channels = updates.chats.compactMap { parseTelegramGroupOrChannel(chat: $0) }.compactMap(apiInputChannel)
+            let channels = updates.chats.compactMap { parsePhnogramGroupOrChannel(chat: $0) }.compactMap(apiInputChannel)
 
             if let inputChannel = channels.first {
                 return account.network.request(Api.functions.channels.getParticipant(channel: inputChannel, participant: .inputPeerSelf))

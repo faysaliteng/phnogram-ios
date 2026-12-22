@@ -354,7 +354,7 @@ public func peerAllowedReactionListController(
     let _ = dismissImpl
     
     let actionsDisposable = DisposableSet()
-    actionsDisposable.add((combineLatest(context.engine.data.get(TelegramEngine.EngineData.Item.Peer.AllowedReactions(id: peerId)), context.engine.stickers.availableReactions() |> take(1))
+    actionsDisposable.add((combineLatest(context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.AllowedReactions(id: peerId)), context.engine.stickers.availableReactions() |> take(1))
     |> deliverOnMainQueue).start(next: { allowedReactions, availableReactions in
         updateState { state in
             var state = state
@@ -505,8 +505,8 @@ public func peerAllowedReactionListController(
     controller.willDisappear = { _ in
         let _ = (combineLatest(
             context.engine.data.get(
-                TelegramEngine.EngineData.Item.Peer.Peer(id: peerId),
-                TelegramEngine.EngineData.Item.Peer.AllowedReactions(id: peerId)
+                PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId),
+                PhnogramEngine.EngineData.Item.Peer.AllowedReactions(id: peerId)
             ),
             context.engine.stickers.availableReactions() |> take(1)
         )

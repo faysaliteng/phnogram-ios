@@ -556,7 +556,7 @@ class MetalVideoRenderingContext {
             return nil
         }
 
-        guard let defaultLibrary = telegramCallsUIMetalLibrary(device: self.device) else {
+        guard let defaultLibrary = phnogramCallsUIMetalLibrary(device: self.device) else {
             return nil
         }
 

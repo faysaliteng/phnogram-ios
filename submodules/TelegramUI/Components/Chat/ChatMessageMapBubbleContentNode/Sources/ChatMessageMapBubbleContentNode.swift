@@ -29,7 +29,7 @@ public class ChatMessageMapBubbleContentNode: ChatMessageBubbleContentNode {
     private var bubblelessOutlineNode: ASDisplayNode?
     private var liveTextNode: ChatMessageLiveLocationTextNode?
     
-    private var media: TelegramMediaMap?
+    private var media: PhnogramMediaMap?
     
     private var timeoutTimer: (SwiftSignalKit.Timer, Int32)?
     
@@ -79,19 +79,19 @@ public class ChatMessageMapBubbleContentNode: ChatMessageBubbleContentNode {
         let previousMedia = self.media
         
         return { [weak self] item, layoutConstants, preparePosition, _, constrainedSize, _ in
-            var selectedMedia: TelegramMediaMap?
+            var selectedMedia: PhnogramMediaMap?
             var activeLiveBroadcastingTimeout: Int32?
             for media in item.message.media {
-                if let telegramMap = media as? TelegramMediaMap {
-                    selectedMedia = telegramMap
-                    if let liveBroadcastingTimeout = telegramMap.liveBroadcastingTimeout {
+                if let phnogramMap = media as? PhnogramMediaMap {
+                    selectedMedia = phnogramMap
+                    if let liveBroadcastingTimeout = phnogramMap.liveBroadcastingTimeout {
                         let timestamp = Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970)
                         if item.message.timestamp != scheduleWhenOnlineTimestamp && (liveBroadcastingTimeout == liveLocationIndefinitePeriod || item.message.timestamp + liveBroadcastingTimeout > timestamp) {
                             activeLiveBroadcastingTimeout = liveBroadcastingTimeout
                         }
                     }
-                } else if let poll = media as? TelegramMediaPoll, let telegramMap = poll.attachedMedia as? TelegramMediaMap {
-                    selectedMedia = telegramMap
+                } else if let poll = media as? PhnogramMediaPoll, let phnogramMap = poll.attachedMedia as? PhnogramMediaMap {
+                    selectedMedia = phnogramMap
                 }
             }
             
@@ -222,7 +222,7 @@ public class ChatMessageMapBubbleContentNode: ChatMessageBubbleContentNode {
                     } else if let attribute = attribute as? ViewCountMessageAttribute {
                         viewCount = attribute.count
                     } else if let attribute = attribute as? ReplyThreadMessageAttribute, case .peer = item.chatLocation {
-                        if let channel = item.message.peers[item.message.id.peerId] as? TelegramChannel, case .group = channel.info {
+                        if let channel = item.message.peers[item.message.id.peerId] as? PhnogramChannel, case .group = channel.info {
                             dateReplies = Int(attribute.count)
                         }
                     } else if let attribute = attribute as? PaidStarsMessageAttribute, item.message.id.peerId.namespace == Namespaces.Peer.CloudChannel {

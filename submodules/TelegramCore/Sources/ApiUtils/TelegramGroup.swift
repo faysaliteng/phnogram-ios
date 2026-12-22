@@ -6,7 +6,7 @@ import Postbox
 private final class LinkHelperClass: NSObject {
 }
 
-public extension TelegramGroup {
+public extension PhnogramGroup {
     enum Permission {
         case sendSomething
         case manageWelcomeMessages
@@ -22,7 +22,7 @@ public extension TelegramGroup {
                 break
             }
             
-            let flags: TelegramChatBannedRightsFlags = [
+            let flags: PhnogramChatBannedRightsFlags = [
                 .banSendText,
                 .banSendInstantVideos,
                 .banSendVoice,
@@ -50,7 +50,7 @@ public extension TelegramGroup {
         }
     }
     
-    func hasBannedPermission(_ rights: TelegramChatBannedRightsFlags) -> Bool {
+    func hasBannedPermission(_ rights: PhnogramChatBannedRightsFlags) -> Bool {
         switch self.role {
         case .creator, .admin:
             return false

@@ -20,8 +20,8 @@ public func peerMessageAllowedReactions(context: AccountContext, message: Engine
     
     return combineLatest(
         context.engine.data.get(
-            TelegramEngine.EngineData.Item.Peer.Peer(id: message.id.peerId),
-            TelegramEngine.EngineData.Item.Peer.ReactionSettings(id: message.id.peerId)
+            PhnogramEngine.EngineData.Item.Peer.Peer(id: message.id.peerId),
+            PhnogramEngine.EngineData.Item.Peer.ReactionSettings(id: message.id.peerId)
         ),
         context.engine.stickers.availableReactions() |> take(1)
     )
@@ -79,8 +79,8 @@ public func peerMessageAllowedReactions(context: AccountContext, message: Engine
 }
 
 public func tagMessageReactions(context: AccountContext, subPeerId: EnginePeer.Id?) -> Signal<[ReactionItem], NoError> {
-    let topTags: Signal<([MessageReaction.Reaction], [Int64: TelegramMediaFile]), NoError> = context.engine.data.get(TelegramEngine.EngineData.Item.Messages.SavedMessageTagStats(peerId: context.account.peerId, threadId: subPeerId?.toInt64()))
-    |> mapToSignal { tagStats -> Signal<([MessageReaction.Reaction], [Int64: TelegramMediaFile]), NoError> in
+    let topTags: Signal<([MessageReaction.Reaction], [Int64: PhnogramMediaFile]), NoError> = context.engine.data.get(PhnogramEngine.EngineData.Item.Messages.SavedMessageTagStats(peerId: context.account.peerId, threadId: subPeerId?.toInt64()))
+    |> mapToSignal { tagStats -> Signal<([MessageReaction.Reaction], [Int64: PhnogramMediaFile]), NoError> in
         let reactions = tagStats.sorted(by: { lhs, rhs in
             if lhs.value != rhs.value {
                 return lhs.value > rhs.value
@@ -98,14 +98,14 @@ public func tagMessageReactions(context: AccountContext, subPeerId: EnginePeer.I
         }
         
         return context.engine.stickers.resolveInlineStickersLocal(fileIds: customFileIds)
-        |> map { files -> ([MessageReaction.Reaction], [Int64: TelegramMediaFile]) in
+        |> map { files -> ([MessageReaction.Reaction], [Int64: PhnogramMediaFile]) in
             return (reactions, files)
         }
     }
     
     return combineLatest(
         context.engine.stickers.availableReactions(),
-        context.engine.data.subscribe(TelegramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudDefaultTagReactions)),
+        context.engine.data.subscribe(PhnogramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudDefaultTagReactions)),
         topTags
     )
     |> take(1)
@@ -152,7 +152,7 @@ public func tagMessageReactions(context: AccountContext, subPeerId: EnginePeer.I
                 }
                 existingIds.insert(.custom(file.fileId.id))
                 
-                let itemFile = TelegramMediaFile.Accessor(file)
+                let itemFile = PhnogramMediaFile.Accessor(file)
                 result.append(ReactionItem(
                     reaction: ReactionItem.Reaction(rawValue: .custom(file.fileId.id)),
                     appearAnimation: itemFile,
@@ -271,15 +271,15 @@ public func topMessageReactions(context: AccountContext, message: EngineRawMessa
         }
     }
     
-    let topReactions = context.engine.data.subscribe(TelegramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudTopReactions))
+    let topReactions = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudTopReactions))
     |> map { items -> [RecentReactionItem] in
         return items.compactMap { item -> RecentReactionItem? in
             return item.contents.get(RecentReactionItem.self)
         }
     }
     
-    let allowedReactionsWithFiles: Signal<(reactions: AllowedReactions, files: [Int64: TelegramMediaFile], areStarsEnabled: Bool)?, NoError> = peerMessageAllowedReactions(context: context, message: message, ignoreDefault: ignoreDefault)
-    |> mapToSignal { allowedReactions, areStarsEnabled -> Signal<(reactions: AllowedReactions, files: [Int64: TelegramMediaFile], areStarsEnabled: Bool)?, NoError> in
+    let allowedReactionsWithFiles: Signal<(reactions: AllowedReactions, files: [Int64: PhnogramMediaFile], areStarsEnabled: Bool)?, NoError> = peerMessageAllowedReactions(context: context, message: message, ignoreDefault: ignoreDefault)
+    |> mapToSignal { allowedReactions, areStarsEnabled -> Signal<(reactions: AllowedReactions, files: [Int64: PhnogramMediaFile], areStarsEnabled: Bool)?, NoError> in
         guard let allowedReactions = allowedReactions else {
             return .single(nil)
         }
@@ -295,7 +295,7 @@ public func topMessageReactions(context: AccountContext, message: EngineRawMessa
                     return nil
                 }
             })
-            |> map { files -> (reactions: AllowedReactions, files: [Int64: TelegramMediaFile], areStarsEnabled: Bool) in
+            |> map { files -> (reactions: AllowedReactions, files: [Int64: PhnogramMediaFile], areStarsEnabled: Bool) in
                 return (.set(reactions), files, areStarsEnabled)
             }
         } else {
@@ -434,7 +434,7 @@ public func topMessageReactions(context: AccountContext, message: EngineRawMessa
                     break
                 case let .custom(fileId):
                     if let file = allowedReactionsAndFiles.files[fileId] {
-                        let file = TelegramMediaFile.Accessor(file)
+                        let file = PhnogramMediaFile.Accessor(file)
                         result.append(ReactionItem(
                             reaction: ReactionItem.Reaction(rawValue: .custom(file.fileId.id)),
                             appearAnimation: file,

@@ -7,12 +7,12 @@ import MtProtoKit
 public enum AddGroupMemberError {
     case generic
     case groupFull
-    case privacy(TelegramInvitePeersResult?)
+    case privacy(PhnogramInvitePeersResult?)
     case notMutualContact
     case tooManyChannels
 }
 
-public final class TelegramForbiddenInvitePeer: Equatable {
+public final class PhnogramForbiddenInvitePeer: Equatable {
     public let peer: EnginePeer
     public let canInviteWithPremium: Bool
     public let premiumRequiredToContact: Bool
@@ -23,7 +23,7 @@ public final class TelegramForbiddenInvitePeer: Equatable {
         self.premiumRequiredToContact = premiumRequiredToContact
     }
     
-    public static func ==(lhs: TelegramForbiddenInvitePeer, rhs: TelegramForbiddenInvitePeer) -> Bool {
+    public static func ==(lhs: PhnogramForbiddenInvitePeer, rhs: PhnogramForbiddenInvitePeer) -> Bool {
         if lhs === rhs {
             return true
         }
@@ -40,10 +40,10 @@ public final class TelegramForbiddenInvitePeer: Equatable {
     }
 }
 
-public final class TelegramInvitePeersResult {
-    public let forbiddenPeers: [TelegramForbiddenInvitePeer]
+public final class PhnogramInvitePeersResult {
+    public let forbiddenPeers: [PhnogramForbiddenInvitePeer]
     
-    public init(forbiddenPeers: [TelegramForbiddenInvitePeer]) {
+    public init(forbiddenPeers: [PhnogramForbiddenInvitePeer]) {
         self.forbiddenPeers = forbiddenPeers
     }
 }
@@ -51,7 +51,7 @@ public final class TelegramInvitePeersResult {
 func _internal_addGroupMember(account: Account, peerId: PeerId, memberId: PeerId) -> Signal<Void, AddGroupMemberError> {
     return account.postbox.transaction { transaction -> Signal<Void, AddGroupMemberError> in
         if let peer = transaction.getPeer(peerId), let memberPeer = transaction.getPeer(memberId), let inputUser = apiInputUser(memberPeer) {
-            if let group = peer as? TelegramGroup {
+            if let group = peer as? PhnogramGroup {
                 return account.network.request(Api.functions.messages.addChatUser(chatId: group.id.id._internalGetInt64Value(), userId: inputUser, fwdLimit: 100))
                 |> `catch` { error -> Signal<Api.messages.InvitedUsers, AddGroupMemberError> in
                     switch error.errorDescription {
@@ -79,7 +79,7 @@ func _internal_addGroupMember(account: Account, peerId: PeerId, memberId: PeerId
                     
                     account.stateManager.addUpdates(updatesValue)
                     
-                    return account.postbox.transaction { transaction -> TelegramInvitePeersResult in
+                    return account.postbox.transaction { transaction -> PhnogramInvitePeersResult in
                         if let message = updatesValue.messages.first, let timestamp = message.timestamp {
                             transaction.updatePeerCachedData(peerIds: Set([peerId]), update: { _, cachedData -> CachedPeerData? in
                                 if let cachedData = cachedData as? CachedGroupData, let participants = cachedData.participants {
@@ -101,14 +101,14 @@ func _internal_addGroupMember(account: Account, peerId: PeerId, memberId: PeerId
                             })
                         }
                                                 
-                        let result = TelegramInvitePeersResult(forbiddenPeers: missingInviteesValue.compactMap { invitee -> TelegramForbiddenInvitePeer? in
+                        let result = PhnogramInvitePeersResult(forbiddenPeers: missingInviteesValue.compactMap { invitee -> PhnogramForbiddenInvitePeer? in
                             switch invitee {
                             case let .missingInvitee(missingInviteeData):
                                 let (flags, userId) = (missingInviteeData.flags, missingInviteeData.userId)
                                 guard let peer = transaction.getPeer(PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(userId))) else {
                                     return nil
                                 }
-                                return TelegramForbiddenInvitePeer(
+                                return PhnogramForbiddenInvitePeer(
                                     peer: EnginePeer(peer),
                                     canInviteWithPremium: (flags & (1 << 0)) != 0,
                                     premiumRequiredToContact: (flags & (1 << 1)) != 0
@@ -140,7 +140,7 @@ func _internal_addGroupMember(account: Account, peerId: PeerId, memberId: PeerId
 
 public enum AddChannelMemberError {
     case generic
-    case restricted(TelegramForbiddenInvitePeer?)
+    case restricted(PhnogramForbiddenInvitePeer?)
     case notMutualContact
     case limitExceeded
     case tooMuchJoined
@@ -157,7 +157,7 @@ func _internal_addChannelMember(account: Account, peerId: PeerId, memberId: Peer
     |> mapToSignal { currentParticipant -> Signal<(ChannelParticipant?, RenderedChannelParticipant), AddChannelMemberError> in
         return account.postbox.transaction { transaction -> Signal<(ChannelParticipant?, RenderedChannelParticipant), AddChannelMemberError> in
             if let peer = transaction.getPeer(peerId), let memberPeer = transaction.getPeer(memberId), let inputUser = apiInputUser(memberPeer) {
-                if let channel = peer as? TelegramChannel, let inputChannel = apiInputChannel(channel) {
+                if let channel = peer as? PhnogramChannel, let inputChannel = apiInputChannel(channel) {
                     let updatedParticipant: ChannelParticipant
                     if let currentParticipant = currentParticipant, case let .member(_, invitedAt, adminInfo, _, rank, subscriptionUntilDate) = currentParticipant {
                         updatedParticipant = ChannelParticipant.member(id: memberId, invitedAt: invitedAt, adminInfo: adminInfo, banInfo: nil, rank: rank, subscriptionUntilDate: subscriptionUntilDate)
@@ -196,7 +196,7 @@ func _internal_addChannelMember(account: Account, peerId: PeerId, memberId: Peer
                                 let flags = missingInviteeData.flags
                                 let _ = _internal_updateIsPremiumRequiredToContact(account: account, peerIds: [memberPeer.id]).startStandalone()
 
-                                return .fail(.restricted(TelegramForbiddenInvitePeer(
+                                return .fail(.restricted(PhnogramForbiddenInvitePeer(
                                     peer: EnginePeer(memberPeer),
                                     canInviteWithPremium: (flags & (1 << 0)) != 0,
                                     premiumRequiredToContact: (flags & (1 << 1)) != 0
@@ -268,8 +268,8 @@ func _internal_addChannelMember(account: Account, peerId: PeerId, memberId: Peer
     }
 }
 
-func _internal_addChannelMembers(account: Account, peerId: PeerId, memberIds: [PeerId]) -> Signal<TelegramInvitePeersResult, AddChannelMemberError> {
-    let signal = account.postbox.transaction { transaction -> Signal<TelegramInvitePeersResult, AddChannelMemberError> in
+func _internal_addChannelMembers(account: Account, peerId: PeerId, memberIds: [PeerId]) -> Signal<PhnogramInvitePeersResult, AddChannelMemberError> {
+    let signal = account.postbox.transaction { transaction -> Signal<PhnogramInvitePeersResult, AddChannelMemberError> in
         var memberPeerIds: [PeerId:Peer] = [:]
         var inputUsers: [Api.InputUser] = []
         for memberId in memberIds {
@@ -281,8 +281,8 @@ func _internal_addChannelMembers(account: Account, peerId: PeerId, memberIds: [P
             }
         }
         
-        if let peer = transaction.getPeer(peerId), let channel = peer as? TelegramChannel, let inputChannel = apiInputChannel(channel) {
-            let signal: Signal<TelegramInvitePeersResult, AddChannelMemberError> = account.network.request(Api.functions.channels.inviteToChannel(channel: inputChannel, users: inputUsers))
+        if let peer = transaction.getPeer(peerId), let channel = peer as? PhnogramChannel, let inputChannel = apiInputChannel(channel) {
+            let signal: Signal<PhnogramInvitePeersResult, AddChannelMemberError> = account.network.request(Api.functions.channels.inviteToChannel(channel: inputChannel, users: inputUsers))
             |> mapError { error -> AddChannelMemberError in
                 switch error.errorDescription {
                    case "CHANNELS_TOO_MUCH":
@@ -299,7 +299,7 @@ func _internal_addChannelMembers(account: Account, peerId: PeerId, memberIds: [P
                         return .generic
                 }
             }
-            |> mapToQueue { result -> Signal<TelegramInvitePeersResult, AddChannelMemberError> in
+            |> mapToQueue { result -> Signal<PhnogramInvitePeersResult, AddChannelMemberError> in
                 let updatesValue: Api.Updates
                 let missingInviteesValue: [Api.MissingInvitee]
                 switch result {
@@ -312,15 +312,15 @@ func _internal_addChannelMembers(account: Account, peerId: PeerId, memberIds: [P
                 account.stateManager.addUpdates(updatesValue)
                 account.viewTracker.forceUpdateCachedPeerData(peerId: peerId)
                 
-                return account.postbox.transaction { transaction -> TelegramInvitePeersResult in
-                    let result = TelegramInvitePeersResult(forbiddenPeers: missingInviteesValue.compactMap { invitee -> TelegramForbiddenInvitePeer? in
+                return account.postbox.transaction { transaction -> PhnogramInvitePeersResult in
+                    let result = PhnogramInvitePeersResult(forbiddenPeers: missingInviteesValue.compactMap { invitee -> PhnogramForbiddenInvitePeer? in
                         switch invitee {
                         case let .missingInvitee(missingInviteeData):
                             let (flags, userId) = (missingInviteeData.flags, missingInviteeData.userId)
                             guard let peer = transaction.getPeer(PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(userId))) else {
                                 return nil
                             }
-                            return TelegramForbiddenInvitePeer(
+                            return PhnogramForbiddenInvitePeer(
                                 peer: EnginePeer(peer),
                                 canInviteWithPremium: (flags & (1 << 0)) != 0,
                                 premiumRequiredToContact: (flags & (1 << 1)) != 0
@@ -431,7 +431,7 @@ func _internal_createBot(account: Account, name: String, username: String, manag
         }
         |> mapToSignal { apiUser -> Signal<EnginePeer, CreateBotError> in
             return account.postbox.transaction { transaction -> EnginePeer in
-                let user = TelegramUser(user: apiUser)
+                let user = PhnogramUser(user: apiUser)
                 updatePeers(transaction: transaction, accountPeerId: account.peerId, peers: AccumulatedPeers(transaction: transaction, chats: [], users: [apiUser]))
                 return EnginePeer(user)
             }

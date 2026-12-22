@@ -74,7 +74,7 @@ public final class PeerInfoNavigationItems {
             navigationItem.setLeftBarButton(left, animated: animated)
         }
 
-        // Telegram's bar draws `rightBarButtonItems[0]` leftmost, the order the profile lists its buttons in.
+        // Phnogram's bar draws `rightBarButtonItems[0]` leftmost, the order the profile lists its buttons in.
         let right = set.right.compactMap { self.item(for: $0, resources: resources) }
         let current = navigationItem.rightBarButtonItems ?? []
         if current.count != right.count || zip(current, right).contains(where: { $0 !== $1 }) {

@@ -20,13 +20,13 @@ struct NewsFeedMessages {
     var messages: [EngineMessage.Id: EngineMessage]
 }
 
-func newsFeedMessages(engine: TelegramEngine, ids: Signal<[EngineMessage.Id], NoError>) -> Signal<NewsFeedMessages, NoError> {
+func newsFeedMessages(engine: PhnogramEngine, ids: Signal<[EngineMessage.Id], NoError>) -> Signal<NewsFeedMessages, NoError> {
     return ids
     |> distinctUntilChanged
     |> mapToSignal { ids -> Signal<NewsFeedMessages, NoError> in
         // One view for all the feed's messages, not one per message: the feed's own queue is the main queue, and a
         // key per message made each load-more's subscribe grow with the feed's length.
-        return engine.data.subscribe(TelegramEngine.EngineData.Item.Messages.Messages(ids: Set(ids)))
+        return engine.data.subscribe(PhnogramEngine.EngineData.Item.Messages.Messages(ids: Set(ids)))
         |> map { messages -> NewsFeedMessages in
             return NewsFeedMessages(ids: ids, messages: messages)
         }

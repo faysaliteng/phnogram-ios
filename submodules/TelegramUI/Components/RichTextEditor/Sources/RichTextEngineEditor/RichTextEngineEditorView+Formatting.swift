@@ -4,7 +4,7 @@ import RichTextInputDecHost
 import RichTextInputDecUpstream
 
 /// Inline formatting (R3). The engine owns a native trait model
-/// (`IDInlineTextTraits` / `IDInlineTextTraitState`, `include/IDInlineTextFormatting.h`) — Telegram's
+/// (`IDInlineTextTraits` / `IDInlineTextTraitState`, `include/IDInlineTextFormatting.h`) — Phnogram's
 /// job here is to name the traits and forward, never to reimplement toggling or state tracking of
 /// its own. `currentInlineTraits()` in particular must read back `stateForInlineTextTrait:` and
 /// report exactly that: the engine's own answer, not a re-derivation from attributed-string
@@ -12,7 +12,7 @@ import RichTextInputDecUpstream
 ///
 /// The engine's own state is TRI-state (`off`/`on`/`mixed` — a selection can genuinely span both
 /// bold and non-bold text). `InlineTraitState` below mirrors those three cases and no more. Do NOT
-/// collapse this to `Bool` here: Telegram's public `EditorState.bold` is a `Bool` and will have to
+/// collapse this to `Bool` here: Phnogram's public `EditorState.bold` is a `Bool` and will have to
 /// collapse the `mixed` case somewhere, but that collapse is Task 9's decision to make deliberately
 /// at the public boundary — not something to bake in three layers down where it becomes silent and
 /// untestable in isolation. Whoever implements `currentState()` at that boundary owns choosing (and

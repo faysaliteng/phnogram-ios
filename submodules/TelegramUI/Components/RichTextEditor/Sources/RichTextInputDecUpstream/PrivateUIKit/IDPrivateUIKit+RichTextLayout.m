@@ -5,7 +5,7 @@
 #import "IDPrivateUIKit+RichTextLayout.h"
 
 #import "IDUIKitRuntimeContract.h"
-// telegram-ios DEVIATION 5 (see PROVENANCE.md) — for the pristine contract manifest.
+// phnogram-ios DEVIATION 5 (see PROVENANCE.md) — for the pristine contract manifest.
 #import "RichTextInputDecUpstreamPristineManifest.h"
 #import "IDPrivateUIKit.h"
 #import "IDRichTextSelectionRect.h"
@@ -36,7 +36,7 @@ IDPrivateRichInputControllerContract(void) {
         NSData *data = URL == nil
             ? nil
             : [NSData dataWithContentsOfURL:URL];
-        // telegram-ios DEVIATION 5 (see PROVENANCE.md), site 1 of 2. ONE LINE, PURELY ADDITIVE, and
+        // phnogram-ios DEVIATION 5 (see PROVENANCE.md), site 1 of 2. ONE LINE, PURELY ADDITIVE, and
         // placed at the DATA level on purpose: upstream's resource lookup above runs first and wins
         // wherever the JSON is present, and everything below — the parse, the error handling, the
         // @throw — is upstream's, unchanged, operating on upstream's own bytes.

@@ -9,10 +9,10 @@
 #import <UIKit/UIKit.h>
 
 //! Project version number for TelegramApi.
-FOUNDATION_EXPORT double TelegramApiVersionNumber;
+FOUNDATION_EXPORT double PhnogramApiVersionNumber;
 
 //! Project version string for TelegramApi.
-FOUNDATION_EXPORT const unsigned char TelegramApiVersionString[];
+FOUNDATION_EXPORT const unsigned char PhnogramApiVersionString[];
 
 // In this header, you should import all the public headers of your framework using statements like #import <TelegramApi/PublicHeader.h>
 

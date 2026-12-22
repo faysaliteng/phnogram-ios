@@ -35,7 +35,7 @@ import RichTextEditorMessageConversion
 /// unresolvable emoji degrades to plain text and an unresolvable medium is dropped (see the type doc).
 public func chatInputContent(
     fromDocument document: Document,
-    resolveEmoji: (EmojiRef) -> (fileId: Int64, file: TelegramMediaFile?)?,
+    resolveEmoji: (EmojiRef) -> (fileId: Int64, file: PhnogramMediaFile?)?,
     resolveMedia: (String) -> EngineMedia?
 ) -> ChatInputContent {
     var blocks: [ChatInputBlock] = []
@@ -196,7 +196,7 @@ private func chatInputTableVerticalAlignment(fromCore alignment: VerticalAlignme
 
 private func chatInputTable(
     fromTable table: TableBlock,
-    resolveEmoji: (EmojiRef) -> (fileId: Int64, file: TelegramMediaFile?)?
+    resolveEmoji: (EmojiRef) -> (fileId: Int64, file: PhnogramMediaFile?)?
 ) -> ChatInputTable {
     let columns = table.columns.map { column in
         ChatInputColumnSpec(width: column.width)
@@ -266,7 +266,7 @@ private func cellRuns(fromBlocks blocks: [Block]) -> [TextRun] {
 
 private func chatInputRuns(
     fromRuns runs: [TextRun],
-    resolveEmoji: (EmojiRef) -> (fileId: Int64, file: TelegramMediaFile?)?
+    resolveEmoji: (EmojiRef) -> (fileId: Int64, file: PhnogramMediaFile?)?
 ) -> [ChatInputRun] {
     return runs.map { run in
         let attributes = chatInputInlineAttributes(fromCharacterAttributes: run.attributes, resolveEmoji: resolveEmoji)
@@ -291,7 +291,7 @@ private func chatInputRuns(
 
 private func chatInputInlineAttributes(
     fromCharacterAttributes attributes: CharacterAttributes,
-    resolveEmoji: (EmojiRef) -> (fileId: Int64, file: TelegramMediaFile?)?
+    resolveEmoji: (EmojiRef) -> (fileId: Int64, file: PhnogramMediaFile?)?
 ) -> ChatInputInlineAttributes {
     // The entity slot is mutually exclusive (one of mention/url/date/customEmoji). Prefer the emoji over a
     // link when a run improbably carries both — matching `ComposerDocumentBridge`, which short-circuits on
@@ -330,7 +330,7 @@ private func chatInputInlineAttributes(
 /// `.blockQuote` is the sole quote path (Task 16b).
 public func document(
     fromChatInputContent content: ChatInputContent,
-    registerEmoji: (Int64, TelegramMediaFile?) -> EmojiRef,
+    registerEmoji: (Int64, PhnogramMediaFile?) -> EmojiRef,
     registerMedia: (EngineMedia) -> String
 ) -> Document {
     var blocks: [Block] = []
@@ -343,7 +343,7 @@ public func document(
 /// One chat-input block maps to one or more editor blocks.
 private func documentBlocks(
     fromChatInputBlock block: ChatInputBlock,
-    registerEmoji: (Int64, TelegramMediaFile?) -> EmojiRef,
+    registerEmoji: (Int64, PhnogramMediaFile?) -> EmojiRef,
     registerMedia: (EngineMedia) -> String
 ) -> [Block] {
     switch block {
@@ -490,7 +490,7 @@ private func verticalAlignment(fromChatInput alignment: ChatInputTableVerticalAl
 
 private func tableBlock(
     fromChatInputTable table: ChatInputTable,
-    registerEmoji: (Int64, TelegramMediaFile?) -> EmojiRef
+    registerEmoji: (Int64, PhnogramMediaFile?) -> EmojiRef
 ) -> TableBlock {
     let columns = table.columns.map { column in
         ColumnSpec(width: column.width)
@@ -521,7 +521,7 @@ private func tableBlock(
 
 private func runs(
     fromChatInputRuns runs: [ChatInputRun],
-    registerEmoji: (Int64, TelegramMediaFile?) -> EmojiRef
+    registerEmoji: (Int64, PhnogramMediaFile?) -> EmojiRef
 ) -> [TextRun] {
     return runs.flatMap { run -> [TextRun] in
         // ONE custom emoji per character. A custom-emoji run whose text holds several emoji — two adjacent
@@ -578,7 +578,7 @@ private func atomOccurrences(inRunText text: String, formula: String?) -> Int {
 
 private func characterAttributes(
     fromChatInputInlineAttributes attributes: ChatInputInlineAttributes,
-    registerEmoji: (Int64, TelegramMediaFile?) -> EmojiRef
+    registerEmoji: (Int64, PhnogramMediaFile?) -> EmojiRef
 ) -> CharacterAttributes {
     var result = CharacterAttributes.plain
     result.bold = attributes.bold

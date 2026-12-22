@@ -15,13 +15,13 @@ public enum ChatMessageCopyLinkKind: Equatable {
 /// out for a reply thread's head message and a migrated group's message, which depend on the chat it
 /// is shown in rather than on the message.
 public func chatMessageCopyLinkKind(message: EngineRawMessage) -> ChatMessageCopyLinkKind? {
-    guard message.id.namespace == Namespaces.Message.Cloud, let channel = message.peers[message.id.peerId] as? TelegramChannel, !(message.media.first is TelegramMediaAction) else {
+    guard message.id.namespace == Namespaces.Message.Cloud, let channel = message.peers[message.id.peerId] as? PhnogramChannel, !(message.media.first is PhnogramMediaAction) else {
         return nil
     }
     if channel.isMonoForum {
         // The admin check every direct-messages surface uses: the main channel is the chat's associated
         // peer, so it is among the message's peers.
-        guard let mainChannelId = channel.linkedMonoforumId, let mainChannel = message.peers[mainChannelId] as? TelegramChannel, mainChannel.hasPermission(.manageDirect) else {
+        guard let mainChannelId = channel.linkedMonoforumId, let mainChannel = message.peers[mainChannelId] as? PhnogramChannel, mainChannel.hasPermission(.manageDirect) else {
             return nil
         }
         return .directMessages

@@ -22,14 +22,14 @@ func chatSideListKindForChatPresentationInterfaceState(_ state: ChatPresentation
     var isMonoforum = false
     var isAdminMonoforum = false
     var isSidebarBot = false
-    if let channel = peer as? TelegramChannel {
+    if let channel = peer as? PhnogramChannel {
         isForum = channel.isForum
         isSidebarForum = channel.isForum && state.viewForumAsMessages && channel.flags.contains(.displayForumAsSidebar)
         isMonoforum = channel.isMonoForum
-        if channel.isMonoForum, let linkedMonoforumId = channel.linkedMonoforumId, let mainChannel = state.renderedPeer?.peers[linkedMonoforumId] as? TelegramChannel, mainChannel.hasPermission(.manageDirect) {
+        if channel.isMonoForum, let linkedMonoforumId = channel.linkedMonoforumId, let mainChannel = state.renderedPeer?.peers[linkedMonoforumId] as? PhnogramChannel, mainChannel.hasPermission(.manageDirect) {
             isAdminMonoforum = true
         }
-    } else if let user = peer as? TelegramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasForum), botInfo.flags.contains(.displayForumAsSidebar) {
+    } else if let user = peer as? PhnogramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasForum), botInfo.flags.contains(.displayForumAsSidebar) {
         isSidebarBot = true
     }
     // Saved Messages without sub-chats has nothing to list; a sub-chat always has at least itself.

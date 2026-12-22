@@ -26,7 +26,7 @@ func _internal_availableGroupsForChannelDiscussion(accountPeerId: PeerId, postbo
         
         return postbox.transaction { transaction -> [Peer] in
             let parsedPeers = AccumulatedPeers(transaction: transaction, chats: chats, users: [])
-            let peers = chats.compactMap(parseTelegramGroupOrChannel)
+            let peers = chats.compactMap(parsePhnogramGroupOrChannel)
             updatePeers(transaction: transaction, accountPeerId: accountPeerId, peers: parsedPeers)
             
             return peers

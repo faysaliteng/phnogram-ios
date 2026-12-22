@@ -14,7 +14,7 @@ final class ChatListMarkReadTests: StateSyncTestCase {
     private let channel = StateSyncFixture.channelPeerId(400)
     private let user = StateSyncFixture.userPeerId(401)
 
-    private func seedChannel(participationStatus: TelegramChannelParticipationStatus = .member) {
+    private func seedChannel(participationStatus: PhnogramChannelParticipationStatus = .member) {
         self.fixture.seedChannel(StateSyncFixture.makeChannel(id: self.channel, accessHash: 1, title: "SPL", participationStatus: participationStatus), state: ChannelState(pts: 50, invalidatedPts: nil, synchronizedUntilMessageId: nil))
         self.fixture.seedChat(peerId: self.channel)
     }

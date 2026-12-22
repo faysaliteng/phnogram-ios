@@ -127,20 +127,20 @@ final class ChatMediaSendLegacySplitTests: XCTestCase {
         return self.plainValues().withUpdatedCrop(rect: CGRect(x: 10.0, y: 10.0, width: 2000.0, height: 2000.0), rotation: 0.0, orientation: nil, mirroring: false, perspective: .zero)
     }
 
-    private func stickerFile(_ id: Int64, animated: Bool) -> TelegramMediaFile {
-        return TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: id), partialReference: nil, resource: LocalFileMediaResource(fileId: id), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: animated ? "application/x-tgsticker" : "image/webp", size: nil, attributes: [.FileName(fileName: "sticker.tgs")], alternativeRepresentations: [])
+    private func stickerFile(_ id: Int64, animated: Bool) -> PhnogramMediaFile {
+        return PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: id), partialReference: nil, resource: LocalFileMediaResource(fileId: id), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: animated ? "application/x-tgsticker" : "image/webp", size: nil, attributes: [.FileName(fileName: "sticker.tgs")], alternativeRepresentations: [])
     }
 
     private func photo(_ id: String) -> MediaPickerChatMediaSendSource {
         return .photo(identifier: id, pixelSize: self.photoSize, thumbnail: nil)
     }
 
-    private func legacyVideoFile(animated: Bool = false) -> TelegramMediaFile {
-        var attributes: [TelegramMediaFileAttribute] = [.Video(duration: 3.0, size: PixelDimensions(width: 640, height: 360), flags: [.supportsStreaming], preloadSize: nil, coverTime: nil, videoCodec: nil)]
+    private func legacyVideoFile(animated: Bool = false) -> PhnogramMediaFile {
+        var attributes: [PhnogramMediaFileAttribute] = [.Video(duration: 3.0, size: PixelDimensions(width: 640, height: 360), flags: [.supportsStreaming], preloadSize: nil, coverTime: nil, videoCodec: nil)]
         if animated {
             attributes.append(.Animated)
         }
-        return TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: 42), partialReference: nil, resource: LocalFileMediaResource(fileId: 42), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "video/mp4", size: nil, attributes: attributes, alternativeRepresentations: [])
+        return PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: 42), partialReference: nil, resource: LocalFileMediaResource(fileId: 42), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "video/mp4", size: nil, attributes: attributes, alternativeRepresentations: [])
     }
 
     private func legacyMessage(media: EngineRawMedia, attributes: [EngineMessage.Attribute] = [], text: String = "") -> LegacyAssetPickerEnqueueMessage {
@@ -208,7 +208,7 @@ final class ChatMediaSendLegacySplitTests: XCTestCase {
         XCTAssertEqual(mediaPickerChatMediaSendFallback(selection: LegacySplitTestSelection(["captured-plain"]), editing: editing, store: store, assetFor: { sources[$0] }), .capturedVideo)
         XCTAssertEqual(mediaPickerChatMediaSendFallback(selection: LegacySplitTestSelection([]), editing: editing, store: store, assetFor: { sources[$0] }), .emptySelection)
 
-        let legacyImage = TelegramMediaImage(imageId: EngineMedia.Id(namespace: Namespaces.Media.LocalImage, id: 1), representations: [], immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [])
+        let legacyImage = PhnogramMediaImage(imageId: EngineMedia.Id(namespace: Namespaces.Media.LocalImage, id: 1), representations: [], immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [])
         let legacyVideo = self.legacyVideoFile()
         let legacyMedia: [String: ChatMediaSendLegacyMedia] = [
             "legacy": ChatMediaSendLegacyMedia(media: legacyImage, stickers: [], isAnimation: false),
@@ -266,9 +266,9 @@ final class ChatMediaSendLegacySplitTests: XCTestCase {
         XCTAssertEqual(texts, ["edited caption", "legacy caption", "", "", ""])
         XCTAssertTrue(medias[1] === legacyImage)
         XCTAssertTrue(medias[3] === legacyVideo)
-        let editedImage = try XCTUnwrap(medias[0] as? TelegramMediaImage)
+        let editedImage = try XCTUnwrap(medias[0] as? PhnogramMediaImage)
         XCTAssertFalse(editedImage === legacyImage)
-        let capturedFile = try XCTUnwrap(medias[2] as? TelegramMediaFile)
+        let capturedFile = try XCTUnwrap(medias[2] as? PhnogramMediaFile)
         XCTAssertNotNil((capturedFile.resource as? LocalFileVideoMediaResource)?.adjustments)
     }
 
@@ -343,7 +343,7 @@ final class ChatMediaSendLegacySplitTests: XCTestCase {
 
     func testLegacyMediaExtraction() throws {
         let sticker = self.stickerFile(5, animated: false)
-        let image = TelegramMediaImage(imageId: EngineMedia.Id(namespace: Namespaces.Media.LocalImage, id: 3), representations: [], immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [.hasStickers])
+        let image = PhnogramMediaImage(imageId: EngineMedia.Id(namespace: Namespaces.Media.LocalImage, id: 3), representations: [], immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [.hasStickers])
         let extracted = try XCTUnwrap(chatMediaSendLegacyMedia(messages: [self.legacyMessage(media: image, attributes: [EmbeddedMediaStickersMessageAttribute(files: [sticker]), AutoremoveTimeoutMessageAttribute(timeout: 10, countdownBeginTime: nil)], text: "caption")]))
         XCTAssertTrue(extracted.media === image)
         XCTAssertEqual(extracted.stickers.map { $0.fileId }, [sticker.fileId])
@@ -352,7 +352,7 @@ final class ChatMediaSendLegacySplitTests: XCTestCase {
         let animated = self.legacyVideoFile(animated: true)
         XCTAssertEqual(chatMediaSendLegacyMedia(messages: [self.legacyMessage(media: animated)])?.isAnimation, true)
 
-        let paid = TelegramMediaPaidContent(amount: 10, extendedMedia: [.full(media: animated)])
+        let paid = PhnogramMediaPaidContent(amount: 10, extendedMedia: [.full(media: animated)])
         let paidExtracted = try XCTUnwrap(chatMediaSendLegacyMedia(messages: [self.legacyMessage(media: paid)]))
         XCTAssertTrue(paidExtracted.media === animated)
 

@@ -21,7 +21,7 @@ import RichTextEditorCore
 ///
 /// The engine therefore flushes it itself, from `-[IDBlockTextView layoutSubviews]`
 /// (`id_flushSelectionDisplayUpdate`, upstream). That is pinned upstream against a real
-/// `UITextView`; this pins it through the Telegram host's own editor, which is the thing that
+/// `UITextView`; this pins it through the Phnogram host's own editor, which is the thing that
 /// regressed, and would catch a port that dropped it.
 ///
 /// **Nothing here may spin the run loop between the edit and the assertion.** One turn and the timer

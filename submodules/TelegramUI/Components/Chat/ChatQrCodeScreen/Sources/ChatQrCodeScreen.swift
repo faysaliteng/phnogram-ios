@@ -64,13 +64,13 @@ private func closeButtonImage(theme: PresentationTheme) -> UIImage? {
 private struct ThemeSettingsThemeEntry: Comparable, Identifiable {
     let index: Int
     let emoticon: String?
-    let emojiFile: TelegramMediaFile?
+    let emojiFile: PhnogramMediaFile?
     let themeReference: PresentationThemeReference?
     let nightMode: Bool
     var selected: Bool
     let theme: PresentationTheme
     let strings: PresentationStrings
-    let wallpaper: TelegramWallpaper?
+    let wallpaper: PhnogramWallpaper?
     let message: Bool
     
     var stableId: Int {
@@ -126,17 +126,17 @@ private class ThemeSettingsThemeIconItem: ListViewItem {
 
     let context: AccountContext
     let emoticon: String?
-    let emojiFile: TelegramMediaFile?
+    let emojiFile: PhnogramMediaFile?
     let themeReference: PresentationThemeReference?
     let nightMode: Bool
     let selected: Bool
     let theme: PresentationTheme
     let strings: PresentationStrings
-    let wallpaper: TelegramWallpaper?
+    let wallpaper: PhnogramWallpaper?
     let message: Bool
     let action: (String?) -> Void
     
-    public init(context: AccountContext, emoticon: String?, emojiFile: TelegramMediaFile?, themeReference: PresentationThemeReference?, nightMode: Bool, selected: Bool, theme: PresentationTheme, strings: PresentationStrings, wallpaper: TelegramWallpaper?, message: Bool, action: @escaping (String?) -> Void) {
+    public init(context: AccountContext, emoticon: String?, emojiFile: PhnogramMediaFile?, themeReference: PresentationThemeReference?, nightMode: Bool, selected: Bool, theme: PresentationTheme, strings: PresentationStrings, wallpaper: PhnogramWallpaper?, message: Bool, action: @escaping (String?) -> Void) {
         self.context = context
         self.emoticon = emoticon
         self.emojiFile = emojiFile
@@ -593,12 +593,12 @@ public final class ChatQrCodeScreenImpl: ViewController, ChatQrCodeScreen {
                 }
                 return result
             case let .messages(messages):
-                if let message = messages.first, let chatPeer = message.peers[message.id.peerId] as? TelegramChannel, message.id.namespace == Namespaces.Message.Cloud, let addressName = chatPeer.addressName, !addressName.isEmpty {
+                if let message = messages.first, let chatPeer = message.peers[message.id.peerId] as? PhnogramChannel, message.id.namespace == Namespaces.Message.Cloud, let addressName = chatPeer.addressName, !addressName.isEmpty {
                     return "t_me-\(addressName)-\(message.id.id)"
                 } else if let message = messages.first {
                     return "t_me-\(message.id.id)"
                 } else {
-                    return "telegram_message"
+                    return "phnogram_message"
                 }
             }
         }
@@ -783,7 +783,7 @@ private class ChatQrCodeScreenNode: ViewControllerTracingNode, ASScrollViewDeleg
     private var entries: [ThemeSettingsThemeEntry]?
     private var enqueuedTransitions: [ThemeSettingsThemeItemNodeTransition] = []
     private var initialized = false
-    private var themes: [TelegramTheme] = []
+    private var themes: [PhnogramTheme] = []
     
     let ready = Promise<Bool>()
     
@@ -952,7 +952,7 @@ private class ChatQrCodeScreenNode: ViewControllerTracingNode, ASScrollViewDeleg
         let sharedData = self.context.sharedContext.accountManager.sharedData(keys: [ApplicationSpecificSharedDataKeys.presentationThemeSettings])
         |> take(1)
         if case let .peer(peer, _, _) = controller.subject, peer.id != self.context.account.peerId {
-            let themeEmoticon = self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.ChatTheme(id: peer.id))
+            let themeEmoticon = self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.ChatTheme(id: peer.id))
             initiallySelectedEmoticon = combineLatest(themeEmoticon, sharedData)
             |> map { themeEmoticon, sharedData -> String in
                 let themeSettings: PresentationThemeSettings
@@ -998,7 +998,7 @@ private class ChatQrCodeScreenNode: ViewControllerTracingNode, ASScrollViewDeleg
                 
             var entries: [ThemeSettingsThemeEntry] = []
             
-            let defaultWallpaper: TelegramWallpaper?
+            let defaultWallpaper: PhnogramWallpaper?
             if isDarkAppearance {
                 let dayTheme = makeDefaultPresentationTheme(reference: .dayClassic, serviceBackgroundColor: nil)
                 defaultWallpaper = dayTheme.chat.defaultWallpaper.withUpdatedSettings(WallpaperSettings(blur: false, motion: false, colors: [0x00b3dd, 0x3b59f2, 0x358be2, 0xa434cf], intensity: -55, rotation: nil))
@@ -1013,7 +1013,7 @@ private class ChatQrCodeScreenNode: ViewControllerTracingNode, ASScrollViewDeleg
                 entries.append(ThemeSettingsThemeEntry(index: entries.count, emoticon: emoticon, emojiFile: animatedEmojiStickers[emoticon]?.first?.file._parse(), themeReference: .cloud(PresentationCloudTheme(theme: theme, resolvedWallpaper: nil, creatorAccountId: nil)), nightMode: isDarkAppearance, selected: selectedEmoticon == theme.emoticon, theme: presentationData.theme, strings: presentationData.strings, wallpaper: nil, message: isMessage))
             }
             
-            let wallpaper: TelegramWallpaper
+            let wallpaper: PhnogramWallpaper
             let previewTheme: PresentationTheme
             if selectedEmoticon == defaultEmoticon {
                 let presentationTheme = makeDefaultPresentationTheme(reference: isDarkAppearance ? .night : .dayClassic, serviceBackgroundColor: nil)
@@ -1068,9 +1068,9 @@ private class ChatQrCodeScreenNode: ViewControllerTracingNode, ASScrollViewDeleg
                         let path = accountManager.mediaBox.cachedRepresentationCompletePath(file.file.resource.id, representation: CachedPreparedPatternWallpaperRepresentation())
                         if !FileManager.default.fileExists(atPath: path) {
                             let accountFullSizeData = Signal<(Data?, Bool), NoError> { subscriber in
-                                let accountResource = TelegramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(file.file.resource), representation: CachedPreparedPatternWallpaperRepresentation(), complete: false, fetch: true)
+                                let accountResource = PhnogramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(file.file.resource), representation: CachedPreparedPatternWallpaperRepresentation(), complete: false, fetch: true)
                                 
-                                let fetchedFullSize = TelegramEngine(account: account).resources.fetch(reference: .media(media: .standalone(media: file.file), resource: file.file.resource), userLocation: .other, userContentType: MediaResourceUserContentType(file: file.file))
+                                let fetchedFullSize = PhnogramEngine(account: account).resources.fetch(reference: .media(media: .standalone(media: file.file), resource: file.file.resource), userLocation: .other, userContentType: MediaResourceUserContentType(file: file.file))
                                 let fetchedFullSizeDisposable = fetchedFullSize.start()
                                 let fullSizeDisposable = accountResource.start(next: { next in
                                     subscriber.putNext((next.availableSize == 0 ? nil : try? Data(contentsOf: URL(fileURLWithPath: next.path), options: []), next.isComplete))
@@ -1669,7 +1669,7 @@ private protocol ContentNode: ASDisplayNode {
     
     func generateImage(completion: @escaping (UIImage?) -> Void)
     func generateVideo(completion: @escaping (URL) -> Void)
-    func update(theme: PresentationTheme, wallpaper: TelegramWallpaper, isDarkAppearance: Bool, selectedEmoticon: String?)
+    func update(theme: PresentationTheme, wallpaper: PhnogramWallpaper, isDarkAppearance: Bool, selectedEmoticon: String?)
     func updateLayout(size: CGSize, topInset: CGFloat, bottomInset: CGFloat, transition: ContainedViewLayoutTransition)
     /// The side safe insets; content is centered in the band between them.
     var sideInsets: UIEdgeInsets { get set }
@@ -1704,7 +1704,7 @@ private class QrContentNode: ASDisplayNode, ContentNode {
     private let avatarNode: ImageNode
     private var qrCodeSize: Int?
         
-    private var currentParams: (PresentationTheme, TelegramWallpaper, Bool, String?)?
+    private var currentParams: (PresentationTheme, PhnogramWallpaper, Bool, String?)?
     private var validLayout: (CGSize, CGFloat, CGFloat)?
     
     private let _ready = Promise<Bool>()
@@ -2032,7 +2032,7 @@ private class QrContentNode: ASDisplayNode, ContentNode {
     func generateVideo(completion: @escaping(URL) -> Void) {
     }
         
-    func update(theme: PresentationTheme, wallpaper: TelegramWallpaper, isDarkAppearance: Bool, selectedEmoticon: String?) {
+    func update(theme: PresentationTheme, wallpaper: PhnogramWallpaper, isDarkAppearance: Bool, selectedEmoticon: String?) {
         self.currentParams = (theme, wallpaper, isDarkAppearance, selectedEmoticon)
         
         self.wallpaperBackgroundNode.update(wallpaper: wallpaper, animated: false)
@@ -2216,7 +2216,7 @@ private class MessageContentNode: ASDisplayNode, ContentNode {
     private let linkIconNode: ASImageNode
     private let linkTextNode: ImmediateTextNode
     
-    private var currentParams: (PresentationTheme, TelegramWallpaper, Bool, String?)?
+    private var currentParams: (PresentationTheme, PhnogramWallpaper, Bool, String?)?
     private var validLayout: (CGSize, CGFloat, CGFloat)?
     
     private let videoStatusDisposable = MetaDisposable()
@@ -2229,7 +2229,7 @@ private class MessageContentNode: ASDisplayNode, ContentNode {
     
     var hasVideo: Bool {
         if let message = self.messages.first, message.media.contains(where: { media in
-            if let file = media as? TelegramMediaFile, file.isVideo {
+            if let file = media as? PhnogramMediaFile, file.isVideo {
                 return true
             } else {
                 return false
@@ -2376,7 +2376,7 @@ private class MessageContentNode: ASDisplayNode, ContentNode {
     }
         
     func generateVideo(completion: @escaping(URL) -> Void) {
-        guard let message = self.messages.first, let media = message.media.first(where: { $0 is TelegramMediaFile }) as? TelegramMediaFile else {
+        guard let message = self.messages.first, let media = message.media.first(where: { $0 is PhnogramMediaFile }) as? PhnogramMediaFile else {
            return
         }
         
@@ -2393,7 +2393,7 @@ private class MessageContentNode: ASDisplayNode, ContentNode {
         })
     }
     
-    func update(theme: PresentationTheme, wallpaper: TelegramWallpaper, isDarkAppearance: Bool, selectedEmoticon: String?) {
+    func update(theme: PresentationTheme, wallpaper: PhnogramWallpaper, isDarkAppearance: Bool, selectedEmoticon: String?) {
         self.currentParams = (theme, wallpaper, isDarkAppearance, selectedEmoticon)
         
         self.wallpaperBackgroundNode.update(wallpaper: wallpaper, animated: false)
@@ -2443,7 +2443,7 @@ private class MessageContentNode: ASDisplayNode, ContentNode {
         let messageTheme = theme.chat.message.incoming
         
         let title: String
-        if let message = self.messages.first, let chatPeer = message.peers[message.id.peerId] as? TelegramChannel {
+        if let message = self.messages.first, let chatPeer = message.peers[message.id.peerId] as? PhnogramChannel {
             title = EnginePeer(chatPeer).displayTitle(strings: presentationData.strings, displayOrder: presentationData.nameDisplayOrder)
         } else {
             title = ""
@@ -2473,7 +2473,7 @@ private class MessageContentNode: ASDisplayNode, ContentNode {
         if let message = self.messages.first {
             let mediaFitSize = CGSize(width: bandWidth - inset * 2.0 - 5.0, height: bandWidth - inset * 2.0)
             for media in message.media {
-                if let image = media as? TelegramMediaImage, let representation = largestRepresentationForPhoto(image) {
+                if let image = media as? PhnogramMediaImage, let representation = largestRepresentationForPhoto(image) {
                     mediaSize = representation.dimensions.cgSize.aspectFitted(mediaFitSize)
                     mediaFrame = CGRect(origin: CGPoint(x: 3.0, y: 63.0), size: mediaSize)
                     
@@ -2488,7 +2488,7 @@ private class MessageContentNode: ASDisplayNode, ContentNode {
                     
                     self.imageNode.frame = mediaFrame
                     mediaSize.height += 16.0
-                } else if let video = media as? TelegramMediaFile, video.isVideo, let dimensions = video.dimensions?.cgSize {
+                } else if let video = media as? PhnogramMediaFile, video.isVideo, let dimensions = video.dimensions?.cgSize {
                     mediaSize = dimensions.aspectFitted(mediaFitSize)
                     mediaFrame = CGRect(origin: CGPoint(x: 3.0, y: 63.0), size: mediaSize)
                     
@@ -2605,7 +2605,7 @@ private class MessageContentNode: ASDisplayNode, ContentNode {
         self.mediaFrame = mediaFrame.offsetBy(dx: 0.0, dy: backgroundFrame.minY)
         
         let link: String
-        if let message = self.messages.first, let chatPeer = message.peers[message.id.peerId] as? TelegramChannel, message.id.namespace == Namespaces.Message.Cloud, let addressName = chatPeer.addressName, !addressName.isEmpty {
+        if let message = self.messages.first, let chatPeer = message.peers[message.id.peerId] as? PhnogramChannel, message.id.namespace == Namespaces.Message.Cloud, let addressName = chatPeer.addressName, !addressName.isEmpty {
             link = "phog.live/\(addressName)/\(message.id.id)"
         } else {
             link = ""
@@ -2634,7 +2634,7 @@ private enum RenderVideoResult {
     case error
 }
 
-private func renderVideo(context: AccountContext, backgroundImage: UIImage, userLocation: MediaResourceUserLocation, media: TelegramMediaFile, videoFrame: CGRect, completion: @escaping (URL?) -> Void) {
+private func renderVideo(context: AccountContext, backgroundImage: UIImage, userLocation: MediaResourceUserLocation, media: PhnogramMediaFile, videoFrame: CGRect, completion: @escaping (URL?) -> Void) {
     let _ = (fetchMediaData(context: context, userLocation: userLocation, mediaReference: AnyMediaReference.standalone(media: media))
     |> deliverOnMainQueue).startStandalone(next: { value, isImage in
         guard case let .data(data) = value, data.isComplete else {

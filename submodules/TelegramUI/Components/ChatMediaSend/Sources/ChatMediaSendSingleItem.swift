@@ -21,10 +21,10 @@ public struct ChatMediaEditorResult {
     public let media: Media
     public let thumbnail: UIImage?
     public let caption: NSAttributedString
-    public let stickers: [TelegramMediaFile]
+    public let stickers: [PhnogramMediaFile]
     public let isAnimation: Bool
 
-    public init(media: Media, thumbnail: UIImage?, caption: NSAttributedString, stickers: [TelegramMediaFile], isAnimation: Bool = false) {
+    public init(media: Media, thumbnail: UIImage?, caption: NSAttributedString, stickers: [PhnogramMediaFile], isAnimation: Bool = false) {
         self.media = media
         self.thumbnail = thumbnail
         self.caption = caption
@@ -113,7 +113,7 @@ public func chatMediaEditorEnqueueMessage(
         }
         media = imageMedia
     case let .video(path, values, duration):
-        if result.isAnimation, let originalMediaReference, originalMediaReference.media is TelegramMediaFile, chatMediaEditorGifSendsOriginal(values: values, hasStickers: !stickerFiles.isEmpty) {
+        if result.isAnimation, let originalMediaReference, originalMediaReference.media is PhnogramMediaFile, chatMediaEditorGifSendsOriginal(values: values, hasStickers: !stickerFiles.isEmpty) {
             return chatMediaSendMessage(media: originalMediaReference.media, mediaReference: originalMediaReference, caption: chatMediaSendCaption(result.caption), stickerFiles: [], timer: nil, spoiler: false, groupingKey: nil, uniqueId: nil)
         }
         let sendValues = result.isAnimation ? values.withUpdatedQualityPreset(.animation).withUpdatedVideoIsMuted(true) : values

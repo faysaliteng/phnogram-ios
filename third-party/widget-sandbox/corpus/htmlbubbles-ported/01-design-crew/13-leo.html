@@ -26,7 +26,7 @@
 </div>
 <p class="answer" id="answer" hidden></p>
 <script>
-  // Local state instead of TelegramWidget.sendMessage (removed in SDK v1): the choice stays with this message.
+  // Local state instead of PhnogramWidget.sendMessage (removed in SDK v1): the choice stays with this message.
   const KEY = 'leo-build-answer';
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },

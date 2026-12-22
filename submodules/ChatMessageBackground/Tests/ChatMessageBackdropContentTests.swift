@@ -38,10 +38,10 @@ final class ChatMessageBackdropContentTests: XCTestCase {
         }
         var contentStatsUpdated: (() -> Void)?
 
-        func update(wallpaper: TelegramWallpaper, animated: Bool) {
+        func update(wallpaper: PhnogramWallpaper, animated: Bool) {
         }
 
-        func update(wallpaper: TelegramWallpaper, starGift: StarGift?, animated: Bool) {
+        func update(wallpaper: PhnogramWallpaper, starGift: StarGift?, animated: Bool) {
         }
 
         func _internalUpdateIsSettingUpWallpaper() {

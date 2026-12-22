@@ -11,7 +11,7 @@ body { margin: 0 }
 <script>
 // WidgetHarnessNetworkTests (v0.2 W2 plan, Task 5): watches its shared state from the start; a tap on #toggle stops
 // watching, the next one starts again. <html data-log> is watching|<shared state> or not|<shared state>.
-const T = TelegramWidget;
+const T = PhnogramWidget;
 let watching = true;
 function log() {
   document.documentElement.dataset.log = (watching ? 'watching' : 'not') + '|' + T.publicData;

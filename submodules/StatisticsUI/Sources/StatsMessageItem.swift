@@ -316,15 +316,15 @@ final class StatsMessageItemNode: ListViewItemNode, ItemListItemNode {
                 text = !message.text.isEmpty ? message.text : stringForMediaKind(contentKind, strings: item.presentationData.strings).0.string
                 
                 for media in message.media {
-                    if let image = media as? TelegramMediaImage {
+                    if let image = media as? PhnogramMediaImage {
                         contentImageMedia = image
                         break
-                    } else if let file = media as? TelegramMediaFile {
+                    } else if let file = media as? PhnogramMediaFile {
                         if file.isVideo && !file.isInstantVideo {
                             contentImageMedia = file
                             break
                         }
-                    } else if let webpage = media as? TelegramMediaWebpage, case let .Loaded(content) = webpage.content {
+                    } else if let webpage = media as? PhnogramMediaWebpage, case let .Loaded(content) = webpage.content {
                         if let image = content.image {
                             contentImageMedia = image
                             break
@@ -340,10 +340,10 @@ final class StatsMessageItemNode: ListViewItemNode, ItemListItemNode {
             case let .story(_, story):
                 text = item.presentationData.strings.Message_Story
                 timestamp = story.timestamp
-                if let image = story.media._asMedia() as? TelegramMediaImage {
+                if let image = story.media._asMedia() as? PhnogramMediaImage {
                     contentImageMedia = image
                     break
-                } else if let file = story.media._asMedia() as? TelegramMediaFile {
+                } else if let file = story.media._asMedia() as? PhnogramMediaFile {
                     contentImageMedia = file
                     break
                 }
@@ -365,16 +365,16 @@ final class StatsMessageItemNode: ListViewItemNode, ItemListItemNode {
                 } else {
                     switch item.item {
                     case let .message(message):
-                        if let image = contentImageMedia as? TelegramMediaImage {
+                        if let image = contentImageMedia as? PhnogramMediaImage {
                             updateImageSignal = mediaGridMessagePhoto(account: item.context.account, userLocation: .peer(message.id.peerId), photoReference: .message(message: MessageReference(message), media: image))
-                        } else if let file = contentImageMedia as? TelegramMediaFile {
+                        } else if let file = contentImageMedia as? PhnogramMediaFile {
                             updateImageSignal = mediaGridMessageVideo(postbox: item.context.account.postbox, userLocation: .peer(message.id.peerId), videoReference: .message(message: MessageReference(message), media: file), autoFetchFullSizeThumbnail: true)
                         }
                     case let .story(_, story):
                         if let peerReference = PeerReference(item.peer) {
-                            if let image = contentImageMedia as? TelegramMediaImage {
+                            if let image = contentImageMedia as? PhnogramMediaImage {
                                 updateImageSignal = mediaGridMessagePhoto(account: item.context.account, userLocation: .peer(item.peer.id), photoReference: .story(peer: peerReference, id: story.id, media: image))
-                            } else if let file = contentImageMedia as? TelegramMediaFile {
+                            } else if let file = contentImageMedia as? PhnogramMediaFile {
                                 updateImageSignal = mediaGridMessageVideo(postbox: item.context.account.postbox, userLocation: .peer(item.peer.id), videoReference: .story(peer: peerReference, id: story.id, media: file), autoFetchFullSizeThumbnail: true)
                             }
                         }
@@ -485,9 +485,9 @@ final class StatsMessageItemNode: ListViewItemNode, ItemListItemNode {
                         strongSelf.avatarNode?.removeFromSupernode()
                         strongSelf.avatarNode = nil
                         
-                        if let contentImageMedia = contentImageMedia as? TelegramMediaImage {
+                        if let contentImageMedia = contentImageMedia as? PhnogramMediaImage {
                             dimensions = largestRepresentationForPhoto(contentImageMedia)?.dimensions.cgSize
-                        } else if let contentImageMedia = contentImageMedia as? TelegramMediaFile {
+                        } else if let contentImageMedia = contentImageMedia as? PhnogramMediaFile {
                             dimensions = contentImageMedia.dimensions?.cgSize
                         }
                     }

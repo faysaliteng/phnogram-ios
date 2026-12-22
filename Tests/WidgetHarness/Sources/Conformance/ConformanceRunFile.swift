@@ -4,7 +4,7 @@ import Foundation
 /// renderer, every run of the automatic set.
 public enum ConformanceRunFile {
     public static let platform = "ios"
-    public static let renderer = "telegram-native"
+    public static let renderer = "phnogram-native"
     /// The vendored conformance set (`third-party/widget-sandbox`, VENDOR.md).
     public static let framework = "v0.5.0"
     public static let commit = "3a7acf1"

@@ -11,7 +11,7 @@ import RichTextEditorStockParitySupport
 ///
 /// Upstream stands its host `IDBlockTextView` beside a stock `UITextView` in one window, gives both
 /// the same three paragraphs at the same font, and requires point-to-position resolution and
-/// tokenizer granularity to agree. This port substitutes Telegram's host and adds the **Legacy
+/// tokenizer granularity to agree. This port substitutes Phnogram's host and adds the **Legacy
 /// control arm** (see `IDStockParity.Verdict`), so a divergence the shipping canvas also shows is
 /// tagged `PRE-EXISTING` rather than charged to the InputDec port.
 ///
@@ -19,7 +19,7 @@ import RichTextEditorStockParitySupport
 ///
 /// Upstream derives its probe points from the **stock** arm's caret rects and applies the same
 /// `CGPoint` to both arms. It can, because both of its arms are TextKit-shaped and lay the same text
-/// out at the same y. Telegram's cannot: `BlockLayoutEngine` pins every paragraph's line box
+/// out at the same y. Phnogram's cannot: `BlockLayoutEngine` pins every paragraph's line box
 /// (`minimumLineHeight == maximumLineHeight`, from `RichTextRenderMetrics`) while a stock
 /// `UITextView` uses the font's natural leading, so for the same font and width the two arms wrap at
 /// different y. A stock-derived y applied to the host would land on a *different line*, and the
@@ -152,7 +152,7 @@ final class IDBlockTouchSelectionParityTests: XCTestCase {
     /// positions are equidistant and the answer is a tie-breaking POLICY rather than a hit-test
     /// result. Upstream's claim there is only that its arms agree, and that is the claim ported here
     /// — no oracle self-consistency assertion, because none is available: measured 2026-08-26, stock
-    /// breaks the tie upward and both Telegram arms break it downward.
+    /// breaks the tie upward and both Phnogram arms break it downward.
     ///
     /// Kept as its own test rather than folded into the one above, so that a tie-breaking divergence
     /// reads as what it is (a one-pixel policy difference at the exact centre of a glyph) and is

@@ -100,13 +100,13 @@ final class StateSyncFixture {
 
     let basePath: String
     private(set) var postbox: Postbox!
-    private(set) var accountManager: AccountManager<TelegramAccountManagerTypes>!
+    private(set) var accountManager: AccountManager<PhnogramAccountManagerTypes>!
     private(set) var stateManager: AccountStateManager?
     private var disposables: [Disposable] = []
 
     init(name: String, profile: OpenProfile = .mainApp) throws {
         Logger.setSharedLogger(StateSyncFixture.logger)
-        // Declares AuthorizedAccountState, TelegramUser, TelegramChannel, ChannelState, the message
+        // Declares AuthorizedAccountState, PhnogramUser, PhnogramChannel, ChannelState, the message
         // attributes and media (AccountManager.swift:88-257). Without it every read-back decodes to nil.
         // Idempotent: it touches the global `let declaredEncodables`, which runs once per process, so
         // declareEncodable's duplicate-hash assertion cannot fire for a second fixture.
@@ -115,7 +115,7 @@ final class StateSyncFixture {
         self.basePath = NSTemporaryDirectory() + "state-sync-\(name)-\(UUID().uuidString)"
         try FileManager.default.createDirectory(atPath: self.basePath, withIntermediateDirectories: true)
 
-        self.accountManager = AccountManager<TelegramAccountManagerTypes>(basePath: self.basePath + "/accounts-metadata", isTemporary: true, isReadOnly: false, useCaches: false, removeDatabaseOnError: true, accessChallenge: AccountManagerAccessChallenge(prepare: { _ in
+        self.accountManager = AccountManager<PhnogramAccountManagerTypes>(basePath: self.basePath + "/accounts-metadata", isTemporary: true, isReadOnly: false, useCaches: false, removeDatabaseOnError: true, accessChallenge: AccountManagerAccessChallenge(prepare: { _ in
         }, resolve: { current, _ in
             return current
         }, finishInitialization: {
@@ -147,7 +147,7 @@ final class StateSyncFixture {
         let done = DispatchSemaphore(value: 0)
         let disposable = openPostbox(
             basePath: self.basePath + "/postbox",
-            seedConfiguration: telegramPostboxSeedConfiguration,
+            seedConfiguration: phnogramPostboxSeedConfiguration,
             encryptionParameters: encryptionParameters,
             timestampForAbsoluteTimeBasedOperations: Int32(CFAbsoluteTimeGetCurrent() + NSTimeIntervalSince1970),
             isMainProcess: isMainProcess,
@@ -237,10 +237,10 @@ final class StateSyncFixture {
 
     // MARK: - Seeding
 
-    static func makeUser(id: PeerId, accessHash: Int64? = nil, firstName: String) -> TelegramUser {
-        return TelegramUser(
+    static func makeUser(id: PeerId, accessHash: Int64? = nil, firstName: String) -> PhnogramUser {
+        return PhnogramUser(
             id: id,
-            accessHash: accessHash.map { TelegramPeerAccessHash.personal($0) },
+            accessHash: accessHash.map { PhnogramPeerAccessHash.personal($0) },
             firstName: firstName, lastName: nil, username: nil, phone: nil, photo: [],
             botInfo: nil, restrictionInfo: nil, flags: [], emojiStatus: nil, usernames: [],
             storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil,
@@ -249,16 +249,16 @@ final class StateSyncFixture {
     }
 
     /// `accessHash: nil` makes a channel no input channel can be built for (`apiInputChannel` returns nil).
-    static func makeChannel(id: PeerId, accessHash: Int64?, title: String, participationStatus: TelegramChannelParticipationStatus = .member, isBroadcast: Bool = true, adminRights: TelegramChatAdminRights? = nil) -> TelegramChannel {
-        let info: TelegramChannelInfo
+    static func makeChannel(id: PeerId, accessHash: Int64?, title: String, participationStatus: PhnogramChannelParticipationStatus = .member, isBroadcast: Bool = true, adminRights: PhnogramChatAdminRights? = nil) -> PhnogramChannel {
+        let info: PhnogramChannelInfo
         if isBroadcast {
-            info = TelegramChannelInfo.broadcast(TelegramChannelBroadcastInfo(flags: []))
+            info = PhnogramChannelInfo.broadcast(PhnogramChannelBroadcastInfo(flags: []))
         } else {
-            info = TelegramChannelInfo.group(TelegramChannelGroupInfo(flags: []))
+            info = PhnogramChannelInfo.group(PhnogramChannelGroupInfo(flags: []))
         }
-        return TelegramChannel(
+        return PhnogramChannel(
             id: id,
-            accessHash: accessHash.map { TelegramPeerAccessHash.personal($0) },
+            accessHash: accessHash.map { PhnogramPeerAccessHash.personal($0) },
             title: title,
             username: nil,
             photo: [],
@@ -311,7 +311,7 @@ final class StateSyncFixture {
 
     /// A channel and, when given, its stored `ChannelState`. `state: nil` is a channel the account
     /// knows but has no pts for.
-    func seedChannel(_ channel: TelegramChannel, state: ChannelState?) {
+    func seedChannel(_ channel: PhnogramChannel, state: ChannelState?) {
         self.transaction { transaction -> Void in
             updatePeersCustom(transaction: transaction, peers: [channel], update: { _, updated in
                 return updated
@@ -329,7 +329,7 @@ final class StateSyncFixture {
         self.transaction { transaction -> Void in
             let minTimestamp = transaction.getPeer(peerId).flatMap(minTimestampForPeerInclusion)
             transaction.updatePeerChatListInclusion(peerId, inclusion: .ifHasMessagesOrOneOf(groupId: groupId, pinningIndex: nil, minTimestamp: minTimestamp))
-            transaction.updateCurrentPeerNotificationSettings([peerId: TelegramPeerNotificationSettings.defaultSettings])
+            transaction.updateCurrentPeerNotificationSettings([peerId: PhnogramPeerNotificationSettings.defaultSettings])
         }
     }
 

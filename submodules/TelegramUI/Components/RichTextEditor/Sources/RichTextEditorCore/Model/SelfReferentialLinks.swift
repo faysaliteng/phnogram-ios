@@ -44,7 +44,7 @@ public extension Document {
     /// Applied when IMPORTING external content (an RTF paste): a web link whose anchor text is the URL must
     /// land in the editor as plain text, so it sends as a plain URL rather than as a text link pinning the
     /// same destination. A genuine text link — a label that differs from its target — is kept, as is
-    /// anything pasted from Telegram's own fragment UTI (that never goes through an importer).
+    /// anything pasted from Phnogram's own fragment UTI (that never goes through an importer).
     func strippingSelfReferentialLinks() -> Document {
         var result = self
         result.blocks = result.blocks.map(blockStrippingSelfReferentialLinks)

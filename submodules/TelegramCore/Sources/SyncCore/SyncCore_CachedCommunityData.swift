@@ -30,7 +30,7 @@ public final class CachedCommunityData: CachedPeerData {
     }
     
     public let about: String?
-    public let photo: TelegramMediaImage?
+    public let photo: PhnogramMediaImage?
     public let linkedPeers: [CommunityLinkedPeer]
     public let adminsCount: Int32?
     public let kickedCount: Int32?
@@ -55,7 +55,7 @@ public final class CachedCommunityData: CachedPeerData {
     
     public init(
         about: String?,
-        photo: TelegramMediaImage?,
+        photo: PhnogramMediaImage?,
         linkedPeers: [CommunityLinkedPeer],
         adminsCount: Int32?,
         kickedCount: Int32? = nil,
@@ -75,7 +75,7 @@ public final class CachedCommunityData: CachedPeerData {
     
     public init(decoder: PostboxDecoder) {
         self.about = decoder.decodeOptionalStringForKey("a")
-        self.photo = decoder.decodeObjectForKey("ph", decoder: { TelegramMediaImage(decoder: $0) }) as? TelegramMediaImage
+        self.photo = decoder.decodeObjectForKey("ph", decoder: { PhnogramMediaImage(decoder: $0) }) as? PhnogramMediaImage
         self.linkedPeers = decoder.decodeObjectArrayWithDecoderForKey("lp")
         self.adminsCount = decoder.decodeOptionalInt32ForKey("ac")
         self.kickedCount = decoder.decodeOptionalInt32ForKey("kc")
@@ -123,7 +123,7 @@ public final class CachedCommunityData: CachedPeerData {
         return CachedCommunityData(about: about, photo: self.photo, linkedPeers: self.linkedPeers, adminsCount: self.adminsCount, kickedCount: self.kickedCount, pendingRequests: self.pendingRequests, peerStatusSettings: self.peerStatusSettings)
     }
     
-    public func withUpdatedPhoto(_ photo: TelegramMediaImage?) -> CachedCommunityData {
+    public func withUpdatedPhoto(_ photo: PhnogramMediaImage?) -> CachedCommunityData {
         return CachedCommunityData(about: self.about, photo: photo, linkedPeers: self.linkedPeers, adminsCount: self.adminsCount, kickedCount: self.kickedCount, pendingRequests: self.pendingRequests, peerStatusSettings: self.peerStatusSettings)
     }
     

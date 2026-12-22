@@ -32,7 +32,7 @@ extension UpdateInterpreter {
         updatedState.updateWalletState(updateWalletStateData.state)
     }
 
-#if TELEGRAM_AGENT_API
+#if PHNOGRAM_AGENT_API
     mutating func applyAgentSettings(_ updateAgentSettingsData: Api.Update.Cons_updateAgentSettings) {
         updatedState.updateAgentSettings(EngineAgentSettings(apiSettings: updateAgentSettingsData.settings))
     }
@@ -43,7 +43,7 @@ extension UpdateInterpreter {
     }
     
     mutating func applyPaidReactionPrivacy(_ updatePaidReactionPrivacyData: Api.Update.Cons_updatePaidReactionPrivacy) {
-        let mappedPrivacy: TelegramPaidReactionPrivacy
+        let mappedPrivacy: PhnogramPaidReactionPrivacy
         switch updatePaidReactionPrivacyData.private {
         case .paidReactionPrivacyDefault:
             mappedPrivacy = .default

@@ -233,7 +233,7 @@ final class AVEngineBackend: VoicePlaybackBackend {
 
     func play(buffer: AVAudioPCMBuffer, completion: @escaping @MainActor () -> Void) throws {
         // AVAudioPlayerNode rejects buffers whose format differs from the player's
-        // output connection format. Telegram voice notes are typically mono; the
+        // output connection format. Phnogram voice notes are typically mono; the
         // smoke-test fixture is stereo. Reconnect on every format change so both
         // sources play back without raising NSInternalInconsistencyException.
         let bufFmt = buffer.format

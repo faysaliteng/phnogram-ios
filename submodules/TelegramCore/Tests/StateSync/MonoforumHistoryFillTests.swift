@@ -27,7 +27,7 @@ private enum MonoforumFillApi {
     }
 }
 
-/// History fills of a monoforum (a channel's direct messages, `TelegramChannel` flag `.isMonoforum`). It shares
+/// History fills of a monoforum (a channel's direct messages, `PhnogramChannel` flag `.isMonoforum`). It shares
 /// the forum's arm of `fetchMessageHistoryHole` (`isForumOrMonoForum`): while a fetched message's thread is
 /// unknown, as in every test here, what the page references is resolved BEFORE the page is stored
 /// (`withResolvedAssociatedMessages(resolveThreads: true)`, Holes.swift; `forumFillStoresFirst`), but its

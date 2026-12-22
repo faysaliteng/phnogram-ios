@@ -3,7 +3,7 @@ import Postbox
 internal import TelegramApi
 
 
-extension TelegramChatAdminRights {
+extension PhnogramChatAdminRights {
     init?(apiAdminRights: Api.ChatAdminRights) {
         switch apiAdminRights {
             case let .chatAdminRights(chatAdminRightsData):
@@ -12,7 +12,7 @@ extension TelegramChatAdminRights {
                     return nil
                 }
                 let filteredFlags = flags & (~(1 << 12))
-                self.init(rights: TelegramChatAdminRightsFlags(rawValue: filteredFlags))
+                self.init(rights: PhnogramChatAdminRightsFlags(rawValue: filteredFlags))
         }
     }
     

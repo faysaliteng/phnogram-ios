@@ -57,7 +57,7 @@ func managedRecentStickers(postbox: Postbox, network: Network, forceFetch: Bool 
                     let stickers = recentStickersData.stickers
                     var items: [OrderedItemListEntry] = []
                     for sticker in stickers {
-                        if let file = telegramMediaFileFromApiDocument(sticker, altDocuments: []), let id = file.id {
+                        if let file = phnogramMediaFileFromApiDocument(sticker, altDocuments: []), let id = file.id {
                             if let entry = CodableEntry(RecentMediaItem(file)) {
                                 items.append(OrderedItemListEntry(id: RecentMediaItemId(id).rawValue, contents: entry))
                             }
@@ -84,7 +84,7 @@ func managedRecentGifs(postbox: Postbox, network: Network, forceFetch: Bool = fa
                         let gifs = savedGifsData.gifs
                         var items: [OrderedItemListEntry] = []
                         for gif in gifs {
-                            if let file = telegramMediaFileFromApiDocument(gif, altDocuments: []), let id = file.id {
+                            if let file = phnogramMediaFileFromApiDocument(gif, altDocuments: []), let id = file.id {
                                 if let entry = CodableEntry(RecentMediaItem(file)) {
                                     items.append(OrderedItemListEntry(id: RecentMediaItemId(id).rawValue, contents: entry))
                                 }
@@ -127,7 +127,7 @@ func managedSavedStickers(postbox: Postbox, network: Network, forceFetch: Bool =
                         
                         var items: [OrderedItemListEntry] = []
                         for sticker in stickers {
-                            if let file = telegramMediaFileFromApiDocument(sticker, altDocuments: []), let id = file.id {
+                            if let file = phnogramMediaFileFromApiDocument(sticker, altDocuments: []), let id = file.id {
                                 var stringRepresentations: [String] = []
                                 if let representations = fileStringRepresentations[id] {
                                     stringRepresentations = representations
@@ -158,7 +158,7 @@ func managedGreetingStickers(postbox: Postbox, network: Network) -> Signal<Void,
                     let stickers = stickersData.stickers
                     var items: [OrderedItemListEntry] = []
                     for sticker in stickers {
-                        if let file = telegramMediaFileFromApiDocument(sticker, altDocuments: []), let id = file.id {
+                        if let file = phnogramMediaFileFromApiDocument(sticker, altDocuments: []), let id = file.id {
                             if let entry = CodableEntry(RecentMediaItem(file)) {
                                 items.append(OrderedItemListEntry(id: RecentMediaItemId(id).rawValue, contents: entry))
                             }
@@ -186,7 +186,7 @@ func managedPremiumStickers(postbox: Postbox, network: Network) -> Signal<Void, 
                     let stickers = stickersData.stickers
                     var items: [OrderedItemListEntry] = []
                     for sticker in stickers {
-                        if let file = telegramMediaFileFromApiDocument(sticker, altDocuments: []), let id = file.id {
+                        if let file = phnogramMediaFileFromApiDocument(sticker, altDocuments: []), let id = file.id {
                             if let entry = CodableEntry(RecentMediaItem(file)) {
                                 items.append(OrderedItemListEntry(id: RecentMediaItemId(id).rawValue, contents: entry))
                             }
@@ -214,7 +214,7 @@ func managedAllPremiumStickers(postbox: Postbox, network: Network) -> Signal<Voi
                     let stickers = stickersData.stickers
                     var items: [OrderedItemListEntry] = []
                     for sticker in stickers {
-                        if let file = telegramMediaFileFromApiDocument(sticker, altDocuments: []), let id = file.id {
+                        if let file = phnogramMediaFileFromApiDocument(sticker, altDocuments: []), let id = file.id {
                             if let entry = CodableEntry(RecentMediaItem(file)) {
                                 items.append(OrderedItemListEntry(id: RecentMediaItemId(id).rawValue, contents: entry))
                             }
@@ -569,7 +569,7 @@ func managedRecentReactions(postbox: Postbox, network: Network) -> Signal<Void, 
                             guard let file = files[fileId] else {
                                 continue
                             }
-                            item = RecentReactionItem(.custom(TelegramMediaFile.Accessor(file)))
+                            item = RecentReactionItem(.custom(PhnogramMediaFile.Accessor(file)))
                         case .stars:
                             item = RecentReactionItem(.stars)
                         }
@@ -630,7 +630,7 @@ func managedTopReactions(postbox: Postbox, network: Network) -> Signal<Void, NoE
                             guard let file = files[fileId] else {
                                 continue
                             }
-                            item = RecentReactionItem(.custom(TelegramMediaFile.Accessor(file)))
+                            item = RecentReactionItem(.custom(PhnogramMediaFile.Accessor(file)))
                         case .stars:
                             item = RecentReactionItem(.stars)
                         }
@@ -691,7 +691,7 @@ func managedDefaultTagReactions(postbox: Postbox, network: Network) -> Signal<Vo
                             guard let file = files[fileId] else {
                                 continue
                             }
-                            item = RecentReactionItem(.custom(TelegramMediaFile.Accessor(file)))
+                            item = RecentReactionItem(.custom(PhnogramMediaFile.Accessor(file)))
                         case .stars:
                             item = RecentReactionItem(.stars)
                         }

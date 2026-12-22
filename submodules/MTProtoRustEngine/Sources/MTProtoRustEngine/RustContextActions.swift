@@ -22,7 +22,7 @@ private final class RustWeakAction {
 
 /// MTContext's key and transfer actions while the Rust engine carries the context's network: permanent
 /// keys are made, the logout check binds its key, and authorizations are transferred over the engine,
-/// so over whatever route reaches Telegram (TCP, HTTP, HTTPS or WSS). MTContext stays the only coordinator
+/// so over whatever route reaches Phnogram (TCP, HTTP, HTTPS or WSS). MTContext stays the only coordinator
 /// (one action per datacenter and selector, its backoff) and the only writer of keys and tokens. Installed
 /// by `RustNetworkEngine.activate()` and removed by `deactivate()`, which also ends every action still
 /// running on the engine, so that a switch to MtProtoKit (the kill switch) takes their datacenters over at

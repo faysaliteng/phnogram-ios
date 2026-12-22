@@ -12,7 +12,7 @@ import AccessoryPanelNode
 import AppBundle
 
 final class WebpagePreviewAccessoryPanelNode: AccessoryPanelNode {
-    private(set) var webpage: TelegramMediaWebpage
+    private(set) var webpage: PhnogramMediaWebpage
     private(set) var url: String
     
     let closeButton: HighlightableButtonNode
@@ -29,7 +29,7 @@ final class WebpagePreviewAccessoryPanelNode: AccessoryPanelNode {
     
     private var validLayout: (size: CGSize, inset: CGFloat, interfaceState: ChatPresentationInterfaceState)?
     
-    init(context: AccountContext, url: String, webpage: TelegramMediaWebpage, theme: PresentationTheme, strings: PresentationStrings) {
+    init(context: AccountContext, url: String, webpage: PhnogramMediaWebpage, theme: PresentationTheme, strings: PresentationStrings) {
         self.url = url
         self.webpage = webpage
         self.theme = theme
@@ -114,7 +114,7 @@ final class WebpagePreviewAccessoryPanelNode: AccessoryPanelNode {
         }
     }
     
-    func replaceWebpage(url: String, webpage: TelegramMediaWebpage) {
+    func replaceWebpage(url: String, webpage: PhnogramMediaWebpage) {
         if self.url != url || !self.webpage.isEqual(to: webpage) {
             self.url = url
             self.webpage = webpage
@@ -134,18 +134,18 @@ final class WebpagePreviewAccessoryPanelNode: AccessoryPanelNode {
                     text = contentText
                 } else {
                     if let file = content.file, let mediaKind = mediaContentKind(EngineMedia(file)) {
-                        if content.type == "telegram_background" {
+                        if content.type == "phnogram_background" {
                             text = strings.Message_Wallpaper
-                        } else if content.type == "telegram_theme" {
+                        } else if content.type == "phnogram_theme" {
                             text = strings.Message_Theme
                         } else {
                             text = stringForMediaKind(mediaKind, strings: self.strings).0.string
                         }
-                    } else if content.type == "telegram_theme" {
+                    } else if content.type == "phnogram_theme" {
                         text = strings.Message_Theme
                     } else if content.type == "video" {
                         text = stringForMediaKind(.video, strings: self.strings).0.string
-                    } else if content.type == "telegram_story" {
+                    } else if content.type == "phnogram_story" {
                         text = stringForMediaKind(.story, strings: self.strings).0.string
                     } else if let _ = content.image {
                         text = stringForMediaKind(.image, strings: self.strings).0.string

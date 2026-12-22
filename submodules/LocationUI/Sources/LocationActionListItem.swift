@@ -16,7 +16,7 @@ public enum LocationActionListItemIcon: Equatable {
     case liveLocation
     case stopLiveLocation
     case extendLiveLocation
-    case venue(TelegramMediaMap)
+    case venue(PhnogramMediaMap)
     
     public static func ==(lhs: LocationActionListItemIcon, rhs: LocationActionListItemIcon) -> Bool {
         switch lhs {
@@ -141,7 +141,7 @@ final class LocationActionListItem: ListViewItem {
     }
 
     let presentationData: ItemListPresentationData
-    let engine: TelegramEngine
+    let engine: PhnogramEngine
     let title: String
     let subtitle: String
     let icon: LocationActionListItemIcon
@@ -150,7 +150,7 @@ final class LocationActionListItem: ListViewItem {
     let action: () -> Void
     let highlighted: (Bool) -> Void
     
-    public init(presentationData: ItemListPresentationData, engine: TelegramEngine, title: String, subtitle: String, icon: LocationActionListItemIcon, isOpaque: Bool = true, beginTimeAndTimeout: (Double, Double)?, action: @escaping () -> Void, highlighted: @escaping (Bool) -> Void = { _ in }) {
+    public init(presentationData: ItemListPresentationData, engine: PhnogramEngine, title: String, subtitle: String, icon: LocationActionListItemIcon, isOpaque: Bool = true, beginTimeAndTimeout: (Double, Double)?, action: @escaping () -> Void, highlighted: @escaping (Bool) -> Void = { _ in }) {
         self.presentationData = presentationData
         self.engine = engine
         self.title = title

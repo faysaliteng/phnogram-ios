@@ -79,8 +79,8 @@
 </div>
 <script>
   // SDK v1: no sendMessage. Call and Message open the ride's page (a link per tap, confirmed by the client).
-  // window.TelegramWidget is absent when the dev app renders the file natively (reference mode).
-  const tw = window.TelegramWidget, RIDE = 'https://ride.example.com/trips/R-5521';
+  // window.PhnogramWidget is absent when the dev app renders the file natively (reference mode).
+  const tw = window.PhnogramWidget, RIDE = 'https://ride.example.com/trips/R-5521';
   // Streets: a 28 px grid of lines, drawn once.
   let streets = ''; for (let y = 1.25; y < 200; y += 28) streets += 'M0 ' + y + 'H392'; for (let x = 1.25; x < 392; x += 28) streets += 'M' + x + ' 0V200';
   document.getElementById('streets').setAttribute('d', streets);

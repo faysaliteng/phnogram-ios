@@ -8,7 +8,7 @@ public func canEditMessage(accountPeerId: EnginePeer.Id, limitsConfiguration: En
     var unlimitedInterval = reschedule
 
     if message.id.namespace == Namespaces.Message.ScheduledCloud {
-        if let peer = message.peers[message.id.peerId], let channel = peer as? TelegramChannel {
+        if let peer = message.peers[message.id.peerId], let channel = peer as? PhnogramChannel {
             switch channel.info {
                 case .broadcast:
                     if channel.hasPermission(.editAllMessages) || !message.flags.contains(.Incoming) {
@@ -29,7 +29,7 @@ public func canEditMessage(accountPeerId: EnginePeer.Id, limitsConfiguration: En
         hasEditRights = false
     } else if let author = message.author, author.id == accountPeerId, let peer = message.peers[message.id.peerId] {
         hasEditRights = true
-        if let peer = peer as? TelegramChannel {
+        if let peer = peer as? PhnogramChannel {
             if peer.flags.contains(.isGigagroup) {
                 if peer.flags.contains(.isCreator) || peer.adminRights != nil {
                     hasEditRights = true
@@ -49,13 +49,13 @@ public func canEditMessage(accountPeerId: EnginePeer.Id, limitsConfiguration: En
             }
         }
     } else if let author = message.author, message.author?.id != message.id.peerId, author.id.namespace == Namespaces.Peer.CloudChannel && message.id.peerId.namespace == Namespaces.Peer.CloudChannel, !message.flags.contains(.Incoming) {
-        if message.media.contains(where: { $0 is TelegramMediaInvoice }) {
+        if message.media.contains(where: { $0 is PhnogramMediaInvoice }) {
             hasEditRights = false
         } else {
             hasEditRights = true
         }
     } else if message.author?.id == message.id.peerId, let peer = message.peers[message.id.peerId] {
-        if let peer = peer as? TelegramChannel {
+        if let peer = peer as? PhnogramChannel {
             switch peer.info {
             case .broadcast:
                 if peer.hasPermission(.editAllMessages) || !message.flags.contains(.Incoming) {
@@ -92,45 +92,45 @@ public func canEditMessage(accountPeerId: EnginePeer.Id, limitsConfiguration: En
         }
 
         for media in message.media {
-            if let file = media as? TelegramMediaFile {
+            if let file = media as? PhnogramMediaFile {
                 if file.isSticker || file.isAnimatedSticker || file.isInstantVideo {
                     hasUneditableAttributes = true
                     break
                 }
-            } else if let _ = media as? TelegramMediaContact {
+            } else if let _ = media as? PhnogramMediaContact {
                 hasUneditableAttributes = true
                 break
-            } else if let _ = media as? TelegramMediaExpiredContent {
+            } else if let _ = media as? PhnogramMediaExpiredContent {
                 hasUneditableAttributes = true
                 break
-            } else if let _ = media as? TelegramMediaMap {
+            } else if let _ = media as? PhnogramMediaMap {
                 hasUneditableAttributes = true
                 break
-            } else if let _ = media as? TelegramMediaPoll {
+            } else if let _ = media as? PhnogramMediaPoll {
                 hasUneditableAttributes = true
                 break
-            } else if let _ = media as? TelegramMediaDice {
+            } else if let _ = media as? PhnogramMediaDice {
                 hasUneditableAttributes = true
                 break
-            } else if let _ = media as? TelegramMediaGame {
+            } else if let _ = media as? PhnogramMediaGame {
                 hasUneditableAttributes = true
                 break
-            } else if let _ = media as? TelegramMediaInvoice {
+            } else if let _ = media as? PhnogramMediaInvoice {
                 hasUneditableAttributes = true
                 break
-            } else if let _ = media as? TelegramMediaStory {
+            } else if let _ = media as? PhnogramMediaStory {
                 hasUneditableAttributes = true
                 break
-            } else if let _ = media as? TelegramMediaGiveaway {
+            } else if let _ = media as? PhnogramMediaGiveaway {
                 hasUneditableAttributes = true
                 break
-            } else if let _ = media as? TelegramMediaGiveawayResults {
+            } else if let _ = media as? PhnogramMediaGiveawayResults {
                 hasUneditableAttributes = true
                 break
-            } else if let _ = media as? TelegramMediaAction {
+            } else if let _ = media as? PhnogramMediaAction {
                 hasUneditableAttributes = true
                 break
-            } else if let _ = media as? TelegramMediaTodo {
+            } else if let _ = media as? PhnogramMediaTodo {
                 unlimitedInterval = true
             }
         }

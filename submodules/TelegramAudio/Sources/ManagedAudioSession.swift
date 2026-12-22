@@ -58,7 +58,7 @@ public enum ManagedAudioSessionType: Equatable {
     /// `pauseMusicOnRecording` is the Data & Storage "Pause Music While Recording" toggle. When it is
     /// off the session mixes with other apps' audio instead of interrupting it, the same mapping the
     /// round-video recorder (`VideoMessageCameraScreen`) and the legacy camera bridge
-    /// (`TelegramInitializeLegacyComponents`) apply; the story camera and media editor always mix
+    /// (`PhnogramInitializeLegacyComponents`) apply; the story camera and media editor always mix
     /// (bugs.phnogram.com/c/24902).
     public static func voiceMessageRecording(beginWithTone: Bool, pauseMusicOnRecording: Bool) -> ManagedAudioSessionType {
         return .record(speaker: beginWithTone, video: false, withOthers: !pauseMusicOnRecording)

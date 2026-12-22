@@ -28,7 +28,7 @@ private enum ResourceFileData {
     case file(path: String, size: Int)
 }
 
-public func largestRepresentationForPhoto(_ photo: TelegramMediaImage, maxSize: PixelDimensions = PixelDimensions(width: 1280, height: 1280)) -> TelegramMediaImageRepresentation? {
+public func largestRepresentationForPhoto(_ photo: PhnogramMediaImage, maxSize: PixelDimensions = PixelDimensions(width: 1280, height: 1280)) -> PhnogramMediaImageRepresentation? {
     if let progressiveRepresentation = progressiveImageRepresentation(photo.representations) {
         return progressiveRepresentation
     }
@@ -42,7 +42,7 @@ private let progressiveRangeMap: [(Int, [Int])] = [
     (Int(Int32.max), [2, 3, 4])
 ]
 
-public func representationFetchRangeForDisplayAtSize(representation: TelegramMediaImageRepresentation, dimension: Int?) -> Range<Int64>? {
+public func representationFetchRangeForDisplayAtSize(representation: PhnogramMediaImageRepresentation, dimension: Int?) -> Range<Int64>? {
     if representation.progressiveSizes.count > 1, let dimension = dimension {
         var largestByteSize = Int64(representation.progressiveSizes[0])
         for (maxDimension, byteSizes) in progressiveRangeMap {
@@ -276,7 +276,7 @@ public func chatMessageFileDatas(account: Account, userLocation: MediaResourceUs
     let thumbnailResource = fetched ? nil : smallestImageRepresentation(fileReference.media.previewRepresentations)?.resource
     let fullSizeResource = fileReference.media.resource
     
-    let maybeFullSize = TelegramEngine(account: account).resources.data(resource: EngineMediaResource(fullSizeResource), pathExtension: pathExtension)
+    let maybeFullSize = PhnogramEngine(account: account).resources.data(resource: EngineMediaResource(fullSizeResource), pathExtension: pathExtension)
     let decodedThumbnailData = fileReference.media.immediateThumbnailData.flatMap(decodeTinyThumbnail)
     
     let signal = maybeFullSize
@@ -289,7 +289,7 @@ public func chatMessageFileDatas(account: Account, userLocation: MediaResourceUs
             if !fetched, let _ = decodedThumbnailData {
                 fetchedThumbnail = .single(.local)
             } else if let thumbnailResource = thumbnailResource {
-                fetchedThumbnail = TelegramEngine(account: account).resources.fetch(reference: fileReference.resourceReference(thumbnailResource), userLocation: userLocation, userContentType: MediaResourceUserContentType(file: fileReference.media), statsCategory: statsCategoryForFileWithAttributes(fileReference.media.attributes))
+                fetchedThumbnail = PhnogramEngine(account: account).resources.fetch(reference: fileReference.resourceReference(thumbnailResource), userLocation: userLocation, userContentType: MediaResourceUserContentType(file: fileReference.media), statsCategory: statsCategoryForFileWithAttributes(fileReference.media.attributes))
             } else {
                 fetchedThumbnail = .complete()
             }
@@ -300,7 +300,7 @@ public func chatMessageFileDatas(account: Account, userLocation: MediaResourceUs
             } else if let thumbnailResource = thumbnailResource {
                 thumbnail = Signal { subscriber in
                     let fetchedDisposable = fetchedThumbnail.start()
-                    let thumbnailDisposable = TelegramEngine(account: account).resources.data(resource: EngineMediaResource(thumbnailResource), pathExtension: pathExtension).start(next: { next in
+                    let thumbnailDisposable = PhnogramEngine(account: account).resources.data(resource: EngineMediaResource(thumbnailResource), pathExtension: pathExtension).start(next: { next in
                         if next.availableSize != 0, let data = try? Data(contentsOf: URL(fileURLWithPath: next.path), options: []) {
                             subscriber.putNext(data)
                         } else {
@@ -317,7 +317,7 @@ public func chatMessageFileDatas(account: Account, userLocation: MediaResourceUs
                 thumbnail = .single(nil)
             }
             
-            let fullSizeDataAndPath = TelegramEngine(account: account).resources.data(resource: EngineMediaResource(fullSizeResource), waitUntilFetchStatus: false, incremental: progressive) |> map { next -> Tuple2<String?, Bool> in
+            let fullSizeDataAndPath = PhnogramEngine(account: account).resources.data(resource: EngineMediaResource(fullSizeResource), waitUntilFetchStatus: false, incremental: progressive) |> map { next -> Tuple2<String?, Bool> in
                 return Tuple(next.availableSize == 0 ? nil : next.path, next.isComplete)
             }
             
@@ -352,8 +352,8 @@ private func chatMessageImageFileThumbnailDatas(account: Account, userLocation: 
         if let decodedThumbnailData = decodedThumbnailData {
             if autoFetchFullSizeThumbnail, let thumbnailRepresentation = thumbnailRepresentation, (thumbnailRepresentation.dimensions.width > 200 || thumbnailRepresentation.dimensions.height > 200) {
                 return Signal { subscriber in
-                    let fetchedDisposable = TelegramEngine(account: account).resources.fetch(reference: fileReference.resourceReference(thumbnailRepresentation.resource), userLocation: userLocation, userContentType: MediaResourceUserContentType(file: fileReference.media), statsCategory: .video).start()
-                    let thumbnailDisposable = TelegramEngine(account: account).resources.data(resource: EngineMediaResource(thumbnailRepresentation.resource), attemptSynchronously: false).start(next: { next in
+                    let fetchedDisposable = PhnogramEngine(account: account).resources.fetch(reference: fileReference.resourceReference(thumbnailRepresentation.resource), userLocation: userLocation, userContentType: MediaResourceUserContentType(file: fileReference.media), statsCategory: .video).start()
+                    let thumbnailDisposable = PhnogramEngine(account: account).resources.data(resource: EngineMediaResource(thumbnailRepresentation.resource), attemptSynchronously: false).start(next: { next in
                         let data: Data? = next.availableSize == 0 ? nil : try? Data(contentsOf: URL(fileURLWithPath: next.path), options: [])
                         subscriber.putNext(Tuple(data ?? decodedThumbnailData, nil, false))
                     }, error: subscriber.putError, completed: subscriber.putCompletion)
@@ -367,10 +367,10 @@ private func chatMessageImageFileThumbnailDatas(account: Account, userLocation: 
                 return .single(Tuple(decodedThumbnailData, nil, false))
             }
         } else if let thumbnailResource = thumbnailResource {
-            let fetchedThumbnail: Signal<FetchResourceSourceType, FetchResourceError> = TelegramEngine(account: account).resources.fetch(reference: fileReference.resourceReference(thumbnailResource), userLocation: userLocation, userContentType: MediaResourceUserContentType(file: fileReference.media))
+            let fetchedThumbnail: Signal<FetchResourceSourceType, FetchResourceError> = PhnogramEngine(account: account).resources.fetch(reference: fileReference.resourceReference(thumbnailResource), userLocation: userLocation, userContentType: MediaResourceUserContentType(file: fileReference.media))
             return Signal { subscriber in
                 let fetchedDisposable = fetchedThumbnail.start()
-                let thumbnailDisposable = TelegramEngine(account: account).resources.data(resource: EngineMediaResource(thumbnailResource), pathExtension: pathExtension).start(next: { next in
+                let thumbnailDisposable = PhnogramEngine(account: account).resources.data(resource: EngineMediaResource(thumbnailResource), pathExtension: pathExtension).start(next: { next in
                     if next.availableSize != 0, let data = try? Data(contentsOf: URL(fileURLWithPath: next.path), options: []) {
                         subscriber.putNext(Tuple(data, nil, false))
                     } else {
@@ -390,8 +390,8 @@ private func chatMessageImageFileThumbnailDatas(account: Account, userLocation: 
     
     let fullSizeResource: MediaResource = fileReference.media.resource
     
-    let maybeFullSize = TelegramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(fullSizeResource), representation: CachedScaledImageRepresentation(size: CGSize(width: 180.0, height: 180.0), mode: .aspectFit), complete: false, fetch: false)
-    let fetchedFullSize = TelegramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(fullSizeResource), representation: CachedScaledImageRepresentation(size: CGSize(width: 180.0, height: 180.0), mode: .aspectFit), complete: false, fetch: true)
+    let maybeFullSize = PhnogramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(fullSizeResource), representation: CachedScaledImageRepresentation(size: CGSize(width: 180.0, height: 180.0), mode: .aspectFit), complete: false, fetch: false)
+    let fetchedFullSize = PhnogramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(fullSizeResource), representation: CachedScaledImageRepresentation(size: CGSize(width: 180.0, height: 180.0), mode: .aspectFit), complete: false, fetch: true)
     
     let signal = maybeFullSize
     |> take(1)
@@ -403,7 +403,7 @@ private func chatMessageImageFileThumbnailDatas(account: Account, userLocation: 
             if let _ = fileReference.media.immediateThumbnailData {
                 fetchedThumbnail = .complete()
             } else if let thumbnailResource = thumbnailResource {
-                fetchedThumbnail = TelegramEngine(account: account).resources.fetch(reference: fileReference.resourceReference(thumbnailResource), userLocation: userLocation, userContentType: MediaResourceUserContentType(file: fileReference.media))
+                fetchedThumbnail = PhnogramEngine(account: account).resources.fetch(reference: fileReference.resourceReference(thumbnailResource), userLocation: userLocation, userContentType: MediaResourceUserContentType(file: fileReference.media))
             } else {
                 fetchedThumbnail = .complete()
             }
@@ -414,7 +414,7 @@ private func chatMessageImageFileThumbnailDatas(account: Account, userLocation: 
             } else if let thumbnailResource = thumbnailResource {
                 thumbnail = Signal { subscriber in
                     let fetchedDisposable = fetchedThumbnail.start()
-                    let thumbnailDisposable = TelegramEngine(account: account).resources.data(resource: EngineMediaResource(thumbnailResource), pathExtension: pathExtension).start(next: { next in
+                    let thumbnailDisposable = PhnogramEngine(account: account).resources.data(resource: EngineMediaResource(thumbnailResource), pathExtension: pathExtension).start(next: { next in
                         if next.availableSize != 0, let data = try? Data(contentsOf: URL(fileURLWithPath: next.path), options: []) {
                             subscriber.putNext(data)
                         } else {
@@ -503,7 +503,7 @@ private func fileQualityPreloadData(postbox: Postbox, playlistFile: FileMediaRef
     }
 }
 
-private func minimizedHLSQuality(hlsFiles: [(playlist: TelegramMediaFile, video: TelegramMediaFile)]) -> (playlist: TelegramMediaFile, file: TelegramMediaFile)? {
+private func minimizedHLSQuality(hlsFiles: [(playlist: PhnogramMediaFile, video: PhnogramMediaFile)]) -> (playlist: PhnogramMediaFile, file: PhnogramMediaFile)? {
     let sortedQualities = hlsFiles
     for (playlist, video) in sortedQualities {
         guard let dimensions = video.dimensions else {
@@ -520,9 +520,9 @@ private func minimizedHLSQuality(hlsFiles: [(playlist: TelegramMediaFile, video:
     return nil
 }
 
-private func chatMessageVideoDatas(postbox: Postbox, userLocation: MediaResourceUserLocation, customUserContentType: MediaResourceUserContentType? = nil, fileReference: FileMediaReference, hlsFiles: [(playlist: TelegramMediaFile, video: TelegramMediaFile)] = [], previewSourceFileReference: FileMediaReference?, alternativeFileAndRange: Signal<(TelegramMediaFile, Range<Int64>), NoError>? = nil, thumbnailSize: Bool = false, onlyFullSize: Bool = false, useLargeThumbnail: Bool = false, synchronousLoad: Bool = false, autoFetchFullSizeThumbnail: Bool = false, forceThumbnail: Bool = false, preferredHLSQualityFileId: Int64? = nil) -> Signal<Tuple3<Data?, Tuple2<Data, String>?, Bool>, NoError> {
+private func chatMessageVideoDatas(postbox: Postbox, userLocation: MediaResourceUserLocation, customUserContentType: MediaResourceUserContentType? = nil, fileReference: FileMediaReference, hlsFiles: [(playlist: PhnogramMediaFile, video: PhnogramMediaFile)] = [], previewSourceFileReference: FileMediaReference?, alternativeFileAndRange: Signal<(PhnogramMediaFile, Range<Int64>), NoError>? = nil, thumbnailSize: Bool = false, onlyFullSize: Bool = false, useLargeThumbnail: Bool = false, synchronousLoad: Bool = false, autoFetchFullSizeThumbnail: Bool = false, forceThumbnail: Bool = false, preferredHLSQualityFileId: Int64? = nil) -> Signal<Tuple3<Data?, Tuple2<Data, String>?, Bool>, NoError> {
     if !hlsFiles.isEmpty {
-        var possibleFiles: [TelegramMediaFile] = [fileReference.media]
+        var possibleFiles: [PhnogramMediaFile] = [fileReference.media]
         
         let filteredHlsFiles = hlsFiles.filter { hlsFile in
             guard let dimensions = hlsFile.video.dimensions else {
@@ -646,7 +646,7 @@ private func chatMessageVideoDatas(postbox: Postbox, userLocation: MediaResource
         previewSourceFullSizeResource = previewSourceFileReference.media.resource
     }
     
-    var thumbnailRepresentation: TelegramMediaImageRepresentation?
+    var thumbnailRepresentation: PhnogramMediaImageRepresentation?
     if thumbnailRepresentation == nil {
         thumbnailRepresentation = useLargeThumbnail ? largestImageRepresentation(fileReference.media.previewRepresentations) : smallestImageRepresentation(fileReference.media.previewRepresentations)
     }
@@ -900,7 +900,7 @@ public func chatMessagePhotoInternal(photoData: Signal<Tuple4<Data?, Data?, Chat
                         thumbnailContext.withFlippedContext { c in
                             c.draw(thumbnailImage, in: CGRect(origin: CGPoint(), size: thumbnailContextSize))
                         }
-                        telegramFastBlurMore(Int32(thumbnailContextSize.width), Int32(thumbnailContextSize.height), Int32(thumbnailContext.bytesPerRow), thumbnailContext.bytes)
+                        phnogramFastBlurMore(Int32(thumbnailContextSize.width), Int32(thumbnailContextSize.height), Int32(thumbnailContext.bytesPerRow), thumbnailContext.bytes)
                         
                         var thumbnailContextFittingSize = CGSize(width: floor(arguments.drawingSize.width * 0.5), height: floor(arguments.drawingSize.width * 0.5))
                         if thumbnailContextFittingSize.width < 150.0 || thumbnailContextFittingSize.height < 150.0 {
@@ -1033,8 +1033,8 @@ private func chatMessagePhotoThumbnailDatas(account: Account, userLocation: Medi
     let fullRepresentationSize: CGSize = CGSize(width: 1280.0, height: 1280.0)
     if let smallestRepresentation = smallestImageRepresentation(photoReference.media.representations), let largestRepresentation = photoReference.media.representationForDisplayAtSize(PixelDimensions(width: Int32(fullRepresentationSize.width), height: Int32(fullRepresentationSize.height))) {
         
-        let maybeFullSize = TelegramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(largestRepresentation.resource), representation: CachedScaledImageRepresentation(size: CGSize(width: 180.0, height: 180.0), mode: .aspectFit), complete: onlyFullSize, fetch: false)
-        let fetchedFullSize = TelegramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(largestRepresentation.resource), representation: CachedScaledImageRepresentation(size: CGSize(width: 180.0, height: 180.0), mode: .aspectFit), complete: onlyFullSize, fetch: true)
+        let maybeFullSize = PhnogramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(largestRepresentation.resource), representation: CachedScaledImageRepresentation(size: CGSize(width: 180.0, height: 180.0), mode: .aspectFit), complete: onlyFullSize, fetch: false)
+        let fetchedFullSize = PhnogramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(largestRepresentation.resource), representation: CachedScaledImageRepresentation(size: CGSize(width: 180.0, height: 180.0), mode: .aspectFit), complete: onlyFullSize, fetch: true)
         
         let signal = maybeFullSize
         |> take(1)
@@ -1043,11 +1043,11 @@ private func chatMessagePhotoThumbnailDatas(account: Account, userLocation: Medi
                 let loadedData: Data? = try? Data(contentsOf: URL(fileURLWithPath: maybeData.path), options: [])
                 return .single(Tuple(nil, loadedData, true))
             } else {
-                let fetchedThumbnail = TelegramEngine(account: account).resources.fetch(reference: photoReference.resourceReference(smallestRepresentation.resource), userLocation: userLocation, userContentType: .image, statsCategory: .image)
+                let fetchedThumbnail = PhnogramEngine(account: account).resources.fetch(reference: photoReference.resourceReference(smallestRepresentation.resource), userLocation: userLocation, userContentType: .image, statsCategory: .image)
                 
                 let thumbnail = Signal<(Data, Bool)?, NoError> { subscriber in
                     let fetchedDisposable = fetchedThumbnail.start()
-                    let thumbnailDisposable = TelegramEngine(account: account).resources.data(resource: EngineMediaResource(smallestRepresentation.resource)).start(next: { next in
+                    let thumbnailDisposable = PhnogramEngine(account: account).resources.data(resource: EngineMediaResource(smallestRepresentation.resource)).start(next: { next in
                         if next.availableSize == 0 {
                             subscriber.putNext(nil)
                         } else if let data = try? Data(contentsOf: URL(fileURLWithPath: next.path), options: []) {
@@ -1151,8 +1151,8 @@ public func chatMessagePhotoThumbnail(account: Account, userLocation: MediaResou
                         
                         if blurred {
                             if !thumbnailIsBlurred {
-                                telegramFastBlurMore(Int32(thumbnailContextSize.width), Int32(thumbnailContextSize.height), Int32(thumbnailContext.bytesPerRow), thumbnailContext.bytes)
-                                telegramFastBlurMore(Int32(thumbnailContextSize.width), Int32(thumbnailContextSize.height), Int32(thumbnailContext.bytesPerRow), thumbnailContext.bytes)
+                                phnogramFastBlurMore(Int32(thumbnailContextSize.width), Int32(thumbnailContextSize.height), Int32(thumbnailContext.bytesPerRow), thumbnailContext.bytes)
+                                phnogramFastBlurMore(Int32(thumbnailContextSize.width), Int32(thumbnailContextSize.height), Int32(thumbnailContext.bytesPerRow), thumbnailContext.bytes)
                             }
                             imageFastBlur(Int32(thumbnailContextSize.width), Int32(thumbnailContextSize.height), Int32(thumbnailContext.bytesPerRow), thumbnailContext.bytes)
                             adjustSaturationInContext(context: thumbnailContext, saturation: 1.7)
@@ -1675,11 +1675,11 @@ public func mediaGridMessagePhoto(account: Account, userLocation: MediaResourceU
                             c.draw(thumbnailImage, in: CGRect(origin: CGPoint(), size: thumbnailContextSize))
                         }
                         if !useMiniThumbnailIfAvailable || blurred {
-                            telegramFastBlurMore(Int32(thumbnailContextSize.width), Int32(thumbnailContextSize.height), Int32(thumbnailContext.bytesPerRow), thumbnailContext.bytes)
+                            phnogramFastBlurMore(Int32(thumbnailContextSize.width), Int32(thumbnailContextSize.height), Int32(thumbnailContext.bytesPerRow), thumbnailContext.bytes)
                         }
                         
                         if blurred {
-                            telegramFastBlurMore(Int32(thumbnailContextSize.width), Int32(thumbnailContextSize.height), Int32(thumbnailContext.bytesPerRow), thumbnailContext.bytes)
+                            phnogramFastBlurMore(Int32(thumbnailContextSize.width), Int32(thumbnailContextSize.height), Int32(thumbnailContext.bytesPerRow), thumbnailContext.bytes)
                             adjustSaturationInContext(context: thumbnailContext, saturation: 1.7)
                         }
                         
@@ -1715,14 +1715,14 @@ public func mediaGridMessagePhoto(account: Account, userLocation: MediaResourceU
     }
 }
 
-public func mediaGridMessageVideo(postbox: Postbox, userLocation: MediaResourceUserLocation, userContentType customUserContentType: MediaResourceUserContentType? = nil, videoReference: FileMediaReference, hlsFiles: [(playlist: TelegramMediaFile, video: TelegramMediaFile)] = [], onlyFullSize: Bool = false, useLargeThumbnail: Bool = false, synchronousLoad: Bool = false, autoFetchFullSizeThumbnail: Bool = false, overlayColor: UIColor? = nil, nilForEmptyResult: Bool = false, useMiniThumbnailIfAvailable: Bool = false, blurred: Bool = false, preferredHLSQualityFileId: Int64? = nil) -> Signal<(TransformImageArguments) -> DrawingContext?, NoError> {
+public func mediaGridMessageVideo(postbox: Postbox, userLocation: MediaResourceUserLocation, userContentType customUserContentType: MediaResourceUserContentType? = nil, videoReference: FileMediaReference, hlsFiles: [(playlist: PhnogramMediaFile, video: PhnogramMediaFile)] = [], onlyFullSize: Bool = false, useLargeThumbnail: Bool = false, synchronousLoad: Bool = false, autoFetchFullSizeThumbnail: Bool = false, overlayColor: UIColor? = nil, nilForEmptyResult: Bool = false, useMiniThumbnailIfAvailable: Bool = false, blurred: Bool = false, preferredHLSQualityFileId: Int64? = nil) -> Signal<(TransformImageArguments) -> DrawingContext?, NoError> {
     return internalMediaGridMessageVideo(postbox: postbox, userLocation: userLocation, customUserContentType: customUserContentType, videoReference: videoReference, hlsFiles: hlsFiles, onlyFullSize: onlyFullSize, useLargeThumbnail: useLargeThumbnail, synchronousLoad: synchronousLoad, autoFetchFullSizeThumbnail: autoFetchFullSizeThumbnail, overlayColor: overlayColor, nilForEmptyResult: nilForEmptyResult, useMiniThumbnailIfAvailable: useMiniThumbnailIfAvailable, preferredHLSQualityFileId: preferredHLSQualityFileId)
     |> map {
         return $0.1
     }
 }
 
-public func internalMediaGridMessageVideo(postbox: Postbox, userLocation: MediaResourceUserLocation, customUserContentType: MediaResourceUserContentType? = nil, videoReference: FileMediaReference, hlsFiles: [(playlist: TelegramMediaFile, video: TelegramMediaFile)] = [],previewSourceFileReference: FileMediaReference? = nil, imageReference: ImageMediaReference? = nil, alternativeFileAndRange: Signal<(TelegramMediaFile, Range<Int64>), NoError>? = nil, onlyFullSize: Bool = false, useLargeThumbnail: Bool = false, synchronousLoad: Bool = false, autoFetchFullSizeThumbnail: Bool = false, overlayColor: UIColor? = nil, nilForEmptyResult: Bool = false, useMiniThumbnailIfAvailable: Bool = false, blurred: Bool = false, preferredHLSQualityFileId: Int64? = nil) -> Signal<(() -> CGSize?, (TransformImageArguments) -> DrawingContext?), NoError> {
+public func internalMediaGridMessageVideo(postbox: Postbox, userLocation: MediaResourceUserLocation, customUserContentType: MediaResourceUserContentType? = nil, videoReference: FileMediaReference, hlsFiles: [(playlist: PhnogramMediaFile, video: PhnogramMediaFile)] = [],previewSourceFileReference: FileMediaReference? = nil, imageReference: ImageMediaReference? = nil, alternativeFileAndRange: Signal<(PhnogramMediaFile, Range<Int64>), NoError>? = nil, onlyFullSize: Bool = false, useLargeThumbnail: Bool = false, synchronousLoad: Bool = false, autoFetchFullSizeThumbnail: Bool = false, overlayColor: UIColor? = nil, nilForEmptyResult: Bool = false, useMiniThumbnailIfAvailable: Bool = false, blurred: Bool = false, preferredHLSQualityFileId: Int64? = nil) -> Signal<(() -> CGSize?, (TransformImageArguments) -> DrawingContext?), NoError> {
     let signal: Signal<Tuple3<Data?, Tuple2<Data, String>?, Bool>, NoError>
     if let imageReference = imageReference {
         signal = chatMessagePhotoDatas(postbox: postbox, userLocation: userLocation, customUserContentType: customUserContentType, photoReference: imageReference, tryAdditionalRepresentations: true, synchronousLoad: synchronousLoad, forceThumbnail: blurred)
@@ -1821,10 +1821,10 @@ public func internalMediaGridMessageVideo(postbox: Postbox, userLocation: MediaR
                         thumbnailContext.withFlippedContext { c in
                             c.draw(thumbnailImage, in: CGRect(origin: CGPoint(), size: thumbnailContextSize))
                         }
-                        telegramFastBlurMore(Int32(thumbnailContextSize.width), Int32(thumbnailContextSize.height), Int32(thumbnailContext.bytesPerRow), thumbnailContext.bytes)
+                        phnogramFastBlurMore(Int32(thumbnailContextSize.width), Int32(thumbnailContextSize.height), Int32(thumbnailContext.bytesPerRow), thumbnailContext.bytes)
                         
                         if blurred {
-                            telegramFastBlurMore(Int32(thumbnailContextSize.width), Int32(thumbnailContextSize.height), Int32(thumbnailContext.bytesPerRow), thumbnailContext.bytes)
+                            phnogramFastBlurMore(Int32(thumbnailContextSize.width), Int32(thumbnailContextSize.height), Int32(thumbnailContext.bytesPerRow), thumbnailContext.bytes)
                         }
                         
                         var thumbnailContextFittingSize = CGSize(width: floor(arguments.drawingSize.width * 0.5), height: floor(arguments.drawingSize.width * 0.5))
@@ -1981,7 +1981,7 @@ public func chatMessagePhotoStatus(context: AccountContext, messageId: MessageId
 
 public func standaloneChatMessagePhotoInteractiveFetched(account: Account, userLocation: MediaResourceUserLocation, photoReference: ImageMediaReference) -> Signal<FetchResourceSourceType, FetchResourceError> {
     if let largestRepresentation = largestRepresentationForPhoto(photoReference.media) {
-        return TelegramEngine(account: account).resources.fetch(reference: photoReference.resourceReference(largestRepresentation.resource), userLocation: userLocation, userContentType: .image, statsCategory: .image, reportResultStatus: true)
+        return PhnogramEngine(account: account).resources.fetch(reference: photoReference.resourceReference(largestRepresentation.resource), userLocation: userLocation, userContentType: .image, statsCategory: .image, reportResultStatus: true)
         |> mapToSignal { type -> Signal<FetchResourceSourceType, FetchResourceError> in
             return .single(type)
         }
@@ -2019,20 +2019,20 @@ public func chatMessagePhotoInteractiveFetched(context: AccountContext, userLoca
 
 public func chatMessagePhotoCancelInteractiveFetch(account: Account, photoReference: ImageMediaReference) {
     if let largestRepresentation = largestRepresentationForPhoto(photoReference.media) {
-        return TelegramEngine(account: account).resources.cancelInteractiveResourceFetch(id: EngineMediaResource.Id(largestRepresentation.resource.id))
+        return PhnogramEngine(account: account).resources.cancelInteractiveResourceFetch(id: EngineMediaResource.Id(largestRepresentation.resource.id))
     }
 }
 
-public func chatMessageWebFileInteractiveFetched(account: Account, userLocation: MediaResourceUserLocation, image: TelegramMediaWebFile) -> Signal<FetchResourceSourceType, FetchResourceError> {
-    return TelegramEngine(account: account).resources.fetch(reference: .standalone(resource: image.resource), userLocation: userLocation, userContentType: .image, statsCategory: .image)
+public func chatMessageWebFileInteractiveFetched(account: Account, userLocation: MediaResourceUserLocation, image: PhnogramMediaWebFile) -> Signal<FetchResourceSourceType, FetchResourceError> {
+    return PhnogramEngine(account: account).resources.fetch(reference: .standalone(resource: image.resource), userLocation: userLocation, userContentType: .image, statsCategory: .image)
 }
 
-public func chatMessageWebFileCancelInteractiveFetch(account: Account, image: TelegramMediaWebFile) {
-    return TelegramEngine(account: account).resources.cancelInteractiveResourceFetch(id: EngineMediaResource.Id(image.resource.id))
+public func chatMessageWebFileCancelInteractiveFetch(account: Account, image: PhnogramMediaWebFile) {
+    return PhnogramEngine(account: account).resources.cancelInteractiveResourceFetch(id: EngineMediaResource.Id(image.resource.id))
 }
 
 public func chatWebpageSnippetFileData(account: Account, userLocation: MediaResourceUserLocation, mediaReference: AnyMediaReference, resource: MediaResource, automaticFetch: Bool = true) -> Signal<Data?, NoError> {
-    let resourceData = TelegramEngine(account: account).resources.data(resource: EngineMediaResource(resource))
+    let resourceData = PhnogramEngine(account: account).resources.data(resource: EngineMediaResource(resource))
     |> map { next in
         return next.availableSize == 0 ? nil : try? Data(contentsOf: URL(fileURLWithPath: next.path), options: .mappedIfSafe)
     }
@@ -2047,13 +2047,13 @@ public func chatWebpageSnippetFileData(account: Account, userLocation: MediaReso
         }))
         if automaticFetch {
             var userContentType: MediaResourceUserContentType = .other
-            if let file = mediaReference.media as? TelegramMediaFile {
+            if let file = mediaReference.media as? PhnogramMediaFile {
                 userContentType = MediaResourceUserContentType(file: file)
-            } else if let _ = mediaReference.media as? TelegramMediaImage {
+            } else if let _ = mediaReference.media as? PhnogramMediaImage {
                 userContentType = .image
             }
             
-            disposable.add(TelegramEngine(account: account).resources.fetch(reference: mediaReference.resourceReference(resource), userLocation: userLocation, userContentType: userContentType).start())
+            disposable.add(PhnogramEngine(account: account).resources.fetch(reference: mediaReference.resourceReference(resource), userLocation: userLocation, userContentType: userContentType).start())
         }
         return disposable
     }
@@ -2061,7 +2061,7 @@ public func chatWebpageSnippetFileData(account: Account, userLocation: MediaReso
 
 public func chatWebpageSnippetPhotoData(account: Account, userLocation: MediaResourceUserLocation, photoReference: ImageMediaReference) -> Signal<Data?, NoError> {
     if let closestRepresentation = photoReference.media.representationForDisplayAtSize(PixelDimensions(width: 120, height: 120)) {
-        let resourceData = TelegramEngine(account: account).resources.data(resource: EngineMediaResource(closestRepresentation.resource))
+        let resourceData = PhnogramEngine(account: account).resources.data(resource: EngineMediaResource(closestRepresentation.resource))
         |> map { next in
             return next.availableSize == 0 ? nil : try? Data(contentsOf: URL(fileURLWithPath: next.path), options: .mappedIfSafe)
         }
@@ -2074,7 +2074,7 @@ public func chatWebpageSnippetPhotoData(account: Account, userLocation: MediaRes
             }, completed: {
                 subscriber.putCompletion()
             }))
-            disposable.add(TelegramEngine(account: account).resources.fetch(reference: photoReference.resourceReference(closestRepresentation.resource), userLocation: userLocation, userContentType: .image).start())
+            disposable.add(PhnogramEngine(account: account).resources.fetch(reference: photoReference.resourceReference(closestRepresentation.resource), userLocation: userLocation, userContentType: .image).start())
             return disposable
         }
     } else {
@@ -2082,7 +2082,7 @@ public func chatWebpageSnippetPhotoData(account: Account, userLocation: MediaRes
     }
 }
 
-public func chatWebpageSnippetFile(account: Account, userLocation: MediaResourceUserLocation, mediaReference: AnyMediaReference, representation: TelegramMediaImageRepresentation, automaticFetch: Bool = true, placeholderColor: UIColor? = nil) -> Signal<(TransformImageArguments) -> DrawingContext?, NoError> {
+public func chatWebpageSnippetFile(account: Account, userLocation: MediaResourceUserLocation, mediaReference: AnyMediaReference, representation: PhnogramMediaImageRepresentation, automaticFetch: Bool = true, placeholderColor: UIColor? = nil) -> Signal<(TransformImageArguments) -> DrawingContext?, NoError> {
     let signal = chatWebpageSnippetFileData(account: account, userLocation: userLocation, mediaReference: mediaReference, resource: representation.resource, automaticFetch: automaticFetch)
     
     return signal |> map { fullSizeData in
@@ -2100,9 +2100,9 @@ public func chatWebpageSnippetFile(account: Account, userLocation: MediaResource
             var blurredImage: UIImage?
             if fullSizeImage == nil {
                 var immediateThumbnailData: Data?
-                if let file = mediaReference.media as? TelegramMediaFile {
+                if let file = mediaReference.media as? PhnogramMediaFile {
                     immediateThumbnailData = file.immediateThumbnailData
-                } else if let image = mediaReference.media as? TelegramMediaImage {
+                } else if let image = mediaReference.media as? PhnogramMediaImage {
                     immediateThumbnailData = image.immediateThumbnailData
                 }
                 
@@ -2253,11 +2253,11 @@ private func chatSecretMessageVideoData(account: Account, userLocation: MediaRes
     if let smallestRepresentation = smallestImageRepresentation(fileReference.media.previewRepresentations) {
         let thumbnailResource = smallestRepresentation.resource
         
-        let fetchedThumbnail = TelegramEngine(account: account).resources.fetch(reference: fileReference.resourceReference(thumbnailResource), userLocation: userLocation, userContentType: MediaResourceUserContentType(file: fileReference.media))
+        let fetchedThumbnail = PhnogramEngine(account: account).resources.fetch(reference: fileReference.resourceReference(thumbnailResource), userLocation: userLocation, userContentType: MediaResourceUserContentType(file: fileReference.media))
         
         let thumbnail = Signal<Data?, NoError> { subscriber in
             let fetchedDisposable = fetchedThumbnail.start()
-            let thumbnailDisposable = TelegramEngine(account: account).resources.data(resource: EngineMediaResource(thumbnailResource), attemptSynchronously: synchronousLoad).start(next: { next in
+            let thumbnailDisposable = PhnogramEngine(account: account).resources.data(resource: EngineMediaResource(thumbnailResource), attemptSynchronously: synchronousLoad).start(next: { next in
                 let data = next.availableSize == 0 ? nil : try? Data(contentsOf: URL(fileURLWithPath: next.path), options: [])
                 subscriber.putNext(data ?? decodedThumbnailData)
             }, error: subscriber.putError, completed: subscriber.putCompletion)
@@ -2631,7 +2631,7 @@ public func instantPageImageFile(account: Account, userLocation: MediaResourceUs
 public func svgIconImageFile(account: Account, fileReference: FileMediaReference?, stickToTop: Bool = false) -> Signal<(TransformImageArguments) -> DrawingContext?, NoError> {
     let data: Signal<EngineMediaResource.ResourceData, NoError>
     if let fileReference = fileReference {
-        data = TelegramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(fileReference.media.resource), representation: CachedPreparedSvgRepresentation(), complete: false, fetch: true)
+        data = PhnogramEngine(account: account).resources.cachedRepresentation(resource: EngineMediaResource(fileReference.media.resource), representation: CachedPreparedSvgRepresentation(), complete: false, fetch: true)
     } else {
         data = Signal { subscriber in
             if let url = getAppBundle().url(forResource: "durgerking", withExtension: "placeholder"), let data = try? Data(contentsOf: url, options: .mappedRead) {
@@ -2693,7 +2693,7 @@ public func svgIconImageFile(account: Account, fileReference: FileMediaReference
 private func avatarGalleryPhotoDatas(account: Account, fileReference: FileMediaReference? = nil, representations: [ImageRepresentationWithReference], immediateThumbnailData: Data?, autoFetchFullSize: Bool = false, attemptSynchronously: Bool = false, skipThumbnail: Bool = false) -> Signal<Tuple3<Data?, Data?, Bool>, NoError> {
     if let smallestRepresentation = smallestImageRepresentation(representations.map({ $0.representation })), let largestRepresentation = largestImageRepresentation(representations.map({ $0.representation })), let smallestIndex = representations.firstIndex(where: { $0.representation == smallestRepresentation }), let largestIndex = representations.firstIndex(where: { $0.representation == largestRepresentation }) {
        
-        let maybeFullSize = TelegramEngine(account: account).resources.data(resource: EngineMediaResource(largestRepresentation.resource), attemptSynchronously: attemptSynchronously)
+        let maybeFullSize = PhnogramEngine(account: account).resources.data(resource: EngineMediaResource(largestRepresentation.resource), attemptSynchronously: attemptSynchronously)
     
         let signal = maybeFullSize
         |> take(1)
@@ -2707,9 +2707,9 @@ private func avatarGalleryPhotoDatas(account: Account, fileReference: FileMediaR
                 if let _ = decodedThumbnailData {
                     fetchedThumbnail = .complete()
                 } else {
-                    fetchedThumbnail = TelegramEngine(account: account).resources.fetch(reference: representations[smallestIndex].reference, userLocation: .other, userContentType: .avatar)
+                    fetchedThumbnail = PhnogramEngine(account: account).resources.fetch(reference: representations[smallestIndex].reference, userLocation: .other, userContentType: .avatar)
                 }
-                let fetchedFullSize = TelegramEngine(account: account).resources.fetch(reference: representations[largestIndex].reference, userLocation: .other, userContentType: .avatar)
+                let fetchedFullSize = PhnogramEngine(account: account).resources.fetch(reference: representations[largestIndex].reference, userLocation: .other, userContentType: .avatar)
                 
                 let thumbnail = Signal<Data?, NoError> { subscriber in
                     if let decodedThumbnailData = decodedThumbnailData {
@@ -2718,7 +2718,7 @@ private func avatarGalleryPhotoDatas(account: Account, fileReference: FileMediaR
                         return EmptyDisposable
                     } else {
                         let fetchedDisposable = fetchedThumbnail.start()
-                        let thumbnailDisposable = TelegramEngine(account: account).resources.data(resource: EngineMediaResource(smallestRepresentation.resource), attemptSynchronously: attemptSynchronously).start(next: { next in
+                        let thumbnailDisposable = PhnogramEngine(account: account).resources.data(resource: EngineMediaResource(smallestRepresentation.resource), attemptSynchronously: attemptSynchronously).start(next: { next in
                             subscriber.putNext(next.availableSize == 0 ? nil : try? Data(contentsOf: URL(fileURLWithPath: next.path), options: []))
                         }, error: subscriber.putError, completed: subscriber.putCompletion)
                         
@@ -2734,7 +2734,7 @@ private func avatarGalleryPhotoDatas(account: Account, fileReference: FileMediaR
                 if autoFetchFullSize {
                     fullSizeData = Signal<Tuple2<Data?, Bool>, NoError> { subscriber in
                         let fetchedFullSizeDisposable = fetchedFullSize.start()
-                        let fullSizeDisposable = TelegramEngine(account: account).resources.data(resource: EngineMediaResource(largestRepresentation.resource), attemptSynchronously: attemptSynchronously).start(next: { next in
+                        let fullSizeDisposable = PhnogramEngine(account: account).resources.data(resource: EngineMediaResource(largestRepresentation.resource), attemptSynchronously: attemptSynchronously).start(next: { next in
                             subscriber.putNext(Tuple(next.availableSize == 0 ? nil : try? Data(contentsOf: URL(fileURLWithPath: next.path), options: []), next.isComplete))
                         }, error: subscriber.putError, completed: subscriber.putCompletion)
                         
@@ -2744,7 +2744,7 @@ private func avatarGalleryPhotoDatas(account: Account, fileReference: FileMediaR
                         }
                     }
                 } else {
-                    fullSizeData = TelegramEngine(account: account).resources.data(resource: EngineMediaResource(largestRepresentation.resource))
+                    fullSizeData = PhnogramEngine(account: account).resources.data(resource: EngineMediaResource(largestRepresentation.resource))
                     |> map { next -> Tuple2<Data?, Bool> in
                         return Tuple(next.availableSize == 0 ? nil : try? Data(contentsOf: URL(fileURLWithPath: next.path), options: []), next.isComplete)
                     }
@@ -2836,7 +2836,7 @@ public func chatAvatarGalleryPhoto(account: Account, representations: [ImageRepr
                         thumbnailContext.withFlippedContext { c in
                             c.draw(thumbnailImage, in: CGRect(origin: CGPoint(), size: thumbnailContextSize))
                         }
-                        telegramFastBlurMore(Int32(thumbnailContextSize.width), Int32(thumbnailContextSize.height), Int32(thumbnailContext.bytesPerRow), thumbnailContext.bytes)
+                        phnogramFastBlurMore(Int32(thumbnailContextSize.width), Int32(thumbnailContextSize.height), Int32(thumbnailContext.bytesPerRow), thumbnailContext.bytes)
                         
                         var thumbnailContextFittingSize = CGSize(width: floor(arguments.drawingSize.width * 0.5), height: floor(arguments.drawingSize.width * 0.5))
                         if thumbnailContextFittingSize.width < 150.0 || thumbnailContextFittingSize.height < 150.0 {
@@ -2892,8 +2892,8 @@ public func chatAvatarGalleryPhoto(account: Account, representations: [ImageRepr
     }
 }
 
-public func chatWebFileImage(account: Account, file: TelegramMediaWebFile) -> Signal<(TransformImageArguments) -> DrawingContext?, NoError> {
-    return TelegramEngine(account: account).resources.data(resource: EngineMediaResource(file.resource))
+public func chatWebFileImage(account: Account, file: PhnogramMediaWebFile) -> Signal<(TransformImageArguments) -> DrawingContext?, NoError> {
+    return PhnogramEngine(account: account).resources.data(resource: EngineMediaResource(file.resource))
     |> map { fullSizeData in
         return { arguments in
             guard let context = DrawingContext(size: arguments.drawingSize, clear: true) else {
@@ -2955,7 +2955,7 @@ public func chatWebFileImage(account: Account, file: TelegramMediaWebFile) -> Si
 
 private let precomposedSmallAlbumArt = Atomic<UIImage?>(value: nil)
 
-public func albumArtThumbnailData(engine: TelegramEngine, thumbnail: ExternalMusicAlbumArtResource, attemptSynchronously: Bool = false) -> Signal<Data?, NoError> {
+public func albumArtThumbnailData(engine: PhnogramEngine, thumbnail: ExternalMusicAlbumArtResource, attemptSynchronously: Bool = false) -> Signal<Data?, NoError> {
     return engine.resources.custom(
         id: thumbnail.id.stringRepresentation,
         fetch: EngineMediaResource.Fetch {
@@ -2980,7 +2980,7 @@ public func albumArtThumbnailData(engine: TelegramEngine, thumbnail: ExternalMus
     })
 }
 
-private func albumArtFullSizeDatas(engine: TelegramEngine, file: FileMediaReference?, thumbnail: ExternalMusicAlbumArtResource, fullSize: ExternalMusicAlbumArtResource, autoFetchFullSize: Bool = true) -> Signal<Tuple3<Data?, Data?, Bool>, NoError> {
+private func albumArtFullSizeDatas(engine: PhnogramEngine, file: FileMediaReference?, thumbnail: ExternalMusicAlbumArtResource, fullSize: ExternalMusicAlbumArtResource, autoFetchFullSize: Bool = true) -> Signal<Tuple3<Data?, Data?, Bool>, NoError> {
     return engine.resources.custom(
         id: fullSize.id.stringRepresentation,
         fetch: nil,
@@ -3069,7 +3069,7 @@ private func drawAlbumArtPlaceholder(into c: CGContext, arguments: TransformImag
     }
 }
 
-public func playerAlbumArt(engine: TelegramEngine, fileReference: FileMediaReference?, albumArt: SharedMediaPlaybackAlbumArt?, thumbnail: Bool, overlayColor: UIColor? = nil, emptyColor: UIColor? = nil, drawPlaceholderWhenEmpty: Bool = true, attemptSynchronously: Bool = false) -> Signal<(TransformImageArguments) -> DrawingContext?, NoError> {
+public func playerAlbumArt(engine: PhnogramEngine, fileReference: FileMediaReference?, albumArt: SharedMediaPlaybackAlbumArt?, thumbnail: Bool, overlayColor: UIColor? = nil, emptyColor: UIColor? = nil, drawPlaceholderWhenEmpty: Bool = true, attemptSynchronously: Bool = false) -> Signal<(TransformImageArguments) -> DrawingContext?, NoError> {
     let postbox = engine.account.postbox
     var fileArtworkData: Signal<Data?, NoError> = .single(nil)
     if let fileReference = fileReference {
@@ -3209,13 +3209,13 @@ public func playerAlbumArt(engine: TelegramEngine, fileReference: FileMediaRefer
     }
 }
 
-public func securePhoto(account: Account, resource: TelegramMediaResource, accessContext: SecureIdAccessContext) -> Signal<(TransformImageArguments) -> DrawingContext?, NoError> {
+public func securePhoto(account: Account, resource: PhnogramMediaResource, accessContext: SecureIdAccessContext) -> Signal<(TransformImageArguments) -> DrawingContext?, NoError> {
     return securePhotoInternal(account: account, resource: resource, accessContext: accessContext) |> map { $0.1 }
 }
 
-public func securePhotoInternal(account: Account, resource: TelegramMediaResource, accessContext: SecureIdAccessContext) -> Signal<(() -> CGSize?, (TransformImageArguments) -> DrawingContext?), NoError> {
+public func securePhotoInternal(account: Account, resource: PhnogramMediaResource, accessContext: SecureIdAccessContext) -> Signal<(() -> CGSize?, (TransformImageArguments) -> DrawingContext?), NoError> {
     let signal = Signal<MediaResourceData, NoError> { subscriber in
-        let fetched = TelegramEngine(account: account).resources.fetchedResource(resource: EngineMediaResource(resource)).start()
+        let fetched = PhnogramEngine(account: account).resources.fetchedResource(resource: EngineMediaResource(resource)).start()
         let data = account.postbox.mediaBox.resourceData(resource, option: .complete(waitUntilFetchStatus: false)).start(next: { next in
             subscriber.putNext(next)
         }, completed: {

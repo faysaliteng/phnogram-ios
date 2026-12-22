@@ -44,7 +44,7 @@ func _internal_clearCloudDraftsInteractively(postbox: Postbox, network: Network,
                             var topMsgId: Int32?
                             var monoforumPeerId: Api.InputPeer?
                             if let threadId = key.threadId {
-                                if let channel = peer as? TelegramChannel, channel.flags.contains(.isMonoforum) {
+                                if let channel = peer as? PhnogramChannel, channel.flags.contains(.isMonoforum) {
                                     monoforumPeerId = transaction.getPeer(PeerId(threadId)).flatMap(apiInputPeer)
                                 } else {
                                     topMsgId = Int32(clamping: threadId)

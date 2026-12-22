@@ -60,7 +60,7 @@ private enum PasscodeOptionsEntry: ItemListNodeEntry {
     case changePasscode(PresentationTheme, String)
     case settingInfo(PresentationTheme, String)
     
-    case telegramHeader(PresentationTheme, String)
+    case phnogramHeader(PresentationTheme, String)
     case walletHeader(PresentationTheme, String)
     case walletPasscode(PresentationTheme, String, Bool, Bool)
     case walletBiometrics(PresentationTheme, String, Bool, Bool)
@@ -72,7 +72,7 @@ private enum PasscodeOptionsEntry: ItemListNodeEntry {
         switch self {
             case .togglePasscode, .changePasscode, .settingInfo:
                 return PasscodeOptionsSection.setting.rawValue
-            case .telegramHeader, .autoLock, .touchId:
+            case .phnogramHeader, .autoLock, .touchId:
                 return PasscodeOptionsSection.options.rawValue
             case .walletHeader, .walletPasscode, .walletBiometrics, .walletInfo:
                 return PasscodeOptionsSection.wallet.rawValue
@@ -87,7 +87,7 @@ private enum PasscodeOptionsEntry: ItemListNodeEntry {
                 return 1
             case .settingInfo:
                 return 2
-            case .telegramHeader: return 3
+            case .phnogramHeader: return 3
             case .autoLock: return 4
             case .touchId: return 5
             case .walletHeader: return 6
@@ -99,8 +99,8 @@ private enum PasscodeOptionsEntry: ItemListNodeEntry {
     
     static func ==(lhs: PasscodeOptionsEntry, rhs: PasscodeOptionsEntry) -> Bool {
         switch lhs {
-            case let .telegramHeader(theme, text):
-                if case let .telegramHeader(otherTheme, otherText) = rhs { return theme === otherTheme && text == otherText }
+            case let .phnogramHeader(theme, text):
+                if case let .phnogramHeader(otherTheme, otherText) = rhs { return theme === otherTheme && text == otherText }
                 return false
             case let .walletHeader(theme, text):
                 if case let .walletHeader(otherTheme, otherText) = rhs { return theme === otherTheme && text == otherText }
@@ -155,7 +155,7 @@ private enum PasscodeOptionsEntry: ItemListNodeEntry {
     func item(presentationData: ItemListPresentationData, arguments: Any) -> ListViewItem {
         let arguments = arguments as! PasscodeOptionsControllerArguments
         switch self {
-            case let .telegramHeader(_, text), let .walletHeader(_, text):
+            case let .phnogramHeader(_, text), let .walletHeader(_, text):
                 return ItemListSectionHeaderItem(presentationData: presentationData, text: text, sectionId: self.section)
             case let .walletInfo(_, text):
                 return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: self.section)
@@ -278,7 +278,7 @@ private func passcodeOptionsControllerEntries(context: AccountContext, presentat
             entries.append(.togglePasscode(presentationData.theme, presentationData.strings.PasscodeSettings_TurnPasscodeOff, true))
             entries.append(.changePasscode(presentationData.theme, presentationData.strings.PasscodeSettings_ChangePasscode))
             entries.append(.settingInfo(presentationData.theme, presentationData.strings.PasscodeSettings_Help))
-            entries.append(.telegramHeader(presentationData.theme, presentationData.strings.PasscodeSettings_LockTelegram.uppercased()))
+            entries.append(.phnogramHeader(presentationData.theme, presentationData.strings.PasscodeSettings_LockPhnogram.uppercased()))
             entries.append(.autoLock(presentationData.theme, presentationData.strings.PasscodeSettings_AutoLock, autolockStringForTimeout(strings: presentationData.strings, timeout: passcodeOptionsData.presentationSettings.autolockTimeout)))
             if let biometricAuthentication = LocalAuth.biometricAuthentication {
                 switch biometricAuthentication {

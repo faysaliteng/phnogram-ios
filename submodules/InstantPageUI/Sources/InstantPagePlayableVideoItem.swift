@@ -9,7 +9,7 @@ import ContextUI
 
 public final class InstantPagePlayableVideoItem: InstantPageItem {
     public var frame: CGRect
-    let webPage: TelegramMediaWebpage
+    let webPage: PhnogramMediaWebpage
     
     let media: InstantPageMedia
     public var medias: [InstantPageMedia] {
@@ -21,7 +21,7 @@ public final class InstantPagePlayableVideoItem: InstantPageItem {
     public let wantsNode: Bool = true
     public let separatesTiles: Bool = false
     
-    init(frame: CGRect, webPage: TelegramMediaWebpage, media: InstantPageMedia, interactive: Bool) {
+    init(frame: CGRect, webPage: PhnogramMediaWebpage, media: InstantPageMedia, interactive: Bool) {
         self.frame = frame
         self.webPage = webPage
         self.media = media

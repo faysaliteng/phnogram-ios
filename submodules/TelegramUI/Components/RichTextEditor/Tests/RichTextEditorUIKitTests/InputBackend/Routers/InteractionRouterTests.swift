@@ -337,7 +337,7 @@ final class InteractionRouterTests: XCTestCase {
 
     /// **FIX ROUND 1 (review Minor 1): the SECOND class of lag, and the surprising one.** The viewport
     /// case above is the one a reader expects from the member's name; this one is not. `layoutGeneration`
-    /// is also advanced by all five members of `TelegramAnnotationInputClient`, so **every
+    /// is also advanced by all five members of `PhnogramAnnotationInputClient`, so **every
     /// spell-annotation and rendering-attribute write** desynchronises the backend's copy — on a path
     /// that has nothing to do with layout at all. Pinned through the real client, not by calling
     /// `bumpLayoutGeneration()` directly, so it is a fact about a live production path rather than about
@@ -359,7 +359,7 @@ final class InteractionRouterTests: XCTestCase {
     /// `host.presentationClient.interactionContainerView` (to hand it to real gesture recognizers), add a
     /// genuine backend-level counterpart". **`installInteractions()` does not read it, and must not** —
     /// it forwards to `installSelectionInteractions()`, which installs the recognizers on the canvas
-    /// itself, and `TelegramPresentationInputClient`'s own doc comment states the design outright:
+    /// itself, and `PhnogramPresentationInputClient`'s own doc comment states the design outright:
     /// "`interactionContainerView` is the drawing plane only — it grants no interaction authority", the
     /// container is `isUserInteractionEnabled = false`, and the recognizers "stay exactly where they
     /// are". Building an install path that handed the container to recognizers would be a behaviour
@@ -367,7 +367,7 @@ final class InteractionRouterTests: XCTestCase {
     ///
     /// What Major 5 was PROTECTING is delivered instead: the test it retired could only pin
     /// `FakeInputPresentationClient`'s own stored `let containerView` — zero real coverage. This one runs
-    /// against the REAL `TelegramPresentationInputClient` on a real canvas, exercises operations across
+    /// against the REAL `PhnogramPresentationInputClient` on a real canvas, exercises operations across
     /// the backend's lifetime, and asserts the identity never moves. The invariant under test is
     /// `prepareInteractionContainer()`'s ("`selectionChromeContainer` … must have a container identity
     /// that is STABLE for the whole backend lifetime"), which is why forcing the lazy container into

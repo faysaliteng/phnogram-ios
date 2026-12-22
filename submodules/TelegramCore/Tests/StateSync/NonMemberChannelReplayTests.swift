@@ -48,9 +48,9 @@ final class NonMemberChannelReplayTests: StateSyncTestCase {
         } ?? nil
     }
 
-    private func participationStatus() -> TelegramChannelParticipationStatus? {
-        return self.fixture.transaction { transaction -> TelegramChannelParticipationStatus? in
-            return (transaction.getPeer(self.channel) as? TelegramChannel)?.participationStatus
+    private func participationStatus() -> PhnogramChannelParticipationStatus? {
+        return self.fixture.transaction { transaction -> PhnogramChannelParticipationStatus? in
+            return (transaction.getPeer(self.channel) as? PhnogramChannel)?.participationStatus
         } ?? nil
     }
 

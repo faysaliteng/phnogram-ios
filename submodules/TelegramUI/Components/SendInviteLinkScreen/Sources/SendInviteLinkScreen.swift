@@ -21,7 +21,7 @@ import BundleIconComponent
 import GlassBarButtonComponent
 import MultilineTextComponent
 
-private func sendInviteLinkHasInviteSection(subject: SendInviteLinkScreenSubject, peers: [TelegramForbiddenInvitePeer]) -> Bool {
+private func sendInviteLinkHasInviteSection(subject: SendInviteLinkScreenSubject, peers: [PhnogramForbiddenInvitePeer]) -> Bool {
     let premiumRestrictedUsers = peers.filter { peer in
         return peer.canInviteWithPremium
     }
@@ -45,7 +45,7 @@ private final class SendInviteLinkContentComponent: Component {
     
     let context: AccountContext
     let subject: SendInviteLinkScreenSubject
-    let peers: [TelegramForbiddenInvitePeer]
+    let peers: [PhnogramForbiddenInvitePeer]
     let peerPresences: [EnginePeer.Id: EnginePeer.Presence]
     let selectedItems: Set<EnginePeer.Id>
     let theme: PresentationTheme
@@ -55,7 +55,7 @@ private final class SendInviteLinkContentComponent: Component {
     init(
         context: AccountContext,
         subject: SendInviteLinkScreenSubject,
-        peers: [TelegramForbiddenInvitePeer],
+        peers: [PhnogramForbiddenInvitePeer],
         peerPresences: [EnginePeer.Id: EnginePeer.Presence],
         selectedItems: Set<EnginePeer.Id>,
         theme: PresentationTheme,
@@ -802,14 +802,14 @@ final class SendInviteLinkScreenComponent: Component {
     
     let context: AccountContext
     let subject: SendInviteLinkScreenSubject
-    let peers: [TelegramForbiddenInvitePeer]
+    let peers: [PhnogramForbiddenInvitePeer]
     let peerPresences: [EnginePeer.Id: EnginePeer.Presence]
     let sendPaidMessageStars: [EnginePeer.Id: StarsAmount]
     
     init(
         context: AccountContext,
         subject: SendInviteLinkScreenSubject,
-        peers: [TelegramForbiddenInvitePeer],
+        peers: [PhnogramForbiddenInvitePeer],
         peerPresences: [EnginePeer.Id: EnginePeer.Presence],
         sendPaidMessageStars: [EnginePeer.Id: StarsAmount]
     ) {
@@ -919,7 +919,7 @@ final class SendInviteLinkScreenComponent: Component {
             }
         }
         
-        private func sendInviteLink(link: String, selectedPeers: [TelegramForbiddenInvitePeer], completion: (() -> Void)? = nil) {
+        private func sendInviteLink(link: String, selectedPeers: [PhnogramForbiddenInvitePeer], completion: (() -> Void)? = nil) {
             guard let component = self.component, let environment = self.environment else {
                 return
             }
@@ -1180,7 +1180,7 @@ public class SendInviteLinkScreen: ViewControllerComponentContainer {
     
     private var presenceDisposable: Disposable?
     
-    public init(context: AccountContext, subject: SendInviteLinkScreenSubject, peers: [TelegramForbiddenInvitePeer], theme: PresentationTheme? = nil) {
+    public init(context: AccountContext, subject: SendInviteLinkScreenSubject, peers: [PhnogramForbiddenInvitePeer], theme: PresentationTheme? = nil) {
         super.init(
             context: context,
             component: SendInviteLinkScreenComponent(
@@ -1200,10 +1200,10 @@ public class SendInviteLinkScreen: ViewControllerComponentContainer {
         
         self.presenceDisposable = (context.engine.data.subscribe(
             EngineDataMap(
-                peers.map(\.peer.id).map(TelegramEngine.EngineData.Item.Peer.Presence.init(id:))
+                peers.map(\.peer.id).map(PhnogramEngine.EngineData.Item.Peer.Presence.init(id:))
             ),
             EngineDataMap(
-                peers.map(\.peer.id).map(TelegramEngine.EngineData.Item.Peer.SendPaidMessageStars.init(id:))
+                peers.map(\.peer.id).map(PhnogramEngine.EngineData.Item.Peer.SendPaidMessageStars.init(id:))
             )
         )
         |> deliverOnMainQueue).start(next: { [weak self] presences, sendPaidMessageStars in

@@ -27,11 +27,11 @@ final class PeerNameColorProfilePreviewItem: ListViewItem, ItemListItem, ListIte
     let sectionId: ItemListSectionId
     let peer: EnginePeer?
     let subtitleString: String?
-    let files: [Int64: TelegramMediaFile]
+    let files: [Int64: PhnogramMediaFile]
     let nameDisplayOrder: PresentationPersonNameOrder
     let showBackground: Bool
     
-    init(context: AccountContext, theme: PresentationTheme, componentTheme: PresentationTheme, strings: PresentationStrings, topInset: CGFloat, bottomInset: CGFloat, sectionId: ItemListSectionId, peer: EnginePeer?, subtitleString: String? = nil, files: [Int64: TelegramMediaFile], nameDisplayOrder: PresentationPersonNameOrder, showBackground: Bool) {
+    init(context: AccountContext, theme: PresentationTheme, componentTheme: PresentationTheme, strings: PresentationStrings, topInset: CGFloat, bottomInset: CGFloat, sectionId: ItemListSectionId, peer: EnginePeer?, subtitleString: String? = nil, files: [Int64: PhnogramMediaFile], nameDisplayOrder: PresentationPersonNameOrder, showBackground: Bool) {
         self.context = context
         self.theme = theme
         self.componentTheme = componentTheme

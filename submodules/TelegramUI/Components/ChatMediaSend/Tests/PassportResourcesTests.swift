@@ -37,7 +37,7 @@ final class PassportResourcesTests: XCTestCase {
         return path
     }
 
-    private func pixelSize(_ resource: TelegramMediaResource) -> CGSize? {
+    private func pixelSize(_ resource: PhnogramMediaResource) -> CGSize? {
         guard let resource = resource as? LocalFileReferenceMediaResource, let image = UIImage(contentsOfFile: resource.localFilePath) else {
             return nil
         }
@@ -66,7 +66,7 @@ final class PassportResourcesTests: XCTestCase {
         ]
         let renderer = PassportResourcesTestRenderer()
         let expectation = self.expectation(description: "resources")
-        var result: [TelegramMediaResource]?
+        var result: [PhnogramMediaResource]?
         let disposable = passportRenderedResources(renderer: renderer, items: items).start(next: { resources in
             result = resources
             expectation.fulfill()
@@ -80,7 +80,7 @@ final class PassportResourcesTests: XCTestCase {
     }
 
     func testRenderedResourcesEmptyItems() {
-        var result: [TelegramMediaResource]?
+        var result: [PhnogramMediaResource]?
         let _ = passportRenderedResources(renderer: PassportResourcesTestRenderer(), items: []).start(next: { resources in
             result = resources
         })

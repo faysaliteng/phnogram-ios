@@ -5,7 +5,7 @@ internal import TelegramApi
 import MtProtoKit
 
 
-func managedConfigurationUpdates(accountManager: AccountManager<TelegramAccountManagerTypes>, postbox: Postbox, network: Network) -> Signal<Void, NoError> {
+func managedConfigurationUpdates(accountManager: AccountManager<PhnogramAccountManagerTypes>, postbox: Postbox, network: Network) -> Signal<Void, NoError> {
     let poll = Signal<Void, NoError> { subscriber in
         return (combineLatest(
             network.request(Api.functions.help.getConfig()) |> retryRequest,

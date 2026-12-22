@@ -23,8 +23,8 @@ public enum InstantPageType {
     case album
 }
 
-public func instantPageType(of webpage: TelegramMediaWebpageLoadedContent) -> InstantPageType {
-    if let type = webpage.type, type == "telegram_album" {
+public func instantPageType(of webpage: PhnogramMediaWebpageLoadedContent) -> InstantPageType {
+    if let type = webpage.type, type == "phnogram_album" {
         return .album
     }
     
@@ -36,7 +36,7 @@ public func instantPageType(of webpage: TelegramMediaWebpageLoadedContent) -> In
     }
 }
 
-public func defaultWebpageImageSizeIsSmall(webpage: TelegramMediaWebpageLoadedContent) -> Bool {
+public func defaultWebpageImageSizeIsSmall(webpage: PhnogramMediaWebpageLoadedContent) -> Bool {
     let type = websiteType(of: webpage.websiteName)
     
     let mainMedia: EngineMedia?
@@ -48,7 +48,7 @@ public func defaultWebpageImageSizeIsSmall(webpage: TelegramMediaWebpageLoadedCo
     }
 
     if case let .image(image) = mainMedia {
-        if let type = webpage.type, (["photo", "video", "embed", "gif", "document", "telegram_album"] as [String]).contains(type) {
+        if let type = webpage.type, (["photo", "video", "embed", "gif", "document", "phnogram_album"] as [String]).contains(type) {
         } else if let type = webpage.type, (["article"] as [String]).contains(type) {
             return true
         } else if let _ = largestImageRepresentation(image.representations)?.dimensions {

@@ -29,11 +29,11 @@ import BrowserUI
 import PeerMessagesMediaPlaylist
 
 func openChatMessageImpl(_ params: OpenChatMessageParams) -> Bool {
-    var story: TelegramMediaStory?
+    var story: PhnogramMediaStory?
     for media in params.message.media {
-        if let media = media as? TelegramMediaStory {
+        if let media = media as? PhnogramMediaStory {
             story = media
-        } else if let webpage = media as? TelegramMediaWebpage, case let .Loaded(content) = webpage.content, content.story != nil {
+        } else if let webpage = media as? PhnogramMediaWebpage, case let .Loaded(content) = webpage.content, content.story != nil {
             story = content.story
         }
     }
@@ -184,7 +184,7 @@ func openChatMessageImpl(_ params: OpenChatMessageParams) -> Bool {
                 params.navigationController?.pushViewController(controller)
                 return true
             case let .stickerPack(reference, previewIconFile):
-                var previewIconFile: TelegramMediaFile? = previewIconFile
+                var previewIconFile: PhnogramMediaFile? = previewIconFile
                 if let file = previewIconFile, !file.isValidForDisplay(chatPeerId: params.message.id.peerId) {
                     previewIconFile = nil
                 }
@@ -377,7 +377,7 @@ func openChatMessageImpl(_ params: OpenChatMessageParams) -> Bool {
                 params.blockInteraction.set(.single(true))
             
                 var presentInCurrent = false
-                if let channel = params.message.peers[params.message.id.peerId] as? TelegramChannel, case .broadcast = channel.info {
+                if let channel = params.message.peers[params.message.id.peerId] as? PhnogramChannel, case .broadcast = channel.info {
                     if let layout = params.navigationController?.validLayout, case .regular = layout.metrics.widthClass {   
                     } else {
                         presentInCurrent = true
@@ -427,12 +427,12 @@ func openChatMessageImpl(_ params: OpenChatMessageParams) -> Bool {
                 return true
             case let .other(otherMedia):
                 params.dismissInput()
-                if let contact = otherMedia as? TelegramMediaContact {
+                if let contact = otherMedia as? PhnogramMediaContact {
                     let paramsSignal: Signal<(EnginePeer?, Bool), NoError>
                     if let peerId = contact.peerId {
                         paramsSignal = params.context.engine.data.get(
-                            TelegramEngine.EngineData.Item.Peer.Peer(id: peerId),
-                            TelegramEngine.EngineData.Item.Peer.IsContact(id: peerId)
+                            PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId),
+                            PhnogramEngine.EngineData.Item.Peer.IsContact(id: peerId)
                         )
                     } else {
                         paramsSignal = .single((nil, false))
@@ -493,14 +493,14 @@ public func makeInstantPageControllerImpl(context: AccountContext, message: Engi
     return makeInstantPageControllerImpl(context: context, webPage: webpage, anchor: anchor, sourceLocation: sourceLocation)
 }
 
-public func makeInstantPageControllerImpl(context: AccountContext, webPage: TelegramMediaWebpage, anchor: String?, sourceLocation: InstantPageSourceLocation) -> ViewController {
+public func makeInstantPageControllerImpl(context: AccountContext, webPage: PhnogramMediaWebpage, anchor: String?, sourceLocation: InstantPageSourceLocation) -> ViewController {
     return BrowserScreen(context: context, subject: .instantPage(webPage: webPage, anchor: anchor, sourceLocation: sourceLocation, preloadedResources: nil))
 }
 
 func openChatWallpaperImpl(context: AccountContext, message: EngineMessage, present: @escaping (ViewController, Any?) -> Void) {
     let message = message._asMessage()
     for media in message.media {
-        if let webpage = media as? TelegramMediaWebpage, case let .Loaded(content) = webpage.content {
+        if let webpage = media as? PhnogramMediaWebpage, case let .Loaded(content) = webpage.content {
             let _ = (context.sharedContext.resolveUrl(context: context, peerId: nil, url: content.url, skipUrlAuth: true)
             |> deliverOnMainQueue).startStandalone(next: { resolvedUrl in
                 if case let .wallpaper(parameter) = resolvedUrl {
@@ -511,7 +511,7 @@ func openChatWallpaperImpl(context: AccountContext, message: EngineMessage, pres
                         case let .color(color):
                             source = .wallpaper(.color(color.argb), nil, [], nil, nil, message)
                         case let .gradient(colors, rotation):
-                            source = .wallpaper(.gradient(TelegramWallpaper.Gradient(id: nil, colors: colors, settings: WallpaperSettings(rotation: rotation))), nil, [], nil, rotation, message)
+                            source = .wallpaper(.gradient(PhnogramWallpaper.Gradient(id: nil, colors: colors, settings: WallpaperSettings(rotation: rotation))), nil, [], nil, rotation, message)
                     }
                     
                     let controller = WallpaperGalleryController(context: context, source: source)
@@ -525,11 +525,11 @@ func openChatWallpaperImpl(context: AccountContext, message: EngineMessage, pres
 func openChatTheme(context: AccountContext, message: EngineMessage, pushController: @escaping (ViewController) -> Void, present: @escaping (ViewController, Any?) -> Void) {
     let message = message._asMessage()
     for media in message.media {
-        if let webpage = media as? TelegramMediaWebpage, case let .Loaded(content) = webpage.content {
+        if let webpage = media as? PhnogramMediaWebpage, case let .Loaded(content) = webpage.content {
             let _ = (context.sharedContext.resolveUrl(context: context, peerId: nil, url: content.url, skipUrlAuth: true)
             |> deliverOnMainQueue).startStandalone(next: { resolvedUrl in
-                var file: TelegramMediaFile?
-                var settings: TelegramThemeSettings?
+                var file: PhnogramMediaFile?
+                var settings: PhnogramThemeSettings?
                 let themeMimeType = "application/x-tgtheme-ios"
                 
                 for attribute in content.attributes {

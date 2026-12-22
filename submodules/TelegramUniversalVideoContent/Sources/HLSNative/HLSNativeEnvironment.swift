@@ -63,7 +63,7 @@ final class HLSNativeEnvironment: HLSPlaybackEnvironment {
         let statusDisposable = MetaDisposable()
     }
     
-    private let engine: TelegramEngine
+    private let engine: PhnogramEngine
     private let userLocation: MediaResourceUserLocation
     private let files: [HLSNativeQualityFile]
     private let partStore: HLSNativePartStore
@@ -77,7 +77,7 @@ final class HLSNativeEnvironment: HLSPlaybackEnvironment {
         return self.levelStates.allSatisfy({ $0.ranges != nil })
     }
     
-    init(engine: TelegramEngine, userLocation: MediaResourceUserLocation, files: [HLSNativeQualityFile], partStore: HLSNativePartStore) {
+    init(engine: PhnogramEngine, userLocation: MediaResourceUserLocation, files: [HLSNativeQualityFile], partStore: HLSNativePartStore) {
         self.engine = engine
         self.userLocation = userLocation
         self.files = files

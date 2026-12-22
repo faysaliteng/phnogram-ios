@@ -48,8 +48,8 @@ final class WebProxyWebViewCarrier: NSObject, WKNavigationDelegate, WKUIDelegate
         let suffix = UUID().uuidString.replacingOccurrences(of: "-", with: "")
         self.configuration = configuration
         self.generation = generation
-        self.handlerName = "telegramWebProxy_\(suffix)"
-        self.hardeningFlag = "telegramWebProxyPolicy_\(suffix)"
+        self.handlerName = "phnogramWebProxy_\(suffix)"
+        self.hardeningFlag = "phnogramWebProxyPolicy_\(suffix)"
         self.nonce = nonce
         self.bridgeURL = bridgeURL
         self.received = received
@@ -204,7 +204,7 @@ final class WebProxyWebViewCarrier: NSObject, WKNavigationDelegate, WKUIDelegate
     /// Body of the delivery function. Constant so it compiles once; the batch arrives
     /// as the `payload` argument.
     private static let deliverFunctionBody = """
-    const bridge = globalThis.TelegramWebProxy;
+    const bridge = globalThis.PhnogramWebProxy;
     if (!bridge || typeof bridge.onmessage !== 'function') return false;
     let bytes;
     if (typeof Uint8Array.fromBase64 === 'function') {
@@ -412,7 +412,7 @@ final class WebProxyWebViewCarrier: NSObject, WKNavigationDelegate, WKUIDelegate
           const native = globalThis.webkit.messageHandlers[\(javaScriptString(handlerName))];
           const nonce = \(javaScriptString(nonce));
           // The document-start policy runs first and records whether it is in place. If it
-          // is not, the page never sees TelegramWebProxy and the carrier is failed now
+          // is not, the page never sees PhnogramWebProxy and the carrier is failed now
           // rather than after the handshake deadline.
           if (globalThis[\(javaScriptString(hardeningFlag))] !== true) {
             native.postMessage({kind: 'hardening', nonce, data: 'failed'});
@@ -427,7 +427,7 @@ final class WebProxyWebViewCarrier: NSObject, WKNavigationDelegate, WKUIDelegate
             let bytes;
             if (value instanceof ArrayBuffer) bytes = new Uint8Array(value);
             else if (ArrayBuffer.isView(value)) bytes = new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
-            else throw new TypeError('TelegramWebProxy accepts strings or binary data');
+            else throw new TypeError('PhnogramWebProxy accepts strings or binary data');
             let binary = '';
             const chunk = 0x8000;
             for (let i = 0; i < bytes.length; i += chunk) {
@@ -436,7 +436,7 @@ final class WebProxyWebViewCarrier: NSObject, WKNavigationDelegate, WKUIDelegate
             native.postMessage({kind: 'binary', nonce, data: btoa(binary)});
           }, enumerable: true});
           Object.seal(bridge);
-          Object.defineProperty(globalThis, 'TelegramWebProxy', {value: bridge, configurable: false, writable: false});
+          Object.defineProperty(globalThis, 'PhnogramWebProxy', {value: bridge, configurable: false, writable: false});
         })();
         """
     }

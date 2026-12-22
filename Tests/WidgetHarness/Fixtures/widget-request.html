@@ -11,7 +11,7 @@ body { margin: 0 }
 <script>
 // WidgetHarnessNetworkTests (v0.2 W2 plan, Task 2): a tap on #ask asks the bot 'ping'; <html data-log> is ok:<result>
 // when it answers ({ result }, sdk-v1 §2.14), err:<code> when it does not.
-document.getElementById('ask').onclick = () => TelegramWidget.request('ping').then(
+document.getElementById('ask').onclick = () => PhnogramWidget.request('ping').then(
   answer => { document.documentElement.dataset.log = 'ok:' + answer.result; },
   error => { document.documentElement.dataset.log = 'err:' + error.code; });
 </script>

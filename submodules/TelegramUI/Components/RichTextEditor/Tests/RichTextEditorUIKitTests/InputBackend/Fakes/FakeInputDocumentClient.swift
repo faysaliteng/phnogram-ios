@@ -98,7 +98,7 @@ final class FakeInputDocumentClient: RichTextInputDocumentClient {
 
     // MARK: RichTextInputDocumentClient
     /// Task R7 (cluster 4) — returns the RANGE-CLAMPED substring of `plainTextToReturn`, not the
-    /// whole fixed string regardless of `range`. The real conformer, `TelegramDocumentInputClient
+    /// whole fixed string regardless of `range`. The real conformer, `PhnogramDocumentInputClient
     /// .plainText(in:)`, is genuinely range-projecting (its whole contract, matching `text(in:)`'s
     /// own); this fake's previous "ignore `range`, always answer the full canned string" shape was
     /// silently incompatible with any caller that derives a PARTIAL prefix/suffix length from it —

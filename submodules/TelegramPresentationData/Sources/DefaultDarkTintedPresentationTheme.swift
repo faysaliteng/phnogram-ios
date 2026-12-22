@@ -37,7 +37,7 @@ private extension PresentationThemeBaseColor {
     }
 }
 
-public func customizeDefaultDarkTintedPresentationTheme(theme: PresentationTheme, editing: Bool, title: String?, accentColor: UIColor?, backgroundColors: [UInt32], bubbleColors: [UInt32], animateBubbleColors: Bool?, wallpaper forcedWallpaper: TelegramWallpaper? = nil, baseColor: PresentationThemeBaseColor? = nil) -> PresentationTheme {
+public func customizeDefaultDarkTintedPresentationTheme(theme: PresentationTheme, editing: Bool, title: String?, accentColor: UIColor?, backgroundColors: [UInt32], bubbleColors: [UInt32], animateBubbleColors: Bool?, wallpaper forcedWallpaper: PhnogramWallpaper? = nil, baseColor: PresentationThemeBaseColor? = nil) -> PresentationTheme {
     if (theme.referenceTheme != .nightAccent) {
         return theme
     }
@@ -71,7 +71,7 @@ public func customizeDefaultDarkTintedPresentationTheme(theme: PresentationTheme
     var inputBackgroundColor: UIColor?
     var buttonStrokeColor: UIColor?
     
-    var suggestedWallpaper: TelegramWallpaper?
+    var suggestedWallpaper: PhnogramWallpaper?
     
     var bubbleColors = bubbleColors
     if bubbleColors.isEmpty, editing {
@@ -256,12 +256,12 @@ public func customizeDefaultDarkTintedPresentationTheme(theme: PresentationTheme
         )
     }
     
-    var defaultWallpaper: TelegramWallpaper?
+    var defaultWallpaper: PhnogramWallpaper?
     if let forcedWallpaper = forcedWallpaper {
         defaultWallpaper = forcedWallpaper
     } else if !backgroundColors.isEmpty {
         if backgroundColors.count >= 2 {
-            defaultWallpaper = .gradient(TelegramWallpaper.Gradient(id: nil, colors: backgroundColors, settings: WallpaperSettings()))
+            defaultWallpaper = .gradient(PhnogramWallpaper.Gradient(id: nil, colors: backgroundColors, settings: WallpaperSettings()))
         } else {
             defaultWallpaper = .color(backgroundColors[0])
         }

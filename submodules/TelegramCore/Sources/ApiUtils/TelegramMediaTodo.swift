@@ -3,7 +3,7 @@ import Postbox
 internal import TelegramApi
 
 
-extension TelegramMediaTodo.Item {
+extension PhnogramMediaTodo.Item {
     init(apiItem: Api.TodoItem) {
         switch apiItem {
         case let .todoItem(todoItemData):
@@ -25,7 +25,7 @@ extension TelegramMediaTodo.Item {
     }
 }
 
-extension TelegramMediaTodo.Completion {
+extension PhnogramMediaTodo.Completion {
     init(apiCompletion: Api.TodoCompletion) {
         switch apiCompletion {
         case let .todoCompletion(todoCompletionData):

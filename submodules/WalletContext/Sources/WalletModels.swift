@@ -426,7 +426,7 @@ public extension WalletContext {
         public enum Peer: Equatable, @unchecked Sendable {
             case user(EnginePeer, address: String, domain: String?)
             case channel(EnginePeer, address: String, domain: String?)
-            case telegramGift(ownProfile: Bool)
+            case phnogramGift(ownProfile: Bool)
             case address(String, domain: String?)
             case onramp(address: String, domain: String?, providerName: String)
             case unsupported
@@ -435,7 +435,7 @@ public extension WalletContext {
                 switch self {
                 case let .user(peer, _, _), let .channel(peer, _, _):
                     return peer
-                case .telegramGift, .address, .onramp, .unsupported:
+                case .phnogramGift, .address, .onramp, .unsupported:
                     return nil
                 }
             }
@@ -447,7 +447,7 @@ public extension WalletContext {
                     value = address
                 case let .address(address, _), let .onramp(address, _, _):
                     value = address
-                case .telegramGift, .unsupported:
+                case .phnogramGift, .unsupported:
                     return nil
                 }
                 if !value.isEmpty {
@@ -461,7 +461,7 @@ public extension WalletContext {
                 switch self {
                 case let .user(_, _, domain), let .channel(_, _, domain), let .address(_, domain), let .onramp(_, domain, _):
                     value = domain
-                case .telegramGift, .unsupported:
+                case .phnogramGift, .unsupported:
                     value = nil
                 }
                 guard let value = value?.trimmingCharacters(in: .whitespacesAndNewlines), !value.isEmpty else {
@@ -474,7 +474,7 @@ public extension WalletContext {
                 switch self {
                 case let .user(peer, _, _), let .channel(peer, _, _):
                     return peer
-                case .telegramGift, .address, .onramp, .unsupported:
+                case .phnogramGift, .address, .onramp, .unsupported:
                     return nil
                 }
             }
@@ -485,7 +485,7 @@ public extension WalletContext {
                     return peer.debugDisplayTitle
                 case let .onramp(_, _, providerName):
                     return providerName
-                case .telegramGift, .address, .unsupported:
+                case .phnogramGift, .address, .unsupported:
                     return nil
                 }
             }
@@ -981,7 +981,7 @@ public extension WalletContext {
         public let y: Double
         public let angle: Double
         public let scale: Double
-        /// Encoded TelegramMediaFile for the model, independent of the NFT composition.
+        /// Encoded PhnogramMediaFile for the model, independent of the NFT composition.
         public let modelFile: Data?
         public let geometryVersion: Int?
         public let aspectRatio: Double?

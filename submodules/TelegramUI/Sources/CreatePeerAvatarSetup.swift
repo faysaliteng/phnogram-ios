@@ -10,7 +10,7 @@ import Photos
 import AVFoundation
 
 struct CreatePendingPeerAvatar {
-    let previewRepresentation: TelegramMediaImageRepresentation
+    let previewRepresentation: PhnogramMediaImageRepresentation
     let isLoadingPreview: Bool
     let uploadedPhoto: Signal<UploadedPeerPhotoData, NoError>
     let uploadedVideo: Signal<UploadedPeerPhotoData?, NoError>?
@@ -23,14 +23,14 @@ struct CreatePendingPeerAvatar {
 }
 
 enum CreatePeerAvatarSetup {
-    private static func makePhotoRepresentation(context: AccountContext, image: UIImage) -> (LocalFileMediaResource, TelegramMediaImageRepresentation)? {
+    private static func makePhotoRepresentation(context: AccountContext, image: UIImage) -> (LocalFileMediaResource, PhnogramMediaImageRepresentation)? {
         guard let data = image.jpegData(compressionQuality: 0.6) else {
             return nil
         }
         
         let resource = LocalFileMediaResource(fileId: Int64.random(in: Int64.min ... Int64.max))
         context.engine.resources.storeResourceData(id: EngineMediaResource.Id(resource.id), data: data)
-        let representation = TelegramMediaImageRepresentation(
+        let representation = PhnogramMediaImageRepresentation(
             dimensions: PixelDimensions(width: 640, height: 640),
             resource: resource,
             progressiveSizes: [],
@@ -97,7 +97,7 @@ enum CreatePeerAvatarSetup {
         }
         
         let account = context.account
-        let videoResource: Signal<TelegramMediaResource?, UploadPeerPhotoError>
+        let videoResource: Signal<PhnogramMediaResource?, UploadPeerPhotoError>
         
         var exportSubject: Signal<(MediaEditorVideoExport.Subject, Double), NoError>?
         switch video {
@@ -149,7 +149,7 @@ enum CreatePeerAvatarSetup {
         videoResource = exportSubject
         |> castError(UploadPeerPhotoError.self)
         |> mapToSignal { exportSubject, duration in
-            return Signal<TelegramMediaResource?, UploadPeerPhotoError> { subscriber in
+            return Signal<PhnogramMediaResource?, UploadPeerPhotoError> { subscriber in
                 let configuration = recommendedVideoExportConfiguration(values: values, duration: duration, forceFullHd: true, frameRate: 60.0, isAvatar: true)
                 let tempFile = EngineTempBox.shared.tempFile(fileName: "video.mp4")
                 let videoExport = MediaEditorVideoExport(postbox: context.account.postbox, subject: exportSubject, configuration: configuration, outputPath: tempFile.path, textScale: 2.0)
@@ -159,7 +159,7 @@ enum CreatePeerAvatarSetup {
                     case .completed:
                         if let data = try? Data(contentsOf: URL(fileURLWithPath: tempFile.path), options: .mappedIfSafe) {
                             let resource = LocalFileMediaResource(fileId: Int64.random(in: Int64.min ... Int64.max))
-                            TelegramEngine(account: account).resources.storeResourceData(id: EngineMediaResource.Id(resource.id), data: data, synchronous: true)
+                            PhnogramEngine(account: account).resources.storeResourceData(id: EngineMediaResource.Id(resource.id), data: data, synchronous: true)
                             subscriber.putNext(resource)
                             subscriber.putCompletion()
                         }
@@ -177,7 +177,7 @@ enum CreatePeerAvatarSetup {
         
         var completedAvatar: CreatePendingPeerAvatar?
         let uploadedVideo = (videoResource
-        |> `catch` { _ -> Signal<TelegramMediaResource?, NoError> in
+        |> `catch` { _ -> Signal<PhnogramMediaResource?, NoError> in
             return .single(nil)
         }
         |> mapToSignal { resource -> Signal<UploadedPeerPhotoData?, NoError> in

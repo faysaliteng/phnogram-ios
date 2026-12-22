@@ -10,13 +10,13 @@ import BirthdayPickerScreen
 
 final class PeerInfoScreenBirthdatePickerItem: PeerInfoScreenItem {
     let id: AnyHashable
-    let value: TelegramBirthday
-    let valueUpdated: (TelegramBirthday) -> Void
+    let value: PhnogramBirthday
+    let valueUpdated: (PhnogramBirthday) -> Void
     
     init(
         id: AnyHashable,
-        value: TelegramBirthday,
-        valueUpdated: @escaping (TelegramBirthday) -> Void
+        value: PhnogramBirthday,
+        valueUpdated: @escaping (PhnogramBirthday) -> Void
     ) {
         self.id = id
         self.value = value

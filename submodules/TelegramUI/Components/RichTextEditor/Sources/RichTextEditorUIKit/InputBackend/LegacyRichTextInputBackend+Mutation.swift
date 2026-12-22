@@ -181,11 +181,11 @@ extension LegacyRichTextInputBackend {
     /// chokepoint's own doc comment already establishes for that branch).
     ///
     /// FIX ROUND 1 (task-22i-review.md Major 2, disclosed rather than removed): this DUPLICATES an
-    /// EXISTING gate. `TelegramDocumentInputClient.prepareMutation`
+    /// EXISTING gate. `PhnogramDocumentInputClient.prepareMutation`
     /// (`Clients/TelegramDocumentInputClient.swift`) already has `guard canvas.editPolicy.isEditable
     /// else { return terminal(.notEditable) }`, immediately after its own revision-mismatch guard —
     /// the identical policy, the identical rejection reason, read from the identical source
-    /// (`canvas.editPolicy`, the same value `TelegramLifecycleInputClient.editPolicy` forwards).
+    /// (`canvas.editPolicy`, the same value `PhnogramLifecycleInputClient.editPolicy` forwards).
     /// `runMutation` below already forwards a `.terminal(.rejected(_))` disposition from
     /// `prepareMutation` to `backendDidRejectMutation` (see its own `.terminal` case) — so THAT
     /// channel already carried `.notEditable` before this task. KEPT ANYWAY, deliberately, because the
@@ -198,7 +198,7 @@ extension LegacyRichTextInputBackend {
     /// consequences of keeping both:
     /// 1. **`.notEditable` now has two indistinguishable producers on ONE channel.** Nothing
     ///    downstream of `backendDidRejectMutation` can tell whether the BACKEND'S gate (here) or the
-    ///    CLIENT'S gate (`TelegramDocumentInputClient.prepareMutation`) rejected a given mutation —
+    ///    CLIENT'S gate (`PhnogramDocumentInputClient.prepareMutation`) rejected a given mutation —
     ///    both report the identical `(mutation, .notEditable)` shape. This is harmless only because
     ///    nothing currently discriminates on the producer.
     /// 2. **Against the REAL client, this backend-level gate makes the client's own `.notEditable`
@@ -299,7 +299,7 @@ extension LegacyRichTextInputBackend {
     /// for either endpoint) — the caller must not proceed to `prepareMutation` in that case; nothing
     /// is mutated (selection/revision are left exactly as they were).
     ///
-    /// FIX ROUND 1 — recording review §10: against the REAL `TelegramDocumentInputClient`
+    /// FIX ROUND 1 — recording review §10: against the REAL `PhnogramDocumentInputClient`
     /// (`Clients/TelegramDocumentInputClient.swift:67-69`, `rebase(_:fromRevision:) =
     /// fromRevision == revision ? position : nil`), this method's rebase is called ONLY when
     /// `fromRevision (documentRevision) != revision (document.revision)` — i.e. exactly the condition

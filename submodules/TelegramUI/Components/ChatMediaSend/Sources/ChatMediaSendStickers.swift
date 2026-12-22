@@ -2,8 +2,8 @@ import Foundation
 import TelegramCore
 import MediaEditor
 
-public func chatMediaSendCollectStickers(entities: [CodableDrawingEntity]) -> [TelegramMediaFile] {
-    var stickers: [TelegramMediaFile] = []
+public func chatMediaSendCollectStickers(entities: [CodableDrawingEntity]) -> [PhnogramMediaFile] {
+    var stickers: [PhnogramMediaFile] = []
     for entity in entities {
         switch entity {
         case let .sticker(stickerEntity):

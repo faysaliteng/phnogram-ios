@@ -216,7 +216,7 @@ public final class InAppPurchaseManager: NSObject {
         }
     }
     
-    private let engine: SomeTelegramEngine
+    private let engine: SomePhnogramEngine
     
     // Main thread only.
     private var productIdentifiers = Set<String>()
@@ -236,7 +236,7 @@ public final class InAppPurchaseManager: NSObject {
     
     private let disposableSet = DisposableDict<String>()
     
-    public init(engine: SomeTelegramEngine) {
+    public init(engine: SomePhnogramEngine) {
         self.engine = engine
                 
         super.init()
@@ -663,11 +663,11 @@ private func isTestVersion() -> Signal<Bool, NoError> {
 }
 
 /// True for a reviewer account, whose test purchases the server credits.
-private func mayMakeTestPurchases(engine: SomeTelegramEngine) -> Signal<Bool, NoError> {
+private func mayMakeTestPurchases(engine: SomePhnogramEngine) -> Signal<Bool, NoError> {
     guard case let .authorized(engine) = engine else {
         return .single(false)
     }
-    return engine.data.get(TelegramEngine.EngineData.Item.Configuration.App())
+    return engine.data.get(PhnogramEngine.EngineData.Item.Configuration.App())
     |> map { configuration -> Bool in
         let policy = configuration.data?["store_policy"] as? [String: Any]
         return policy?["test_purchases"] as? Bool ?? false
@@ -676,7 +676,7 @@ private func mayMakeTestPurchases(engine: SomeTelegramEngine) -> Signal<Bool, No
 
 /// Ties a purchase to the account that made it: a UUID whose last 12 digits are the account id in hexadecimal. Apple signs
 /// it with the transaction (appAccountToken), and the server credits no other account.
-private func appAccountToken(engine: SomeTelegramEngine) -> String {
+private func appAccountToken(engine: SomePhnogramEngine) -> String {
     let id: Int64
     switch engine {
     case let .authorized(engine):
@@ -1216,13 +1216,13 @@ private final class PendingInAppPurchaseState: Codable {
     }
 }
 
-private func pendingInAppPurchaseState(engine: SomeTelegramEngine, productId: String) -> Signal<PendingInAppPurchaseState?, NoError> {
+private func pendingInAppPurchaseState(engine: SomePhnogramEngine, productId: String) -> Signal<PendingInAppPurchaseState?, NoError> {
     let key = EngineDataBuffer(length: 8)
     key.setInt64(0, value: Int64(bitPattern: productId.persistentHashValue))
     
     switch engine {
     case let .authorized(engine):
-        return engine.data.get(TelegramEngine.EngineData.Item.ItemCache.Item(collectionId: ApplicationSpecificItemCacheCollectionId.pendingInAppPurchaseState, id: key))
+        return engine.data.get(PhnogramEngine.EngineData.Item.ItemCache.Item(collectionId: ApplicationSpecificItemCacheCollectionId.pendingInAppPurchaseState, id: key))
         |> map { entry -> PendingInAppPurchaseState? in
             return entry?.get(PendingInAppPurchaseState.self)
         }
@@ -1234,7 +1234,7 @@ private func pendingInAppPurchaseState(engine: SomeTelegramEngine, productId: St
     }
 }
 
-private func updatePendingInAppPurchaseState(engine: SomeTelegramEngine, productId: String, content: PendingInAppPurchaseState?) -> Signal<Never, NoError> {
+private func updatePendingInAppPurchaseState(engine: SomePhnogramEngine, productId: String, content: PendingInAppPurchaseState?) -> Signal<Never, NoError> {
     let key = EngineDataBuffer(length: 8)
     key.setInt64(0, value: Int64(bitPattern: productId.persistentHashValue))
     

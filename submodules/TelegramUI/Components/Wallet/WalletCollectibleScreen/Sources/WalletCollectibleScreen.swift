@@ -485,7 +485,7 @@ public func makeWalletStyleRestrictionTooltip(context: AccountContext, gifts: [S
         }
         names.append(NSAttributedString(string: ".", attributes: [.font: font, ChatTextInputAttributes.customEmoji: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: gift.file.fileId.id, file: gift.file)]))
         names.append(NSAttributedString(string: "\u{00A0}", font: font, textColor: .white))
-        names.append(NSAttributedString(string: strings.Wallet_Sticker_ColorRestrictedCollection(gift.title ?? collection).string, attributes: [.font: nameFont, .foregroundColor: linkColor, NSAttributedString.Key(rawValue: TelegramTextAttributes.URL): collection]))
+        names.append(NSAttributedString(string: strings.Wallet_Sticker_ColorRestrictedCollection(gift.title ?? collection).string, attributes: [.font: nameFont, .foregroundColor: linkColor, NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL): collection]))
     }
     let formatted = strings.Wallet_Sticker_ColorRestricted("")
     let text = NSMutableAttributedString(string: formatted.string, font: font, textColor: .white)
@@ -709,7 +709,7 @@ private final class WalletCollectibleContentComponent: Component {
             self.currentPeer = nil
             self.giftDisposable.set(nil)
             self.peerDisposable.set((component.context.engine.data.subscribe(
-                TelegramEngine.EngineData.Item.Peer.Peer(id: component.context.account.peerId)
+                PhnogramEngine.EngineData.Item.Peer.Peer(id: component.context.account.peerId)
             )
             |> deliverOnMainQueue).start(next: { [weak self] peer in
                 guard let self, self.configuredAddress == component.collectible.address else {
@@ -988,7 +988,7 @@ private final class WalletCollectibleContentComponent: Component {
                         controller?.present(UndoOverlayController(presentationData: presentationData, content: .linkCopied(title: nil, text: presentationData.strings.Conversation_LinkCopied), elevatedLayout: false, animateInAsReplacement: false, action: { _ in return false }), in: .current)
                     },
                     enqueued: { [weak controller] peerIds, _ in
-                        let _ = (context.engine.data.get(EngineDataList(peerIds.map(TelegramEngine.EngineData.Item.Peer.Peer.init)))
+                        let _ = (context.engine.data.get(EngineDataList(peerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init)))
                         |> deliverOnMainQueue).startStandalone(next: { [weak controller] peerList in
                             let peers = peerList.compactMap { $0 }
                             let presentationData = context.sharedContext.currentPresentationData.with { $0 }
@@ -1039,7 +1039,7 @@ private final class WalletCollectibleContentComponent: Component {
                 }))
             })
 
-            var animationFile: TelegramMediaFile?
+            var animationFile: PhnogramMediaFile?
             for attribute in gift.attributes {
                 if case let .model(_, file, _, _) = attribute {
                     animationFile = file

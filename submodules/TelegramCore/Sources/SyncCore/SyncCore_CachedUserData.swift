@@ -55,12 +55,12 @@ public enum CachedPeerAutoremoveTimeout: Equatable, PostboxCoding {
 
 public enum CachedPeerProfilePhoto: Equatable, PostboxCoding {
     case unknown
-    case known(TelegramMediaImage?)
+    case known(PhnogramMediaImage?)
     
     public init(decoder: PostboxDecoder) {
         switch decoder.decodeInt32ForKey("_v", orElse: 0) {
         case 1:
-            self = .known(decoder.decodeObjectForKey("v", decoder: { TelegramMediaImage(decoder: $0) }) as? TelegramMediaImage)
+            self = .known(decoder.decodeObjectForKey("v", decoder: { PhnogramMediaImage(decoder: $0) }) as? PhnogramMediaImage)
         default:
             self = .unknown
         }
@@ -81,14 +81,14 @@ public enum CachedPeerProfilePhoto: Equatable, PostboxCoding {
     }
 }
 
-public enum CachedTelegramBusinessIntro: Equatable, PostboxCoding {
+public enum CachedPhnogramBusinessIntro: Equatable, PostboxCoding {
     case unknown
-    case known(TelegramBusinessIntro?)
+    case known(PhnogramBusinessIntro?)
     
     public init(decoder: PostboxDecoder) {
         switch decoder.decodeInt32ForKey("_v", orElse: 0) {
         case 1:
-            self = .known(decoder.decodeCodable(TelegramBusinessIntro.self, forKey: "v"))
+            self = .known(decoder.decodeCodable(PhnogramBusinessIntro.self, forKey: "v"))
         default:
             self = .unknown
         }
@@ -109,7 +109,7 @@ public enum CachedTelegramBusinessIntro: Equatable, PostboxCoding {
     }
 }
 
-public final class TelegramPersonalChannel: Equatable, Codable {
+public final class PhnogramPersonalChannel: Equatable, Codable {
     public let peerId: PeerId
     public let subscriberCount: Int32?
     public let topMessageId: Int32?
@@ -120,7 +120,7 @@ public final class TelegramPersonalChannel: Equatable, Codable {
         self.topMessageId = topMessageId
     }
     
-    public static func ==(lhs: TelegramPersonalChannel, rhs: TelegramPersonalChannel) -> Bool {
+    public static func ==(lhs: PhnogramPersonalChannel, rhs: PhnogramPersonalChannel) -> Bool {
         if lhs === rhs {
             return true
         }
@@ -137,14 +137,14 @@ public final class TelegramPersonalChannel: Equatable, Codable {
     }
 }
 
-public enum CachedTelegramPersonalChannel: Codable, Equatable {
+public enum CachedPhnogramPersonalChannel: Codable, Equatable {
     private enum CodingKeys: String, CodingKey {
         case discriminator = "d"
         case value = "v"
     }
     
     case unknown
-    case known(TelegramPersonalChannel?)
+    case known(PhnogramPersonalChannel?)
     
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
@@ -153,7 +153,7 @@ public enum CachedTelegramPersonalChannel: Codable, Equatable {
         case 0:
             self = .unknown
         case 1:
-            self = .known(try container.decodeIfPresent(TelegramPersonalChannel.self, forKey: .value))
+            self = .known(try container.decodeIfPresent(PhnogramPersonalChannel.self, forKey: .value))
         default:
             self = .unknown
         }
@@ -672,7 +672,7 @@ public final class EditableBotInfo: PostboxCoding, Equatable {
     }
 }
 
-public final class TelegramBusinessHours: Equatable, Codable {
+public final class PhnogramBusinessHours: Equatable, Codable {
     public struct WorkingTimeInterval: Equatable, Codable {
         private enum CodingKeys: String, CodingKey {
             case startMinute
@@ -720,7 +720,7 @@ public final class TelegramBusinessHours: Equatable, Codable {
         self.weeklyTimeIntervals = weeklyTimeIntervals
     }
     
-    public static func ==(lhs: TelegramBusinessHours, rhs: TelegramBusinessHours) -> Bool {
+    public static func ==(lhs: PhnogramBusinessHours, rhs: PhnogramBusinessHours) -> Bool {
         if lhs.timezoneId != rhs.timezoneId {
             return false
         }
@@ -798,7 +798,7 @@ public final class TelegramBusinessHours: Equatable, Codable {
     }
 }
 
-public final class TelegramBusinessLocation: Equatable, Codable {
+public final class PhnogramBusinessLocation: Equatable, Codable {
     public struct Coordinates: Equatable, Codable {
         public let latitude: Double
         public let longitude: Double
@@ -817,7 +817,7 @@ public final class TelegramBusinessLocation: Equatable, Codable {
         self.coordinates = coordinates
     }
     
-    public static func ==(lhs: TelegramBusinessLocation, rhs: TelegramBusinessLocation) -> Bool {
+    public static func ==(lhs: PhnogramBusinessLocation, rhs: PhnogramBusinessLocation) -> Bool {
         if lhs.address != rhs.address {
             return false
         }
@@ -828,7 +828,7 @@ public final class TelegramBusinessLocation: Equatable, Codable {
     }
 }
 
-extension TelegramBusinessHours.WorkingTimeInterval {
+extension PhnogramBusinessHours.WorkingTimeInterval {
     init(apiInterval: Api.BusinessWeeklyOpen) {
         switch apiInterval {
         case let .businessWeeklyOpen(businessWeeklyOpenData):
@@ -842,12 +842,12 @@ extension TelegramBusinessHours.WorkingTimeInterval {
     }
 }
 
-extension TelegramBusinessHours {
+extension PhnogramBusinessHours {
     convenience init(apiWorkingHours: Api.BusinessWorkHours) {
         switch apiWorkingHours {
         case let .businessWorkHours(businessWorkHoursData):
             let (_, timezoneId, weeklyOpen) = (businessWorkHoursData.flags, businessWorkHoursData.timezoneId, businessWorkHoursData.weeklyOpen)
-            self.init(timezoneId: timezoneId, weeklyTimeIntervals: weeklyOpen.map(TelegramBusinessHours.WorkingTimeInterval.init(apiInterval:)))
+            self.init(timezoneId: timezoneId, weeklyTimeIntervals: weeklyOpen.map(PhnogramBusinessHours.WorkingTimeInterval.init(apiInterval:)))
         }
     }
     
@@ -856,7 +856,7 @@ extension TelegramBusinessHours {
     }
 }
 
-extension TelegramBusinessLocation.Coordinates {
+extension PhnogramBusinessLocation.Coordinates {
     init?(apiGeoPoint: Api.GeoPoint) {
         switch apiGeoPoint {
         case let .geoPoint(geoPointData):
@@ -872,7 +872,7 @@ extension TelegramBusinessLocation.Coordinates {
     }
 }
 
-extension TelegramBusinessLocation {
+extension PhnogramBusinessLocation {
     convenience init(apiLocation: Api.BusinessLocation) {
         switch apiLocation {
         case let .businessLocation(businessLocationData):
@@ -882,7 +882,7 @@ extension TelegramBusinessLocation {
     }
 }
 
-public final class TelegramBusinessChatLinks: Codable, Equatable {
+public final class PhnogramBusinessChatLinks: Codable, Equatable {
     public final class Link: Codable, Equatable {
         public let url: String
         public let message: String
@@ -927,7 +927,7 @@ public final class TelegramBusinessChatLinks: Codable, Equatable {
         self.links = links
     }
     
-    public static func ==(lhs: TelegramBusinessChatLinks, rhs: TelegramBusinessChatLinks) -> Bool {
+    public static func ==(lhs: PhnogramBusinessChatLinks, rhs: PhnogramBusinessChatLinks) -> Bool {
         if lhs === rhs {
             return true
         }
@@ -938,7 +938,7 @@ public final class TelegramBusinessChatLinks: Codable, Equatable {
     }
 }
 
-extension TelegramBusinessChatLinks.Link {
+extension PhnogramBusinessChatLinks.Link {
     convenience init(apiLink: Api.BusinessChatLink) {
         switch apiLink {
         case let .businessChatLink(businessChatLinkData):
@@ -948,13 +948,13 @@ extension TelegramBusinessChatLinks.Link {
     }
 }
 
-extension TelegramBusinessChatLinks {
-    static func fromApiLinks(apiLinks: Api.account.BusinessChatLinks) -> (result: TelegramBusinessChatLinks, users: [Api.User], chats: [Api.Chat]) {
+extension PhnogramBusinessChatLinks {
+    static func fromApiLinks(apiLinks: Api.account.BusinessChatLinks) -> (result: PhnogramBusinessChatLinks, users: [Api.User], chats: [Api.Chat]) {
         switch apiLinks {
         case let .businessChatLinks(businessChatLinksData):
             let (links, chats, users) = (businessChatLinksData.links, businessChatLinksData.chats, businessChatLinksData.users)
             return (
-                TelegramBusinessChatLinks(links: links.map(Link.init(apiLink:))),
+                PhnogramBusinessChatLinks(links: links.map(Link.init(apiLink:))),
                 users,
                 chats
             )
@@ -962,7 +962,7 @@ extension TelegramBusinessChatLinks {
     }
 }
 
-public final class TelegramStarRefProgram: Codable, Equatable {
+public final class PhnogramStarRefProgram: Codable, Equatable {
     public let botId: PeerId
     public let commissionPermille: Int32
     public let durationMonths: Int32?
@@ -977,7 +977,7 @@ public final class TelegramStarRefProgram: Codable, Equatable {
         self.dailyRevenuePerUser = dailyRevenuePerUser
     }
     
-    public static func ==(lhs: TelegramStarRefProgram, rhs: TelegramStarRefProgram) -> Bool {
+    public static func ==(lhs: PhnogramStarRefProgram, rhs: PhnogramStarRefProgram) -> Bool {
         if lhs.botId != rhs.botId {
             return false
         }
@@ -997,7 +997,7 @@ public final class TelegramStarRefProgram: Codable, Equatable {
     }
 }
 
-extension TelegramStarRefProgram {
+extension PhnogramStarRefProgram {
     convenience init(apiStarRefProgram: Api.StarRefProgram) {
         switch apiStarRefProgram {
         case let .starRefProgram(starRefProgramData):
@@ -1007,7 +1007,7 @@ extension TelegramStarRefProgram {
     }
 }
 
-public final class TelegramStarRating: Codable, Equatable {
+public final class PhnogramStarRating: Codable, Equatable {
     public let level: Int32
     public let currentLevelStars: Int64
     public let stars: Int64
@@ -1020,7 +1020,7 @@ public final class TelegramStarRating: Codable, Equatable {
         self.nextLevelStars = nextLevelStars
     }
     
-    public static func ==(lhs: TelegramStarRating, rhs: TelegramStarRating) -> Bool {
+    public static func ==(lhs: PhnogramStarRating, rhs: PhnogramStarRating) -> Bool {
         if lhs.level != rhs.level {
             return false
         }
@@ -1037,16 +1037,16 @@ public final class TelegramStarRating: Codable, Equatable {
     }
 }
 
-public final class TelegramStarPendingRating: Codable, Equatable {
-    public let rating: TelegramStarRating
+public final class PhnogramStarPendingRating: Codable, Equatable {
+    public let rating: PhnogramStarRating
     public let timestamp: Int32
     
-    public init(rating: TelegramStarRating, timestamp: Int32) {
+    public init(rating: PhnogramStarRating, timestamp: Int32) {
         self.rating = rating
         self.timestamp = timestamp
     }
     
-    public static func ==(lhs: TelegramStarPendingRating, rhs: TelegramStarPendingRating) -> Bool {
+    public static func ==(lhs: PhnogramStarPendingRating, rhs: PhnogramStarPendingRating) -> Bool {
         if lhs.rating != rhs.rating {
             return false
         }
@@ -1057,7 +1057,7 @@ public final class TelegramStarPendingRating: Codable, Equatable {
     }
 }
 
-public enum TelegramProfileTab: Int32, Codable, Hashable {
+public enum PhnogramProfileTab: Int32, Codable, Hashable {
     case files
     case gifs
     case gifts
@@ -1068,7 +1068,7 @@ public enum TelegramProfileTab: Int32, Codable, Hashable {
     case voice
 }
 
-extension TelegramProfileTab {
+extension PhnogramProfileTab {
     init(apiTab: Api.ProfileTab) {
         switch apiTab {
         case .profileTabFiles:
@@ -1112,7 +1112,7 @@ extension TelegramProfileTab {
     }
 }
 
-extension TelegramStarRating {
+extension PhnogramStarRating {
     convenience init(apiRating: Api.StarsRating) {
         switch apiRating {
         case let .starsRating(starsRatingData):
@@ -1277,34 +1277,34 @@ public final class CachedUserData: CachedPeerData {
     public let personalPhoto: CachedPeerProfilePhoto
     public let fallbackPhoto: CachedPeerProfilePhoto
     public let voiceMessagesAvailable: Bool
-    public let wallpaper: TelegramWallpaper?
+    public let wallpaper: PhnogramWallpaper?
     public let flags: CachedUserFlags
-    public let businessHours: TelegramBusinessHours?
-    public let businessLocation: TelegramBusinessLocation?
-    public let greetingMessage: TelegramBusinessGreetingMessage?
-    public let awayMessage: TelegramBusinessAwayMessage?
-    public let connectedBot: TelegramAccountConnectedBot?
-    public let businessIntro: CachedTelegramBusinessIntro
-    public let birthday: TelegramBirthday?
-    public let personalChannel: CachedTelegramPersonalChannel
+    public let businessHours: PhnogramBusinessHours?
+    public let businessLocation: PhnogramBusinessLocation?
+    public let greetingMessage: PhnogramBusinessGreetingMessage?
+    public let awayMessage: PhnogramBusinessAwayMessage?
+    public let connectedBot: PhnogramAccountConnectedBot?
+    public let businessIntro: CachedPhnogramBusinessIntro
+    public let birthday: PhnogramBirthday?
+    public let personalChannel: CachedPhnogramPersonalChannel
     public let botPreview: BotPreview?
     public let starGiftsCount: Int32?
-    public let starRefProgram: TelegramStarRefProgram?
+    public let starRefProgram: PhnogramStarRefProgram?
     public let verification: PeerVerification?
     public let sendPaidMessageStars: StarsAmount?
-    public let disallowedGifts: TelegramDisallowedGifts?
-    public let botGroupAdminRights: TelegramChatAdminRights?
-    public let botChannelAdminRights: TelegramChatAdminRights?
-    public let starRating: TelegramStarRating?
-    public let pendingStarRating: TelegramStarPendingRating?
-    public let mainProfileTab: TelegramProfileTab?
-    public let savedMusic: TelegramMediaFile?
+    public let disallowedGifts: PhnogramDisallowedGifts?
+    public let botGroupAdminRights: PhnogramChatAdminRights?
+    public let botChannelAdminRights: PhnogramChatAdminRights?
+    public let starRating: PhnogramStarRating?
+    public let pendingStarRating: PhnogramStarPendingRating?
+    public let mainProfileTab: PhnogramProfileTab?
+    public let savedMusic: PhnogramMediaFile?
     public let note: Note?
     public let myCopyProtectionEnableDate: Int32?
     public let botManagerId: PeerId?
     public let gramAddress: String?
     public let walletCard: WalletCard?
-    public let shareTheme: TelegramShareTheme?
+    public let shareTheme: PhnogramShareTheme?
 
     public let peerIds: Set<PeerId>
     public let messageIds: Set<MessageId>
@@ -1361,7 +1361,7 @@ public final class CachedUserData: CachedPeerData {
         self.shareTheme = nil
     }
 
-    public init(about: String?, botInfo: BotInfo?, editableBotInfo: EditableBotInfo?, peerStatusSettings: PeerStatusSettings?, pinnedMessageId: MessageId?, isBlocked: Bool, commonGroupCount: Int32, voiceCallsAvailable: Bool, videoCallsAvailable: Bool, callsPrivate: Bool, canPinMessages: Bool, hasScheduledMessages: Bool, autoremoveTimeout: CachedPeerAutoremoveTimeout, chatTheme: ChatTheme?, photo: CachedPeerProfilePhoto, personalPhoto: CachedPeerProfilePhoto, fallbackPhoto: CachedPeerProfilePhoto, voiceMessagesAvailable: Bool, wallpaper: TelegramWallpaper?, flags: CachedUserFlags, businessHours: TelegramBusinessHours?, businessLocation: TelegramBusinessLocation?, greetingMessage: TelegramBusinessGreetingMessage?, awayMessage: TelegramBusinessAwayMessage?, connectedBot: TelegramAccountConnectedBot?, businessIntro: CachedTelegramBusinessIntro, birthday: TelegramBirthday?, personalChannel: CachedTelegramPersonalChannel, botPreview: BotPreview?, starGiftsCount: Int32?, starRefProgram: TelegramStarRefProgram?, verification: PeerVerification?, sendPaidMessageStars: StarsAmount?, disallowedGifts: TelegramDisallowedGifts?, botGroupAdminRights: TelegramChatAdminRights?, botChannelAdminRights: TelegramChatAdminRights?, starRating: TelegramStarRating?, pendingStarRating: TelegramStarPendingRating?, mainProfileTab: TelegramProfileTab?, savedMusic: TelegramMediaFile?, note: Note?, myCopyProtectionEnableDate: Int32?, botManagerId: PeerId?, gramAddress: String? = nil, walletCard: WalletCard? = nil, shareTheme: TelegramShareTheme? = nil) {
+    public init(about: String?, botInfo: BotInfo?, editableBotInfo: EditableBotInfo?, peerStatusSettings: PeerStatusSettings?, pinnedMessageId: MessageId?, isBlocked: Bool, commonGroupCount: Int32, voiceCallsAvailable: Bool, videoCallsAvailable: Bool, callsPrivate: Bool, canPinMessages: Bool, hasScheduledMessages: Bool, autoremoveTimeout: CachedPeerAutoremoveTimeout, chatTheme: ChatTheme?, photo: CachedPeerProfilePhoto, personalPhoto: CachedPeerProfilePhoto, fallbackPhoto: CachedPeerProfilePhoto, voiceMessagesAvailable: Bool, wallpaper: PhnogramWallpaper?, flags: CachedUserFlags, businessHours: PhnogramBusinessHours?, businessLocation: PhnogramBusinessLocation?, greetingMessage: PhnogramBusinessGreetingMessage?, awayMessage: PhnogramBusinessAwayMessage?, connectedBot: PhnogramAccountConnectedBot?, businessIntro: CachedPhnogramBusinessIntro, birthday: PhnogramBirthday?, personalChannel: CachedPhnogramPersonalChannel, botPreview: BotPreview?, starGiftsCount: Int32?, starRefProgram: PhnogramStarRefProgram?, verification: PeerVerification?, sendPaidMessageStars: StarsAmount?, disallowedGifts: PhnogramDisallowedGifts?, botGroupAdminRights: PhnogramChatAdminRights?, botChannelAdminRights: PhnogramChatAdminRights?, starRating: PhnogramStarRating?, pendingStarRating: PhnogramStarPendingRating?, mainProfileTab: PhnogramProfileTab?, savedMusic: PhnogramMediaFile?, note: Note?, myCopyProtectionEnableDate: Int32?, botManagerId: PeerId?, gramAddress: String? = nil, walletCard: WalletCard? = nil, shareTheme: PhnogramShareTheme? = nil) {
         self.about = about
         self.botInfo = botInfo
         self.editableBotInfo = editableBotInfo
@@ -1460,7 +1460,7 @@ public final class CachedUserData: CachedPeerData {
         self.fallbackPhoto = decoder.decodeObjectForKey("fphv", decoder: CachedPeerProfilePhoto.init(decoder:)) as? CachedPeerProfilePhoto ?? .unknown
         
         self.voiceMessagesAvailable = decoder.decodeInt32ForKey("vma", orElse: 0) != 0
-        self.wallpaper = decoder.decode(TelegramWallpaperNativeCodable.self, forKey: "wp")?.value
+        self.wallpaper = decoder.decode(PhnogramWallpaperNativeCodable.self, forKey: "wp")?.value
         self.flags = CachedUserFlags(rawValue: decoder.decodeInt32ForKey("fl", orElse: 0))
         
         self.peerIds = Set<PeerId>()
@@ -1471,38 +1471,38 @@ public final class CachedUserData: CachedPeerData {
         }
         self.messageIds = messageIds
         
-        self.businessHours = decoder.decodeCodable(TelegramBusinessHours.self, forKey: "bhrs")
-        self.businessLocation = decoder.decodeCodable(TelegramBusinessLocation.self, forKey: "bloc")
+        self.businessHours = decoder.decodeCodable(PhnogramBusinessHours.self, forKey: "bhrs")
+        self.businessLocation = decoder.decodeCodable(PhnogramBusinessLocation.self, forKey: "bloc")
         
-        self.greetingMessage = decoder.decodeCodable(TelegramBusinessGreetingMessage.self, forKey: "bgreet")
-        self.awayMessage = decoder.decodeCodable(TelegramBusinessAwayMessage.self, forKey: "baway")
-        self.connectedBot = decoder.decodeCodable(TelegramAccountConnectedBot.self, forKey: "bbot")
-        self.businessIntro = decoder.decodeObjectForKey("businessIntro", decoder: CachedTelegramBusinessIntro.init(decoder:)) as? CachedTelegramBusinessIntro ?? .unknown
+        self.greetingMessage = decoder.decodeCodable(PhnogramBusinessGreetingMessage.self, forKey: "bgreet")
+        self.awayMessage = decoder.decodeCodable(PhnogramBusinessAwayMessage.self, forKey: "baway")
+        self.connectedBot = decoder.decodeCodable(PhnogramAccountConnectedBot.self, forKey: "bbot")
+        self.businessIntro = decoder.decodeObjectForKey("businessIntro", decoder: CachedPhnogramBusinessIntro.init(decoder:)) as? CachedPhnogramBusinessIntro ?? .unknown
         
-        self.birthday = decoder.decodeCodable(TelegramBirthday.self, forKey: "bday")
-        self.personalChannel = decoder.decodeCodable(CachedTelegramPersonalChannel.self, forKey: "pchan") ?? .unknown
+        self.birthday = decoder.decodeCodable(PhnogramBirthday.self, forKey: "bday")
+        self.personalChannel = decoder.decodeCodable(CachedPhnogramPersonalChannel.self, forKey: "pchan") ?? .unknown
         
         self.botPreview = decoder.decodeCodable(BotPreview.self, forKey: "botPreview")
         
         self.starGiftsCount = decoder.decodeOptionalInt32ForKey("starGiftsCount")
         
-        self.starRefProgram = decoder.decodeCodable(TelegramStarRefProgram.self, forKey: "starRefProgram")
+        self.starRefProgram = decoder.decodeCodable(PhnogramStarRefProgram.self, forKey: "starRefProgram")
 
         self.verification = decoder.decodeCodable(PeerVerification.self, forKey: "verification")
         
         self.sendPaidMessageStars = decoder.decodeCodable(StarsAmount.self, forKey: "sendPaidMessageStars")
         
-        self.disallowedGifts = decoder.decodeOptionalInt32ForKey("disallowedGifts").flatMap { TelegramDisallowedGifts(rawValue: $0) }
+        self.disallowedGifts = decoder.decodeOptionalInt32ForKey("disallowedGifts").flatMap { PhnogramDisallowedGifts(rawValue: $0) }
         
-        self.botGroupAdminRights = decoder.decodeCodable(TelegramChatAdminRights.self, forKey: "botGroupAdminRights")
-        self.botChannelAdminRights = decoder.decodeCodable(TelegramChatAdminRights.self, forKey: "botChannelAdminRights")
+        self.botGroupAdminRights = decoder.decodeCodable(PhnogramChatAdminRights.self, forKey: "botGroupAdminRights")
+        self.botChannelAdminRights = decoder.decodeCodable(PhnogramChatAdminRights.self, forKey: "botChannelAdminRights")
         
-        self.starRating = decoder.decodeCodable(TelegramStarRating.self, forKey: "starRating")
-        self.pendingStarRating = decoder.decodeCodable(TelegramStarPendingRating.self, forKey: "pendingStarRating")
+        self.starRating = decoder.decodeCodable(PhnogramStarRating.self, forKey: "starRating")
+        self.pendingStarRating = decoder.decodeCodable(PhnogramStarPendingRating.self, forKey: "pendingStarRating")
         
-        self.mainProfileTab = decoder.decodeCodable(TelegramProfileTab.self, forKey: "mainProfileTab")
+        self.mainProfileTab = decoder.decodeCodable(PhnogramProfileTab.self, forKey: "mainProfileTab")
                 
-        if let savedMusic = decoder.decodeObjectForKey("savedMusic", decoder: { TelegramMediaFile(decoder: $0) }) as? TelegramMediaFile {
+        if let savedMusic = decoder.decodeObjectForKey("savedMusic", decoder: { PhnogramMediaFile(decoder: $0) }) as? PhnogramMediaFile {
             self.savedMusic = savedMusic
         } else {
             self.savedMusic = nil
@@ -1514,7 +1514,7 @@ public final class CachedUserData: CachedPeerData {
         self.botManagerId = decoder.decodeOptionalInt64ForKey("botManagerId").flatMap { PeerId($0) }
         self.gramAddress = decoder.decodeOptionalStringForKey("gramAddress")
         self.walletCard = decoder.decodeCodable(WalletCard.self, forKey: "walletCard")
-        self.shareTheme = decoder.decodeCodable(TelegramShareTheme.self, forKey: "shareTheme")
+        self.shareTheme = decoder.decodeCodable(PhnogramShareTheme.self, forKey: "shareTheme")
     }
     
     public func encode(_ encoder: PostboxEncoder) {
@@ -1569,7 +1569,7 @@ public final class CachedUserData: CachedPeerData {
         encoder.encodeInt32(self.voiceMessagesAvailable ? 1 : 0, forKey: "vma")
         
         if let wallpaper = self.wallpaper {
-            encoder.encode(TelegramWallpaperNativeCodable(wallpaper), forKey: "wp")
+            encoder.encode(PhnogramWallpaperNativeCodable(wallpaper), forKey: "wp")
         } else {
             encoder.encodeNil(forKey: "wp")
         }
@@ -1877,7 +1877,7 @@ public final class CachedUserData: CachedPeerData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: voiceMessagesAvailable, wallpaper: self.wallpaper, flags: self.flags, businessHours: self.businessHours, businessLocation: self.businessLocation, greetingMessage: self.greetingMessage, awayMessage: self.awayMessage, connectedBot: self.connectedBot, businessIntro: self.businessIntro, birthday: self.birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: self.disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: self.starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: self.shareTheme)
     }
     
-    public func withUpdatedWallpaper(_ wallpaper: TelegramWallpaper?) -> CachedUserData {
+    public func withUpdatedWallpaper(_ wallpaper: PhnogramWallpaper?) -> CachedUserData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: wallpaper, flags: self.flags, businessHours: self.businessHours, businessLocation: self.businessLocation, greetingMessage: self.greetingMessage, awayMessage: self.awayMessage, connectedBot: self.connectedBot, businessIntro: self.businessIntro, birthday: self.birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: self.disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: self.starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: self.shareTheme)
     }
     
@@ -1885,35 +1885,35 @@ public final class CachedUserData: CachedPeerData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: self.wallpaper, flags: flags, businessHours: self.businessHours, businessLocation: self.businessLocation, greetingMessage: self.greetingMessage, awayMessage: self.awayMessage, connectedBot: self.connectedBot, businessIntro: self.businessIntro, birthday: self.birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: self.disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: self.starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: self.shareTheme)
     }
     
-    public func withUpdatedBusinessHours(_ businessHours: TelegramBusinessHours?) -> CachedUserData {
+    public func withUpdatedBusinessHours(_ businessHours: PhnogramBusinessHours?) -> CachedUserData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: self.wallpaper, flags: self.flags, businessHours: businessHours, businessLocation: self.businessLocation, greetingMessage: self.greetingMessage, awayMessage: self.awayMessage, connectedBot: self.connectedBot, businessIntro: self.businessIntro, birthday: self.birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: self.disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: self.starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: self.shareTheme)
     }
     
-    public func withUpdatedBusinessLocation(_ businessLocation: TelegramBusinessLocation?) -> CachedUserData {
+    public func withUpdatedBusinessLocation(_ businessLocation: PhnogramBusinessLocation?) -> CachedUserData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: self.wallpaper, flags: self.flags, businessHours: self.businessHours, businessLocation: businessLocation, greetingMessage: self.greetingMessage, awayMessage: self.awayMessage, connectedBot: self.connectedBot, businessIntro: self.businessIntro, birthday: self.birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: self.disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: self.starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: self.shareTheme)
     }
     
-    public func withUpdatedGreetingMessage(_ greetingMessage: TelegramBusinessGreetingMessage?) -> CachedUserData {
+    public func withUpdatedGreetingMessage(_ greetingMessage: PhnogramBusinessGreetingMessage?) -> CachedUserData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: self.wallpaper, flags: self.flags, businessHours: self.businessHours, businessLocation: self.businessLocation, greetingMessage: greetingMessage, awayMessage: self.awayMessage, connectedBot: self.connectedBot, businessIntro: self.businessIntro, birthday: self.birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: self.disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: self.starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: self.shareTheme)
     }
     
-    public func withUpdatedAwayMessage(_ awayMessage: TelegramBusinessAwayMessage?) -> CachedUserData {
+    public func withUpdatedAwayMessage(_ awayMessage: PhnogramBusinessAwayMessage?) -> CachedUserData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: self.wallpaper, flags: self.flags, businessHours: self.businessHours, businessLocation: self.businessLocation, greetingMessage: self.greetingMessage, awayMessage: awayMessage, connectedBot: self.connectedBot, businessIntro: self.businessIntro, birthday: self.birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: self.disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: self.starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: self.shareTheme)
     }
     
-    public func withUpdatedConnectedBot(_ connectedBot: TelegramAccountConnectedBot?) -> CachedUserData {
+    public func withUpdatedConnectedBot(_ connectedBot: PhnogramAccountConnectedBot?) -> CachedUserData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: self.wallpaper, flags: self.flags, businessHours: self.businessHours, businessLocation: self.businessLocation, greetingMessage: self.greetingMessage, awayMessage: self.awayMessage, connectedBot: connectedBot, businessIntro: self.businessIntro, birthday: self.birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: self.disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: self.starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: self.shareTheme)
     }
     
-    public func withUpdatedBusinessIntro(_ businessIntro: TelegramBusinessIntro?) -> CachedUserData {
+    public func withUpdatedBusinessIntro(_ businessIntro: PhnogramBusinessIntro?) -> CachedUserData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: self.wallpaper, flags: self.flags, businessHours: self.businessHours, businessLocation: self.businessLocation, greetingMessage: self.greetingMessage, awayMessage: self.awayMessage, connectedBot: self.connectedBot, businessIntro: .known(businessIntro), birthday: self.birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: self.disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: self.starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: self.shareTheme)
     }
     
-    public func withUpdatedBirthday(_ birthday: TelegramBirthday?) -> CachedUserData {
+    public func withUpdatedBirthday(_ birthday: PhnogramBirthday?) -> CachedUserData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: self.wallpaper, flags: self.flags, businessHours: self.businessHours, businessLocation: self.businessLocation, greetingMessage: self.greetingMessage, awayMessage: self.awayMessage, connectedBot: self.connectedBot, businessIntro: self.businessIntro, birthday: birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: self.disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: self.starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: self.shareTheme)
     }
     
-    public func withUpdatedPersonalChannel(_ personalChannel: TelegramPersonalChannel?) -> CachedUserData {
+    public func withUpdatedPersonalChannel(_ personalChannel: PhnogramPersonalChannel?) -> CachedUserData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: self.wallpaper, flags: self.flags, businessHours: self.businessHours, businessLocation: self.businessLocation, greetingMessage: self.greetingMessage, awayMessage: self.awayMessage, connectedBot: self.connectedBot, businessIntro: self.businessIntro, birthday: self.birthday, personalChannel: .known(personalChannel), botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: self.disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: self.starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: self.shareTheme)
     }
     
@@ -1925,7 +1925,7 @@ public final class CachedUserData: CachedPeerData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: self.wallpaper, flags: self.flags, businessHours: self.businessHours, businessLocation: self.businessLocation, greetingMessage: self.greetingMessage, awayMessage: self.awayMessage, connectedBot: self.connectedBot, businessIntro: self.businessIntro, birthday: self.birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: self.disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: self.starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: self.shareTheme)
     }
     
-    public func withUpdatedStarRefProgram(_ starRefProgram: TelegramStarRefProgram?) -> CachedUserData {
+    public func withUpdatedStarRefProgram(_ starRefProgram: PhnogramStarRefProgram?) -> CachedUserData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: self.wallpaper, flags: self.flags, businessHours: self.businessHours, businessLocation: self.businessLocation, greetingMessage: self.greetingMessage, awayMessage: self.awayMessage, connectedBot: self.connectedBot, businessIntro: self.businessIntro, birthday: self.birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: self.disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: self.starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: self.shareTheme)
     }
     
@@ -1937,31 +1937,31 @@ public final class CachedUserData: CachedPeerData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: self.wallpaper, flags: self.flags, businessHours: self.businessHours, businessLocation: self.businessLocation, greetingMessage: self.greetingMessage, awayMessage: self.awayMessage, connectedBot: self.connectedBot, businessIntro: self.businessIntro, birthday: self.birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: sendPaidMessageStars, disallowedGifts: self.disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: self.starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: self.shareTheme)
     }
     
-    public func withUpdatedDisallowedGifts(_ disallowedGifts: TelegramDisallowedGifts) -> CachedUserData {
+    public func withUpdatedDisallowedGifts(_ disallowedGifts: PhnogramDisallowedGifts) -> CachedUserData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: self.wallpaper, flags: self.flags, businessHours: self.businessHours, businessLocation: self.businessLocation, greetingMessage: self.greetingMessage, awayMessage: self.awayMessage, connectedBot: self.connectedBot, businessIntro: self.businessIntro, birthday: self.birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: self.starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: self.shareTheme)
     }
     
-    public func withUpdatedBotGroupAdminRights(_ botGroupAdminRights: TelegramChatAdminRights?) -> CachedUserData {
+    public func withUpdatedBotGroupAdminRights(_ botGroupAdminRights: PhnogramChatAdminRights?) -> CachedUserData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: self.wallpaper, flags: self.flags, businessHours: self.businessHours, businessLocation: self.businessLocation, greetingMessage: self.greetingMessage, awayMessage: self.awayMessage, connectedBot: self.connectedBot, businessIntro: self.businessIntro, birthday: self.birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: disallowedGifts, botGroupAdminRights: botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: self.starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: self.shareTheme)
     }
     
-    public func withUpdatedBotChannelAdminRights(_ botChannelAdminRights: TelegramChatAdminRights?) -> CachedUserData {
+    public func withUpdatedBotChannelAdminRights(_ botChannelAdminRights: PhnogramChatAdminRights?) -> CachedUserData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: self.wallpaper, flags: self.flags, businessHours: self.businessHours, businessLocation: self.businessLocation, greetingMessage: self.greetingMessage, awayMessage: self.awayMessage, connectedBot: self.connectedBot, businessIntro: self.businessIntro, birthday: self.birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: botChannelAdminRights, starRating: self.starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: self.shareTheme)
     }
     
-    public func withUpdatedStarRating(_ starRating: TelegramStarRating?) -> CachedUserData {
+    public func withUpdatedStarRating(_ starRating: PhnogramStarRating?) -> CachedUserData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: self.wallpaper, flags: self.flags, businessHours: self.businessHours, businessLocation: self.businessLocation, greetingMessage: self.greetingMessage, awayMessage: self.awayMessage, connectedBot: self.connectedBot, businessIntro: self.businessIntro, birthday: self.birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: self.shareTheme)
     }
     
-    public func withUpdatedPendingStarRating(_ pendingStarRating: TelegramStarPendingRating?) -> CachedUserData {
+    public func withUpdatedPendingStarRating(_ pendingStarRating: PhnogramStarPendingRating?) -> CachedUserData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: self.wallpaper, flags: self.flags, businessHours: self.businessHours, businessLocation: self.businessLocation, greetingMessage: self.greetingMessage, awayMessage: self.awayMessage, connectedBot: self.connectedBot, businessIntro: self.businessIntro, birthday: self.birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: self.starRating, pendingStarRating: pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: self.shareTheme)
     }
     
-    public func withUpdatedMainProfileTab(_ mainProfileTab: TelegramProfileTab?) -> CachedUserData {
+    public func withUpdatedMainProfileTab(_ mainProfileTab: PhnogramProfileTab?) -> CachedUserData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: self.wallpaper, flags: self.flags, businessHours: self.businessHours, businessLocation: self.businessLocation, greetingMessage: self.greetingMessage, awayMessage: self.awayMessage, connectedBot: self.connectedBot, businessIntro: self.businessIntro, birthday: self.birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: self.starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: self.shareTheme)
     }
     
-    public func withUpdatedSavedMusic(_ savedMusic: TelegramMediaFile?) -> CachedUserData {
+    public func withUpdatedSavedMusic(_ savedMusic: PhnogramMediaFile?) -> CachedUserData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: self.wallpaper, flags: self.flags, businessHours: self.businessHours, businessLocation: self.businessLocation, greetingMessage: self.greetingMessage, awayMessage: self.awayMessage, connectedBot: self.connectedBot, businessIntro: self.businessIntro, birthday: self.birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: self.starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: self.shareTheme)
     }
     
@@ -1985,7 +1985,7 @@ public final class CachedUserData: CachedPeerData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: self.wallpaper, flags: self.flags, businessHours: self.businessHours, businessLocation: self.businessLocation, greetingMessage: self.greetingMessage, awayMessage: self.awayMessage, connectedBot: self.connectedBot, businessIntro: self.businessIntro, birthday: self.birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: self.disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: self.starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: walletCard, shareTheme: self.shareTheme)
     }
 
-    public func withUpdatedShareTheme(_ shareTheme: TelegramShareTheme?) -> CachedUserData {
+    public func withUpdatedShareTheme(_ shareTheme: PhnogramShareTheme?) -> CachedUserData {
         return CachedUserData(about: self.about, botInfo: self.botInfo, editableBotInfo: self.editableBotInfo, peerStatusSettings: self.peerStatusSettings, pinnedMessageId: self.pinnedMessageId, isBlocked: self.isBlocked, commonGroupCount: self.commonGroupCount, voiceCallsAvailable: self.voiceCallsAvailable, videoCallsAvailable: self.videoCallsAvailable, callsPrivate: self.callsPrivate, canPinMessages: self.canPinMessages, hasScheduledMessages: self.hasScheduledMessages, autoremoveTimeout: self.autoremoveTimeout, chatTheme: self.chatTheme, photo: self.photo, personalPhoto: self.personalPhoto, fallbackPhoto: self.fallbackPhoto, voiceMessagesAvailable: self.voiceMessagesAvailable, wallpaper: self.wallpaper, flags: self.flags, businessHours: self.businessHours, businessLocation: self.businessLocation, greetingMessage: self.greetingMessage, awayMessage: self.awayMessage, connectedBot: self.connectedBot, businessIntro: self.businessIntro, birthday: self.birthday, personalChannel: self.personalChannel, botPreview: self.botPreview, starGiftsCount: self.starGiftsCount, starRefProgram: self.starRefProgram, verification: self.verification, sendPaidMessageStars: self.sendPaidMessageStars, disallowedGifts: self.disallowedGifts, botGroupAdminRights: self.botGroupAdminRights, botChannelAdminRights: self.botChannelAdminRights, starRating: self.starRating, pendingStarRating: self.pendingStarRating, mainProfileTab: self.mainProfileTab, savedMusic: self.savedMusic, note: self.note, myCopyProtectionEnableDate: self.myCopyProtectionEnableDate, botManagerId: self.botManagerId, gramAddress: self.gramAddress, walletCard: self.walletCard, shareTheme: shareTheme)
     }
 }
@@ -1995,12 +1995,12 @@ public enum AddBusinessChatLinkError {
     case tooManyLinks
 }
 
-func _internal_updateBusinessChatLinks(transaction: Transaction, _ f: ([TelegramBusinessChatLinks.Link]) -> [TelegramBusinessChatLinks.Link]) {
-    let current = transaction.getPreferencesEntry(key: PreferencesKeys.businessLinks())?.get(TelegramBusinessChatLinks.self)
-    transaction.setPreferencesEntry(key: PreferencesKeys.businessLinks(), value: PreferencesEntry(TelegramBusinessChatLinks(links: f(current?.links ?? []))))
+func _internal_updateBusinessChatLinks(transaction: Transaction, _ f: ([PhnogramBusinessChatLinks.Link]) -> [PhnogramBusinessChatLinks.Link]) {
+    let current = transaction.getPreferencesEntry(key: PreferencesKeys.businessLinks())?.get(PhnogramBusinessChatLinks.self)
+    transaction.setPreferencesEntry(key: PreferencesKeys.businessLinks(), value: PreferencesEntry(PhnogramBusinessChatLinks(links: f(current?.links ?? []))))
 }
 
-func _internal_createBusinessChatLink(account: Account, message: String, entities: [MessageTextEntity], title: String?) -> Signal<TelegramBusinessChatLinks.Link, AddBusinessChatLinkError> {
+func _internal_createBusinessChatLink(account: Account, message: String, entities: [MessageTextEntity], title: String?) -> Signal<PhnogramBusinessChatLinks.Link, AddBusinessChatLinkError> {
     var flags: Int32 = 0
     
     var apiEntities: [Api.MessageEntity]?
@@ -2021,9 +2021,9 @@ func _internal_createBusinessChatLink(account: Account, message: String, entitie
             return .generic
         }
     }
-    |> mapToSignal { result -> Signal<TelegramBusinessChatLinks.Link, AddBusinessChatLinkError> in
-        return account.postbox.transaction { transaction -> TelegramBusinessChatLinks.Link in
-            let link = TelegramBusinessChatLinks.Link(apiLink: result)
+    |> mapToSignal { result -> Signal<PhnogramBusinessChatLinks.Link, AddBusinessChatLinkError> in
+        return account.postbox.transaction { transaction -> PhnogramBusinessChatLinks.Link in
+            let link = PhnogramBusinessChatLinks.Link(apiLink: result)
             
             _internal_updateBusinessChatLinks(transaction: transaction, { list in
                 var list = list
@@ -2040,7 +2040,7 @@ func _internal_createBusinessChatLink(account: Account, message: String, entitie
     }
 }
 
-func _internal_editBusinessChatLink(account: Account, url: String, message: String, entities: [MessageTextEntity], title: String?) -> Signal<TelegramBusinessChatLinks.Link, AddBusinessChatLinkError> {
+func _internal_editBusinessChatLink(account: Account, url: String, message: String, entities: [MessageTextEntity], title: String?) -> Signal<PhnogramBusinessChatLinks.Link, AddBusinessChatLinkError> {
     var flags: Int32 = 0
     
     var apiEntities: [Api.MessageEntity]?
@@ -2057,9 +2057,9 @@ func _internal_editBusinessChatLink(account: Account, url: String, message: Stri
     |> mapError { _ -> AddBusinessChatLinkError in
         return .generic
     }
-    |> mapToSignal { result -> Signal<TelegramBusinessChatLinks.Link, AddBusinessChatLinkError> in
-        return account.postbox.transaction { transaction -> TelegramBusinessChatLinks.Link in
-            let link = TelegramBusinessChatLinks.Link(apiLink: result)
+    |> mapToSignal { result -> Signal<PhnogramBusinessChatLinks.Link, AddBusinessChatLinkError> in
+        return account.postbox.transaction { transaction -> PhnogramBusinessChatLinks.Link in
+            let link = PhnogramBusinessChatLinks.Link(apiLink: result)
             
             _internal_updateBusinessChatLinks(transaction: transaction, { list in
                 var list = list
@@ -2108,7 +2108,7 @@ func _internal_refreshBusinessChatLinks(postbox: Postbox, network: Network, acco
             return .complete()
         }
         return postbox.transaction { transaction in
-            let parsedResult = TelegramBusinessChatLinks.fromApiLinks(apiLinks: result)
+            let parsedResult = PhnogramBusinessChatLinks.fromApiLinks(apiLinks: result)
             let peers = AccumulatedPeers(transaction: transaction, chats: parsedResult.chats, users: parsedResult.users)
             updatePeers(transaction: transaction, accountPeerId: accountPeerId, peers: peers)
             

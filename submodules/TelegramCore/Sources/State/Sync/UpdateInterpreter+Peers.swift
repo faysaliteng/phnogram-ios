@@ -116,12 +116,12 @@ extension UpdateInterpreter {
     mutating func applyChatDefaultBannedRights(_ updateChatDefaultBannedRightsData: Api.Update.Cons_updateChatDefaultBannedRights) {
         let (peer, defaultBannedRights, version) = (updateChatDefaultBannedRightsData.peer, updateChatDefaultBannedRightsData.defaultBannedRights, updateChatDefaultBannedRightsData.version)
         updatedState.updatePeer(peer.peerId, { peer in
-            if let group = peer as? TelegramGroup {//, group.version == version - 1 {
-                return group.updateDefaultBannedRights(TelegramChatBannedRights(apiBannedRights: defaultBannedRights), version: max(group.version, Int(version)))
-            } else if let channel = peer as? TelegramChannel {//, group.version == version - 1 {
-                return channel.withUpdatedDefaultBannedRights(TelegramChatBannedRights(apiBannedRights: defaultBannedRights))
-            } else if let community = peer as? TelegramCommunity {
-                return community.withUpdatedDefaultBannedRights(TelegramChatBannedRights(apiBannedRights: defaultBannedRights))
+            if let group = peer as? PhnogramGroup {//, group.version == version - 1 {
+                return group.updateDefaultBannedRights(PhnogramChatBannedRights(apiBannedRights: defaultBannedRights), version: max(group.version, Int(version)))
+            } else if let channel = peer as? PhnogramChannel {//, group.version == version - 1 {
+                return channel.withUpdatedDefaultBannedRights(PhnogramChatBannedRights(apiBannedRights: defaultBannedRights))
+            } else if let community = peer as? PhnogramCommunity {
+                return community.withUpdatedDefaultBannedRights(PhnogramChatBannedRights(apiBannedRights: defaultBannedRights))
             } else {
                 return peer
             }
@@ -155,8 +155,8 @@ extension UpdateInterpreter {
         let (userId, usernames) = (updateUserNameData.userId, updateUserNameData.usernames)
         //TODO add contact checking for apply first and last name
         updatedState.updatePeer(PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(userId)), { peer in
-            if let user = peer as? TelegramUser {
-                return user.withUpdatedUsernames(usernames.map { TelegramPeerUsername(apiUsername: $0) })
+            if let user = peer as? PhnogramUser {
+                return user.withUpdatedUsernames(usernames.map { PhnogramPeerUsername(apiUsername: $0) })
             } else {
                 return peer
             }
@@ -165,7 +165,7 @@ extension UpdateInterpreter {
     
     mutating func applyUserPhone(_ updateUserPhoneData: Api.Update.Cons_updateUserPhone) {
         updatedState.updatePeer(PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(updateUserPhoneData.userId)), { peer in
-            if let user = peer as? TelegramUser {
+            if let user = peer as? PhnogramUser {
                 return user.withUpdatedPhone(updateUserPhoneData.phone.isEmpty ? nil : updateUserPhoneData.phone)
             } else {
                 return peer
@@ -175,7 +175,7 @@ extension UpdateInterpreter {
     
     mutating func applyUserEmojiStatus(_ updateUserEmojiStatusData: Api.Update.Cons_updateUserEmojiStatus) {
         updatedState.updatePeer(PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(updateUserEmojiStatusData.userId)), { peer in
-            if let user = peer as? TelegramUser {
+            if let user = peer as? PhnogramUser {
                 return user.withUpdatedEmojiStatus(PeerEmojiStatus(apiStatus: updateUserEmojiStatusData.emojiStatus))
             } else {
                 return peer
@@ -251,6 +251,6 @@ extension UpdateInterpreter {
     }
     
     mutating func applyPeerWallpaper(_ updatePeerWallpaperData: Api.Update.Cons_updatePeerWallpaper) {
-        updatedState.updateWallpaper(peerId: updatePeerWallpaperData.peer.peerId, wallpaper: updatePeerWallpaperData.wallpaper.flatMap { TelegramWallpaper(apiWallpaper: $0) })
+        updatedState.updateWallpaper(peerId: updatePeerWallpaperData.peer.peerId, wallpaper: updatePeerWallpaperData.wallpaper.flatMap { PhnogramWallpaper(apiWallpaper: $0) })
     }
 }

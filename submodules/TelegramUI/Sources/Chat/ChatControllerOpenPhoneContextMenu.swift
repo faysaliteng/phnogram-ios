@@ -93,7 +93,7 @@ extension ChatControllerImpl: MFMessageComposeViewControllerDelegate {
                         }))
                     )
                     items.append(
-                        .action(ContextMenuActionItem(text: self.presentationData.strings.Chat_Context_Phone_TelegramVoiceCall, icon: { theme in return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Call"), color: theme.contextMenu.primaryColor) }, action: { [weak self]  _, f in
+                        .action(ContextMenuActionItem(text: self.presentationData.strings.Chat_Context_Phone_PhnogramVoiceCall, icon: { theme in return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Call"), color: theme.contextMenu.primaryColor) }, action: { [weak self]  _, f in
                             f(.default)
                             
                             guard let self else {
@@ -103,7 +103,7 @@ extension ChatControllerImpl: MFMessageComposeViewControllerDelegate {
                         }))
                     )
                     items.append(
-                        .action(ContextMenuActionItem(text: self.presentationData.strings.Chat_Context_Phone_TelegramVideoCall, icon: { theme in return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/VideoCall"), color: theme.contextMenu.primaryColor) }, action: { [weak self]  _, f in
+                        .action(ContextMenuActionItem(text: self.presentationData.strings.Chat_Context_Phone_PhnogramVideoCall, icon: { theme in return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/VideoCall"), color: theme.contextMenu.primaryColor) }, action: { [weak self]  _, f in
                             f(.default)
                             
                             guard let self else {
@@ -115,13 +115,13 @@ extension ChatControllerImpl: MFMessageComposeViewControllerDelegate {
                 }
             } else {
                 items.append(
-                    .action(ContextMenuActionItem(text: self.presentationData.strings.Chat_Context_Phone_InviteToTelegram, icon: { theme in return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Telegram"), color: theme.contextMenu.primaryColor) }, action: { [weak self]  _, f in
+                    .action(ContextMenuActionItem(text: self.presentationData.strings.Chat_Context_Phone_InviteToPhnogram, icon: { theme in return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Phnogram"), color: theme.contextMenu.primaryColor) }, action: { [weak self]  _, f in
                         f(.default)
                         
                         guard let self else {
                             return
                         }
-                        self.inviteToTelegram(numbers: [number])
+                        self.inviteToPhnogram(numbers: [number])
                     }))
                 )
             }
@@ -178,7 +178,7 @@ extension ChatControllerImpl: MFMessageComposeViewControllerDelegate {
             } else {
                 let emptyAction: ((ContextMenuActionItem.Action) -> Void)? = nil
                 items.append(
-                    .action(ContextMenuActionItem(text: self.presentationData.strings.Chat_Context_Phone_NotOnTelegram, textLayout: .multiline, textFont: .small, icon: { _ in return nil }, action: emptyAction))
+                    .action(ContextMenuActionItem(text: self.presentationData.strings.Chat_Context_Phone_NotOnPhnogram, textLayout: .multiline, textFont: .small, icon: { _ in return nil }, action: emptyAction))
                 )
             }
             
@@ -193,7 +193,7 @@ extension ChatControllerImpl: MFMessageComposeViewControllerDelegate {
         })
     }
     
-    private func inviteToTelegram(numbers: [String]) {
+    private func inviteToPhnogram(numbers: [String]) {
         if MFMessageComposeViewController.canSendText() {
             let composer = MFMessageComposeViewController()
             composer.messageComposeDelegate = self

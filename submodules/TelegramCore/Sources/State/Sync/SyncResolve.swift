@@ -60,11 +60,11 @@ func resolveForumThreads(accountPeerId: PeerId, postbox: Postbox, source: FetchM
         case let .AddMessages(messages, _):
             for message in messages {
                 if let threadId = message.threadId {
-                    if let channel = state.peers[message.id.peerId] as? TelegramChannel, case .group = channel.info {
+                    if let channel = state.peers[message.id.peerId] as? PhnogramChannel, case .group = channel.info {
                         if channel.flags.contains(.isForum) || channel.flags.contains(.isMonoforum) {
                             forumThreadIds.insert(PeerAndBoundThreadId(peerId: message.id.peerId, threadId: threadId))
                         }
-                    } else if let user = state.peers[message.id.peerId] as? TelegramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasForum) {
+                    } else if let user = state.peers[message.id.peerId] as? PhnogramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasForum) {
                         forumThreadIds.insert(PeerAndBoundThreadId(peerId: message.id.peerId, threadId: threadId))
                     }
                 }
@@ -96,7 +96,7 @@ func resolveForumThreads(accountPeerId: PeerId, postbox: Postbox, source: FetchM
                         continue
                     }
                     
-                    if let peer = peer as? TelegramChannel, peer.flags.contains(.isMonoforum) {
+                    if let peer = peer as? PhnogramChannel, peer.flags.contains(.isMonoforum) {
                         let signal = source.request(Api.functions.messages.getSavedDialogsByID(flags: 1 << 1, parentPeer: inputPeer, ids: threadIds.compactMap { threadId in
                             let threadPeerId = PeerId(threadId)
                             if let threadPeer = state.peers[threadPeerId] {
@@ -175,7 +175,7 @@ func resolveForumThreads(accountPeerId: PeerId, postbox: Postbox, source: FetchM
                                                     maxOutgoingReadId: readOutboxMaxId,
                                                     isClosed: (flags & (1 << 2)) != 0,
                                                     isHidden: (flags & (1 << 6)) != 0,
-                                                    notificationSettings: TelegramPeerNotificationSettings(apiSettings: notifySettings),
+                                                    notificationSettings: PhnogramPeerNotificationSettings(apiSettings: notifySettings),
                                                     isMessageFeeRemoved: false
                                                 ),
                                                 topMessageId: topMessage,
@@ -211,7 +211,7 @@ func resolveForumThreads(accountPeerId: PeerId, postbox: Postbox, source: FetchM
                                                     maxOutgoingReadId: readOutboxMaxId,
                                                     isClosed: false,
                                                     isHidden: false,
-                                                    notificationSettings: TelegramPeerNotificationSettings.defaultSettings,
+                                                    notificationSettings: PhnogramPeerNotificationSettings.defaultSettings,
                                                     isMessageFeeRemoved: (flags & (1 << 4)) != 0
                                                 ),
                                                 topMessageId: topMessage,
@@ -267,7 +267,7 @@ func resolveForumThreads(accountPeerId: PeerId, postbox: Postbox, source: FetchM
                         continue
                     }
                     
-                    if let peer = peer as? TelegramChannel, peer.flags.contains(.isMonoforum) {
+                    if let peer = peer as? PhnogramChannel, peer.flags.contains(.isMonoforum) {
                         let signal = source.request(Api.functions.messages.getSavedDialogsByID(flags: 1 << 1, parentPeer: inputPeer, ids: threadIds.compactMap { threadId in
                             let threadPeerId = PeerId(threadId)
                             if let threadPeer = additionalPeers.get(threadPeerId) {
@@ -343,7 +343,7 @@ func resolveForumThreads(accountPeerId: PeerId, postbox: Postbox, source: FetchM
                                                 maxOutgoingReadId: readOutboxMaxId,
                                                 isClosed: false,
                                                 isHidden: false,
-                                                notificationSettings: TelegramPeerNotificationSettings.defaultSettings,
+                                                notificationSettings: PhnogramPeerNotificationSettings.defaultSettings,
                                                 isMessageFeeRemoved: (flags & (1 << 4)) != 0
                                             )
                                             if let entry = StoredMessageHistoryThreadInfo(data) {
@@ -380,9 +380,9 @@ func resolveForumThreads(accountPeerId: PeerId, postbox: Postbox, source: FetchM
         if let threadId = message.threadId {
             // `get` also covers `users`, where the chat list's users (bots with topics among them) are.
             let peer = fetchedChatList.peers.get(message.id.peerId)
-            if let channel = peer as? TelegramChannel, case .group = channel.info, (channel.flags.contains(.isForum) || channel.flags.contains(.isMonoforum)) {
+            if let channel = peer as? PhnogramChannel, case .group = channel.info, (channel.flags.contains(.isForum) || channel.flags.contains(.isMonoforum)) {
                 forumThreadIds.insert(PeerAndBoundThreadId(peerId: message.id.peerId, threadId: threadId))
-            } else if let user = peer as? TelegramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasForum) {
+            } else if let user = peer as? PhnogramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasForum) {
                 forumThreadIds.insert(PeerAndBoundThreadId(peerId: message.id.peerId, threadId: threadId))
             }
         }
@@ -410,7 +410,7 @@ func resolveForumThreads(accountPeerId: PeerId, postbox: Postbox, source: FetchM
                         continue
                     }
                     
-                    if let peer = peer as? TelegramChannel, peer.flags.contains(.isMonoforum) {
+                    if let peer = peer as? PhnogramChannel, peer.flags.contains(.isMonoforum) {
                         let signal = source.request(Api.functions.messages.getSavedDialogsByID(flags: 1 << 1, parentPeer: inputPeer, ids: threadIds.compactMap { threadId in
                             let threadPeerId = PeerId(threadId)
                             if let threadPeer = fetchedChatList.peers.get(threadPeerId) {
@@ -484,7 +484,7 @@ func resolveForumThreads(accountPeerId: PeerId, postbox: Postbox, source: FetchM
                                                 maxOutgoingReadId: readOutboxMaxId,
                                                 isClosed: (flags & (1 << 2)) != 0,
                                                 isHidden: (flags & (1 << 6)) != 0,
-                                                notificationSettings: TelegramPeerNotificationSettings(apiSettings: notifySettings),
+                                                notificationSettings: PhnogramPeerNotificationSettings(apiSettings: notifySettings),
                                                 isMessageFeeRemoved: false
                                             ),
                                             topMessageId: topMessage,
@@ -517,7 +517,7 @@ func resolveForumThreads(accountPeerId: PeerId, postbox: Postbox, source: FetchM
                                                 maxOutgoingReadId: readOutboxMaxId,
                                                 isClosed: false,
                                                 isHidden: false,
-                                                notificationSettings: TelegramPeerNotificationSettings.defaultSettings,
+                                                notificationSettings: PhnogramPeerNotificationSettings.defaultSettings,
                                                 isMessageFeeRemoved: (flags & (1 << 4)) != 0
                                             ),
                                             topMessageId: topMessage,
@@ -702,7 +702,7 @@ func extractEmojiFileIds(message: StoreMessage, fileIds: inout Set<Int64>) {
         }
     }
     for media in message.media {
-        if let media = media as? TelegramMediaWebpage, case let .Loaded(content) = media.content {
+        if let media = media as? PhnogramMediaWebpage, case let .Loaded(content) = media.content {
             for attribute in content.attributes {
                 if case let .aiTextStyle(aiTextStyle) = attribute {
                     fileIds.insert(aiTextStyle.emojiFileId)
@@ -914,8 +914,8 @@ func resolveMissingPeerChatInfos(accountPeerId: PeerId, network: Network, state:
                                 var isExcludedFromChatList = false
                                 for chat in chats {
                                     if chat.peerId == peerId {
-                                        if let groupOrChannel = parseTelegramGroupOrChannel(chat: chat) {
-                                            if let group = groupOrChannel as? TelegramGroup {
+                                        if let groupOrChannel = parsePhnogramGroupOrChannel(chat: chat) {
+                                            if let group = groupOrChannel as? PhnogramGroup {
                                                 if group.flags.contains(.deactivated) {
                                                     isExcludedFromChatList = true
                                                 } else {
@@ -926,7 +926,7 @@ func resolveMissingPeerChatInfos(accountPeerId: PeerId, network: Network, state:
                                                         isExcludedFromChatList = true
                                                     }
                                                 }
-                                            } else if let channel = groupOrChannel as? TelegramChannel {
+                                            } else if let channel = groupOrChannel as? PhnogramChannel {
                                                 switch channel.participationStatus {
                                                 case .member:
                                                     break
@@ -945,7 +945,7 @@ func resolveMissingPeerChatInfos(accountPeerId: PeerId, network: Network, state:
                             
                                 updatedState.updateAutoremoveTimeout(peer: peer, value: ttlPeriod.flatMap(CachedPeerAutoremoveTimeout.Value.init(peerValue:)))
                                 
-                                let notificationSettings = TelegramPeerNotificationSettings(apiSettings: notifySettings)
+                                let notificationSettings = PhnogramPeerNotificationSettings(apiSettings: notifySettings)
                                 updatedState.updateNotificationSettings(.peer(peerId: peer.peerId, threadId: nil), notificationSettings: notificationSettings)
                                 
                                 updatedState.resetReadState(peer.peerId, namespace: Namespaces.Message.Cloud, maxIncomingReadId: readInboxMaxId, maxOutgoingReadId: readOutboxMaxId, maxKnownId: topMessage, count: unreadCount, markedUnread: nil)
@@ -958,7 +958,7 @@ func resolveMissingPeerChatInfos(accountPeerId: PeerId, network: Network, state:
                                 }
                             case let .dialogCommunity(dialogCommunityData):
                                 let peerId = peerIdFromApiCommunityId(dialogCommunityData.communityId)
-                                let notificationSettings = TelegramPeerNotificationSettings(apiSettings: dialogCommunityData.notifySettings)
+                                let notificationSettings = PhnogramPeerNotificationSettings(apiSettings: dialogCommunityData.notifySettings)
                                 updatedState.updateNotificationSettings(.peer(peerId: peerId, threadId: nil), notificationSettings: notificationSettings)
                                 updatedState.peerChatInfos[peerId] = PeerChatInfo(notificationSettings: notificationSettings)
                             case .dialogFolder:
@@ -1022,7 +1022,7 @@ func storeFetchedForumTopic(transaction: Transaction, peerId: PeerId, topic: Api
             maxOutgoingReadId: readOutboxMaxId,
             isClosed: (flags & (1 << 2)) != 0,
             isHidden: (flags & (1 << 6)) != 0,
-            notificationSettings: TelegramPeerNotificationSettings(apiSettings: notifySettings),
+            notificationSettings: PhnogramPeerNotificationSettings(apiSettings: notifySettings),
             isMessageFeeRemoved: false
         )
         if let entry = StoredMessageHistoryThreadInfo(data) {

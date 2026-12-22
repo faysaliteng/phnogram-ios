@@ -4,7 +4,7 @@ import Display
 import ContextUI
 import TelegramPresentationData
 
-/// Presents an owner-built media context menu as a Telegram `ContextController`, anchored to the tapped
+/// Presents an owner-built media context menu as a Phnogram `ContextController`, anchored to the tapped
 /// control's view. Shared by both editor hosts (chat composer + attachment screen); only the ContextController
 /// anchoring/presentation boilerplate is shared — the `items` are owner-specific. Mirrors
 /// `RichTextActionContextReferenceSource` (the attachment screen's action menu): the ContextController

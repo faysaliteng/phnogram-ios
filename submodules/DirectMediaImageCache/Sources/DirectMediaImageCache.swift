@@ -62,7 +62,7 @@ private func generateBlurredThumbnail(image: UIImage, adjustSaturation: Bool = f
     thumbnailContext.withFlippedContext { c in
         c.draw(image.cgImage!, in: imageRect)
     }
-    telegramFastBlurMore(Int32(thumbnailContextSize.width), Int32(thumbnailContextSize.height), Int32(thumbnailContext.bytesPerRow), thumbnailContext.bytes)
+    phnogramFastBlurMore(Int32(thumbnailContextSize.width), Int32(thumbnailContextSize.height), Int32(thumbnailContext.bytesPerRow), thumbnailContext.bytes)
 
     if adjustSaturation {
         adjustSaturationInContext(context: thumbnailContext, saturation: 1.7)
@@ -254,12 +254,12 @@ public final class DirectMediaImageCache {
                 representationId = "shm\(width)-\(aspectRatio)"
             }
         }
-        return TelegramEngine(account: self.account).resources.cachedRepresentationPath(id: resourceId.stringRepresentation, representationId: representationId, keepDuration: .general)
+        return PhnogramEngine(account: self.account).resources.cachedRepresentationPath(id: resourceId.stringRepresentation, representationId: representationId, keepDuration: .general)
     }
 
     private func getLoadSignal(width: Int, aspectRatio: CGFloat, userLocation: MediaResourceUserLocation, userContentType: MediaResourceUserContentType, resource: MediaResourceReference, resourceSizeLimit: Int64) -> Signal<UIImage?, NoError>? {
         return Signal { subscriber in
-            let fetch = TelegramEngine(account: self.account).resources.fetch(
+            let fetch = PhnogramEngine(account: self.account).resources.fetch(
                 reference: resource,
                 userLocation: userLocation,
                 userContentType: userContentType,
@@ -272,12 +272,12 @@ public final class DirectMediaImageCache {
 
             let dataSignal: Signal<Data?, NoError>
             if resourceSizeLimit < Int64.max {
-                dataSignal = TelegramEngine(account: self.account).resources.rangeData(resource: EngineMediaResource(resource.resource), size: resourceSizeLimit, range: 0 ..< resourceSizeLimit)
+                dataSignal = PhnogramEngine(account: self.account).resources.rangeData(resource: EngineMediaResource(resource.resource), size: resourceSizeLimit, range: 0 ..< resourceSizeLimit)
                 |> map { data, _ -> Data? in
                     return data
                 }
             } else {
-                dataSignal = TelegramEngine(account: self.account).resources.data(resource: EngineMediaResource(resource.resource))
+                dataSignal = PhnogramEngine(account: self.account).resources.data(resource: EngineMediaResource(resource.resource))
                 |> filter { data in
                     return data.isComplete
                 }
@@ -315,7 +315,7 @@ public final class DirectMediaImageCache {
         }
     }
 
-    private func getProgressiveSize(mediaReference: AnyMediaReference, width: Int, representations: [TelegramMediaImageRepresentation]) -> (resource: MediaResourceReference, size: Int64)? {
+    private func getProgressiveSize(mediaReference: AnyMediaReference, width: Int, representations: [PhnogramMediaImageRepresentation]) -> (resource: MediaResourceReference, size: Int64)? {
         if let representation = representations.first(where: { !$0.progressiveSizes.isEmpty }) {
             let selectedSize: Int64
             let progressiveSizes = representation.progressiveSizes
@@ -342,29 +342,29 @@ public final class DirectMediaImageCache {
         }
     }
 
-    private func getResource(message: Message, image: TelegramMediaImage, width: Int) -> (resource: MediaResourceReference, size: Int64)? {
+    private func getResource(message: Message, image: PhnogramMediaImage, width: Int) -> (resource: MediaResourceReference, size: Int64)? {
         return self.getProgressiveSize(mediaReference: MediaReference.message(message: MessageReference(message), media: image).abstract, width: width, representations: image.representations)
     }
 
-    private func getResource(message: Message, file: TelegramMediaFile, width: Int) -> (resource: MediaResourceReference, size: Int64)? {
+    private func getResource(message: Message, file: PhnogramMediaFile, width: Int) -> (resource: MediaResourceReference, size: Int64)? {
         return self.getProgressiveSize(mediaReference: MediaReference.message(message: MessageReference(message), media: file).abstract, width: width, representations: file.previewRepresentations)
     }
     
-    private func getResource(peer: PeerReference, story: EngineStoryItem, image: TelegramMediaImage, width: Int) -> (resource: MediaResourceReference, size: Int64)? {
+    private func getResource(peer: PeerReference, story: EngineStoryItem, image: PhnogramMediaImage, width: Int) -> (resource: MediaResourceReference, size: Int64)? {
         return self.getProgressiveSize(mediaReference: MediaReference.story(peer: peer, id: story.id, media: image).abstract, width: width, representations: image.representations)
     }
 
-    private func getResource(peer: PeerReference, story: EngineStoryItem, file: TelegramMediaFile, width: Int) -> (resource: MediaResourceReference, size: Int64)? {
+    private func getResource(peer: PeerReference, story: EngineStoryItem, file: PhnogramMediaFile, width: Int) -> (resource: MediaResourceReference, size: Int64)? {
         return self.getProgressiveSize(mediaReference: MediaReference.story(peer: peer, id: story.id, media: file).abstract, width: width, representations: file.previewRepresentations)
     }
 
     private func getImageSynchronous(message: Message, userLocation: MediaResourceUserLocation, media: Media, width: Int, aspectRatio: CGFloat, possibleWidths: [Int], includeBlurred: Bool) -> GetMediaResult? {
         var immediateThumbnailData: Data?
         var resource: (resource: MediaResourceReference, size: Int64)?
-        if let image = media as? TelegramMediaImage {
+        if let image = media as? PhnogramMediaImage {
             immediateThumbnailData = image.immediateThumbnailData
             resource = self.getResource(message: message, image: image, width: width)
-        } else if let file = media as? TelegramMediaFile {
+        } else if let file = media as? PhnogramMediaFile {
             immediateThumbnailData = file.immediateThumbnailData
             resource = self.getResource(message: message, file: file, width: width)
         }
@@ -407,9 +407,9 @@ public final class DirectMediaImageCache {
 
     public func blurredImmediateThumbnail(media: Media) -> UIImage? {
         var immediateThumbnailData: Data?
-        if let image = media as? TelegramMediaImage {
+        if let image = media as? PhnogramMediaImage {
             immediateThumbnailData = image.immediateThumbnailData
-        } else if let file = media as? TelegramMediaFile {
+        } else if let file = media as? PhnogramMediaFile {
             immediateThumbnailData = file.immediateThumbnailData
         }
         guard let data = immediateThumbnailData.flatMap(decodeTinyThumbnail), let image = loadImage(data: data) else {
@@ -423,9 +423,9 @@ public final class DirectMediaImageCache {
             return self.getImageSynchronous(message: message, userLocation: .peer(message.id.peerId), media: media, width: width, aspectRatio: 1.0, possibleWidths: possibleWidths, includeBlurred: includeBlurred)
         } else {
             var immediateThumbnailData: Data?
-            if let image = media as? TelegramMediaImage {
+            if let image = media as? PhnogramMediaImage {
                 immediateThumbnailData = image.immediateThumbnailData
-            } else if let file = media as? TelegramMediaFile {
+            } else if let file = media as? PhnogramMediaFile {
                 immediateThumbnailData = file.immediateThumbnailData
             }
             var blurredImage: UIImage?
@@ -460,10 +460,10 @@ public final class DirectMediaImageCache {
     private func getImageSynchronous(peer: PeerReference, story: EngineStoryItem, userLocation: MediaResourceUserLocation, media: Media, width: Int, aspectRatio: CGFloat, possibleWidths: [Int], includeBlurred: Bool) -> GetMediaResult? {
         var immediateThumbnailData: Data?
         var resource: (resource: MediaResourceReference, size: Int64)?
-        if let image = media as? TelegramMediaImage {
+        if let image = media as? PhnogramMediaImage {
             immediateThumbnailData = image.immediateThumbnailData
             resource = self.getResource(peer: peer, story: story, image: image, width: width)
-        } else if let file = media as? TelegramMediaFile {
+        } else if let file = media as? PhnogramMediaFile {
             immediateThumbnailData = file.immediateThumbnailData
             resource = self.getResource(peer: peer, story: story, file: file, width: width)
         }
@@ -536,9 +536,9 @@ public final class DirectMediaImageCache {
             return self.getImageSynchronous(peer: peer, story: story, userLocation: .peer(peer.id), media: media, width: width, aspectRatio: aspectRatio, possibleWidths: possibleWidths, includeBlurred: includeBlurred)
         } else {
             var immediateThumbnailData: Data?
-            if let image = media as? TelegramMediaImage {
+            if let image = media as? PhnogramMediaImage {
                 immediateThumbnailData = image.immediateThumbnailData
-            } else if let file = media as? TelegramMediaFile {
+            } else if let file = media as? PhnogramMediaFile {
                 immediateThumbnailData = file.immediateThumbnailData
             }
             var blurredImage: UIImage?

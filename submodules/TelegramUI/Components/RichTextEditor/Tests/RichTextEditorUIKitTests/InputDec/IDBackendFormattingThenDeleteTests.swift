@@ -21,10 +21,10 @@ import XCTest
 /// path (`deleteBackward()`, `setMarkedText(_:selectedRange:)` — anything UIKit's private
 /// controller drives itself) hands `TGRichTextInputDecTextStorageFacade.revision` to
 /// `prepareAndCommitReplacementInRange:…expectedRevision:` as the transaction's baseline, and
-/// `TelegramDocumentInputClient.prepareMutation` opens with
+/// `PhnogramDocumentInputClient.prepareMutation` opens with
 /// `guard expectedRevision == revision else { return terminal(.revisionMismatch) }`
 /// (`TelegramDocumentInputClient.swift:120`). A rejection reports through
-/// `lifecycleClient.backendDidRejectMutation`, whose Telegram implementation is an EMPTY BODY
+/// `lifecycleClient.backendDidRejectMutation`, whose Phnogram implementation is an EMPTY BODY
 /// (`TelegramLifecycleInputClient.swift:44-45`) — hence "nothing at all", with no contract
 /// violation and no trace.
 ///

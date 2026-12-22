@@ -3,8 +3,8 @@ import UIKit
 import RichTextInputDecObjC
 import RichTextInputDecUpstream
 
-/// PHASE 2 OF THE PORT — the thin adapter that lets Telegram drive **upstream InputDec's real host**
-/// (`IDBlockTextView`, `Sources/RichTextInputDecUpstream/`) through Telegram's own
+/// PHASE 2 OF THE PORT — the thin adapter that lets Phnogram drive **upstream InputDec's real host**
+/// (`IDBlockTextView`, `Sources/RichTextInputDecUpstream/`) through Phnogram's own
 /// `RichTextInputBackend` family.
 ///
 /// # What this type is, and what it deliberately is not
@@ -27,7 +27,7 @@ import RichTextInputDecUpstream
 ///     file.
 ///   * Phase 3's and phase 3b's live in `IDUpstreamInputBackend+Responder.swift`, because every one
 ///     of them turned out to depend on a single question the port had not answered: **which view
-///     holds the first-responder role, Telegram's host or the engine?** That file's header is the
+///     holds the first-responder role, Phnogram's host or the engine?** That file's header is the
 ///     answer, the measurements behind it, and the three wirings that were built and found
 ///     defective. Read it before touching anything responder-shaped.
 ///
@@ -41,7 +41,7 @@ import RichTextInputDecUpstream
 /// # THE IDENTITY STORY — read this before touching any member that takes or returns a position
 ///
 /// The single most recurring defect of the preceding programme — three separate user-visible
-/// symptoms — was Telegram minting `LegacyTextPosition`/`LegacyTextRange` where the engine expects
+/// symptoms — was Phnogram minting `LegacyTextPosition`/`LegacyTextRange` where the engine expects
 /// its own family. The rule here is absolute and mechanical:
 ///
 ///   * **The engine owns the identity family.** `IDBlockTextView` vends `IDRichTextPosition` and
@@ -63,8 +63,8 @@ import RichTextInputDecUpstream
 ///     boundary — and it is obtained **only** by asking the engine
 ///     (`offset(from: beginningOfDocument, to:)` / `position(from: beginningOfDocument, offset:)`).
 ///     This adapter performs no offset arithmetic, holds no offset cache, and never consults a
-///     Telegram `Document`. In this phase the engine's document is the only document, so the two
-///     axes are the same axis; when Telegram's block layer is attached (phase 8) the mapping becomes
+///     Phnogram `Document`. In this phase the engine's document is the only document, so the two
+///     axes are the same axis; when Phnogram's block layer is attached (phase 8) the mapping becomes
 ///     a real conversion and it will live at that seam, not here.
 ///
 /// # Why every crossing goes through `TGRichTextInputDecPerform`
@@ -114,7 +114,7 @@ final class IDUpstreamInputBackend: RichTextInputBackend {
     /// **An initializer parameter for the same reason `initialAttributedBlocks` is one.** A policy
     /// properly reaches a backend through `host.lifecycleClient.editPolicy` — one of the 54
     /// client-side requirements this phase consumes NONE of. An earlier draft simply wrote
-    /// `isEditable = true` at attach, which is a Telegram-side answer to a question Telegram was not
+    /// `isEditable = true` at attach, which is a Phnogram-side answer to a question Phnogram was not
     /// asked; taking it from the caller states plainly who decided. `IDBlockTextView` can honour
     /// `isEditable` and `isSelectable`; the other four fields have no counterpart on its public
     /// surface, so `attach(to:)` reports by name if a caller asks for one of them.
@@ -308,8 +308,8 @@ final class IDUpstreamInputBackend: RichTextInputBackend {
     /// construction is better reported as a thrown Swift error than as a caught exception).
     ///
     /// **The edit policy comes from the CALLER, not from a default written here.** An earlier draft
-    /// wrote `isEditable = true` / `isSelectable = true` inline — a Telegram-side answer to a question
-    /// Telegram was not asked, disclosed in prose but not loud. The policy is now `init`'s
+    /// wrote `isEditable = true` / `isSelectable = true` inline — a Phnogram-side answer to a question
+    /// Phnogram was not asked, disclosed in prose but not loud. The policy is now `init`'s
     /// `editPolicy:` parameter, exactly like `initialAttributedBlocks`, because its proper source
     /// (`host.lifecycleClient.editPolicy`) is one of the 54 client-side requirements this phase
     /// consumes NONE of. `editPolicyDidChange()` stays unwitnessed (`+Unwitnessed.swift`), so a policy
@@ -378,7 +378,7 @@ final class IDUpstreamInputBackend: RichTextInputBackend {
     /// Idempotent and terminal for the current attachment.
     ///
     /// The engine host is destroyed with the attachment. That also destroys the document it holds,
-    /// which is correct for this phase and is NOT a defect to "fix" by caching: Telegram has no
+    /// which is correct for this phase and is NOT a defect to "fix" by caching: Phnogram has no
     /// document sync with the engine yet (`synchronizeAfterExternalChange(_:)` below records exactly
     /// that gap), so a document that outlived its host would be state nothing owns.
     ///
@@ -478,7 +478,7 @@ final class IDUpstreamInputBackend: RichTextInputBackend {
     /// REVERSED selection (a backwards drag) is not representable through this adapter:
     /// `isReversed` is always `false` here. That is a recorded gap, not an answer this adapter is
     /// entitled to compute — guessing a direction from a stored "last anchor" is exactly the kind of
-    /// Telegram-side bookkeeping this port exists to delete.
+    /// Phnogram-side bookkeeping this port exists to delete.
     ///
     /// A nil `selectedTextRange` (the engine legitimately has none before anything focuses it) has
     /// no representation in `RichTextCanonicalSelection`, which is non-optional. That is reported and
@@ -551,7 +551,7 @@ final class IDUpstreamInputBackend: RichTextInputBackend {
     /// calling that member and opening a second door.
     ///
     /// `reason` is accepted and not forwarded: the engine has no notion of why a selection moved.
-    /// Recorded rather than smuggled into some Telegram-side store.
+    /// Recorded rather than smuggled into some Phnogram-side store.
     private func applySelection(_ selection: RichTextCanonicalSelection, member: String) {
         guard let view = requireEngine(member) else { return }
         reportUnforwardableAffinity(in: selection, member: member)
@@ -640,8 +640,8 @@ final class IDUpstreamInputBackend: RichTextInputBackend {
     }
 
     /// The engine CONSTRUCTS and OWNS its tokenizer; this vends the engine's, and mints none. There
-    /// is no `IDUpstream…Tokenizer` in this package for exactly that reason — a Telegram-side
-    /// tokenizer would hand Telegram-minted positions back into engine witnesses, which is the
+    /// is no `IDUpstream…Tokenizer` in this package for exactly that reason — a Phnogram-side
+    /// tokenizer would hand Phnogram-minted positions back into engine witnesses, which is the
     /// documented cause of a live `unrecognized selector` failure in the reconstruction
     /// (`../IDTextEditorBackend+Tokenizer.swift`'s own header records it).
     var tokenizer: UITextInputTokenizer {

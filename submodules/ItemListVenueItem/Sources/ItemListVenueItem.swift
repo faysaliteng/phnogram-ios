@@ -17,8 +17,8 @@ public final class ItemListVenueItem: ListViewItem, ItemListItem {
     
     let presentationData: ItemListPresentationData
     let systemStyle: ItemListSystemStyle
-    let engine: TelegramEngine
-    let venue: TelegramMediaMap?
+    let engine: PhnogramEngine
+    let venue: PhnogramMediaMap?
     let title: String?
     let subtitle: String?
     let icon: InfoIcon
@@ -41,7 +41,7 @@ public final class ItemListVenueItem: ListViewItem, ItemListItem {
         ))
     }
     
-    public init(presentationData: ItemListPresentationData, systemStyle: ItemListSystemStyle = .legacy, engine: TelegramEngine, venue: TelegramMediaMap?, title: String? = nil, subtitle: String? = nil, icon: ItemListVenueItem.InfoIcon = .info, sectionId: ItemListSectionId = 0, style: ItemListStyle, action: (() -> Void)?, infoAction: (() -> Void)? = nil, header: ListViewItemHeader? = nil) {
+    public init(presentationData: ItemListPresentationData, systemStyle: ItemListSystemStyle = .legacy, engine: PhnogramEngine, venue: PhnogramMediaMap?, title: String? = nil, subtitle: String? = nil, icon: ItemListVenueItem.InfoIcon = .info, sectionId: ItemListSectionId = 0, style: ItemListStyle, action: (() -> Void)?, infoAction: (() -> Void)? = nil, header: ListViewItemHeader? = nil) {
         self.presentationData = presentationData
         self.systemStyle = systemStyle
         self.engine = engine

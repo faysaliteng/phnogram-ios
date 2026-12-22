@@ -271,7 +271,7 @@ func _internal_togglePeerUnreadMarkInteractively(transaction: Transaction, netwo
     }
     
     var displayAsRegularChat: Bool = false
-    if let channel = peer as? TelegramChannel, channel.flags.contains(.displayForumAsTabs) {
+    if let channel = peer as? PhnogramChannel, channel.flags.contains(.displayForumAsTabs) {
         displayAsRegularChat = true
     } else if let cachedData = transaction.getPeerCachedData(peerId: peerId) as? CachedChannelData {
         displayAsRegularChat = cachedData.viewForumAsMessages.knownValue ?? false

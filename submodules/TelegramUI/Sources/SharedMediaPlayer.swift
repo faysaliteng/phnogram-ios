@@ -113,7 +113,7 @@ private enum SharedMediaPlaybackItem: Equatable {
 final class SharedMediaPlayer {
     private weak var context: AccountContext?
     private weak var mediaManager: MediaManager?
-    let engine: TelegramEngine
+    let engine: PhnogramEngine
     private let audioSession: ManagedAudioSession
     private let overlayMediaManager: OverlayMediaManager
     private let playerIndex: Int32
@@ -180,7 +180,7 @@ final class SharedMediaPlayer {
     
     let type: MediaManagerPlayerType
     
-    init(context: AccountContext, mediaManager: MediaManager, inForeground: Signal<Bool, NoError>, engine: TelegramEngine, audioSession: ManagedAudioSession, overlayMediaManager: OverlayMediaManager, playlist: SharedMediaPlaylist, initialOrder: MusicPlaybackSettingsOrder, initialLooping: MusicPlaybackSettingsLooping, initialPlaybackRate: AudioPlaybackRate, playerIndex: Int32, controlPlaybackWithProximity: Bool, type: MediaManagerPlayerType, continueInstantVideoLoopAfterFinish: Bool) {
+    init(context: AccountContext, mediaManager: MediaManager, inForeground: Signal<Bool, NoError>, engine: PhnogramEngine, audioSession: ManagedAudioSession, overlayMediaManager: OverlayMediaManager, playlist: SharedMediaPlaylist, initialOrder: MusicPlaybackSettingsOrder, initialLooping: MusicPlaybackSettingsLooping, initialPlaybackRate: AudioPlaybackRate, playerIndex: Int32, controlPlaybackWithProximity: Bool, type: MediaManagerPlayerType, continueInstantVideoLoopAfterFinish: Bool) {
         self.context = context
         self.mediaManager = mediaManager
         self.engine = engine
@@ -231,13 +231,13 @@ final class SharedMediaPlayer {
                         switch playbackData.type {
                             case .voice, .music:
                                 switch playbackData.source {
-                                    case let .telegramFile(fileReference, _, _):
+                                    case let .phnogramFile(fileReference, _, _):
                                     strongSelf.playbackItem = .audio(MediaPlayer(audioSessionManager: strongSelf.audioSession, postbox: strongSelf.engine.account.postbox, userLocation: .other,  userContentType: .audio, resourceReference: fileReference.resourceReference(fileReference.media.resource), streamable: playbackData.type == .music ? .conservative : .none, video: false, preferSoftwareDecoding: false, enableSound: true, baseRate: rateValue, fetchAutomatically: true, playAndRecord: controlPlaybackWithProximity, isAudioVideoMessage: playbackData.type == .voice))
                                 }
                             case .instantVideo:
                                 if let mediaManager = strongSelf.mediaManager, let context = strongSelf.context, let item = item as? MessageMediaPlaylistItem {
                                     switch playbackData.source {
-                                        case let .telegramFile(fileReference, _, _):
+                                        case let .phnogramFile(fileReference, _, _):
                                         let videoNode = OverlayInstantVideoNode(context: context, audioSession: strongSelf.audioSession, manager: mediaManager.universalVideoManager, content: NativeVideoContent(id: .message(item.message.stableId, fileReference.media.fileId), userLocation: .peer(item.message.id.peerId), fileReference: fileReference, enableSound: false, baseRate: rateValue, isAudioVideoMessage: true, captureProtected: item.message.isCopyProtected(), storeAfterDownload: nil), close: { [weak mediaManager] in
                                                 mediaManager?.setPlaylist(nil, type: .voice, control: .playback(.pause))
                                             })
@@ -510,7 +510,7 @@ final class SharedMediaPlayer {
                 let fetchedCurrentSignal: Signal<Never, NoError>
                 let fetchedNextSignal: Signal<Never, NoError>
                 switch current {
-                    case let .telegramFile(file, _, _):
+                    case let .phnogramFile(file, _, _):
                         fetchedCurrentSignal = self.engine.resources.data(resource: EngineMediaResource(file.media.resource))
                         |> mapToSignal { data -> Signal<Void, NoError> in
                             if data.isComplete {
@@ -523,7 +523,7 @@ final class SharedMediaPlayer {
                         |> ignoreValues
                 }
                 switch next {
-                    case let .telegramFile(file, _, _):
+                    case let .phnogramFile(file, _, _):
                         fetchedNextSignal = self.engine.resources.fetch(reference: file.resourceReference(file.media.resource), userLocation: .other, userContentType: .audio)
                         |> ignoreValues
                         |> `catch` { _ -> Signal<Never, NoError> in

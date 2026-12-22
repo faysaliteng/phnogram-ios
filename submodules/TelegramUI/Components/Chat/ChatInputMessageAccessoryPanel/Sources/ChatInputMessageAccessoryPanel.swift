@@ -39,9 +39,9 @@ private func textStringForForwardedMessage(_ message: EngineMessage, strings: Pr
     }
     for media in message.media {
         switch media {
-        case _ as TelegramMediaImage:
+        case _ as PhnogramMediaImage:
             return (NSAttributedString(string: strings.Message_Photo), [], true)
-        case let file as TelegramMediaFile:
+        case let file as PhnogramMediaFile:
             if file.isVideoSticker || file.isAnimatedSticker {
                 return (NSAttributedString(string: strings.Message_Sticker), [], true)
             }
@@ -77,23 +77,23 @@ private func textStringForForwardedMessage(_ message: EngineMessage, strings: Pr
                 }
             }
             return (NSAttributedString(string: fileName), [], true)
-        case _ as TelegramMediaContact:
+        case _ as PhnogramMediaContact:
             return (NSAttributedString(string: strings.Message_Contact), [], true)
-        case let game as TelegramMediaGame:
+        case let game as PhnogramMediaGame:
             return (NSAttributedString(string: game.title), [], true)
-        case _ as TelegramMediaMap:
+        case _ as PhnogramMediaMap:
             return (NSAttributedString(string: strings.Message_Location), [], true)
-        case _ as TelegramMediaAction:
+        case _ as PhnogramMediaAction:
             return (NSAttributedString(), [], true)
-        case _ as TelegramMediaPoll:
+        case _ as PhnogramMediaPoll:
             return (NSAttributedString(string: strings.ForwardedPolls(1)), [], true)
-        case let todo as TelegramMediaTodo:
+        case let todo as PhnogramMediaTodo:
             return (NSAttributedString(string: todo.text), [], true)
-        case _ as TelegramMediaWidget where message.text.isEmpty:
+        case _ as PhnogramMediaWidget where message.text.isEmpty:
             return (NSAttributedString(string: strings.Message_Widget), [], true)
-        case let dice as TelegramMediaDice:
+        case let dice as PhnogramMediaDice:
             return (NSAttributedString(string: dice.emoji), [], true)
-        case let invoice as TelegramMediaInvoice:
+        case let invoice as PhnogramMediaInvoice:
             return (NSAttributedString(string: invoice.title), [], true)
         default:
             break
@@ -184,9 +184,9 @@ public final class ChatInputMessageAccessoryPanel: Component {
         
         public final class LinkPreview: Equatable {
             public let url: String
-            public let webpage: TelegramMediaWebpage
+            public let webpage: PhnogramMediaWebpage
             
-            public init(url: String, webpage: TelegramMediaWebpage) {
+            public init(url: String, webpage: PhnogramMediaWebpage) {
                 self.url = url
                 self.webpage = webpage
             }
@@ -470,7 +470,7 @@ public final class ChatInputMessageAccessoryPanel: Component {
                 if !messageIds.isEmpty {
                     self.contentDisposable = (component.context.engine.data.subscribe(
                         EngineDataList(messageIds.map { id in
-                            return TelegramEngine.EngineData.Item.Messages.Message(id: id)
+                            return PhnogramEngine.EngineData.Item.Messages.Message(id: id)
                         })
                     )
                     |> deliverOnMainQueue).startStrict(next: { [weak self] messages in
@@ -554,13 +554,13 @@ public final class ChatInputMessageAccessoryPanel: Component {
                 
                 if !message._asMessage().containsSecretMedia {
                     for media in message.media {
-                        if let image = media as? TelegramMediaImage {
+                        if let image = media as? PhnogramMediaImage {
                             thumbnailMediaReference = .message(message: MessageReference(message._asMessage()), media: image)
                             if let representation = largestRepresentationForPhoto(image) {
                                 thumbnailDimensions = representation.dimensions.cgSize
                             }
                             break
-                        } else if let file = media as? TelegramMediaFile {
+                        } else if let file = media as? PhnogramMediaFile {
                             thumbnailMediaReference = .message(message: MessageReference(message._asMessage()), media: file)
                             isRoundThumbnail = file.isInstantVideo
                             if let representation = largestImageRepresentation(file.previewRepresentations), !file.isSticker && !file.isAnimatedSticker {
@@ -575,7 +575,7 @@ public final class ChatInputMessageAccessoryPanel: Component {
                 }
                 thumbnailHasSpoiler = message.attributes.contains(where: { $0 is MediaSpoilerMessageAttribute })
                 thumbnailPeerId = message.id.peerId
-                if thumbnailMediaReference?.concrete(TelegramMediaImage.self) != nil {
+                if thumbnailMediaReference?.concrete(PhnogramMediaImage.self) != nil {
                     isPhoto = true
                 }
                 
@@ -644,7 +644,7 @@ public final class ChatInputMessageAccessoryPanel: Component {
                 titleText = [.text(NSAttributedString(string: titleStringValue, font: Font.medium(14.0), textColor: environment.theme.chat.inputPanel.panelControlAccentColor))]
                 textString = renderInstantPagePreviewIcons(textString, font: Font.regular(14.0), textColor: environment.theme.chat.inputPanel.primaryTextColor)
             case let .reply(reply):
-                if let peer = self.messages.first?.peers[reply.id.peerId] as? TelegramChannel, case .broadcast = peer.info {
+                if let peer = self.messages.first?.peers[reply.id.peerId] as? PhnogramChannel, case .broadcast = peer.info {
                     let icon: UIImage?
                     icon = generateTintedImage(image: UIImage(bundleImageName: "Chat/Input/Accessory Panels/PanelTextChannelIcon"), color: environment.theme.chat.inputPanel.panelControlAccentColor)
                     
@@ -704,9 +704,9 @@ public final class ChatInputMessageAccessoryPanel: Component {
                             titleText.insert(.icon(iconImage, CGPoint(x: 0.0, y: -4.0 + UIScreenPixel)), at: 0)
                         }
                     } else if reply.id.peerId != component.chatPeerId {
-                        if let peer = self.messages.first?.peers[reply.id.peerId], (peer is TelegramChannel || peer is TelegramGroup) {
+                        if let peer = self.messages.first?.peers[reply.id.peerId], (peer is PhnogramChannel || peer is PhnogramGroup) {
                             let icon: UIImage?
-                            if let channel = peer as? TelegramChannel, case .broadcast = channel.info {
+                            if let channel = peer as? PhnogramChannel, case .broadcast = channel.info {
                                 icon = UIImage(bundleImageName: "Chat/Input/Accessory Panels/PanelTextChannelIcon")
                             } else {
                                 icon = UIImage(bundleImageName: "Chat/Input/Accessory Panels/PanelTextGroupIcon")
@@ -723,10 +723,10 @@ public final class ChatInputMessageAccessoryPanel: Component {
                         if let quote = reply.quote {
                             let textColor = environment.theme.chat.inputPanel.primaryTextColor
                             textString = stringWithAppliedEntities(trimToLineCount(quote.text, lineCount: 1), entities: quote.entities, baseColor: textColor, linkColor: textColor, baseFont: textFont, linkFont: textFont, boldFont: textFont, italicFont: textFont, boldItalicFont: textFont, fixedFont: textFont, blockQuoteFont: textFont, underlineLinks: false, message: message._asMessage())
-                        } else if case let .todoItem(todoItemId) = reply.innerSubject, let todo = message.media.first(where: { $0 is TelegramMediaTodo }) as? TelegramMediaTodo, let todoItem = todo.items.first(where: { $0.id == todoItemId }) {
+                        } else if case let .todoItem(todoItemId) = reply.innerSubject, let todo = message.media.first(where: { $0 is PhnogramMediaTodo }) as? PhnogramMediaTodo, let todoItem = todo.items.first(where: { $0.id == todoItemId }) {
                             let textColor = environment.theme.chat.inputPanel.primaryTextColor
                             textString = stringWithAppliedEntities(trimToLineCount(todoItem.text, lineCount: 1), entities: todoItem.entities, baseColor: textColor, linkColor: textColor, baseFont: textFont, linkFont: textFont, boldFont: textFont, italicFont: textFont, boldItalicFont: textFont, fixedFont: textFont, blockQuoteFont: textFont, underlineLinks: false, message: message._asMessage())
-                        } else if case let .pollOption(pollOptionId) = reply.innerSubject, let poll = message.media.first(where: { $0 is TelegramMediaPoll }) as? TelegramMediaPoll, let pollOption = poll.options.first(where: { $0.opaqueIdentifier == pollOptionId }) {
+                        } else if case let .pollOption(pollOptionId) = reply.innerSubject, let poll = message.media.first(where: { $0 is PhnogramMediaPoll }) as? PhnogramMediaPoll, let pollOption = poll.options.first(where: { $0.opaqueIdentifier == pollOptionId }) {
                             let textColor = environment.theme.chat.inputPanel.primaryTextColor
                             textString = stringWithAppliedEntities(trimToLineCount(pollOption.text, lineCount: 1), entities: pollOption.entities, baseColor: textColor, linkColor: textColor, baseFont: textFont, linkFont: textFont, boldFont: textFont, italicFont: textFont, boldItalicFont: textFont, fixedFont: textFont, blockQuoteFont: textFont, underlineLinks: false, message: message._asMessage())
                         }
@@ -765,7 +765,7 @@ public final class ChatInputMessageAccessoryPanel: Component {
                         case let .CustomEmoji(_, fileId):
                             let range = NSRange(location: entity.range.lowerBound, length: entity.range.upperBound - entity.range.lowerBound)
                             if range.lowerBound >= 0 && range.upperBound <= additionalText.length {
-                                additionalText.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: fileId, file: messages[0].associatedMedia[EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: fileId)] as? TelegramMediaFile), range: range)
+                                additionalText.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: fileId, file: messages[0].associatedMedia[EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: fileId)] as? PhnogramMediaFile), range: range)
                             }
                         default:
                             break
@@ -797,18 +797,18 @@ public final class ChatInputMessageAccessoryPanel: Component {
                         text = contentText
                     } else {
                         if let file = content.file, let mediaKind = mediaContentKind(EngineMedia(file)) {
-                            if content.type == "telegram_background" {
+                            if content.type == "phnogram_background" {
                                 text = environment.strings.Message_Wallpaper
-                            } else if content.type == "telegram_theme" {
+                            } else if content.type == "phnogram_theme" {
                                 text = environment.strings.Message_Theme
                             } else {
                                 text = stringForMediaKind(mediaKind, strings: environment.strings).0.string
                             }
-                        } else if content.type == "telegram_theme" {
+                        } else if content.type == "phnogram_theme" {
                             text = environment.strings.Message_Theme
                         } else if content.type == "video" {
                             text = stringForMediaKind(.video, strings: environment.strings).0.string
-                        } else if content.type == "telegram_story" {
+                        } else if content.type == "phnogram_story" {
                             text = stringForMediaKind(.story, strings: environment.strings).0.string
                         } else if let _ = content.image {
                             text = stringForMediaKind(.image, strings: environment.strings).0.string
@@ -982,9 +982,9 @@ public final class ChatInputMessageAccessoryPanel: Component {
             if let thumbnailMediaReference, let thumbnailDimensions, let thumbnailPeerId {
                 if mediaUpdated {
                     var updateImageSignal: Signal<(TransformImageArguments) -> DrawingContext?, NoError>?
-                    if let imageReference = thumbnailMediaReference.concrete(TelegramMediaImage.self) {
+                    if let imageReference = thumbnailMediaReference.concrete(PhnogramMediaImage.self) {
                         updateImageSignal = chatMessagePhotoThumbnail(account: component.context.account, userLocation: .peer(thumbnailPeerId), photoReference: imageReference, blurred: thumbnailHasSpoiler)
-                    } else if let fileReference = thumbnailMediaReference.concrete(TelegramMediaFile.self) {
+                    } else if let fileReference = thumbnailMediaReference.concrete(PhnogramMediaFile.self) {
                         if fileReference.media.isVideo {
                             updateImageSignal = chatMessageVideoThumbnail(account: component.context.account, userLocation: .peer(thumbnailPeerId), fileReference: fileReference, blurred: thumbnailHasSpoiler)
                         } else if let iconImageRepresentation = smallestImageRepresentation(fileReference.media.previewRepresentations) {

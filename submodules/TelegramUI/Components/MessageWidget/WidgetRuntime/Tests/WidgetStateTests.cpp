@@ -1,5 +1,5 @@
 // The widget's state and where it is (widget-sandbox v0.2.2, docs/sdk-v1.md §2.13; v0.2 W1 plan, Task 3):
-// TelegramWidget's chatData, publicData, isForward, chatType, viewer and isPreview, and the chatDataChanged /
+// PhnogramWidget's chatData, publicData, isForward, chatType, viewer and isPreview, and the chatDataChanged /
 // publicDataChanged events, as the host passes them (HostState::setContext, setInitialData, setData), checked by the
 // vendored SDK policy and stripped as upstream's glue strips them (packages/ios SandboxEngine.widgetContext).
 #include <optional>
@@ -57,14 +57,14 @@ std::vector<std::string> diagnosticsOf(const wr_test::TestHost& host, const std:
     return details;
 }
 
-constexpr const char* kSnapshot = "const W = TelegramWidget; [W.chatData, W.publicData, W.isForward, W.chatType, W.isPreview, JSON.stringify(W.viewer)].join('|')";
+constexpr const char* kSnapshot = "const W = PhnogramWidget; [W.chatData, W.publicData, W.isForward, W.chatType, W.isPreview, JSON.stringify(W.viewer)].join('|')";
 
 } // namespace
 
 WR_TEST(testWithoutStateOrContext) {
     HostEnv env;
     CHECK_EQ(env.eval(kSnapshot), std::string("||false||false|null"));
-    CHECK_EQ(env.eval("[TelegramWidget.chatData === null, TelegramWidget.publicData === null, TelegramWidget.chatType === null, TelegramWidget.viewer === null].join()"),
+    CHECK_EQ(env.eval("[PhnogramWidget.chatData === null, PhnogramWidget.publicData === null, PhnogramWidget.chatType === null, PhnogramWidget.viewer === null].join()"),
              std::string("true,true,true,true"));
 }
 
@@ -73,7 +73,7 @@ WR_TEST(testTheStateAndContextAsPassed) {
     pass(env, privateContext(), state("chat", "public"));
     CHECK_EQ(env.eval(kSnapshot),
              std::string("chat|public|false|private|false|{\"id\":42,\"first_name\":\"Ann\",\"last_name\":\"Lee\",\"username\":\"ann_lee\",\"is_premium\":true}"));
-    CHECK_EQ(env.eval("[Object.isFrozen(TelegramWidget.viewer), TelegramWidget.viewer === TelegramWidget.viewer].join()"), std::string("true,true"));
+    CHECK_EQ(env.eval("[Object.isFrozen(PhnogramWidget.viewer), PhnogramWidget.viewer === PhnogramWidget.viewer].join()"), std::string("true,true"));
     CHECK(diagnosticsOf(env.host(), "data-rejected").empty());
 }
 
@@ -86,7 +86,7 @@ WR_TEST(testACopyNeverSeesChatData) {
     context.backgroundQuery = false;
     pass(env, context, state("secret", "p"));
     CHECK_EQ(env.eval(kSnapshot), std::string("|p|true||false|null"));
-    CHECK_EQ(env.eval("TelegramWidget.chatData === null && TelegramWidget.chatType === null"), std::string("true"));
+    CHECK_EQ(env.eval("PhnogramWidget.chatData === null && PhnogramWidget.chatType === null"), std::string("true"));
     // The server never copies the chat state: dropping it is silent.
     CHECK(diagnosticsOf(env.host(), "data-rejected").empty());
 }
@@ -98,7 +98,7 @@ WR_TEST(testALiveCopyKnowsItsViewerButNotItsChat) {
     context.backgroundQuery = false;
     context.chatType = "group";
     pass(env, context, state(std::nullopt, "p"));
-    CHECK_EQ(env.eval("[TelegramWidget.isForward, TelegramWidget.chatType, TelegramWidget.viewer.id].join()"), std::string("true,,42"));
+    CHECK_EQ(env.eval("[PhnogramWidget.isForward, PhnogramWidget.chatType, PhnogramWidget.viewer.id].join()"), std::string("true,,42"));
 }
 
 WR_TEST(testAWidgetThatMayNotAskHasNoViewer) {
@@ -108,7 +108,7 @@ WR_TEST(testAWidgetThatMayNotAskHasNoViewer) {
     context.backgroundQuery = false;
     context.chatType = "group";
     pass(env, context, state("c", std::nullopt));
-    CHECK_EQ(env.eval("[TelegramWidget.viewer === null, TelegramWidget.chatType, TelegramWidget.chatData].join()"), std::string("true,group,c"));
+    CHECK_EQ(env.eval("[PhnogramWidget.viewer === null, PhnogramWidget.chatType, PhnogramWidget.chatData].join()"), std::string("true,group,c"));
 }
 
 /// An inline result before it is sent: its state, nothing about the user, and its flags ignored.
@@ -126,7 +126,7 @@ WR_TEST(testMalformedStateIsNullAndReported) {
     {
         HostEnv env;
         pass(env, privateContext(), state(std::string("\xff\xfe"), std::string(1025, 'a')));
-        CHECK_EQ(env.eval("[TelegramWidget.chatData === null, TelegramWidget.publicData === null].join()"), std::string("true,true"));
+        CHECK_EQ(env.eval("[PhnogramWidget.chatData === null, PhnogramWidget.publicData === null].join()"), std::string("true,true"));
         const std::vector<std::string> details = diagnosticsOf(env.host(), "data-rejected");
         CHECK_EQ(details.size(), size_t(1));
         if (!details.empty()) {
@@ -136,7 +136,7 @@ WR_TEST(testMalformedStateIsNullAndReported) {
     {
         HostEnv env;
         pass(env, privateContext(), state(std::string("a\0b", 3), std::string("ok")));
-        CHECK_EQ(env.eval("[TelegramWidget.chatData === null, TelegramWidget.publicData].join()"), std::string("true,ok"));
+        CHECK_EQ(env.eval("[PhnogramWidget.chatData === null, PhnogramWidget.publicData].join()"), std::string("true,ok"));
         CHECK_EQ(diagnosticsOf(env.host(), "data-rejected").size(), size_t(1));
     }
     {
@@ -144,7 +144,7 @@ WR_TEST(testMalformedStateIsNullAndReported) {
         twidget::WidgetContext context = privateContext();
         context.viewer->username = "ab";
         pass(env, context, state(std::nullopt, std::nullopt));
-        CHECK_EQ(env.eval("JSON.stringify(TelegramWidget.viewer)"), std::string("{\"id\":42,\"first_name\":\"Ann\",\"last_name\":\"Lee\",\"is_premium\":true}"));
+        CHECK_EQ(env.eval("JSON.stringify(PhnogramWidget.viewer)"), std::string("{\"id\":42,\"first_name\":\"Ann\",\"last_name\":\"Lee\",\"is_premium\":true}"));
         const std::vector<std::string> details = diagnosticsOf(env.host(), "data-rejected");
         CHECK_EQ(details.size(), size_t(1));
         if (!details.empty()) {
@@ -157,7 +157,7 @@ WR_TEST(testMalformedStateIsNullAndReported) {
 WR_TEST(testTheEmptyStringClearsAField) {
     HostEnv env;
     pass(env, privateContext(), state(std::string(), std::string("p")));
-    CHECK_EQ(env.eval("[TelegramWidget.chatData === null, TelegramWidget.publicData].join()"), std::string("true,p"));
+    CHECK_EQ(env.eval("[PhnogramWidget.chatData === null, PhnogramWidget.publicData].join()"), std::string("true,p"));
     CHECK(diagnosticsOf(env.host(), "data-rejected").empty());
 }
 
@@ -167,7 +167,7 @@ WR_TEST(testAStateChangeFiresItsEventsInOrderWithoutRestarting) {
     HostEnv env;
     pass(env, privateContext(), state("c1", "p"));
     wr::HostState& host = wr::HostState::of(env.ctx());
-    env.eval("var log = []; window.mark = 7; const W = TelegramWidget;"
+    env.eval("var log = []; window.mark = 7; const W = PhnogramWidget;"
              "for (const t of ['chatDataChanged', 'publicDataChanged']) W.onEvent(t, () => log.push(t + ':' + W.chatData + '/' + W.publicData)); 1");
     host.setData(env.ctx(), state("c2", "p"));
     env.drain();
@@ -187,19 +187,19 @@ WR_TEST(testACopyNeverFiresChatDataChanged) {
     context.isCopy = true;
     pass(env, context, state(std::nullopt, "p1"));
     wr::HostState& host = wr::HostState::of(env.ctx());
-    env.eval("var log = []; for (const t of ['chatDataChanged', 'publicDataChanged']) TelegramWidget.onEvent(t, () => log.push(t)); 1");
+    env.eval("var log = []; for (const t of ['chatDataChanged', 'publicDataChanged']) PhnogramWidget.onEvent(t, () => log.push(t)); 1");
     host.setData(env.ctx(), state("x", "p1"));
     env.drain();
     CHECK_EQ(env.eval("log.join()"), std::string(""));
     host.setData(env.ctx(), state("y", "p2"));
     env.drain();
-    CHECK_EQ(env.eval("[log.join(), TelegramWidget.chatData === null, TelegramWidget.publicData].join('|')"), std::string("publicDataChanged|true|p2"));
+    CHECK_EQ(env.eval("[log.join(), PhnogramWidget.chatData === null, PhnogramWidget.publicData].join('|')"), std::string("publicDataChanged|true|p2"));
 }
 
 WR_TEST(testTheStateMembersAreReadOnly) {
     HostEnv env;
     pass(env, privateContext(), state("c1", "p1"));
-    CHECK_EQ(env.eval("TelegramWidget.chatData = 'x'; TelegramWidget.publicData = 'y'; TelegramWidget.chatType = 'channel'; [TelegramWidget.chatData, TelegramWidget.publicData, TelegramWidget.chatType].join()"),
+    CHECK_EQ(env.eval("PhnogramWidget.chatData = 'x'; PhnogramWidget.publicData = 'y'; PhnogramWidget.chatType = 'channel'; [PhnogramWidget.chatData, PhnogramWidget.publicData, PhnogramWidget.chatType].join()"),
              std::string("c1,p1,private"));
 }
 
@@ -219,8 +219,8 @@ WR_TEST(testAnInlineHandlerFindsTheWidgetsOwnFunctions) {
 WR_TEST(testAStateChangeDuringTheBootWaitsForTheLoad) {
     std::unique_ptr<HostEnv> env = HostEnv::booted(
         wr::BootOptions{"<!doctype html><html><body><script>var log = [];"
-                        "TelegramWidget.onEvent('chatDataChanged', () => log.push('changed:' + TelegramWidget.chatData + ':' + document.readyState));"
-                        "</script><script>log.push('script:' + TelegramWidget.chatData)</script></body></html>"},
+                        "PhnogramWidget.onEvent('chatDataChanged', () => log.push('changed:' + PhnogramWidget.chatData + ':' + document.readyState));"
+                        "</script><script>log.push('script:' + PhnogramWidget.chatData)</script></body></html>"},
         1, [](HostEnv& env) { pass(env, privateContext(), state("c1", "p")); });
     wr::HostState& host = wr::HostState::of(env->ctx());
     CHECK(env->step() == wr::StepResult::Ran);

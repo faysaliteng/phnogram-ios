@@ -250,7 +250,7 @@ private class AdMessagesHistoryContextImpl {
                 messagePeers[peer.id] = peer
             }
             
-            let author: Peer = TelegramChannel(
+            let author: Peer = PhnogramChannel(
                 id: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(1)),
                 accessHash: nil,
                 title: self.title,
@@ -259,7 +259,7 @@ private class AdMessagesHistoryContextImpl {
                 creationDate: 0,
                 version: 0,
                 participationStatus: .left,
-                info: .broadcast(TelegramChannelBroadcastInfo(flags: [])),
+                info: .broadcast(PhnogramChannelBroadcastInfo(flags: [])),
                 flags: [],
                 restrictionInfo: nil,
                 adminRights: nil,
@@ -543,7 +543,7 @@ private class AdMessagesHistoryContextImpl {
                                     }
                                 }
                                 
-                                let photo = apiPhoto.flatMap { telegramMediaImageFromApiPhoto($0) }
+                                let photo = apiPhoto.flatMap { phnogramMediaImageFromApiPhoto($0) }
                                 let contentMedia = textMediaAndExpirationTimerFromApiMedia(media, peerId).media
                                 
                                 parsedMessages.append(CachedMessage(

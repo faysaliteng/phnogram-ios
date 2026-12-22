@@ -7,7 +7,7 @@ public enum BirthdayRelativeDate: Equatable {
     case tomorrow
 }
 
-public func relativeDateForBirthday(_ birthday: TelegramBirthday, relativeTo date: Date = Date(), timeZone: TimeZone = .current) -> BirthdayRelativeDate? {
+public func relativeDateForBirthday(_ birthday: PhnogramBirthday, relativeTo date: Date = Date(), timeZone: TimeZone = .current) -> BirthdayRelativeDate? {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = timeZone
 
@@ -30,15 +30,15 @@ public func hasBirthdayToday(cachedData: CachedUserData) -> Bool {
     return false
 }
 
-public func hasBirthdayToday(birthday: TelegramBirthday) -> Bool {
+public func hasBirthdayToday(birthday: PhnogramBirthday) -> Bool {
     return hasBirthdayToday(birthday: birthday, now: Date(), calendar: gregorianCalendarForBirthdayCalculations())
 }
 
-func hasBirthdayToday(birthday: TelegramBirthday, now: Date, calendar: Calendar) -> Bool {
+func hasBirthdayToday(birthday: PhnogramBirthday, now: Date, calendar: Calendar) -> Bool {
     return birthdayMatchesDate(birthday, date: now, calendar: calendar)
 }
 
-private func birthdayMatchesDate(_ birthday: TelegramBirthday, date: Date, calendar: Calendar) -> Bool {
+private func birthdayMatchesDate(_ birthday: PhnogramBirthday, date: Date, calendar: Calendar) -> Bool {
     let dateComponents = calendar.dateComponents(Set([.day, .month]), from: date)
     return dateComponents.day == Int(birthday.day) && dateComponents.month == Int(birthday.month)
 }

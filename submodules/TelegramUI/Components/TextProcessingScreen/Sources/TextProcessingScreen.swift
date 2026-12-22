@@ -47,7 +47,7 @@ final class TextProcessingContentComponent: Component {
     let externalState: ExternalState
     let context: AccountContext
     let mode: TextProcessingScreen.Mode
-    let previewIconFile: TelegramMediaFile?
+    let previewIconFile: PhnogramMediaFile?
     let styles: [TextProcessingScreen.Style]
     let inputText: ComposedRichMessage
     let initialEditState: TextProcessingScreen.EditState?
@@ -56,10 +56,10 @@ final class TextProcessingContentComponent: Component {
     let appliedPromptText: String?
     let copyCurrentResult: (() -> Void)?
     let translateChat: ((String) -> Void)?
-    let displayLanguageSelectionMenu: (UIView, String, TelegramComposeAIMessageMode.StyleId, Bool,  @escaping (String, TelegramComposeAIMessageMode.StyleReference) -> Void) -> Void
-    let newStyleAdded: (TelegramComposeAIMessageMode.CloudStyle) -> Void
-    let styleUpdated: (TelegramComposeAIMessageMode.CloudStyle) -> Void
-    let styleDeleted: (TelegramComposeAIMessageMode.StyleId) -> Void
+    let displayLanguageSelectionMenu: (UIView, String, PhnogramComposeAIMessageMode.StyleId, Bool,  @escaping (String, PhnogramComposeAIMessageMode.StyleReference) -> Void) -> Void
+    let newStyleAdded: (PhnogramComposeAIMessageMode.CloudStyle) -> Void
+    let styleUpdated: (PhnogramComposeAIMessageMode.CloudStyle) -> Void
+    let styleDeleted: (PhnogramComposeAIMessageMode.StyleId) -> Void
     let displayToast: (String) -> Void
     let dismiss: (@escaping () -> Void) -> Void
 
@@ -67,7 +67,7 @@ final class TextProcessingContentComponent: Component {
         externalState: ExternalState,
         context: AccountContext,
         mode: TextProcessingScreen.Mode,
-        previewIconFile: TelegramMediaFile?,
+        previewIconFile: PhnogramMediaFile?,
         styles: [TextProcessingScreen.Style],
         inputText: ComposedRichMessage,
         initialEditState: TextProcessingScreen.EditState?,
@@ -76,10 +76,10 @@ final class TextProcessingContentComponent: Component {
         appliedPromptText: String?,
         copyCurrentResult: (() -> Void)?,
         translateChat: ((String) -> Void)?,
-        displayLanguageSelectionMenu: @escaping (UIView, String, TelegramComposeAIMessageMode.StyleId, Bool, @escaping (String, TelegramComposeAIMessageMode.StyleReference) -> Void) -> Void,
-        newStyleAdded: @escaping (TelegramComposeAIMessageMode.CloudStyle) -> Void,
-        styleUpdated: @escaping (TelegramComposeAIMessageMode.CloudStyle) -> Void,
-        styleDeleted: @escaping (TelegramComposeAIMessageMode.StyleId) -> Void,
+        displayLanguageSelectionMenu: @escaping (UIView, String, PhnogramComposeAIMessageMode.StyleId, Bool, @escaping (String, PhnogramComposeAIMessageMode.StyleReference) -> Void) -> Void,
+        newStyleAdded: @escaping (PhnogramComposeAIMessageMode.CloudStyle) -> Void,
+        styleUpdated: @escaping (PhnogramComposeAIMessageMode.CloudStyle) -> Void,
+        styleDeleted: @escaping (PhnogramComposeAIMessageMode.StyleId) -> Void,
         displayToast: @escaping (String) -> Void,
         dismiss: @escaping (@escaping () -> Void) -> Void
     ) {
@@ -256,7 +256,7 @@ final class TextProcessingContentComponent: Component {
             }
         }
         
-        private func requestShareStyle(id: TelegramComposeAIMessageMode.StyleReference) {
+        private func requestShareStyle(id: PhnogramComposeAIMessageMode.StyleReference) {
             guard let component = self.component else {
                 return
             }
@@ -277,7 +277,7 @@ final class TextProcessingContentComponent: Component {
                         if peerId == component.context.account.peerId {
                             text = environment.strings.WebBrowser_LinkForwardTooltip_SavedMessages_One
                         } else {
-                            guard let peer = await component.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)).get() else {
+                            guard let peer = await component.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)).get() else {
                                 return
                             }
                             text = environment.strings.Conversation_ShareLinkTooltip_Chat_One(peer.displayTitle(strings: environment.strings, displayOrder: .firstLast).replacingOccurrences(of: "*", with: "")).string
@@ -289,7 +289,7 @@ final class TextProcessingContentComponent: Component {
             self.environment?.controller()?.present(shareController, in: .window(.root))
         }
         
-        private func requestEditStyle(id: TelegramComposeAIMessageMode.StyleReference) {
+        private func requestEditStyle(id: PhnogramComposeAIMessageMode.StyleReference) {
             Task { @MainActor [weak self] in
                 guard let self else {
                     return
@@ -319,7 +319,7 @@ final class TextProcessingContentComponent: Component {
             }
         }
         
-        private func requestDeleteStyle(id: TelegramComposeAIMessageMode.StyleReference) {
+        private func requestDeleteStyle(id: PhnogramComposeAIMessageMode.StyleReference) {
             guard let component = self.component, let environment = self.environment else {
                 return
             }
@@ -365,7 +365,7 @@ final class TextProcessingContentComponent: Component {
             }
         }
         
-        private func openStyleContextMenu(id: TelegramComposeAIMessageMode.StyleReference, gesture:  ContextGesture, sourceView: ContextExtractedContentContainingView) {
+        private func openStyleContextMenu(id: PhnogramComposeAIMessageMode.StyleReference, gesture:  ContextGesture, sourceView: ContextExtractedContentContainingView) {
             guard let component = self.component, let environment = self.environment else {
                 return
             }
@@ -473,7 +473,7 @@ final class TextProcessingContentComponent: Component {
             }
             
             self.currentStylePreviewDisposable?.dispose()
-            self.currentStylePreviewDisposable = (component.context.engine.messages.requestAIMessageStylePreview(reference: TelegramComposeAIMessageMode.CloudStyle(content: .custom(style)).reference, index: index) |> deliverOnMainQueue).startStrict(next: { [weak self] result in
+            self.currentStylePreviewDisposable = (component.context.engine.messages.requestAIMessageStylePreview(reference: PhnogramComposeAIMessageMode.CloudStyle(content: .custom(style)).reference, index: index) |> deliverOnMainQueue).startStrict(next: { [weak self] result in
                 guard let self, let result else {
                     return
                 }
@@ -909,7 +909,7 @@ final class TextProcessingContentComponent: Component {
                             }
                             
                             let hasPremium = await (component.context.engine.data.get(
-                                TelegramEngine.EngineData.Item.Peer.Peer(id: component.context.account.peerId)
+                                PhnogramEngine.EngineData.Item.Peer.Peer(id: component.context.account.peerId)
                             )
                             |> map { peer -> Bool in
                                 guard case let .user(user) = peer else {
@@ -918,7 +918,7 @@ final class TextProcessingContentComponent: Component {
                                 return user.isPremium
                             }).get()
                             let userLimits = await component.context.engine.data.get(
-                                TelegramEngine.EngineData.Item.Configuration.UserLimits(isPremium: hasPremium)
+                                PhnogramEngine.EngineData.Item.Configuration.UserLimits(isPremium: hasPremium)
                             ).get()
                             
                             let maxStyles = Int(userLimits.maxOwnedAITextStyles)
@@ -1314,7 +1314,7 @@ private final class TextProcessingSheetComponent: Component {
     let inputText: ComposedRichMessage
     let initialEditState: TextProcessingScreen.EditState?
     let shouldDisplayStyleNotice: Bool
-    let previewIconFile: TelegramMediaFile?
+    let previewIconFile: PhnogramMediaFile?
     let copyCurrentResult: ((ComposedRichMessage) -> Void)?
     let translateChat: ((String) -> Void)?
 
@@ -1326,7 +1326,7 @@ private final class TextProcessingSheetComponent: Component {
         inputText: ComposedRichMessage,
         initialEditState: TextProcessingScreen.EditState?,
         shouldDisplayStyleNotice: Bool,
-        previewIconFile: TelegramMediaFile?,
+        previewIconFile: PhnogramMediaFile?,
         copyCurrentResult: ((ComposedRichMessage) -> Void)?,
         translateChat: ((String) -> Void)?
     ) {
@@ -1357,11 +1357,11 @@ private final class TextProcessingSheetComponent: Component {
         private final class LanguageSelectionMenuData {
             let sourceView: UIView
             let currentLanguage: String
-            let currentStyle: TelegramComposeAIMessageMode.StyleId
+            let currentStyle: PhnogramComposeAIMessageMode.StyleId
             let displayStyle: Bool
-            let completion: (String, TelegramComposeAIMessageMode.StyleReference) -> Void
+            let completion: (String, PhnogramComposeAIMessageMode.StyleReference) -> Void
 
-            init(sourceView: UIView, currentLanguage: String, currentStyle: TelegramComposeAIMessageMode.StyleId, displayStyle: Bool, completion: @escaping (String, TelegramComposeAIMessageMode.StyleReference) -> Void) {
+            init(sourceView: UIView, currentLanguage: String, currentStyle: PhnogramComposeAIMessageMode.StyleId, displayStyle: Bool, completion: @escaping (String, PhnogramComposeAIMessageMode.StyleReference) -> Void) {
                 self.sourceView = sourceView
                 self.currentLanguage = currentLanguage
                 self.currentStyle = currentStyle
@@ -1372,7 +1372,7 @@ private final class TextProcessingSheetComponent: Component {
         private var languageSelectionMenuData: LanguageSelectionMenuData?
         private var languageSelectionMenu: ComponentView<Empty>?
         
-        private var styleCreatedToastData: (timer: Foundation.Timer, emojiFile: TelegramMediaFile, style: TelegramComposeAIMessageMode.CloudStyle.Custom)?
+        private var styleCreatedToastData: (timer: Foundation.Timer, emojiFile: PhnogramMediaFile, style: PhnogramComposeAIMessageMode.CloudStyle.Custom)?
         private var styleCreatedToast: ComponentView<Empty>?
         
         private var customToastData: (timer: Foundation.Timer, text: String)?
@@ -1414,7 +1414,7 @@ private final class TextProcessingSheetComponent: Component {
                 let previousSupportedOrientations = controller.supportedOrientations
                 
                 let availableMessageEffects = await (component.context.availableMessageEffects |> take(1)).get()
-                let hasPremium = await (component.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: component.context.account.peerId))
+                let hasPremium = await (component.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: component.context.account.peerId))
                 |> map { peer -> Bool in
                     guard case let .user(user) = peer else {
                         return false
@@ -1423,10 +1423,10 @@ private final class TextProcessingSheetComponent: Component {
                 }).get()
                 
                 let peerStatus = await (component.context.engine.data.get(
-                    TelegramEngine.EngineData.Item.Peer.Presence(id: peerId)
+                    PhnogramEngine.EngineData.Item.Peer.Presence(id: peerId)
                 )).get()
                 guard let peer = await (component.context.engine.data.get(
-                    TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)
+                    PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
                 )).get() else {
                     return
                 }
@@ -1780,7 +1780,7 @@ private final class TextProcessingSheetComponent: Component {
                                 var authorPeer: EnginePeer?
                                 if case let .custom(style) = style.content, let authorId = style.authorId {
                                     authorPeer = await component.context.engine.data.get(
-                                        TelegramEngine.EngineData.Item.Peer.Peer(id: authorId)
+                                        PhnogramEngine.EngineData.Item.Peer.Peer(id: authorId)
                                     ).get()
                                 }
                                 
@@ -1813,7 +1813,7 @@ private final class TextProcessingSheetComponent: Component {
                                 var authorPeer: EnginePeer?
                                 if case let .custom(style) = style.content, let authorId = style.authorId {
                                     authorPeer = await component.context.engine.data.get(
-                                        TelegramEngine.EngineData.Item.Peer.Peer(id: authorId)
+                                        PhnogramEngine.EngineData.Item.Peer.Peer(id: authorId)
                                     ).get()
                                 }
                                 self.styles[index] = TextProcessingScreen.Style(cloudStyle: style, authorPeer: authorPeer)
@@ -2219,20 +2219,20 @@ public class TextProcessingScreen: ViewControllerComponentContainer {
     }
     
     public final class Style: Equatable {
-        public let reference: TelegramComposeAIMessageMode.CloudStyle.Reference
+        public let reference: PhnogramComposeAIMessageMode.CloudStyle.Reference
         public let title: String
         public let emojiFileId: Int64?
-        public let emojiFile: TelegramMediaFile?
+        public let emojiFile: PhnogramMediaFile?
         public let isAuthor: Bool
         public let slug: String?
-        public let cloudStyle: TelegramComposeAIMessageMode.CloudStyle
+        public let cloudStyle: PhnogramComposeAIMessageMode.CloudStyle
         public let authorPeer: EnginePeer?
         
-        public var id: TelegramComposeAIMessageMode.StyleReference {
+        public var id: PhnogramComposeAIMessageMode.StyleReference {
             return .style(self.reference)
         }
         
-        public init(reference: TelegramComposeAIMessageMode.CloudStyle.Reference, title: String, emojiFileId: Int64?, emojiFile: TelegramMediaFile?, isAuthor: Bool, slug: String?, cloudStyle: TelegramComposeAIMessageMode.CloudStyle, authorPeer: EnginePeer?) {
+        public init(reference: PhnogramComposeAIMessageMode.CloudStyle.Reference, title: String, emojiFileId: Int64?, emojiFile: PhnogramMediaFile?, isAuthor: Bool, slug: String?, cloudStyle: PhnogramComposeAIMessageMode.CloudStyle, authorPeer: EnginePeer?) {
             self.reference = reference
             self.title = title
             self.emojiFileId = emojiFileId
@@ -2243,7 +2243,7 @@ public class TextProcessingScreen: ViewControllerComponentContainer {
             self.authorPeer = authorPeer
         }
         
-        convenience init(cloudStyle: TelegramComposeAIMessageMode.CloudStyle, authorPeer: EnginePeer?) {
+        convenience init(cloudStyle: PhnogramComposeAIMessageMode.CloudStyle, authorPeer: EnginePeer?) {
             let title: String
             let emojiFileId: Int64?
             var isAuthor = false
@@ -2304,7 +2304,7 @@ public class TextProcessingScreen: ViewControllerComponentContainer {
         
         let rawStyles = await context.engine.messages.composeAIMessageStyles().get()
         var styles: [Style] = []
-        let resolvedEmojiFiles: [Int64: TelegramMediaFile] = await context.engine.stickers.resolveInlineStickersLocal(fileIds: Array(Set(rawStyles.compactMap({ style in
+        let resolvedEmojiFiles: [Int64: PhnogramMediaFile] = await context.engine.stickers.resolveInlineStickersLocal(fileIds: Array(Set(rawStyles.compactMap({ style in
             switch style.content {
             case let .standard(standard):
                 return standard.emojiFileId
@@ -2329,7 +2329,7 @@ public class TextProcessingScreen: ViewControllerComponentContainer {
                 slug = custom.slug
                 if let authorId = custom.authorId {
                     authorPeer = await context.engine.data.get(
-                        TelegramEngine.EngineData.Item.Peer.Peer(id: authorId)
+                        PhnogramEngine.EngineData.Item.Peer.Peer(id: authorId)
                     ).get()
                 }
             }
@@ -2346,7 +2346,7 @@ public class TextProcessingScreen: ViewControllerComponentContainer {
         }
         
         var shouldDisplayStyleNotice = false
-        var previewIconFile: TelegramMediaFile?
+        var previewIconFile: PhnogramMediaFile?
         if case let .preview(style, _, _, _, _) = mode {
             if let emojiFileId = style.emojiFileId {
                 previewIconFile = await context.engine.stickers.resolveInlineStickersLocal(fileIds: [emojiFileId]).get().first?.value
@@ -2358,7 +2358,7 @@ public class TextProcessingScreen: ViewControllerComponentContainer {
         var initialEditState: EditState?
         if case let .edit(saveRestoreStateId, _, _, _) = mode, let saveRestoreStateId {
             initialEditState = await context.engine.data.get(
-                TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: ApplicationSpecificPreferencesKeys.textProcessingEditingState(peerId: saveRestoreStateId))
+                PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: ApplicationSpecificPreferencesKeys.textProcessingEditingState(peerId: saveRestoreStateId))
             ).get()?.get(EditState.self)
         }
         

@@ -6,20 +6,20 @@ import RichTextEditorCore
 
 @available(iOS 13.0, *)
 @MainActor
-final class TelegramPresentationInputClientTests: XCTestCase {
+final class PhnogramPresentationInputClientTests: XCTestCase {
     // MARK: Fixtures
 
     /// A bare, non-first-responder canvas + client (no window, no facade) — for members that don't
     /// depend on first-responder-gated visuals (`interactionContainerView`, `visibleBounds`, `invalidate`,
     /// `dismissEditMenu`, and the never-writes-selection sweep).
     private func makeClient(_ texts: [String] = ["Alpha", "Beta"], width: CGFloat = 300)
-        -> (DocumentCanvasView, TelegramPresentationInputClient) {
+        -> (DocumentCanvasView, PhnogramPresentationInputClient) {
         let v = DocumentCanvasView()
         v.setParagraphs(texts.enumerated().map {
             ParagraphBlock(id: BlockID("p\($0.offset)"), runs: [TextRun(text: $0.element)])
         }, width: width)
         v.frame = CGRect(x: 0, y: 0, width: width, height: 400); v.layoutIfNeeded()
-        return (v, TelegramPresentationInputClient(canvas: v, facade: nil))
+        return (v, PhnogramPresentationInputClient(canvas: v, facade: nil))
     }
 
     /// A windowed, FOCUSED canvas + client (no facade) — for caret/handle/floating-cursor members that
@@ -27,7 +27,7 @@ final class TelegramPresentationInputClientTests: XCTestCase {
     /// and `ScrollCaretOnEditTests`' window fixtures. The window is returned so callers can keep it alive
     /// for the test's duration (a deallocated window can resign first-responder).
     private func makeFocusedClient(_ text: String = "hello world", width: CGFloat = 320)
-        -> (UIWindow, DocumentCanvasView, TelegramPresentationInputClient) {
+        -> (UIWindow, DocumentCanvasView, PhnogramPresentationInputClient) {
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: width, height: 400))
         let v = DocumentCanvasView()
         v.frame = window.bounds
@@ -36,7 +36,7 @@ final class TelegramPresentationInputClientTests: XCTestCase {
         v.setBlocks([.paragraph(ParagraphBlock(id: BlockID("p"), runs: [TextRun(text: text)]))], width: width)
         v.layoutIfNeeded()
         precondition(v.becomeFirstResponder(), "fixture precondition: the canvas must become first responder")
-        return (window, v, TelegramPresentationInputClient(canvas: v, facade: nil))
+        return (window, v, PhnogramPresentationInputClient(canvas: v, facade: nil))
     }
 
     /// `apply`'s `snapshot` argument is UNUSED (deviation D26 — see the client's header comment): the
@@ -295,7 +295,7 @@ final class TelegramPresentationInputClientTests: XCTestCase {
         editor.layoutIfNeeded()
         let outerBefore = editor.contentOffsetForTesting.y
 
-        let client = TelegramPresentationInputClient(canvas: canvas, facade: editor)
+        let client = PhnogramPresentationInputClient(canvas: canvas, facade: editor)
         client.requestReveal(.caret(.downstream(inCellD)), animated: false)
 
         XCTAssertGreaterThan(tableView.scroll.contentOffset.x, 0,

@@ -27,7 +27,7 @@ public func requireAgeVerification(context: AccountContext) -> Bool {
 
 public func requireAgeVerification(context: AccountContext, peer: EnginePeer) -> Signal<Bool, NoError> {
     if requireAgeVerification(context: context), peer.hasSensitiveContent(platform: "ios", contentSettings: context.currentContentSettings.with { $0 }) {
-        return context.engine.data.get(TelegramEngine.EngineData.Item.Configuration.ContentSettings())
+        return context.engine.data.get(PhnogramEngine.EngineData.Item.Configuration.ContentSettings())
         |> map { contentSettings in
             if !contentSettings.ignoreContentRestrictionReasons.contains("sensitive") {
                 return true
@@ -147,7 +147,7 @@ private final class SheetContent: CombinedComponent {
             let textColor = theme.actionSheet.primaryTextColor
             let linkColor = theme.actionSheet.controlAccentColor
             let markdownAttributes = MarkdownAttributes(body: MarkdownAttributeSet(font: textFont, textColor: textColor), bold: MarkdownAttributeSet(font: boldTextFont, textColor: textColor), link: MarkdownAttributeSet(font: textFont, textColor: linkColor), linkAttribute: { contents in
-                return (TelegramTextAttributes.URL, contents)
+                return (PhnogramTextAttributes.URL, contents)
             })
             
             var textString = environment.strings.AgeVerification_Text

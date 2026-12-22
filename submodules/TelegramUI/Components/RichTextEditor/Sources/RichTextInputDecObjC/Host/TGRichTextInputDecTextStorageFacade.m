@@ -1,4 +1,4 @@
-// AUTHORED telegram-ios-side — NOT part of the vendored snapshot. See Vendor/VENDOR.md.
+// AUTHORED phnogram-ios-side — NOT part of the vendored snapshot. See Vendor/VENDOR.md.
 #import <TargetConditionals.h>
 #if TARGET_OS_IOS
 
@@ -112,7 +112,7 @@ static NSInteger TGPlainTextOffsetForStructuralOffset(
     // `IDBackendFamily4Tests.test_insertText_commitsExactlyOnce_andPublishesApplied`'s own closing
     // `.string` read re-fetched the STALE canned "Alpha\nBeta" and overwrote the mirror's freshly-
     // mutated "aAlpha\nBeta" back to the pre-edit value, one line after the mutation had correctly
-    // written it. The REAL document client (`TelegramDocumentInputClient`) has no such staleness —
+    // written it. The REAL document client (`PhnogramDocumentInputClient`) has no such staleness —
     // its `documentRevision`/`documentPlainTextInRange:` are live reads of the SAME canvas — so this
     // gate changes nothing there beyond skipping needless re-fetches once already in sync.
     if (_hasSyncedMirror &&
@@ -164,7 +164,7 @@ static NSInteger TGPlainTextOffsetForStructuralOffset(
         // things and the distinction is the whole bug: `_lastSyncedBridgeRevision` records "the
         // mirror's CONTENT is current as of revision N", while `revision` is the baseline every
         // kernel-driven mutation hands `prepareAndCommitReplacementInRange:…expectedRevision:`,
-        // which `TelegramDocumentInputClient.prepareMutation` compares for exact equality
+        // which `PhnogramDocumentInputClient.prepareMutation` compares for exact equality
         // (`guard expectedRevision == revision else { return terminal(.revisionMismatch) }`). The
         // full-rebuild tail below has always set BOTH — this branch set only the first, so the two
         // exit paths of one method disagreed about what "synchronized" leaves behind.
@@ -179,7 +179,7 @@ static NSInteger TGPlainTextOffsetForStructuralOffset(
         // `IDTextEditorBackend.insertText(_:)` (the ONE entry point that refreshes `revision`
         // itself) — then declared a baseline one revision behind and was rejected
         // `.revisionMismatch`. That rejection reports through
-        // `lifecycleClient.backendDidRejectMutation`, whose Telegram implementation is an EMPTY
+        // `lifecycleClient.backendDidRejectMutation`, whose Phnogram implementation is an EMPTY
         // BODY, so it surfaced as a silent no-op with no exception, no contract violation and no
         // trace. Measured on the D4b corpus as 18 differing fields across `delete-run-boundary` and
         // `backspace-block-boundary`; pinned by
@@ -375,7 +375,7 @@ static NSInteger TGPlainTextOffsetForStructuralOffset(
     _lastSyncedBridgeRevision = outcome.revision;
 }
 
-/// Attribute-only edits carry no semantic intent Telegram's document model consumes — they are a
+/// Attribute-only edits carry no semantic intent Phnogram's document model consumes — they are a
 /// read-model concern, not a mutation the bridge's two-phase transaction needs to see. The document
 /// learns about typing-attribute changes through the typing-attributes client, not through this path.
 - (void)setAttributes:(nullable NSDictionary<NSAttributedStringKey, id> *)attributes

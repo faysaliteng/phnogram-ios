@@ -7,8 +7,8 @@ import SwiftSignalKit
 /// the Premium screen. A pack its owner deleted never loads, and an answer that waits for a
 /// loaded pack leaves the tap doing nothing (bugs.phnogram.com/c/62283).
 final class CustomEmojiPackTests: XCTestCase {
-    private func emojiFile(packReference: StickerPackReference?) -> TelegramMediaFile {
-        return TelegramMediaFile(
+    private func emojiFile(packReference: StickerPackReference?) -> PhnogramMediaFile {
+        return PhnogramMediaFile(
             fileId: MediaId(namespace: Namespaces.Media.CloudFile, id: 1),
             partialReference: nil,
             resource: LocalFileMediaResource(fileId: 1),
@@ -65,7 +65,7 @@ final class CustomEmojiPackTests: XCTestCase {
     }
 
     /// Every emission, then whether the signal completed.
-    private func resolve(_ file: TelegramMediaFile, loadPack: @escaping (StickerPackReference) -> Signal<LoadedStickerPack, NoError>) -> [String] {
+    private func resolve(_ file: PhnogramMediaFile, loadPack: @escaping (StickerPackReference) -> Signal<LoadedStickerPack, NoError>) -> [String] {
         var events: [String] = []
         let _ = _internal_customEmojiPack(file: file, loadPack: loadPack).start(next: { pack in
             events.append(self.describe(pack))

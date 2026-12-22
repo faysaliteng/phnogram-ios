@@ -37,7 +37,7 @@ public struct NewsFeedSettings: Codable, Equatable {
     }
 }
 
-public func updateNewsFeedSettingsInteractively(accountManager: AccountManager<TelegramAccountManagerTypes>, _ f: @escaping (NewsFeedSettings) -> NewsFeedSettings) -> Signal<Void, NoError> {
+public func updateNewsFeedSettingsInteractively(accountManager: AccountManager<PhnogramAccountManagerTypes>, _ f: @escaping (NewsFeedSettings) -> NewsFeedSettings) -> Signal<Void, NoError> {
     return accountManager.transaction { transaction -> Void in
         transaction.updateSharedData(ApplicationSpecificSharedDataKeys.newsFeedSettings, { entry in
             let currentSettings: NewsFeedSettings

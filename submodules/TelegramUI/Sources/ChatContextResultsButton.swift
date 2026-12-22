@@ -36,7 +36,7 @@ enum ChatContextResultsButton {
         case let .switchPeer(switchPeer):
             interfaceInteraction.botSwitchChatWithPayload(botId, switchPeer.startParam)
         case let .webView(webView):
-            let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: botId))
+            let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: botId))
             |> deliverOnMainQueue).startStandalone(next: { bot in
                 if let bot {
                     interfaceInteraction.openWebView(webView.text, webView.url, true, .inline(bot: bot))

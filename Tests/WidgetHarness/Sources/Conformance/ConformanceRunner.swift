@@ -245,8 +245,8 @@ public final class ConformanceRunner {
                 break
             case let .openLink(url):
                 active?.run.observed.bridge.append(ConformanceRun.BridgeCall(method: "openLink", args: [url]))
-            case let .openTelegramLink(url):
-                active?.run.observed.bridge.append(ConformanceRun.BridgeCall(method: "openTelegramLink", args: [url]))
+            case let .openPhnogramLink(url):
+                active?.run.observed.bridge.append(ConformanceRun.BridgeCall(method: "openPhnogramLink", args: [url]))
             case let .haptic(kind, value):
                 active?.run.observed.bridge.append(ConformanceRun.BridgeCall(method: "haptic", args: [kind] + (value.map { [$0] } ?? [])))
             }

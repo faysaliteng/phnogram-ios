@@ -8,7 +8,7 @@ import RichTextInputDecUpstream
 ///
 /// The claim under test is deliberately narrow: **upstream InputDec's real host exists in this tree,
 /// stands up its whole object graph, becomes first responder, and accepts typed text.** Not that it
-/// is integrated with Telegram's composer, not that it is wired to production, not that it is
+/// is integrated with Phnogram's composer, not that it is wired to production, not that it is
 /// feature-complete. `Sources/RichTextInputDecUpstream/PROVENANCE.md` says what came across and what
 /// did not.
 ///
@@ -19,7 +19,7 @@ import RichTextInputDecUpstream
 /// loudly at each construction step rather than to assert one aggregate at the end: if
 /// `IDBlockTextView` were to come up half-built, the graph would still answer `hasText` plausibly.
 ///
-/// It exercises the ported engine DIRECTLY. There is no adapter and no Telegram canvas in the path —
+/// It exercises the ported engine DIRECTLY. There is no adapter and no Phnogram canvas in the path —
 /// `RichTextEditorView` stays `.legacy` and `ExperimentalUISettings.inputDecTextBackend` stays
 /// `false`; nothing here changes what a normal build does.
 // `IDBlockTextView` and its collaborators are API_AVAILABLE(ios(18.4)) — the host app's iOS 15
@@ -205,7 +205,7 @@ final class InputDecUpstreamHostSmokeTests: XCTestCase {
     /// The manifest the gate reads must be upstream's OWN, not the transformed copy next door.
     ///
     /// `Generated/TGRichTextInputDecContractData.m` is the same manifest put through the export
-    /// script, which rewrites 50 member `class` bindings onto Telegram stand-in classes and empties
+    /// script, which rewrites 50 member `class` bindings onto Phnogram stand-in classes and empties
     /// `referenceOnly`. One of those rewrites —
     /// `inputController.keyboardDeletePreflight`, `IDBlockTextView` → `TGRichTextInputDecCanvasABIWitness`
     /// — sits inside the exact capability the input-controller preflight reads, so feeding the gate

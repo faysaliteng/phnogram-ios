@@ -24,7 +24,7 @@
 var $ = function (id) { return document.getElementById(id); };
 var IH = 36, took = 0, wheels = [];
 var now = typeof performance !== 'undefined' ? function () { return performance.now(); } : Date.now;
-function hap() { try { TelegramWidget.HapticFeedback.selectionChanged(); } catch (_) {} }
+function hap() { try { PhnogramWidget.HapticFeedback.selectionChanged(); } catch (_) {} }
 function pad(n) { return (n < 10 ? '0' : '') + n; }
 function out() { $('out').textContent = '⏰ Wake me at ' + wheels[0].label() + ':' + wheels[1].label(); }
 function wheel(values, start) {

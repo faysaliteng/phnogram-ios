@@ -2,7 +2,7 @@
 import UIKit
 import RichTextEditorCore
 
-/// The document side of the seam. Exposes ONE linear UTF-16 projection over Telegram's structured
+/// The document side of the seam. Exposes ONE linear UTF-16 projection over Phnogram's structured
 /// document and never hands out blocks, leaf regions, layout engines, TextKit objects or views.
 ///
 /// `utf16Length` returns `documentSizeValue` verbatim. NOTE that axis is STRUCTURAL: it counts the
@@ -10,7 +10,7 @@ import RichTextEditorCore
 /// axis is out of scope for the seam; every position the backend holds lives on this same axis.
 @MainActor
 @available(iOS 13.0, *)
-final class TelegramDocumentInputClient: RichTextInputDocumentClient {
+final class PhnogramDocumentInputClient: RichTextInputDocumentClient {
     /// `unowned`, deliberately, not `weak`: the canvas is meant to strictly OUTLIVE its client (the
     /// backend that owns this client is itself owned by the canvas's host), so every read member here can
     /// stay a plain, non-optional forward — no unwrap-or-sentinel on a reference that should never dangle.
@@ -19,7 +19,7 @@ final class TelegramDocumentInputClient: RichTextInputDocumentClient {
     /// gone," which is worse than a trap for a read-only surface with exactly one intended lifetime order.
     /// Proven sharp in review: `let (_, c) = makeClient()` in a test — discarding the canvas via `_` —
     /// released it immediately (nothing else held it), leaving `c`'s reference already dangling before the
-    /// first assertion ran. See `TelegramDocumentInputClientReadTests` for the fix (bind `v`, don't `_` it).
+    /// first assertion ran. See `PhnogramDocumentInputClientReadTests` for the fix (bind `v`, don't `_` it).
     private unowned let canvas: DocumentCanvasView
 
     /// The single outstanding preparation, if any. A `.ready` preparation is consumed exactly once,
@@ -102,7 +102,7 @@ final class TelegramDocumentInputClient: RichTextInputDocumentClient {
 }
 
 @available(iOS 13.0, *)
-extension TelegramDocumentInputClient {
+extension PhnogramDocumentInputClient {
     /// Deviation D10: preparation is deliberately CONSERVATIVE. `editing(coalescing:_:)` fires all
     /// four delegate notifications unconditionally before its body runs (+Editing.swift:27-31) and
     /// every refusal is an early `return` INSIDE the body, so a true preflight would both rewrite

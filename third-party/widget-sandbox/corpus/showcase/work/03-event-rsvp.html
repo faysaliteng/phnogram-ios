@@ -47,9 +47,9 @@
 </div>
 <script>
   // SDK v1: no sendMessage. Your reply (and the +1, the calendar) is local state in localStorage, kept by the client
-  // per message and restored on load; Add to calendar opens the event's .ics. window.TelegramWidget is absent in
+  // per message and restored on load; Add to calendar opens the event's .ics. window.PhnogramWidget is absent in
   // reference mode.
-  const tw = window.TelegramWidget, KEY = 'offsite-dinner';
+  const tw = window.PhnogramWidget, KEY = 'offsite-dinner';
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   const saved = store.get(KEY, {});
   const keep = patch => store.set(KEY, Object.assign(saved, patch));

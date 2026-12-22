@@ -1250,7 +1250,7 @@ private final class JoinAffiliateProgramScreenComponent: Component {
                             bold: MarkdownAttributeSet(font: Font.semibold(13.0), textColor: environment.theme.list.itemSecondaryTextColor),
                             link: MarkdownAttributeSet(font: Font.regular(13.0), textColor: environment.theme.list.itemAccentColor),
                             linkAttribute: { contents in
-                                return (TelegramTextAttributes.URL, contents)
+                                return (PhnogramTextAttributes.URL, contents)
                             }
                         )
                     ),
@@ -1258,8 +1258,8 @@ private final class JoinAffiliateProgramScreenComponent: Component {
                     maximumNumberOfLines: 0,
                     highlightColor: environment.theme.list.itemAccentColor.withAlphaComponent(0.2),
                     highlightAction: { attributes in
-                        if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] {
-                            return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+                        if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] {
+                            return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
                         } else {
                             return nil
                         }

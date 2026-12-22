@@ -342,22 +342,22 @@ final class ChatListNoticeItemNode: ItemListRevealOptionsItemNode {
                     bold: MarkdownAttributeSet(font: textBoldFont, textColor: item.theme.rootController.navigationBar.secondaryTextColor),
                     link: MarkdownAttributeSet(font: textFont, textColor: item.theme.rootController.navigationBar.accentTextColor),
                     linkAttribute: { _ in
-                        return (TelegramTextAttributes.URL, "peer")
+                        return (PhnogramTextAttributes.URL, "peer")
                     }
                 ))
                 textHighlightAction = { attributes in
-                    if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] {
-                        return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+                    if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] {
+                        return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
                     } else {
                         return nil
                     }
                 }
                 textLinkAction = { [context = item.context] attributes, _ in
-                    guard let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? String else {
+                    guard let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? String else {
                         return
                     }
                     let _ = (context.engine.data.get(
-                        TelegramEngine.EngineData.Item.Peer.Peer(id: newBotConnectionReview.botId)
+                        PhnogramEngine.EngineData.Item.Peer.Peer(id: newBotConnectionReview.botId)
                     )
                     |> deliverOnMainQueue).startStandalone(next: { peer in
                         guard let peer, let controller = context.sharedContext.makePeerInfoController(context: context, updatedPresentationData: nil, peer: peer, mode: .generic, avatarInitiallyExpanded: false, fromChat: false, requestsContext: nil) else {

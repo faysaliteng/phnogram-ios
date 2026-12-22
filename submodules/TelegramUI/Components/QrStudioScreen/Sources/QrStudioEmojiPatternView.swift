@@ -18,8 +18,8 @@ final class QrStudioEmojiPatternView: UIView, QrStudioBackgroundContent {
     private let context: AccountContext
     private let meshView: QrStudioMeshBackgroundView
     private let nodesLayer = SimpleLayer()
-    private var files: [TelegramMediaFile]
-    private var chain: [(files: [TelegramMediaFile], at: Double)] = []
+    private var files: [PhnogramMediaFile]
+    private var chain: [(files: [PhnogramMediaFile], at: Double)] = []
     private var animations: [Int64: QrStudioPhasedAnimation] = [:]
     private var nodes: [Int64: QrStudioPatternNode] = [:]
     private var reusableNodes: [QrStudioPatternNode] = []
@@ -59,7 +59,7 @@ final class QrStudioEmojiPatternView: UIView, QrStudioBackgroundContent {
         }
     }
 
-    init(context: AccountContext, files: [TelegramMediaFile], palette: QrStudioPalette) {
+    init(context: AccountContext, files: [PhnogramMediaFile], palette: QrStudioPalette) {
         self.context = context
         self.files = files
         self.meshView = QrStudioMeshBackgroundView(palette: palette)
@@ -95,7 +95,7 @@ final class QrStudioEmojiPatternView: UIView, QrStudioBackgroundContent {
         }
     }
 
-    func updateFiles(_ files: [TelegramMediaFile], at time: Double) {
+    func updateFiles(_ files: [PhnogramMediaFile], at time: Double) {
         guard files.map({ $0.fileId }) != self.files.map({ $0.fileId }) else {
             return
         }
@@ -109,7 +109,7 @@ final class QrStudioEmojiPatternView: UIView, QrStudioBackgroundContent {
         self.files = files
     }
 
-    private func animation(for file: TelegramMediaFile) -> QrStudioPhasedAnimation {
+    private func animation(for file: PhnogramMediaFile) -> QrStudioPhasedAnimation {
         if let current = self.animations[file.fileId.id] {
             return current
         }
@@ -165,13 +165,13 @@ final class QrStudioEmojiPatternView: UIView, QrStudioBackgroundContent {
                 continue
             }
 
-            func pick(_ files: [TelegramMediaFile]) -> TelegramMediaFile? {
+            func pick(_ files: [PhnogramMediaFile]) -> PhnogramMediaFile? {
                 return files.isEmpty ? nil : files[qrStudioEmojiIndex(r: cell.r, c: cell.c, count: files.count)]
             }
             let steps = self.chain.isEmpty ? [(files: self.files, at: -10.0)] : self.chain
             var shown = pick(steps[0].files)
             var grow: Double = 1.0
-            var shrinking: (file: TelegramMediaFile?, pop: Double)?
+            var shrinking: (file: PhnogramMediaFile?, pop: Double)?
             for step in steps.dropFirst() {
                 let next = pick(step.files)
                 guard next?.fileId != shown?.fileId else {
@@ -183,7 +183,7 @@ final class QrStudioEmojiPatternView: UIView, QrStudioBackgroundContent {
                 shown = next
                 grow = local < 0.3 ? 0.0 : QrStudioCurve.backOut((local - 0.3) / 0.7)
             }
-            let file: TelegramMediaFile?
+            let file: PhnogramMediaFile?
             let pop: Double
             if grow <= 0.01, let shrinking {
                 file = shrinking.file

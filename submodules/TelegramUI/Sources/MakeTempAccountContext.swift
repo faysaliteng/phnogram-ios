@@ -11,10 +11,10 @@ public func makeTempContext(
     sharedContainerPath: String,
     rootPath: String,
     appGroupPath: String,
-    accountManager: AccountManager<TelegramAccountManagerTypes>,
+    accountManager: AccountManager<PhnogramAccountManagerTypes>,
     appLockContext: AppLockContext,
     encryptionParameters: EngineValueBoxEncryptionParameters,
-    applicationBindings: TelegramApplicationBindings,
+    applicationBindings: PhnogramApplicationBindings,
     initialPresentationDataAndSettings: InitialPresentationDataAndSettings,
     networkArguments: NetworkInitializationArguments,
     buildConfig: BuildConfig

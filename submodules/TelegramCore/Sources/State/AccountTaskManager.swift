@@ -10,7 +10,7 @@ final class AccountTaskManager {
         private let accountId: AccountRecordId
         private let accountPeerId: PeerId
         private let stateManager: AccountStateManager
-        private let accountManager: AccountManager<TelegramAccountManagerTypes>
+        private let accountManager: AccountManager<PhnogramAccountManagerTypes>
         private let networkArguments: NetworkInitializationArguments
         private let viewTracker: AccountViewTracker
         private let mediaReferenceRevalidationContext: MediaReferenceRevalidationContext
@@ -26,7 +26,7 @@ final class AccountTaskManager {
         
         private var isUpdating: Bool = false
         
-        init(queue: Queue, accountId: AccountRecordId, accountPeerId: PeerId, stateManager: AccountStateManager, accountManager: AccountManager<TelegramAccountManagerTypes>,
+        init(queue: Queue, accountId: AccountRecordId, accountPeerId: PeerId, stateManager: AccountStateManager, accountManager: AccountManager<PhnogramAccountManagerTypes>,
              networkArguments: NetworkInitializationArguments, viewTracker: AccountViewTracker, mediaReferenceRevalidationContext: MediaReferenceRevalidationContext, isMainApp: Bool, testingEnvironment: Bool) {
             self.queue = queue
             self.accountId = accountId
@@ -193,7 +193,7 @@ final class AccountTaskManager {
     private let queue: Queue
     private let impl: QueueLocalObject<Impl>
     
-    init(accountId: AccountRecordId, stateManager: AccountStateManager, accountManager: AccountManager<TelegramAccountManagerTypes>,
+    init(accountId: AccountRecordId, stateManager: AccountStateManager, accountManager: AccountManager<PhnogramAccountManagerTypes>,
          networkArguments: NetworkInitializationArguments, viewTracker: AccountViewTracker, mediaReferenceRevalidationContext: MediaReferenceRevalidationContext, isMainApp: Bool, testingEnvironment: Bool) {
         let queue = Account.sharedQueue
         self.queue = queue

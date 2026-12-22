@@ -29,8 +29,8 @@ private func generateBlurredContents(image: UIImage, dimColor: UIColor?) -> UIIm
         c.draw(image.cgImage!, in: CGRect(origin: CGPoint(), size: size))
     }
 
-    telegramFastBlurMore(Int32(context.size.width), Int32(context.size.height), Int32(context.bytesPerRow), context.bytes)
-    telegramFastBlurMore(Int32(context.size.width), Int32(context.size.height), Int32(context.bytesPerRow), context.bytes)
+    phnogramFastBlurMore(Int32(context.size.width), Int32(context.size.height), Int32(context.bytesPerRow), context.bytes)
+    phnogramFastBlurMore(Int32(context.size.width), Int32(context.size.height), Int32(context.bytesPerRow), context.bytes)
 
     adjustSaturationInContext(context: context, saturation: 1.7)
 
@@ -260,8 +260,8 @@ public protocol WallpaperBackgroundNode: ASDisplayNode {
     var contentStats: WallpaperContentStats? { get }
     var contentStatsUpdated: (() -> Void)? { get set }
 
-    func update(wallpaper: TelegramWallpaper, animated: Bool)
-    func update(wallpaper: TelegramWallpaper, starGift: StarGift?, animated: Bool)
+    func update(wallpaper: PhnogramWallpaper, animated: Bool)
+    func update(wallpaper: PhnogramWallpaper, starGift: StarGift?, animated: Bool)
     func _internalUpdateIsSettingUpWallpaper()
     func updateLayout(size: CGSize, displayMode: WallpaperDisplayMode, transition: ContainedViewLayoutTransition)
     func updateIsLooping(_ isLooping: Bool)
@@ -1061,7 +1061,7 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
     private var patternImageGeneration: UInt64 = 0
 
     private var validLayout: (CGSize, WallpaperDisplayMode)?
-    private var wallpaper: TelegramWallpaper?
+    private var wallpaper: PhnogramWallpaper?
     private var starGift: StarGift?
     private var modelRectIndex: Int32?
     
@@ -1082,7 +1082,7 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
     private static var cachedValidPatternImage: CachedValidPatternImage?
 
     private struct ValidPatternImage {
-        let wallpaper: TelegramWallpaper
+        let wallpaper: PhnogramWallpaper
         let invertPattern: Bool
         let rects: [WallpaperGiftPatternRect]
         let starGift: StarGift?
@@ -1093,7 +1093,7 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
     private var validPatternImage: ValidPatternImage?
 
     private struct ValidPatternGeneratedImage: Equatable {
-        let wallpaper: TelegramWallpaper
+        let wallpaper: PhnogramWallpaper
         let size: CGSize
         let displayMode: WallpaperDisplayMode
         let patternColor: UInt32
@@ -1288,11 +1288,11 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
         self.dimLayer.opacity = dimAlpha
     }
 
-    public func update(wallpaper: TelegramWallpaper, animated: Bool) {
+    public func update(wallpaper: PhnogramWallpaper, animated: Bool) {
         self.update(wallpaper: wallpaper, starGift: nil, animated: animated)
     }
     
-    public func update(wallpaper: TelegramWallpaper, starGift: StarGift?, animated: Bool) {
+    public func update(wallpaper: PhnogramWallpaper, starGift: StarGift?, animated: Bool) {
         if self.wallpaper == wallpaper && self.starGift == starGift {
             return
         }
@@ -1737,7 +1737,7 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
             }
         }
         
-        var modelFile: TelegramMediaFile?
+        var modelFile: PhnogramMediaFile?
         if let validPatternImage = self.validPatternImage, !validPatternImage.rects.isEmpty, let starGift = validPatternImage.starGift {
             if case let .unique(uniqueGift) = starGift {
                 for attribute in uniqueGift.attributes {
@@ -1948,7 +1948,7 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
         }
 
         var hasPlainWallpaper = false
-        let graphicsWallpaper: TelegramWallpaper
+        let graphicsWallpaper: PhnogramWallpaper
         if let wallpaper = self.wallpaper {
             switch wallpaper {
             case .color:

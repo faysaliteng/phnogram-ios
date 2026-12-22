@@ -28,10 +28,10 @@ private func inputQueryResultPriority(_ result: ChatPresentationInputQueryResult
 }
 
 private func hasBannedInlineContent(chatPresentationInterfaceState: ChatPresentationInterfaceState) -> Bool {
-    if let channel = chatPresentationInterfaceState.renderedPeer?.peer as? TelegramChannel {
+    if let channel = chatPresentationInterfaceState.renderedPeer?.peer as? PhnogramChannel {
         let canBypass = canBypassRestrictions(chatPresentationInterfaceState: chatPresentationInterfaceState)
         return channel.hasBannedPermission(.banSendInline, ignoreDefault: canBypass) != nil
-    } else if let group = chatPresentationInterfaceState.renderedPeer?.peer as? TelegramGroup {
+    } else if let group = chatPresentationInterfaceState.renderedPeer?.peer as? PhnogramGroup {
         return group.hasBannedPermission(.banSendInline)
     } else {
         return false
@@ -99,7 +99,7 @@ func textInputContextPanel(context: AccountContext, chatPresentationInterfaceSta
         }*/
     case let .hashtags(results, query):
         var peer: EnginePeer?
-        if let chatPeer = chatPresentationInterfaceState.renderedPeer?.peer as? TelegramChannel, chatPeer.addressName != nil {
+        if let chatPeer = chatPresentationInterfaceState.renderedPeer?.peer as? PhnogramChannel, chatPeer.addressName != nil {
             peer = EnginePeer(chatPeer)
         }
         if !results.isEmpty || (peer != nil && query.count >= 4) {

@@ -1,7 +1,7 @@
 import SwiftSignalKit
 import Postbox
 
-public extension TelegramEngine {
+public extension PhnogramEngine {
     final class Themes {
         private let account: Account
 
@@ -9,23 +9,23 @@ public extension TelegramEngine {
             self.account = account
         }
 
-        public func getChatThemes(accountManager: AccountManager<TelegramAccountManagerTypes>, forceUpdate: Bool = false, onlyCached: Bool = false) -> Signal<[TelegramTheme], NoError> {
+        public func getChatThemes(accountManager: AccountManager<PhnogramAccountManagerTypes>, forceUpdate: Bool = false, onlyCached: Bool = false) -> Signal<[PhnogramTheme], NoError> {
             return _internal_getChatThemes(accountManager: accountManager, network: self.account.network, forceUpdate: forceUpdate, onlyCached: onlyCached)
         }
 
-        public func themes(accountManager: AccountManager<TelegramAccountManagerTypes>, forceUpdate: Bool = false) -> Signal<[TelegramTheme], NoError> {
-            return _internal_telegramThemes(postbox: self.account.postbox, network: self.account.network, accountManager: accountManager, forceUpdate: forceUpdate)
+        public func themes(accountManager: AccountManager<PhnogramAccountManagerTypes>, forceUpdate: Bool = false) -> Signal<[PhnogramTheme], NoError> {
+            return _internal_phnogramThemes(postbox: self.account.postbox, network: self.account.network, accountManager: accountManager, forceUpdate: forceUpdate)
         }
 
-        public func wallpapers(forceUpdate: Bool = false) -> Signal<[TelegramWallpaper], NoError> {
-            return _internal_telegramWallpapers(postbox: self.account.postbox, network: self.account.network, forceUpdate: forceUpdate)
+        public func wallpapers(forceUpdate: Bool = false) -> Signal<[PhnogramWallpaper], NoError> {
+            return _internal_phnogramWallpapers(postbox: self.account.postbox, network: self.account.network, forceUpdate: forceUpdate)
         }
         
         public func setChatTheme(peerId: PeerId, chatTheme: ChatTheme?) -> Signal<Void, NoError> {
             return _internal_setChatTheme(account: self.account, peerId: peerId, chatTheme: chatTheme)
         }
         
-        public func setChatWallpaper(peerId: PeerId, wallpaper: TelegramWallpaper?, forBoth: Bool) -> Signal<Never, SetChatWallpaperError> {
+        public func setChatWallpaper(peerId: PeerId, wallpaper: PhnogramWallpaper?, forBoth: Bool) -> Signal<Never, SetChatWallpaperError> {
             return _internal_setChatWallpaper(postbox: self.account.postbox, network: self.account.network, stateManager: self.account.stateManager, peerId: peerId, wallpaper: wallpaper, forBoth: forBoth)
             |> ignoreValues
         }

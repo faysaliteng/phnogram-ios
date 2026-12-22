@@ -21,7 +21,7 @@ struct PhotoVisual: Identifiable, Equatable, Hashable {
 
 /// Picks one `PhotoSize` to display on a 208pt-wide watch screen.
 ///
-/// 1. Prefer the size with `type == "m"` (Telegram's ~320px-wide medium variant).
+/// 1. Prefer the size with `type == "m"` (Phnogram's ~320px-wide medium variant).
 /// 2. Otherwise pick the largest size with `width <= 320`.
 /// 3. Otherwise pick the smallest size available (all sizes are larger than 320).
 /// 4. Returns `nil` only on an empty input array (TDLib invariant says this shouldn't happen).

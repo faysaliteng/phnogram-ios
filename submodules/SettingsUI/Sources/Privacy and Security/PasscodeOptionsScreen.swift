@@ -524,7 +524,7 @@ private final class PasscodeOptionsScreenModel {
         }).start()
     }
 
-    func changeTelegramBiometrics(_ value: Bool) {
+    func changePhnogramBiometrics(_ value: Bool) {
         guard !self.isClosed, var data = self.state.data else {
             return
         }
@@ -555,7 +555,7 @@ private final class PasscodeOptionsScreenComponent: Component {
     final class View: UIView {
         private let scrollView: UIScrollView
         private let passcodeSection = ComponentView<Empty>()
-        private let telegramSection = ComponentView<Empty>()
+        private let phnogramSection = ComponentView<Empty>()
         private let walletSection = ComponentView<Empty>()
         private let stateDisposable = MetaDisposable()
 
@@ -653,10 +653,10 @@ private final class PasscodeOptionsScreenComponent: Component {
                 section = self.passcodeSection
                 itemId = "changePasscode"
             case .autolock:
-                section = self.telegramSection
+                section = self.phnogramSection
                 itemId = "autolock"
             case .touchId:
-                section = self.telegramSection
+                section = self.phnogramSection
                 itemId = "touchId"
             }
             guard let sectionView = section.view as? ListSectionComponent.View, sectionView.superview != nil,
@@ -815,8 +815,8 @@ private final class PasscodeOptionsScreenComponent: Component {
                 updateSection(self.passcodeSection, header: nil, footer: strings.PasscodeSettings_Help, items: passcodeItems)
 
                 if hasPasscode {
-                    var telegramItems: [AnyComponentWithIdentity<Empty>] = []
-                    telegramItems.append(AnyComponentWithIdentity(id: "autolock", component: AnyComponent(ListActionItemComponent(
+                    var phnogramItems: [AnyComponentWithIdentity<Empty>] = []
+                    phnogramItems.append(AnyComponentWithIdentity(id: "autolock", component: AnyComponent(ListActionItemComponent(
                         theme: theme,
                         style: .glass,
                         title: AnyComponent(MultilineTextComponent(
@@ -851,7 +851,7 @@ private final class PasscodeOptionsScreenComponent: Component {
                         case .faceId:
                             title = strings.PasscodeSettings_UnlockWithFaceId
                         }
-                        telegramItems.append(AnyComponentWithIdentity(id: "touchId", component: AnyComponent(ListActionItemComponent(
+                        phnogramItems.append(AnyComponentWithIdentity(id: "touchId", component: AnyComponent(ListActionItemComponent(
                             theme: theme,
                             style: .glass,
                             title: AnyComponent(MultilineTextComponent(
@@ -863,12 +863,12 @@ private final class PasscodeOptionsScreenComponent: Component {
                                 maximumNumberOfLines: 0
                             )),
                             accessory: .toggle(ListActionItemComponent.Toggle(style: .regular, isOn: data.presentationSettings.enableBiometrics, action: { [weak self] value in
-                                self?.component?.model.changeTelegramBiometrics(value)
+                                self?.component?.model.changePhnogramBiometrics(value)
                             })),
                             action: nil
                         ))))
                     }
-                    updateSection(self.telegramSection, header: strings.PasscodeSettings_LockTelegram.uppercased(), footer: nil, items: telegramItems)
+                    updateSection(self.phnogramSection, header: strings.PasscodeSettings_LockPhnogram.uppercased(), footer: nil, items: phnogramItems)
 
                     if WalletConfiguration.with(appConfiguration: component.model.context.currentAppConfiguration.with { $0 }).isAvailable {
                         let protectionEnabled = screenState.protection?.enabled == true
@@ -920,7 +920,7 @@ private final class PasscodeOptionsScreenComponent: Component {
                         self.walletSection.view?.removeFromSuperview()
                     }
                 } else {
-                    self.telegramSection.view?.removeFromSuperview()
+                    self.phnogramSection.view?.removeFromSuperview()
                     self.walletSection.view?.removeFromSuperview()
                 }
             }

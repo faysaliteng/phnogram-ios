@@ -35,7 +35,7 @@ public func navigateToChatControllerImpl(_ params: NavigateToChatControllerParam
     if case let .peer(peer) = params.chatLocation, case let .channel(channel) = peer, channel.flags.contains(.isMonoforum) {
         if let linkedMonoforumId = channel.linkedMonoforumId {
             viewForumAsMessages = params.context.engine.data.get(
-                TelegramEngine.EngineData.Item.Peer.Peer(id: linkedMonoforumId)
+                PhnogramEngine.EngineData.Item.Peer.Peer(id: linkedMonoforumId)
             )
             |> map { peer -> Bool in
                 guard case let .channel(channel) = peer else {
@@ -50,7 +50,7 @@ public func navigateToChatControllerImpl(_ params: NavigateToChatControllerParam
         if channel.flags.contains(.displayForumAsTabs) {
             viewForumAsMessages = .single(true)
         } else {
-            viewForumAsMessages = params.context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.CachedData(id: peer.id))
+            viewForumAsMessages = params.context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.CachedData(id: peer.id))
             |> take(1)
             |> map { cachedPeerData in
                 if let cachedData = cachedPeerData as? CachedChannelData, case let .known(viewForumAsMessages) = cachedData.viewForumAsMessages, viewForumAsMessages {
@@ -62,7 +62,7 @@ public func navigateToChatControllerImpl(_ params: NavigateToChatControllerParam
         }
     } else if case let .peer(peer) = params.chatLocation, peer.id == params.context.account.peerId {
         viewForumAsMessages = params.context.engine.data.get(
-            TelegramEngine.EngineData.Item.Peer.DisplaySavedChatsAsTopics()
+            PhnogramEngine.EngineData.Item.Peer.DisplaySavedChatsAsTopics()
         )
         |> map { value in
             return !value
@@ -491,7 +491,7 @@ public func navigateToForumThreadImpl(context: AccountContext, peerId: EnginePee
 
 public func chatControllerForForumThreadImpl(context: AccountContext, peerId: EnginePeer.Id, threadId: Int64, initialTextInputState: ChatTextInputState? = nil) -> Signal<ChatController, NoError> {
     return context.engine.data.get(
-        TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)
+        PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
     )
     |> deliverOnMainQueue
     |> mapToSignal { peer -> Signal<ChatController, NoError> in

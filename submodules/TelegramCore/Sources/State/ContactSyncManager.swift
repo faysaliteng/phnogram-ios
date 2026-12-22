@@ -42,7 +42,7 @@ private final class ContactSyncManagerImpl {
     private var operations: [ContactSyncOperation] = []
     
     private var lastContactPresencesRequestTimestamp: Double?
-    private var reimportAttempts: [TelegramDeviceContactImportIdentifier: Double] = [:]
+    private var reimportAttempts: [PhnogramDeviceContactImportIdentifier: Double] = [:]
     
     private let importableContactsDisposable = MetaDisposable()
     private let significantStateUpdateCompletedDisposable = MetaDisposable()
@@ -192,24 +192,24 @@ private final class ContactSyncManagerImpl {
 }
 
 private struct PushDeviceContactsResult {
-    let addedReimportAttempts: [TelegramDeviceContactImportIdentifier: Double]
+    let addedReimportAttempts: [PhnogramDeviceContactImportIdentifier: Double]
 }
 
-private func pushDeviceContacts(accountPeerId: PeerId, postbox: Postbox, network: Network, importableContacts: [DeviceContactNormalizedPhoneNumber: ImportableDeviceContactData], reimportAttempts: [TelegramDeviceContactImportIdentifier: Double]) -> Signal<PushDeviceContactsResult, NoError> {
+private func pushDeviceContacts(accountPeerId: PeerId, postbox: Postbox, network: Network, importableContacts: [DeviceContactNormalizedPhoneNumber: ImportableDeviceContactData], reimportAttempts: [PhnogramDeviceContactImportIdentifier: Double]) -> Signal<PushDeviceContactsResult, NoError> {
     return postbox.transaction { transaction -> Signal<PushDeviceContactsResult, NoError> in
-        var noLongerImportedIdentifiers = Set<TelegramDeviceContactImportIdentifier>()
-        var updatedDataIdentifiers = Set<TelegramDeviceContactImportIdentifier>()
-        var addedIdentifiers = Set<TelegramDeviceContactImportIdentifier>()
-        var retryLaterIdentifiers = Set<TelegramDeviceContactImportIdentifier>()
+        var noLongerImportedIdentifiers = Set<PhnogramDeviceContactImportIdentifier>()
+        var updatedDataIdentifiers = Set<PhnogramDeviceContactImportIdentifier>()
+        var addedIdentifiers = Set<PhnogramDeviceContactImportIdentifier>()
+        var retryLaterIdentifiers = Set<PhnogramDeviceContactImportIdentifier>()
         
-        addedIdentifiers.formUnion(importableContacts.keys.map(TelegramDeviceContactImportIdentifier.phoneNumber))
+        addedIdentifiers.formUnion(importableContacts.keys.map(PhnogramDeviceContactImportIdentifier.phoneNumber))
         transaction.enumerateDeviceContactImportInfoItems({ key, value in
-            if let identifier = TelegramDeviceContactImportIdentifier(key: key) {
+            if let identifier = PhnogramDeviceContactImportIdentifier(key: key) {
                 addedIdentifiers.remove(identifier)
                 switch identifier {
                     case let .phoneNumber(number):
                         if let updatedData = importableContacts[number] {
-                            if let value = value as? TelegramDeviceContactImportedData {
+                            if let value = value as? PhnogramDeviceContactImportedData {
                                 switch value {
                                     case let .imported(data, _, _):
                                         if data != updatedData {
@@ -235,14 +235,14 @@ private func pushDeviceContacts(accountPeerId: PeerId, postbox: Postbox, network
             transaction.setDeviceContactImportInfo(identifier.key, value: nil)
         }
         
-        var orderedPushIdentifiers: [TelegramDeviceContactImportIdentifier] = []
+        var orderedPushIdentifiers: [PhnogramDeviceContactImportIdentifier] = []
         orderedPushIdentifiers.append(contentsOf: addedIdentifiers.sorted())
         orderedPushIdentifiers.append(contentsOf: updatedDataIdentifiers.sorted())
         orderedPushIdentifiers.append(contentsOf: retryLaterIdentifiers.sorted())
         
-        var currentContactDetails: [TelegramDeviceContactImportIdentifier: TelegramUser] = [:]
+        var currentContactDetails: [PhnogramDeviceContactImportIdentifier: PhnogramUser] = [:]
         for peerId in transaction.getContactPeerIds() {
-            if let user = transaction.getPeer(peerId) as? TelegramUser, let phone = user.phone, !phone.isEmpty {
+            if let user = transaction.getPeer(peerId) as? PhnogramUser, let phone = user.phone, !phone.isEmpty {
                 currentContactDetails[.phoneNumber(DeviceContactNormalizedPhoneNumber(rawValue: normalizedPhoneNumber(phone)))] = user
             }
         }
@@ -254,7 +254,7 @@ private func pushDeviceContacts(accountPeerId: PeerId, postbox: Postbox, network
                     if data.localIdentifiers.contains("5DFF1D6F-8C0A-48C9-800D-F4BEC59C0E50") {
                         assert(true)
                     }
-                    transaction.setDeviceContactImportInfo(orderedPushIdentifiers[i].key, value: TelegramDeviceContactImportedData.imported(data: data, importedByCount: 0, peerId: user.id))
+                    transaction.setDeviceContactImportInfo(orderedPushIdentifiers[i].key, value: PhnogramDeviceContactImportedData.imported(data: data, importedByCount: 0, peerId: user.id))
                     orderedPushIdentifiers.remove(at: i)
                     continue outer
                 }
@@ -294,7 +294,7 @@ private func pushDeviceContactData(accountPeerId: PeerId, postbox: Postbox, netw
             }
             |> mapToSignal { result -> Signal<PushDeviceContactsResult, NoError> in
                 return postbox.transaction { transaction -> PushDeviceContactsResult in
-                    var addedReimportAttempts: [TelegramDeviceContactImportIdentifier: Double] = intermediateResult.addedReimportAttempts
+                    var addedReimportAttempts: [PhnogramDeviceContactImportIdentifier: Double] = intermediateResult.addedReimportAttempts
                     if let result = result {
                         var addedContactPeerIds = Set<PeerId>()
                         var retryIndices = Set<Int>()
@@ -327,7 +327,7 @@ private func pushDeviceContactData(accountPeerId: PeerId, postbox: Postbox, netw
                         }
                         let timestamp = CFAbsoluteTimeGetCurrent()
                         for i in 0 ..< batch.count {
-                            let importedData: TelegramDeviceContactImportedData
+                            let importedData: PhnogramDeviceContactImportedData
                             if retryIndices.contains(i) {
                                 importedData = .retryLater
                                 addedReimportAttempts[.phoneNumber(batch[i].0)] = timestamp
@@ -337,7 +337,7 @@ private func pushDeviceContactData(accountPeerId: PeerId, postbox: Postbox, netw
                                 }
                                 importedData = .imported(data: batch[i].1, importedByCount: importedCounts[i] ?? 0, peerId: peerIdByClientId[Int64(i)])
                             }
-                            transaction.setDeviceContactImportInfo(TelegramDeviceContactImportIdentifier.phoneNumber(batch[i].0).key, value: importedData)
+                            transaction.setDeviceContactImportInfo(PhnogramDeviceContactImportIdentifier.phoneNumber(batch[i].0).key, value: importedData)
                         }
                         var contactPeerIds = transaction.getContactPeerIds()
                         contactPeerIds.formUnion(addedContactPeerIds)
@@ -346,7 +346,7 @@ private func pushDeviceContactData(accountPeerId: PeerId, postbox: Postbox, netw
                         let timestamp = CFAbsoluteTimeGetCurrent()
                         for (number, _) in batch {
                             addedReimportAttempts[.phoneNumber(number)] = timestamp
-                            transaction.setDeviceContactImportInfo(TelegramDeviceContactImportIdentifier.phoneNumber(number).key, value: TelegramDeviceContactImportedData.retryLater)
+                            transaction.setDeviceContactImportInfo(PhnogramDeviceContactImportIdentifier.phoneNumber(number).key, value: PhnogramDeviceContactImportedData.retryLater)
                         }
                     }
                     

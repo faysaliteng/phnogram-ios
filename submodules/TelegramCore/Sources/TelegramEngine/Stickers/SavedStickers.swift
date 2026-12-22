@@ -8,7 +8,7 @@ public enum SavedStickerResult {
     case limitExceeded(Int32, Int32)
 }
 
-func _internal_toggleStickerSaved(postbox: Postbox, network: Network, accountPeerId: PeerId, file: TelegramMediaFile, saved: Bool) -> Signal<SavedStickerResult, AddSavedStickerError> {
+func _internal_toggleStickerSaved(postbox: Postbox, network: Network, accountPeerId: PeerId, file: PhnogramMediaFile, saved: Bool) -> Signal<SavedStickerResult, AddSavedStickerError> {
     if saved {
         return _internal_saveStickerWithResult(postbox: postbox, network: network, accountPeerId: accountPeerId, file: file)
         |> map { $0.result }
@@ -26,7 +26,7 @@ public struct SavedStickerUpdateResult {
     public let locallyApplied: Bool
 }
 
-func _internal_saveStickerWithResult(postbox: Postbox, network: Network, accountPeerId: PeerId, file: TelegramMediaFile) -> Signal<SavedStickerUpdateResult, AddSavedStickerError> {
+func _internal_saveStickerWithResult(postbox: Postbox, network: Network, accountPeerId: PeerId, file: PhnogramMediaFile) -> Signal<SavedStickerUpdateResult, AddSavedStickerError> {
     return postbox.transaction { transaction -> Signal<SavedStickerUpdateResult, AddSavedStickerError> in
         let isPremium = transaction.getPeer(accountPeerId)?.isPremium ?? false
         let items = transaction.getOrderedListItems(collectionId: Namespaces.OrderedItemList.CloudSavedStickers)

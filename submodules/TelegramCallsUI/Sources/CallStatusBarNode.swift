@@ -307,7 +307,7 @@ public class CallStatusBarNodeImpl: CallStatusBarNode {
                             strongSelf.update()
                         }
                     }))
-                    let callPeer = TelegramEngine(account: account).data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: call.peerId))
+                    let callPeer = PhnogramEngine(account: account).data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: call.peerId))
                     |> mapToSignal { peer -> Signal<EnginePeer, NoError> in
                         if let peer {
                             return .single(peer)
@@ -358,7 +358,7 @@ public class CallStatusBarNodeImpl: CallStatusBarNode {
                     }))
                     let callPeerView: Signal<EnginePeer?, NoError>
                     if let peerId = call.peerId {
-                        callPeerView = TelegramEngine(account: account).data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+                        callPeerView = PhnogramEngine(account: account).data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
                     } else {
                         callPeerView = .single(nil)
                     }
@@ -424,7 +424,7 @@ public class CallStatusBarNodeImpl: CallStatusBarNode {
                     }))
                 
                     if let groupCall = call as? PresentationGroupCallImpl {
-                        let _ = (allowedStoryReactions(engine: TelegramEngine(account: account))
+                        let _ = (allowedStoryReactions(engine: PhnogramEngine(account: account))
                         |> deliverOnMainQueue).start(next: { [weak self] reactionItems in
                             self?.reactionItems = reactionItems
                         })

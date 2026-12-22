@@ -24,7 +24,7 @@ public enum AddressNameDomain {
     case account
     case peer(PeerId)
     case bot(PeerId)
-    case theme(TelegramTheme)
+    case theme(PhnogramTheme)
 }
 
 func _internal_checkAddressNameFormat(_ value: String, canEmpty: Bool = false) -> AddressNameFormatError? {
@@ -181,10 +181,10 @@ func _internal_updateAddressName(account: Account, domain: AddressNameDomain, na
                         |> mapToSignal { result -> Signal<Void, UpdateAddressNameError> in
                             return account.postbox.transaction { transaction -> Void in
                                 if case .boolTrue = result {
-                                    if let peer = transaction.getPeer(peerId) as? TelegramChannel {
+                                    if let peer = transaction.getPeer(peerId) as? PhnogramChannel {
                                         var updatedPeer = peer.withUpdatedAddressName(name)
                                         if name != nil, let defaultBannedRights = updatedPeer.defaultBannedRights {
-                                            updatedPeer = updatedPeer.withUpdatedDefaultBannedRights(TelegramChatBannedRights(flags: defaultBannedRights.flags.union([.banPinMessages, .banChangeInfo]), untilDate: Int32.max))
+                                            updatedPeer = updatedPeer.withUpdatedDefaultBannedRights(PhnogramChatBannedRights(flags: defaultBannedRights.flags.union([.banPinMessages, .banChangeInfo]), untilDate: Int32.max))
                                         }
                                         updatePeersCustom(transaction: transaction, peers: [updatedPeer], update: { _, updated in
                                             updated
@@ -200,7 +200,7 @@ func _internal_updateAddressName(account: Account, domain: AddressNameDomain, na
                 return .fail(.generic)
             case let .theme(theme):
                 let flags: Int32 = 1 << 0
-                return account.network.request(Api.functions.account.updateTheme(flags: flags, format: telegramThemeFormat, theme: .inputTheme(.init(id: theme.id, accessHash: theme.accessHash)), slug: nil, title: nil, document: nil, settings: nil))
+                return account.network.request(Api.functions.account.updateTheme(flags: flags, format: phnogramThemeFormat, theme: .inputTheme(.init(id: theme.id, accessHash: theme.accessHash)), slug: nil, title: nil, document: nil, settings: nil))
                 |> mapError { _ -> UpdateAddressNameError in
                     return .generic
                 }
@@ -224,12 +224,12 @@ func _internal_deactivateAllAddressNames(account: Account, peerId: EnginePeer.Id
             }
             |> mapToSignal { result -> Signal<Never, DeactivateAllAddressNamesError> in
                 return account.postbox.transaction { transaction -> Signal<Void, DeactivateAllAddressNamesError> in
-                    if case .boolTrue = result, let peer = transaction.getPeer(peerId) as? TelegramChannel {
-                        var updatedNames: [TelegramPeerUsername] = []
+                    if case .boolTrue = result, let peer = transaction.getPeer(peerId) as? PhnogramChannel {
+                        var updatedNames: [PhnogramPeerUsername] = []
                         for username in peer.usernames {
                             var updatedFlags = username.flags
                             updatedFlags.remove(.isActive)
-                            updatedNames.append(TelegramPeerUsername(flags: updatedFlags, username: username.username))
+                            updatedNames.append(PhnogramPeerUsername(flags: updatedFlags, username: username.username))
                         }
                         let updatedUser = peer.withUpdatedAddressNames(updatedNames)
                         updatePeersCustom(transaction: transaction, peers: [updatedUser], update: { _, updated in
@@ -270,7 +270,7 @@ func _internal_toggleAddressNameActive(account: Account, domain: AddressNameDoma
             }
             |> mapToSignal { result -> Signal<Void, ToggleAddressNameActiveError> in
                 return account.postbox.transaction { transaction -> Void in
-                    if case .boolTrue = result, let peer = transaction.getPeer(account.peerId) as? TelegramUser {
+                    if case .boolTrue = result, let peer = transaction.getPeer(account.peerId) as? PhnogramUser {
                         var updatedNames = peer.usernames
                         if let index = updatedNames.firstIndex(where: { $0.username == name }) {
                             var updatedFlags = updatedNames[index].flags
@@ -287,7 +287,7 @@ func _internal_toggleAddressNameActive(account: Account, domain: AddressNameDoma
                                 }
                                 updatedFlags.remove(.isActive)
                             }
-                            let updatedName = TelegramPeerUsername(flags: updatedFlags, username: name)
+                            let updatedName = PhnogramPeerUsername(flags: updatedFlags, username: name)
                             updatedNames.remove(at: index)
                             if updateOrder {
                                 if active {
@@ -328,7 +328,7 @@ func _internal_toggleAddressNameActive(account: Account, domain: AddressNameDoma
                     }
                     |> mapToSignal { result -> Signal<Void, ToggleAddressNameActiveError> in
                         return account.postbox.transaction { transaction -> Void in
-                            if case .boolTrue = result, let peer = transaction.getPeer(peerId) as? TelegramChannel {
+                            if case .boolTrue = result, let peer = transaction.getPeer(peerId) as? PhnogramChannel {
                                 var updatedNames = peer.usernames
                                 if let index = updatedNames.firstIndex(where: { $0.username == name }) {
                                     var updatedFlags = updatedNames[index].flags
@@ -345,7 +345,7 @@ func _internal_toggleAddressNameActive(account: Account, domain: AddressNameDoma
                                         }
                                         updatedFlags.remove(.isActive)
                                     }
-                                    let updatedName = TelegramPeerUsername(flags: updatedFlags, username: name)
+                                    let updatedName = PhnogramPeerUsername(flags: updatedFlags, username: name)
                                     updatedNames.remove(at: index)
                                     if updateOrder {
                                         if active {
@@ -389,7 +389,7 @@ func _internal_toggleAddressNameActive(account: Account, domain: AddressNameDoma
                     }
                     |> mapToSignal { result -> Signal<Void, ToggleAddressNameActiveError> in
                         return account.postbox.transaction { transaction -> Void in
-                            if case .boolTrue = result, let peer = transaction.getPeer(peerId) as? TelegramUser {
+                            if case .boolTrue = result, let peer = transaction.getPeer(peerId) as? PhnogramUser {
                                 var updatedNames = peer.usernames
                                 if let index = updatedNames.firstIndex(where: { $0.username == name }) {
                                     var updatedFlags = updatedNames[index].flags
@@ -406,7 +406,7 @@ func _internal_toggleAddressNameActive(account: Account, domain: AddressNameDoma
                                         }
                                         updatedFlags.remove(.isActive)
                                     }
-                                    let updatedName = TelegramPeerUsername(flags: updatedFlags, username: name)
+                                    let updatedName = PhnogramPeerUsername(flags: updatedFlags, username: name)
                                     updatedNames.remove(at: index)
                                     if updateOrder {
                                         if active {
@@ -448,7 +448,7 @@ public enum ReorderAddressNamesError {
     case generic
 }
 
-func _internal_reorderAddressNames(account: Account, domain: AddressNameDomain, names: [TelegramPeerUsername]) -> Signal<Void, ReorderAddressNamesError> {
+func _internal_reorderAddressNames(account: Account, domain: AddressNameDomain, names: [PhnogramPeerUsername]) -> Signal<Void, ReorderAddressNamesError> {
     return account.postbox.transaction { transaction -> Signal<Void, ReorderAddressNamesError> in
         switch domain {
         case .account:
@@ -458,7 +458,7 @@ func _internal_reorderAddressNames(account: Account, domain: AddressNameDomain, 
             }
             |> mapToSignal { result -> Signal<Void, ReorderAddressNamesError> in
                 return account.postbox.transaction { transaction -> Void in
-                    if case .boolTrue = result, let peer = transaction.getPeer(account.peerId) as? TelegramUser {
+                    if case .boolTrue = result, let peer = transaction.getPeer(account.peerId) as? PhnogramUser {
                         let updatedUser = peer.withUpdatedUsernames(names)
                         updatePeersCustom(transaction: transaction, peers: [updatedUser], update: { _, updated in
                             return updated
@@ -474,7 +474,7 @@ func _internal_reorderAddressNames(account: Account, domain: AddressNameDomain, 
                 }
                 |> mapToSignal { result -> Signal<Void, ReorderAddressNamesError> in
                     return account.postbox.transaction { transaction -> Void in
-                        if case .boolTrue = result, let peer = transaction.getPeer(peerId) as? TelegramChannel {
+                        if case .boolTrue = result, let peer = transaction.getPeer(peerId) as? PhnogramChannel {
                             let updatedPeer = peer.withUpdatedAddressNames(names)
                             updatePeersCustom(transaction: transaction, peers: [updatedPeer], update: { _, updated in
                                 return updated
@@ -493,7 +493,7 @@ func _internal_reorderAddressNames(account: Account, domain: AddressNameDomain, 
                 }
                 |> mapToSignal { result -> Signal<Void, ReorderAddressNamesError> in
                     return account.postbox.transaction { transaction -> Void in
-                        if case .boolTrue = result, let peer = transaction.getPeer(peerId) as? TelegramChannel {
+                        if case .boolTrue = result, let peer = transaction.getPeer(peerId) as? PhnogramChannel {
                             let updatedPeer = peer.withUpdatedAddressNames(names)
                             updatePeersCustom(transaction: transaction, peers: [updatedPeer], update: { _, updated in
                                 return updated
@@ -533,7 +533,7 @@ public enum AdminedPublicChannelsScope {
     case forCommunity
 }
 
-public final class TelegramAdminedPublicChannel: Equatable {
+public final class PhnogramAdminedPublicChannel: Equatable {
     public let peer: EnginePeer
     public let subscriberCount: Int?
     
@@ -542,7 +542,7 @@ public final class TelegramAdminedPublicChannel: Equatable {
         self.subscriberCount = subscriberCount
     }
     
-    public static func ==(lhs: TelegramAdminedPublicChannel, rhs: TelegramAdminedPublicChannel) -> Bool {
+    public static func ==(lhs: PhnogramAdminedPublicChannel, rhs: PhnogramAdminedPublicChannel) -> Bool {
         if lhs === rhs {
             return true
         }
@@ -556,7 +556,7 @@ public final class TelegramAdminedPublicChannel: Equatable {
     }
 }
 
-func _internal_adminedPublicChannels(account: Account, scope: AdminedPublicChannelsScope = .all) -> Signal<[TelegramAdminedPublicChannel], NoError> {
+func _internal_adminedPublicChannels(account: Account, scope: AdminedPublicChannelsScope = .all) -> Signal<[PhnogramAdminedPublicChannel], NoError> {
     var flags: Int32 = 0
     switch scope {
     case .all:
@@ -575,11 +575,11 @@ func _internal_adminedPublicChannels(account: Account, scope: AdminedPublicChann
     
     return account.network.request(Api.functions.channels.getAdminedPublicChannels(flags: flags))
     |> retryRequestIfNotFrozen
-    |> mapToSignal { result -> Signal<[TelegramAdminedPublicChannel], NoError> in
+    |> mapToSignal { result -> Signal<[PhnogramAdminedPublicChannel], NoError> in
         guard let result else {
             return .single([])
         }
-        return account.postbox.transaction { transaction -> [TelegramAdminedPublicChannel] in
+        return account.postbox.transaction { transaction -> [PhnogramAdminedPublicChannel] in
             let chats: [Api.Chat]
             var subscriberCounts: [PeerId: Int] = [:]
             let parsedPeers: AccumulatedPeers
@@ -601,10 +601,10 @@ func _internal_adminedPublicChannels(account: Account, scope: AdminedPublicChann
             }
             parsedPeers = AccumulatedPeers(transaction: transaction, chats: chats, users: [])
             updatePeers(transaction: transaction, accountPeerId: accountPeerId, peers: parsedPeers)
-            var peers: [TelegramAdminedPublicChannel] = []
+            var peers: [PhnogramAdminedPublicChannel] = []
             for chat in chats {
                 if let peer = transaction.getPeer(chat.peerId) {
-                    peers.append(TelegramAdminedPublicChannel(
+                    peers.append(PhnogramAdminedPublicChannel(
                         peer: EnginePeer(peer),
                         subscriberCount: subscriberCounts[peer.id]
                     ))

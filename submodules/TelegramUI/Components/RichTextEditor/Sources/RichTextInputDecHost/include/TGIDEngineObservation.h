@@ -57,7 +57,7 @@ API_AVAILABLE(ios(18.4))
 @interface TGIDObservingBlockTextView : IDBlockTextView
 @property(nonatomic, weak, nullable) id<TGIDEngineObservationSink> observationSink;
 /// The composer host's custom keyboard-replacement view (R5's composer-host surface,
-/// `RichTextEngineEditorView+Responder.swift`'s `customInputView`). Plain telegram-authored
+/// `RichTextEngineEditorView+Responder.swift`'s `customInputView`). Plain phnogram-authored
 /// storage: `IDBlockTextView` (upstream) never overrides `UIResponder.inputView`, which is
 /// `readonly` at that level, so as vendored the engine has no path for a host to swap in a
 /// custom input view. This subclass's `-inputView` override (see the .m) forwards to this

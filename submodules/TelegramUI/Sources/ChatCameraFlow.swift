@@ -79,7 +79,7 @@ public func makeChatCameraScreen(context: AccountContext, parameters: ChatCamera
     return camera
 }
 
-public func makePassportCameraScreen(context: AccountContext, intent: PassportCaptureIntent, holder: CameraHolder? = nil, transitionIn: CameraScreenImpl.TransitionIn? = nil, transitionOut: @escaping (Bool) -> CameraScreenImpl.TransitionOut? = { _ in nil }, completion: @escaping ([TelegramMediaResource]) -> Void) -> CameraScreenImpl {
+public func makePassportCameraScreen(context: AccountContext, intent: PassportCaptureIntent, holder: CameraHolder? = nil, transitionIn: CameraScreenImpl.TransitionIn? = nil, transitionOut: @escaping (Bool) -> CameraScreenImpl.TransitionOut? = { _ in nil }, completion: @escaping ([PhnogramMediaResource]) -> Void) -> CameraScreenImpl {
     let parameters = ChatCameraFlowParameters(
         camera: passportChatCameraParams(intent: intent),
         peer: nil,
@@ -148,7 +148,7 @@ private func chatCameraDeleteFiles(_ paths: [String]) {
 
 private enum ChatCameraFlowOutput {
     case messages(ChatCameraFlowCompletion)
-    case passportImages(([TelegramMediaResource]) -> Void)
+    case passportImages(([PhnogramMediaResource]) -> Void)
 }
 
 final class ChatCameraFlow {
@@ -294,7 +294,7 @@ final class ChatCameraFlow {
 
         let sendWhenOnlineAvailable: Signal<Bool, NoError>
         if let peer, case .user = peer, !(peer.id.namespace == Namespaces.Peer.CloudUser && peer.id.id._internalGetInt64Value() == 777000) {
-            sendWhenOnlineAvailable = context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Presence(id: peer.id))
+            sendWhenOnlineAvailable = context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Presence(id: peer.id))
             |> map { presence -> Bool in
                 guard let presence, case let .present(until) = presence.status else {
                     return false
@@ -460,7 +460,7 @@ final class ChatCameraFlow {
         return true
     }
 
-    private func sendPassportImages(currentId: String, output: @escaping ([TelegramMediaResource]) -> Void, completion: @escaping () -> Void) -> Bool {
+    private func sendPassportImages(currentId: String, output: @escaping ([PhnogramMediaResource]) -> Void, completion: @escaping () -> Void) -> Bool {
         guard !self.isSending, let camera = self.camera else {
             return false
         }

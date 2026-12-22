@@ -38,7 +38,7 @@ private func activeChannelsFromUpdateGroups(_ groups: [UpdateGroup]) -> Set<Peer
         for chat in group.chats {
             switch chat {
                 case .channel:
-                    if let channel = parseTelegramGroupOrChannel(chat: chat) as? TelegramChannel {
+                    if let channel = parsePhnogramGroupOrChannel(chat: chat) as? PhnogramChannel {
                         if channel.participationStatus == .member, case .personal = channel.accessHash {
                             peerIds.insert(channel.id)
                         }
@@ -164,7 +164,7 @@ private func peerIdsRequiringLocalChatStateFromUpdateGroups(_ groups: [UpdateGro
             }
         }
         for chat in group.chats {
-            if let channel = parseTelegramGroupOrChannel(chat: chat) as? TelegramChannel, channelUpdates.contains(channel.id) {
+            if let channel = parsePhnogramGroupOrChannel(chat: chat) as? PhnogramChannel, channelUpdates.contains(channel.id) {
                 if let accessHash = channel.accessHash, case .personal = accessHash {
                     if case .member = channel.participationStatus {
                         peerIds.insert(channel.id)
@@ -277,7 +277,7 @@ private func activeChannelsFromDifference(_ difference: Api.updates.Difference) 
     for chat in chats {
         switch chat {
             case .channel:
-                if let channel = parseTelegramGroupOrChannel(chat: chat) as? TelegramChannel {
+                if let channel = parsePhnogramGroupOrChannel(chat: chat) as? PhnogramChannel {
                     if channel.participationStatus == .member {
                         peerIds.insert(channel.id)
                     }
@@ -402,13 +402,13 @@ private func locallyGeneratedMessageTimestampsFromDifference(_ difference: Api.u
 }
 
 private func shouldUseStoredPeerChatInfoForPeerWithoutValidInclusion(transaction: Transaction, peerId: PeerId, peer: Peer) -> Bool {
-    if let channel = peer as? TelegramChannel, channel.participationStatus != .member {
+    if let channel = peer as? PhnogramChannel, channel.participationStatus != .member {
         return true
     }
     if isPeerHiddenByCollapsedCommunity(transaction: transaction, peerId: peerId, peer: peer) {
         return true
     }
-    if let community = peer as? TelegramCommunity, community.participationStatus == .member {
+    if let community = peer as? PhnogramCommunity, community.participationStatus == .member {
         return shouldExcludePeerFromChatList(transaction: transaction, peerId: peerId, peer: community)
     }
     return false
@@ -443,7 +443,7 @@ func initialStateWithPeerIds(_ transaction: Transaction, peerIds: Set<PeerId>, l
     for peerId in activeChannelIds {
         if transaction.getTopPeerMessageIndex(peerId: peerId, namespace: Namespaces.Message.Cloud) == nil {
             channelsToPollExplicitely.insert(peerId)
-        } else if let channel = transaction.getPeer(peerId) as? TelegramChannel, channel.participationStatus != .member {
+        } else if let channel = transaction.getPeer(peerId) as? PhnogramChannel, channel.participationStatus != .member {
             channelsToPollExplicitely.insert(peerId)
         }
     }

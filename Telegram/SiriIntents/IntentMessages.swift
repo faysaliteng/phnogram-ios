@@ -33,13 +33,13 @@ func getMessages(account: Account, ids: [MessageId]) -> Signal<[INMessage], NoEr
     return account.postbox.transaction { transaction -> [INMessage] in
         var messages: [INMessage] = []
         for id in ids {
-            guard let telegramMessage = transaction.getMessage(id) else {
+            guard let phnogramMessage = transaction.getMessage(id) else {
                 continue
             }
-            if !intentMessageIsReadable(telegramMessage, accountPeerId: account.peerId) {
+            if !intentMessageIsReadable(phnogramMessage, accountPeerId: account.peerId) {
                 continue
             }
-            if let message = messageWithTelegramMessage(telegramMessage) {
+            if let message = messageWithPhnogramMessage(phnogramMessage) {
                 messages.append(message)
             }
         }
@@ -195,7 +195,7 @@ func unreadMessages(views: UnreadMessagesViews) -> Signal<[INMessage], NoError> 
                     
                     if !isRead {
                         unreadEntries += 1
-                        if let message = messageWithTelegramMessage(entry.message) {
+                        if let message = messageWithPhnogramMessage(entry.message) {
                             messages.append(message)
                         } else {
                             unconvertible += 1
@@ -245,7 +245,7 @@ func missedCalls(account: Account) -> Signal<[CallRecord], NoError> {
             switch entry {
                 case let .message(_, messages):
                     for message in messages {
-                        if let call = callWithTelegramMessage(message, account: account) {
+                        if let call = callWithPhnogramMessage(message, account: account) {
                             calls.append(call)
                         }
                     }
@@ -258,12 +258,12 @@ func missedCalls(account: Account) -> Signal<[CallRecord], NoError> {
 }
 
 @available(iOSApplicationExtension 10.0, iOS 10.0, *)
-private func callWithTelegramMessage(_ telegramMessage: Message, account: Account) -> CallRecord? {
-    guard let author = telegramMessage.author, let user = telegramMessage.peers[author.id] as? TelegramUser else {
+private func callWithPhnogramMessage(_ phnogramMessage: Message, account: Account) -> CallRecord? {
+    guard let author = phnogramMessage.author, let user = phnogramMessage.peers[author.id] as? PhnogramUser else {
         return nil
     }
     
-    let identifier = intentMessageIdentifier(telegramMessage.id)
+    let identifier = intentMessageIdentifier(phnogramMessage.id)
     let personHandle: INPersonHandle
     if #available(iOSApplicationExtension 10.2, iOS 10.2, *) {
         var type: INPersonHandleType
@@ -284,11 +284,11 @@ private func callWithTelegramMessage(_ telegramMessage: Message, account: Accoun
     }
     
     let caller = INPerson(personHandle: personHandle, nameComponents: nil, displayName: user.nameOrPhone, image: nil, contactIdentifier: nil, customIdentifier: "tg\(user.id.toInt64())")
-    let date = Date(timeIntervalSince1970: TimeInterval(telegramMessage.timestamp))
+    let date = Date(timeIntervalSince1970: TimeInterval(phnogramMessage.timestamp))
     
     var duration: Int32?
-    for media in telegramMessage.media {
-        if let action = media as? TelegramMediaAction, case let .phoneCall(_, _, callDuration, _) = action.action {
+    for media in phnogramMessage.media {
+        if let action = media as? PhnogramMediaAction, case let .phoneCall(_, _, callDuration, _) = action.action {
             duration = callDuration
         }
     }
@@ -296,20 +296,20 @@ private func callWithTelegramMessage(_ telegramMessage: Message, account: Accoun
     return CallRecord(identifier: identifier, date: date, caller: caller, duration: duration, unseen: true)
 }
 
-/// The Siri-facing sender of a message: its author when that is a user (the Telegram service
+/// The Siri-facing sender of a message: its author when that is a user (the Phnogram service
 /// account excepted), or the channel itself for a channel post. Anything else has no sender
 /// Siri could name, and such a message is not read out.
 @available(iOSApplicationExtension 10.0, iOS 10.0, *)
 private func intentSender(for author: Peer) -> INPerson? {
     let personIdentifier = "tg\(author.id.toInt64())"
-    if let user = author as? TelegramUser {
+    if let user = author as? PhnogramUser {
         if user.id.id._internalGetInt64Value() == 777000 {
             return nil
         }
         // The same builder recipient resolution uses: Siri matches the sender it read from
         // against the recipient of a reply by handle.
         return personWithUser(stableId: personIdentifier, user: user)
-    } else if author is TelegramChannel {
+    } else if author is PhnogramChannel {
         return personWithPeer(stableId: personIdentifier, peer: author)
     } else {
         return nil
@@ -325,9 +325,9 @@ private func intentGroupName(for chatPeer: Peer?, author: Peer) -> String? {
         return nil
     }
     switch chatPeer {
-    case let group as TelegramGroup:
+    case let group as PhnogramGroup:
         return group.title
-    case let channel as TelegramChannel:
+    case let channel as PhnogramChannel:
         if case .group = channel.info {
             return channel.title
         }
@@ -338,24 +338,24 @@ private func intentGroupName(for chatPeer: Peer?, author: Peer) -> String? {
 }
 
 @available(iOSApplicationExtension 10.0, iOS 10.0, *)
-func messageWithTelegramMessage(_ telegramMessage: Message) -> INMessage? {
-    guard let author = telegramMessage.author, let sender = intentSender(for: author) else {
+func messageWithPhnogramMessage(_ phnogramMessage: Message) -> INMessage? {
+    guard let author = phnogramMessage.author, let sender = intentSender(for: author) else {
         return nil
     }
-    let groupName = intentGroupName(for: telegramMessage.peers[telegramMessage.id.peerId], author: author)
+    let groupName = intentGroupName(for: phnogramMessage.peers[phnogramMessage.id.peerId], author: author)
     
-    let identifier = intentMessageIdentifier(telegramMessage.id)
-    let date = Date(timeIntervalSince1970: TimeInterval(telegramMessage.timestamp))
+    let identifier = intentMessageIdentifier(phnogramMessage.id)
+    let date = Date(timeIntervalSince1970: TimeInterval(phnogramMessage.timestamp))
     
     let message: INMessage
     if #available(iOSApplicationExtension 11.0, iOS 11.0, *) {
         var messageType: INMessageType = .text
-        loop: for media in telegramMessage.media {
-            if media is TelegramMediaImage {
+        loop: for media in phnogramMessage.media {
+            if media is PhnogramMediaImage {
                 messageType = .mediaImage
                 break loop
             }
-            else if let file = media as? TelegramMediaFile {
+            else if let file = media as? PhnogramMediaFile {
                 if file.isVideo {
                     messageType = .mediaVideo
                     break loop
@@ -375,25 +375,25 @@ func messageWithTelegramMessage(_ telegramMessage: Message) -> INMessage? {
                     messageType = .file
                     break loop
                 }
-            } else if media is TelegramMediaMap {
+            } else if media is PhnogramMediaMap {
                 messageType = .mediaLocation
                 break loop
-            } else if media is TelegramMediaContact {
+            } else if media is PhnogramMediaContact {
                 messageType = .mediaAddressCard
                 break loop
             }
         }
         
-        if telegramMessage.text.isEmpty && messageType == .text {
+        if phnogramMessage.text.isEmpty && messageType == .text {
             return nil
         }
     
-        message = INMessage(identifier: identifier, conversationIdentifier: "\(telegramMessage.id.peerId.toInt64())", content: telegramMessage.text, dateSent: date, sender: sender, recipients: [], groupName: groupName.flatMap { INSpeakableString(spokenPhrase: $0) }, messageType: messageType)
+        message = INMessage(identifier: identifier, conversationIdentifier: "\(phnogramMessage.id.peerId.toInt64())", content: phnogramMessage.text, dateSent: date, sender: sender, recipients: [], groupName: groupName.flatMap { INSpeakableString(spokenPhrase: $0) }, messageType: messageType)
     } else {
-        if telegramMessage.text.isEmpty {
+        if phnogramMessage.text.isEmpty {
             return nil
         }
-        message = INMessage(identifier: identifier, content: telegramMessage.text, dateSent: date, sender: sender, recipients: [])
+        message = INMessage(identifier: identifier, content: phnogramMessage.text, dateSent: date, sender: sender, recipients: [])
     }
     
     return message

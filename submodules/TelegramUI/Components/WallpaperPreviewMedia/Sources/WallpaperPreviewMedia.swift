@@ -3,11 +3,11 @@ import UIKit
 import TelegramCore
 
 public enum WallpaperPreviewMediaContent: Equatable {
-    case file(file: TelegramMediaFile, colors: [UInt32], rotation: Int32?, intensity: Int32?, Bool, Bool)
-    case image(representations: [TelegramMediaImageRepresentation])
+    case file(file: PhnogramMediaFile, colors: [UInt32], rotation: Int32?, intensity: Int32?, Bool, Bool)
+    case image(representations: [PhnogramMediaImageRepresentation])
     case color(UIColor)
     case gradient([UInt32], Int32?)
-    case themeSettings(TelegramThemeSettings)
+    case themeSettings(PhnogramThemeSettings)
     case emoticon(String)
 }
 
@@ -54,7 +54,7 @@ private extension UIColor {
 }
 
 public extension WallpaperPreviewMedia {
-    convenience init?(wallpaper: TelegramWallpaper) {
+    convenience init?(wallpaper: PhnogramWallpaper) {
         switch wallpaper {
         case let .color(color):
             self.init(content: .color(UIColor(rgb: color)))

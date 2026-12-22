@@ -103,7 +103,7 @@ private final class SheetContent: CombinedComponent {
                 bold: MarkdownAttributeSet(font: textFont, textColor: textColor),
                 link: MarkdownAttributeSet(font: textFont, textColor: linkColor),
                 linkAttribute: { contents in
-                    return (TelegramTextAttributes.URL, contents)
+                    return (PhnogramTextAttributes.URL, contents)
                 }
             )
 
@@ -302,8 +302,8 @@ private final class SheetContent: CombinedComponent {
                     highlightColor: linkColor.withAlphaComponent(0.1),
                     highlightInset: UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: -8.0),
                     highlightAction: { attributes in
-                        if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] {
-                            return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+                        if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] {
+                            return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
                         } else {
                             return nil
                         }
@@ -449,7 +449,7 @@ private final class ParagraphComponent: CombinedComponent {
                 bold: MarkdownAttributeSet(font: boldTextFont, textColor: textColor),
                 link: MarkdownAttributeSet(font: textFont, textColor: accentColor),
                 linkAttribute: { contents in
-                    return (TelegramTextAttributes.URL, contents)
+                    return (PhnogramTextAttributes.URL, contents)
                 }
             )
 
@@ -461,8 +461,8 @@ private final class ParagraphComponent: CombinedComponent {
                     lineSpacing: 0.2,
                     highlightColor: accentColor.withAlphaComponent(0.1),
                     highlightAction: { attributes in
-                        if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] {
-                            return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+                        if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] {
+                            return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
                         } else {
                             return nil
                         }

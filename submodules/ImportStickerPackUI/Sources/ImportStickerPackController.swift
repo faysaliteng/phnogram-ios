@@ -83,7 +83,7 @@ public final class ImportStickerPackController: ViewController, StandalonePresen
             
             if case .image = self.stickerPack.type.contentType {
             } else {
-                let _ = (self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId))
+                let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId))
                 |> mapToSignal { peer -> Signal<EnginePeer, NoError> in
                     if let peer {
                         return .single(peer)

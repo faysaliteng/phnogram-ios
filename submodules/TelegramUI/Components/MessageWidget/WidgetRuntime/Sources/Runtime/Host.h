@@ -51,7 +51,7 @@ public:
     virtual void log(LogLevel level, std::string_view text) = 0;
     virtual void diagnostic(std::string_view kind, std::string_view detail) = 0;
     virtual ScriptLoader* scriptLoader() { return nullptr; }
-    /// A bridge call (M1d plan, Task 4): TelegramWidget's methods and the window members routed through it, as the method
+    /// A bridge call (M1d plan, Task 4): PhnogramWidget's methods and the window members routed through it, as the method
     /// name and its arguments as a JSON array of strings. Synchronous, on the widget's queue, inside a step. Since V2a
     /// the runtime has applied SDK v1's policy (the URL rules, one link per press, the haptic bucket) before a call gets
     /// here; the host opens or plays what arrives, a link only after the user confirms. It must not throw. The default

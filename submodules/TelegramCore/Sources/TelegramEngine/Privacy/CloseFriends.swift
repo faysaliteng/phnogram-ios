@@ -14,7 +14,7 @@ public func _internal_updateCloseFriends(account: Account, peerIds: [EnginePeer.
         var uniquePeerIds: [PeerId] = []
         var seenPeerIds = Set<PeerId>()
         for peerId in peerIds where seenPeerIds.insert(peerId).inserted {
-            guard peerId.namespace == Namespaces.Peer.CloudUser, contactPeerIds.contains(peerId), transaction.getPeer(peerId) is TelegramUser else {
+            guard peerId.namespace == Namespaces.Peer.CloudUser, contactPeerIds.contains(peerId), transaction.getPeer(peerId) is PhnogramUser else {
                 return nil
             }
             uniquePeerIds.append(peerId)
@@ -37,7 +37,7 @@ public func _internal_updateCloseFriends(account: Account, peerIds: [EnginePeer.
                 let contactPeerIds = transaction.getContactPeerIds()
                 var updatedPeers: [Peer] = []
                 for peerId in contactPeerIds {
-                    if let peer = transaction.getPeer(peerId) as? TelegramUser {
+                    if let peer = transaction.getPeer(peerId) as? PhnogramUser {
                         if selectedPeerIds.contains(peerId) {
                             var updatedFlags = peer.flags
                             updatedFlags.insert(.isCloseFriend)

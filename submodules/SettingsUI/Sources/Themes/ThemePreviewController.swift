@@ -16,10 +16,10 @@ import UndoUI
 import TelegramNotices
 
 public enum ThemePreviewSource {
-    case settings(PresentationThemeReference, TelegramWallpaper?, Bool)
-    case theme(TelegramTheme)
-    case slug(String, TelegramMediaFile)
-    case themeSettings(String, TelegramThemeSettings)
+    case settings(PresentationThemeReference, PhnogramWallpaper?, Bool)
+    case theme(PhnogramTheme)
+    case slug(String, PhnogramMediaFile)
+    case themeSettings(String, PhnogramThemeSettings)
     case media(AnyMediaReference)
 }
 
@@ -27,7 +27,7 @@ public final class ThemePreviewController: ViewController {
     private let context: AccountContext
     private let previewTheme: PresentationTheme
     private let source: ThemePreviewSource
-    private let theme = Promise<TelegramTheme?>()
+    private let theme = Promise<PhnogramTheme?>()
     private let presentationTheme = Promise<PresentationTheme>()
     
     private var controllerNode: ThemePreviewControllerNode {
@@ -76,7 +76,7 @@ public final class ThemePreviewController: ViewController {
                 |> then(
                     getTheme(account: context.account, slug: theme.slug)
                     |> map(Optional.init)
-                    |> `catch` { _ -> Signal<TelegramTheme?, NoError> in
+                    |> `catch` { _ -> Signal<PhnogramTheme?, NoError> in
                         return .single(nil)
                     }
                     |> filter { $0 != nil }
@@ -85,7 +85,7 @@ public final class ThemePreviewController: ViewController {
             case let .slug(slug, _), let .themeSettings(slug, _):
                 self.theme.set(getTheme(account: context.account, slug: slug)
                 |> map(Optional.init)
-                |> `catch` { _ -> Signal<TelegramTheme?, NoError> in
+                |> `catch` { _ -> Signal<PhnogramTheme?, NoError> in
                     return .single(nil)
                 })
                 themeName = previewTheme.name.string
@@ -95,7 +95,7 @@ public final class ThemePreviewController: ViewController {
                     self.theme.get()
                     |> mapToSignal { theme in
                         if let file = theme?.file {
-                            return telegramThemeData(account: context.account, accountManager: context.sharedContext.accountManager, reference: .standalone(resource: file.resource))
+                            return phnogramThemeData(account: context.account, accountManager: context.sharedContext.accountManager, reference: .standalone(resource: file.resource))
                                 |> mapToSignal { data -> Signal<PresentationTheme, NoError> in
                                     guard let data = data, let presentationTheme = makePresentationTheme(data: data) else {
                                         return .complete()
@@ -112,7 +112,7 @@ public final class ThemePreviewController: ViewController {
                 if case let .cloud(theme) = themeReference {
                     self.theme.set(getTheme(account: context.account, slug: theme.theme.slug)
                     |> map(Optional.init)
-                    |> `catch` { _ -> Signal<TelegramTheme?, NoError> in
+                    |> `catch` { _ -> Signal<PhnogramTheme?, NoError> in
                         return .single(nil)
                     })
                     if let emoticon = theme.theme.emoticon{
@@ -199,7 +199,7 @@ public final class ThemePreviewController: ViewController {
         
         var isPreview = false
         var forceReady = false
-        var initialWallpaper: TelegramWallpaper?
+        var initialWallpaper: PhnogramWallpaper?
         if case let .settings(_, currentWallpaper, preview) = self.source {
             isPreview = preview
             forceReady = true
@@ -276,7 +276,7 @@ public final class ThemePreviewController: ViewController {
                 }
         }
         
-        var resolvedWallpaper: TelegramWallpaper?
+        var resolvedWallpaper: PhnogramWallpaper?
         
         let setup = theme
         |> mapToSignal { theme -> Signal<(PresentationThemeReference, Bool), NoError> in

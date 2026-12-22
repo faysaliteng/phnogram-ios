@@ -15,7 +15,7 @@
 <button id="terms">Sign the terms</button>
 <div id="paid"></div>
 <script>
-var T = TelegramWidget, busy = false;
+var T = PhnogramWidget, busy = false;
 function $(id) { return document.getElementById(id); }
 function parse(s) { try { return JSON.parse(s) || {}; } catch (e) { return {}; } }
 function note(s) { $('note').textContent = s; }

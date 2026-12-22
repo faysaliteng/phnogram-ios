@@ -88,7 +88,7 @@ final class MessageItemComponent: Component {
         weak var standaloneReactionAnimation: StandaloneReactionAnimation?
         
         private var cachedEntities: [MessageTextEntity]?
-        private var entityFiles: [EngineMedia.Id: TelegramMediaFile] = [:]
+        private var entityFiles: [EngineMedia.Id: PhnogramMediaFile] = [:]
         
         private var component: MessageItemComponent?
         

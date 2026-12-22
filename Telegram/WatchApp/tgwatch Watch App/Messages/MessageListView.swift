@@ -366,7 +366,7 @@ struct MessageListView: View {
                         proxy.scrollTo(oldId, anchor: .top)
                     }
                     .onChange(of: store.rows.last?.id) { _, newId in
-                        // Telegram convention: outgoing always pulls to bottom; incoming only
+                        // Phnogram convention: outgoing always pulls to bottom; incoming only
                         // pulls if the user was already parked there. Only auto-scroll when we
                         // actually have the chat tail loaded — otherwise rows.last is just the
                         // bottom of the current window, not the latest message. Also gate on

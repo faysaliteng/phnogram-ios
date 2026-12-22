@@ -24,11 +24,11 @@ import EdgeEffect
 import MultilineTextComponent
 import GlassBackgroundComponent
 
-func getLocation(from message: EngineMessage) -> TelegramMediaMap? {
-    if let poll = message.media.first(where: { $0 is TelegramMediaPoll } ) as? TelegramMediaPoll, let map = poll.attachedMedia as? TelegramMediaMap {
+func getLocation(from message: EngineMessage) -> PhnogramMediaMap? {
+    if let poll = message.media.first(where: { $0 is PhnogramMediaPoll } ) as? PhnogramMediaPoll, let map = poll.attachedMedia as? PhnogramMediaMap {
         return map
     } else {
-        return message.media.first(where: { $0 is TelegramMediaMap } ) as? TelegramMediaMap
+        return message.media.first(where: { $0 is PhnogramMediaMap } ) as? PhnogramMediaMap
     }
 }
 
@@ -58,7 +58,7 @@ public enum LocationViewEntryId: Hashable {
 }
 
 public enum LocationViewEntry: Comparable, Identifiable {
-    case info(PresentationTheme, TelegramMediaMap, String?, Double?, ExpectedTravelTime, ExpectedTravelTime, Bool)
+    case info(PresentationTheme, PhnogramMediaMap, String?, Double?, ExpectedTravelTime, ExpectedTravelTime, Bool)
     case toggleLiveLocation(PresentationTheme, String, String, Double?, Double?, Bool, EngineMessage.Id?)
     case liveLocation(PresentationTheme, PresentationDateTimeFormat, PresentationPersonNameOrder, EngineMessage, Double?, ExpectedTravelTime, ExpectedTravelTime, Int)
     
@@ -458,7 +458,7 @@ final class LocationViewControllerNode: ViewControllerTracingNode, CLLocationMan
         let previousEntries = Atomic<[LocationViewEntry]?>(value: nil)
         let previousHadTravelTimes = Atomic<Bool>(value: false)
         
-        let actualSelfPeer = context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+        let actualSelfPeer = context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
         let renderSelfPeer: Signal<EnginePeer?, NoError>
         if isStaticLocationView {
             renderSelfPeer = .single(nil)
@@ -564,7 +564,7 @@ final class LocationViewControllerNode: ViewControllerTracingNode, CLLocationMan
                         
                 for message in effectiveLiveLocations {
                     if let location = getLocation(from: message) {
-                        if let channel = message.peers[message.id.peerId] as? TelegramChannel, case .broadcast = channel.info, let threadId = message.threadId, threadId != 1 {
+                        if let channel = message.peers[message.id.peerId] as? PhnogramChannel, case .broadcast = channel.info, let threadId = message.threadId, threadId != 1 {
                             continue
                         }
                         
@@ -1020,7 +1020,7 @@ final class LocationViewControllerNode: ViewControllerTracingNode, CLLocationMan
             return
         }
         
-        let _ = (self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: self.subject.id.peerId))
+        let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: self.subject.id.peerId))
         |> mapToSignal { peer -> Signal<EnginePeer, NoError> in
             if let peer {
                 return .single(peer)

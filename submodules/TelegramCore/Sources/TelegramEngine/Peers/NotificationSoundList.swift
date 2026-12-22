@@ -32,10 +32,10 @@ public final class NotificationSoundList: Equatable, Codable {
             case file
         }
         
-        public let file: TelegramMediaFile
+        public let file: PhnogramMediaFile
         
         public init(
-            file: TelegramMediaFile
+            file: PhnogramMediaFile
         ) {
             self.file = file
         }
@@ -51,7 +51,7 @@ public final class NotificationSoundList: Equatable, Codable {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             
             let fileData = try container.decode(AdaptedPostboxDecoder.RawObjectData.self, forKey: .file)
-            self.file = TelegramMediaFile(decoder: PostboxDecoder(buffer: MemoryBuffer(data: fileData.data)))
+            self.file = PhnogramMediaFile(decoder: PostboxDecoder(buffer: MemoryBuffer(data: fileData.data)))
         }
         
         public func encode(to encoder: Encoder) throws {
@@ -104,7 +104,7 @@ public final class NotificationSoundList: Equatable, Codable {
 
 private extension NotificationSoundList.NotificationSound {
     convenience init?(apiDocument: Api.Document) {
-        guard let file = telegramMediaFileFromApiDocument(apiDocument, altDocuments: []) else {
+        guard let file = phnogramMediaFileFromApiDocument(apiDocument, altDocuments: []) else {
             return nil
         }
         self.init(file: file)
@@ -274,7 +274,7 @@ func _internal_saveNotificationSound(account: Account, file: FileMediaReference,
     return account.network.request(Api.functions.account.saveRingtone(id: .inputDocument(.init(id: resource.fileId, accessHash: resource.accessHash, fileReference: Buffer(data: resource.fileReference))), unsave: unsave ? .boolTrue : .boolFalse))
     |> `catch` { error -> Signal<Api.account.SavedRingtone, MTRpcError> in
         if error.errorDescription == "FILE_REFERENCE_EXPIRED" {
-            return revalidateMediaResourceReference(accountPeerId: accountPeerId, postbox: account.postbox, network: account.network, revalidationContext: account.mediaReferenceRevalidationContext, info: TelegramCloudMediaResourceFetchInfo(reference: file.abstract.resourceReference(file.media.resource), preferBackgroundReferenceRevalidation: false, continueInBackground: false), resource: file.media.resource)
+            return revalidateMediaResourceReference(accountPeerId: accountPeerId, postbox: account.postbox, network: account.network, revalidationContext: account.mediaReferenceRevalidationContext, info: PhnogramCloudMediaResourceFetchInfo(reference: file.abstract.resourceReference(file.media.resource), preferBackgroundReferenceRevalidation: false, continueInBackground: false), resource: file.media.resource)
             |> mapError { _ -> MTRpcError in
                 return MTRpcError(errorCode: 500, errorDescription: "Internal")
             }
@@ -315,7 +315,7 @@ func _internal_uploadNotificationSound(account: Account, title: String, data: Da
                 return .generic
             }
             |> mapToSignal { result -> Signal<NotificationSoundList.NotificationSound, UploadNotificationSoundError> in
-                guard let file = telegramMediaFileFromApiDocument(result, altDocuments: []) else {
+                guard let file = phnogramMediaFileFromApiDocument(result, altDocuments: []) else {
                     return .fail(.generic)
                 }
                 return account.postbox.transaction { transaction -> NotificationSoundList.NotificationSound in

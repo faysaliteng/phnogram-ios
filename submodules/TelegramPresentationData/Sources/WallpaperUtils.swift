@@ -2,7 +2,7 @@ import Foundation
 import UIKit
 import TelegramCore
 
-public extension TelegramWallpaper {
+public extension PhnogramWallpaper {
     var isEmpty: Bool {
         switch self {
         case .image:

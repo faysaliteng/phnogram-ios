@@ -53,10 +53,10 @@ public enum InstantPageV2ItemKind: Hashable {
 /// `InstantPageV2View()` constructor usable.
 public final class InstantPageV2RenderContext {
     public let context: AccountContext
-    public private(set) var webpage: TelegramMediaWebpage
+    public private(set) var webpage: PhnogramMediaWebpage
     public let sourceLocation: InstantPageSourceLocation
-    public private(set) var imageReference: (TelegramMediaImage) -> ImageMediaReference
-    public private(set) var fileReference: (TelegramMediaFile) -> FileMediaReference
+    public private(set) var imageReference: (PhnogramMediaImage) -> ImageMediaReference
+    public private(set) var fileReference: (PhnogramMediaFile) -> FileMediaReference
     public let present: (ViewController, Any?) -> Void
     public let push: (ViewController) -> Void
     public let openUrl: (InstantPageUrlItem) -> Void
@@ -69,12 +69,12 @@ public final class InstantPageV2RenderContext {
     /// Per-media auto-download decision for a photo, computed by the host (chat bubble) from the
     /// message's download settings. Default `{ _ in false }` — V1/web-IV and the send preview keep
     /// their existing behavior (the node's own global-settings gate). See the video/autodownload spec.
-    public let shouldAutoDownloadImage: (TelegramMediaImage) -> Bool
+    public let shouldAutoDownloadImage: (PhnogramMediaImage) -> Bool
     /// Per-media auto-download decision for a file/video. Default `{ _ in false }`.
-    public let shouldAutoDownloadFile: (TelegramMediaFile) -> Bool
+    public let shouldAutoDownloadFile: (PhnogramMediaFile) -> Bool
     /// Whether a video file should auto-play inline (energy-usage autoplay setting AND already
     /// downloaded), computed by the host. Default `{ _ in false }` — no inline autoplay.
-    public let shouldAutoplayVideo: (TelegramMediaFile) -> Bool
+    public let shouldAutoplayVideo: (PhnogramMediaFile) -> Bool
     /// The host's chat wallpaper, when it has one. The unsupported-content pill asks it for a
     /// `.free` bubble background so the wallpaper shows through the card.
     ///
@@ -106,17 +106,17 @@ public final class InstantPageV2RenderContext {
 
     public init(
         context: AccountContext,
-        webpage: TelegramMediaWebpage,
+        webpage: PhnogramMediaWebpage,
         sourceLocation: InstantPageSourceLocation,
-        imageReference: @escaping (TelegramMediaImage) -> ImageMediaReference,
-        fileReference: @escaping (TelegramMediaFile) -> FileMediaReference,
+        imageReference: @escaping (PhnogramMediaImage) -> ImageMediaReference,
+        fileReference: @escaping (PhnogramMediaFile) -> FileMediaReference,
         present: @escaping (ViewController, Any?) -> Void,
         push: @escaping (ViewController) -> Void,
         openUrl: @escaping (InstantPageUrlItem) -> Void,
         baseNavigationController: @escaping () -> NavigationController?,
-        shouldAutoDownloadImage: @escaping (TelegramMediaImage) -> Bool = { _ in false },
-        shouldAutoDownloadFile: @escaping (TelegramMediaFile) -> Bool = { _ in false },
-        shouldAutoplayVideo: @escaping (TelegramMediaFile) -> Bool = { _ in false },
+        shouldAutoDownloadImage: @escaping (PhnogramMediaImage) -> Bool = { _ in false },
+        shouldAutoDownloadFile: @escaping (PhnogramMediaFile) -> Bool = { _ in false },
+        shouldAutoplayVideo: @escaping (PhnogramMediaFile) -> Bool = { _ in false },
         wallpaperBackgroundNode: @escaping () -> WallpaperBackgroundNode? = { nil },
         captureProtected: Bool = false,
         isIncoming: Bool = false,
@@ -157,7 +157,7 @@ public final class InstantPageV2RenderContext {
     /// snapshot is intentionally NOT refreshed here: the message id is stable across chunks (media
     /// resolves by id) and streamed AI content carries no media. For the Local→Cloud send transition
     /// (same stableId, NEW id, real media) use `updateContent(webpage:message:imageReference:fileReference:)`.
-    public func updateContent(webpage: TelegramMediaWebpage) {
+    public func updateContent(webpage: PhnogramMediaWebpage) {
         self.webpage = webpage
     }
 
@@ -167,10 +167,10 @@ public final class InstantPageV2RenderContext {
     /// (`ApplyUpdateMessage` moved them), so the poster does not reload — but LIVE reads (inline
     /// video content-id/fetch, audio playlist key/fetch, gallery) now use the Cloud reference.
     public func updateContent(
-        webpage: TelegramMediaWebpage,
+        webpage: PhnogramMediaWebpage,
         message: MessageReference?,
-        imageReference: @escaping (TelegramMediaImage) -> ImageMediaReference,
-        fileReference: @escaping (TelegramMediaFile) -> FileMediaReference
+        imageReference: @escaping (PhnogramMediaImage) -> ImageMediaReference,
+        fileReference: @escaping (PhnogramMediaFile) -> FileMediaReference
     ) {
         self.webpage = webpage
         self.message = message
@@ -235,7 +235,7 @@ public final class InstantPageV2View: UIView {
     /// flight. Leaving the promise unfulfilled is fine — the pill simply never shimmers.
     public var buttonTapped: ((InstantPageButton, Promise<Bool>) -> Void)?
     /// Fires when a `.document` row whose file is already downloaded is tapped.
-    public var documentTapped: ((TelegramMediaFile) -> Void)?
+    public var documentTapped: ((PhnogramMediaFile) -> Void)?
     /// Fired when the Update button on an unsupported-content pill is tapped. Hosts inside a chat
     /// route this to the App Store page; hosts that leave it nil still render the button (the tap
     /// is inert) so the pill's width does not change between preview and sent message.

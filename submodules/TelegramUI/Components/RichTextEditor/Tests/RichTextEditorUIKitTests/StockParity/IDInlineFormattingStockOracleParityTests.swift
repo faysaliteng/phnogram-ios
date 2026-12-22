@@ -35,7 +35,7 @@ import RichTextEditorDifferentialHarness
 ///
 /// Text, character-axis selection, and the four inline traits `IDNormalizedInlineTraitNames`
 /// defines. All four traits are things a stock `UITextView` supports, per the task's rule: *use no
-/// Telegram-specific feature that is not available in stock `UITextView`*. Only the *spelling*
+/// Phnogram-specific feature that is not available in stock `UITextView`*. Only the *spelling*
 /// differs — stock says `typingAttributes = boldAttributes`, the editor says `toggleBold()` — and
 /// substituting the host is the whole point of the port.
 ///
@@ -175,7 +175,7 @@ final class IDInlineFormattingStockOracleParityTests: XCTestCase {
     /// applies every caret mutation ONE CHARACTER TOO WIDE: `insertText` overwrites the character
     /// after the caret, `deleteBackward` removes two. The obvious counter-explanation is that the
     /// *harness* aimed one character off — every one of those tests positions its caret through
-    /// `IDTelegramCharacterRangeForTextRange`'s inverse, and `IDTelegramCharacterAxis.h` itself warns
+    /// `IDPhnogramCharacterRangeForTextRange`'s inverse, and `IDTelegramCharacterAxis.h` itself warns
     /// at length that naive offset arithmetic on this axis is "wrong past a boundary, and wrong
     /// quietly".
     ///

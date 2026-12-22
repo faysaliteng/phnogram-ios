@@ -748,9 +748,9 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                     if value {
                         if let data = self.data?.cachedData as? CachedUserData {
                             if data.birthday == nil && (self.state.updatingBirthDate == nil || self.state.updatingBirthDate == .some(nil)) {
-                                self.state = self.state.withUpdatingBirthDate(TelegramBirthday(day: 1, month: 1, year: nil))
+                                self.state = self.state.withUpdatingBirthDate(PhnogramBirthday(day: 1, month: 1, year: nil))
                             } else if self.state.updatingBirthDate == .some(nil) {
-                                self.state = self.state.withUpdatingBirthDate(TelegramBirthday(day: 1, month: 1, year: nil))
+                                self.state = self.state.withUpdatingBirthDate(PhnogramBirthday(day: 1, month: 1, year: nil))
                             }
                         }
                     }
@@ -921,7 +921,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                     let presentationData = strongSelf.presentationData
                     let peerId = strongSelf.peerId
                     items.append(.action(ContextMenuActionItem(text: strongSelf.presentationData.strings.Conversation_ContextMenuDelete, textColor: .destructive, icon: { theme in generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Delete"), color: theme.contextMenu.destructiveColor) }, action: { c, _ in
-                        c?.setItems(context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: message.id.peerId))
+                        c?.setItems(context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: message.id.peerId))
                        |> map { peer -> ContextController.Items in
                             var items: [ContextMenuItem] = []
                             let messageIds = [message.id]
@@ -1044,7 +1044,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                         
                         if actions.options.contains(.deleteLocally) || actions.options.contains(.deleteGlobally) {
                             items.append(.action(ContextMenuActionItem(text: strings.Conversation_ContextMenuDelete, textColor: .destructive, icon: { theme in generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Delete"), color: theme.contextMenu.destructiveColor) }, action: { c, f in
-                                c?.setItems(context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: message.id.peerId))
+                                c?.setItems(context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: message.id.peerId))
                                 |> map { peer -> ContextController.Items in
                                     var items: [ContextMenuItem] = []
                                     let messageIds = [message.id]
@@ -2570,7 +2570,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
         
         let reactionSourceMessage: Signal<EngineMessage?, NoError>
         if let reactionSourceMessageId = self.reactionSourceMessageId {
-            reactionSourceMessage = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Messages.Message(id: reactionSourceMessageId))
+            reactionSourceMessage = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Messages.Message(id: reactionSourceMessageId))
         } else {
             reactionSourceMessage = .single(nil)
         }
@@ -2586,7 +2586,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
             }
 
             var canDeleteReaction = false
-            if let sourceMessage = reactionSourceMessage?._asMessage(), let reactionPeerId = data.peer?.id, let channel = sourceMessage.peers[sourceMessage.id.peerId] as? TelegramChannel, channel.hasPermission(.deleteAllMessages) {
+            if let sourceMessage = reactionSourceMessage?._asMessage(), let reactionPeerId = data.peer?.id, let channel = sourceMessage.peers[sourceMessage.id.peerId] as? PhnogramChannel, channel.hasPermission(.deleteAllMessages) {
                 for attribute in sourceMessage.attributes {
                     guard let attribute = attribute as? ReactionsMessageAttribute else {
                         continue
@@ -2629,7 +2629,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
             
             let _ = context.engine.peers.requestRecommendedChannels(peerId: peerId, forceUpdate: true).startStandalone()
             
-            self.boostStatusDisposable = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+            self.boostStatusDisposable = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
             |> mapToSignal { peer -> Signal<ChannelBoostStatus?, NoError> in
                 if case let .channel(channel) = peer {
                     if case .broadcast = channel.info, (channel.flags.contains(.isCreator) || channel.adminRights != nil) {
@@ -2659,7 +2659,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
             self.storyUploadProgressDisposable = (
                 combineLatest(
                     queue: Queue.mainQueue(),
-                    context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+                    context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
                     |> distinctUntilChanged,
                     context.engine.messages.allStoriesUploadProgress()
                     |> map { value -> Float? in
@@ -2681,7 +2681,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                 }
             })
             self.expiringStoryListDisposable = (combineLatest(queue: .mainQueue(),
-                context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)),
+                context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)),
                 expiringStoryList.state
             )
             |> deliverOnMainQueue).startStrict(next: { [weak self] peer, state in
@@ -2915,11 +2915,11 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
             var previousIsBlocked: Bool?
             var currentIsBlocked: Bool?
             
-            var previousBusinessHours: TelegramBusinessHours?
-            var currentBusinessHours: TelegramBusinessHours?
+            var previousBusinessHours: PhnogramBusinessHours?
+            var currentBusinessHours: PhnogramBusinessHours?
             
-            var previousBusinessLocation: TelegramBusinessLocation?
-            var currentBusinessLocation: TelegramBusinessLocation?
+            var previousBusinessLocation: PhnogramBusinessLocation?
+            var currentBusinessLocation: PhnogramBusinessLocation?
             
             var previousPhotoIsPersonal: Bool?
             var currentPhotoIsPersonal: Bool?
@@ -3300,7 +3300,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
         let peerId = self.peerId
         
         let _ = (combineLatest(
-            self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: self.peerId)),
+            self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: self.peerId)),
             self.context.engine.peers.mostRecentSecretChat(id: self.peerId)
         )
         |> deliverOnMainQueue).startStandalone(next: { [weak self] peer, currentPeerId in
@@ -3352,7 +3352,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                     guard let strongSelf = self else {
                         return
                     }
-                    let _ = (strongSelf.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+                    let _ = (strongSelf.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
                     |> deliverOnMainQueue).start(next: { peer in
                         guard let strongSelf = self, let peer = peer else {
                             return
@@ -3456,8 +3456,8 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
     private func editingOpenNotificationSettings() {
         let _ = (combineLatest(
             self.context.engine.data.get(
-                TelegramEngine.EngineData.Item.Peer.NotificationSettings(id: self.peerId),
-                TelegramEngine.EngineData.Item.NotificationSettings.Global()
+                PhnogramEngine.EngineData.Item.Peer.NotificationSettings(id: self.peerId),
+                PhnogramEngine.EngineData.Item.NotificationSettings.Global()
             ),
             self.context.engine.peers.notificationSoundList()
         )
@@ -3493,8 +3493,8 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
     
     private func editingOpenSoundSettings() {
         let _ = (self.context.engine.data.get(
-            TelegramEngine.EngineData.Item.Peer.NotificationSettings(id: self.peerId),
-            TelegramEngine.EngineData.Item.NotificationSettings.Global()
+            PhnogramEngine.EngineData.Item.Peer.NotificationSettings(id: self.peerId),
+            PhnogramEngine.EngineData.Item.NotificationSettings.Global()
         )
         |> deliverOnMainQueue).startStandalone(next: { [weak self] peerSettings, globalSettings in
             guard let strongSelf = self else {
@@ -3815,7 +3815,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
             }
             let _ = (strongSelf.context.engine.data.get(
                 EngineDataList(
-                    peerIds.map(TelegramEngine.EngineData.Item.Peer.Peer.init)
+                    peerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init)
                 )
             )
             |> deliverOnMainQueue).startStandalone(next: { [weak self] peerList in
@@ -3849,7 +3849,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
 
                 strongSelf.controller?.present(UndoOverlayController(presentationData: presentationData, content: .forward(savedMessages: savedMessages, text: text), elevatedLayout: false, animateInAsReplacement: true, action: { action in
                     if savedMessages, let self, action == .info {
-                        let _ = (self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId))
+                        let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId))
                         |> deliverOnMainQueue).start(next: { [weak self] peer in
                             guard let self, let peer else {
                                 return
@@ -3899,7 +3899,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
     }
     
     func performBotCommand(command: PeerInfoBotCommand) {
-        let _ = (self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+        let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
         |> mapToSignal { peer -> Signal<EnginePeer, NoError> in
             if let peer {
                 return .single(peer)
@@ -3984,7 +3984,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                         return
                     }
                     let _ = (self.context.engine.data.get(
-                        TelegramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId)
+                        PhnogramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId)
                     )
                     |> deliverOnMainQueue).startStandalone(next: { [weak self] accountPeer in
                         guard let self, let accountPeer else {
@@ -4069,7 +4069,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
         guard let cachedUserData = self.data?.cachedData as? CachedUserData, let verifierSettings = cachedUserData.botInfo?.verifierSettings else {
             return
         }
-        let iconPromise = Promise<TelegramMediaFile?>()
+        let iconPromise = Promise<PhnogramMediaFile?>()
         iconPromise.set(self.context.engine.stickers.resolveInlineStickers(fileIds: [verifierSettings.iconFileId])
         |> map { $0.first?.value })
         
@@ -4182,9 +4182,9 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                 }
                 
                 let toastText: String
-                var mappedChannel: TelegramPersonalChannel?
+                var mappedChannel: PhnogramPersonalChannel?
                 if let channel {
-                    mappedChannel = TelegramPersonalChannel(peerId: channel.peer.id, subscriberCount: channel.subscriberCount.flatMap(Int32.init(clamping:)), topMessageId: nil)
+                    mappedChannel = PhnogramPersonalChannel(peerId: channel.peer.id, subscriberCount: channel.subscriberCount.flatMap(Int32.init(clamping:)), topMessageId: nil)
                     if initialData.channelId != nil {
                         toastText = self.presentationData.strings.Settings_PersonalChannelUpdatedToast
                     } else {
@@ -4257,7 +4257,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                 let _ = self.context.account.postbox.transaction { transaction -> Void in
                     if case let .channel(channel) = peer {
                         updatePeersCustom(transaction: transaction, peers: [channel.withUpdatedLinkedCommunityId(nil)], update: { _, updated in
-                            guard let channel = updated as? TelegramChannel else {
+                            guard let channel = updated as? PhnogramChannel else {
                                 return updated
                             }
                             return channel.withUpdatedLinkedCommunityId(nil)
@@ -4514,7 +4514,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
         
         let context = self.context
         let presentationData = self.presentationData
-        let map = TelegramMediaMap(latitude: location.latitude, longitude: location.longitude, heading: nil, accuracyRadius: nil, venue: MapVenue(title: peer.displayTitle(strings: presentationData.strings, displayOrder: presentationData.nameDisplayOrder), address: location.address, provider: nil, id: nil, type: nil), liveBroadcastingTimeout: nil, liveProximityNotificationRadius: nil)
+        let map = PhnogramMediaMap(latitude: location.latitude, longitude: location.longitude, heading: nil, accuracyRadius: nil, venue: MapVenue(title: peer.displayTitle(strings: presentationData.strings, displayOrder: presentationData.nameDisplayOrder), address: location.address, provider: nil, id: nil, type: nil), liveBroadcastingTimeout: nil, liveProximityNotificationRadius: nil)
         
         let controllerParams = LocationViewParams(sendLiveLocation: { _ in
         }, stopLiveLocation: { _ in
@@ -4693,7 +4693,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
     }
     
     private func openDeletePeer() {
-        let _ = (self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: self.peerId))
+        let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: self.peerId))
         |> deliverOnMainQueue).startStandalone(next: { [weak self] peer in
             guard let strongSelf = self, let peer = peer else {
                 return
@@ -4738,7 +4738,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
     }
     
     func openLeavePeer(delete: Bool) {
-        let _ = (self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: self.peerId))
+        let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: self.peerId))
         |> deliverOnMainQueue).startStandalone(next: { [weak self] peer in
             guard let strongSelf = self, let peer = peer else {
                 return
@@ -4935,7 +4935,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
             },
             externalState: externalState,
             completion: { result, commit in
-                if let rootController = context.sharedContext.mainWindow?.viewController as? TelegramRootControllerInterface {
+                if let rootController = context.sharedContext.mainWindow?.viewController as? PhnogramRootControllerInterface {
                     var viewControllers = rootController.viewControllers
                     viewControllers = viewControllers.filter { !($0 is AttachmentController)}
                     rootController.setViewControllers(viewControllers, animated: false)
@@ -5001,7 +5001,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                         )
                     }
                     
-                    if let rootController = self.context.sharedContext.mainWindow?.viewController as? TelegramRootControllerInterface {
+                    if let rootController = self.context.sharedContext.mainWindow?.viewController as? PhnogramRootControllerInterface {
                         let coordinator = rootController.openStoryCamera(mode: .photo, customTarget: self.peerId == self.context.account.peerId ? nil : .peer(self.peerId), resumeLiveStream: false, transitionIn: cameraTransitionIn, transitionedIn: {}, transitionOut: self.storyCameraTransitionOut())
                         coordinator?.animateIn()
                     }
@@ -5010,7 +5010,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                     
                     self.postingAvailabilityDisposable = combineLatest(
                         queue: Queue.mainQueue(),
-                        self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: self.peerId)),
+                        self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: self.peerId)),
                         self.context.engine.peers.getChannelBoostStatus(peerId: self.peerId),
                         self.context.engine.peers.getMyBoostStatus()
                     ).startStrict(next: { [weak self] peer, boostStatus, myBoostStatus in
@@ -5440,7 +5440,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                     // The calendar has only the day's message index; the message itself (which the
                     // calendar stores locally) tells which topic of a forum it is in. Without it, a
                     // forum opens its topic list and drops the message.
-                    let _ = (strongSelf.context.engine.data.get(TelegramEngine.EngineData.Item.Messages.Message(id: index.id))
+                    let _ = (strongSelf.context.engine.data.get(PhnogramEngine.EngineData.Item.Messages.Message(id: index.id))
                     |> deliverOnMainQueue).startStandalone(next: { message in
                         guard let strongSelf = self else {
                             return
@@ -5908,7 +5908,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                         return
                     }
                     let _ = (strongSelf.context.engine.data.get(EngineDataMap(
-                        messageIds.map(TelegramEngine.EngineData.Item.Messages.Message.init)
+                        messageIds.map(PhnogramEngine.EngineData.Item.Messages.Message.init)
                     ))
                     |> deliverOnMainQueue).startStandalone(next: { messageMap in
                         let messages = messageMap.values.compactMap { $0 }
@@ -5940,7 +5940,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
                 }, displayCopyProtectionTip: { [weak self] sourceView, save in
                     if let strongSelf = self, let peer = strongSelf.data?.peer, let messageIds = strongSelf.state.selectedMessageIds, !messageIds.isEmpty {
                         let _ = (strongSelf.context.engine.data.get(EngineDataMap(
-                            messageIds.map(TelegramEngine.EngineData.Item.Messages.Message.init)
+                            messageIds.map(PhnogramEngine.EngineData.Item.Messages.Message.init)
                         ))
                         |> deliverOnMainQueue).startStandalone(next: { [weak self] messageMap in
                             guard let strongSelf = self else {
@@ -6615,7 +6615,7 @@ public final class PeerInfoScreenImpl: ViewController, PeerInfoScreen, KeyShortc
     let chatLocation: ChatLocation
     private let chatLocationContextHolder = Atomic<ChatLocationContextHolder?>(value: nil)
     
-    public weak var parentController: TelegramRootControllerInterface?
+    public weak var parentController: PhnogramRootControllerInterface?
     
     private(set) var presentationData: PresentationData
     private var presentationDataDisposable: Disposable?
@@ -7037,7 +7037,7 @@ public final class PeerInfoScreenImpl: ViewController, PeerInfoScreen, KeyShortc
         })
         
         if let sourceMessageId {
-            let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+            let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
             |> deliverOnMainQueue).start(next: { peer in
                 guard case let .user(user) = peer else {
                     return
@@ -7166,7 +7166,7 @@ public final class PeerInfoScreenImpl: ViewController, PeerInfoScreen, KeyShortc
     
     public func openAvatars() {
         let _ = (self.context.engine.data.get(
-            TelegramEngine.EngineData.Item.Peer.Peer(id: self.peerId)
+            PhnogramEngine.EngineData.Item.Peer.Peer(id: self.peerId)
         )
         |> deliverOnMainQueue).startStandalone(next: { [weak self] peer in
             guard let self, let peer else {
@@ -7177,7 +7177,7 @@ public final class PeerInfoScreenImpl: ViewController, PeerInfoScreen, KeyShortc
     }
     
     static func openPeer(context: AccountContext, peerId: EnginePeer.Id, navigation: ChatControllerInteractionNavigateToPeer, navigationController: NavigationController) {
-        let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+        let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
         |> deliverOnMainQueue).startStandalone(next: { peer in
             guard let peer else {
                 return
@@ -7205,10 +7205,10 @@ public final class PeerInfoScreenImpl: ViewController, PeerInfoScreen, KeyShortc
     
     public static func displayChatNavigationMenu(context: AccountContext, chatNavigationStack: [ChatNavigationStackItem], nextFolderId: Int32?, parentController: ViewController, backButtonView: UIView, navigationController: NavigationController, gesture: ContextGesture) {
         let peerMap = EngineDataMap(
-            Set(chatNavigationStack.map(\.peerId)).map(TelegramEngine.EngineData.Item.Peer.Peer.init)
+            Set(chatNavigationStack.map(\.peerId)).map(PhnogramEngine.EngineData.Item.Peer.Peer.init)
         )
         let threadDataMap = EngineDataMap(
-            Set(chatNavigationStack.filter { $0.threadId != nil }).map { TelegramEngine.EngineData.Item.Peer.ThreadData(id: $0.peerId, threadId: $0.threadId!) }
+            Set(chatNavigationStack.filter { $0.threadId != nil }).map { PhnogramEngine.EngineData.Item.Peer.ThreadData(id: $0.peerId, threadId: $0.threadId!) }
         )
         let _ = (context.engine.data.get(
             peerMap,
@@ -7244,7 +7244,7 @@ public final class PeerInfoScreenImpl: ViewController, PeerInfoScreen, KeyShortc
                 let title: String
                 let iconSource: ContextMenuActionItemIconSource?
                 if let threadId = item.threadId {
-                    guard let maybeThreadData = threadDataMap[TelegramEngine.EngineData.Item.Peer.ThreadData.Key(id: item.peerId, threadId: threadId)], let threadData = maybeThreadData else {
+                    guard let maybeThreadData = threadDataMap[PhnogramEngine.EngineData.Item.Peer.ThreadData.Key(id: item.peerId, threadId: threadId)], let threadData = maybeThreadData else {
                         continue
                     }
                     title = threadData.info.title
@@ -7479,7 +7479,7 @@ public final class PeerInfoScreenImpl: ViewController, PeerInfoScreen, KeyShortc
     }
     
     public static func openSavedMessagesMoreMenu(context: AccountContext, sourceController: ViewController, isViewingAsTopics: Bool, sourceView: UIView, gesture: ContextGesture?) {
-        let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+        let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
         |> deliverOnMainQueue).startStandalone(next: { [sourceController] peer in
             guard let peer else {
                 return
@@ -7550,7 +7550,7 @@ public final class PeerInfoScreenImpl: ViewController, PeerInfoScreen, KeyShortc
         })
     }
     
-    public static func preloadBirthdayAnimations(context: AccountContext, birthday: TelegramBirthday) {
+    public static func preloadBirthdayAnimations(context: AccountContext, birthday: PhnogramBirthday) {
         PeerInfoBirthdayOverlay.preloadBirthdayAnimations(context: context, birthday: birthday)
     }
     
@@ -7587,14 +7587,14 @@ final class SettingsTabBarContextReferenceContentSource: ContextReferenceContent
     }
 }
 
-func getUserPeer(engine: TelegramEngine, peerId: EnginePeer.Id) -> Signal<EnginePeer?, NoError> {
-    return engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+func getUserPeer(engine: PhnogramEngine, peerId: EnginePeer.Id) -> Signal<EnginePeer?, NoError> {
+    return engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
     |> mapToSignal { peer -> Signal<EnginePeer?, NoError> in
         guard let peer = peer else {
             return .single(nil)
         }
         if case let .secretChat(secretChat) = peer {
-            return engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: secretChat.regularPeerId))
+            return engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: secretChat.regularPeerId))
         } else {
             return .single(peer)
         }

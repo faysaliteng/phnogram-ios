@@ -108,9 +108,9 @@ private final class FormulaPreviewItemComponent: Component {
                 url: "",
                 views: nil
             )
-            let webpage = TelegramMediaWebpage(
+            let webpage = PhnogramMediaWebpage(
                 webpageId: EngineMedia.Id(namespace: 0, id: 0),
-                content: .Loaded(TelegramMediaWebpageLoadedContent(
+                content: .Loaded(PhnogramMediaWebpageLoadedContent(
                     url: "",
                     displayUrl: "",
                     hash: 0,

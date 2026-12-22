@@ -19,7 +19,7 @@ import RichTextEditorStockParitySupport
 /// | group | count | ported? |
 /// | --- | --- | --- |
 /// | host behaviour (`testAutocorrectionReplacementKeepsActiveSemanticTraits`) | 1 | **no** — already covered by `IDInlineFormattingStockOracleParityTests` test 3 |
-/// | upstream's own test scaffolding: the 21-row decision matrix, the `IDParseAutocorrectionStatus` JSON schema and its rejection cases, the candidate-absence error policy | 11 | **no** — they certify upstream's harness, not this port. Porting them would add eleven guaranteed-green tests that assert nothing about Telegram, and this programme has enough manufactured green. |
+/// | upstream's own test scaffolding: the 21-row decision matrix, the `IDParseAutocorrectionStatus` JSON schema and its rejection cases, the candidate-absence error policy | 11 | **no** — they certify upstream's harness, not this port. Porting them would add eleven guaranteed-green tests that assert nothing about Phnogram, and this programme has enough manufactured green. |
 /// | correction ATOMICITY around a structural boundary | 5 | **3 ported here**, 2 dropped |
 ///
 /// The atomicity group is the one worth having, and P1 under-weighted it. Its claim — *a correction

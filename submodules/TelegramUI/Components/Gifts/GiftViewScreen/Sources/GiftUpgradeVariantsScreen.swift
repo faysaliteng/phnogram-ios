@@ -1041,7 +1041,7 @@ private final class GiftUpgradeVariantsScreenComponent: Component {
             let descriptionTextColor = theme.list.itemSecondaryTextColor
             let descriptionLinkColor = theme.list.itemAccentColor
             let descriptionMarkdownAttributes = MarkdownAttributes(body: MarkdownAttributeSet(font: descriptionFont, textColor: descriptionTextColor), bold: MarkdownAttributeSet(font: descriptionBoldFont, textColor: descriptionTextColor), link: MarkdownAttributeSet(font: descriptionFont, textColor: descriptionLinkColor), linkAttribute: { contents in
-                return (TelegramTextAttributes.URL, contents)
+                return (PhnogramTextAttributes.URL, contents)
             })
             
             if self.cachedSmallChevronImage == nil || self.cachedSmallChevronImage?.1 !== environment.theme {
@@ -1063,14 +1063,14 @@ private final class GiftUpgradeVariantsScreenComponent: Component {
                     highlightColor: descriptionLinkColor.withAlphaComponent(0.1),
                     highlightInset: UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: -8.0),
                     highlightAction: { attributes in
-                        if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] {
-                            return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+                        if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] {
+                            return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
                         } else {
                             return nil
                         }
                     },
                     tapAction: { [weak self] attributes, _ in
-                        if let self, let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? String {
+                        if let self, let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? String {
                             self.displayCraftableModels = !self.displayCraftableModels
                             self.previewModelIndex = 0
                             self.isPlaying = false

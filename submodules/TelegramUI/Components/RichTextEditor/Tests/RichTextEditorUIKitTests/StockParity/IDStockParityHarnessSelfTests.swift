@@ -5,7 +5,7 @@ import XCTest
 
 /// **The harness testing itself.**
 ///
-/// Every other file in this directory certifies Telegram's editor. This one certifies the thing that
+/// Every other file in this directory certifies Phnogram's editor. This one certifies the thing that
 /// does the certifying — because a harness that misclassifies is worse than no harness: it produces
 /// confidently wrong verdicts, and this programme has already shipped vacuous green more than once.
 ///

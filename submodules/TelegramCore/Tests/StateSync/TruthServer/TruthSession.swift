@@ -367,7 +367,7 @@ final class TruthSessionDriver {
         self.fixture.seedAccount(state: AuthorizedAccountState.State(pts: world.pts, qts: world.qts, date: world.date, seq: world.seq))
         var peers: [Peer] = world.users.map { StateSyncFixture.makeUser(id: StateSyncFixture.userPeerId($0), accessHash: 1, firstName: "U\($0)") }
         for groupId in world.basicGroups {
-            peers.append(TelegramGroup(id: TruthPeer.chat(groupId).peerId, title: "G\(groupId)", photo: [], participantCount: world.shape.groupMembers.count + 1, role: .member, membership: .Member, flags: [], defaultBannedRights: nil, migrationReference: nil, creationDate: 0, version: 0))
+            peers.append(PhnogramGroup(id: TruthPeer.chat(groupId).peerId, title: "G\(groupId)", photo: [], participantCount: world.shape.groupMembers.count + 1, role: .member, membership: .Member, flags: [], defaultBannedRights: nil, migrationReference: nil, creationDate: 0, version: 0))
         }
         self.fixture.seedPeers(peers)
         for channelId in world.channels {

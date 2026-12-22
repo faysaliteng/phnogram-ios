@@ -421,7 +421,7 @@ public final class GiftItemComponent: Component {
         private var outlineLayer: SimpleLayer?
         private var outlineRenderState: OutlineRenderState?
         
-        private var animationFile: TelegramMediaFile?
+        private var animationFile: PhnogramMediaFile?
         private let premiumGiftStickersDisposable = MetaDisposable()
         private var premiumGiftStickersContextId: ObjectIdentifier?
         private let premiumGiftFetchDisposable = MetaDisposable()
@@ -632,12 +632,12 @@ public final class GiftItemComponent: Component {
                 self.loadingBackground = nil
             }
             
-            var animationFile: TelegramMediaFile?
+            var animationFile: PhnogramMediaFile?
             var backgroundColor: UIColor?
             var secondBackgroundColor: UIColor?
             var patternColor: UIColor?
-            var patternFile: TelegramMediaFile?
-            var files: [Int64: TelegramMediaFile] = [:]
+            var patternFile: PhnogramMediaFile?
+            var files: [Int64: PhnogramMediaFile] = [:]
             
             var animatedBadgeItems: [AnimatedTextComponent.Item] = []
             
@@ -1184,7 +1184,7 @@ public final class GiftItemComponent: Component {
                         bold: MarkdownAttributeSet(font: Font.semibold(11.0), textColor: labelColor),
                         link: MarkdownAttributeSet(font: Font.regular(11.0), textColor: labelColor),
                         linkAttribute: { contents in
-                            return (TelegramTextAttributes.URL, contents)
+                            return (PhnogramTextAttributes.URL, contents)
                         }
                     )
                     let labelText = NSMutableAttributedString(attributedString: parseMarkdownIntoAttributedString(label, attributes: attributes))
@@ -1521,7 +1521,7 @@ public final class GiftItemComponent: Component {
                     bold: MarkdownAttributeSet(font: Font.semibold(11.0), textColor: labelColor),
                     link: MarkdownAttributeSet(font: Font.regular(11.0), textColor: labelColor),
                     linkAttribute: { contents in
-                        return (TelegramTextAttributes.URL, contents)
+                        return (PhnogramTextAttributes.URL, contents)
                     }
                 )
                 let dateTimeFormat = component.context.sharedContext.currentPresentationData.with { $0 }.dateTimeFormat

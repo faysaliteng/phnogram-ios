@@ -111,8 +111,8 @@ final class ChatMediaSendAnimatedPhotoTests: XCTestCase {
         super.tearDown()
     }
 
-    private func stickerFile(_ id: Int64, animated: Bool) -> TelegramMediaFile {
-        return TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: id), partialReference: nil, resource: LocalFileMediaResource(fileId: id), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: animated ? "application/x-tgsticker" : "image/webp", size: nil, attributes: [.FileName(fileName: "sticker.tgs")], alternativeRepresentations: [])
+    private func stickerFile(_ id: Int64, animated: Bool) -> PhnogramMediaFile {
+        return PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: id), partialReference: nil, resource: LocalFileMediaResource(fileId: id), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: animated ? "application/x-tgsticker" : "image/webp", size: nil, attributes: [.FileName(fileName: "sticker.tgs")], alternativeRepresentations: [])
     }
 
     private func plainValues() -> MediaEditorValues {
@@ -158,7 +158,7 @@ final class ChatMediaSendAnimatedPhotoTests: XCTestCase {
                 XCTFail()
                 return (nil, [], nil, nil)
             }
-            if let image = mediaReference?.media as? TelegramMediaImage {
+            if let image = mediaReference?.media as? PhnogramMediaImage {
                 for representation in image.representations {
                     if let resource = representation.resource as? LocalFileReferenceMediaResource {
                         self.writtenPaths.append(resource.localFilePath)
@@ -169,7 +169,7 @@ final class ChatMediaSendAnimatedPhotoTests: XCTestCase {
         }
     }
 
-    private func decodedValues(_ file: TelegramMediaFile) -> MediaEditorValues? {
+    private func decodedValues(_ file: PhnogramMediaFile) -> MediaEditorValues? {
         guard let resource = file.resource as? LocalFileVideoMediaResource, let adjustments = resource.adjustments else {
             return nil
         }
@@ -189,7 +189,7 @@ final class ChatMediaSendAnimatedPhotoTests: XCTestCase {
         XCTAssertEqual(built[0].uniqueId, "a")
         XCTAssertTrue(built[0].attributes.contains(where: { $0 is EmbeddedMediaStickersMessageAttribute }))
 
-        let file = try XCTUnwrap(built[0].media as? TelegramMediaFile)
+        let file = try XCTUnwrap(built[0].media as? PhnogramMediaFile)
         XCTAssertEqual(file.mimeType, "video/mp4")
         XCTAssertNil(file.videoCover)
         XCTAssertFalse(file.previewRepresentations.isEmpty)
@@ -229,7 +229,7 @@ final class ChatMediaSendAnimatedPhotoTests: XCTestCase {
         let pasted = self.animatedItem("p", source: .image(animatedPhotoTestImage(1200, 900)))
         XCTAssertTrue(chatMediaSendItemIsAnimatedPhoto(pasted))
         XCTAssertFalse(chatMediaSendItemNeedsRender(pasted))
-        let pastedFile = try XCTUnwrap(self.build([pasted])[0].media as? TelegramMediaFile)
+        let pastedFile = try XCTUnwrap(self.build([pasted])[0].media as? PhnogramMediaFile)
         XCTAssertEqual((pastedFile.resource as? LocalFileVideoMediaResource)?.paths, ["/tmp/gifvideo_p.jpg"])
 
         XCTAssertTrue(self.build([self.animatedItem("u", prepared: false)]).isEmpty)
@@ -324,7 +324,7 @@ final class ChatMediaSendAnimatedPhotoTests: XCTestCase {
         XCTAssertTrue(renderer.renderedIds.isEmpty)
         XCTAssertEqual(result.droppedUniqueIds, ["a2"])
         XCTAssertEqual(result.messages.map { $0.uniqueId }, ["a1", "p"])
-        guard case let .message(_, _, _, mediaReference, _, _, _, groupingKey, _, _) = result.messages[0].message, let file = mediaReference?.media as? TelegramMediaFile else {
+        guard case let .message(_, _, _, mediaReference, _, _, _, groupingKey, _, _) = result.messages[0].message, let file = mediaReference?.media as? PhnogramMediaFile else {
             return XCTFail()
         }
         XCTAssertNil(groupingKey)

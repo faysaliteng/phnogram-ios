@@ -16,9 +16,9 @@ private enum MessageGroupType {
 
 private func singleMessageType(message: EngineMessage) -> MessageGroupType {
     for media in message.media {
-        if let _ = media as? TelegramMediaImage {
+        if let _ = media as? PhnogramMediaImage {
             return .photos
-        } else if let file = media as? TelegramMediaFile {
+        } else if let file = media as? PhnogramMediaFile {
             if file.isMusic {
                 return .music
             }
@@ -31,7 +31,7 @@ private func singleMessageType(message: EngineMessage) -> MessageGroupType {
     return .generic
 }
 
-private func singleExtendedMediaType(extendedMedia: TelegramExtendedMedia) -> MessageGroupType {
+private func singleExtendedMediaType(extendedMedia: PhnogramExtendedMedia) -> MessageGroupType {
     switch extendedMedia {
     case let .preview(_, _, videoDuration):
         if let _ = videoDuration {
@@ -40,9 +40,9 @@ private func singleExtendedMediaType(extendedMedia: TelegramExtendedMedia) -> Me
             return .photos
         }
     case let .full(fullMedia):
-        if let _ = fullMedia as? TelegramMediaImage {
+        if let _ = fullMedia as? PhnogramMediaImage {
             return .photos
-        } else if let file = fullMedia as? TelegramMediaFile, file.isVideo {
+        } else if let file = fullMedia as? PhnogramMediaFile, file.isVideo {
             return .videos
         }
     }
@@ -63,7 +63,7 @@ private func messageGroupType(messages: [EngineMessage]) -> MessageGroupType {
     return currentType
 }
 
-private func paidContentGroupType(paidContent: TelegramMediaPaidContent) -> MessageGroupType {
+private func paidContentGroupType(paidContent: PhnogramMediaPaidContent) -> MessageGroupType {
     if paidContent.extendedMedia.isEmpty {
         return .generic
     }
@@ -123,7 +123,7 @@ public func chatListItemStrings(strings: PresentationStrings, nameDisplayOrder: 
                             customEmojiRanges = []
                         }
                         let range = NSRange(location: entity.range.lowerBound, length: entity.range.upperBound - entity.range.lowerBound)
-                        let attribute = ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: fileId, file: message.associatedMedia[EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: fileId)] as? TelegramMediaFile)
+                        let attribute = ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: fileId, file: message.associatedMedia[EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: fileId)] as? PhnogramMediaFile)
                         customEmojiRanges?.append((range, attribute))
                     }
                 }
@@ -132,7 +132,7 @@ public func chatListItemStrings(strings: PresentationStrings, nameDisplayOrder: 
         }
         
         
-        let paidContent = message.media.first(where: { $0 is TelegramMediaPaidContent }) as? TelegramMediaPaidContent
+        let paidContent = message.media.first(where: { $0 is PhnogramMediaPaidContent }) as? PhnogramMediaPaidContent
         
         var textIsReady = false
         if messages.count > 1 || (paidContent != nil && (paidContent?.extendedMedia.count ?? 0) > 1) {
@@ -200,7 +200,7 @@ public func chatListItemStrings(strings: PresentationStrings, nameDisplayOrder: 
         if !textIsReady {
             for media in message.media {
                 switch media {
-                    case let paidContent as TelegramMediaPaidContent:
+                    case let paidContent as PhnogramMediaPaidContent:
                         for extendedMedia in paidContent.extendedMedia {
                             let type = singleExtendedMediaType(extendedMedia: extendedMedia)
                             switch type {
@@ -224,7 +224,7 @@ public func chatListItemStrings(strings: PresentationStrings, nameDisplayOrder: 
                                 break
                             }
                         }
-                    case let imageMedia as TelegramMediaImage:
+                    case let imageMedia as PhnogramMediaImage:
                         if message.text.isEmpty {
                             if imageMedia.flags.contains(.isLivePhoto) {
                                 richTextPreview = nil
@@ -237,7 +237,7 @@ public func chatListItemStrings(strings: PresentationStrings, nameDisplayOrder: 
                             richTextPreview = nil
                             messageText = "🖼 \(messageText)"
                         }
-                    case let fileMedia as TelegramMediaFile:
+                    case let fileMedia as PhnogramMediaFile:
                         var processed = false
                         inner: for attribute in fileMedia.attributes {
                             switch attribute {
@@ -335,7 +335,7 @@ public func chatListItemStrings(strings: PresentationStrings, nameDisplayOrder: 
                                 }
                             }
                         }
-                    case let location as TelegramMediaMap:
+                    case let location as PhnogramMediaMap:
                         if location.liveBroadcastingTimeout != nil {
                             richTextPreview = nil
                             messageText = strings.Message_LiveLocation
@@ -343,16 +343,16 @@ public func chatListItemStrings(strings: PresentationStrings, nameDisplayOrder: 
                             richTextPreview = nil
                             messageText = strings.Message_Location
                         }
-                    case _ as TelegramMediaContact:
+                    case _ as PhnogramMediaContact:
                         richTextPreview = nil
                         messageText = strings.Message_Contact
-                    case let game as TelegramMediaGame:
+                    case let game as PhnogramMediaGame:
                         richTextPreview = nil
                         messageText = game.title
-                    case let invoice as TelegramMediaInvoice:
+                    case let invoice as PhnogramMediaInvoice:
                         richTextPreview = nil
                         messageText = invoice.title
-                    case let action as TelegramMediaAction:
+                    case let action as PhnogramMediaAction:
                         switch action.action {
                             case .gramTransfer where message.effectivelyIncoming(accountPeerId):
                                 if let preview = incomingGramTransferPreview(message: message, accountPeerId: accountPeerId, strings: strings, dateTimeFormat: dateTimeFormat) {
@@ -458,26 +458,26 @@ public func chatListItemStrings(strings: PresentationStrings, nameDisplayOrder: 
                                     customEmojiRanges = customEmojiRangesValue
                                 }
                         }
-                    case _ as TelegramMediaExpiredContent:
+                    case _ as PhnogramMediaExpiredContent:
                         if let (text, _, _) = plainServiceMessageString(strings: strings, nameDisplayOrder: nameDisplayOrder, dateTimeFormat: dateTimeFormat, message: message, accountPeerId: accountPeerId, forChatList: true, forForumOverview: false) {
                             richTextPreview = nil
                             messageText = text
                         }
-                    case let poll as TelegramMediaPoll:
+                    case let poll as PhnogramMediaPoll:
                         richTextPreview = nil
                         messageText = poll.text
                         customEmojiRanges = []
                         for entity in poll.textEntities {
                             if case let .CustomEmoji(_, fileId) = entity.type {
                                 let range = NSRange(location: entity.range.lowerBound, length: entity.range.upperBound - entity.range.lowerBound)
-                                let attribute = ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: fileId, file: message.associatedMedia[EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: fileId)] as? TelegramMediaFile)
+                                let attribute = ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: fileId, file: message.associatedMedia[EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: fileId)] as? PhnogramMediaFile)
                                 customEmojiRanges?.append((range, attribute))
                             }
                         }
-                    case let dice as TelegramMediaDice:
+                    case let dice as PhnogramMediaDice:
                         richTextPreview = nil
                         messageText = dice.emoji
-                    case let story as TelegramMediaStory:
+                    case let story as PhnogramMediaStory:
                         if story.isMention, let peer {
                             if message.flags.contains(.Incoming) {
                                 richTextPreview = nil
@@ -490,7 +490,7 @@ public func chatListItemStrings(strings: PresentationStrings, nameDisplayOrder: 
                             richTextPreview = nil
                             messageText = strings.Notification_Story
                         }
-                    case _ as TelegramMediaGiveaway:
+                    case _ as PhnogramMediaGiveaway:
                         if let forwardInfo = message.forwardInfo, let author = forwardInfo.author {
                             richTextPreview = nil
                             messageText = strings.Message_GiveawayStartedOther(EnginePeer(author).compactDisplayTitle).string
@@ -503,7 +503,7 @@ public func chatListItemStrings(strings: PresentationStrings, nameDisplayOrder: 
                                 messageText = strings.Message_GiveawayStarted
                             }
                         }
-                    case let results as TelegramMediaGiveawayResults:
+                    case let results as PhnogramMediaGiveawayResults:
                         if results.winnersCount == 0 {
                             richTextPreview = nil
                             messageText = strings.Message_GiveawayEndedNoWinners
@@ -511,25 +511,25 @@ public func chatListItemStrings(strings: PresentationStrings, nameDisplayOrder: 
                             richTextPreview = nil
                             messageText = strings.Message_GiveawayEndedWinners(results.winnersCount)
                         }
-                    case let webpage as TelegramMediaWebpage:
+                    case let webpage as PhnogramMediaWebpage:
                         if messageText.isEmpty, case let .Loaded(content) = webpage.content {
                             richTextPreview = nil
                             messageText = content.displayUrl
                         }
-                    case _ as TelegramMediaWidget:
+                    case _ as PhnogramMediaWidget:
                         // The caption is the preview text; without one, the "Widget" stub.
                         if message.text.isEmpty {
                             richTextPreview = nil
                             messageText = strings.Message_Widget
                         }
-                    case let todo as TelegramMediaTodo:
+                    case let todo as PhnogramMediaTodo:
                         richTextPreview = nil
                         messageText = todo.text
                         customEmojiRanges = []
                         for entity in todo.textEntities {
                             if case let .CustomEmoji(_, fileId) = entity.type {
                                 let range = NSRange(location: entity.range.lowerBound, length: entity.range.upperBound - entity.range.lowerBound)
-                                let attribute = ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: fileId, file: message.associatedMedia[EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: fileId)] as? TelegramMediaFile)
+                                let attribute = ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: fileId, file: message.associatedMedia[EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: fileId)] as? PhnogramMediaFile)
                                 customEmojiRanges?.append((range, attribute))
                             }
                         }

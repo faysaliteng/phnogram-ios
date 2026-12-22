@@ -3,38 +3,38 @@ import Postbox
 internal import TelegramApi
 
 
-func imageRepresentationsForApiChatPhoto(_ photo: Api.ChatPhoto) -> [TelegramMediaImageRepresentation] {
-    var representations: [TelegramMediaImageRepresentation] = []
+func imageRepresentationsForApiChatPhoto(_ photo: Api.ChatPhoto) -> [PhnogramMediaImageRepresentation] {
+    var representations: [PhnogramMediaImageRepresentation] = []
     switch photo {
         case let .chatPhoto(chatPhotoData):
             let (flags, photoId, strippedThumb, dcId) = (chatPhotoData.flags, chatPhotoData.photoId, chatPhotoData.strippedThumb, chatPhotoData.dcId)
             let hasVideo = (flags & (1 << 0)) != 0
-            let smallResource: TelegramMediaResource
-            let fullSizeResource: TelegramMediaResource
+            let smallResource: PhnogramMediaResource
+            let fullSizeResource: PhnogramMediaResource
 
             smallResource = CloudPeerPhotoSizeMediaResource(datacenterId: dcId, photoId: photoId, sizeSpec: .small, volumeId: nil, localId: nil)
             fullSizeResource = CloudPeerPhotoSizeMediaResource(datacenterId: dcId, photoId: photoId, sizeSpec: .fullSize, volumeId: nil, localId: nil)
 
-        representations.append(TelegramMediaImageRepresentation(dimensions: PixelDimensions(width: 80, height: 80), resource: smallResource, progressiveSizes: [], immediateThumbnailData: strippedThumb?.makeData(), hasVideo: hasVideo, isPersonal: false))
-            representations.append(TelegramMediaImageRepresentation(dimensions: PixelDimensions(width: 640, height: 640), resource: fullSizeResource, progressiveSizes: [], immediateThumbnailData: strippedThumb?.makeData(), hasVideo: hasVideo, isPersonal: false))
+        representations.append(PhnogramMediaImageRepresentation(dimensions: PixelDimensions(width: 80, height: 80), resource: smallResource, progressiveSizes: [], immediateThumbnailData: strippedThumb?.makeData(), hasVideo: hasVideo, isPersonal: false))
+            representations.append(PhnogramMediaImageRepresentation(dimensions: PixelDimensions(width: 640, height: 640), resource: fullSizeResource, progressiveSizes: [], immediateThumbnailData: strippedThumb?.makeData(), hasVideo: hasVideo, isPersonal: false))
         case .chatPhotoEmpty:
             break
     }
     return representations
 }
 
-private func parseTelegramCommunity(communityData: Api.Chat.Cons_community) -> TelegramCommunity {
+private func parsePhnogramCommunity(communityData: Api.Chat.Cons_community) -> PhnogramCommunity {
     let (flags, flags2, id, accessHash, title, photo, date, adminRights, defaultBannedRights) = (communityData.flags, communityData.flags2, communityData.id, communityData.accessHash, communityData.title, communityData.photo, communityData.date, communityData.adminRights, communityData.defaultBannedRights)
     let isMin = (flags & (1 << 12)) != 0
 
-    let participationStatus: TelegramCommunityParticipationStatus
+    let participationStatus: PhnogramCommunityParticipationStatus
     if (flags & Int32(1 << 2)) != 0 {
         participationStatus = .left
     } else {
         participationStatus = .member
     }
 
-    let accessHashValue = accessHash.flatMap { value -> TelegramPeerAccessHash in
+    let accessHashValue = accessHash.flatMap { value -> PhnogramPeerAccessHash in
         if isMin {
             return .genericPublic(value)
         } else {
@@ -42,7 +42,7 @@ private func parseTelegramCommunity(communityData: Api.Chat.Cons_community) -> T
         }
     }
 
-    var communityFlags = TelegramCommunityFlags()
+    var communityFlags = PhnogramCommunityFlags()
     if (flags & Int32(1 << 0)) != 0 {
         communityFlags.insert(.isCreator)
     }
@@ -50,7 +50,7 @@ private func parseTelegramCommunity(communityData: Api.Chat.Cons_community) -> T
         communityFlags.insert(.isMin)
     }
 
-    return TelegramCommunity(
+    return PhnogramCommunity(
         id: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(id)),
         accessHash: accessHashValue,
         title: title,
@@ -59,34 +59,34 @@ private func parseTelegramCommunity(communityData: Api.Chat.Cons_community) -> T
         participationStatus: participationStatus,
         flags: communityFlags,
         collapsedInDialogs: (flags2 & Int32(1 << 20)) != 0,
-        adminRights: adminRights.flatMap(TelegramChatAdminRights.init),
-        defaultBannedRights: defaultBannedRights.flatMap(TelegramChatBannedRights.init)
+        adminRights: adminRights.flatMap(PhnogramChatAdminRights.init),
+        defaultBannedRights: defaultBannedRights.flatMap(PhnogramChatBannedRights.init)
     )
 }
 
-func parseTelegramGroupOrChannel(chat: Api.Chat) -> Peer? {
+func parsePhnogramGroupOrChannel(chat: Api.Chat) -> Peer? {
     switch chat {
     case let .chat(chatData):
         let (flags, id, title, photo, participantsCount, date, version, migratedTo, adminRights, defaultBannedRights) = (chatData.flags, chatData.id, chatData.title, chatData.photo, chatData.participantsCount, chatData.date, chatData.version, chatData.migratedTo, chatData.adminRights, chatData.defaultBannedRights)
         let left = (flags & ((1 << 1) | (1 << 2))) != 0
-        var migrationReference: TelegramGroupToChannelMigrationReference?
+        var migrationReference: PhnogramGroupToChannelMigrationReference?
         if let migratedTo = migratedTo {
             switch migratedTo {
             case let .inputChannel(inputChannelData):
                 let (channelId, accessHash) = (inputChannelData.channelId, inputChannelData.accessHash)
-                migrationReference = TelegramGroupToChannelMigrationReference(peerId: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(channelId)), accessHash: accessHash)
+                migrationReference = PhnogramGroupToChannelMigrationReference(peerId: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(channelId)), accessHash: accessHash)
             case .inputChannelEmpty:
                 break
             case .inputChannelFromMessage:
                 break
             }
         }
-        var groupFlags = TelegramGroupFlags()
-        var role: TelegramGroupRole = .member
+        var groupFlags = PhnogramGroupFlags()
+        var role: PhnogramGroupRole = .member
         if (flags & (1 << 0)) != 0 {
             role = .creator(rank: nil)
         } else if let adminRights = adminRights {
-            role = .admin(TelegramChatAdminRights(apiAdminRights: adminRights) ?? TelegramChatAdminRights(rights: []), rank: nil)
+            role = .admin(PhnogramChatAdminRights(apiAdminRights: adminRights) ?? PhnogramChatAdminRights(rights: []), rank: nil)
         }
         if (flags & (1 << 5)) != 0 {
             groupFlags.insert(.deactivated)
@@ -100,19 +100,19 @@ func parseTelegramGroupOrChannel(chat: Api.Chat) -> Peer? {
         if (flags & Int32(1 << 25)) != 0 {
             groupFlags.insert(.copyProtectionEnabled)
         }
-        return TelegramGroup(id: PeerId(namespace: Namespaces.Peer.CloudGroup, id: PeerId.Id._internalFromInt64Value(id)), title: title, photo: imageRepresentationsForApiChatPhoto(photo), participantCount: Int(participantsCount), role: role, membership: left ? .Left : .Member, flags: groupFlags, defaultBannedRights: defaultBannedRights.flatMap(TelegramChatBannedRights.init(apiBannedRights:)), migrationReference: migrationReference, creationDate: date, version: Int(version))
+        return PhnogramGroup(id: PeerId(namespace: Namespaces.Peer.CloudGroup, id: PeerId.Id._internalFromInt64Value(id)), title: title, photo: imageRepresentationsForApiChatPhoto(photo), participantCount: Int(participantsCount), role: role, membership: left ? .Left : .Member, flags: groupFlags, defaultBannedRights: defaultBannedRights.flatMap(PhnogramChatBannedRights.init(apiBannedRights:)), migrationReference: migrationReference, creationDate: date, version: Int(version))
     case let .chatEmpty(chatEmptyData):
         let id = chatEmptyData.id
-        return TelegramGroup(id: PeerId(namespace: Namespaces.Peer.CloudGroup, id: PeerId.Id._internalFromInt64Value(id)), title: "", photo: [], participantCount: 0, role: .member, membership: .Removed, flags: [], defaultBannedRights: nil, migrationReference: nil, creationDate: 0, version: 0)
+        return PhnogramGroup(id: PeerId(namespace: Namespaces.Peer.CloudGroup, id: PeerId.Id._internalFromInt64Value(id)), title: "", photo: [], participantCount: 0, role: .member, membership: .Removed, flags: [], defaultBannedRights: nil, migrationReference: nil, creationDate: 0, version: 0)
     case let .chatForbidden(chatForbiddenData):
         let (id, title) = (chatForbiddenData.id, chatForbiddenData.title)
-        return TelegramGroup(id: PeerId(namespace: Namespaces.Peer.CloudGroup, id: PeerId.Id._internalFromInt64Value(id)), title: title, photo: [], participantCount: 0, role: .member, membership: .Removed, flags: [], defaultBannedRights: nil, migrationReference: nil, creationDate: 0, version: 0)
+        return PhnogramGroup(id: PeerId(namespace: Namespaces.Peer.CloudGroup, id: PeerId.Id._internalFromInt64Value(id)), title: title, photo: [], participantCount: 0, role: .member, membership: .Removed, flags: [], defaultBannedRights: nil, migrationReference: nil, creationDate: 0, version: 0)
     case let .channel(channelData):
         let (flags, flags2, id, accessHash, title, username, photo, date, restrictionReason, adminRights, bannedRights, defaultBannedRights, usernames, color, profileColor, emojiStatus, boostLevel, subscriptionUntilDate, verificationIconFileId, sendPaidMessageStars, linkedMonoforumId) = (channelData.flags, channelData.flags2, channelData.id, channelData.accessHash, channelData.title, channelData.username, channelData.photo, channelData.date, channelData.restrictionReason, channelData.adminRights, channelData.bannedRights, channelData.defaultBannedRights, channelData.usernames, channelData.color, channelData.profileColor, channelData.emojiStatus, channelData.level, channelData.subscriptionUntilDate, channelData.botVerificationIcon, channelData.sendPaidMessagesStars, channelData.linkedMonoforumId)
         let linkedCommunityId = channelData.linkedCommunityId
         let isMin = (flags & (1 << 12)) != 0
         
-        let participationStatus: TelegramChannelParticipationStatus
+        let participationStatus: PhnogramChannelParticipationStatus
         if (flags & Int32(1 << 1)) != 0 {
             participationStatus = .kicked
         } else if (flags & Int32(1 << 2)) != 0 {
@@ -121,15 +121,15 @@ func parseTelegramGroupOrChannel(chat: Api.Chat) -> Peer? {
             participationStatus = .member
         }
         
-        let info: TelegramChannelInfo
+        let info: PhnogramChannelInfo
         if (flags & Int32(1 << 8)) != 0 {
-            var infoFlags = TelegramChannelGroupFlags()
+            var infoFlags = PhnogramChannelGroupFlags()
             if (flags & Int32(1 << 22)) != 0 {
                 infoFlags.insert(.slowModeEnabled)
             }
-            info = .group(TelegramChannelGroupInfo(flags: infoFlags))
+            info = .group(PhnogramChannelGroupInfo(flags: infoFlags))
         } else {
-            var infoFlags = TelegramChannelBroadcastFlags()
+            var infoFlags = PhnogramChannelBroadcastFlags()
             if (flags & Int32(1 << 11)) != 0 {
                 infoFlags.insert(.messagesShouldHaveSignatures)
             }
@@ -142,10 +142,10 @@ func parseTelegramGroupOrChannel(chat: Api.Chat) -> Peer? {
             if (flags2 & Int32(1 << 16)) != 0 {
                 infoFlags.insert(.hasMonoforum)
             }
-            info = .broadcast(TelegramChannelBroadcastInfo(flags: infoFlags))
+            info = .broadcast(PhnogramChannelBroadcastInfo(flags: infoFlags))
         }
         
-        var channelFlags = TelegramChannelFlags()
+        var channelFlags = PhnogramChannelFlags()
         if (flags & Int32(1 << 0)) != 0 {
             channelFlags.insert(.isCreator)
         }
@@ -213,7 +213,7 @@ func parseTelegramGroupOrChannel(chat: Api.Chat) -> Peer? {
             restrictionInfo = nil
         }
         
-        let accessHashValue = accessHash.flatMap { value -> TelegramPeerAccessHash in
+        let accessHashValue = accessHash.flatMap { value -> PhnogramPeerAccessHash in
             if isMin {
                 return .genericPublic(value)
             } else {
@@ -249,29 +249,29 @@ func parseTelegramGroupOrChannel(chat: Api.Chat) -> Peer? {
             }
         }
 
-        return TelegramChannel(id: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(id)), accessHash: accessHashValue, title: title, username: username, photo: imageRepresentationsForApiChatPhoto(photo), creationDate: date, version: 0, participationStatus: participationStatus, info: info, flags: channelFlags, restrictionInfo: restrictionInfo, adminRights: adminRights.flatMap(TelegramChatAdminRights.init), bannedRights: bannedRights.flatMap(TelegramChatBannedRights.init), defaultBannedRights: defaultBannedRights.flatMap(TelegramChatBannedRights.init), usernames: usernames?.map(TelegramPeerUsername.init(apiUsername:)) ?? [], storiesHidden: storiesHidden, nameColor: nameColorIndex.flatMap { PeerNameColor(rawValue: $0) }, backgroundEmojiId: backgroundEmojiId, profileColor: profileColorIndex.flatMap { PeerNameColor(rawValue: $0) }, profileBackgroundEmojiId: profileBackgroundEmojiId, emojiStatus: emojiStatus.flatMap(PeerEmojiStatus.init(apiStatus:)), approximateBoostLevel: boostLevel, subscriptionUntilDate: subscriptionUntilDate, verificationIconFileId: verificationIconFileId, sendPaidMessageStars: sendPaidMessageStars.flatMap { StarsAmount(value: $0, nanos: 0) }, linkedMonoforumId: linkedMonoforumId.flatMap { PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value($0)) }, linkedCommunityId: linkedCommunityId.flatMap { PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value($0)) })
+        return PhnogramChannel(id: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(id)), accessHash: accessHashValue, title: title, username: username, photo: imageRepresentationsForApiChatPhoto(photo), creationDate: date, version: 0, participationStatus: participationStatus, info: info, flags: channelFlags, restrictionInfo: restrictionInfo, adminRights: adminRights.flatMap(PhnogramChatAdminRights.init), bannedRights: bannedRights.flatMap(PhnogramChatBannedRights.init), defaultBannedRights: defaultBannedRights.flatMap(PhnogramChatBannedRights.init), usernames: usernames?.map(PhnogramPeerUsername.init(apiUsername:)) ?? [], storiesHidden: storiesHidden, nameColor: nameColorIndex.flatMap { PeerNameColor(rawValue: $0) }, backgroundEmojiId: backgroundEmojiId, profileColor: profileColorIndex.flatMap { PeerNameColor(rawValue: $0) }, profileBackgroundEmojiId: profileBackgroundEmojiId, emojiStatus: emojiStatus.flatMap(PeerEmojiStatus.init(apiStatus:)), approximateBoostLevel: boostLevel, subscriptionUntilDate: subscriptionUntilDate, verificationIconFileId: verificationIconFileId, sendPaidMessageStars: sendPaidMessageStars.flatMap { StarsAmount(value: $0, nanos: 0) }, linkedMonoforumId: linkedMonoforumId.flatMap { PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value($0)) }, linkedCommunityId: linkedCommunityId.flatMap { PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value($0)) })
     case let .channelForbidden(channelForbiddenData):
         let (flags, id, accessHash, title, untilDate) = (channelForbiddenData.flags, channelForbiddenData.id, channelForbiddenData.accessHash, channelForbiddenData.title, channelForbiddenData.untilDate)
-        let info: TelegramChannelInfo
+        let info: PhnogramChannelInfo
         if (flags & Int32(1 << 8)) != 0 {
-            info = .group(TelegramChannelGroupInfo(flags: []))
+            info = .group(PhnogramChannelGroupInfo(flags: []))
         } else {
-            info = .broadcast(TelegramChannelBroadcastInfo(flags: []))
+            info = .broadcast(PhnogramChannelBroadcastInfo(flags: []))
         }
         
-        var channelFlags = TelegramChannelFlags()
+        var channelFlags = PhnogramChannelFlags()
         if (flags & (1 << 10)) != 0 {
             channelFlags.insert(.isMonoforum)
         }
         
-        return TelegramChannel(id: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(id)), accessHash: .personal(accessHash), title: title, username: nil, photo: [], creationDate: 0, version: 0, participationStatus: .kicked, info: info, flags: channelFlags, restrictionInfo: nil, adminRights: nil, bannedRights: TelegramChatBannedRights(flags: [.banReadMessages], untilDate: untilDate ?? Int32.max), defaultBannedRights: nil, usernames: [], storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, emojiStatus: nil, approximateBoostLevel: nil, subscriptionUntilDate: nil, verificationIconFileId: nil, sendPaidMessageStars: nil, linkedMonoforumId: nil)
+        return PhnogramChannel(id: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(id)), accessHash: .personal(accessHash), title: title, username: nil, photo: [], creationDate: 0, version: 0, participationStatus: .kicked, info: info, flags: channelFlags, restrictionInfo: nil, adminRights: nil, bannedRights: PhnogramChatBannedRights(flags: [.banReadMessages], untilDate: untilDate ?? Int32.max), defaultBannedRights: nil, usernames: [], storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, emojiStatus: nil, approximateBoostLevel: nil, subscriptionUntilDate: nil, verificationIconFileId: nil, sendPaidMessageStars: nil, linkedMonoforumId: nil)
     case let .community(communityData):
-        return parseTelegramCommunity(communityData: communityData)
+        return parsePhnogramCommunity(communityData: communityData)
     case let .communityForbidden(communityForbiddenData):
         let (id, accessHash, title) = (communityForbiddenData.id, communityForbiddenData.accessHash, communityForbiddenData.title)
-        return TelegramCommunity(
+        return PhnogramCommunity(
             id: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(id)),
-            accessHash: accessHash.map(TelegramPeerAccessHash.personal),
+            accessHash: accessHash.map(PhnogramPeerAccessHash.personal),
             title: title,
             photo: [],
             creationDate: 0,
@@ -287,14 +287,14 @@ func parseTelegramGroupOrChannel(chat: Api.Chat) -> Peer? {
 func mergeGroupOrChannel(lhs: Peer?, rhs: Api.Chat) -> Peer? {
     switch rhs {
         case .chat, .chatEmpty, .chatForbidden, .channelForbidden, .communityForbidden:
-            return parseTelegramGroupOrChannel(chat: rhs)
+            return parsePhnogramGroupOrChannel(chat: rhs)
         case let .channel(channelData):
             let (flags, flags2, accessHash, title, username, photo, defaultBannedRights, usernames, color, profileColor, emojiStatus, boostLevel, subscriptionUntilDate, verificationIconFileId, sendPaidMessageStars, linkedMonoforumIdValue) = (channelData.flags, channelData.flags2, channelData.accessHash, channelData.title, channelData.username, channelData.photo, channelData.defaultBannedRights, channelData.usernames, channelData.color, channelData.profileColor, channelData.emojiStatus, channelData.level, channelData.subscriptionUntilDate, channelData.botVerificationIcon, channelData.sendPaidMessagesStars, channelData.linkedMonoforumId)
             let linkedCommunityIdValue = channelData.linkedCommunityId
             let isMin = (flags & (1 << 12)) != 0
             if accessHash != nil && !isMin {
-                return parseTelegramGroupOrChannel(chat: rhs)
-            } else if let lhs = lhs as? TelegramChannel {
+                return parsePhnogramGroupOrChannel(chat: rhs)
+            } else if let lhs = lhs as? PhnogramChannel {
                 var channelFlags = lhs.flags
                 if (flags & Int32(1 << 7)) != 0 {
                     channelFlags.insert(.isVerified)
@@ -316,11 +316,11 @@ func mergeGroupOrChannel(lhs: Peer?, rhs: Api.Chat) -> Peer? {
                 case .broadcast:
                     break
                 case .group:
-                    var infoFlags = TelegramChannelGroupFlags()
+                    var infoFlags = PhnogramChannelGroupFlags()
                     if (flags & Int32(1 << 22)) != 0 {
                         infoFlags.insert(.slowModeEnabled)
                     }
-                    info = .group(TelegramChannelGroupInfo(flags: infoFlags))
+                    info = .group(PhnogramChannelGroupInfo(flags: infoFlags))
                 }
                 
                 var storiesHidden: Bool? = lhs.storiesHidden
@@ -365,15 +365,15 @@ func mergeGroupOrChannel(lhs: Peer?, rhs: Api.Chat) -> Peer? {
                 let linkedMonoforumId = linkedMonoforumIdValue.flatMap({ PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value($0)) }) ?? lhs.linkedMonoforumId
                 let linkedCommunityId = linkedCommunityIdValue.flatMap({ PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value($0)) }) ?? lhs.linkedCommunityId
                 
-                return TelegramChannel(id: lhs.id, accessHash: lhs.accessHash, title: title, username: username, photo: imageRepresentationsForApiChatPhoto(photo), creationDate: lhs.creationDate, version: lhs.version, participationStatus: lhs.participationStatus, info: info, flags: channelFlags, restrictionInfo: lhs.restrictionInfo, adminRights: lhs.adminRights, bannedRights: lhs.bannedRights, defaultBannedRights: defaultBannedRights.flatMap(TelegramChatBannedRights.init), usernames: usernames?.map(TelegramPeerUsername.init(apiUsername:)) ?? [], storiesHidden: storiesHidden, nameColor: nameColorIndex.flatMap { PeerNameColor(rawValue: $0) }, backgroundEmojiId: backgroundEmojiId, profileColor: profileColorIndex.flatMap { PeerNameColor(rawValue: $0) }, profileBackgroundEmojiId: profileBackgroundEmojiId, emojiStatus: parsedEmojiStatus, approximateBoostLevel: boostLevel, subscriptionUntilDate: subscriptionUntilDate, verificationIconFileId: verificationIconFileId, sendPaidMessageStars: sendPaidMessageStars.flatMap { StarsAmount(value: $0, nanos: 0) } ?? lhs.sendPaidMessageStars, linkedMonoforumId: linkedMonoforumId, linkedCommunityId: linkedCommunityId)
+                return PhnogramChannel(id: lhs.id, accessHash: lhs.accessHash, title: title, username: username, photo: imageRepresentationsForApiChatPhoto(photo), creationDate: lhs.creationDate, version: lhs.version, participationStatus: lhs.participationStatus, info: info, flags: channelFlags, restrictionInfo: lhs.restrictionInfo, adminRights: lhs.adminRights, bannedRights: lhs.bannedRights, defaultBannedRights: defaultBannedRights.flatMap(PhnogramChatBannedRights.init), usernames: usernames?.map(PhnogramPeerUsername.init(apiUsername:)) ?? [], storiesHidden: storiesHidden, nameColor: nameColorIndex.flatMap { PeerNameColor(rawValue: $0) }, backgroundEmojiId: backgroundEmojiId, profileColor: profileColorIndex.flatMap { PeerNameColor(rawValue: $0) }, profileBackgroundEmojiId: profileBackgroundEmojiId, emojiStatus: parsedEmojiStatus, approximateBoostLevel: boostLevel, subscriptionUntilDate: subscriptionUntilDate, verificationIconFileId: verificationIconFileId, sendPaidMessageStars: sendPaidMessageStars.flatMap { StarsAmount(value: $0, nanos: 0) } ?? lhs.sendPaidMessageStars, linkedMonoforumId: linkedMonoforumId, linkedCommunityId: linkedCommunityId)
             } else {
-                return parseTelegramGroupOrChannel(chat: rhs)
+                return parsePhnogramGroupOrChannel(chat: rhs)
             }
         case let .community(communityData):
-            let parsed = parseTelegramCommunity(communityData: communityData)
+            let parsed = parsePhnogramCommunity(communityData: communityData)
             let isMin = (communityData.flags & (1 << 12)) != 0
-            if let lhs = lhs as? TelegramCommunity {
-                let accessHash: TelegramPeerAccessHash?
+            if let lhs = lhs as? PhnogramCommunity {
+                let accessHash: PhnogramPeerAccessHash?
                 if let lhsAccessHashValue = lhs.accessHash, case .personal = lhsAccessHashValue {
                     accessHash = lhsAccessHashValue
                 } else {
@@ -390,7 +390,7 @@ func mergeGroupOrChannel(lhs: Peer?, rhs: Api.Chat) -> Peer? {
                 } else {
                     let _ = flags.remove(.isMin)
                 }
-                return TelegramCommunity(
+                return PhnogramCommunity(
                     id: lhs.id,
                     accessHash: accessHash,
                     title: parsed.title,
@@ -410,7 +410,7 @@ func mergeGroupOrChannel(lhs: Peer?, rhs: Api.Chat) -> Peer? {
     }
 }
 
-func mergeChannel(lhs: TelegramChannel?, rhs: TelegramChannel) -> TelegramChannel {
+func mergeChannel(lhs: PhnogramChannel?, rhs: PhnogramChannel) -> PhnogramChannel {
     guard let lhs = lhs else {
         return rhs
     }
@@ -444,11 +444,11 @@ func mergeChannel(lhs: TelegramChannel?, rhs: TelegramChannel) -> TelegramChanne
     case .broadcast:
         break
     case .group:
-        let infoFlags = TelegramChannelGroupFlags()
-        info = .group(TelegramChannelGroupInfo(flags: infoFlags))
+        let infoFlags = PhnogramChannelGroupFlags()
+        info = .group(PhnogramChannelGroupInfo(flags: infoFlags))
     }
 
-    let accessHash: TelegramPeerAccessHash?
+    let accessHash: PhnogramPeerAccessHash?
     if let rhsAccessHashValue = lhs.accessHash, case .personal = rhsAccessHashValue {
         accessHash = rhsAccessHashValue
     } else {
@@ -460,10 +460,10 @@ func mergeChannel(lhs: TelegramChannel?, rhs: TelegramChannel) -> TelegramChanne
     let linkedMonoforumId = rhs.linkedMonoforumId ?? lhs.linkedMonoforumId
     let linkedCommunityId = rhs.linkedCommunityId ?? lhs.linkedCommunityId
     
-    return TelegramChannel(id: lhs.id, accessHash: accessHash, title: rhs.title, username: rhs.username, photo: rhs.photo, creationDate: rhs.creationDate, version: rhs.version, participationStatus: lhs.participationStatus, info: info, flags: channelFlags, restrictionInfo: rhs.restrictionInfo, adminRights: rhs.adminRights, bannedRights: rhs.bannedRights, defaultBannedRights: rhs.defaultBannedRights, usernames: rhs.usernames, storiesHidden: storiesHidden, nameColor: rhs.nameColor, backgroundEmojiId: rhs.backgroundEmojiId, profileColor: rhs.profileColor, profileBackgroundEmojiId: rhs.profileBackgroundEmojiId, emojiStatus: rhs.emojiStatus, approximateBoostLevel: rhs.approximateBoostLevel, subscriptionUntilDate: rhs.subscriptionUntilDate, verificationIconFileId: rhs.verificationIconFileId, sendPaidMessageStars: rhs.sendPaidMessageStars, linkedMonoforumId: linkedMonoforumId, linkedCommunityId: linkedCommunityId)
+    return PhnogramChannel(id: lhs.id, accessHash: accessHash, title: rhs.title, username: rhs.username, photo: rhs.photo, creationDate: rhs.creationDate, version: rhs.version, participationStatus: lhs.participationStatus, info: info, flags: channelFlags, restrictionInfo: rhs.restrictionInfo, adminRights: rhs.adminRights, bannedRights: rhs.bannedRights, defaultBannedRights: rhs.defaultBannedRights, usernames: rhs.usernames, storiesHidden: storiesHidden, nameColor: rhs.nameColor, backgroundEmojiId: rhs.backgroundEmojiId, profileColor: rhs.profileColor, profileBackgroundEmojiId: rhs.profileBackgroundEmojiId, emojiStatus: rhs.emojiStatus, approximateBoostLevel: rhs.approximateBoostLevel, subscriptionUntilDate: rhs.subscriptionUntilDate, verificationIconFileId: rhs.verificationIconFileId, sendPaidMessageStars: rhs.sendPaidMessageStars, linkedMonoforumId: linkedMonoforumId, linkedCommunityId: linkedCommunityId)
 }
 
-func mergeCommunity(lhs: TelegramCommunity?, rhs: TelegramCommunity) -> TelegramCommunity {
+func mergeCommunity(lhs: PhnogramCommunity?, rhs: PhnogramCommunity) -> PhnogramCommunity {
     guard let lhs else {
         return rhs
     }
@@ -472,14 +472,14 @@ func mergeCommunity(lhs: TelegramCommunity?, rhs: TelegramCommunity) -> Telegram
         return rhs
     }
 
-    let accessHash: TelegramPeerAccessHash?
+    let accessHash: PhnogramPeerAccessHash?
     if let lhsAccessHashValue = lhs.accessHash, case .personal = lhsAccessHashValue {
         accessHash = lhsAccessHashValue
     } else {
         accessHash = rhs.accessHash ?? lhs.accessHash
     }
 
-    return TelegramCommunity(
+    return PhnogramCommunity(
         id: lhs.id,
         accessHash: accessHash,
         title: rhs.title,

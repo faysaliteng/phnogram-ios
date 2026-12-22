@@ -77,14 +77,14 @@ void HostState::setVisible(JSContext* ctx, bool visible) {
                 // made while it was hidden is that request (widget-sandbox v0.3.0).
                 HostState& host = HostState::of(ctx);
                 if (host.m_requestGate.show(host.m_loop.currentTime())) {
-                    host.window().TelegramWidget(ctx)->sendHeldRequest(ctx);
+                    host.window().PhnogramWidget(ctx)->sendHeldRequest(ctx);
                 }
             }
             Atom type = Atom::fromUTF8(ctx, "visibilitychange");
             fireEvent(ctx, document, type.get(), true, false);
             // SDK v1 §2.7: isActive and activated / deactivated follow, after visibilitychange.
-            HostState::of(ctx).window().TelegramWidget(ctx)->runEvent(
-                ctx, visible ? TelegramWidget::Event::Activated : TelegramWidget::Event::Deactivated);
+            HostState::of(ctx).window().PhnogramWidget(ctx)->runEvent(
+                ctx, visible ? PhnogramWidget::Event::Activated : PhnogramWidget::Event::Deactivated);
         }), TaskKind::Visibility);
     } catch (...) {
         // Not to the host: the failure latches the stop (out of memory: Memory).
@@ -151,7 +151,7 @@ void HostState::completeRequest(JSContext* ctx, int64_t id, const twidget::Widge
     }
     try {
         m_loop.queueTask(TaskSource::UserInteraction, makeTask(ctx, [id, outcome](JSContext* ctx) {
-            HostState::of(ctx).window().TelegramWidget(ctx)->settleRequest(ctx, id, outcome);
+            HostState::of(ctx).window().PhnogramWidget(ctx)->settleRequest(ctx, id, outcome);
         }), TaskKind::Bridge);
     } catch (...) {
         try {
@@ -164,7 +164,7 @@ void HostState::completeRequest(JSContext* ctx, int64_t id, const twidget::Widge
 void HostState::queueRequestRefusal(JSContext* ctx, int64_t id, const std::string& code, const std::string& reason) {
     // From inside a binding: a failure to queue is the binding's (a memory stop), thrown through.
     m_loop.queueTask(TaskSource::UserInteraction, makeTask(ctx, [id, code, reason](JSContext* ctx) {
-        HostState::of(ctx).window().TelegramWidget(ctx)->refuseRequest(ctx, id, code, reason);
+        HostState::of(ctx).window().PhnogramWidget(ctx)->refuseRequest(ctx, id, code, reason);
     }), TaskKind::Bridge);
 }
 
@@ -322,7 +322,7 @@ void HostState::queueContentSafeArea(JSContext* ctx, const ContentSafeArea& area
         }
         host.m_sdkContentSafeArea = area;
         host.m_contentSafeAreaGeneration++;
-        host.window().TelegramWidget(ctx)->runEvent(ctx, TelegramWidget::Event::ContentSafeAreaChanged);
+        host.window().PhnogramWidget(ctx)->runEvent(ctx, PhnogramWidget::Event::ContentSafeAreaChanged);
     }), TaskKind::SafeArea);
 }
 
@@ -334,12 +334,12 @@ void HostState::queueData(JSContext* ctx, twidget::sdk::CheckedWidgetData checke
         const bool publicChanged = publicData != host.m_publicData;
         host.m_chatData = chatData;
         host.m_publicData = publicData;
-        TelegramWidget* widget = host.window().TelegramWidget(ctx);
+        PhnogramWidget* widget = host.window().PhnogramWidget(ctx);
         if (chatChanged) {
-            widget->runEvent(ctx, TelegramWidget::Event::ChatDataChanged);
+            widget->runEvent(ctx, PhnogramWidget::Event::ChatDataChanged);
         }
         if (publicChanged) {
-            widget->runEvent(ctx, TelegramWidget::Event::PublicDataChanged);
+            widget->runEvent(ctx, PhnogramWidget::Event::PublicDataChanged);
         }
     }), TaskKind::Bridge);
 }
@@ -416,7 +416,7 @@ void HostState::applyTheme(JSContext* ctx, Theme theme, ThemePalette palette, Th
         // The new theme lays out now; only the widget's own step (themeChanged, media changes) waits for the windows.
         m_loop.flushForHostChange(TaskKind::Theme);
         m_loop.queueTask(TaskSource::UserInteraction, makeTask(ctx, [](JSContext* ctx) {
-            HostState::of(ctx).window().TelegramWidget(ctx)->runEvent(ctx, TelegramWidget::Event::ThemeChanged);
+            HostState::of(ctx).window().PhnogramWidget(ctx)->runEvent(ctx, PhnogramWidget::Event::ThemeChanged);
         }), TaskKind::Theme);
     } catch (...) {
         try {

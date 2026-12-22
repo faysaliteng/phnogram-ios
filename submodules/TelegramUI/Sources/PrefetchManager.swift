@@ -20,13 +20,13 @@ private final class PrefetchMediaContext {
 
 public enum PrefetchMediaItem {
     case chatHistory(ChatHistoryPreloadMediaItem)
-    case animatedEmojiSticker(TelegramMediaFile)
+    case animatedEmojiSticker(PhnogramMediaFile)
 }
 
 private final class PrefetchManagerInnerImpl {
     private let queue: Queue
     private let account: Account
-    private let engine: TelegramEngine
+    private let engine: PhnogramEngine
     private let fetchManager: FetchManager
     
     private var listDisposable: Disposable?
@@ -34,9 +34,9 @@ private final class PrefetchManagerInnerImpl {
     private var contexts: [EngineMedia.Id: PrefetchMediaContext] = [:]
 
     private let preloadGreetingStickerDisposable = MetaDisposable()
-    fileprivate let preloadedGreetingStickerPromise = Promise<TelegramMediaFile?>(nil)
+    fileprivate let preloadedGreetingStickerPromise = Promise<PhnogramMediaFile?>(nil)
 
-    init(queue: Queue, sharedContext: SharedAccountContext, account: Account, engine: TelegramEngine, fetchManager: FetchManager) {
+    init(queue: Queue, sharedContext: SharedAccountContext, account: Account, engine: PhnogramEngine, fetchManager: FetchManager) {
         self.queue = queue
         self.account = account
         self.engine = engine
@@ -53,13 +53,13 @@ private final class PrefetchManagerInnerImpl {
         }
         |> distinctUntilChanged
         
-        let appConfiguration = engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.appConfiguration))
+        let appConfiguration = engine.data.subscribe(PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.appConfiguration))
         |> take(1)
         |> map { view in
             return view?.get(AppConfiguration.self) ?? .defaultValue
         }
         
-        let orderedPreloadMedia = combineLatest(account.viewTracker.orderedPreloadMedia, TelegramEngine(account: account).stickers.loadedStickerPack(reference: .animatedEmoji, forceActualized: false), appConfiguration)
+        let orderedPreloadMedia = combineLatest(account.viewTracker.orderedPreloadMedia, PhnogramEngine(account: account).stickers.loadedStickerPack(reference: .animatedEmoji, forceActualized: false), appConfiguration)
         |> map { orderedPreloadMedia, stickerPack, appConfiguration -> [PrefetchMediaItem] in
             let emojiSounds = AnimatedEmojiSoundsConfiguration.with(appConfiguration: appConfiguration, account: account)
             let chatHistoryMediaItems = orderedPreloadMedia.map { PrefetchMediaItem.chatHistory($0) }
@@ -77,7 +77,7 @@ private final class PrefetchManagerInnerImpl {
                     for emoji in popularEmoji {
                         if let sticker = animatedEmojiStickers[emoji] {
                             let stickerFile = sticker.file._parse()
-                            if let _ = TelegramEngine(account: account).resources.completedResourcePath(id: EngineMediaResource.Id(stickerFile.resource.id)) {
+                            if let _ = PhnogramEngine(account: account).resources.completedResourcePath(id: EngineMediaResource.Id(stickerFile.resource.id)) {
                             } else {
                                 stickerItems.append(.animatedEmojiSticker(stickerFile))
                             }
@@ -128,33 +128,33 @@ private final class PrefetchManagerInnerImpl {
                     let peerType: MediaAutoDownloadPeerType
                     if mediaItem.media.authorIsContact {
                         peerType = .contact
-                    } else if let channel = mediaItem.media.peer as? TelegramChannel {
+                    } else if let channel = mediaItem.media.peer as? PhnogramChannel {
                         if case .group = channel.info {
                             peerType = .group
                         } else {
                             peerType = .channel
                         }
-                    } else if mediaItem.media.peer is TelegramGroup {
+                    } else if mediaItem.media.peer is PhnogramGroup {
                         peerType = .group
                     } else {
                         peerType = .otherPrivate
                     }
                     var mediaResource: EngineMediaResource?
                     
-                    if let telegramImage = mediaItem.media.media as? TelegramMediaImage {
-                        mediaResource = (largestRepresentationForPhoto(telegramImage)?.resource).flatMap(EngineMediaResource.init)
-                        if shouldDownloadMediaAutomatically(settings: automaticDownloadSettings, peerType: peerType, networkType: networkType, authorPeerId: nil, contactsPeerIds: [], media: .image(telegramImage)) {
+                    if let phnogramImage = mediaItem.media.media as? PhnogramMediaImage {
+                        mediaResource = (largestRepresentationForPhoto(phnogramImage)?.resource).flatMap(EngineMediaResource.init)
+                        if shouldDownloadMediaAutomatically(settings: automaticDownloadSettings, peerType: peerType, networkType: networkType, authorPeerId: nil, contactsPeerIds: [], media: .image(phnogramImage)) {
                             automaticDownload = .full
                         }
-                    } else if let telegramFile = mediaItem.media.media as? TelegramMediaFile {
-                        mediaResource = EngineMediaResource(telegramFile.resource)
+                    } else if let phnogramFile = mediaItem.media.media as? PhnogramMediaFile {
+                        mediaResource = EngineMediaResource(phnogramFile.resource)
                         // An adaptive (HLS) video plays from its quality files, never from the original: prefetching the original
                         // (its first seconds, or all of it) only costs data. The bubble preloads the HLS preload quality when it is
                         // shown.
-                        if NativeVideoContent.isHLSVideo(file: telegramFile) {
-                        } else if shouldDownloadMediaAutomatically(settings: automaticDownloadSettings, peerType: peerType, networkType: networkType, authorPeerId: nil, contactsPeerIds: [], media: .file(telegramFile)) {
+                        if NativeVideoContent.isHLSVideo(file: phnogramFile) {
+                        } else if shouldDownloadMediaAutomatically(settings: automaticDownloadSettings, peerType: peerType, networkType: networkType, authorPeerId: nil, contactsPeerIds: [], media: .file(phnogramFile)) {
                             automaticDownload = .full
-                        } else if shouldPredownloadMedia(settings: automaticDownloadSettings, peerType: peerType, networkType: networkType, media: .file(telegramFile)) {
+                        } else if shouldPredownloadMedia(settings: automaticDownloadSettings, peerType: peerType, networkType: networkType, media: .file(phnogramFile)) {
                             automaticDownload = .prefetch
                         }
                     }
@@ -179,16 +179,16 @@ private final class PrefetchManagerInnerImpl {
                         let priority: FetchManagerPriority = .backgroundPrefetch(locationOrder: mediaItem.preloadIndex, localOrder: mediaItem.media.index)
                         
                         if case .full = automaticDownload {
-                            if let image = media as? TelegramMediaImage {
+                            if let image = media as? PhnogramMediaImage {
                                 context.fetchDisposable.set(messageMediaImageInteractiveFetched(fetchManager: self.fetchManager, messageId: mediaItem.media.index.id, messageReference: MessageReference(peer: mediaItem.media.peer, author: nil, id: mediaItem.media.index.id, timestamp: mediaItem.media.index.timestamp, incoming: true, secret: false, threadId: nil), image: image, resource: resource._asResource(), userInitiated: false, priority: priority, storeToDownloadsPeerId: nil).startStrict())
-                            } else if let _ = media as? TelegramMediaWebFile {
+                            } else if let _ = media as? PhnogramMediaWebFile {
                                 //strongSelf.fetchDisposable.set(chatMessageWebFileInteractiveFetched(account: context.account, image: image).startStrict())
-                            } else if let file = media as? TelegramMediaFile {
+                            } else if let file = media as? PhnogramMediaFile {
                                 let fetchSignal = messageMediaFileInteractiveFetched(fetchManager: self.fetchManager, messageId: mediaItem.media.index.id, messageReference: MessageReference(peer: mediaItem.media.peer, author: nil, id: mediaItem.media.index.id, timestamp: mediaItem.media.index.timestamp, incoming: true, secret: false, threadId: nil), file: file, userInitiated: false, priority: priority)
                                 context.fetchDisposable.set(fetchSignal.startStrict())
                             }
                         } else if case .prefetch = automaticDownload, mediaItem.media.peer.id.namespace != Namespaces.Peer.SecretChat {
-                            if let file = media as? TelegramMediaFile, let _ = file.size {
+                            if let file = media as? PhnogramMediaFile, let _ = file.size {
                                 context.fetchDisposable.set(preloadVideoResource(postbox: self.account.postbox, userLocation: .peer(mediaItem.media.index.id.peerId), userContentType: MediaResourceUserContentType(file: file), resourceReference: FileMediaReference.message(message: MessageReference(peer: mediaItem.media.peer, author: nil, id: mediaItem.media.index.id, timestamp: mediaItem.media.index.timestamp, incoming: true, secret: false, threadId: nil), media: file).resourceReference(file.resource), duration: 4.0).startStrict())
                             }
                         }
@@ -276,7 +276,7 @@ final class PrefetchManagerImpl: PrefetchManager {
     private let impl: QueueLocalObject<PrefetchManagerInnerImpl>
     private let uuid = Atomic<UUID>(value: UUID())
     
-    init(sharedContext: SharedAccountContext, account: Account, engine: TelegramEngine, fetchManager: FetchManager) {
+    init(sharedContext: SharedAccountContext, account: Account, engine: PhnogramEngine, fetchManager: FetchManager) {
         let queue = Queue.mainQueue()
         self.queue = queue
         self.impl = QueueLocalObject(queue: queue, generate: {
@@ -285,7 +285,7 @@ final class PrefetchManagerImpl: PrefetchManager {
     }
     
     var preloadedGreetingSticker: ChatGreetingData {
-        let signal: Signal<TelegramMediaFile?, NoError> = Signal { subscriber in
+        let signal: Signal<PhnogramMediaFile?, NoError> = Signal { subscriber in
             let disposable = MetaDisposable()
             self.impl.with { impl in
                 disposable.set((impl.preloadedGreetingStickerPromise.get() |> take(1)).start(next: { file in

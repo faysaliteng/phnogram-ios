@@ -5,7 +5,7 @@ import Postbox
 import TelegramCore
 @testable import IntentsExtensionLib
 
-/// How a Telegram message becomes the `INMessage` Siri reads out in CarPlay or over AirPods.
+/// How a Phnogram message becomes the `INMessage` Siri reads out in CarPlay or over AirPods.
 ///
 /// Group and channel messages used to be dropped or mis-described here: the unread search
 /// looked at private chats only, so CarPlay's tap-to-read on a group notification produced
@@ -17,7 +17,7 @@ final class IntentMessageConversionTests: XCTestCase {
         let group = IntentMessageFixtures.group(2001, title: "Weekend Ride")
         let message = IntentMessageFixtures.message(in: group, author: author, text: "leaving at 9")
 
-        let intentMessage = messageWithTelegramMessage(message)
+        let intentMessage = messageWithPhnogramMessage(message)
 
         XCTAssertNotNil(intentMessage)
         XCTAssertEqual(intentMessage?.sender?.displayName, "Alice")
@@ -31,7 +31,7 @@ final class IntentMessageConversionTests: XCTestCase {
         let group = IntentMessageFixtures.supergroup(3001, title: "Big Group")
         let message = IntentMessageFixtures.message(in: group, author: author)
 
-        let intentMessage = messageWithTelegramMessage(message)
+        let intentMessage = messageWithPhnogramMessage(message)
 
         XCTAssertEqual(intentMessage?.sender?.displayName, "Alice")
         XCTAssertEqual(intentMessage?.groupName?.spokenPhrase, "Big Group")
@@ -41,7 +41,7 @@ final class IntentMessageConversionTests: XCTestCase {
         let group = IntentMessageFixtures.supergroup(3001, title: "Big Group")
         let message = IntentMessageFixtures.message(in: group, author: group, text: "pinned rules")
 
-        let intentMessage = messageWithTelegramMessage(message)
+        let intentMessage = messageWithPhnogramMessage(message)
 
         XCTAssertNotNil(intentMessage)
         XCTAssertEqual(intentMessage?.sender?.displayName, "Big Group")
@@ -52,7 +52,7 @@ final class IntentMessageConversionTests: XCTestCase {
         let channel = IntentMessageFixtures.broadcastChannel(4001, title: "Daily News")
         let message = IntentMessageFixtures.message(in: channel, author: channel, text: "headline")
 
-        let intentMessage = messageWithTelegramMessage(message)
+        let intentMessage = messageWithPhnogramMessage(message)
 
         XCTAssertNotNil(intentMessage)
         XCTAssertEqual(intentMessage?.sender?.displayName, "Daily News")
@@ -65,7 +65,7 @@ final class IntentMessageConversionTests: XCTestCase {
         let author = IntentMessageFixtures.user(1001, firstName: "Alice", phone: "15551234567")
         let message = IntentMessageFixtures.message(in: author, author: author)
 
-        let intentMessage = messageWithTelegramMessage(message)
+        let intentMessage = messageWithPhnogramMessage(message)
 
         XCTAssertEqual(intentMessage?.sender?.displayName, "Alice")
         XCTAssertNil(intentMessage?.groupName)
@@ -77,7 +77,7 @@ final class IntentMessageConversionTests: XCTestCase {
         let author = IntentMessageFixtures.user(1001, firstName: "Alice", phone: "15551234567")
         let message = IntentMessageFixtures.message(in: author, author: author)
 
-        let sender = messageWithTelegramMessage(message)?.sender
+        let sender = messageWithPhnogramMessage(message)?.sender
         let recipient = personWithUser(stableId: "tg\(author.id.toInt64())", user: author)
 
         XCTAssertEqual(sender?.personHandle?.value, recipient.personHandle?.value)
@@ -90,7 +90,7 @@ final class IntentMessageConversionTests: XCTestCase {
         let service = IntentMessageFixtures.user(777000, firstName: "Phnogram")
         let message = IntentMessageFixtures.message(in: service, author: service, text: "Login code: 12345")
 
-        XCTAssertNil(messageWithTelegramMessage(message))
+        XCTAssertNil(messageWithPhnogramMessage(message))
     }
 
     func testUnreadSearchCoversUsersGroupsAndChannelsButNotSecretChats() {

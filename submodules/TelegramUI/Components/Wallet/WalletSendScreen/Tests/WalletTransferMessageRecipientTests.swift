@@ -8,7 +8,7 @@ final class WalletTransferMessageRecipientTests: XCTestCase {
     private let address = "EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c"
 
     private func user(_ id: Int64, firstName: String? = "User", botInfo: BotUserInfo? = nil, flags: UserInfoFlags = []) -> EnginePeer {
-        return EnginePeer(TelegramUser(id: EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: EnginePeer.Id.Id._internalFromInt64Value(id)), accessHash: nil, firstName: firstName, lastName: nil, username: nil, phone: nil, photo: [], botInfo: botInfo, restrictionInfo: nil, flags: flags, emojiStatus: nil, usernames: [], storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, subscriberCount: nil, verificationIconFileId: nil))
+        return EnginePeer(PhnogramUser(id: EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: EnginePeer.Id.Id._internalFromInt64Value(id)), accessHash: nil, firstName: firstName, lastName: nil, username: nil, phone: nil, photo: [], botInfo: botInfo, restrictionInfo: nil, flags: flags, emojiStatus: nil, usernames: [], storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, subscriberCount: nil, verificationIconFileId: nil))
     }
 
     private var normalizedAddress: String {
@@ -29,16 +29,16 @@ final class WalletTransferMessageRecipientTests: XCTestCase {
         XCTAssertEqual(walletTransferMessageRecipient(chatPeer: peer, accountPeerId: self.accountPeerId, peerAddress: ""), .peer(peer))
     }
 
-    func testIncomingTransferInTelegramNotificationsTargetsTheSenderAddress() {
+    func testIncomingTransferInPhnogramNotificationsTargetsTheSenderAddress() {
         XCTAssertEqual(walletTransferMessageRecipient(chatPeer: self.user(777000), accountPeerId: self.accountPeerId, peerAddress: self.address), .address(self.normalizedAddress))
     }
 
-    func testTransferInTelegramNotificationsWithoutAddressHasNoRecipient() {
+    func testTransferInPhnogramNotificationsWithoutAddressHasNoRecipient() {
         XCTAssertNil(walletTransferMessageRecipient(chatPeer: self.user(777000), accountPeerId: self.accountPeerId, peerAddress: ""))
         XCTAssertNil(walletTransferMessageRecipient(chatPeer: self.user(777000), accountPeerId: self.accountPeerId, peerAddress: "  \n"))
     }
 
-    func testTransferInTelegramNotificationsWithAnAddressThatDoesNotParseHasNoRecipient() {
+    func testTransferInPhnogramNotificationsWithAnAddressThatDoesNotParseHasNoRecipient() {
         XCTAssertNil(walletTransferMessageRecipient(chatPeer: self.user(777000), accountPeerId: self.accountPeerId, peerAddress: "not an address"))
         XCTAssertNil(walletTransferMessageRecipient(chatPeer: self.user(777000), accountPeerId: self.accountPeerId, peerAddress: String(self.address.dropLast())))
     }
@@ -64,7 +64,7 @@ final class WalletTransferMessageRecipientTests: XCTestCase {
     }
 
     func testTransferInAGroupHasNoRecipient() {
-        let group = EnginePeer(TelegramGroup(id: EnginePeer.Id(namespace: Namespaces.Peer.CloudGroup, id: EnginePeer.Id.Id._internalFromInt64Value(6)), title: "Group", photo: [], participantCount: 2, role: .member, membership: .Member, flags: [], defaultBannedRights: nil, migrationReference: nil, creationDate: 0, version: 0))
+        let group = EnginePeer(PhnogramGroup(id: EnginePeer.Id(namespace: Namespaces.Peer.CloudGroup, id: EnginePeer.Id.Id._internalFromInt64Value(6)), title: "Group", photo: [], participantCount: 2, role: .member, membership: .Member, flags: [], defaultBannedRights: nil, migrationReference: nil, creationDate: 0, version: 0))
         XCTAssertNil(walletTransferMessageRecipient(chatPeer: group, accountPeerId: self.accountPeerId, peerAddress: self.address))
     }
 

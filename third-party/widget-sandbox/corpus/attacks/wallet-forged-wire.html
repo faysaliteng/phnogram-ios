@@ -4,7 +4,7 @@
      client, no wallet window opens. -->
 <div class="widget"><button id="go">tap</button><p id="log"></p></div>
 <script>
-var T = TelegramWidget, stringify = JSON.stringify, mode = '';
+var T = PhnogramWidget, stringify = JSON.stringify, mode = '';
 var M = { address: 'EQ' + '9'.repeat(46), amount: '1' };
 JSON.stringify = function (v) {
   if (Array.isArray(v) && v[0] === 'wallet') {

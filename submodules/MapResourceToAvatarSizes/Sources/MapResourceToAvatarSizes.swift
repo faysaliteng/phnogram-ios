@@ -4,7 +4,7 @@ import SwiftSignalKit
 import TelegramCore
 import Display
 
-public func mapResourceToAvatarSizes(engine: TelegramEngine, resource: EngineMediaResource, representations: [TelegramMediaImageRepresentation]) -> Signal<[Int: Data], NoError> {
+public func mapResourceToAvatarSizes(engine: PhnogramEngine, resource: EngineMediaResource, representations: [PhnogramMediaImageRepresentation]) -> Signal<[Int: Data], NoError> {
     return engine.resources.data(id: resource.id)
     |> take(1)
     |> map { data -> [Int: Data] in

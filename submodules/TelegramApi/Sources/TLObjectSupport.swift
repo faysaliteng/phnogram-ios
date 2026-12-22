@@ -110,7 +110,7 @@ func tlDescriptionFields(_ object: TLObject) -> (String, [(String, ConstructorPa
 
 private let tlEngineInstalled: Void = {
     TLSetUnknownConstructorHandler { constructorId in
-        telegramApiLog("Type constructor \(String(UInt32(bitPattern: constructorId), radix: 16, uppercase: false)) not found")
+        phnogramApiLog("Type constructor \(String(UInt32(bitPattern: constructorId), radix: 16, uppercase: false)) not found")
     }
 }()
 

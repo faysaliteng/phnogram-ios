@@ -4,16 +4,16 @@ internal import TelegramApi
 import MtProtoKit
 import Foundation
 
-public final class TelegramKeyPair: Equatable {
+public final class PhnogramKeyPair: Equatable {
     public let id: Int64
-    public let publicKey: TelegramPublicKey
+    public let publicKey: PhnogramPublicKey
     
-    public init(id: Int64, publicKey: TelegramPublicKey) {
+    public init(id: Int64, publicKey: PhnogramPublicKey) {
         self.id = id
         self.publicKey = publicKey
     }
     
-    public static func ==(lhs: TelegramKeyPair, rhs: TelegramKeyPair) -> Bool {
+    public static func ==(lhs: PhnogramKeyPair, rhs: PhnogramKeyPair) -> Bool {
         if lhs.id != rhs.id {
             return false
         }
@@ -24,18 +24,18 @@ public final class TelegramKeyPair: Equatable {
     }
 }
 
-public final class TelegramPublicKey: Equatable {
+public final class PhnogramPublicKey: Equatable {
     let value: Int256
     
     init(value: Int256) {
         self.value = value
     }
     
-    public static func ==(lhs: TelegramPublicKey, rhs: TelegramPublicKey) -> Bool {
+    public static func ==(lhs: PhnogramPublicKey, rhs: PhnogramPublicKey) -> Bool {
         return lhs.value == rhs.value
     }
 }
-public extension TelegramPublicKey {
+public extension PhnogramPublicKey {
     convenience init?(data: Data) {
         guard data.count == 32 else {
             return nil
@@ -78,9 +78,9 @@ public extension TelegramPublicKey {
     }
 }
 
-public protocol TelegramE2EEncryptionProvider: AnyObject {
-    func generateKeyPair() -> TelegramKeyPair?
-    func generateCallZeroBlock(keyPair: TelegramKeyPair, userId: Int64) -> Data?
+public protocol PhnogramE2EEncryptionProvider: AnyObject {
+    func generateKeyPair() -> PhnogramKeyPair?
+    func generateCallZeroBlock(keyPair: PhnogramKeyPair, userId: Int64) -> Data?
 }
 
 public struct GroupCallInfo: Equatable {
@@ -643,10 +643,10 @@ public struct JoinGroupCallResult {
 }
 
 public class JoinGroupCallE2E {
-    public let publicKey: TelegramPublicKey
+    public let publicKey: PhnogramPublicKey
     public let block: Data
     
-    public init(publicKey: TelegramPublicKey, block: Data) {
+    public init(publicKey: PhnogramPublicKey, block: Data) {
         self.publicKey = publicKey
         self.block = block
     }
@@ -770,9 +770,9 @@ func _internal_joinGroupCall(account: Account, peerId: PeerId?, joinAs: PeerId?,
                 |> mapToSignal { peerAdminIds, peer, participantsState -> Signal<JoinGroupCallResult, InternalJoinError> in
                     var state = participantsState
                     if let peer {
-                        if let channel = peer as? TelegramChannel {
+                        if let channel = peer as? PhnogramChannel {
                             state.isCreator = channel.flags.contains(.isCreator)
-                        } else if let group = peer as? TelegramGroup {
+                        } else if let group = peer as? PhnogramGroup {
                             if case .creator = group.role {
                                 state.isCreator = true
                             } else {
@@ -832,7 +832,7 @@ func _internal_joinGroupCall(account: Account, peerId: PeerId?, joinAs: PeerId?,
                     state.sortAscending = parsedCall.sortAscending
                     
                     state.adminIds = Set(peerAdminIds)
-                    if isStream, let channel = peer as? TelegramChannel, channel.hasPermission(.manageCalls) {
+                    if isStream, let channel = peer as? PhnogramChannel, channel.hasPermission(.manageCalls) {
                         state.adminIds.insert(account.peerId)
                     }
                     
@@ -1147,7 +1147,7 @@ func _internal_stopGroupCall(account: Account, peerId: PeerId?, callId: Int64, a
                         return cachedData
                     }
                 })
-                if var peer = transaction.getPeer(peerId) as? TelegramChannel {
+                if var peer = transaction.getPeer(peerId) as? PhnogramChannel {
                     var flags = peer.flags
                     flags.remove(.hasVoiceChat)
                     flags.remove(.hasActiveVoiceChat)
@@ -1156,7 +1156,7 @@ func _internal_stopGroupCall(account: Account, peerId: PeerId?, callId: Int64, a
                         return updated
                     })
                 }
-                if var peer = transaction.getPeer(peerId) as? TelegramGroup {
+                if var peer = transaction.getPeer(peerId) as? PhnogramGroup {
                     var flags = peer.flags
                     flags.remove(.hasVoiceChat)
                     flags.remove(.hasActiveVoiceChat)
@@ -2932,7 +2932,7 @@ func _internal_groupCallDisplayAsAvailablePeers(accountPeerId: PeerId, network: 
                     var subscribers: [PeerId: Int32] = [:]
                     let parsedPeers = AccumulatedPeers(transaction: transaction, chats: chats, users: users)
                     for chat in chats {
-                        if let groupOrChannel = parseTelegramGroupOrChannel(chat: chat) {
+                        if let groupOrChannel = parsePhnogramGroupOrChannel(chat: chat) {
                             switch chat {
                             case let .channel(channelData):
                                 let participantsCount = channelData.participantsCount
@@ -3477,7 +3477,7 @@ func _internal_refreshInlineGroupCall(account: Account, messageId: MessageId) ->
                 var updatedMedia = currentMessage.media
 
                 for i in 0 ..< updatedMedia.count {
-                    if let action = updatedMedia[i] as? TelegramMediaAction, case let .conferenceCall(conferenceCall) = action.action {
+                    if let action = updatedMedia[i] as? PhnogramMediaAction, case let .conferenceCall(conferenceCall) = action.action {
                         let otherParticipants: [PeerId] = conferenceCall.otherParticipants
                         var duration: Int32? = conferenceCall.duration
                         if let result {
@@ -3486,7 +3486,7 @@ func _internal_refreshInlineGroupCall(account: Account, messageId: MessageId) ->
                             duration = nil
                         }
                         
-                        updatedMedia[i] = TelegramMediaAction(action: .conferenceCall(TelegramMediaActionType.ConferenceCall(
+                        updatedMedia[i] = PhnogramMediaAction(action: .conferenceCall(PhnogramMediaActionType.ConferenceCall(
                             callId: conferenceCall.callId,
                             duration: duration,
                             flags: conferenceCall.flags,

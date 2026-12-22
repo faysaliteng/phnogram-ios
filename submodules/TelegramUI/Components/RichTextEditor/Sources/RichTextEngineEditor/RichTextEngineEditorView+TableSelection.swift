@@ -69,7 +69,7 @@ extension RichTextEngineEditorView {
     /// A code block's BODY is excluded for every inline format (composer harness p20,
     /// `HarnessSendPathCodeFormattingTests`). A code block is plain text in this editor, because it
     /// is plain text everywhere it goes: a message of paragraphs, quotes and code is sent as text
-    /// + entities, where a code block is a `Pre` entity and a Telegram `Pre` / `Code` entity can
+    /// + entities, where a code block is a `Pre` entity and a Phnogram `Pre` / `Code` entity can
     /// contain no other entity (the Bot API's nesting rule; the shared decoder reads a code region
     /// back as ONE plain run), and the legacy composer's model holds code as plain text too. A Bold
     /// or a link applied inside code was drawn and kept in the model, then dropped by the send — and

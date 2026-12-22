@@ -7,7 +7,7 @@ import RichTextEditorUIKit
 
 /// Builders for content that reaches the composer only when EDITING a rich message (media with
 /// captions, formulas, button rows, inline pills, mentions, dates, custom emoji), which the composer
-/// cannot author itself. Assets never load offline: a medium is an id-only `TelegramMediaImage` and a
+/// cannot author itself. Assets never load offline: a medium is an id-only `PhnogramMediaImage` and a
 /// custom emoji's file carries no data, so these exercise the editing logic, not the pixels.
 ///
 /// `installFormulaRenderer` stands in for the chat's `chatInputFormulaRenderResult` (TelegramUI,
@@ -24,12 +24,12 @@ enum HarnessEdited {
         return .paragraph(ChatInputParagraph(style: .body, list: nil, runs: runs))
     }
 
-    static func image(_ id: Int64) -> TelegramMediaImage {
-        return TelegramMediaImage(imageId: EngineMedia.Id(namespace: 0, id: id), representations: [], immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [])
+    static func image(_ id: Int64) -> PhnogramMediaImage {
+        return PhnogramMediaImage(imageId: EngineMedia.Id(namespace: 0, id: id), representations: [], immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [])
     }
 
-    static func audioFile(_ id: Int64) -> TelegramMediaFile {
-        return TelegramMediaFile(fileId: EngineMedia.Id(namespace: 0, id: id), partialReference: nil, resource: EmptyMediaResource(), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "audio/mpeg", size: nil, attributes: [.Audio(isVoice: false, duration: 10, title: "Song", performer: "Band", waveform: nil)], alternativeRepresentations: [])
+    static func audioFile(_ id: Int64) -> PhnogramMediaFile {
+        return PhnogramMediaFile(fileId: EngineMedia.Id(namespace: 0, id: id), partialReference: nil, resource: EmptyMediaResource(), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "audio/mpeg", size: nil, attributes: [.Audio(isVoice: false, duration: 10, title: "Song", performer: "Band", waveform: nil)], alternativeRepresentations: [])
     }
 
     static func media(_ id: Int64 = 1, caption: String) -> ChatInputBlock {
@@ -68,8 +68,8 @@ enum HarnessEdited {
         return self.run(text) { $0.entity = .url(url) }
     }
 
-    static func emojiFile(_ id: Int64) -> TelegramMediaFile {
-        return TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: id), partialReference: nil, resource: EmptyMediaResource(), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "application/x-tgsticker", size: nil, attributes: [], alternativeRepresentations: [])
+    static func emojiFile(_ id: Int64) -> PhnogramMediaFile {
+        return PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: id), partialReference: nil, resource: EmptyMediaResource(), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "application/x-tgsticker", size: nil, attributes: [], alternativeRepresentations: [])
     }
 
     /// A custom emoji as an edited message delivers it: its alt emoji as the run text.

@@ -143,7 +143,7 @@ final class RecentEditTests: StateSyncTestCase {
             StateSyncApi.privateMessage(id: 5, peerUserId: 500, fromUserId: 500, date: self.baseDate + 5, text: "original")
         ], users: [StateSyncApi.user(id: 500, firstName: "From the follow-up")]))))
         self.fixture.eventually {
-            return (self.fixture.peer(peerId) as? TelegramUser)?.firstName == "From the follow-up"
+            return (self.fixture.peer(peerId) as? PhnogramUser)?.firstName == "From the follow-up"
         }
 
         XCTAssertEqual(self.fixture.message(self.messageId(peerId, 5))?.text, "edited", "the follow-up's older answer undid an edit made while it was in flight")

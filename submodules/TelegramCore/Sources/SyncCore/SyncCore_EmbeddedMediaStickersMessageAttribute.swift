@@ -2,9 +2,9 @@ import Foundation
 import Postbox
 
 public class EmbeddedMediaStickersMessageAttribute: MessageAttribute {
-    public let files: [TelegramMediaFile]
+    public let files: [PhnogramMediaFile]
     
-    public init(files: [TelegramMediaFile]) {
+    public init(files: [PhnogramMediaFile]) {
         self.files = files
     }
     

@@ -44,7 +44,7 @@ private func entryId(peerId: EnginePeer.Id?) -> ItemCacheEntryId {
 
 func _internal_requestRecommendedBots(account: Account, peerId: EnginePeer.Id, forceUpdate: Bool) -> Signal<Never, NoError> {
     return account.postbox.transaction { transaction -> (Peer?, Bool) in
-        guard let user = transaction.getPeer(peerId) as? TelegramUser, let _ = user.botInfo else {
+        guard let user = transaction.getPeer(peerId) as? PhnogramUser, let _ = user.botInfo else {
             return (nil, false)
         }
         if let entry = transaction.retrieveItemCacheEntry(id: entryId(peerId: peerId))?.get(CachedRecommendedBots.self), !entry.peerIds.isEmpty && !forceUpdate {
@@ -75,7 +75,7 @@ func _internal_requestRecommendedBots(account: Account, peerId: EnginePeer.Id, f
                 parsedPeers = AccumulatedPeers(users: users)
                 updatePeers(transaction: transaction, accountPeerId: account.peerId, peers: parsedPeers)
                 
-                let peers = users.map { EnginePeer(TelegramUser(user: $0)) }
+                let peers = users.map { EnginePeer(PhnogramUser(user: $0)) }
                 if let entry = CodableEntry(CachedRecommendedBots(peerIds: peers.map(\.id), count: count, timestamp: Int32(Date().timeIntervalSince1970))) {
                     transaction.putItemCacheEntry(id: entryId(peerId: peerId), entry: entry)
                 }

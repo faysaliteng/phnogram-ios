@@ -205,7 +205,7 @@ extension DocumentCanvasView {
     ///
     /// `style(from:)` above answers for every dictionary, because its caller (`nativeReplace`) is
     /// already inside a delivery and every attributed sub-run of that delivery IS a marker — so
-    /// "anything else" legitimately means `.grammar` there. `TelegramAnnotationInputClient`'s
+    /// "anything else" legitimately means `.grammar` there. `PhnogramAnnotationInputClient`'s
     /// callers are not inside a delivery: they receive an arbitrary key/value or an arbitrary
     /// rendering-attribute dictionary from the kernel's layout controller and must be able to say
     /// **"this is not a marker"**, which `style(from:)` cannot express. Hence a second, narrower
@@ -226,7 +226,7 @@ extension DocumentCanvasView {
     }
 
     /// The `NSAttributedString.Key` names `markerStyle(fromAttributes:)` recognises. Used by
-    /// `TelegramAnnotationInputClient.removeRenderingAttributes` so removal is symmetric with
+    /// `PhnogramAnnotationInputClient.removeRenderingAttributes` so removal is symmetric with
     /// addition — the asymmetry deviation D-F4 of `task-G2-report.md` records.
     static var markerAttributeKeys: Set<NSAttributedString.Key> {
         [displayStyleKey, alternativesKey, .underlineStyle, .underlineColor]

@@ -8,7 +8,7 @@ import UIKit
 /// **Deliberate divergence from upstream InputDec (recorded in `DIVERGENCES.md`, entry 10).**
 /// Upstream InputDec routes `cut:`/`copy:`/`paste:` straight into the real private
 /// `UITextInputController` (`-cut:`/`-copy:`/`-paste:` on `IDUIKitInputControllerCapability
-/// .activeController`), which would let the private controller mutate Telegram's document directly
+/// .activeController`), which would let the private controller mutate Phnogram's document directly
 /// — forbidden by this seam's own architecture (every mutation goes through
 /// `RichTextInputDocumentClient.prepareMutation`/`commitPreparedMutation`, never a side channel).
 /// So `performCommand(_:sender:)` below routes every command through `RichTextInputCommandClient
@@ -62,7 +62,7 @@ extension IDTextEditorBackend {
     ///    counterpart is this task's own `test_allowsPasteFalse_makesCanPerformPasteFalse`).
     /// 2. `commandClientAllows` — `RichTextInputCommandClient.canPerform(_:sender:)`, the policy OF
     ///    RECORD for every command (clipboard availability, selection bounds, undo/redo stack state —
-    ///    whatever the real Telegram client decides).
+    ///    whatever the real Phnogram client decides).
     /// 3. `kernelPasteAvailability()` — the kernel's OWN opinion, consulted ONLY for `.paste` and ONLY
     ///    once the first two already said yes. The closure shape (not a plain `Bool?` parameter) is
     ///    what makes the "never asked when the client already said no" guarantee OBSERVABLE rather than
@@ -148,7 +148,7 @@ extension IDTextEditorBackend {
     // `super.become/resignFirstResponder()` even runs (`canBecomeFirstResponder`/
     // `canResignFirstResponder` — the ONLY place `RichTextInputLifecycleClient
     // .backendWillBeginEditing()`/`.backendShouldEndEditing()` are consulted anywhere in this
-    // package; grepped, both are DECLARED on the protocol and DEFINED on `TelegramLifecycleInputClient`
+    // package; grepped, both are DECLARED on the protocol and DEFINED on `PhnogramLifecycleInputClient`
     // — unconditionally `true`, "no veto hook exists today" — but never CALLED before this task, by
     // either backend), the six `hostWill…`/`hostDid…`/`hostDidFail…` brackets `DocumentCanvasView`'s
     // shared `becomeFirstResponder()`/`resignFirstResponder()` overrides already call around `super`
@@ -264,7 +264,7 @@ extension IDTextEditorBackend {
     /// The member exists for `IDUpstreamInputBackend`, the adapter over the REAL ported engine,
     /// whose editing surface is a separate `IDBlockTextView` inside the host — see the contract's own
     /// note at `RichTextInputBackend.acquireFirstResponder()`. **This reconstruction is not that**:
-    /// it drives the vendored behavior kernel from Telegram's own canvas, which is precisely the 16
+    /// it drives the vendored behavior kernel from Phnogram's own canvas, which is precisely the 16
     /// of 80 host obligations the port exists to stop reconstructing.
     func acquireFirstResponder() -> RichTextInputResponderTransition { .hostOwnsTheRole }
 

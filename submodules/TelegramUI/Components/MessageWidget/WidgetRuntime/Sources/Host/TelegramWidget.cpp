@@ -56,9 +56,9 @@ bool refusedInPreview(JSContext* ctx, std::string_view method) {
     return true;
 }
 
-// TelegramWidget
+// PhnogramWidget
 
-TelegramWidget::TelegramWidget(JSContext* ctx)
+PhnogramWidget::PhnogramWidget(JSContext* ctx)
     : m_requests(JSAllocator<PendingRequest>(JS_GetRuntime(ctx))), m_themeChanged(JSAllocator<HeldCallback>(JS_GetRuntime(ctx))),
       m_activated(JSAllocator<HeldCallback>(JS_GetRuntime(ctx))),
       m_deactivated(JSAllocator<HeldCallback>(JS_GetRuntime(ctx))),
@@ -68,28 +68,28 @@ TelegramWidget::TelegramWidget(JSContext* ctx)
 
 namespace {
 
-std::optional<TelegramWidget::Event> eventNamed(JSContext* ctx, const std::optional<Value>& type) {
+std::optional<PhnogramWidget::Event> eventNamed(JSContext* ctx, const std::optional<Value>& type) {
     if (!type || !JS_IsString(type->get())) {
         return std::nullopt;
     }
     const String name = String::adopt(ctx, JS_DupValue(ctx, type->get()));
     if (name.equalsASCII("themeChanged")) {
-        return TelegramWidget::Event::ThemeChanged;
+        return PhnogramWidget::Event::ThemeChanged;
     }
     if (name.equalsASCII("activated")) {
-        return TelegramWidget::Event::Activated;
+        return PhnogramWidget::Event::Activated;
     }
     if (name.equalsASCII("deactivated")) {
-        return TelegramWidget::Event::Deactivated;
+        return PhnogramWidget::Event::Deactivated;
     }
     if (name.equalsASCII("chatDataChanged")) {
-        return TelegramWidget::Event::ChatDataChanged;
+        return PhnogramWidget::Event::ChatDataChanged;
     }
     if (name.equalsASCII("publicDataChanged")) {
-        return TelegramWidget::Event::PublicDataChanged;
+        return PhnogramWidget::Event::PublicDataChanged;
     }
     if (name.equalsASCII("contentSafeAreaChanged")) {
-        return TelegramWidget::Event::ContentSafeAreaChanged;
+        return PhnogramWidget::Event::ContentSafeAreaChanged;
     }
     return std::nullopt;
 }
@@ -103,7 +103,7 @@ std::optional<String> optionalString(JSContext* ctx, const std::optional<std::st
 
 } // namespace
 
-bool TelegramWidget::isProfileAtLeast(JSContext*, std::optional<Value> n) {
+bool PhnogramWidget::isProfileAtLeast(JSContext*, std::optional<Value> n) {
     if (!n || !JS_IsNumber(n->get())) {
         return false;
     }
@@ -112,11 +112,11 @@ bool TelegramWidget::isProfileAtLeast(JSContext*, std::optional<Value> n) {
     return double(profile::kVersion) >= value;
 }
 
-String TelegramWidget::colorScheme(JSContext* ctx) {
+String PhnogramWidget::colorScheme(JSContext* ctx) {
     return String::fromUTF8(ctx, HostState::of(ctx).theme() == Theme::Dark ? "dark" : "light");
 }
 
-Value TelegramWidget::themeParams(JSContext* ctx) {
+Value PhnogramWidget::themeParams(JSContext* ctx) {
     const HostState& state = HostState::of(ctx);
     if (m_themeParams.isUndefined() || m_themeParamsGeneration != state.themeGeneration()) {
         Value object = Value::adopt(ctx, JS_NewObject(ctx));
@@ -140,31 +140,31 @@ Value TelegramWidget::themeParams(JSContext* ctx) {
     return Value::dup(ctx, m_themeParams.value);
 }
 
-bool TelegramWidget::isActive(JSContext* ctx) {
+bool PhnogramWidget::isActive(JSContext* ctx) {
     return !DOMState::of(ctx).document().isHidden();
 }
 
-std::optional<String> TelegramWidget::chatData(JSContext* ctx) {
+std::optional<String> PhnogramWidget::chatData(JSContext* ctx) {
     return optionalString(ctx, HostState::of(ctx).chatData());
 }
 
-std::optional<String> TelegramWidget::publicData(JSContext* ctx) {
+std::optional<String> PhnogramWidget::publicData(JSContext* ctx) {
     return optionalString(ctx, HostState::of(ctx).publicData());
 }
 
-bool TelegramWidget::isForward(JSContext* ctx) {
+bool PhnogramWidget::isForward(JSContext* ctx) {
     return HostState::of(ctx).widgetContext().isForward;
 }
 
-std::optional<String> TelegramWidget::chatType(JSContext* ctx) {
+std::optional<String> PhnogramWidget::chatType(JSContext* ctx) {
     return optionalString(ctx, HostState::of(ctx).widgetContext().chatType);
 }
 
-bool TelegramWidget::isPreview(JSContext* ctx) {
+bool PhnogramWidget::isPreview(JSContext* ctx) {
     return HostState::of(ctx).isPreview();
 }
 
-Value TelegramWidget::viewer(JSContext* ctx) {
+Value PhnogramWidget::viewer(JSContext* ctx) {
     const HostState& state = HostState::of(ctx);
     const std::optional<twidget::WidgetViewer>& viewer = state.widgetContext().viewer;
     if (!viewer) {
@@ -244,7 +244,7 @@ std::optional<std::string_view> requestErrorText(std::string_view key) {
         return "a preview (an inline result not sent yet) cannot ask the bot";
     }
     if (key == "no-wallet") {
-        return "the client has no wallet for this user (TelegramWidget.wallet is null)";
+        return "the client has no wallet for this user (PhnogramWidget.wallet is null)";
     }
     if (key == "disabled") {
         return "requests are off for this message (the bot did not allow them here)";
@@ -345,10 +345,10 @@ JSValue walletMethod(JSContext* ctx, JSValueConst, int argc, JSValueConst* argv,
     return glue(ctx, [&]() -> JSValue {
         const char* name = magic == 1 ? "signData" : "sendTransaction";
         auto argument = [&](int i) {
-            return argc > i && !JS_IsUndefined(argv[i]) ? std::optional<Value>(convert<Value>(ctx, argv[i], ArgInfo{"TelegramWidget.wallet", name, i}))
+            return argc > i && !JS_IsUndefined(argv[i]) ? std::optional<Value>(convert<Value>(ctx, argv[i], ArgInfo{"PhnogramWidget.wallet", name, i}))
                                                          : std::optional<Value>();
         };
-        return toJS(ctx, HostState::of(ctx).window().TelegramWidget(ctx)->walletCall(ctx, magic == 1, argument(0), argument(1)));
+        return toJS(ctx, HostState::of(ctx).window().PhnogramWidget(ctx)->walletCall(ctx, magic == 1, argument(0), argument(1)));
     });
 }
 
@@ -368,7 +368,7 @@ std::optional<std::string> boundedUTF8(JSContext* ctx, const std::optional<Value
 
 } // namespace
 
-TelegramWidget::PendingRequest* TelegramWidget::pendingRequest(int64_t id) {
+PhnogramWidget::PendingRequest* PhnogramWidget::pendingRequest(int64_t id) {
     for (PendingRequest& request : m_requests) {
         if (request.id == id) {
             return &request;
@@ -377,7 +377,7 @@ TelegramWidget::PendingRequest* TelegramWidget::pendingRequest(int64_t id) {
     return nullptr;
 }
 
-void TelegramWidget::removeRequest(JSRuntime* rt, int64_t id) {
+void PhnogramWidget::removeRequest(JSRuntime* rt, int64_t id) {
     for (size_t i = 0; i < m_requests.size(); i++) {
         if (m_requests[i].id == id) {
             m_requests[i].slot.clear(rt);
@@ -387,13 +387,13 @@ void TelegramWidget::removeRequest(JSRuntime* rt, int64_t id) {
     }
 }
 
-Value TelegramWidget::request(JSContext* ctx, std::optional<Value> data, std::optional<Value> options) {
+Value PhnogramWidget::request(JSContext* ctx, std::optional<Value> data, std::optional<Value> options) {
     std::optional<std::string> checked = boundedUTF8(ctx, data, size_t(twidget::sdk::MAX_REQUEST_DATA_BYTES));
     if (checked) {
         checked = twidget::sdk::checkRequestData(*checked);
     }
     if (!checked) {
-        throw TypeError{"TelegramWidget.request: data must be a string of 1–64 bytes (UTF-8)"};
+        throw TypeError{"PhnogramWidget.request: data must be a string of 1–64 bytes (UTF-8)"};
     }
     // v0.5.0 (§2.18): the options, after the data, as the shim checks them.
     bool withWallet = false;
@@ -401,7 +401,7 @@ Value TelegramWidget::request(JSContext* ctx, std::optional<Value> data, std::op
         const std::optional<twidget::Json> json = walletArgumentJson(ctx, options->get());
         const std::optional<bool> wallet = json ? twidget::sdk::checkRequestOptions(*json) : std::nullopt;
         if (!wallet) {
-            throw TypeError{"TelegramWidget.request: options must be an object with at most `wallet` (a boolean)"};
+            throw TypeError{"PhnogramWidget.request: options must be an object with at most `wallet` (a boolean)"};
         }
         withWallet = *wallet;
     }
@@ -452,7 +452,7 @@ Value TelegramWidget::request(JSContext* ctx, std::optional<Value> data, std::op
     return promise;
 }
 
-Value TelegramWidget::wallet(JSContext* ctx) {
+Value PhnogramWidget::wallet(JSContext* ctx) {
     if (!HostState::of(ctx).widgetContext().wallet) {
         return Value::adopt(ctx, JS_NULL);
     }
@@ -470,21 +470,21 @@ Value TelegramWidget::wallet(JSContext* ctx) {
     return Value::dup(ctx, m_wallet.value);
 }
 
-Value TelegramWidget::walletCall(JSContext* ctx, bool signData, std::optional<Value> argument, std::optional<Value> data) {
+Value PhnogramWidget::walletCall(JSContext* ctx, bool signData, std::optional<Value> argument, std::optional<Value> data) {
     const std::string method = signData ? "signData" : "sendTransaction";
     const std::optional<twidget::Json> json = argument ? walletArgumentJson(ctx, argument->get()) : std::nullopt;
     twidget::Json checkedArgument;
     if (signData) {
         const std::optional<twidget::SignDataPayload> payload = json ? twidget::sdk::checkSignDataPayload(*json) : std::nullopt;
         if (!payload) {
-            throw TypeError{"TelegramWidget.wallet.signData: expected TON Connect's payload: { type: 'text', text } (at most 4096 bytes), "
+            throw TypeError{"PhnogramWidget.wallet.signData: expected TON Connect's payload: { type: 'text', text } (at most 4096 bytes), "
                             "{ type: 'binary', bytes } or { type: 'cell', schema, cell } (base64 of at most 4096 characters); no domain"};
         }
         checkedArgument = payload->toJson();
     } else {
         const std::optional<twidget::WalletTransaction> transaction = json ? twidget::sdk::checkWalletTransaction(*json) : std::nullopt;
         if (!transaction) {
-            throw TypeError{"TelegramWidget.wallet.sendTransaction: expected TON Connect's transaction: { valid_until?, network?, from?, messages: "
+            throw TypeError{"PhnogramWidget.wallet.sendTransaction: expected TON Connect's transaction: { valid_until?, network?, from?, messages: "
                             "[{ address, amount, payload?, stateInit? }] }, 1 to 255 messages, user-friendly addresses, amounts as decimal strings of "
                             "nanotons, payloads in base64 (at most 8192 characters each, 65536 together)"};
         }
@@ -495,7 +495,7 @@ Value TelegramWidget::walletCall(JSContext* ctx, bool signData, std::optional<Va
         label = twidget::sdk::checkRequestData(*label);
     }
     if (!label) {
-        throw TypeError{"TelegramWidget.wallet." + method + ": data must be a string of 1–64 bytes (UTF-8)"};
+        throw TypeError{"PhnogramWidget.wallet." + method + ": data must be a string of 1–64 bytes (UTF-8)"};
     }
     HostState& host = HostState::of(ctx);
     PendingRequest pending;
@@ -531,7 +531,7 @@ Value TelegramWidget::walletCall(JSContext* ctx, bool signData, std::optional<Va
     return promise;
 }
 
-void TelegramWidget::sendHeldRequest(JSContext* ctx) {
+void PhnogramWidget::sendHeldRequest(JSContext* ctx) {
     for (PendingRequest& request : m_requests) {
         if (!request.held) {
             continue;
@@ -545,7 +545,7 @@ void TelegramWidget::sendHeldRequest(JSContext* ctx) {
     }
 }
 
-void TelegramWidget::settleRequest(JSContext* ctx, int64_t id, const twidget::WidgetRequestOutcome& outcome) {
+void PhnogramWidget::settleRequest(JSContext* ctx, int64_t id, const twidget::WidgetRequestOutcome& outcome) {
     PendingRequest* request = this->pendingRequest(id);
     if (!request || !request->outgoing || request->slot.settled) {
         return;
@@ -586,7 +586,7 @@ void TelegramWidget::settleRequest(JSContext* ctx, int64_t id, const twidget::Wi
     slot.clear(JS_GetRuntime(ctx));
 }
 
-void TelegramWidget::refuseRequest(JSContext* ctx, int64_t id, const std::string& code, const std::string& reason) {
+void PhnogramWidget::refuseRequest(JSContext* ctx, int64_t id, const std::string& code, const std::string& reason) {
     PendingRequest* request = this->pendingRequest(id);
     if (!request || request->outgoing) {
         return;
@@ -595,13 +595,13 @@ void TelegramWidget::refuseRequest(JSContext* ctx, int64_t id, const std::string
     this->removeRequest(JS_GetRuntime(ctx), id);
 }
 
-void TelegramWidget::copyText(JSContext* ctx, std::optional<Value> text) {
+void PhnogramWidget::copyText(JSContext* ctx, std::optional<Value> text) {
     std::optional<std::string> checked = boundedUTF8(ctx, text, size_t(twidget::sdk::MAX_COPY_TEXT_LENGTH) * 3);
     if (checked) {
         checked = twidget::sdk::checkCopyText(*checked);
     }
     if (!checked) {
-        throw TypeError{"TelegramWidget.copyText: text must be a string of 1–256 characters"};
+        throw TypeError{"PhnogramWidget.copyText: text must be a string of 1–256 characters"};
     }
     if (refusedInPreview(ctx, "copyText")) {
         return;
@@ -616,7 +616,7 @@ void TelegramWidget::copyText(JSContext* ctx, std::optional<Value> text) {
     postBridgeCall(ctx, "copyText", {&value});
 }
 
-void TelegramWidget::setWatching(JSContext* ctx, bool on) {
+void PhnogramWidget::setWatching(JSContext* ctx, bool on) {
     if (refusedInPreview(ctx, "watchPublicData")) {
         return;
     }
@@ -629,7 +629,7 @@ void TelegramWidget::setWatching(JSContext* ctx, bool on) {
     postBridgeCall(ctx, "watchPublicData", {&flag});
 }
 
-Value TelegramWidget::contentSafeAreaInset(JSContext* ctx) {
+Value PhnogramWidget::contentSafeAreaInset(JSContext* ctx) {
     const HostState& state = HostState::of(ctx);
     if (m_contentSafeAreaInset.isUndefined() || m_contentSafeAreaGeneration != state.contentSafeAreaGeneration()) {
         // Upstream's ContentSafeArea, its fields in its order.
@@ -655,15 +655,15 @@ Value TelegramWidget::contentSafeAreaInset(JSContext* ctx) {
     return Value::dup(ctx, m_contentSafeAreaInset.value);
 }
 
-void TelegramWidget::watchPublicData(JSContext* ctx) {
+void PhnogramWidget::watchPublicData(JSContext* ctx) {
     this->setWatching(ctx, true);
 }
 
-void TelegramWidget::unwatchPublicData(JSContext* ctx) {
+void PhnogramWidget::unwatchPublicData(JSContext* ctx) {
     this->setWatching(ctx, false);
 }
 
-Vector<HeldCallback>& TelegramWidget::handlersOf(Event event) {
+Vector<HeldCallback>& PhnogramWidget::handlersOf(Event event) {
     switch (event) {
     case Event::ThemeChanged:
         return m_themeChanged;
@@ -691,7 +691,7 @@ void append(JSContext* ctx, Vector<HeldCallback>& list, JSValueConst callback) {
 
 } // namespace
 
-void TelegramWidget::onEvent(JSContext* ctx, std::optional<Value> type, std::optional<Value> handler) {
+void PhnogramWidget::onEvent(JSContext* ctx, std::optional<Value> type, std::optional<Value> handler) {
     const std::optional<Event> event = eventNamed(ctx, type);
     if (!event || !handler || !JS_IsFunction(ctx, handler->get())) {
         return;
@@ -708,7 +708,7 @@ void TelegramWidget::onEvent(JSContext* ctx, std::optional<Value> type, std::opt
     append(ctx, handlers, handler->get());
 }
 
-void TelegramWidget::offEvent(JSContext* ctx, std::optional<Value> type, std::optional<Value> handler) {
+void PhnogramWidget::offEvent(JSContext* ctx, std::optional<Value> type, std::optional<Value> handler) {
     const std::optional<Event> event = eventNamed(ctx, type);
     if (!event || !handler) {
         return;
@@ -723,15 +723,15 @@ void TelegramWidget::offEvent(JSContext* ctx, std::optional<Value> type, std::op
     }
 }
 
-void TelegramWidget::openLink(JSContext* ctx, std::optional<Value> url) {
+void PhnogramWidget::openLink(JSContext* ctx, std::optional<Value> url) {
     openLinkFromWidget(ctx, LinkMethod::OpenLink, url);
 }
 
-void TelegramWidget::openTelegramLink(JSContext* ctx, std::optional<Value> url) {
-    openLinkFromWidget(ctx, LinkMethod::OpenTelegramLink, url);
+void PhnogramWidget::openPhnogramLink(JSContext* ctx, std::optional<Value> url) {
+    openLinkFromWidget(ctx, LinkMethod::OpenPhnogramLink, url);
 }
 
-void TelegramWidget::setResizeAnchor(JSContext* ctx, std::optional<Value> edge) {
+void PhnogramWidget::setResizeAnchor(JSContext* ctx, std::optional<Value> edge) {
     std::optional<std::string> checked;
     if (edge && JS_IsString(edge->get())) {
         // Longer than either edge is neither: only a short prefix is converted.
@@ -742,16 +742,16 @@ void TelegramWidget::setResizeAnchor(JSContext* ctx, std::optional<Value> edge) 
         }
     }
     if (!checked) {
-        throw TypeError{"TelegramWidget.setResizeAnchor: edge must be 'top' or 'bottom'"};
+        throw TypeError{"PhnogramWidget.setResizeAnchor: edge must be 'top' or 'bottom'"};
     }
     HostState::of(ctx).setResizeAnchor(*checked == "bottom" ? ResizeAnchor::Bottom : ResizeAnchor::Top);
 }
 
-void TelegramWidget::ready(JSContext* ctx) {
+void PhnogramWidget::ready(JSContext* ctx) {
     postBridgeCall(ctx, "ready", {});
 }
 
-void TelegramWidget::onTheme(JSContext* ctx, Callback callback) {
+void PhnogramWidget::onTheme(JSContext* ctx, Callback callback) {
     if (m_onTheme.size() >= kMaxHandlersPerEvent) {
         return;
     }
@@ -762,7 +762,7 @@ void TelegramWidget::onTheme(JSContext* ctx, Callback callback) {
     invokeWithReport(ctx, callback.get(), JS_UNDEFINED, 1, argv);
 }
 
-void TelegramWidget::runEvent(JSContext* ctx, Event event) {
+void PhnogramWidget::runEvent(JSContext* ctx, Event event) {
     // A handler may add or remove others: call through copies, made first.
     const Vector<HeldCallback>& handlers = this->handlersOf(event);
     const bool withTheme = event == Event::ThemeChanged;
@@ -786,7 +786,7 @@ void TelegramWidget::runEvent(JSContext* ctx, Event event) {
     }
 }
 
-wr::HapticFeedback* TelegramWidget::HapticFeedback(JSContext* ctx) {
+wr::HapticFeedback* PhnogramWidget::HapticFeedback(JSContext* ctx) {
     if (m_hapticFeedback.isUndefined()) {
         m_hapticFeedback.set(JS_GetRuntime(ctx), create<wr::HapticFeedback>(ctx, idl::kHapticFeedback).release());
     }
@@ -851,7 +851,7 @@ HapticFeedback* HapticFeedback::selectionChanged(JSContext* ctx) {
     return this;
 }
 
-void TelegramWidget::trace(JSRuntime* rt, JS_MarkFunc* mark) const {
+void PhnogramWidget::trace(JSRuntime* rt, JS_MarkFunc* mark) const {
     for (const Vector<HeldCallback>* handlers : {&m_themeChanged, &m_activated, &m_deactivated, &m_chatDataChanged, &m_publicDataChanged, &m_contentSafeAreaChanged, &m_onTheme}) {
         for (const HeldCallback& held : *handlers) {
             held.mark(rt, mark);
@@ -867,7 +867,7 @@ void TelegramWidget::trace(JSRuntime* rt, JS_MarkFunc* mark) const {
     }
 }
 
-void TelegramWidget::dispose(JSRuntime* rt) {
+void PhnogramWidget::dispose(JSRuntime* rt) {
     for (Vector<HeldCallback>* handlers : {&m_themeChanged, &m_activated, &m_deactivated, &m_chatDataChanged, &m_publicDataChanged, &m_contentSafeAreaChanged, &m_onTheme}) {
         for (HeldCallback& held : *handlers) {
             held.clear(rt);

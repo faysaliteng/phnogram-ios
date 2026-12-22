@@ -126,7 +126,7 @@ public final class ChatMessageItemImpl: ChatMessageItem, CustomStringConvertible
         let incoming = content.effectivelyIncoming(self.context.account.peerId)
         let isEphemeralMessage = Namespaces.Message.allEphemeral.contains(content.firstMessage.id.namespace) || Namespaces.Message.allWelcomeMessages.contains(content.firstMessage.id.namespace)
         let isEphemeralBroadcastMessage: Bool
-        if isEphemeralMessage, let channel = content.firstMessage.peers[content.firstMessage.id.peerId] as? TelegramChannel, case .broadcast = channel.info {
+        if isEphemeralMessage, let channel = content.firstMessage.peers[content.firstMessage.id.peerId] as? PhnogramChannel, case .broadcast = channel.info {
             isEphemeralBroadcastMessage = true
         } else {
             isEphemeralBroadcastMessage = false
@@ -145,14 +145,14 @@ public final class ChatMessageItemImpl: ChatMessageItem, CustomStringConvertible
                 if let forwardInfo = content.firstMessage.forwardInfo {
                     effectiveAuthor = forwardInfo.author
                     if effectiveAuthor == nil, let authorSignature = forwardInfo.authorSignature  {
-                        effectiveAuthor = TelegramUser(id: EnginePeer.Id(namespace: Namespaces.Peer.Empty, id: EnginePeer.Id.Id._internalFromInt64Value(Int64(authorSignature.persistentHashValue % 32))), accessHash: nil, firstName: authorSignature, lastName: nil, username: nil, phone: nil, photo: [], botInfo: nil, restrictionInfo: nil, flags: [], emojiStatus: nil, usernames: [], storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, subscriberCount: nil, verificationIconFileId: nil)
+                        effectiveAuthor = PhnogramUser(id: EnginePeer.Id(namespace: Namespaces.Peer.Empty, id: EnginePeer.Id.Id._internalFromInt64Value(Int64(authorSignature.persistentHashValue % 32))), accessHash: nil, firstName: authorSignature, lastName: nil, username: nil, phone: nil, photo: [], botInfo: nil, restrictionInfo: nil, flags: [], emojiStatus: nil, usernames: [], storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, subscriberCount: nil, verificationIconFileId: nil)
                     }
                 }
                 if let sourceAuthorInfo = content.firstMessage.sourceAuthorInfo {
                     if let originalAuthor = sourceAuthorInfo.originalAuthor, let peer = content.firstMessage.peers[originalAuthor] {
                         effectiveAuthor = peer
                     } else if let authorSignature = sourceAuthorInfo.originalAuthorName {
-                        effectiveAuthor = TelegramUser(id: EnginePeer.Id(namespace: Namespaces.Peer.Empty, id: EnginePeer.Id.Id._internalFromInt64Value(Int64(authorSignature.persistentHashValue % 32))), accessHash: nil, firstName: authorSignature, lastName: nil, username: nil, phone: nil, photo: [], botInfo: nil, restrictionInfo: nil, flags: [], emojiStatus: nil, usernames: [], storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, subscriberCount: nil, verificationIconFileId: nil)
+                        effectiveAuthor = PhnogramUser(id: EnginePeer.Id(namespace: Namespaces.Peer.Empty, id: EnginePeer.Id.Id._internalFromInt64Value(Int64(authorSignature.persistentHashValue % 32))), accessHash: nil, firstName: authorSignature, lastName: nil, username: nil, phone: nil, photo: [], botInfo: nil, restrictionInfo: nil, flags: [], emojiStatus: nil, usernames: [], storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, subscriberCount: nil, verificationIconFileId: nil)
                     }
                 }
                 if peerId.isVerificationCodes && effectiveAuthor == nil {
@@ -186,7 +186,7 @@ public final class ChatMessageItemImpl: ChatMessageItem, CustomStringConvertible
                         }
                     } else {
                         if chatPeer.isMonoForum {
-                            if let chatPeer = chatPeer as? TelegramChannel, let linkedMonoforumId = chatPeer.linkedMonoforumId, let mainChannel = content.firstMessage.peers[linkedMonoforumId] as? TelegramChannel, mainChannel.hasPermission(.manageDirect) {
+                            if let chatPeer = chatPeer as? PhnogramChannel, let linkedMonoforumId = chatPeer.linkedMonoforumId, let mainChannel = content.firstMessage.peers[linkedMonoforumId] as? PhnogramChannel, mainChannel.hasPermission(.manageDirect) {
                                 headerSeparableThreadId = content.firstMessage.threadId
                                 
                                 if let threadId = content.firstMessage.threadId, let peer = content.firstMessage.peers[EnginePeer.Id(threadId)] {
@@ -243,7 +243,7 @@ public final class ChatMessageItemImpl: ChatMessageItem, CustomStringConvertible
             // Without bubbles a service message, expired media included, has no avatar beside it.
             var hasActionMedia = bubbleStyle == .bubblelessService
             for media in message.media {
-                if media is TelegramMediaAction {
+                if media is PhnogramMediaAction {
                     // Bubble mode off: a call is a card from the person, avatar included.
                     if bubbleStyle == .bubblelessCard {
                         continue
@@ -254,7 +254,7 @@ public final class ChatMessageItemImpl: ChatMessageItem, CustomStringConvertible
             }
             var isBroadcastChannel = false
             if case .peer = chatLocation {
-                if let peer = message.peers[message.id.peerId] as? TelegramChannel, case .broadcast = peer.info {
+                if let peer = message.peers[message.id.peerId] as? PhnogramChannel, case .broadcast = peer.info {
                     isBroadcastChannel = true
                 }
             } else if case let .replyThread(replyThreadMessage) = chatLocation, replyThreadMessage.isChannelPost, replyThreadMessage.effectiveTopId == message.id {
@@ -264,11 +264,11 @@ public final class ChatMessageItemImpl: ChatMessageItem, CustomStringConvertible
             var hasAvatar = false
             if !hasActionMedia && !isEphemeralBroadcastMessage {
                 if !isBroadcastChannel {
-                    if let channel = message.peers[message.id.peerId] as? TelegramChannel, channel.isMonoForum, chatLocation.threadId != nil {
+                    if let channel = message.peers[message.id.peerId] as? PhnogramChannel, channel.isMonoForum, chatLocation.threadId != nil {
                     } else {
                         hasAvatar = true
                     }
-                } else if let channel = message.peers[message.id.peerId] as? TelegramChannel, case let .broadcast(info) = channel.info {
+                } else if let channel = message.peers[message.id.peerId] as? PhnogramChannel, case let .broadcast(info) = channel.info {
                     if info.flags.contains(.messagesShouldHaveProfiles) {
                         hasAvatar = true
                         effectiveAuthor = message.author
@@ -318,23 +318,23 @@ public final class ChatMessageItemImpl: ChatMessageItem, CustomStringConvertible
         var viewClassName: AnyClass = ChatMessageBubbleItemNode.self
         
         loop: for media in self.message.media {
-            if let telegramFile = media as? TelegramMediaFile {
-                if telegramFile.isVideoSticker {
+            if let phnogramFile = media as? PhnogramMediaFile {
+                if phnogramFile.isVideoSticker {
                     viewClassName = ChatMessageAnimatedStickerItemNode.self
                     break loop
                 }
-                if telegramFile.isAnimatedSticker, let size = telegramFile.size, size > 0 && size <= 128 * 1024 {
+                if phnogramFile.isAnimatedSticker, let size = phnogramFile.size, size > 0 && size <= 128 * 1024 {
                     if self.message.id.peerId.namespace == Namespaces.Peer.SecretChat {
-                        if telegramFile.fileId.namespace == Namespaces.Media.CloudFile {
+                        if phnogramFile.fileId.namespace == Namespaces.Media.CloudFile {
                             var isValidated = false
-                            for attribute in telegramFile.attributes {
+                            for attribute in phnogramFile.attributes {
                                 if case .hintIsValidated = attribute {
                                     isValidated = true
                                     break
                                 }
                             }
                             
-                            inner: for attribute in telegramFile.attributes {
+                            inner: for attribute in phnogramFile.attributes {
                                 if case let .Sticker(_, packReference, _) = attribute {
                                     if case .name = packReference {
                                         viewClassName = ChatMessageAnimatedStickerItemNode.self
@@ -350,10 +350,10 @@ public final class ChatMessageItemImpl: ChatMessageItem, CustomStringConvertible
                     }
                     break loop
                 }
-                for attribute in telegramFile.attributes {
+                for attribute in phnogramFile.attributes {
                     switch attribute {
                         case .Sticker:
-                            if let size = telegramFile.size, size > 0 && size <= 512 * 1024 {
+                            if let size = phnogramFile.size, size > 0 && size <= 512 * 1024 {
                                 viewClassName = ChatMessageStickerItemNode.self
                             }
                             break loop
@@ -366,11 +366,11 @@ public final class ChatMessageItemImpl: ChatMessageItem, CustomStringConvertible
                             break
                     }
                 }
-            } else if media is TelegramMediaAction {
+            } else if media is PhnogramMediaAction {
                 viewClassName = ChatMessageBubbleItemNode.self
-            } else if media is TelegramMediaExpiredContent {
+            } else if media is PhnogramMediaExpiredContent {
                 viewClassName = ChatMessageBubbleItemNode.self
-            } else if media is TelegramMediaDice {
+            } else if media is PhnogramMediaDice {
                 viewClassName = ChatMessageAnimatedStickerItemNode.self
             }
         }
@@ -511,9 +511,9 @@ public final class ChatMessageItemImpl: ChatMessageItem, CustomStringConvertible
         var isUnsupportedMessage = false
         for (message, _) in self.content {
             for media in message.media {
-                if let file = media as? TelegramMediaFile, file.isInstantVideo {
+                if let file = media as? PhnogramMediaFile, file.isInstantVideo {
                     isRoundVideo = true
-                } else if media is TelegramMediaUnsupported {
+                } else if media is PhnogramMediaUnsupported {
                     isUnsupportedMessage = true
                 }
             }

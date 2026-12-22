@@ -369,8 +369,8 @@ private final class LimitsListComponent: CombinedComponent {
             super.init()
             
             self.disposable = (context.engine.data.get(
-                TelegramEngine.EngineData.Item.Configuration.UserLimits(isPremium: false),
-                TelegramEngine.EngineData.Item.Configuration.UserLimits(isPremium: true)
+                PhnogramEngine.EngineData.Item.Configuration.UserLimits(isPremium: false),
+                PhnogramEngine.EngineData.Item.Configuration.UserLimits(isPremium: true)
             )
             |> deliverOnMainQueue).start(next: { [weak self] limits, premiumLimits in
                 if let strongSelf = self {

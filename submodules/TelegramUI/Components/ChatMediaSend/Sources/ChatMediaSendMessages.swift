@@ -42,7 +42,7 @@ func chatMediaSendCaption(_ caption: NSAttributedString?) -> ChatMediaSendCaptio
     return ChatMediaSendCaption(text: text.string, entities: entities, bubbleUpEmojiOrStickersets: bubbleUpEmojiOrStickersets)
 }
 
-func chatMediaSendMessage(media: EngineRawMedia, mediaReference: AnyMediaReference? = nil, caption: ChatMediaSendCaption, stickerFiles: [TelegramMediaFile], timer: Int32?, spoiler: Bool, groupingKey: Int64?, uniqueId: String?) -> LegacyAssetPickerEnqueueMessage {
+func chatMediaSendMessage(media: EngineRawMedia, mediaReference: AnyMediaReference? = nil, caption: ChatMediaSendCaption, stickerFiles: [PhnogramMediaFile], timer: Int32?, spoiler: Bool, groupingKey: Int64?, uniqueId: String?) -> LegacyAssetPickerEnqueueMessage {
     var attributes: [EngineMessage.Attribute] = []
     if !stickerFiles.isEmpty {
         attributes.append(EmbeddedMediaStickersMessageAttribute(files: stickerFiles))
@@ -63,17 +63,17 @@ func chatMediaSendMessage(media: EngineRawMedia, mediaReference: AnyMediaReferen
     )
 }
 
-func chatMediaSendThumbnailRepresentation(thumbnail: UIImage, fittedTo size: CGSize, storeResourceData: (EngineMediaResource.Id, Data) -> Void) -> TelegramMediaImageRepresentation? {
+func chatMediaSendThumbnailRepresentation(thumbnail: UIImage, fittedTo size: CGSize, storeResourceData: (EngineMediaResource.Id, Data) -> Void) -> PhnogramMediaImageRepresentation? {
     let resource = LocalFileMediaResource(fileId: Int64.random(in: Int64.min ... Int64.max))
     let thumbnailSize = size.aspectFitted(CGSize(width: 320.0, height: 320.0))
     guard let thumbnailImage = TGScaleImageToPixelSize(thumbnail, thumbnailSize), let thumbnailData = thumbnailImage.jpegData(compressionQuality: 0.4) else {
         return nil
     }
     storeResourceData(EngineMediaResource.Id(resource.id), thumbnailData)
-    return TelegramMediaImageRepresentation(dimensions: PixelDimensions(thumbnailSize), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)
+    return PhnogramMediaImageRepresentation(dimensions: PixelDimensions(thumbnailSize), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)
 }
 
-func chatMediaSendVideoCover(_ cover: UIImage, storeResourceData: (EngineMediaResource.Id, Data) -> Void) -> TelegramMediaImage? {
+func chatMediaSendVideoCover(_ cover: UIImage, storeResourceData: (EngineMediaResource.Id, Data) -> Void) -> PhnogramMediaImage? {
     let resource = LocalFileMediaResource(fileId: Int64.random(in: Int64.min ... Int64.max))
     let maxSide: CGFloat = 1280.0
     let coverSize = cover.size.aspectFitted(CGSize(width: maxSide, height: maxSide))
@@ -81,10 +81,10 @@ func chatMediaSendVideoCover(_ cover: UIImage, storeResourceData: (EngineMediaRe
         return nil
     }
     storeResourceData(EngineMediaResource.Id(resource.id), coverData)
-    return TelegramMediaImage(
+    return PhnogramMediaImage(
         imageId: EngineMedia.Id(namespace: 0, id: 0),
         representations: [
-            TelegramMediaImageRepresentation(dimensions: PixelDimensions(coverSize), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)
+            PhnogramMediaImageRepresentation(dimensions: PixelDimensions(coverSize), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false)
         ],
         immediateThumbnailData: nil,
         reference: nil,
@@ -93,8 +93,8 @@ func chatMediaSendVideoCover(_ cover: UIImage, storeResourceData: (EngineMediaRe
     )
 }
 
-func chatMediaSendRenderedImageMedia(image: UIImage, nominalDimensions: PixelDimensions, thumbnail: UIImage?, stickerFiles: [TelegramMediaFile], forceHd: Bool, livePhotoVideo: TelegramMediaFile? = nil, storeResourceData: (EngineMediaResource.Id, Data) -> Void) -> TelegramMediaImage? {
-    var representations: [TelegramMediaImageRepresentation] = []
+func chatMediaSendRenderedImageMedia(image: UIImage, nominalDimensions: PixelDimensions, thumbnail: UIImage?, stickerFiles: [PhnogramMediaFile], forceHd: Bool, livePhotoVideo: PhnogramMediaFile? = nil, storeResourceData: (EngineMediaResource.Id, Data) -> Void) -> PhnogramMediaImage? {
+    var representations: [PhnogramMediaImageRepresentation] = []
     if let thumbnail {
         if let representation = chatMediaSendThumbnailRepresentation(thumbnail: thumbnail, fittedTo: thumbnail.size, storeResourceData: storeResourceData) {
             representations.append(representation)
@@ -118,20 +118,20 @@ func chatMediaSendRenderedImageMedia(image: UIImage, nominalDimensions: PixelDim
     let _ = try? scaledImageData.write(to: URL(fileURLWithPath: tempFilePath))
 
     let resource = LocalFileReferenceMediaResource(localFilePath: tempFilePath, randomId: randomId)
-    representations.append(TelegramMediaImageRepresentation(dimensions: PixelDimensions(scaledSize), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false))
+    representations.append(PhnogramMediaImageRepresentation(dimensions: PixelDimensions(scaledSize), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false))
 
-    var imageFlags: TelegramMediaImageFlags = []
+    var imageFlags: PhnogramMediaImageFlags = []
     if !stickerFiles.isEmpty {
         imageFlags.insert(.hasStickers)
     }
     if livePhotoVideo != nil {
         imageFlags.insert(.isLivePhoto)
     }
-    return TelegramMediaImage(imageId: EngineMedia.Id(namespace: Namespaces.Media.LocalImage, id: randomId), representations: representations, immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: imageFlags, video: livePhotoVideo)
+    return PhnogramMediaImage(imageId: EngineMedia.Id(namespace: Namespaces.Media.LocalImage, id: randomId), representations: representations, immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: imageFlags, video: livePhotoVideo)
 }
 
-func chatMediaSendLibraryPhotoMedia(identifier: String, pixelSize: CGSize, thumbnail: UIImage?, forceHd: Bool, storeResourceData: (EngineMediaResource.Id, Data) -> Void) -> TelegramMediaImage {
-    var representations: [TelegramMediaImageRepresentation] = []
+func chatMediaSendLibraryPhotoMedia(identifier: String, pixelSize: CGSize, thumbnail: UIImage?, forceHd: Bool, storeResourceData: (EngineMediaResource.Id, Data) -> Void) -> PhnogramMediaImage {
+    var representations: [PhnogramMediaImageRepresentation] = []
     if let thumbnail {
         if let representation = chatMediaSendThumbnailRepresentation(thumbnail: thumbnail, fittedTo: thumbnail.size, storeResourceData: storeResourceData) {
             representations.append(representation)
@@ -142,8 +142,8 @@ func chatMediaSendLibraryPhotoMedia(identifier: String, pixelSize: CGSize, thumb
     arc4random_buf(&randomId, 8)
     let scaledSize = pixelSize.aspectFittedOrSmaller(CGSize(width: 1280.0, height: 1280.0))
     let resource = PhotoLibraryMediaResource(localIdentifier: identifier, uniqueId: Int64.random(in: Int64.min ... Int64.max), forceHd: forceHd)
-    representations.append(TelegramMediaImageRepresentation(dimensions: PixelDimensions(scaledSize), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false))
-    return TelegramMediaImage(imageId: EngineMedia.Id(namespace: Namespaces.Media.LocalImage, id: randomId), representations: representations, immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [])
+    representations.append(PhnogramMediaImageRepresentation(dimensions: PixelDimensions(scaledSize), resource: resource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false))
+    return PhnogramMediaImage(imageId: EngineMedia.Id(namespace: Namespaces.Media.LocalImage, id: randomId), representations: representations, immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [])
 }
 
 func chatMediaSendLegacyConversionPreset(_ preset: MediaQualityPreset?) -> TGMediaVideoConversionPreset {
@@ -167,8 +167,8 @@ func chatMediaSendLegacyConversionPreset(_ preset: MediaQualityPreset?) -> TGMed
     }
 }
 
-private func chatMediaSendVideoFile(resource: TelegramMediaResource, dimensions: PixelDimensions, duration: Double, estimatedSize: UInt, fileName: String, previewRepresentations: [TelegramMediaImageRepresentation], videoCover: TelegramMediaImage?, stickerFiles: [TelegramMediaFile], isAnimated: Bool = false) -> TelegramMediaFile {
-    var fileAttributes: [TelegramMediaFileAttribute] = []
+private func chatMediaSendVideoFile(resource: PhnogramMediaResource, dimensions: PixelDimensions, duration: Double, estimatedSize: UInt, fileName: String, previewRepresentations: [PhnogramMediaImageRepresentation], videoCover: PhnogramMediaImage?, stickerFiles: [PhnogramMediaFile], isAnimated: Bool = false) -> PhnogramMediaFile {
+    var fileAttributes: [PhnogramMediaFileAttribute] = []
     fileAttributes.append(.FileName(fileName: fileName))
     fileAttributes.append(.Video(duration: duration, size: dimensions, flags: [.supportsStreaming], preloadSize: nil, coverTime: nil, videoCodec: nil))
     if isAnimated {
@@ -180,14 +180,14 @@ private func chatMediaSendVideoFile(resource: TelegramMediaResource, dimensions:
     if !stickerFiles.isEmpty {
         fileAttributes.append(.HasLinkedStickers)
     }
-    return TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: Int64.random(in: Int64.min ... Int64.max)), partialReference: nil, resource: resource, previewRepresentations: previewRepresentations, videoThumbnails: [], videoCover: videoCover, immediateThumbnailData: nil, mimeType: "video/mp4", size: nil, attributes: fileAttributes, alternativeRepresentations: [])
+    return PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: Int64.random(in: Int64.min ... Int64.max)), partialReference: nil, resource: resource, previewRepresentations: previewRepresentations, videoThumbnails: [], videoCover: videoCover, immediateThumbnailData: nil, mimeType: "video/mp4", size: nil, attributes: fileAttributes, alternativeRepresentations: [])
 }
 
-func chatMediaSendEditedVideoFile(resource: TelegramMediaResource, values: MediaEditorValues, duration: Double, fileName: String, thumbnail: UIImage?, cover: UIImage?, stickerFiles: [TelegramMediaFile], storeResourceData: (EngineMediaResource.Id, Data) -> Void) -> TelegramMediaFile {
+func chatMediaSendEditedVideoFile(resource: PhnogramMediaResource, values: MediaEditorValues, duration: Double, fileName: String, thumbnail: UIImage?, cover: UIImage?, stickerFiles: [PhnogramMediaFile], storeResourceData: (EngineMediaResource.Id, Data) -> Void) -> PhnogramMediaFile {
     let finalDuration = chatMediaEditorVideoDuration(values: values, duration: duration)
     let finalDimensions = chatMediaEditorVideoFileDimensions(values: values, duration: duration)
 
-    var previewRepresentations: [TelegramMediaImageRepresentation] = []
+    var previewRepresentations: [PhnogramMediaImageRepresentation] = []
     if let thumbnail {
         if let representation = chatMediaSendThumbnailRepresentation(thumbnail: thumbnail, fittedTo: finalDimensions.cgSize, storeResourceData: storeResourceData) {
             previewRepresentations.append(representation)
@@ -219,8 +219,8 @@ func chatMediaSendUneditedVideoConversionPreset(dimensions: CGSize) -> TGMediaVi
     return preset
 }
 
-func chatMediaSendUneditedVideoFile(resource: TelegramMediaResource, dimensions: CGSize, duration: Double, fileName: String, thumbnail: UIImage?, cover: UIImage?, stickerFiles: [TelegramMediaFile], storeResourceData: (EngineMediaResource.Id, Data) -> Void) -> TelegramMediaFile {
-    var previewRepresentations: [TelegramMediaImageRepresentation] = []
+func chatMediaSendUneditedVideoFile(resource: PhnogramMediaResource, dimensions: CGSize, duration: Double, fileName: String, thumbnail: UIImage?, cover: UIImage?, stickerFiles: [PhnogramMediaFile], storeResourceData: (EngineMediaResource.Id, Data) -> Void) -> PhnogramMediaFile {
+    var previewRepresentations: [PhnogramMediaImageRepresentation] = []
     if let thumbnail {
         if let representation = chatMediaSendThumbnailRepresentation(thumbnail: thumbnail, fittedTo: dimensions, storeResourceData: storeResourceData) {
             previewRepresentations.append(representation)
@@ -257,7 +257,7 @@ private func chatMediaSendLibraryFileName(_ fileName: String?) -> String {
     }
 }
 
-private func chatMediaSendItemMedia(item: ChatMediaSendItem, forceHd: Bool, storeResourceData: (EngineMediaResource.Id, Data) -> Void) -> (media: EngineRawMedia, stickerFiles: [TelegramMediaFile])? {
+private func chatMediaSendItemMedia(item: ChatMediaSendItem, forceHd: Bool, storeResourceData: (EngineMediaResource.Id, Data) -> Void) -> (media: EngineRawMedia, stickerFiles: [PhnogramMediaFile])? {
     if let preparedImage = item.preparedImage {
         return (preparedImage, item.stickers)
     }
@@ -400,7 +400,7 @@ func chatMediaSendBuildMessagesReportingSkipped(items: [ChatMediaSendItem], plan
                 text: paidMessage.text,
                 attributes: attributes,
                 inlineStickers: [:],
-                mediaReference: .standalone(media: TelegramMediaPaidContent(amount: paidMessage.price, extendedMedia: paidMessage.media.map { .full(media: $0) })),
+                mediaReference: .standalone(media: PhnogramMediaPaidContent(amount: paidMessage.price, extendedMedia: paidMessage.media.map { .full(media: $0) })),
                 threadId: nil,
                 replyToMessageId: nil,
                 replyToStoryId: nil,

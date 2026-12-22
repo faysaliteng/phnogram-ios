@@ -146,12 +146,12 @@ private func synchronizeSavedStickers(transaction: Transaction, accountPeerId: P
                     case .generic:
                         return .fail(.generic)
                     case .invalidReference:
-                        return revalidateMediaResourceReference(accountPeerId: accountPeerId, postbox: postbox, network: network, revalidationContext: revalidationContext, info: TelegramCloudMediaResourceFetchInfo(reference: fileReference.resourceReference(fileReference.media.resource), preferBackgroundReferenceRevalidation: false, continueInBackground: false), resource: fileReference.media.resource)
+                        return revalidateMediaResourceReference(accountPeerId: accountPeerId, postbox: postbox, network: network, revalidationContext: revalidationContext, info: PhnogramCloudMediaResourceFetchInfo(reference: fileReference.resourceReference(fileReference.media.resource), preferBackgroundReferenceRevalidation: false, continueInBackground: false), resource: fileReference.media.resource)
                         |> mapError { _ -> SaveStickerError in
                             return .generic
                         }
                         |> mapToSignal { validatedResource -> Signal<Api.Bool, SaveStickerError> in
-                            if let resource = validatedResource.updatedResource as? TelegramCloudMediaResourceWithFileReference, let reference = resource.fileReference {
+                            if let resource = validatedResource.updatedResource as? PhnogramCloudMediaResourceWithFileReference, let reference = resource.fileReference {
                                 return saveSticker(reference)
                             } else {
                                 return .fail(.generic)

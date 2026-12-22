@@ -121,7 +121,7 @@ actor WalletEngineRuntime {
 
     let storage: WalletEngineStorage
     private var lastKnownBalance: Int64?
-    private let engine: TelegramEngine
+    private let engine: PhnogramEngine
     private let logger: WalletLogger
     private let platformHost: WalletEnginePlatformHost
     private var statuslessHost: WalletEngineStatuslessHost
@@ -139,7 +139,7 @@ actor WalletEngineRuntime {
     private var backgroundFfiWaiters: [CheckedContinuation<Void, Never>] = []
     private var activeFfiOperation: (id: UUID, cancellation: FfiCancellation)?
 
-    init(engine: TelegramEngine, storage: WalletEngineStorage, logger: WalletLogger) {
+    init(engine: PhnogramEngine, storage: WalletEngineStorage, logger: WalletLogger) {
         self.storage = storage
         self.engine = engine
         self.logger = logger

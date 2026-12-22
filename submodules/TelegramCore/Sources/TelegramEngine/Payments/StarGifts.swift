@@ -212,7 +212,7 @@ public enum StarGift: Equatable, Codable, PostboxCoding {
         
         public let id: Int64
         public let title: String?
-        public let file: TelegramMediaFile
+        public let file: PhnogramMediaFile
         public let price: Int64
         public let convertStars: Int64
         public let availability: Availability?
@@ -228,7 +228,7 @@ public enum StarGift: Equatable, Codable, PostboxCoding {
         public let upgradeVariantsCount: Int32?
         public let background: Background?
         
-        public init(id: Int64, title: String?, file: TelegramMediaFile, price: Int64, convertStars: Int64, availability: Availability?, soldOut: SoldOut?, flags: Flags, upgradeStars: Int64?, releasedBy: EnginePeer.Id?, perUserLimit: PerUserLimit?, lockedUntilDate: Int32?, auctionSlug: String?, auctionGiftsPerRound: Int32?, auctionStartDate: Int32?, upgradeVariantsCount: Int32?, background: Background?) {
+        public init(id: Int64, title: String?, file: PhnogramMediaFile, price: Int64, convertStars: Int64, availability: Availability?, soldOut: SoldOut?, flags: Flags, upgradeStars: Int64?, releasedBy: EnginePeer.Id?, perUserLimit: PerUserLimit?, lockedUntilDate: Int32?, auctionSlug: String?, auctionGiftsPerRound: Int32?, auctionStartDate: Int32?, upgradeVariantsCount: Int32?, background: Background?) {
             self.id = id
             self.title = title
             self.file = file
@@ -253,7 +253,7 @@ public enum StarGift: Equatable, Codable, PostboxCoding {
             self.id = try container.decode(Int64.self, forKey: .id)
             self.title = try container.decodeIfPresent(String.self, forKey: .title)
             
-            if let fileData = try container.decodeIfPresent(Data.self, forKey: .file), let file = PostboxDecoder(buffer: MemoryBuffer(data: fileData)).decodeRootObject() as? TelegramMediaFile {
+            if let fileData = try container.decodeIfPresent(Data.self, forKey: .file), let file = PostboxDecoder(buffer: MemoryBuffer(data: fileData)).decodeRootObject() as? PhnogramMediaFile {
                 self.file = file
             } else {
                 throw DecodingError.generic
@@ -278,7 +278,7 @@ public enum StarGift: Equatable, Codable, PostboxCoding {
         public init(decoder: PostboxDecoder) {
             self.id = decoder.decodeInt64ForKey(CodingKeys.id.rawValue, orElse: 0)
             self.title = decoder.decodeOptionalStringForKey(CodingKeys.title.rawValue)
-            self.file = decoder.decodeObjectForKey(CodingKeys.file.rawValue) as! TelegramMediaFile
+            self.file = decoder.decodeObjectForKey(CodingKeys.file.rawValue) as! PhnogramMediaFile
             self.price = decoder.decodeInt64ForKey(CodingKeys.price.rawValue, orElse: 0)
             self.convertStars = decoder.decodeInt64ForKey(CodingKeys.convertStars.rawValue, orElse: 0)
             self.availability = decoder.decodeObjectForKey(CodingKeys.availability.rawValue, decoder: { StarGift.Gift.Availability(decoder: $0) }) as? StarGift.Gift.Availability
@@ -482,8 +482,8 @@ public enum StarGift: Equatable, Codable, PostboxCoding {
                 
             }
 
-            case model(name: String, file: TelegramMediaFile, rarity: Rarity, crafted: Bool)
-            case pattern(name: String, file: TelegramMediaFile, rarity: Rarity)
+            case model(name: String, file: PhnogramMediaFile, rarity: Rarity, crafted: Bool)
+            case pattern(name: String, file: PhnogramMediaFile, rarity: Rarity)
             case backdrop(name: String, id: Int32, innerColor: Int32, outerColor: Int32, patternColor: Int32, textColor: Int32, rarity: Rarity)
             case originalInfo(senderPeerId: EnginePeer.Id?, recipientPeerId: EnginePeer.Id, date: Int32, text: String?, entities: [MessageTextEntity]?)
             
@@ -525,14 +525,14 @@ public enum StarGift: Equatable, Codable, PostboxCoding {
                 case 0:
                     self = .model(
                         name: try container.decode(String.self, forKey: .name),
-                        file: try container.decode(TelegramMediaFile.self, forKey: .file),
+                        file: try container.decode(PhnogramMediaFile.self, forKey: .file),
                         rarity: try decodeRarity(),
                         crafted: try container.decodeIfPresent(Bool.self, forKey: .crafted) ?? false
                     )
                 case 1:
                     self = .pattern(
                         name: try container.decode(String.self, forKey: .name),
-                        file: try container.decode(TelegramMediaFile.self, forKey: .file),
+                        file: try container.decode(PhnogramMediaFile.self, forKey: .file),
                         rarity: try decodeRarity()
                     )
                 case 2:
@@ -582,14 +582,14 @@ public enum StarGift: Equatable, Codable, PostboxCoding {
                 case 0:
                     self = .model(
                         name: decoder.decodeStringForKey(CodingKeys.name.rawValue, orElse: ""),
-                        file: decoder.decodeObjectForKey(CodingKeys.file.rawValue) as! TelegramMediaFile,
+                        file: decoder.decodeObjectForKey(CodingKeys.file.rawValue) as! PhnogramMediaFile,
                         rarity: decodeRarity(),
                         crafted: decoder.decodeBoolForKey(CodingKeys.crafted.rawValue, orElse: false)
                     )
                 case 1:
                     self = .pattern(
                         name: decoder.decodeStringForKey(CodingKeys.name.rawValue, orElse: ""),
-                        file: decoder.decodeObjectForKey(CodingKeys.file.rawValue) as! TelegramMediaFile,
+                        file: decoder.decodeObjectForKey(CodingKeys.file.rawValue) as! PhnogramMediaFile,
                         rarity: decodeRarity()
                     )
                 case 2:
@@ -1256,7 +1256,7 @@ extension StarGift {
             default:
                 break
             }
-            guard let file = telegramMediaFileFromApiDocument(sticker, altDocuments: nil) else {
+            guard let file = phnogramMediaFileFromApiDocument(sticker, altDocuments: nil) else {
                 return nil
             }
             self = .generic(StarGift.Gift(
@@ -1589,10 +1589,10 @@ func _internal_dropStarGiftOriginalDetails(account: Account, reference: StarGift
                             storeForwardInfo = StoreMessageForwardInfo(authorId: forwardInfo.author?.id, sourceId: forwardInfo.source?.id, sourceMessageId: forwardInfo.sourceMessageId, date: forwardInfo.date, authorSignature: forwardInfo.authorSignature, psaType: forwardInfo.psaType, flags: forwardInfo.flags)
                         }
                         var media = currentMessage.media
-                        if let action = media.first(where: { $0 is TelegramMediaAction }) as? TelegramMediaAction, case let .starGiftUnique(gift, isUpgrade, isTransferred, savedToProfile, canExportDate, transferStars, isRefunded, isPrepaidUpgrade, peerId, senderId, savedId, resaleAmount, canTransferDate, canResaleDate, _, assigned, fromOffer, canCraftAt, isCrafted, text, entities, nameHidden) = action.action, case let .unique(uniqueGift) = gift {
+                        if let action = media.first(where: { $0 is PhnogramMediaAction }) as? PhnogramMediaAction, case let .starGiftUnique(gift, isUpgrade, isTransferred, savedToProfile, canExportDate, transferStars, isRefunded, isPrepaidUpgrade, peerId, senderId, savedId, resaleAmount, canTransferDate, canResaleDate, _, assigned, fromOffer, canCraftAt, isCrafted, text, entities, nameHidden) = action.action, case let .unique(uniqueGift) = gift {
                             let updatedAttributes = uniqueGift.attributes.filter { $0.attributeType != .originalInfo }
                             media = [
-                                TelegramMediaAction(
+                                PhnogramMediaAction(
                                     action: .starGiftUnique(
                                         gift: .unique(uniqueGift.withAttributes(updatedAttributes)),
                                         isUpgrade: isUpgrade,
@@ -1729,7 +1729,7 @@ func _internal_upgradeStarGift(account: Account, formId: Int64?, reference: Star
                         let message = updateNewMessageData.message
                         if let message = StoreMessage(apiMessage: message, accountPeerId: account.peerId, peerIsForum: false) {
                             for media in message.media {
-                                if let action = media as? TelegramMediaAction, case let .starGiftUnique(gift, _, _, savedToProfile, canExportDate, transferStars, _, _, peerId, _, savedId, _, canTransferDate, canResaleDate, dropOriginalDetailsStars, _, _, canCraftAt, _, text, entities, nameHidden) = action.action, case let .Id(messageId) = message.id {
+                                if let action = media as? PhnogramMediaAction, case let .starGiftUnique(gift, _, _, savedToProfile, canExportDate, transferStars, _, _, peerId, _, savedId, _, canTransferDate, canResaleDate, dropOriginalDetailsStars, _, _, canCraftAt, _, text, entities, nameHidden) = action.action, case let .Id(messageId) = message.id {
                                     let reference: StarGiftReference
                                     if let peerId, let savedId {
                                         reference = .peer(peerId: peerId, id: savedId)
@@ -3594,7 +3594,7 @@ func _internal_craftStarGift(account: Account, references: [StarGiftReference]) 
                     let message = updateNewMessageData.message
                     if let message = StoreMessage(apiMessage: message, accountPeerId: account.peerId, peerIsForum: false) {
                         for media in message.media {
-                            if let action = media as? TelegramMediaAction, case let .starGiftUnique(gift, _, _, savedToProfile, canExportDate, transferStars, _, _, peerId, _, savedId, _, canTransferDate, canResaleDate, dropOriginalDetailsStars, _, _, canCraftAt, _, text, entities, nameHidden) = action.action, case let .Id(messageId) = message.id {
+                            if let action = media as? PhnogramMediaAction, case let .starGiftUnique(gift, _, _, savedToProfile, canExportDate, transferStars, _, _, peerId, _, savedId, _, canTransferDate, canResaleDate, dropOriginalDetailsStars, _, _, canCraftAt, _, text, entities, nameHidden) = action.action, case let .Id(messageId) = message.id {
                                 let reference: StarGiftReference
                                 if let peerId, let savedId {
                                     reference = .peer(peerId: peerId, id: savedId)
@@ -3721,14 +3721,14 @@ extension StarGift.UniqueGift.Attribute {
         switch apiAttribute {
         case let .starGiftAttributeModel(starGiftAttributeModelData):
             let (flags, name, document, rarity) = (starGiftAttributeModelData.flags, starGiftAttributeModelData.name, starGiftAttributeModelData.document, starGiftAttributeModelData.rarity)
-            guard let file = telegramMediaFileFromApiDocument(document, altDocuments: nil) else {
+            guard let file = phnogramMediaFileFromApiDocument(document, altDocuments: nil) else {
                 return nil
             }
             let crafted = (flags & (1 << 0)) != 0
             self = .model(name: name, file: file, rarity: parseRarity(rarity), crafted: crafted)
         case let .starGiftAttributePattern(starGiftAttributePatternData):
             let (name, document, rarity) = (starGiftAttributePatternData.name, starGiftAttributePatternData.document, starGiftAttributePatternData.rarity)
-            guard let file = telegramMediaFileFromApiDocument(document, altDocuments: nil) else {
+            guard let file = phnogramMediaFileFromApiDocument(document, altDocuments: nil) else {
                 return nil
             }
             self = .pattern(name: name, file: file, rarity: parseRarity(rarity))
@@ -4234,7 +4234,7 @@ func _internal_updateStarGiftResalePrice(account: Account, reference: StarGiftRe
 }
 
 public extension StarGift.UniqueGift {
-    var itemFile: TelegramMediaFile? {
+    var itemFile: PhnogramMediaFile? {
         for attribute in self.attributes {
             if case let .model(_, file, _, _) = attribute {
                 return file

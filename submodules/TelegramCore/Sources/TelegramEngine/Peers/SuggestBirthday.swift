@@ -8,7 +8,7 @@ public enum SuggestBirthdayError {
     case generic
 }
 
-func _internal_suggestBirthday(account: Account, peerId: EnginePeer.Id, birthday: TelegramBirthday) -> Signal<Never, SuggestBirthdayError> {
+func _internal_suggestBirthday(account: Account, peerId: EnginePeer.Id, birthday: PhnogramBirthday) -> Signal<Never, SuggestBirthdayError> {
     return account.postbox.loadedPeerWithId(peerId)
     |> castError(SuggestBirthdayError.self)
     |> mapToSignal { peer in

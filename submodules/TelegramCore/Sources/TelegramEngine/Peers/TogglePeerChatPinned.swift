@@ -25,7 +25,7 @@ func _internal_toggleItemPinned(postbox: Postbox, accountPeerId: PeerId, locatio
             if itemIds.firstIndex(of: itemId) == nil {
                 switch itemId {
                 case let .peer(peerId):
-                    if let community = transaction.getPeer(peerId) as? TelegramCommunity, community.collapsedInDialogs != true {
+                    if let community = transaction.getPeer(peerId) as? PhnogramCommunity, community.collapsedInDialogs != true {
                         return .done
                     }
                 }

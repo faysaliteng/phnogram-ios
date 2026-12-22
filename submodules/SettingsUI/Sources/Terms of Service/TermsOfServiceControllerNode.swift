@@ -121,12 +121,12 @@ final class TermsOfServiceControllerNode: ViewControllerTracingNode {
         
         self.contentTextNode.linkHighlightColor = self.presentationData.theme.list.itemAccentColor.withAlphaComponent(0.2)
         self.contentTextNode.highlightAttributeAction = { attributes in
-            if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] {
-                return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
-            } else if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerMention)] {
-                return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
-            } else if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerTextMention)] {
-                return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+            if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] {
+                return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
+            } else if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerMention)] {
+                return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
+            } else if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerTextMention)] {
+                return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
             } else {
                 return nil
             }
@@ -154,11 +154,11 @@ final class TermsOfServiceControllerNode: ViewControllerTracingNode {
             guard let strongSelf = self else {
                 return
             }
-            if let url = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? String {
+            if let url = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? String {
                 strongSelf.openUrl(url)
-            } else if let mention = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerMention)] as? TelegramPeerMention {
+            } else if let mention = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerMention)] as? PhnogramPeerMention {
                 showMentionActionSheet(mention.mention)
-            } else if let mention = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerTextMention)] as? String {
+            } else if let mention = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerTextMention)] as? String {
                 showMentionActionSheet(mention)
             }
         }
@@ -166,7 +166,7 @@ final class TermsOfServiceControllerNode: ViewControllerTracingNode {
             guard let strongSelf = self else {
                 return
             }
-            if let url = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? String {
+            if let url = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? String {
                 let actionSheet = ActionSheetController(presentationData: strongSelf.presentationData)
                 actionSheet.setItemGroups([ActionSheetItemGroup(items: [
                     ActionSheetTextItem(title: url),
@@ -188,9 +188,9 @@ final class TermsOfServiceControllerNode: ViewControllerTracingNode {
                     })
                 ])])
                 strongSelf.present(actionSheet, nil)
-            } else if let mention = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerMention)] as? TelegramPeerMention {
+            } else if let mention = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerMention)] as? PhnogramPeerMention {
                 showMentionActionSheet(mention.mention)
-            } else if let mention = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerTextMention)] as? String {
+            } else if let mention = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerTextMention)] as? String {
                 showMentionActionSheet(mention)
             }
         }

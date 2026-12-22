@@ -153,13 +153,13 @@ public struct KeyboardButtonTypeRequestUsers: Codable, Equatable, Hashable, Iden
     /// True, if the shared users must or must not be bots
     public let restrictUserIsBot: Bool
 
-    /// True, if the shared users must or must not be Telegram Premium users
+    /// True, if the shared users must or must not be Phnogram Premium users
     public let restrictUserIsPremium: Bool
 
     /// True, if the shared users must be bots; otherwise, the shared users must not be bots. Ignored if restrict_user_is_bot is false
     public let userIsBot: Bool
 
-    /// True, if the shared users must be Telegram Premium users; otherwise, the shared users must not be Telegram Premium users. Ignored if restrict_user_is_premium is false
+    /// True, if the shared users must be Phnogram Premium users; otherwise, the shared users must not be Phnogram Premium users. Ignored if restrict_user_is_premium is false
     public let userIsPremium: Bool
 
 

@@ -145,7 +145,7 @@ public func chatListFilterItems(context: AccountContext) -> Signal<(Int, [(ChatL
                             // comes from the chat's own kind, and a chat without settings takes the default.
                             let isMutedByDefault = !globalNotificationSettingsAccessor.defaultIncludePeer(peer)
                             let isMuted: Bool
-                            if let notificationSettings = settingsView.notificationSettings as? TelegramPeerNotificationSettings {
+                            if let notificationSettings = settingsView.notificationSettings as? PhnogramPeerNotificationSettings {
                                 isMuted = notificationSettings.isRemovedFromTotalUnreadCount(default: isMutedByDefault)
                             } else {
                                 isMuted = isMutedByDefault

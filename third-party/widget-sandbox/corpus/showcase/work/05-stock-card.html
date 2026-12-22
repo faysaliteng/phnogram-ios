@@ -39,9 +39,9 @@
 </div>
 <script>
   // SDK v1: no sendMessage. Buy and Sell open the broker's page (a link per tap, confirmed by the client); the price
-  // alert is local state in localStorage, kept by the client per message. window.TelegramWidget is absent in
+  // alert is local state in localStorage, kept by the client per message. window.PhnogramWidget is absent in
   // reference mode.
-  const tw = window.TelegramWidget, KEY = 'nwnd-alert';
+  const tw = window.PhnogramWidget, KEY = 'nwnd-alert';
   const store = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
   // Seeded random-walk series per range; 1D keeps ticking live.
   const mk = (n, start, vol, seed, drift) => { let s = seed, v = start; const r = () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296; return Array.from({ length: n }, () => (v = Math.max(1, v + (r() - .5 + drift) * vol))); };

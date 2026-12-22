@@ -58,7 +58,7 @@ enum MediaEditorExportRunner {
         let result = LockedValue<Postbox?>(nil)
         let disposable = openPostbox(
             basePath: basePath,
-            seedConfiguration: telegramPostboxSeedConfiguration,
+            seedConfiguration: phnogramPostboxSeedConfiguration,
             encryptionParameters: encryptionParameters,
             timestampForAbsoluteTimeBasedOperations: Int32(CFAbsoluteTimeGetCurrent() + NSTimeIntervalSince1970),
             isMainProcess: true,

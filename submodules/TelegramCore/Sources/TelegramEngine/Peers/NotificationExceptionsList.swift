@@ -6,9 +6,9 @@ internal import TelegramApi
 
 public final class NotificationExceptionsList: Equatable {
     public let peers: [PeerId: EnginePeer]
-    public let settings: [PeerId: TelegramPeerNotificationSettings]
+    public let settings: [PeerId: PhnogramPeerNotificationSettings]
 
-    public init(peers: [PeerId: EnginePeer], settings: [PeerId: TelegramPeerNotificationSettings]) {
+    public init(peers: [PeerId: EnginePeer], settings: [PeerId: PhnogramPeerNotificationSettings]) {
         self.peers = peers
         self.settings = settings
     }
@@ -36,7 +36,7 @@ func _internal_notificationExceptionsList(accountPeerId: PeerId, postbox: Postbo
             switch result {
             case let .updates(updatesData):
                 let (updates, users, chats) = (updatesData.updates, updatesData.users, updatesData.chats)
-                var settings: [PeerId: TelegramPeerNotificationSettings] = [:]
+                var settings: [PeerId: PhnogramPeerNotificationSettings] = [:]
 
                 let parsedPeers = AccumulatedPeers(transaction: transaction, chats: chats, users: users)
                 updatePeers(transaction: transaction,  accountPeerId: accountPeerId,peers: parsedPeers)
@@ -67,7 +67,7 @@ func _internal_notificationExceptionsList(accountPeerId: PeerId, postbox: Postbo
                                 let channelId = peerChannelData.channelId
                                 peerId = PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(channelId))
                             }
-                            settings[peerId] = TelegramPeerNotificationSettings(apiSettings: notifySettings)
+                            settings[peerId] = PhnogramPeerNotificationSettings(apiSettings: notifySettings)
                         default:
                             break
                         }

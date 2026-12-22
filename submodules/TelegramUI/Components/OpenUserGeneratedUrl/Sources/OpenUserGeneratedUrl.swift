@@ -17,7 +17,7 @@ public func openUserGeneratedUrl(
     context: AccountContext,
     peerId: EnginePeer.Id?,
     url: String,
-    webpage: TelegramMediaWebpage? = nil,
+    webpage: PhnogramMediaWebpage? = nil,
     concealed: Bool,
     forceConcealed: Bool = false,
     skipUrlAuth: Bool = false,
@@ -164,7 +164,7 @@ public func openLinkConfirmationController(
     updatedPresentationData: Signal<PresentationData, NoError>,
     displayUrl: String,
     fullUrl: Bool = false,
-    webpage: TelegramMediaWebpage? = nil,
+    webpage: PhnogramMediaWebpage? = nil,
     check: (title: String, state: AlertCheckComponent.ExternalState)? = nil,
     open: @escaping () -> Void
 ) -> AlertScreen {

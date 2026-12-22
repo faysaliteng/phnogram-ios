@@ -6,29 +6,29 @@ import TelegramUIPreferences
 import PersistentStringHash
 
 public final class CachedWallpaper: Codable {
-    public let wallpaper: TelegramWallpaper
+    public let wallpaper: PhnogramWallpaper
     
-    public init(wallpaper: TelegramWallpaper) {
+    public init(wallpaper: PhnogramWallpaper) {
         self.wallpaper = wallpaper
     }
     
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: StringCodingKey.self)
 
-        self.wallpaper = (try container.decode(TelegramWallpaperNativeCodable.self, forKey: "wallpaper")).value
+        self.wallpaper = (try container.decode(PhnogramWallpaperNativeCodable.self, forKey: "wallpaper")).value
     }
     
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: StringCodingKey.self)
 
-        try container.encode(TelegramWallpaperNativeCodable(self.wallpaper), forKey: "wallpaper")
+        try container.encode(PhnogramWallpaperNativeCodable(self.wallpaper), forKey: "wallpaper")
     }
 }
 
-public func cachedWallpaper(engine: TelegramEngine, network: Network, slug: String, settings: WallpaperSettings?, update: Bool = false) -> Signal<CachedWallpaper?, NoError> {
+public func cachedWallpaper(engine: PhnogramEngine, network: Network, slug: String, settings: WallpaperSettings?, update: Bool = false) -> Signal<CachedWallpaper?, NoError> {
     let slugKey = EngineDataBuffer(length: 8)
     slugKey.setInt64(0, value: Int64(bitPattern: slug.persistentHashValue))
-    return engine.data.get(TelegramEngine.EngineData.Item.ItemCache.Item(collectionId: ApplicationSpecificItemCacheCollectionId.cachedWallpapers, id: slugKey))
+    return engine.data.get(PhnogramEngine.EngineData.Item.ItemCache.Item(collectionId: ApplicationSpecificItemCacheCollectionId.cachedWallpapers, id: slugKey))
     |> mapToSignal { entry -> Signal<CachedWallpaper?, NoError> in
         if !update, let entry = entry?.get(CachedWallpaper.self) {
             if let settings = settings {
@@ -39,7 +39,7 @@ public func cachedWallpaper(engine: TelegramEngine, network: Network, slug: Stri
         } else {
             return getWallpaper(network: network, slug: slug)
             |> map(Optional.init)
-            |> `catch` { _ -> Signal<TelegramWallpaper?, NoError> in
+            |> `catch` { _ -> Signal<PhnogramWallpaper?, NoError> in
                 return .single(nil)
             }
             |> mapToSignal { wallpaper -> Signal<CachedWallpaper?, NoError> in
@@ -49,7 +49,7 @@ public func cachedWallpaper(engine: TelegramEngine, network: Network, slug: Stri
                 if var wallpaper = wallpaper {
                     switch wallpaper {
                     case let .file(file):
-                        wallpaper = .file(TelegramWallpaper.File(id: file.id, accessHash: file.accessHash, isCreator: file.isCreator, isDefault: file.isDefault, isPattern: file.isPattern, isDark: file.isDark, slug: file.slug, file: file.file.withUpdatedResource(WallpaperDataResource(slug: slug)), settings: file.settings))
+                        wallpaper = .file(PhnogramWallpaper.File(id: file.id, accessHash: file.accessHash, isCreator: file.isCreator, isDefault: file.isDefault, isPattern: file.isPattern, isDark: file.isDark, slug: file.slug, file: file.file.withUpdatedResource(WallpaperDataResource(slug: slug)), settings: file.settings))
                     default:
                         break
                     }
@@ -73,7 +73,7 @@ public func cachedWallpaper(engine: TelegramEngine, network: Network, slug: Stri
     }
 }
 
-public func updateCachedWallpaper(engine: TelegramEngine, wallpaper: TelegramWallpaper) {
+public func updateCachedWallpaper(engine: PhnogramEngine, wallpaper: PhnogramWallpaper) {
     guard case let .file(file) = wallpaper, file.id != 0 else {
         return
     }

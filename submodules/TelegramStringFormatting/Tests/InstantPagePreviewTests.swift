@@ -80,7 +80,7 @@ final class InstantPagePreviewTests: XCTestCase {
     func testNestedSpoilerEmojiFormula() {
         let text = preview([.paragraph(.textSpoiler(text: .concat([.plain("secret "), .textCustomEmoji(fileId: 42, alt: "🙂"), .formula(latex: "x")])) )])
         for offset in 0 ..< text.length {
-            XCTAssertEqual(text.attribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler), at: offset, effectiveRange: nil) as? Bool, true)
+            XCTAssertEqual(text.attribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler), at: offset, effectiveRange: nil) as? Bool, true)
         }
         guard text.length > 7 else { return XCTFail("Missing emoji content") }
         let emoji = text.attribute(instantPagePreviewCustomEmoji, at: 7, effectiveRange: nil) as? ChatTextInputTextCustomEmojiAttribute
@@ -98,7 +98,7 @@ final class InstantPagePreviewTests: XCTestCase {
         let styled = styleInstantPagePreview(text, font: .systemFont(ofSize: 15), italicFont: .italicSystemFont(ofSize: 15), textColor: .red)
         XCTAssertEqual(styled.attribute(.font, at: 0, effectiveRange: nil) as? UIFont, .italicSystemFont(ofSize: 15))
         XCTAssertEqual(styled.attribute(.underlineStyle, at: 0, effectiveRange: nil) as? Int, NSUnderlineStyle.single.rawValue)
-        XCTAssertEqual(styled.attribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler), at: 0, effectiveRange: nil) as? Bool, true)
+        XCTAssertEqual(styled.attribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler), at: 0, effectiveRange: nil) as? Bool, true)
     }
 
     func testPlainTextProjection() {
@@ -132,7 +132,7 @@ final class InstantPagePreviewTests: XCTestCase {
         XCTAssertEqual(output.string, "\u{fffc}\u{fffc}")
         for index in 0 ..< output.length {
             XCTAssertNotNil(output.attribute(.attachment, at: index, effectiveRange: nil))
-            XCTAssertEqual(output.attribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler), at: index, effectiveRange: nil) as? Bool, true)
+            XCTAssertEqual(output.attribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler), at: index, effectiveRange: nil) as? Bool, true)
         }
         let composed = NSMutableAttributedString(string: String(repeating: "author", count: 50) + ": ")
         composed.append(output)
@@ -140,7 +140,7 @@ final class InstantPagePreviewTests: XCTestCase {
         XCTAssertTrue(again.isEqual(to: composed))
         let missing = renderInstantPagePreviewIcons(input, font: .systemFont(ofSize: 15), textColor: .black, image: { _ in nil })
         XCTAssertEqual(missing.string, "[formula][formula]")
-        XCTAssertEqual(missing.attribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler), at: 0, effectiveRange: nil) as? Bool, true)
+        XCTAssertEqual(missing.attribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler), at: 0, effectiveRange: nil) as? Bool, true)
     }
 
     func testAllTextWrappersPreserveContent() {
@@ -176,8 +176,8 @@ final class InstantPagePreviewTests: XCTestCase {
         let date = RichText.textDate(text: .plain("x"), date: 123, format: .full(timeFormat: .short, dateFormat: .long, dayOfWeek: false))
         let result = preview([.paragraph(.concat([.plain("🙂"), date, .textSpoiler(text: .plain("after"))]))])
         XCTAssertEqual(result.string, "🙂FORMATTEDafter")
-        XCTAssertEqual(result.attribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Date), at: 2, effectiveRange: nil) as? Int32, 123)
-        XCTAssertEqual(result.attribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler), at: 11, effectiveRange: nil) as? Bool, true)
+        XCTAssertEqual(result.attribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Date), at: 2, effectiveRange: nil) as? Int32, 123)
+        XCTAssertEqual(result.attribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler), at: 11, effectiveRange: nil) as? Bool, true)
         let clipped = preview([.paragraph(.concat([.plain(String(repeating: "a", count: 198)), .textCustomEmoji(fileId: 42, alt: "long-alt")]))])
         XCTAssertEqual(clipped.string, String(repeating: "a", count: 198) + "…")
         let empty = preview([.paragraph(.textCustomEmoji(fileId: 42, alt: ""))])
@@ -188,9 +188,9 @@ final class InstantPagePreviewTests: XCTestCase {
         let id = MediaId(namespace: 0, id: 1)
         let plain = preview([.image(id: id, caption: caption(.plain("caption")), url: nil, webpageId: nil, spoiler: true)])
         XCTAssertEqual(plain.string, "Photo caption")
-        XCTAssertNil(plain.attribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler), at: 6, effectiveRange: nil))
+        XCTAssertNil(plain.attribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler), at: 6, effectiveRange: nil))
         let hidden = preview([photo(.textSpoiler(text: .plain("caption")))])
-        XCTAssertEqual(hidden.attribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler), at: 6, effectiveRange: nil) as? Bool, true)
+        XCTAssertEqual(hidden.attribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler), at: 6, effectiveRange: nil) as? Bool, true)
         let collection = InstantPageBlock.collage(items: Array(repeating: photo(), count: 4097), caption: caption())
         XCTAssertEqual(preview([collection]).string, "Photo…")
     }
@@ -221,7 +221,7 @@ final class InstantPagePreviewTests: XCTestCase {
 
     func testResolvedEmojiRetainsRenderableFile() {
         let id = MediaId(namespace: Namespaces.Media.CloudFile, id: 42)
-        let file = TelegramMediaFile(fileId: id, partialReference: nil, resource: LocalFileMediaResource(fileId: 42), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "image/webp", size: nil, attributes: [], alternativeRepresentations: [])
+        let file = PhnogramMediaFile(fileId: id, partialReference: nil, resource: LocalFileMediaResource(fileId: 42), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "image/webp", size: nil, attributes: [], alternativeRepresentations: [])
         let text = preview([.paragraph(.textCustomEmoji(fileId: 42, alt: "🙂"))], media: [id: file])
         let emoji = text.attribute(ChatTextInputAttributes.customEmoji, at: 0, effectiveRange: nil) as? ChatTextInputTextCustomEmojiAttribute
         XCTAssertTrue(emoji?.file === file)
@@ -235,7 +235,7 @@ final class InstantPagePreviewTests: XCTestCase {
         XCTAssertNil(unresolved.attribute(ChatTextInputAttributes.customEmoji, at: 0, effectiveRange: nil))
 
         let id = MediaId(namespace: Namespaces.Media.CloudFile, id: 42)
-        let file = TelegramMediaFile(fileId: id, partialReference: nil, resource: LocalFileMediaResource(fileId: 42), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "image/webp", size: nil, attributes: [], alternativeRepresentations: [])
+        let file = PhnogramMediaFile(fileId: id, partialReference: nil, resource: LocalFileMediaResource(fileId: 42), previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "image/webp", size: nil, attributes: [], alternativeRepresentations: [])
         let resolved = preview([.paragraph(.textCustomEmoji(fileId: 42, alt: ""))], media: [id: file])
         XCTAssertEqual(resolved.string, "\u{fffc}")
         XCTAssertNotNil(resolved.attribute(ChatTextInputAttributes.customEmoji, at: 0, effectiveRange: nil))

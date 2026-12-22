@@ -111,7 +111,7 @@ API_AVAILABLE(ios(18.4))
 - (void)id_adoptEmptyBlockTypingAttributesIfNeeded;
 /// Rewrites each typing-attribute value — the input controller's, and those an open composition's
 /// commit re-applies (`id_compositionTypingAttributes`) — to what `translate` answers for it (nil
-/// keeps it). For a host that re-renders presentation in place; see the Telegram host's
+/// keeps it). For a host that re-renders presentation in place; see the Phnogram host's
 /// `tgid_translateTypingAttributesUsingBlock:`.
 - (void)id_translateTypingAttributesUsingBlock:(id _Nullable (^)(NSAttributedStringKey key, id value))translate;
 - (void)id_updateSelectionPresentation;

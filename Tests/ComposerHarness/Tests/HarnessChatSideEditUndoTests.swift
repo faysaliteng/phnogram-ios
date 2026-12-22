@@ -212,8 +212,8 @@ final class HarnessChatSideEditUndoTests: XCTestCase {
     }
 
     func testHashtagAutocompleteIsOneUndoableStep() throws {
-        try self.assertOneUndoableStep(start: "Hi", typed: " #tel", expected: "Hi #telegram ",
-                                       edit: Self.viaInteraction(Self.hashtagAutocomplete("telegram ")))
+        try self.assertOneUndoableStep(start: "Hi", typed: " #tel", expected: "Hi #phnogram ",
+                                       edit: Self.viaInteraction(Self.hashtagAutocomplete("phnogram ")))
     }
 
     func testCommandAutocompleteIsOneUndoableStep() throws {

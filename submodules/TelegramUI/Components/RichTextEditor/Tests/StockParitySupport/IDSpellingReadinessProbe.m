@@ -1095,7 +1095,7 @@ void IDAttachSpellingObservation(XCTestCase *testCase,
     }
 }
 
-#pragma mark - TELEGRAM ADDITION (not upstream)
+#pragma mark - PHNOGRAM ADDITION (not upstream)
 
 IDSpellingLifecycleTrace *
 IDObserveSpellingLifecycleWithStimulus(

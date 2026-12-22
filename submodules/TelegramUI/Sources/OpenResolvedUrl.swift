@@ -146,14 +146,14 @@ func openResolvedUrlImpl(
         case let .botStart(peer, payload):
             openPeer(EnginePeer(peer), .withBotStartPayload(ChatControllerInitialBotStart(payload: payload, behavior: .interactive)))
         case let .groupBotStart(botPeerId, payload, adminRights, peerType):
-            let defaultAdminRights = Promise<(group: TelegramChatAdminRights?, channel: TelegramChatAdminRights?)?>(nil)
+            let defaultAdminRights = Promise<(group: PhnogramChatAdminRights?, channel: PhnogramChatAdminRights?)?>(nil)
             if adminRights == nil {
                 defaultAdminRights.set(
                     context.engine.peers.fetchAndUpdateCachedPeerData(peerId: botPeerId)
                     |> mapToSignal { _ in
                         return context.engine.data.get(
-                            TelegramEngine.EngineData.Item.Peer.BotGroupAdminRights(id: botPeerId),
-                            TelegramEngine.EngineData.Item.Peer.BotChannelAdminRights(id: botPeerId)
+                            PhnogramEngine.EngineData.Item.Peer.BotGroupAdminRights(id: botPeerId),
+                            PhnogramEngine.EngineData.Item.Peer.BotChannelAdminRights(id: botPeerId)
                         ) |> map { groupRights, channelRights in
                             return (groupRights, channelRights)
                         }
@@ -225,7 +225,7 @@ func openResolvedUrlImpl(
                                 } else {
                                     let _ = (context.engine.messages.requestStartBotInGroup(botPeerId: botPeerId, groupPeerId: peerId, payload: payload)
                                     |> deliverOnMainQueue).startStandalone(next: { result in
-                                        let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+                                        let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
                                         |> deliverOnMainQueue).startStandalone(next: { peer in
                                             guard let peer = peer else {
                                                 return
@@ -252,7 +252,7 @@ func openResolvedUrlImpl(
                     )
                     present(alertController, nil)
                 }
-                let openAdminControllerImpl: (TelegramChatAdminRightsFlags?) -> Void = { initialAdminRights in
+                let openAdminControllerImpl: (PhnogramChatAdminRightsFlags?) -> Void = { initialAdminRights in
                     let adminController = channelAdminController(context: context, peerId: peerId, adminId: botPeerId, initialParticipant: nil, invite: true, initialAdminRights: initialAdminRights, updated: { _ in
                         if shouldCheckExistingGroupAdmin {
                             Queue.mainQueue().after(0.1) {
@@ -319,7 +319,7 @@ func openResolvedUrlImpl(
                     } else if shouldCheckExistingGroupAdmin {
                         let _ = (context.engine.peers.fetchAndUpdateCachedPeerData(peerId: peerId)
                         |> mapToSignal { _ in
-                            context.engine.data.get(TelegramEngine.EngineData.Item.Peer.LegacyGroupParticipants(id: peerId))
+                            context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.LegacyGroupParticipants(id: peerId))
                         }
                         |> deliverOnMainQueue).start(next: { participants in
                             let isBotAlreadyAdmin: Bool
@@ -484,12 +484,12 @@ func openResolvedUrlImpl(
                     case let .invite(invite):
                         if let subscriptionPricing = invite.subscriptionPricing, let subscriptionFormId = invite.subscriptionFormId, let starsContext = context.starsContext {
                             let inputData = Promise<BotCheckoutController.InputData?>()
-                            var photo: [TelegramMediaImageRepresentation] = []
+                            var photo: [PhnogramMediaImageRepresentation] = []
                             if let photoRepresentation = invite.photoRepresentation {
                                 photo.append(photoRepresentation)
                             }
-                            let channel = TelegramChannel(id: EnginePeer.Id(namespace: Namespaces.Peer.CloudChannel, id: EnginePeer.Id.Id._internalFromInt64Value(0)), accessHash: .genericPublic(0), title: invite.title, username: nil, photo: photo, creationDate: 0, version: 0, participationStatus: .left, info: .broadcast(TelegramChannelBroadcastInfo(flags: [])), flags: [], restrictionInfo: nil, adminRights: nil, bannedRights: nil, defaultBannedRights: nil, usernames: [], storiesHidden: nil, nameColor: invite.nameColor, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, emojiStatus: nil, approximateBoostLevel: nil, subscriptionUntilDate: nil, verificationIconFileId: nil, sendPaidMessageStars: nil, linkedMonoforumId: nil)
-                            let invoice = TelegramMediaInvoice(title: "", description: "", photo: nil, receiptMessageId: nil, currency: "XTR", totalAmount: subscriptionPricing.amount.value, startParam: "", extendedMedia: nil, subscriptionPeriod: nil, flags: [], version: 0)
+                            let channel = PhnogramChannel(id: EnginePeer.Id(namespace: Namespaces.Peer.CloudChannel, id: EnginePeer.Id.Id._internalFromInt64Value(0)), accessHash: .genericPublic(0), title: invite.title, username: nil, photo: photo, creationDate: 0, version: 0, participationStatus: .left, info: .broadcast(PhnogramChannelBroadcastInfo(flags: [])), flags: [], restrictionInfo: nil, adminRights: nil, bannedRights: nil, defaultBannedRights: nil, usernames: [], storiesHidden: nil, nameColor: invite.nameColor, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, emojiStatus: nil, approximateBoostLevel: nil, subscriptionUntilDate: nil, verificationIconFileId: nil, sendPaidMessageStars: nil, linkedMonoforumId: nil)
+                            let invoice = PhnogramMediaInvoice(title: "", description: "", photo: nil, receiptMessageId: nil, currency: "XTR", totalAmount: subscriptionPricing.amount.value, startParam: "", extendedMedia: nil, subscriptionPeriod: nil, flags: [], version: 0)
                             
                             inputData.set(.single(BotCheckoutController.InputData(
                                 form: BotPaymentForm(
@@ -745,7 +745,7 @@ func openResolvedUrlImpl(
                     /*let query = to.trimmingCharacters(in: CharacterSet(charactersIn: "0123456789").inverted)
                     let _ = (context.account.postbox.searchContacts(query: query)
                     |> deliverOnMainQueue).startStandalone(next: { (peers, _) in
-                        for case let peer as TelegramUser in peers {
+                        for case let peer as PhnogramUser in peers {
                             if peer.phone == query {
                                 context.sharedContext.applicationBindings.dismissNativeController()
                                 continueWithPeer(peer.id)
@@ -773,7 +773,7 @@ func openResolvedUrlImpl(
         case let .wallpaper(parameter):
             var controller: ViewController?
             
-            let signal: Signal<TelegramWallpaper, GetWallpaperError>
+            let signal: Signal<PhnogramWallpaper, GetWallpaperError>
             var options: WallpaperPresentationOptions?
             var colors: [UInt32] = []
             var intensity: Int32?
@@ -790,7 +790,7 @@ func openResolvedUrlImpl(
                 case let .color(color):
                     signal = .single(.color(color.argb))
                 case let .gradient(colors, rotation):
-                    signal = .single(.gradient(TelegramWallpaper.Gradient(id: nil, colors: colors, settings: WallpaperSettings(rotation: rotation))))
+                    signal = .single(.gradient(PhnogramWallpaper.Gradient(id: nil, colors: colors, settings: WallpaperSettings(rotation: rotation))))
             }
             
             let _ = (signal
@@ -804,8 +804,8 @@ func openResolvedUrlImpl(
             dismissInput()
         case let .theme(slug):
             let signal = getTheme(account: context.account, slug: slug)
-            |> mapToSignal { themeInfo -> Signal<(Data?, TelegramThemeSettings?, TelegramTheme), GetThemeError> in
-                return Signal<(Data?, TelegramThemeSettings?, TelegramTheme), GetThemeError> { subscriber in
+            |> mapToSignal { themeInfo -> Signal<(Data?, PhnogramThemeSettings?, PhnogramTheme), GetThemeError> in
+                return Signal<(Data?, PhnogramThemeSettings?, PhnogramTheme), GetThemeError> { subscriber in
                     let disposables = DisposableSet()
                     if let settings = themeInfo.settings?.first {
                         subscriber.putNext((nil, settings, themeInfo))
@@ -927,7 +927,7 @@ func openResolvedUrlImpl(
                     }
                 })
             } else {
-                if let rootController = context.sharedContext.mainWindow?.viewController as? TelegramRootControllerInterface {
+                if let rootController = context.sharedContext.mainWindow?.viewController as? PhnogramRootControllerInterface {
                     rootController.popToRoot(animated: true)
                     rootController.openContacts()
                     
@@ -949,7 +949,7 @@ func openResolvedUrlImpl(
                 }
             }
         case let .chats(section):
-            if let rootController = context.sharedContext.mainWindow?.viewController as? TelegramRootController {
+            if let rootController = context.sharedContext.mainWindow?.viewController as? PhnogramRootController {
                 rootController.popToRoot(animated: true)
                 rootController.openChats()
                 Queue.mainQueue().after(0.1) {
@@ -1009,7 +1009,7 @@ func openResolvedUrlImpl(
             let controller = createChannelController(context: context)
             navigationController?.pushViewController(controller)
         default:
-            if let rootController = context.sharedContext.mainWindow?.viewController as? TelegramRootController {
+            if let rootController = context.sharedContext.mainWindow?.viewController as? PhnogramRootController {
                 rootController.popToRoot(animated: true)
                 rootController.openRootCompose()
             }
@@ -1024,7 +1024,7 @@ func openResolvedUrlImpl(
             default:
                 mode = .photo
             }
-            if let rootController = context.sharedContext.mainWindow?.viewController as? TelegramRootControllerInterface {
+            if let rootController = context.sharedContext.mainWindow?.viewController as? PhnogramRootControllerInterface {
                 rootController.popToRoot(animated: true)
                 let coordinator = rootController.openStoryCamera(mode: mode, customTarget: nil, resumeLiveStream: false, transitionIn: nil, transitionedIn: {}, transitionOut: { _, _ in return nil })
                 coordinator?.animateIn()
@@ -1035,7 +1035,7 @@ func openResolvedUrlImpl(
             case let .path(path):
                 if let navigationController {
                     if path.isEmpty {
-                        if let rootController = context.sharedContext.mainWindow?.viewController as? TelegramRootController {
+                        if let rootController = context.sharedContext.mainWindow?.viewController as? PhnogramRootController {
                             rootController.openSettings(edit: false)
                         }
                         return
@@ -1234,7 +1234,7 @@ func openResolvedUrlImpl(
                 }
             }
         case let .joinVoiceChat(peerId, invite):
-            let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+            let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
             |> deliverOnMainQueue).start(next: { peer in
                 guard let peer = peer else {
                     return
@@ -1267,7 +1267,7 @@ func openResolvedUrlImpl(
         case let .shareStory(sessionId):
             dismissInput()
         
-            let rootPath = context.sharedContext.applicationBindings.containerPath + "/telegram-data"
+            let rootPath = context.sharedContext.applicationBindings.containerPath + "/phnogram-data"
             let storiesPath = rootPath + "/share/stories/\(sessionId)"
         
             var filePaths: [String] = []
@@ -1340,7 +1340,7 @@ func openResolvedUrlImpl(
                         let target: Stories.PendingTarget = results.first!.target
                         externalState.storyTarget = target
                         
-                        if let rootController = context.sharedContext.mainWindow?.viewController as? TelegramRootControllerInterface {
+                        if let rootController = context.sharedContext.mainWindow?.viewController as? PhnogramRootControllerInterface {
                             rootController.popToRoot(animated: false)
                             rootController.proceedWithStoryUpload(target: target, results: results, existingMedia: nil, forwardInfo: nil, externalState: externalState, commit: commit)
                         }
@@ -1436,7 +1436,7 @@ func openResolvedUrlImpl(
                         }
                     } else {
                         if case let .chat(chatPeerId, _, _) = urlContext {
-                            let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: chatPeerId))
+                            let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: chatPeerId))
                             |> deliverOnMainQueue).start(next: { chatPeer in
                                 guard let navigationController = navigationController, let chatPeer else {
                                     return
@@ -1487,7 +1487,7 @@ func openResolvedUrlImpl(
                                     }
                                 } else {
                                     if case let .chat(chatPeerId, _, _) = urlContext {
-                                        let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: chatPeerId))
+                                        let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: chatPeerId))
                                         |> deliverOnMainQueue).start(next: { chatPeer in
                                             guard let navigationController = navigationController, let chatPeer else {
                                                 return
@@ -1769,7 +1769,7 @@ func openResolvedUrlImpl(
                                 }
                             },
                             openMessage: { messageId in
-                                let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: messageId.peerId))
+                                let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: messageId.peerId))
                                 |> deliverOnMainQueue).startStandalone(next: { peer in
                                     guard let peer else {
                                         return
@@ -1910,7 +1910,7 @@ func openResolvedUrlImpl(
         case let .storyFolder(peerId, id):
             Task { @MainActor [weak navigationController] in
                 guard let peer = await context.engine.data.get(
-                    TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)
+                    PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
                 ).get() else {
                     return
                 }
@@ -1931,7 +1931,7 @@ func openResolvedUrlImpl(
         case let .giftCollection(peerId, id):
             Task { @MainActor [weak navigationController] in
                 guard let peer = await context.engine.data.get(
-                    TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)
+                    PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
                 ).get() else {
                     return
                 }
@@ -2075,7 +2075,7 @@ func openResolvedUrlImpl(
                                     }
                                     
                                     if clientData?.isApp == true, URL(string: url)?.scheme?.lowercased() == "https" {
-                                        context.sharedContext.applicationBindings.openUniversalUrl(url, TelegramApplicationOpenUrlCompletion(completion: { success in
+                                        context.sharedContext.applicationBindings.openUniversalUrl(url, PhnogramApplicationOpenUrlCompletion(completion: { success in
                                             if !success {
                                                 openInBrowser()
                                             }
@@ -2138,7 +2138,7 @@ func openResolvedUrlImpl(
         case let .createBot(parentBotId, username, title):
             Task { @MainActor in
                 guard let parentBot = await context.engine.data.get(
-                    TelegramEngine.EngineData.Item.Peer.Peer(id: parentBotId)
+                    PhnogramEngine.EngineData.Item.Peer.Peer(id: parentBotId)
                 ).get() else {
                     return
                 }
@@ -2174,7 +2174,7 @@ func openResolvedUrlImpl(
                 var authorPeer: EnginePeer?
                 if let authorId = style.authorId {
                     authorPeer = await context.engine.data.get(
-                        TelegramEngine.EngineData.Item.Peer.Peer(id: authorId)
+                        PhnogramEngine.EngineData.Item.Peer.Peer(id: authorId)
                     ).get()
                 }
                 let isAlreadyAdded = await context.engine.messages.composeAIMessageStyles().get().contains(where: { $0.id == .style(.custom(style.id)) })

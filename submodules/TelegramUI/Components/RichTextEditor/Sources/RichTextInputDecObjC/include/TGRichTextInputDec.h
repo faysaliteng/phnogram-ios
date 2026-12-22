@@ -4,7 +4,7 @@
 // TARGET_OS_IOS-guarded internally, so on macOS this aggregate is empty and the module is
 // carried by TGRichTextInputDecModuleAnchor.m alone.
 //
-// AUTHORED telegram-ios-side, NOT exported — Scripts/export-behavior-kernel.sh does not own
+// AUTHORED phnogram-ios-side, NOT exported — Scripts/export-behavior-kernel.sh does not own
 // this file (see Vendor/VENDOR.md's "Paths this script owns"). It lists all NINE headers under
 // include/Kernel/, not the seven the Task A4 brief enumerated: IDUIKitBehaviorBackend.h (the
 // backend enum) and IDUIKitAutoscrollEntryCapability.h (a capability IDUIKitBehaviorKernel.h

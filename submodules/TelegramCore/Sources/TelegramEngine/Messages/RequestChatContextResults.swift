@@ -61,7 +61,7 @@ func _internal_requestChatContextResults(account: Account, botId: PeerId, peerId
         }
     }
     |> mapToSignal { botAndPeer -> Signal<((bot: Peer, peer: Peer)?, (Double, Double)?), NoError> in
-        if let (bot, _) = botAndPeer, let botUser = bot as? TelegramUser, let botInfo = botUser.botInfo, botInfo.flags.contains(.requiresGeolocationForInlineRequests) {
+        if let (bot, _) = botAndPeer, let botUser = bot as? PhnogramUser, let botInfo = botUser.botInfo, botInfo.flags.contains(.requiresGeolocationForInlineRequests) {
             return location
             |> take(1)
             |> map { location -> ((bot: Peer, peer: Peer)?, (Double, Double)?) in

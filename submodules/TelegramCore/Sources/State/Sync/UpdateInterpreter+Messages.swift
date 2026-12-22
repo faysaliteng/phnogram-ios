@@ -47,7 +47,7 @@ extension UpdateInterpreter {
             }
             updatedState.editMessage(messageId, message: message)
             for media in message.media {
-                if let media = media as? TelegramMediaAction {
+                if let media = media as? PhnogramMediaAction {
                     if case .historyCleared = media.action {
                         updatedState.readInbox(messageId)
                     }
@@ -140,7 +140,7 @@ extension UpdateInterpreter {
             if updatedState.peers[peerId] == nil {
                 updatedState.updatePeer(peerId, { peer in
                     if peer == nil {
-                        return TelegramUser(id: peerId, accessHash: nil, firstName: "Phnogram Notifications", lastName: nil, username: nil, phone: nil, photo: [], botInfo: BotUserInfo(flags: [], inlinePlaceholder: nil), restrictionInfo: nil, flags: [.isVerified], emojiStatus: nil, usernames: [], storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, subscriberCount: nil, verificationIconFileId: nil)
+                        return PhnogramUser(id: peerId, accessHash: nil, firstName: "Phnogram Notifications", lastName: nil, username: nil, phone: nil, photo: [], botInfo: BotUserInfo(flags: [], inlinePlaceholder: nil), restrictionInfo: nil, flags: [.isVerified], emojiStatus: nil, usernames: [], storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, subscriberCount: nil, verificationIconFileId: nil)
                     } else {
                         return peer
                     }
@@ -171,7 +171,7 @@ extension UpdateInterpreter {
                 if let mediaValue = mediaValue {
                     medias.append(mediaValue)
 
-                    if mediaValue is TelegramMediaWebpage {
+                    if mediaValue is PhnogramMediaWebpage {
                         if let webpageAttributes = webpageAttributes {
                             attributes.append(WebpagePreviewMessageAttribute(leadingPreview: false, forceLargeMedia: webpageAttributes.forceLargeMedia, isManuallyAdded: webpageAttributes.isManuallyAdded, isSafe: webpageAttributes.isSafe))
                         }
@@ -214,7 +214,7 @@ extension UpdateInterpreter {
                 let _ = url
                 updatedState.updateMedia(MediaId(namespace: Namespaces.Media.CloudWebpage, id: id), media: nil)
             default:
-                if let webpage = telegramMediaWebpageFromApiWebpage(updateWebPageData.webpage) {
+                if let webpage = phnogramMediaWebpageFromApiWebpage(updateWebPageData.webpage) {
                     updatedState.updateMedia(webpage.webpageId, media: webpage)
                 }
         }

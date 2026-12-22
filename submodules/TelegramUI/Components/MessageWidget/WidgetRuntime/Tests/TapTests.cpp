@@ -510,7 +510,7 @@ WR_TEST(testAPressEndsOnlyItsOwnActive) {
 WR_TEST(testEachPressActivatesOnce) {
     RenderEnv env(kPointers);
     CHECK_EQ(env.env().eval("for (const id of ['a', 'b']) document.getElementById(id).addEventListener('pointerup', () => "
-                            "TelegramWidget.openLink('https://example.org/' + id)); 1"),
+                            "PhnogramWidget.openLink('https://example.org/' + id)); 1"),
              std::string("1"));
     at(env, PointerPhase::Down, 40, 40, 1, true);
     at(env, PointerPhase::Down, 90, 40, 2, false);

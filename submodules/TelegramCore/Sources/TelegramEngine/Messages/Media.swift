@@ -9,26 +9,26 @@ public protocol EngineCustomMedia: Media {
 public enum EngineMedia: Equatable {
     public typealias Id = MediaId
 
-    case image(TelegramMediaImage)
-    case file(TelegramMediaFile)
-    case geo(TelegramMediaMap)
-    case contact(TelegramMediaContact)
-    case action(TelegramMediaAction)
-    case dice(TelegramMediaDice)
-    case expiredContent(TelegramMediaExpiredContent)
-    case game(TelegramMediaGame)
-    case invoice(TelegramMediaInvoice)
-    case poll(TelegramMediaPoll)
-    case unsupported(TelegramMediaUnsupported)
-    case webFile(TelegramMediaWebFile)
-    case webpage(TelegramMediaWebpage)
-    case story(TelegramMediaStory)
-    case giveaway(TelegramMediaGiveaway)
-    case giveawayResults(TelegramMediaGiveawayResults)
-    case paidContent(TelegramMediaPaidContent)
-    case todo(TelegramMediaTodo)
-    case liveStream(TelegramMediaLiveStream)
-    case widget(TelegramMediaWidget)
+    case image(PhnogramMediaImage)
+    case file(PhnogramMediaFile)
+    case geo(PhnogramMediaMap)
+    case contact(PhnogramMediaContact)
+    case action(PhnogramMediaAction)
+    case dice(PhnogramMediaDice)
+    case expiredContent(PhnogramMediaExpiredContent)
+    case game(PhnogramMediaGame)
+    case invoice(PhnogramMediaInvoice)
+    case poll(PhnogramMediaPoll)
+    case unsupported(PhnogramMediaUnsupported)
+    case webFile(PhnogramMediaWebFile)
+    case webpage(PhnogramMediaWebpage)
+    case story(PhnogramMediaStory)
+    case giveaway(PhnogramMediaGiveaway)
+    case giveawayResults(PhnogramMediaGiveawayResults)
+    case paidContent(PhnogramMediaPaidContent)
+    case todo(PhnogramMediaTodo)
+    case liveStream(PhnogramMediaLiveStream)
+    case widget(PhnogramMediaWidget)
     case custom(EngineCustomMedia)
 
     public static func ==(lhs: EngineMedia, rhs: EngineMedia) -> Bool {
@@ -215,45 +215,45 @@ public extension EngineMedia {
 public extension EngineMedia {
     init(_ media: Media) {
         switch media {
-        case let image as TelegramMediaImage:
+        case let image as PhnogramMediaImage:
             self = .image(image)
-        case let file as TelegramMediaFile:
+        case let file as PhnogramMediaFile:
             self = .file(file)
-        case let geo as TelegramMediaMap:
+        case let geo as PhnogramMediaMap:
             self = .geo(geo)
-        case let contact as TelegramMediaContact:
+        case let contact as PhnogramMediaContact:
             self = .contact(contact)
-        case let action as TelegramMediaAction:
+        case let action as PhnogramMediaAction:
             self = .action(action)
-        case let dice as TelegramMediaDice:
+        case let dice as PhnogramMediaDice:
             self = .dice(dice)
-        case let expiredContent as TelegramMediaExpiredContent:
+        case let expiredContent as PhnogramMediaExpiredContent:
             self = .expiredContent(expiredContent)
-        case let game as TelegramMediaGame:
+        case let game as PhnogramMediaGame:
             self = .game(game)
-        case let invoice as TelegramMediaInvoice:
+        case let invoice as PhnogramMediaInvoice:
             self = .invoice(invoice)
-        case let poll as TelegramMediaPoll:
+        case let poll as PhnogramMediaPoll:
             self = .poll(poll)
-        case let unsupported as TelegramMediaUnsupported:
+        case let unsupported as PhnogramMediaUnsupported:
             self = .unsupported(unsupported)
-        case let webFile as TelegramMediaWebFile:
+        case let webFile as PhnogramMediaWebFile:
             self = .webFile(webFile)
-        case let webpage as TelegramMediaWebpage:
+        case let webpage as PhnogramMediaWebpage:
             self = .webpage(webpage)
-        case let story as TelegramMediaStory:
+        case let story as PhnogramMediaStory:
             self = .story(story)
-        case let giveaway as TelegramMediaGiveaway:
+        case let giveaway as PhnogramMediaGiveaway:
             self = .giveaway(giveaway)
-        case let giveawayResults as TelegramMediaGiveawayResults:
+        case let giveawayResults as PhnogramMediaGiveawayResults:
             self = .giveawayResults(giveawayResults)
-        case let paidContent as TelegramMediaPaidContent:
+        case let paidContent as PhnogramMediaPaidContent:
             self = .paidContent(paidContent)
-        case let todo as TelegramMediaTodo:
+        case let todo as PhnogramMediaTodo:
             self = .todo(todo)
-        case let liveStream as TelegramMediaLiveStream:
+        case let liveStream as PhnogramMediaLiveStream:
             self = .liveStream(liveStream)
-        case let widget as TelegramMediaWidget:
+        case let widget as PhnogramMediaWidget:
             self = .widget(widget)
         case let custom as EngineCustomMedia:
             self = .custom(custom)

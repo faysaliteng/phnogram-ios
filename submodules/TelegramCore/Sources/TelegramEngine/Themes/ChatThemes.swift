@@ -4,10 +4,10 @@ import SwiftSignalKit
 internal import TelegramApi
 
 public final class ChatThemes: Codable, Equatable {
-    public let chatThemes: [TelegramTheme]
+    public let chatThemes: [PhnogramTheme]
     public let hash: Int64
  
-    public init(chatThemes: [TelegramTheme], hash: Int64) {
+    public init(chatThemes: [PhnogramTheme], hash: Int64) {
         self.chatThemes = chatThemes
         self.hash = hash
     }
@@ -15,14 +15,14 @@ public final class ChatThemes: Codable, Equatable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: StringCodingKey.self)
 
-        self.chatThemes = try container.decode([TelegramThemeNativeCodable].self, forKey: "c").map { $0.value }
+        self.chatThemes = try container.decode([PhnogramThemeNativeCodable].self, forKey: "c").map { $0.value }
         self.hash = try container.decode(Int64.self, forKey: "h")
     }
     
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: StringCodingKey.self)
 
-        try container.encode(self.chatThemes.map { TelegramThemeNativeCodable($0) }, forKey: "c")
+        try container.encode(self.chatThemes.map { PhnogramThemeNativeCodable($0) }, forKey: "c")
         try container.encode(self.hash, forKey: "h")
     }
     
@@ -40,7 +40,7 @@ public enum ChatTheme: PostboxCoding, Codable, Equatable {
     }
     
     case emoticon(String)
-    case gift(StarGift, [TelegramThemeSettings])
+    case gift(StarGift, [PhnogramThemeSettings])
     
     public init(decoder: PostboxDecoder) {
         let type = decoder.decodeInt32ForKey(CodingKeys.type.rawValue, orElse: 0)
@@ -48,7 +48,7 @@ public enum ChatTheme: PostboxCoding, Codable, Equatable {
         case 0:
             self = .emoticon(decoder.decodeStringForKey(CodingKeys.emoticon.rawValue, orElse: ""))
         case 1:
-            self = .gift(decoder.decodeObjectForKey(CodingKeys.gift.rawValue, decoder: { StarGift(decoder: $0) }) as! StarGift, decoder.decodeCodable([TelegramThemeSettings].self, forKey: CodingKeys.themeSettings.rawValue) ?? [])
+            self = .gift(decoder.decodeObjectForKey(CodingKeys.gift.rawValue, decoder: { StarGift(decoder: $0) }) as! StarGift, decoder.decodeCodable([PhnogramThemeSettings].self, forKey: CodingKeys.themeSettings.rawValue) ?? [])
         default:
             assertionFailure()
             self = .emoticon("")
@@ -63,7 +63,7 @@ public enum ChatTheme: PostboxCoding, Codable, Equatable {
         case 0:
             self = .emoticon(try container.decode(String.self, forKey: .emoticon))
         case 1:
-            self = .gift(try container.decode(StarGift.self, forKey: .gift), try container.decode([TelegramThemeSettings].self, forKey: .themeSettings))
+            self = .gift(try container.decode(StarGift.self, forKey: .gift), try container.decode([PhnogramThemeSettings].self, forKey: .themeSettings))
         default:
             assertionFailure()
             self = .emoticon("")
@@ -175,7 +175,7 @@ extension ChatTheme {
             guard let gift = StarGift(apiStarGift: gift) else {
                 return nil
             }
-            self = .gift(gift, themeSettings.compactMap { TelegramThemeSettings(apiThemeSettings: $0) })
+            self = .gift(gift, themeSettings.compactMap { PhnogramThemeSettings(apiThemeSettings: $0) })
         }
     }
     
@@ -194,18 +194,18 @@ extension ChatTheme {
     }
 }
 
-func _internal_getChatThemes(accountManager: AccountManager<TelegramAccountManagerTypes>, network: Network, forceUpdate: Bool = false, onlyCached: Bool = false) -> Signal<[TelegramTheme], NoError> {
-    let fetch: ([TelegramTheme]?, Int64?) -> Signal<[TelegramTheme], NoError> = { current, hash in
+func _internal_getChatThemes(accountManager: AccountManager<PhnogramAccountManagerTypes>, network: Network, forceUpdate: Bool = false, onlyCached: Bool = false) -> Signal<[PhnogramTheme], NoError> {
+    let fetch: ([PhnogramTheme]?, Int64?) -> Signal<[PhnogramTheme], NoError> = { current, hash in
         return network.request(Api.functions.account.getChatThemes(hash: hash ?? 0))
         |> retryRequestIfNotFrozen
-        |> mapToSignal { result -> Signal<[TelegramTheme], NoError> in
+        |> mapToSignal { result -> Signal<[PhnogramTheme], NoError> in
             guard let result else {
                 return .complete()
             }
             switch result {
                 case let .themes(themesData):
                     let (hash, apiThemes) = (themesData.hash, themesData.themes)
-                    let result = apiThemes.compactMap { TelegramTheme(apiTheme: $0) }
+                    let result = apiThemes.compactMap { PhnogramTheme(apiTheme: $0) }
                     if result == current {
                         return .complete()
                     } else {
@@ -227,14 +227,14 @@ func _internal_getChatThemes(accountManager: AccountManager<TelegramAccountManag
     } else {
         return accountManager.sharedData(keys: [SharedDataKeys.chatThemes])
         |> take(1)
-        |> map { sharedData -> ([TelegramTheme], Int64) in
+        |> map { sharedData -> ([PhnogramTheme], Int64) in
             if let chatThemes = sharedData.entries[SharedDataKeys.chatThemes]?.get(ChatThemes.self) {
                 return (chatThemes.chatThemes, chatThemes.hash)
             } else {
                 return ([], 0)
             }
         }
-        |> mapToSignal { current, hash -> Signal<[TelegramTheme], NoError> in
+        |> mapToSignal { current, hash -> Signal<[PhnogramTheme], NoError> in
             if onlyCached && !current.isEmpty {
                 return .single(current)
             } else {
@@ -298,7 +298,7 @@ func _internal_setChatTheme(account: Account, peerId: PeerId, chatTheme: ChatThe
     }
 }
 
-func managedChatThemesUpdates(accountManager: AccountManager<TelegramAccountManagerTypes>, network: Network) -> Signal<Void, NoError> {
+func managedChatThemesUpdates(accountManager: AccountManager<PhnogramAccountManagerTypes>, network: Network) -> Signal<Void, NoError> {
     let poll = _internal_getChatThemes(accountManager: accountManager, network: network)
     |> mapToSignal { _ -> Signal<Void, NoError> in
         return .complete()
@@ -311,7 +311,7 @@ public enum SetChatWallpaperError {
     case flood
 }
 
-func _internal_setChatWallpaper(postbox: Postbox, network: Network, stateManager: AccountStateManager, peerId: PeerId, wallpaper: TelegramWallpaper?, forBoth: Bool, applyUpdates: Bool = true) -> Signal<Api.Updates, SetChatWallpaperError> {
+func _internal_setChatWallpaper(postbox: Postbox, network: Network, stateManager: AccountStateManager, peerId: PeerId, wallpaper: PhnogramWallpaper?, forBoth: Bool, applyUpdates: Bool = true) -> Signal<Api.Updates, SetChatWallpaperError> {
     return postbox.loadedPeerWithId(peerId)
     |> castError(SetChatWallpaperError.self)
     |> mapToSignal { peer in
@@ -408,7 +408,7 @@ public enum SetExistingChatWallpaperError {
 func _internal_setExistingChatWallpaper(account: Account, messageId: MessageId, settings: WallpaperSettings?, forBoth: Bool) -> Signal<Void, SetExistingChatWallpaperError> {
     return account.postbox.transaction { transaction -> Peer? in
         if let peer = transaction.getPeer(messageId.peerId), let message = transaction.getMessage(messageId) {
-            if let action = message.media.first(where: { $0 is TelegramMediaAction }) as? TelegramMediaAction, case let .setChatWallpaper(wallpaper, _) = action.action {
+            if let action = message.media.first(where: { $0 is PhnogramMediaAction }) as? PhnogramMediaAction, case let .setChatWallpaper(wallpaper, _) = action.action {
                 var wallpaper = wallpaper
                 if let settings = settings {
                     wallpaper = wallpaper.withUpdatedSettings(settings)

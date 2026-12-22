@@ -101,7 +101,7 @@ final class IDTextEditorBackendCommandRoutingTests: XCTestCase {
         XCTAssertFalse(client.sawDoubleCommit)
     }
 
-    /// A `.terminal` preparation (mirrors the real `TelegramCommandInputClient`'s own `.copy` shape —
+    /// A `.terminal` preparation (mirrors the real `PhnogramCommandInputClient`'s own `.copy` shape —
     /// see `+Responder.swift`'s header) must never reach `commit(_:)` at all.
     func test_performCommandViaClient_terminalPreparationNeverCommits() {
         let client = FakeInputCommandClient(log: RichTextInputEventLog())

@@ -289,13 +289,13 @@ extension ChatControllerImpl {
         })
     }
     
-    func presentEmojiList(references: [StickerPackReference], previewIconFile: TelegramMediaFile? = nil) {
+    func presentEmojiList(references: [StickerPackReference], previewIconFile: PhnogramMediaFile? = nil) {
         guard let packReference = references.first else {
             return
         }
         self.chatDisplayNode.dismissTextInput()
         
-        var previewIconFile: TelegramMediaFile? = previewIconFile
+        var previewIconFile: PhnogramMediaFile? = previewIconFile
         if let file = previewIconFile, let peerId = self.chatLocation.peerId, !file.isValidForDisplay(chatPeerId: peerId) {
             previewIconFile = nil
         }

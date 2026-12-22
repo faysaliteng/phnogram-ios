@@ -3,7 +3,7 @@ import Postbox
 internal import TelegramApi
 
 
-extension TelegramUserPresence {
+extension PhnogramUserPresence {
     convenience init(apiStatus: Api.UserStatus) {
         switch apiStatus {
         case .userStatusEmpty:

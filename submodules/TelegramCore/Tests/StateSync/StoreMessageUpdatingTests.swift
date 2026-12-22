@@ -13,7 +13,7 @@ final class StoreMessageUpdatingTests: StateSyncTestCase {
         let forwardAuthor = self.seedUserChat(2001)
         let id = self.messageId(channel, 10)
         let forwardInfo = StoreMessageForwardInfo(authorId: forwardAuthor, sourceId: channel, sourceMessageId: self.messageId(channel, 5), date: self.baseDate - 10, authorSignature: "signature", psaType: "psa", flags: [])
-        let stored = StoreMessage(id: id, customStableId: nil, globallyUniqueId: 77, groupingKey: 88, threadId: 1, timestamp: self.baseDate, flags: [.Incoming], tags: [.file], globalTags: [.Calls], localTags: [.OutgoingDeliveredToServer], forwardInfo: forwardInfo, authorId: author, text: "text", attributes: [ViewCountMessageAttribute(count: 5)], media: [TelegramMediaAction(action: .historyCleared)])
+        let stored = StoreMessage(id: id, customStableId: nil, globallyUniqueId: 77, groupingKey: 88, threadId: 1, timestamp: self.baseDate, flags: [.Incoming], tags: [.file], globalTags: [.Calls], localTags: [.OutgoingDeliveredToServer], forwardInfo: forwardInfo, authorId: author, text: "text", attributes: [ViewCountMessageAttribute(count: 5)], media: [PhnogramMediaAction(action: .historyCleared)])
         // Stored and read back in one transaction, so that the forward info's author and the message's author resolve
         // to the seeded peers.
         let readBack = self.fixture.transaction { transaction -> Message? in
@@ -87,7 +87,7 @@ final class StoreMessageUpdatingTests: StateSyncTestCase {
         XCTAssertEqual(updated.media.count, full.media.count)
         if let updatedMedia = updated.media.first, let fullMedia = full.media.first {
             XCTAssertTrue(updatedMedia === fullMedia)
-            XCTAssertTrue(updatedMedia is TelegramMediaAction)
+            XCTAssertTrue(updatedMedia is PhnogramMediaAction)
         }
     }
 }

@@ -4,7 +4,7 @@ import UIKit
 import RichTextInputDecUpstream
 @testable import RichTextEditorUIKit
 
-/// PHASE 3'S INSTRUMENT — **who holds the first-responder role, Telegram's host or the engine?**
+/// PHASE 3'S INSTRUMENT — **who holds the first-responder role, Phnogram's host or the engine?**
 ///
 /// Phase 2 left all 15 `RichTextInputResponderBackend` requirements reporting a named contract
 /// violation, because none of them can be answered until that is settled. This file is where it was
@@ -634,7 +634,7 @@ final class IDUpstreamResponderModelTests: XCTestCase {
     /// **`isEditableForWritingTools` is the member the dead-keyboard defect was**, and it now comes
     /// from the engine. This asserts it moves together with the keyboard reading — the three facts
     /// (`-isEditable`, `-_requiresKeyboardWhenFirstResponder`, `inputDelegate`) are one state, held
-    /// by the engine, and forwarding is what makes Telegram's answer agree with it.
+    /// by the engine, and forwarding is what makes Phnogram's answer agree with it.
     func test_isEditableForWritingToolsIsTheEnginesEditabilityAndMovesWithTheKeyboardReading() throws {
         let editableFixture = try makeAttached()
         let editableEngine = try engine(editableFixture)

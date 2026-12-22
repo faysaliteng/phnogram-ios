@@ -9,10 +9,10 @@
 #import <UIKit/UIKit.h>
 
 //! Project version number for TelegramUniversalVideoContent.
-FOUNDATION_EXPORT double TelegramUniversalVideoContentVersionNumber;
+FOUNDATION_EXPORT double PhnogramUniversalVideoContentVersionNumber;
 
 //! Project version string for TelegramUniversalVideoContent.
-FOUNDATION_EXPORT const unsigned char TelegramUniversalVideoContentVersionString[];
+FOUNDATION_EXPORT const unsigned char PhnogramUniversalVideoContentVersionString[];
 
 // In this header, you should import all the public headers of your framework using statements like #import <TelegramUniversalVideoContent/PublicHeader.h>
 

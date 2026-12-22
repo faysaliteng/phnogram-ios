@@ -73,13 +73,13 @@ public indirect enum LinkPreviewType: Codable, Equatable, Hashable {
     /// The link is a link to a live story group call
     case linkPreviewTypeLiveStory(LinkPreviewTypeLiveStory)
 
-    /// The link is a link to a text or a poll Telegram message
+    /// The link is a link to a text or a poll Phnogram message
     case linkPreviewTypeMessage
 
     /// The link is a link to a photo
     case linkPreviewTypePhoto(LinkPreviewTypePhoto)
 
-    /// The link is a link to a Telegram Premium gift code
+    /// The link is a link to a Phnogram Premium gift code
     case linkPreviewTypePremiumGiftCode
 
     /// The link is a link to a dialog for creating of a managed bot

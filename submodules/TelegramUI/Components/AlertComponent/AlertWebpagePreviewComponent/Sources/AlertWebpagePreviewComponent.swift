@@ -33,13 +33,13 @@ public final class AlertWebpagePreviewComponent: Component {
     
     let context: AccountContext
     let presentationData: PresentationData
-    let webpage: TelegramMediaWebpage
+    let webpage: PhnogramMediaWebpage
     let peer: EnginePeer?
     
     public init(
         context: AccountContext,
         presentationData: PresentationData,
-        webpage: TelegramMediaWebpage,
+        webpage: PhnogramMediaWebpage,
         peer: EnginePeer? = nil
     ) {
         self.context = context
@@ -270,7 +270,7 @@ public final class AlertWebpagePreviewComponent: Component {
                 self.controllerInteractionContext = component.context
             }
             
-            let author = TelegramUser(id: EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: ._internalFromInt64Value(0)), accessHash: nil, firstName: "", lastName: "", username: nil, phone: nil, photo: [], botInfo: nil, restrictionInfo: nil, flags: [], emojiStatus: nil, usernames: [], storiesHidden: nil, nameColor: .preset(.blue), backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, subscriberCount: nil, verificationIconFileId: nil)
+            let author = PhnogramUser(id: EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: ._internalFromInt64Value(0)), accessHash: nil, firstName: "", lastName: "", username: nil, phone: nil, photo: [], botInfo: nil, restrictionInfo: nil, flags: [], emojiStatus: nil, usernames: [], storiesHidden: nil, nameColor: .preset(.blue), backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, subscriberCount: nil, verificationIconFileId: nil)
             let message = EngineRawMessage(
                 stableId: 0,
                 stableVersion: 0,
@@ -384,7 +384,7 @@ private func makeAlertWebpagePreviewContent(
     automaticDownloadSettings: MediaAutoDownloadSettings,
     associatedData: ChatMessageItemAssociatedData,
     message: EngineRawMessage,
-    webpage: TelegramMediaWebpageLoadedContent
+    webpage: PhnogramMediaWebpageLoadedContent
 ) -> AlertWebpagePreviewContent {
     var result = AlertWebpagePreviewContent()
     let type = websiteType(of: webpage.websiteName)
@@ -435,7 +435,7 @@ private func makeAlertWebpagePreviewContent(
     let themeMimeType = "application/x-tgtheme-ios"
     
     switch webpage.type {
-    case "telegram_background":
+    case "phnogram_background":
         var colors: [UInt32] = []
         var rotation: Int32?
         if let wallpaper = parseWallpaperUrl(sharedContext: context.sharedContext, url: webpage.url) {
@@ -459,9 +459,9 @@ private func makeAlertWebpagePreviewContent(
             let media = WallpaperPreviewMedia(content: content)
             result.mediaAndFlags = ([media], [])
         }
-    case "telegram_theme":
-        var file: TelegramMediaFile?
-        var settings: TelegramThemeSettings?
+    case "phnogram_theme":
+        var file: PhnogramMediaFile?
+        var settings: PhnogramThemeSettings?
         var isSupported = false
         
         for attribute in webpage.attributes {
@@ -487,7 +487,7 @@ private func makeAlertWebpagePreviewContent(
             let media = WallpaperPreviewMedia(content: .themeSettings(settings))
             result.mediaAndFlags = ([media], [])
         }
-    case "telegram_nft":
+    case "phnogram_nft":
         for attribute in webpage.attributes {
             if case let .starGift(gift) = attribute, case let .unique(uniqueGift) = gift.gift {
                 let media = UniqueGiftPreviewMedia(content: uniqueGift)
@@ -495,7 +495,7 @@ private func makeAlertWebpagePreviewContent(
                 break
             }
         }
-    case "telegram_auction":
+    case "phnogram_auction":
         for attribute in webpage.attributes {
             if case let .giftAuction(giftAuction) = attribute, case let .generic(gift) = giftAuction.gift {
                 let media = GiftAuctionPreviewMedia(content: gift, endTime: giftAuction.endDate)
@@ -504,7 +504,7 @@ private func makeAlertWebpagePreviewContent(
             }
         }
     default:
-        if var file = mainMedia as? TelegramMediaFile, webpage.type != "telegram_theme" {
+        if var file = mainMedia as? PhnogramMediaFile, webpage.type != "phnogram_theme" {
             if webpage.imageIsVideoCover, let image = webpage.image {
                 file = file.withUpdatedVideoCover(image)
             }
@@ -515,7 +515,7 @@ private func makeAlertWebpagePreviewContent(
                 } else {
                     result.mediaAndFlags = ([webpage.image ?? file], [.preferMediaBeforeText])
                 }
-            } else if webpage.type == "telegram_background" {
+            } else if webpage.type == "phnogram_background" {
                 var colors: [UInt32] = []
                 var rotation: Int32?
                 var intensity: Int32?
@@ -532,8 +532,8 @@ private func makeAlertWebpagePreviewContent(
             } else {
                 result.mediaAndFlags = ([file], [])
             }
-        } else if let image = mainMedia as? TelegramMediaImage {
-            if let type = webpage.type, ["photo", "video", "embed", "gif", "document", "telegram_album"].contains(type) {
+        } else if let image = mainMedia as? PhnogramMediaImage {
+            if let type = webpage.type, ["photo", "video", "embed", "gif", "document", "phnogram_album"].contains(type) {
                 var flags = ChatMessageAttachedContentNodeMediaFlags()
                 if webpage.instantPage != nil, let largest = largestImageRepresentation(image.representations) {
                     if largest.dimensions.width >= 256 {
@@ -546,22 +546,22 @@ private func makeAlertWebpagePreviewContent(
             } else if largestImageRepresentation(image.representations)?.dimensions != nil {
                 result.mediaAndFlags = ([image], [])
             }
-        } else if let story = mainMedia as? TelegramMediaStory {
+        } else if let story = mainMedia as? PhnogramMediaStory {
             result.mediaAndFlags = ([story], [.preferMediaBeforeText, .titleBeforeMedia])
         }
     }
     
     switch webpage.type {
-    case "telegram_background":
+    case "phnogram_background":
         result.title = presentationData.strings.Conversation_ChatBackground
         result.subtitle = nil
         result.text = nil
         result.entities = nil
-    case "telegram_theme":
+    case "phnogram_theme":
         result.title = presentationData.strings.Conversation_Theme
         result.text = nil
         result.entities = nil
-    case "telegram_nft", "telegram_auction":
+    case "phnogram_nft", "phnogram_auction":
         result.text = nil
         result.entities = nil
     default:

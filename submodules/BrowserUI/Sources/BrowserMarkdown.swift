@@ -370,10 +370,10 @@ private final class MarkdownConversionContext {
                 return nil
             }
             let mediaId = self.nextMediaId(namespace: Namespaces.Media.CloudImage)
-            self.media[mediaId] = TelegramMediaImage(
+            self.media[mediaId] = PhnogramMediaImage(
                 imageId: mediaId,
                 representations: [
-                    TelegramMediaImageRepresentation(
+                    PhnogramMediaImageRepresentation(
                         dimensions: markdownDefaultBlockImageDimensions,
                         resource: InstantPageExternalMediaResource(url: url),
                         progressiveSizes: [],
@@ -399,10 +399,10 @@ private final class MarkdownConversionContext {
             self.context.engine.resources.storeResourceData(id: EngineMediaResource.Id(resource.id), data: data)
             
             let mediaId = self.nextMediaId(namespace: Namespaces.Media.LocalImage)
-            self.media[mediaId] = TelegramMediaImage(
+            self.media[mediaId] = PhnogramMediaImage(
                 imageId: mediaId,
                 representations: [
-                    TelegramMediaImageRepresentation(
+                    PhnogramMediaImageRepresentation(
                         dimensions: dimensions,
                         resource: resource,
                         progressiveSizes: [],
@@ -994,7 +994,7 @@ private func markdownIndex(afterRepeating character: Character, in text: String,
     return index
 }
 
-func markdownWebpage(context: AccountContext, file: FileMediaReference) -> (webPage: TelegramMediaWebpage, fileURL: URL)? {
+func markdownWebpage(context: AccountContext, file: FileMediaReference) -> (webPage: PhnogramMediaWebpage, fileURL: URL)? {
     guard #available(iOS 15.0, *) else {
         return nil
     }
@@ -1074,7 +1074,7 @@ private func markdownMightNeedRichLayout(_ text: String) -> Bool {
     return false
 }
 
-// True when this inline RichText maps onto Telegram message entities.
+// True when this inline RichText maps onto Phnogram message entities.
 // Returns false for inline content that forces the rich path (inline image,
 // sub/superscript, highlight, formula). Formulas trigger the rich path; casual
 // '$' usage is excluded by the strict boundary rule in the detection step, not here.
@@ -1206,7 +1206,7 @@ public func richMarkdownAttributeIfNeeded(context: AccountContext, attributedTex
 }
 
 @available(iOS 15.0, *)
-private func markdownWebpage(context: AccountContext, file: (file: FileMediaReference, url: URL)?, data: Data, keepsSourceLineBreaks: Bool = false) -> TelegramMediaWebpage? {
+private func markdownWebpage(context: AccountContext, file: (file: FileMediaReference, url: URL)?, data: Data, keepsSourceLineBreaks: Bool = false) -> PhnogramMediaWebpage? {
     let limits = markdownSafetyLimits
     guard markdownPassesPreflight(data: data, limits: limits) else {
         return nil
@@ -1269,10 +1269,10 @@ private func markdownWebpage(context: AccountContext, file: (file: FileMediaRefe
         views: nil
     )
     
-    return TelegramMediaWebpage(
+    return PhnogramMediaWebpage(
         webpageId: EngineMedia.Id(namespace: 0, id: 0),
         content: .Loaded(
-            TelegramMediaWebpageLoadedContent(
+            PhnogramMediaWebpageLoadedContent(
                 url: file?.url.absoluteString ?? "",
                 displayUrl: file?.url.absoluteString ?? "",
                 hash: 0,

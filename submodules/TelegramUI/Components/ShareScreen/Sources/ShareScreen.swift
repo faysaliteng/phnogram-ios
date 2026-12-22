@@ -294,7 +294,7 @@ public final class ShareScreen: ViewControllerComponentContainer {
     private let mediaParameters: ShareControllerSubject.MediaParameters?
     fileprivate let segmentedValues: [ShareScreenSegmentedValue]?
     fileprivate private(set) var selectedSegment = 0
-    fileprivate let collectibleItemInfo: TelegramCollectibleItemInfo?
+    fileprivate let collectibleItemInfo: PhnogramCollectibleItemInfo?
     private let forcedActionTitle: String?
     fileprivate private(set) var startAtTimestampEnabled = false
     private let peerDisposable = MetaDisposable()
@@ -328,7 +328,7 @@ public final class ShareScreen: ViewControllerComponentContainer {
     private let animateOut = ActionSlot<Action<()>>()
     fileprivate var caption = NSAttributedString(string: "")
 
-    public init(context: AccountContext, subject: Subject, externalShare: Bool = true, presetText: String? = nil, shareStory: (() -> Void)? = nil, preferredAction: ShareControllerPreferredAction = .default, externalShareSubject: ShareControllerSubject? = nil, shareAsLink: Bool = false, forceTheme: PresentationTheme? = nil, updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)? = nil, externalConfiguration: ShareScreenExternalConfiguration? = nil, mediaParameters: ShareControllerSubject.MediaParameters? = nil, segmentedValues: [ShareScreenSegmentedValue]? = nil, collectibleItemInfo: TelegramCollectibleItemInfo? = nil, forcedActionTitle: String? = nil, showInChat: ((EngineRawMessage) -> Void)? = nil, immediatePeerId: EnginePeer.Id? = nil) {
+    public init(context: AccountContext, subject: Subject, externalShare: Bool = true, presetText: String? = nil, shareStory: (() -> Void)? = nil, preferredAction: ShareControllerPreferredAction = .default, externalShareSubject: ShareControllerSubject? = nil, shareAsLink: Bool = false, forceTheme: PresentationTheme? = nil, updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)? = nil, externalConfiguration: ShareScreenExternalConfiguration? = nil, mediaParameters: ShareControllerSubject.MediaParameters? = nil, segmentedValues: [ShareScreenSegmentedValue]? = nil, collectibleItemInfo: PhnogramCollectibleItemInfo? = nil, forcedActionTitle: String? = nil, showInChat: ((EngineRawMessage) -> Void)? = nil, immediatePeerId: EnginePeer.Id? = nil) {
         self.externalConfiguration = externalConfiguration
         self.context = context
         var subject = subject
@@ -366,7 +366,7 @@ public final class ShareScreen: ViewControllerComponentContainer {
             self.accountInUse.set(externalConfiguration.environment.setAccountUserInterfaceInUse(id: context.account.id))
         }
         if let peerId = externalConfiguration?.immediatePeerId ?? immediatePeerId {
-            self.peerDisposable.set((context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+            self.peerDisposable.set((context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
             |> deliverOnMainQueue).start(next: { [weak self] peer in
                 guard let self, let peer else { return }
                 self.select(peer)
@@ -407,7 +407,7 @@ public final class ShareScreen: ViewControllerComponentContainer {
                 let text = messages.map(\.text).filter { !$0.isEmpty }.joined(separator: "\n\n")
                 let fallbackText = text.isEmpty ? nil : text
                 let sameGroup = message.groupingKey != nil && messages.allSatisfy { $0.groupingKey == message.groupingKey }
-                if message.id.namespace == Namespaces.Message.Cloud, message.peers[message.id.peerId] is TelegramChannel, messages.count == 1 || sameGroup {
+                if message.id.namespace == Namespaces.Message.Cloud, message.peers[message.id.peerId] is PhnogramChannel, messages.count == 1 || sameGroup {
                     self.linkPending = true
                     self.copyIsLink = true
                     self.linkDisposable.set((context.engine.messages.exportMessageLink(peerId: message.id.peerId, messageId: message.id) |> deliverOnMainQueue).start(next: { [weak self] link in
@@ -613,7 +613,7 @@ public final class ShareScreen: ViewControllerComponentContainer {
         case .saveToCameraRoll:
             switch self.subject {
             case .image: return strings.Gallery_SaveImage
-            case let .media(reference): return (reference.media as? TelegramMediaFile)?.isVideo == true ? strings.Gallery_SaveVideo : strings.Gallery_SaveImage
+            case let .media(reference): return (reference.media as? PhnogramMediaFile)?.isVideo == true ? strings.Gallery_SaveVideo : strings.Gallery_SaveImage
             case .messages: return strings.Preview_SaveToCameraRoll
             default: break
             }
@@ -695,7 +695,7 @@ public final class ShareScreen: ViewControllerComponentContainer {
         var references: [(MediaResourceUserLocation, AnyMediaReference)] = []
         switch self.subject {
         case let .image(representations):
-            let image = TelegramMediaImage(imageId: EngineMedia.Id(namespace: 0, id: 0), representations: representations.map { $0.representation }, immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [])
+            let image = PhnogramMediaImage(imageId: EngineMedia.Id(namespace: 0, id: 0), representations: representations.map { $0.representation }, immediateThumbnailData: nil, reference: nil, partialReference: nil, flags: [])
             references.append((.other, .standalone(media: image)))
         case let .media(reference):
             references.append((.other, reference))
@@ -820,7 +820,7 @@ public final class ShareScreen: ViewControllerComponentContainer {
         guard let navigation else { return }
         let controller = self.context.sharedContext.makeCreateGroupController(context: self.context, peerIds: peerIds, initialTitle: nil, mode: .generic, completion: { [weak self, weak navigation] id, _ in
             guard let self else { return }
-            self.groupDisposable.set((self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: id)) |> deliverOnMainQueue).start(next: { [weak self, weak navigation] peer in
+            self.groupDisposable.set((self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: id)) |> deliverOnMainQueue).start(next: { [weak self, weak navigation] peer in
                 guard let self, let peer else { return }
                 self.model.selectCreatedGroup(peer)
                 navigation?.setViewControllers([self], animated: true)

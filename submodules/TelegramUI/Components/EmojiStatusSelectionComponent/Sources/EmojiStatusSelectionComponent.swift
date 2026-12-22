@@ -22,7 +22,7 @@ import TelegramNotices
 
 private func randomGenericReactionEffect(context: AccountContext) -> Signal<String?, NoError> {
     return context.engine.stickers.loadedStickerPack(reference: .emojiGenericAnimations, forceActualized: false)
-    |> map { result -> TelegramMediaFile? in
+    |> map { result -> PhnogramMediaFile? in
         switch result {
         case let .result(_, items, _):
             return items.randomElement()?.file._parse()
@@ -343,8 +343,8 @@ public final class EmojiStatusSelectionController: ViewController {
             }
         }
         
-        private var emptyResultEmojis: [TelegramMediaFile] = []
-        private var stableEmptyResultEmoji: TelegramMediaFile?
+        private var emptyResultEmojis: [PhnogramMediaFile] = []
+        private var stableEmptyResultEmoji: PhnogramMediaFile?
         private let stableEmptyResultEmojiDisposable = MetaDisposable()
         
         private var previewItem: (groupId: AnyHashable, item: EmojiPagerContentComponent.Item)?
@@ -407,13 +407,13 @@ public final class EmojiStatusSelectionController: ViewController {
             self.layer.addSublayer(self.cloudLayer1)
             
             self.stableEmptyResultEmojiDisposable.set((self.context.engine.data.get(
-                TelegramEngine.EngineData.Item.Collections.FeaturedEmojiPacks()
+                PhnogramEngine.EngineData.Item.Collections.FeaturedEmojiPacks()
             )
             |> deliverOnMainQueue).start(next: { [weak self] featuredEmojiPacks in
                 guard let strongSelf = self else {
                     return
                 }
-                var filteredFiles: [TelegramMediaFile] = []
+                var filteredFiles: [PhnogramMediaFile] = []
                 let filterList: [String] = ["😖", "😫", "🫠", "😨", "❓"]
                 for featuredEmojiPack in featuredEmojiPacks {
                     for item in featuredEmojiPack.topItems {
@@ -481,7 +481,7 @@ public final class EmojiStatusSelectionController: ViewController {
                         }
                         
                         let _ = (strongSelf.context.engine.data.get(
-                            TelegramEngine.EngineData.Item.Collections.FeaturedEmojiPacks()
+                            PhnogramEngine.EngineData.Item.Collections.FeaturedEmojiPacks()
                         )
                         |> deliverOnMainQueue).start(next: { featuredEmojiPacks in
                             guard let strongSelf = self else {
@@ -548,7 +548,7 @@ public final class EmojiStatusSelectionController: ViewController {
                                     }
                                 }
 
-                                let hasPremium = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+                                let hasPremium = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
                                 |> map { peer -> Bool in
                                     guard case let .user(user) = peer else {
                                         return false
@@ -596,11 +596,11 @@ public final class EmojiStatusSelectionController: ViewController {
                                             if itemFile.isPremiumEmoji && !hasPremium {
                                                 continue
                                             }
-                                            let animationData = EntityKeyboardAnimationData(file: TelegramMediaFile.Accessor(itemFile))
+                                            let animationData = EntityKeyboardAnimationData(file: PhnogramMediaFile.Accessor(itemFile))
                                             let item = EmojiPagerContentComponent.Item(
                                                 animationData: animationData,
                                                 content: .animation(animationData),
-                                                itemFile: TelegramMediaFile.Accessor(itemFile),
+                                                itemFile: PhnogramMediaFile.Accessor(itemFile),
                                                 subgroupId: nil,
                                                 icon: .none,
                                                 tintMode: animationData.isTemplate ? .primary : .none
@@ -710,11 +710,11 @@ public final class EmojiStatusSelectionController: ViewController {
                                         continue
                                     }
                                     existingIds.insert(itemFile.fileId)
-                                    let animationData = EntityKeyboardAnimationData(file: TelegramMediaFile.Accessor(itemFile))
+                                    let animationData = EntityKeyboardAnimationData(file: PhnogramMediaFile.Accessor(itemFile))
                                     let item = EmojiPagerContentComponent.Item(
                                         animationData: animationData,
                                         content: .animation(animationData),
-                                        itemFile: TelegramMediaFile.Accessor(itemFile),
+                                        itemFile: PhnogramMediaFile.Accessor(itemFile),
                                         subgroupId: nil,
                                         icon: .none,
                                         tintMode: animationData.isTemplate ? .primary : .none
@@ -1645,12 +1645,12 @@ private func generateParabollicMotionKeyframes(from sourcePoint: CGPoint, to tar
 }
 
 extension EmojiPagerContentComponent.Item {
-    var displayFile: TelegramMediaFile.Accessor? {
+    var displayFile: PhnogramMediaFile.Accessor? {
         if let file = self.itemFile {
             return file
         } else if let gift = self.itemGift {
             if let itemFile = gift.itemFile {
-                return TelegramMediaFile.Accessor(itemFile)
+                return PhnogramMediaFile.Accessor(itemFile)
             } else {
                 return nil
             }

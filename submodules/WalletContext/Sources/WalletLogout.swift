@@ -102,7 +102,7 @@ extension WalletContextImpl {
             if !self.isStoredStateRestored {
                 do {
                     cachedState = try await WalletSignalRequestContext<WalletStoredState?>().run(
-                        self.engine.data.get(TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(
+                        self.engine.data.get(PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(
                             key: ApplicationSpecificPreferencesKeys.walletState
                         ))
                         |> map { entry -> WalletStoredState? in

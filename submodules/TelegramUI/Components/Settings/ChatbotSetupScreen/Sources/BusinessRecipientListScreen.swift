@@ -261,10 +261,10 @@ final class BusinessRecipientListScreenComponent: Component {
                 
                 let _ = (context.engine.data.get(
                     EngineDataMap(
-                        peerIds.map(TelegramEngine.EngineData.Item.Peer.Peer.init(id:))
+                        peerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init(id:))
                     ),
                     EngineDataMap(
-                        peerIds.map(TelegramEngine.EngineData.Item.Peer.IsContact.init(id:))
+                        peerIds.map(PhnogramEngine.EngineData.Item.Peer.IsContact.init(id:))
                     )
                 )
                 |> deliverOnMainQueue).start(next: { peerMap, isContactMap in
@@ -668,12 +668,12 @@ public final class BusinessRecipientListScreen: ViewControllerComponentContainer
     }
     
     public struct PeerListState {
-        public let categories: TelegramBusinessRecipients.Categories
+        public let categories: PhnogramBusinessRecipients.Categories
         public let peers: [ResolvedPeer]
         public let excludePeers: [ResolvedPeer]
         public let excludeByDefault: Bool
         
-        public init(categories: TelegramBusinessRecipients.Categories, peers: [ResolvedPeer], excludePeers: [ResolvedPeer], excludeByDefault: Bool) {
+        public init(categories: PhnogramBusinessRecipients.Categories, peers: [ResolvedPeer], excludePeers: [ResolvedPeer], excludeByDefault: Bool) {
             self.categories = categories
             self.peers = peers
             self.excludePeers = excludePeers
@@ -817,7 +817,7 @@ public final class BusinessRecipientListScreen: ViewControllerComponentContainer
         }
     }
     
-    private static func mapCategories(_ categories: TelegramBusinessRecipients.Categories) -> Set<BusinessRecipientListScreenComponent.PeerList.Category> {
+    private static func mapCategories(_ categories: PhnogramBusinessRecipients.Categories) -> Set<BusinessRecipientListScreenComponent.PeerList.Category> {
         var mappedCategories = Set<BusinessRecipientListScreenComponent.PeerList.Category>()
         if categories.contains(.existingChats) {
             mappedCategories.insert(.existingChats)
@@ -834,8 +834,8 @@ public final class BusinessRecipientListScreen: ViewControllerComponentContainer
         return mappedCategories
     }
     
-    private static func mapCategories(_ categories: Set<BusinessRecipientListScreenComponent.PeerList.Category>) -> TelegramBusinessRecipients.Categories {
-        var mappedCategories: TelegramBusinessRecipients.Categories = []
+    private static func mapCategories(_ categories: Set<BusinessRecipientListScreenComponent.PeerList.Category>) -> PhnogramBusinessRecipients.Categories {
+        var mappedCategories: PhnogramBusinessRecipients.Categories = []
         if categories.contains(.existingChats) {
             mappedCategories.insert(.existingChats)
         }

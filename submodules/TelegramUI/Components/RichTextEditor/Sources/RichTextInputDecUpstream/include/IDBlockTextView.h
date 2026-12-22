@@ -17,7 +17,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// `UIWritingToolsBehavior`, `UIWritingToolsResultOptions` (18.0), and `UIConversationContext`
 /// (18.4). Left unannotated they compiled here, because this project targets a recent iOS, but a
 /// HOST with a lower deployment floor cannot import this header from Swift at all: the type
-/// references are errors before any call site exists. telegram-ios builds at iOS 15 and hit exactly
+/// references are errors before any call site exists. phnogram-ios builds at iOS 15 and hit exactly
 /// that.
 ///
 /// One class-level gate rather than six property gates keeps the class coherent: a caller that can

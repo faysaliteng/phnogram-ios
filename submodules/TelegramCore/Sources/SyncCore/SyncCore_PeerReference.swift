@@ -57,21 +57,21 @@ public enum PeerReference: PostboxCoding, Hashable, Equatable {
     
     public init?(_ peer: Peer) {
         switch peer {
-            case let user as TelegramUser:
+            case let user as PhnogramUser:
                 if let accessHash = user.accessHash {
                     self = .user(id: user.id.id._internalGetInt64Value(), accessHash: accessHash.value)
                 } else {
                     return nil
                 }
-            case let group as TelegramGroup:
+            case let group as PhnogramGroup:
                 self = .group(id: group.id.id._internalGetInt64Value())
-            case let channel as TelegramChannel:
+            case let channel as PhnogramChannel:
                 if let accessHash = channel.accessHash {
                     self = .channel(id: channel.id.id._internalGetInt64Value(), accessHash: accessHash.value)
                 } else {
                     return nil
                 }
-            case let community as TelegramCommunity:
+            case let community as PhnogramCommunity:
                 if let accessHash = community.accessHash {
                     self = .channel(id: community.id.id._internalGetInt64Value(), accessHash: accessHash.value)
                 } else {

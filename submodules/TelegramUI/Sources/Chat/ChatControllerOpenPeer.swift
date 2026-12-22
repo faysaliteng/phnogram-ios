@@ -181,9 +181,9 @@ extension ChatControllerImpl {
                 if let peer = peer {
                     do {
                         var chatPeerId: EnginePeer.Id?
-                        if let peer = self.presentationInterfaceState.renderedPeer?.chatMainPeer as? TelegramGroup {
+                        if let peer = self.presentationInterfaceState.renderedPeer?.chatMainPeer as? PhnogramGroup {
                             chatPeerId = peer.id
-                        } else if let peer = self.presentationInterfaceState.renderedPeer?.chatMainPeer as? TelegramChannel, case .group = peer.info, case .member = peer.participationStatus {
+                        } else if let peer = self.presentationInterfaceState.renderedPeer?.chatMainPeer as? PhnogramChannel, case .group = peer.info, case .member = peer.participationStatus {
                             chatPeerId = peer.id
                         }
                         
@@ -194,7 +194,7 @@ extension ChatControllerImpl {
                                     peerSignal = loadedPeerFromMessage(account: self.context.account, peerId: peer.id, messageId: messageId)
                                     |> map { peer in peer.flatMap(EnginePeer.init) }
                                 } else {
-                                    peerSignal = self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peer.id))
+                                    peerSignal = self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peer.id))
                                 }
                                 self.navigationActionDisposable.set((peerSignal |> take(1) |> deliverOnMainQueue).startStrict(next: { [weak self] peer in
                                     if let strongSelf = self, let peer = peer {
@@ -379,7 +379,7 @@ extension ChatControllerImpl {
             self?.beginMessageSearch("")
         })))
         
-        if let threadId = self.chatLocation.threadId, let peer = self.presentationInterfaceState.renderedPeer?.chatMainPeer, (peer is TelegramChannel || peer is TelegramGroup) {
+        if let threadId = self.chatLocation.threadId, let peer = self.presentationInterfaceState.renderedPeer?.chatMainPeer, (peer is PhnogramChannel || peer is PhnogramGroup) {
             items.append(.action(ContextMenuActionItem(text: strings.CreateTopic_EditTitle, icon: { theme in
                 return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Edit"), color: theme.contextMenu.primaryColor)
             }, action: { [weak self] action in
@@ -393,7 +393,7 @@ extension ChatControllerImpl {
                     }
                     
                     guard let threadData = await self.context.engine.data.get(
-                        TelegramEngine.EngineData.Item.Peer.ThreadData(id: peerId, threadId: threadId)
+                        PhnogramEngine.EngineData.Item.Peer.ThreadData(id: peerId, threadId: threadId)
                     ).get() else {
                         return
                     }
@@ -423,7 +423,7 @@ extension ChatControllerImpl {
             })))
         } else {
             var canCreateTopics = false
-            if let peer = self.presentationInterfaceState.renderedPeer?.chatMainPeer as? TelegramUser, let botInfo = peer.botInfo, botInfo.flags.contains(.forumManagedByUser) {
+            if let peer = self.presentationInterfaceState.renderedPeer?.chatMainPeer as? PhnogramUser, let botInfo = peer.botInfo, botInfo.flags.contains(.forumManagedByUser) {
                 canCreateTopics = true
             }
             if canCreateTopics {

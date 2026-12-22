@@ -10,7 +10,7 @@
 
 namespace wr::profile {
 
-/// TelegramWidget.profile and isProfileAtLeast: the profile these tables are (ProfileTablesTests pins it against the
+/// PhnogramWidget.profile and isProfileAtLeast: the profile these tables are (ProfileTablesTests pins it against the
 /// JSON).
 inline constexpr int kVersion = 1;
 

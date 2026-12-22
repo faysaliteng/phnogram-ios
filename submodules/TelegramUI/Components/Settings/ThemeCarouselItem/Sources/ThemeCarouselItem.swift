@@ -28,17 +28,17 @@ private enum ThemeCarouselThemeEntryId: Hashable {
 
 private struct ThemeCarouselThemeEntry: Comparable, Identifiable {
     let index: Int
-    let emojiFile: TelegramMediaFile?
+    let emojiFile: PhnogramMediaFile?
     let themeReference: PresentationThemeReference?
     let nightMode: Bool
     let channelMode: Bool
     let bubbleless: Bool
     let themeSpecificAccentColors: [Int64: PresentationThemeAccentColor]
-    let themeSpecificChatWallpapers: [Int64: TelegramWallpaper]
+    let themeSpecificChatWallpapers: [Int64: PhnogramWallpaper]
     var selected: Bool
     let theme: PresentationTheme
     let strings: PresentationStrings
-    let wallpaper: TelegramWallpaper?
+    let wallpaper: PhnogramWallpaper?
     
     // With bubbles a cell is its position, as it always was. Without, it is its theme: Neutral leads that carousel, so
     // positions would hand every cell another theme on a mode flip, and a rebound cell keeps its old animated emoji. The
@@ -109,21 +109,21 @@ public class ThemeCarouselThemeIconItem: ListViewItem {
     }
 
     public let context: AccountContext
-    public let emojiFile: TelegramMediaFile?
+    public let emojiFile: PhnogramMediaFile?
     public let themeReference: PresentationThemeReference?
     public let nightMode: Bool
     public let channelMode: Bool
     public let bubbleless: Bool
     public let themeSpecificAccentColors: [Int64: PresentationThemeAccentColor]
-    public let themeSpecificChatWallpapers: [Int64: TelegramWallpaper]
+    public let themeSpecificChatWallpapers: [Int64: PhnogramWallpaper]
     public let selected: Bool
     public let theme: PresentationTheme
     public let strings: PresentationStrings
-    public let wallpaper: TelegramWallpaper?
+    public let wallpaper: PhnogramWallpaper?
     public let action: (PresentationThemeReference?) -> Void
     public let contextAction: ((PresentationThemeReference, ASDisplayNode, ContextGesture?) -> Void)?
     
-    public init(context: AccountContext, emojiFile: TelegramMediaFile?, themeReference: PresentationThemeReference?, nightMode: Bool, channelMode: Bool, bubbleless: Bool = false, themeSpecificAccentColors: [Int64: PresentationThemeAccentColor], themeSpecificChatWallpapers: [Int64: TelegramWallpaper], selected: Bool, theme: PresentationTheme, strings: PresentationStrings, wallpaper: TelegramWallpaper?, action: @escaping (PresentationThemeReference?) -> Void, contextAction: ((PresentationThemeReference, ASDisplayNode, ContextGesture?) -> Void)?) {
+    public init(context: AccountContext, emojiFile: PhnogramMediaFile?, themeReference: PresentationThemeReference?, nightMode: Bool, channelMode: Bool, bubbleless: Bool = false, themeSpecificAccentColors: [Int64: PresentationThemeAccentColor], themeSpecificChatWallpapers: [Int64: PhnogramWallpaper], selected: Bool, theme: PresentationTheme, strings: PresentationStrings, wallpaper: PhnogramWallpaper?, action: @escaping (PresentationThemeReference?) -> Void, contextAction: ((PresentationThemeReference, ASDisplayNode, ContextGesture?) -> Void)?) {
         self.context = context
         self.emojiFile = emojiFile
         self.themeReference = themeReference
@@ -582,17 +582,17 @@ public class ThemeCarouselThemeItem: ListViewItem, ItemListItem, ListItemCompone
     public let hasNoTheme: Bool
     public let animatedEmojiStickers: [String: [StickerPackItem]]
     public let themeSpecificAccentColors: [Int64: PresentationThemeAccentColor]
-    public let themeSpecificChatWallpapers: [Int64: TelegramWallpaper]
+    public let themeSpecificChatWallpapers: [Int64: PhnogramWallpaper]
     public let nightMode: Bool
     public let channelMode: Bool
     public let bubbleless: Bool
-    public let selectedWallpaper: TelegramWallpaper?
+    public let selectedWallpaper: PhnogramWallpaper?
     public let currentTheme: PresentationThemeReference?
     public let updatedTheme: (PresentationThemeReference?) -> Void
     public let contextAction: ((PresentationThemeReference, ASDisplayNode, ContextGesture?) -> Void)?
     public let tag: ItemListItemTag?
 
-    public init(context: AccountContext, theme: PresentationTheme, strings: PresentationStrings, sectionId: ItemListSectionId, themes: [PresentationThemeReference], hasNoTheme: Bool, animatedEmojiStickers: [String: [StickerPackItem]], themeSpecificAccentColors: [Int64: PresentationThemeAccentColor], themeSpecificChatWallpapers: [Int64: TelegramWallpaper], nightMode: Bool, channelMode: Bool = false, bubbleless: Bool = false, selectedWallpaper: TelegramWallpaper? = nil, currentTheme: PresentationThemeReference?, updatedTheme: @escaping (PresentationThemeReference?) -> Void, contextAction: ((PresentationThemeReference, ASDisplayNode, ContextGesture?) -> Void)?, tag: ItemListItemTag? = nil) {
+    public init(context: AccountContext, theme: PresentationTheme, strings: PresentationStrings, sectionId: ItemListSectionId, themes: [PresentationThemeReference], hasNoTheme: Bool, animatedEmojiStickers: [String: [StickerPackItem]], themeSpecificAccentColors: [Int64: PresentationThemeAccentColor], themeSpecificChatWallpapers: [Int64: PhnogramWallpaper], nightMode: Bool, channelMode: Bool = false, bubbleless: Bool = false, selectedWallpaper: PhnogramWallpaper? = nil, currentTheme: PresentationThemeReference?, updatedTheme: @escaping (PresentationThemeReference?) -> Void, contextAction: ((PresentationThemeReference, ASDisplayNode, ContextGesture?) -> Void)?, tag: ItemListItemTag? = nil) {
         self.context = context
         self.theme = theme
         self.strings = strings

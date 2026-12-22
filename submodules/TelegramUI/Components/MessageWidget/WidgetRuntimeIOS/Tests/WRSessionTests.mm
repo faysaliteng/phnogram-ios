@@ -216,8 +216,8 @@ void drain(WRSession* session) {
     WRRecordingDelegate* delegate = [WRRecordingDelegate new];
     WRSession* session = [self sessionWith:delegate];
     XCTAssertTrue([session bootWithSource:@"<!doctype html><html><head></head><body><script>"
-                                            "setTimeout(() => TelegramWidget.ready(), 50);"
-                                            "requestAnimationFrame(() => TelegramWidget.ready());"
+                                            "setTimeout(() => PhnogramWidget.ready(), 50);"
+                                            "requestAnimationFrame(() => PhnogramWidget.ready());"
                                             "</script></body></html>"]);
     NSNumber* deadline = [session nextTimerDeadline];
     XCTAssertNotNil(deadline);
@@ -234,7 +234,7 @@ void drain(WRSession* session) {
     WRSession* session = [self sessionWith:delegate];
     XCTAssertTrue([session bootWithSource:@"<!doctype html><html><head><style>body{margin:0;padding:0} button{position:"
                                             "absolute;left:0;top:0;width:100px;height:40px}</style></head><body><button "
-                                            "onclick=\"TelegramWidget.openLink('https://example.org/tapped')\">b</button></body></html>"]);
+                                            "onclick=\"PhnogramWidget.openLink('https://example.org/tapped')\">b</button></body></html>"]);
     [session pointer:WRPointerPhaseDown at:CGPointMake(50, 20) pointerId:1 primary:YES];
     [session pointer:WRPointerPhaseUp at:CGPointMake(50, 20) pointerId:1 primary:YES];
     drain(session);
@@ -249,7 +249,7 @@ void drain(WRSession* session) {
     [session setContextCopy:NO canQuery:YES backgroundQuery:NO chatType:@"private" viewer:nil preview:NO wallet:NO];
     XCTAssertTrue([session bootWithSource:@"<!doctype html><html><head><style>body{margin:0;padding:0} button{position:"
                                             "absolute;left:0;top:0;width:100px;height:40px}</style></head><body><button "
-                                            "onclick=\"TelegramWidget.request('ping').then(r => TelegramWidget.openLink("
+                                            "onclick=\"PhnogramWidget.request('ping').then(r => PhnogramWidget.openLink("
                                             "'https://example.org/answered'))\">b</button></body></html>"]);
     [session pointer:WRPointerPhaseDown at:CGPointMake(50, 20) pointerId:1 primary:YES];
     [session pointer:WRPointerPhaseUp at:CGPointMake(50, 20) pointerId:1 primary:YES];
@@ -319,7 +319,7 @@ void drain(WRSession* session) {
     XCTAssertTrue([plain bootWithSource:@"<!doctype html><html><body><p>top</p></body></html>"]);
     XCTAssertEqual(plain.resizeAnchor, WRResizeAnchorTop);
     WRSession* session = [self sessionWith:delegate];
-    XCTAssertTrue([session bootWithSource:@"<!doctype html><html><body><p>up</p><script>TelegramWidget.setResizeAnchor('bottom');"
+    XCTAssertTrue([session bootWithSource:@"<!doctype html><html><body><p>up</p><script>PhnogramWidget.setResizeAnchor('bottom');"
                                             "</script></body></html>"]);
     drain(session);
     XCTAssertEqual(session.resizeAnchor, WRResizeAnchorBottom);
@@ -513,8 +513,8 @@ static WRSelectableText* selectable(WRSession* session, NSString* body) {
     WRSession* session = [self sessionWith:delegate];
     // A link outside a press is dropped (SDK v1 §2.5; testPointerTapClicks posts one from a tap).
     XCTAssertTrue([session bootWithSource:@"<!doctype html><html><head></head><body><script>"
-                                            "TelegramWidget.openLink('https://x.org/'); TelegramWidget.ready();"
-                                            "setTimeout(() => TelegramWidget.ready(), 0);"
+                                            "PhnogramWidget.openLink('https://x.org/'); PhnogramWidget.ready();"
+                                            "setTimeout(() => PhnogramWidget.ready(), 0);"
                                             "</script></body></html>"]);
     drain(session);
     XCTAssertEqualObjects(delegate.bridgeCalls, (@[ @"ready []", @"ready []" ]));
@@ -549,7 +549,7 @@ static WRSelectableText* selectable(WRSession* session, NSString* body) {
                                                     scale:2
                                                  delegate:[WRRecordingDelegate new]];
     XCTAssertTrue([session bootWithSource:@"<!doctype html><p>x</p>"]);
-    XCTAssertEqualObjects([session evaluateForTesting:@"(s => [TelegramWidget.themeParams.bg_color, s.getPropertyValue('--tg-theme-bg-color').trim(),"
+    XCTAssertEqualObjects([session evaluateForTesting:@"(s => [PhnogramWidget.themeParams.bg_color, s.getPropertyValue('--tg-theme-bg-color').trim(),"
                                                        " s.getPropertyValue('--tg-button-bg').trim(), s.fontSize, s.lineHeight,"
                                                        " getComputedStyle(document.body).marginLeft].join())(getComputedStyle(document.documentElement))"],
                           @"#102030,#102030,#112233,17px,22.1px,11px");
@@ -560,7 +560,7 @@ static WRSelectableText* selectable(WRSession* session, NSString* body) {
 - (void)testATextSizeChangeFiresThemeChanged {
     WRSession* session = [self sessionWith:[WRRecordingDelegate new]];
     XCTAssertTrue([session bootWithSource:@"<!doctype html><html><head></head><body><script>"
-                                            "window.n = 0; TelegramWidget.onEvent('themeChanged', () => n++);</script></body></html>"]);
+                                            "window.n = 0; PhnogramWidget.onEvent('themeChanged', () => n++);</script></body></html>"]);
     drain(session);
     [session setDark:NO themeParams:@{} buttonTokens:@{} textTokens:@{ @"fontSize" : @19, @"lineHeight" : @"1.3", @"padding" : @"6px" }];
     drain(session);
@@ -576,11 +576,11 @@ static WRSelectableText* selectable(WRSession* session, NSString* body) {
 - (void)testAPaletteChangeFiresThemeChanged {
     WRSession* session = [self sessionWith:[WRRecordingDelegate new]];
     XCTAssertTrue([session bootWithSource:@"<!doctype html><html><head></head><body><script>"
-                                            "window.n = 0; TelegramWidget.onEvent('themeChanged', () => n++);</script></body></html>"]);
+                                            "window.n = 0; PhnogramWidget.onEvent('themeChanged', () => n++);</script></body></html>"]);
     drain(session);
     [session setDark:NO themeParams:@{ @"bg_color" : @"#102030" } buttonTokens:@{} textTokens:@{}];
     drain(session);
-    XCTAssertEqualObjects([session evaluateForTesting:@"n + ':' + TelegramWidget.themeParams.bg_color"], @"1:#102030");
+    XCTAssertEqualObjects([session evaluateForTesting:@"n + ':' + PhnogramWidget.themeParams.bg_color"], @"1:#102030");
 }
 
 - (void)testTeardownDuringATaskKeepsTheLastTree {

@@ -4,7 +4,7 @@ import UIKit
 /// TASK 25 — Family 2: geometry. The eight `UITextInput` witnesses that answer OS-facing geometry
 /// queries (`firstRect(for:)`, `caretRect(for:)`, `selectionRects(for:)`, `closestPosition(to:)`,
 /// `closestPosition(to:within:)`, `characterRange(at:)`, `baseWritingDirection(for:in:)`, and
-/// `setBaseWritingDirection(_:for:)`) now live here, forwarding to `TelegramGeometryInputClient` via
+/// `setBaseWritingDirection(_:for:)`) now live here, forwarding to `PhnogramGeometryInputClient` via
 /// the `geometry` accessor — the SAME `legacyCaretRect`/`legacyFirstRect`/`legacySelectionSegments`/
 /// `closestGlobalPosition`/`resolvedDirection` canvas helpers the pre-seam witnesses called directly,
 /// just reached one hop further out. Every body below is a byte-for-byte-equivalent translation of the
@@ -53,7 +53,7 @@ import UIKit
 /// **Bounds semantics — clamp vs. reject (D27 follow-on question, carried from Task 24's review).**
 /// Every member below was checked against its pre-seam witness's OWN bounds behavior (not assumed):
 /// `firstRect`, `caretRect`, `closestPosition` (both arities), and `characterRange(at:)` all reproduce
-/// the pre-seam witness EXACTLY, because `TelegramGeometryInputClient`'s own bodies are, byte for byte,
+/// the pre-seam witness EXACTLY, because `PhnogramGeometryInputClient`'s own bodies are, byte for byte,
 /// the SAME `legacyFirstRect`/`legacyCaretRect`/`closestGlobalPosition`/arithmetic the witnesses called
 /// directly — there is no second implementation to diverge from the first. `selectionRects(for:)`
 /// is the one member whose client path (`selectionSegments(for:revision:)`) clamps both endpoints via
@@ -68,7 +68,7 @@ import UIKit
 /// algebraically against `leafRegionEndpoint`/`legacySelectionSegments`
 /// (`Canvas/DocumentCanvasView.swift`) for both a very-negative and a very-large endpoint; no
 /// observable divergence found. **Conclusion: unlike Family 1's `text(in:)` (which had to bypass
-/// `TelegramDocumentInputClient.plainText(in:)` because that client REJECTS an out-of-bounds range
+/// `PhnogramDocumentInputClient.plainText(in:)` because that client REJECTS an out-of-bounds range
 /// where the canvas clamps), Family 2's geometry client was built clamp-compatible from the start
 /// (Tasks 15-16) — there is no clamp-vs-reject divergence to route around or file here.** Nothing is
 /// added to the D27 follow-on project by this family.
@@ -120,7 +120,7 @@ extension LegacyRichTextInputBackend {
     ///
     /// DEVIATION D26. The bounded request (Task 16) is BUILT and PROVEN, but nothing in production
     /// sends it in stage 1: this witness passes `visibleRect: nil`, and
-    /// TelegramPresentationInputClient.apply still delegates to refreshSelectionUI() (DCV:1536),
+    /// PhnogramPresentationInputClient.apply still delegates to refreshSelectionUI() (DCV:1536),
     /// which walks allLeafRegions(). Bounding either one changes what is drawn during a large
     /// Select All (offscreen wash segments stop being realized until scrolled to) — a
     /// performance-motivated BEHAVIOR change, forbidden inside an extraction by Global

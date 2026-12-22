@@ -402,7 +402,7 @@ private func channelMembersControllerEntries(context: AccountContext, presentati
     
     var displayHideMembers = false
     var canSetupHideMembers = false
-    if let channel = view.peers[view.peerId] as? TelegramChannel, case .group = channel.info {
+    if let channel = view.peers[view.peerId] as? PhnogramChannel, case .group = channel.info {
         displayHideMembers = true
         canSetupHideMembers = channel.hasPermission(.banMembers)
     }
@@ -446,21 +446,21 @@ private func channelMembersControllerEntries(context: AccountContext, presentati
         
     if let participants = participants, let contacts = contacts {
         var canAddMember: Bool = false
-        if let peer = view.peers[view.peerId] as? TelegramChannel {
+        if let peer = view.peers[view.peerId] as? PhnogramChannel {
             canAddMember = peer.hasPermission(.inviteMembers)
         }
         
         var canEditMembers = false
-        if let peer = view.peers[view.peerId] as? TelegramChannel {
+        if let peer = view.peers[view.peerId] as? PhnogramChannel {
             canEditMembers = peer.hasPermission(.banMembers)
         }
         
         if canAddMember {
             entries.append(.addMember(presentationData.theme, isGroup ? presentationData.strings.Group_Members_AddMembers : presentationData.strings.Channel_Members_AddMembers))
-            if let peer = view.peers[view.peerId] as? TelegramChannel, peer.addressName == nil {
+            if let peer = view.peers[view.peerId] as? PhnogramChannel, peer.addressName == nil {
                 entries.append(.inviteLink(presentationData.theme, presentationData.strings.Channel_Members_InviteLink))
             }
-            if let peer = view.peers[view.peerId] as? TelegramChannel {
+            if let peer = view.peers[view.peerId] as? PhnogramChannel {
                 if peer.flags.contains(.isGigagroup) {
                     entries.append(.addMemberInfo(presentationData.theme, presentationData.strings.Group_Members_AddMembersHelp))
                 } else if case .broadcast = peer.info {
@@ -555,8 +555,8 @@ public func channelMembersController(context: AccountContext, updatedPresentatio
     
     let arguments = ChannelMembersControllerArguments(context: context, addMember: {
         actionsDisposable.add((combineLatest(
-            context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)),
-            context.engine.data.get(TelegramEngine.EngineData.Item.Peer.ExportedInvitation(id: peerId)),
+            context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)),
+            context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.ExportedInvitation(id: peerId)),
             peersPromise.get() |> take(1)
         )
         |> deliverOnMainQueue).start(next: { chatPeer, exportedInvitation, members in
@@ -592,7 +592,7 @@ public func channelMembersController(context: AccountContext, updatedPresentatio
                     contactsController?.dismiss()
                 } else {
                     if let chatPeer {
-                        let failedPeers = failedPeerIds.compactMap { _, error -> TelegramForbiddenInvitePeer? in
+                        let failedPeers = failedPeerIds.compactMap { _, error -> PhnogramForbiddenInvitePeer? in
                             if case let .restricted(peer) = error {
                                 return peer
                             } else {
@@ -617,7 +617,7 @@ public func channelMembersController(context: AccountContext, updatedPresentatio
                     
                     contactsController?.dismiss()
                     
-                    let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+                    let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
                     |> deliverOnMainQueue).start(next: { peer in
                         let text: String
                         switch failedPeerIds[0].1 {
@@ -685,7 +685,7 @@ public func channelMembersController(context: AccountContext, updatedPresentatio
             return $0.withUpdatedRemovingPeerId(memberId)
         }
         
-        removePeerDisposable.set((context.peerChannelMemberCategoriesContextsManager.updateMemberBannedRights(engine: context.engine, peerId: peerId, memberId: memberId, bannedRights: TelegramChatBannedRights(flags: [.banReadMessages], untilDate: Int32.max))
+        removePeerDisposable.set((context.peerChannelMemberCategoriesContextsManager.updateMemberBannedRights(engine: context.engine, peerId: peerId, memberId: memberId, bannedRights: PhnogramChatBannedRights(flags: [.banReadMessages], untilDate: Int32.max))
         |> deliverOnMainQueue).start(completed: {
             updateState {
                 return $0.withUpdatedRemovingPeerId(nil)
@@ -737,7 +737,7 @@ public func channelMembersController(context: AccountContext, updatedPresentatio
     |> deliverOnMainQueue
     |> map { presentationData, state, view, contacts, peers -> (ItemListControllerState, (ItemListNodeState, Any)) in
         var isGroup = true
-        if let peer = peerViewMainPeer(view) as? TelegramChannel, case .broadcast = peer.info {
+        if let peer = peerViewMainPeer(view) as? PhnogramChannel, case .broadcast = peer.info {
             isGroup = false
         }
         

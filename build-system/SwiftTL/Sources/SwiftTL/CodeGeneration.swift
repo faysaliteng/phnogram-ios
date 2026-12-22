@@ -243,7 +243,7 @@ enum CodeGenerator {
         writer.line("}")
         writer.line("else {")
         writer.indent()
-        writer.line("telegramApiLog(\"Type constructor \\(String(signature, radix: 16, uppercase: false)) not found\")")
+        writer.line("phnogramApiLog(\"Type constructor \\(String(signature, radix: 16, uppercase: false)) not found\")")
         writer.line("return nil")
         writer.dedent()
         writer.line("}")

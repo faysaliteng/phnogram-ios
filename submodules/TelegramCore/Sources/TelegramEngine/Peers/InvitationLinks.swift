@@ -43,7 +43,7 @@ func _internal_revokePersistentPeerExportedInvitation(account: Account, peerId: 
     return account.postbox.transaction { transaction -> Signal<ExportedInvitation?, NoError> in
         if let peer = transaction.getPeer(peerId), let inputPeer = apiInputPeer(peer) {
             let flags: Int32 = (1 << 2)
-            if let _ = peer as? TelegramChannel {
+            if let _ = peer as? PhnogramChannel {
                 return account.network.request(Api.functions.messages.exportChatInvite(flags: flags, peer: inputPeer, expireDate: nil, usageLimit: nil, title: nil, subscriptionPricing: nil))
                 |> retryRequest
                 |> mapToSignal { result -> Signal<ExportedInvitation?, NoError> in
@@ -60,7 +60,7 @@ func _internal_revokePersistentPeerExportedInvitation(account: Account, peerId: 
 
                     }
                 }
-            } else if let _ = peer as? TelegramGroup {
+            } else if let _ = peer as? PhnogramGroup {
                 return account.network.request(Api.functions.messages.exportChatInvite(flags: flags, peer: inputPeer, expireDate: nil, usageLimit: nil, title: nil, subscriptionPricing: nil))
                 |> retryRequest
                 |> mapToSignal { result -> Signal<ExportedInvitation?, NoError> in
@@ -1031,15 +1031,15 @@ private final class PeerInvitationImportersContextImpl {
         if case .approve = action {
             self.updateDisposables.add(self.account.postbox.transaction({ transaction in
                 let peer = transaction.getPeer(self.peerId)
-                if let peer = peer as? TelegramGroup {
+                if let peer = peer as? PhnogramGroup {
                     updatePeersCustom(transaction: transaction, peers: [peer], update: { current, _ in
                         var updated = current
-                        if let current = current as? TelegramGroup {
+                        if let current = current as? PhnogramGroup {
                             updated = current.updateParticipantCount(current.participantCount + 1)
                         }
                         return updated
                     })
-                } else if let _ = peer as? TelegramChannel {
+                } else if let _ = peer as? PhnogramChannel {
                     transaction.updatePeerCachedData(peerIds: Set([self.peerId]), update: { _, current in
                         var updated = current
                         if let current = current as? CachedChannelData, let currentMemberCount = current.participantsSummary.memberCount {
@@ -1153,9 +1153,9 @@ func _internal_peerExportedInvitationsCreators(account: Account, peerId: PeerId)
     return account.postbox.transaction { transaction -> Signal<[ExportedInvitationCreator], NoError> in
         if let peer = transaction.getPeer(peerId), let inputPeer = apiInputPeer(peer) {
             var isCreator = false
-            if let peer = peer as? TelegramGroup, case .creator = peer.role {
+            if let peer = peer as? PhnogramGroup, case .creator = peer.role {
                 isCreator = true
-            } else if let peer = peer as? TelegramChannel, peer.flags.contains(.isCreator) {
+            } else if let peer = peer as? PhnogramChannel, peer.flags.contains(.isCreator) {
                 isCreator = true
             }
             if !isCreator {

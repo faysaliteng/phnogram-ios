@@ -9,7 +9,7 @@ import UIKit
 /// command client already owns the bodies". **It does not own them. It calls them — and where it does
 /// own something, it owns strictly LESS.** The premise fails four separate ways, all measured:
 ///
-///  1. **`cut`/`paste` — a cycle.** `TelegramCommandInputClient.commit` dispatched
+///  1. **`cut`/`paste` — a cycle.** `PhnogramCommandInputClient.commit` dispatched
 ///     `canvas.cut(sender)` / `canvas.paste(sender)`, and those are two of the witnesses this task
 ///     routes. `canvas.cut` -> `performCommand(.cut)` -> `client.commit` -> `canvas.cut` -> …, and
 ///     `commit` clears `outstanding`/`pending`/`pendingSender` BEFORE dispatching, so the token that
@@ -55,7 +55,7 @@ import UIKit
 /// **What (a) costs, disclosed rather than hidden:** the command client's `.copy`/`.cut`/`.paste`/
 /// `.selectWord`/`.selectAll` `prepare`/`commit` paths have **no production caller** after this task.
 /// They are still the client-level definition of those commands (what a keyboard toolbar, or stage 2,
-/// would drive), still fully tested by `TelegramCommandInputClientTests`, and still what
+/// would drive), still fully tested by `PhnogramCommandInputClientTests`, and still what
 /// `canPerformCommand` consults for AVAILABILITY. Only the "perform" leg bypasses them, and only
 /// because bodies the seam has not moved yet are wider than the client's model of them. Whoever
 /// finally moves those bodies behind the clients (the D26/D27 charter) owns closing this — and now has
@@ -204,7 +204,7 @@ extension LegacyRichTextInputBackend {
     /// COMMAND CLIENT, not `legacyCanvas` — the same
     /// deviation `hasText` carries and for the same reason: this is a pure value read whose client
     /// answer is provably identical to the canvas's own. Verified, not assumed:
-    /// `TelegramCommandInputClient.undoManager` IS `canvas.effectiveUndoManager`
+    /// `PhnogramCommandInputClient.undoManager` IS `canvas.effectiveUndoManager`
     /// (`Clients/TelegramCommandInputClient.swift`), the very expression the override evaluated.
     ///
     /// Routing it through `legacyCanvas` instead would have needed an ADDITIONAL clause-(b) exception on

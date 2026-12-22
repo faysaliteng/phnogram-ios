@@ -214,13 +214,13 @@ public func stringWithAppliedCustomEmojiEntities(_ string: NSAttributedString, e
         }
 
         let mediaId = EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: fileId)
-        updatedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: fileId, file: message?.associatedMedia[mediaId] as? TelegramMediaFile), range: range)
+        updatedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: fileId, file: message?.associatedMedia[mediaId] as? PhnogramMediaFile), range: range)
     }
 
     return updatedString
 }
 
-public func stringWithAppliedEntities(_ text: String, entities: [MessageTextEntity], strings: PresentationStrings? = nil, dateTimeFormat: PresentationDateTimeFormat? = nil, baseColor: UIColor, linkColor: UIColor, baseQuoteTintColor: UIColor? = nil, baseQuoteSecondaryTintColor: UIColor? = nil, baseQuoteTertiaryTintColor: UIColor? = nil, codeBlockTitleColor: UIColor? = nil, codeBlockAccentColor: UIColor? = nil, codeBlockBackgroundColor: UIColor? = nil, codeBlockFillColor: UIColor? = nil, baseFont: UIFont, linkFont: UIFont, boldFont: UIFont, italicFont: UIFont, boldItalicFont: UIFont, fixedFont: UIFont, blockQuoteFont: UIFont, blockFonts: ChatMessageTextFonts? = nil, underlineLinks: Bool = true, external: Bool = false, message: EngineRawMessage?, entityFiles: [EngineMedia.Id: TelegramMediaFile] = [:], adjustQuoteFontSize: Bool = false, cachedMessageSyntaxHighlight: CachedMessageSyntaxHighlight? = nil, paragraphAlignment: NSTextAlignment? = nil) -> NSAttributedString {
+public func stringWithAppliedEntities(_ text: String, entities: [MessageTextEntity], strings: PresentationStrings? = nil, dateTimeFormat: PresentationDateTimeFormat? = nil, baseColor: UIColor, linkColor: UIColor, baseQuoteTintColor: UIColor? = nil, baseQuoteSecondaryTintColor: UIColor? = nil, baseQuoteTertiaryTintColor: UIColor? = nil, codeBlockTitleColor: UIColor? = nil, codeBlockAccentColor: UIColor? = nil, codeBlockBackgroundColor: UIColor? = nil, codeBlockFillColor: UIColor? = nil, baseFont: UIFont, linkFont: UIFont, boldFont: UIFont, italicFont: UIFont, boldItalicFont: UIFont, fixedFont: UIFont, blockQuoteFont: UIFont, blockFonts: ChatMessageTextFonts? = nil, underlineLinks: Bool = true, external: Bool = false, message: EngineRawMessage?, entityFiles: [EngineMedia.Id: PhnogramMediaFile] = [:], adjustQuoteFontSize: Bool = false, cachedMessageSyntaxHighlight: CachedMessageSyntaxHighlight? = nil, paragraphAlignment: NSTextAlignment? = nil) -> NSAttributedString {
     let baseQuoteTintColor = baseQuoteTintColor ?? baseColor
     
     var nsString: NSString?
@@ -270,7 +270,7 @@ public func stringWithAppliedEntities(_ text: String, entities: [MessageTextEnti
                 if nsString == nil {
                     nsString = string.string as NSString
                 }
-                string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.URL), value: nsString!.substring(with: range), range: range)
+                string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL), value: nsString!.substring(with: range), range: range)
             case .Email:
                 string.addAttribute(NSAttributedString.Key.foregroundColor, value: linkColor, range: range)
                 if nsString == nil {
@@ -279,7 +279,7 @@ public func stringWithAppliedEntities(_ text: String, entities: [MessageTextEnti
                 if underlineLinks && underlineAllLinks {
                     string.addAttribute(NSAttributedString.Key.underlineStyle, value: NSUnderlineStyle.single.rawValue as NSNumber, range: range)
                 }
-                string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.URL), value: "mailto:\(nsString!.substring(with: range))", range: range)
+                string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL), value: "mailto:\(nsString!.substring(with: range))", range: range)
             case .PhoneNumber:
                 string.addAttribute(NSAttributedString.Key.foregroundColor, value: linkColor, range: range)
                 if nsString == nil {
@@ -288,7 +288,7 @@ public func stringWithAppliedEntities(_ text: String, entities: [MessageTextEnti
                 if underlineLinks && underlineAllLinks {
                     string.addAttribute(NSAttributedString.Key.underlineStyle, value: NSUnderlineStyle.single.rawValue as NSNumber, range: range)
                 }
-                string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.URL), value: "tel:\(nsString!.substring(with: range))", range: range)
+                string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL), value: "tel:\(nsString!.substring(with: range))", range: range)
             case let .TextUrl(url):
                 string.addAttribute(NSAttributedString.Key.foregroundColor, value: linkColor, range: range)
                 if nsString == nil {
@@ -300,7 +300,7 @@ public func stringWithAppliedEntities(_ text: String, entities: [MessageTextEnti
                 if external {
                     string.addAttribute(NSAttributedString.Key.link, value: url, range: range)
                 } else {
-                    string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.URL), value: url, range: range)
+                    string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL), value: url, range: range)
                 }
             case .Bold:
                 addFontAttributes(range, .bold)
@@ -317,7 +317,7 @@ public func stringWithAppliedEntities(_ text: String, entities: [MessageTextEnti
                 if nsString == nil {
                     nsString = string.string as NSString
                 }
-                string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerTextMention), value: nsString!.substring(with: range), range: range)
+                string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerTextMention), value: nsString!.substring(with: range), range: range)
             case .Strikethrough:
                 string.addAttribute(NSAttributedString.Key.strikethroughStyle, value: NSUnderlineStyle.single.rawValue as NSNumber, range: range)
             case .Underline:
@@ -334,7 +334,7 @@ public func stringWithAppliedEntities(_ text: String, entities: [MessageTextEnti
                     nsString = string.string as NSString
                 }
                 let mention = nsString!.substring(with: range)
-                string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerMention), value: TelegramPeerMention(peerId: peerId, mention: mention), range: range)
+                string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerMention), value: PhnogramPeerMention(peerId: peerId, mention: mention), range: range)
             case .Hashtag:
                 if nsString == nil {
                     nsString = string.string as NSString
@@ -355,7 +355,7 @@ public func stringWithAppliedEntities(_ text: String, entities: [MessageTextEnti
                                 if linkColor.isEqual(baseColor) {
                                     string.addAttribute(NSAttributedString.Key.underlineStyle, value: NSUnderlineStyle.single.rawValue as NSNumber, range: combinedRange)
                                 }
-                                string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Hashtag), value: TelegramHashtag(peerName: peerName, hashtag: hashtag), range: combinedRange)
+                                string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Hashtag), value: PhnogramHashtag(peerName: peerName, hashtag: hashtag), range: combinedRange)
                             }
                         }
                     }
@@ -375,7 +375,7 @@ public func stringWithAppliedEntities(_ text: String, entities: [MessageTextEnti
                     if underlineLinks && underlineAllLinks {
                         string.addAttribute(NSAttributedString.Key.underlineStyle, value: NSUnderlineStyle.single.rawValue as NSNumber, range: range)
                     }
-                    string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Hashtag), value: TelegramHashtag(peerName: peerNameValue, hashtag: hashtagValue), range: range)
+                    string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Hashtag), value: PhnogramHashtag(peerName: peerNameValue, hashtag: hashtagValue), range: range)
                 }
             case .BotCommand:
                 string.addAttribute(NSAttributedString.Key.foregroundColor, value: linkColor, range: range)
@@ -385,13 +385,13 @@ public func stringWithAppliedEntities(_ text: String, entities: [MessageTextEnti
                 if nsString == nil {
                     nsString = string.string as NSString
                 }
-                string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.BotCommand), value: nsString!.substring(with: range), range: range)
+                string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.BotCommand), value: nsString!.substring(with: range), range: range)
             case .Code:
                 addFontAttributes(range, .monospace)
                 if nsString == nil {
                     nsString = string.string as NSString
                 }
-                string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Code), value: nsString!.substring(with: range), range: range)
+                string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Code), value: nsString!.substring(with: range), range: range)
             case let .Pre(language):
                 addFontAttributes(range, .monospace)
                 addFontAttributes(range, .blockQuote)
@@ -418,7 +418,7 @@ public func stringWithAppliedEntities(_ text: String, entities: [MessageTextEnti
                 if nsString == nil {
                     nsString = string.string as NSString
                 }
-                string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.BankCard), value: nsString!.substring(with: range), range: range)
+                string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.BankCard), value: nsString!.substring(with: range), range: range)
             case .TonAddress:
                 let sourceText = text as NSString
                 guard range.length > 0, range.length == entity.range.count,
@@ -436,19 +436,19 @@ public func stringWithAppliedEntities(_ text: String, entities: [MessageTextEnti
                 if underlineLinks && underlineAllLinks {
                     string.addAttribute(NSAttributedString.Key.underlineStyle, value: NSUnderlineStyle.single.rawValue as NSNumber, range: range)
                 }
-                string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.TonAddress), value: TelegramTonAddress(address: address, range: range), range: range)
+                string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.TonAddress), value: PhnogramTonAddress(address: address, range: range), range: range)
             case .Spoiler:
                 if external {
                     string.addAttribute(NSAttributedString.Key.backgroundColor, value: UIColor.gray, range: range)
                 } else {
-                    string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler), value: true as NSNumber, range: range)
+                    string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler), value: true as NSNumber, range: range)
                 }
             case let .FormattedDate(_, date):
                 string.addAttribute(NSAttributedString.Key.foregroundColor, value: linkColor, range: range)
                 if underlineLinks && underlineAllLinks {
                     string.addAttribute(NSAttributedString.Key.underlineStyle, value: NSUnderlineStyle.single.rawValue as NSNumber, range: range)
                 }
-                string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Date), value: date, range: range)
+                string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Date), value: date, range: range)
             case let .Custom(type):
                 if type == ApplicationSpecificEntityType.Timecode {
                     string.addAttribute(NSAttributedString.Key.foregroundColor, value: linkColor, range: range)
@@ -460,16 +460,16 @@ public func stringWithAppliedEntities(_ text: String, entities: [MessageTextEnti
                     }
                     let text = nsString!.substring(with: range)
                     if let time = parseTimecodeString(text) {
-                        string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Timecode), value: TelegramTimecode(time: time, text: text), range: range)
+                        string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Timecode), value: PhnogramTimecode(time: time, text: text), range: range)
                     }
                 } else if type == ApplicationSpecificEntityType.Button {
-                    string.addAttribute(NSAttributedString.Key(rawValue: TelegramTextAttributes.Button), value: true as NSNumber, range: range)
+                    string.addAttribute(NSAttributedString.Key(rawValue: PhnogramTextAttributes.Button), value: true as NSNumber, range: range)
                     addFontAttributes(range, .smaller)
                 }
             case let .CustomEmoji(_, fileId):
                 let mediaId = EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: fileId)
-                var emojiFile: TelegramMediaFile?
-                if let file = message?.associatedMedia[mediaId] as? TelegramMediaFile {
+                var emojiFile: PhnogramMediaFile?
+                if let file = message?.associatedMedia[mediaId] as? PhnogramMediaFile {
                     emojiFile = file
                 } else {
                     emojiFile = entityFiles[mediaId]
@@ -723,7 +723,7 @@ public func extractMessageSyntaxHighlightSpecs(text: String, entities: [MessageT
 
 private let internalFixedCodeFont = Font.regular(17.0)
 
-public func asyncUpdateMessageSyntaxHighlight(engine: TelegramEngine, messageId: EngineMessage.Id, current: CachedMessageSyntaxHighlight?, specs: [CachedMessageSyntaxHighlight.Spec]) -> Signal<Never, NoError> {
+public func asyncUpdateMessageSyntaxHighlight(engine: PhnogramEngine, messageId: EngineMessage.Id, current: CachedMessageSyntaxHighlight?, specs: [CachedMessageSyntaxHighlight.Spec]) -> Signal<Never, NoError> {
     if let current {
         var hasMissingOrInvalidSpec = false
         for spec in specs {

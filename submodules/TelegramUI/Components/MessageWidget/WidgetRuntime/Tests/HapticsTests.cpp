@@ -1,5 +1,5 @@
 // Haptics (V2a plan, Task 6; widget-sandbox v0.2.2 docs/sdk-v1.md §2.6, the vendored SDK policy's HapticGate):
-// TelegramWidget.HapticFeedback's three methods return it for chaining and throw TypeError for an unknown style or type.
+// PhnogramWidget.HapticFeedback's three methods return it for chaining and throw TypeError for an unknown style or type.
 // A call is posted as `haptic` only while the widget is visible, under the rate limit (5 in a burst, 10 per second), and
 // with a touch (v0.2.2): while a finger is down on the widget and for 5 s after it is lifted; outside one, the first call
 // opens a series whose first second plays, then nothing until the next touch, or 10 s after the series began. The press
@@ -41,14 +41,14 @@ void press(RenderEnv& env, PointerPhase phase) {
 /// Moves the virtual clock to `ms` and plays `count` haptics in one script there.
 void playAt(HostEnv& env, double ms, int count) {
     env.advance(ms - env.host().now);
-    env.eval("for (let i = 0; i < " + std::to_string(count) + "; i++) TelegramWidget.HapticFeedback.selectionChanged(); 1");
+    env.eval("for (let i = 0; i < " + std::to_string(count) + "; i++) PhnogramWidget.HapticFeedback.selectionChanged(); 1");
 }
 
 } // namespace
 
 WR_TEST(testTheMethodsChainAndPostTheirArguments) {
     HostEnv env;
-    CHECK_EQ(env.eval("const H = TelegramWidget.HapticFeedback; [H === TelegramWidget.HapticFeedback,"
+    CHECK_EQ(env.eval("const H = PhnogramWidget.HapticFeedback; [H === PhnogramWidget.HapticFeedback,"
                       " H.impactOccurred('light') === H, H.notificationOccurred('success') === H, H.selectionChanged() === H].join()"),
              std::string("true,true,true,true"));
     const Calls expected = {{"haptic", "[\"impact\",\"light\"]"}, {"haptic", "[\"notification\",\"success\"]"}, {"haptic", "[\"selection\"]"}};
@@ -57,7 +57,7 @@ WR_TEST(testTheMethodsChainAndPostTheirArguments) {
 
 WR_TEST(testAnUnknownStyleOrTypeThrows) {
     HostEnv env;
-    CHECK_EQ(env.eval("const H = TelegramWidget.HapticFeedback; const t = f => { try { f(); return 'no' } catch (e) { return e.constructor.name } };"
+    CHECK_EQ(env.eval("const H = PhnogramWidget.HapticFeedback; const t = f => { try { f(); return 'no' } catch (e) { return e.constructor.name } };"
                       "[t(() => H.impactOccurred('huge')), t(() => H.impactOccurred()), t(() => H.impactOccurred({ toString: () => 'light' })),"
                       " t(() => H.notificationOccurred('oops')), t(() => H.notificationOccurred('error'))].join()"),
              std::string("TypeError,TypeError,TypeError,TypeError,no"));
@@ -134,7 +134,7 @@ WR_TEST(testAHiddenWidgetPlaysNothing) {
     HostEnv env;
     wr::HostState::of(env.ctx()).setVisible(env.ctx(), false);
     env.drain();
-    CHECK_EQ(env.eval("TelegramWidget.HapticFeedback.impactOccurred('soft') === TelegramWidget.HapticFeedback"), std::string("true"));
+    CHECK_EQ(env.eval("PhnogramWidget.HapticFeedback.impactOccurred('soft') === PhnogramWidget.HapticFeedback"), std::string("true"));
     CHECK(env.host().bridgeCalls.empty());
     CHECK_EQ(diagnosticsOf(env.host(), "haptic-limit"), size_t(1));
 }

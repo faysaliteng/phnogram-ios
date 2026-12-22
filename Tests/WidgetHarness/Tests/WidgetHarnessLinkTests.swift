@@ -3,8 +3,8 @@ import UIKit
 import MessageWidget
 @testable import WidgetHarnessLib
 
-/// widget-sandbox v0.3.0 (sdk-v1 §5.2, decisions "Telegram links open without a confirmation"): a widget's
-/// `openTelegramLink` opens as a tapped phog.live link in a message, with no "Open link?" of the widget's own (the chat's phog.live
+/// widget-sandbox v0.3.0 (sdk-v1 §5.2, decisions "Phnogram links open without a confirmation"): a widget's
+/// `openPhnogramLink` opens as a tapped phog.live link in a message, with no "Open link?" of the widget's own (the chat's phog.live
 /// handling keeps its own confirmations); its `openLink` keeps the prompt with the whole URL. `Fixtures/open-telegram-link.html`.
 final class WidgetHarnessLinkTests: XCTestCase {
     private let path = "fixture/open-telegram-link.html"
@@ -39,11 +39,11 @@ final class WidgetHarnessLinkTests: XCTestCase {
         instance.pointer(.up, at: CGPoint(x: 40.0, y: y))
     }
 
-    func testATelegramLinkOpensWithoutTheWidgetsPromptAndAWebLinkWithIt() throws {
+    func testAPhnogramLinkOpensWithoutTheWidgetsPromptAndAWebLinkWithIt() throws {
         let root = try self.root()
         var options = WidgetHarnessLaunchOptions()
         options.set = .fixture
-        options.postFilter = "open-telegram-link"
+        options.postFilter = "open-phnogram-link"
         root.reload(options: options)
         XCTAssertTrue(self.wait(root) { $0.contains { $0.hasPrefix("bubble ") && $0.contains(self.path) && $0.contains(" widget") && !$0.contains("x160 ") } })
         let host = try XCTUnwrap(root.listHost)

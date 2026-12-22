@@ -280,10 +280,10 @@ class BackendRevisionContractTests: BackendContractCases {
         XCTAssertEqual(fakeHost!.fakeLifecycleClient.lastRejectionReason, .revisionMismatch)
     }
 
-    // Originally a 7th test here pinned that, against the REAL `TelegramDocumentInputClient`, a stale
+    // Originally a 7th test here pinned that, against the REAL `PhnogramDocumentInputClient`, a stale
     // rebase always rejects (D32 construction) by constructing a real `DocumentCanvasView` + its
     // default backend. FIX ROUND 2: relocated to
-    // `TelegramDocumentInputClientMutationTests.test_rebase_isIdentityAtTheCurrentRevision_andNilOtherwise`
+    // `PhnogramDocumentInputClientMutationTests.test_rebase_isIdentityAtTheCurrentRevision_andNilOtherwise`
     // (`final`, legacy-client-specific) — a `BackendContractCases` subclass must never construct a
     // concrete backend or canvas outside `makeBackend()` (see the plan's Task 22c entry and the new R10
     // source-boundary rule, `InputBackendSourceBoundaryTests.test_noConcreteBackendNamedOutsideMakeBackend_R10`,

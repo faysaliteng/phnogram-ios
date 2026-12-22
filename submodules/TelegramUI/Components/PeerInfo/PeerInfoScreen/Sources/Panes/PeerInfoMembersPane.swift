@@ -353,7 +353,7 @@ final class PeerInfoMembersPaneNode: ASDisplayNode, PeerInfoPaneNode {
         self.disposable = (combineLatest(queue: .mainQueue(),
             membersContext.state,
             self.presentationDataPromise.get(),
-            context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+            context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
         )
         |> deliverOnMainQueue).startStrict(next: { [weak self] state, presentationData, enclosingPeer in
             guard let strongSelf = self, let enclosingPeer = enclosingPeer else {

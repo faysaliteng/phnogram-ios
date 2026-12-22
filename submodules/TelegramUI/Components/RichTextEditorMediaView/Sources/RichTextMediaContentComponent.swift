@@ -35,7 +35,7 @@ public final class RichTextMediaContentComponent: Component {
     /// each layout pass, so a cell reused across a single↔mosaic transition switches mode.
     var usesAspectFit: Bool
 
-    /// Telegram-style spoiler: the poster renders behind a heavily-blurred (`.blurBackground`) overlay +
+    /// Phnogram-style spoiler: the poster renders behind a heavily-blurred (`.blurBackground`) overlay +
     /// an animated "dust" cover, both owned by this cell so a mosaic of items each spoilers independently.
     /// Non-revealable authoring cover (the message-render side owns reveal). UNLIKE `usesAspectFit`, this
     /// IS part of `==`: it can toggle WITHOUT a size change (the edit-menu / ••• Spoiler action), and the

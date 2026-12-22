@@ -1222,15 +1222,15 @@ public final class ChatMessageAvatarHeaderNodeImpl: ListViewItemHeaderNode, Chat
         }
         
         if peer.isPremium && context.sharedContext.energyUsageSettings.autoplayVideo {
-            self.cachedDataDisposable.set((context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.CachedData(id: peer.id))
+            self.cachedDataDisposable.set((context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.CachedData(id: peer.id))
             |> deliverOnMainQueue).startStrict(next: { [weak self] cachedData in
                 guard let strongSelf = self else {
                     return
                 }
 
                 let cachedPeerData = cachedData as? CachedUserData
-                var personalPhoto: TelegramMediaImage?
-                var profilePhoto: TelegramMediaImage?
+                var personalPhoto: PhnogramMediaImage?
+                var profilePhoto: PhnogramMediaImage?
                 var isKnown = false
                 
                 if let cachedPeerData = cachedPeerData {
@@ -1445,7 +1445,7 @@ public final class ChatMessageAvatarHeaderNodeImpl: ListViewItemHeaderNode, Chat
                 } else if let adMessageId = self.adMessageId {
                     self.controllerInteraction?.activateAdAction(adMessageId, nil, false, false)
                 } else {
-                    if let channel = peer as? TelegramChannel, case .broadcast = channel.info {
+                    if let channel = peer as? PhnogramChannel, case .broadcast = channel.info {
                         self.controllerInteraction?.openPeer(EnginePeer(peer), .chat(textInputState: nil, subject: nil, peekData: nil), self.messageReference, .default)
                     } else {
                         self.controllerInteraction?.openPeer(EnginePeer(peer), .info(nil), self.messageReference, .groupParticipant(storyStats: nil, avatarHeaderNode: self))

@@ -260,7 +260,7 @@ public final class BrowserBookmarksScreen: ViewController {
                 let presentationData = self.context.sharedContext.currentPresentationData.with { $0 }
                 
                 var itemList: [ContextMenuItem] = []
-                let foundWebpage = message.engineMedia.compactMap { engineMedia -> TelegramMediaWebpage? in
+                let foundWebpage = message.engineMedia.compactMap { engineMedia -> PhnogramMediaWebpage? in
                     if case let .webpage(webpage) = engineMedia {
                         return webpage
                     }

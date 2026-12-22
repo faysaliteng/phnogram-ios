@@ -30,7 +30,7 @@ final class ChatHistoryStore {
     private let chatTailIdAtOpen: Int64?
     private let loader: ChatHistoryLoader
     private let selfUserId: Int64?
-    private let logger = Logger(subsystem: "com.phnogram.TelegramWatch", category: "chathistory")
+    private let logger = Logger(subsystem: "com.phnogram.PhnogramWatch", category: "chathistory")
 
     let voicePlayback: VoicePlaybackController
     let audioPlayback: AudioPlaybackController

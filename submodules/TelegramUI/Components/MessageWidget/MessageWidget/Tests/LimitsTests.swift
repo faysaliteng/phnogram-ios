@@ -156,7 +156,7 @@ class LimitsTests: MessageWidgetTestCase {
     }
 
     func testBridgeLoopIsStoppedAtItsSlice() throws {
-        self.assertLoopIsStopped("for (;;) TelegramWidget.ready();")
+        self.assertLoopIsStopped("for (;;) PhnogramWidget.ready();")
     }
 
     func testRepeatLoopIsStoppedAtItsSlice() throws {
@@ -171,7 +171,7 @@ class LimitsTests: MessageWidgetTestCase {
     /// The stop cannot be caught: it ends the script where it stands, so the stop names the script, rather than letting
     /// its `catch` run and the task end later.
     func testCaughtHostCallIsStillStopped() throws {
-        let (instance, _, _) = self.measuredBoot("<p>markup</p><script>var s = 'x'.repeat(65536); var d = document.createElement('p'); try { for (;;) d.setAttribute('data-x', s); } catch (e) {} TelegramWidget.ready();</script>")
+        let (instance, _, _) = self.measuredBoot("<p>markup</p><script>var s = 'x'.repeat(65536); var d = document.createElement('p'); try { for (;;) d.setAttribute('data-x', s); } catch (e) {} PhnogramWidget.ready();</script>")
         XCTAssertEqual(instance.deadReason, LimitsTests.scriptStop)
         instance.destroy()
     }

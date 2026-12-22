@@ -106,7 +106,7 @@ func updatedRemoteStickerPack(postbox: Postbox, network: Network, reference: Sti
                 }
                 
                 for apiDocument in documents {
-                    if let file = telegramMediaFileFromApiDocument(apiDocument, altDocuments: []), let id = file.id {
+                    if let file = phnogramMediaFileFromApiDocument(apiDocument, altDocuments: []), let id = file.id {
                         let fileIndexKeys: [MemoryBuffer]
                         if let indexKeys = indexKeysByFile[id] {
                             fileIndexKeys = indexKeys
@@ -145,7 +145,7 @@ func _internal_loadedStickerPack(postbox: Postbox, network: Network, reference: 
 
 /// Emits exactly once: the first `.result`, or nil. A pack its owner deleted loads as `.none`
 /// and an emoji can name no pack at all, so waiting for a `.result` alone never ends for them.
-func _internal_customEmojiPack(file: TelegramMediaFile, loadPack: (StickerPackReference) -> Signal<LoadedStickerPack, NoError>) -> Signal<LoadedStickerPack?, NoError> {
+func _internal_customEmojiPack(file: PhnogramMediaFile, loadPack: (StickerPackReference) -> Signal<LoadedStickerPack, NoError>) -> Signal<LoadedStickerPack?, NoError> {
     var packReference: StickerPackReference?
     for attribute in file.attributes {
         if case let .CustomEmoji(_, _, _, reference) = attribute {

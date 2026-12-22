@@ -33,7 +33,7 @@ extension ReplayContext {
         updatedStarsRevenueStatus[peerId] = status
     }
     
-    func applyUpdateStarsReactionsDefaultPrivacy(_ value: TelegramPaidReactionPrivacy) {
+    func applyUpdateStarsReactionsDefaultPrivacy(_ value: PhnogramPaidReactionPrivacy) {
         updatedStarsReactionsDefaultPrivacy = value
     }
     

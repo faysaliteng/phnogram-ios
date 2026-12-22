@@ -31,7 +31,7 @@ func pollChannelOnce(accountPeerId: PeerId, postbox: Postbox, network: Network, 
                 hasValidInclusion = false
         }
         if hasValidInclusion {
-            if let notificationSettings = transaction.getPeerNotificationSettings(id: peerId) as? TelegramPeerNotificationSettings {
+            if let notificationSettings = transaction.getPeerNotificationSettings(id: peerId) as? PhnogramPeerNotificationSettings {
                 peerChatInfos[peerId] = PeerChatInfo(notificationSettings: notificationSettings)
             }
         }
@@ -90,7 +90,7 @@ public func standalonePollChannelOnce(accountPeerId: PeerId, postbox: Postbox, n
             hasValidInclusion = false
         }
         if hasValidInclusion {
-            if let notificationSettings = transaction.getPeerNotificationSettings(id: peerId) as? TelegramPeerNotificationSettings {
+            if let notificationSettings = transaction.getPeerNotificationSettings(id: peerId) as? PhnogramPeerNotificationSettings {
                 peerChatInfos[peerId] = PeerChatInfo(notificationSettings: notificationSettings)
             }
         }
@@ -150,7 +150,7 @@ func resetChannels(accountPeerId: PeerId, postbox: Postbox, network: Network, pe
         var channelStates: [PeerId: AccountStateChannelState] = [:]
         var invalidateChannelStates: [PeerId: Int32] = [:]
         var channelSynchronizedUntilMessage: [PeerId: MessageId.Id] = [:]
-        var notificationSettings: [PeerId: TelegramPeerNotificationSettings] = [:]
+        var notificationSettings: [PeerId: PhnogramPeerNotificationSettings] = [:]
         
         var resetForumTopics = Set<PeerId>()
         
@@ -193,7 +193,7 @@ func resetChannels(accountPeerId: PeerId, postbox: Postbox, network: Network, pe
                                 apiTtlPeriod = ttlPeriod
                             case let .dialogCommunity(dialogCommunityData):
                                 let peerId = peerIdFromApiCommunityId(dialogCommunityData.communityId)
-                                notificationSettings[peerId] = TelegramPeerNotificationSettings(apiSettings: dialogCommunityData.notifySettings)
+                                notificationSettings[peerId] = PhnogramPeerNotificationSettings(apiSettings: dialogCommunityData.notifySettings)
                                 continue loop
                             case .dialogFolder:
                                 assertionFailure()
@@ -220,7 +220,7 @@ func resetChannels(accountPeerId: PeerId, postbox: Postbox, network: Network, pe
                             invalidateChannelStates[peerId] = apiChannelPts
                         }
                         
-                        notificationSettings[peerId] = TelegramPeerNotificationSettings(apiSettings: apiNotificationSettings)
+                        notificationSettings[peerId] = PhnogramPeerNotificationSettings(apiSettings: apiNotificationSettings)
                         
                         updatedState.updatePeerChatInclusion(peerId: peerId, groupId: groupId, changedGroup: false)
                         
@@ -429,9 +429,9 @@ func pollChannel(accountPeerId: PeerId, postbox: Postbox, network: Network, peer
                             updatedState.updateChannelSynchronizedUntilMessage(id.peerId, id: id.id)
                             
                             if let threadId = message.threadId {
-                                if let channel = updatedState.peers[message.id.peerId] as? TelegramChannel, case .group = channel.info, channel.flags.contains(.isForum) {
+                                if let channel = updatedState.peers[message.id.peerId] as? PhnogramChannel, case .group = channel.info, channel.flags.contains(.isForum) {
                                     forumThreadIds.insert(MessageId(peerId: message.id.peerId, namespace: message.id.namespace, id: Int32(clamping: threadId)))
-                                } else if let user = updatedState.peers[message.id.peerId] as? TelegramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasForum) {
+                                } else if let user = updatedState.peers[message.id.peerId] as? PhnogramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasForum) {
                                     forumThreadIds.insert(MessageId(peerId: message.id.peerId, namespace: message.id.namespace, id: Int32(clamping: threadId)))
                                 }
                             }
@@ -466,9 +466,9 @@ func pollChannel(accountPeerId: PeerId, postbox: Postbox, network: Network, peer
                             updatedState.editMessage(messageId, message: message.withUpdatedAttributes(attributes))
                             
                             if let threadId = message.threadId {
-                                if let channel = updatedState.peers[message.id.peerId] as? TelegramChannel, case .group = channel.info, channel.flags.contains(.isForum) {
+                                if let channel = updatedState.peers[message.id.peerId] as? PhnogramChannel, case .group = channel.info, channel.flags.contains(.isForum) {
                                     forumThreadIds.insert(MessageId(peerId: message.id.peerId, namespace: message.id.namespace, id: Int32(clamping: threadId)))
-                                } else if let user = updatedState.peers[message.id.peerId] as? TelegramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasForum) {
+                                } else if let user = updatedState.peers[message.id.peerId] as? PhnogramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasForum) {
                                     forumThreadIds.insert(MessageId(peerId: message.id.peerId, namespace: message.id.namespace, id: Int32(clamping: threadId)))
                                 }
                             }
@@ -501,7 +501,7 @@ func pollChannel(accountPeerId: PeerId, postbox: Postbox, network: Network, peer
                             let _ = url
                             updatedState.updateMedia(MediaId(namespace: Namespaces.Media.CloudWebpage, id: id), media: nil)
                         default:
-                            if let webpage = telegramMediaWebpageFromApiWebpage(apiWebpage) {
+                            if let webpage = phnogramMediaWebpageFromApiWebpage(apiWebpage) {
                                 updatedState.updateMedia(webpage.webpageId, media: webpage)
                             }
                         }

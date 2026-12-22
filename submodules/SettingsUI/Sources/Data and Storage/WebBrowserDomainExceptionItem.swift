@@ -112,7 +112,7 @@ final class WebBrowserDomainExceptionItemNode: ItemListRevealOptionsItemNode, It
     
     private var item: WebBrowserDomainExceptionItem?
     private var layoutParams: ListViewItemLayoutParams?
-    private var currentIconFile: TelegramMediaFile?
+    private var currentIconFile: PhnogramMediaFile?
     
     override public var canBeSelected: Bool {
         return false

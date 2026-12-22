@@ -18,7 +18,7 @@ public struct FoundPeer: Equatable {
     }
 }
 
-public enum TelegramSearchPeersScope: Equatable, Hashable {
+public enum PhnogramSearchPeersScope: Equatable, Hashable {
     case everywhere
     case channels
     case groups
@@ -27,7 +27,7 @@ public enum TelegramSearchPeersScope: Equatable, Hashable {
     case globalPosts(allowPaidStars: Int?)
 }
 
-public func _internal_searchPeers(accountPeerId: PeerId, postbox: Postbox, network: Network, query: String, scope: TelegramSearchPeersScope) -> Signal<([FoundPeer], [FoundPeer]), NoError> {
+public func _internal_searchPeers(accountPeerId: PeerId, postbox: Postbox, network: Network, query: String, scope: PhnogramSearchPeersScope) -> Signal<([FoundPeer], [FoundPeer]), NoError> {
     var flags: Int32 = 0
     switch scope {
     case .channels:
@@ -54,7 +54,7 @@ public func _internal_searchPeers(accountPeerId: PeerId, postbox: Postbox, netwo
                     let parsedPeers = AccumulatedPeers(transaction: transaction, chats: chats, users: users)
                     
                     for chat in chats {
-                        if let groupOrChannel = parseTelegramGroupOrChannel(chat: chat) {
+                        if let groupOrChannel = parsePhnogramGroupOrChannel(chat: chat) {
                             switch chat {
                             case let .channel(channelData):
                                 let participantsCount = channelData.participantsCount
@@ -73,10 +73,10 @@ public func _internal_searchPeers(accountPeerId: PeerId, postbox: Postbox, netwo
                     for result in myResults {
                         let peerId: PeerId = result.peerId
                         if let peer = parsedPeers.get(peerId) {
-                            if let group = peer as? TelegramGroup, group.migrationReference != nil {
+                            if let group = peer as? PhnogramGroup, group.migrationReference != nil {
                                 continue
                             }
-                            if let user = peer as? TelegramUser {
+                            if let user = peer as? PhnogramUser {
                                 renderedMyPeers.append(FoundPeer(peer: EnginePeer(peer), subscribers: user.subscriberCount))
                             } else {
                                 renderedMyPeers.append(FoundPeer(peer: EnginePeer(peer), subscribers: subscribers[peerId]))
@@ -88,10 +88,10 @@ public func _internal_searchPeers(accountPeerId: PeerId, postbox: Postbox, netwo
                     for result in results {
                         let peerId: PeerId = result.peerId
                         if let peer = parsedPeers.get(peerId) {
-                            if let group = peer as? TelegramGroup, group.migrationReference != nil {
+                            if let group = peer as? PhnogramGroup, group.migrationReference != nil {
                                 continue
                             }
-                            if let user = peer as? TelegramUser {
+                            if let user = peer as? PhnogramUser {
                                 renderedPeers.append(FoundPeer(peer: EnginePeer(peer), subscribers: user.subscriberCount))
                             } else {
                                 renderedPeers.append(FoundPeer(peer: EnginePeer(peer), subscribers: subscribers[peerId]))

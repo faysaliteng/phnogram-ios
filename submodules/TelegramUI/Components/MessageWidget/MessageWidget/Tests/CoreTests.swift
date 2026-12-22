@@ -70,7 +70,7 @@ class CoreTests: MessageWidgetTestCase {
     }
 
     func testATapsBridgeCallsLeaveWithItsOwnSnapshot() throws {
-        let core = self.makeCore("<!doctype html><body style='margin:0'><button id=b style='display:block;width:200px;height:40px' onclick=\"TelegramWidget.openLink('https://example.org/hi')\">b</button></body>")
+        let core = self.makeCore("<!doctype html><body style='margin:0'><button id=b style='display:block;width:200px;height:40px' onclick=\"PhnogramWidget.openLink('https://example.org/hi')\">b</button></body>")
         defer {
             self.onWorker { core.teardown() }
         }
@@ -171,7 +171,7 @@ class CoreTests: MessageWidgetTestCase {
     /// widget-sandbox v0.1.3 (sdk-v1 §5.6): a task's snapshot carries the widget's resize anchor beside its size, top
     /// until the widget sets one.
     func testABootThatSetsBottomReportsIt() throws {
-        let core = self.makeCore("<!doctype html><body><p>up</p><script>TelegramWidget.setResizeAnchor('bottom')</script></body>")
+        let core = self.makeCore("<!doctype html><body><p>up</p><script>PhnogramWidget.setResizeAnchor('bottom')</script></body>")
         let other = self.makeCore("<!doctype html><body><p>down</p></body>")
         defer {
             self.onWorker {

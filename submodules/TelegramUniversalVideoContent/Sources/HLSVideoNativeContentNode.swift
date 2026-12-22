@@ -124,7 +124,7 @@ final class HLSVideoNativeContentNode: ASDisplayNode, UniversalVideoContentNode 
     // as usual, so a video filling a long buffer does not hold back the photos and files around it.
     private static let priorityBufferLow: Double = 10.0
     private static let priorityBufferHigh: Double = 20.0
-    private let engine: TelegramEngine
+    private let engine: PhnogramEngine
     private let qualityResourceIds: [String]
     private var downloadPriorityDisposables: [Disposable]?
     private var networkClass = "unknown"

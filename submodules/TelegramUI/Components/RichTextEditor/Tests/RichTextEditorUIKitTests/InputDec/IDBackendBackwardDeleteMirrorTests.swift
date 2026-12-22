@@ -10,7 +10,7 @@ import XCTest
 /// The mirror (`TGRichTextInputDecTextStorageFacade.mirror`) is the `NSTextStorage` surface UIKit's
 /// private controller reads for everything: `-string`, `attributesAtIndex:effectiveRange:`, layout,
 /// selection, and — through `text(in:)` — the `canonical` field the differential corpus compares.
-/// Telegram's document is the write authority; the mirror is supposed to be its faithful plain-text
+/// Phnogram's document is the write authority; the mirror is supposed to be its faithful plain-text
 /// projection. When they disagree, `blocks` (read from the real document) stays right while
 /// `canonical` goes wrong, which is exactly the shape D4b's corpus reported for
 /// `before-boundary-accept-then-delete`/`after-boundary-accept-then-delete`: a paragraph "\n" that

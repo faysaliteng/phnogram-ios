@@ -18,7 +18,7 @@ extension ChatListControllerImpl {
                 return
             }
 
-            let accountPeer = await (self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId))).get()
+            let accountPeer = await (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId))).get()
             
             guard let accountPeer else {
                 completion(false)
@@ -135,7 +135,7 @@ extension ChatListControllerImpl {
                             return
                         case let .member(_, _, adminInfo, _, _, _):
                             if adminInfo == nil {
-                                let _ = self.context.engine.peers.updateChannelAdminRights(peerId: chatPeer.id, adminId: peer.id, rights: TelegramChatAdminRights(rights: .all), rank: nil).start()
+                                let _ = self.context.engine.peers.updateChannelAdminRights(peerId: chatPeer.id, adminId: peer.id, rights: PhnogramChatAdminRights(rights: .all), rank: nil).start()
                             }
                             
                             let _ = (self.context.engine.peers.checkOwnershipTranfserAvailability(memberId: peer.id) |> deliverOnMainQueue).start(error: { [weak self] error in

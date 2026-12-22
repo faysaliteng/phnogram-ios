@@ -67,7 +67,7 @@ enum HostedPixelInstrument {
     /// The band a misspelling marker is drawn in, **expressed in `renderView`'s coordinates**.
     ///
     /// The conversion is the part that is easy to get wrong and impossible to see. `firstRect(for:)`
-    /// answers in the coordinate space of the text-input view, and for a Telegram host that is the
+    /// answers in the coordinate space of the text-input view, and for a Phnogram host that is the
     /// CANVAS, which is a scrolled subview of the `RichTextEditorView` the render is taken of. Using
     /// the unconverted rect samples the wrong strip of the image and reads zero — a false negative
     /// that looks exactly like the defect being measured.

@@ -17,16 +17,16 @@ import StoryContainerScreen
 
 public enum ChatMessageGalleryControllerData {
     case url(String)
-    case pass(TelegramMediaFile)
+    case pass(PhnogramMediaFile)
     case instantPage(InstantPageGalleryController, Int, EngineRawMedia)
-    case map(TelegramMediaMap)
-    case stickerPack(StickerPackReference, TelegramMediaFile?)
-    case audio(TelegramMediaFile)
-    case document(TelegramMediaFile, Bool)
+    case map(PhnogramMediaMap)
+    case stickerPack(StickerPackReference, PhnogramMediaFile?)
+    case audio(PhnogramMediaFile)
+    case document(PhnogramMediaFile, Bool)
     case gallery(Signal<GalleryController, NoError>)
     case secretGallery(SecretMediaPreviewController)
     case chatAvatars(AvatarGalleryController, EngineRawMedia)
-    case theme(TelegramMediaFile)
+    case theme(PhnogramMediaFile)
     case other(EngineRawMedia)
     case story(Signal<StoryContainerScreen, NoError>)
 }
@@ -120,8 +120,8 @@ public func chatMessageGalleryControllerData(
     
     var galleryMedia: EngineRawMedia?
     var otherMedia: EngineRawMedia?
-    var instantPageMedia: (TelegramMediaWebpage, [InstantPageGalleryEntry])?
-    if message.media.isEmpty, let entities = message.textEntitiesAttribute?.entities, entities.count == 1, let firstEntity = entities.first, case let .CustomEmoji(_, fileId) = firstEntity.type, let file = message.associatedMedia[EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: fileId)] as? TelegramMediaFile {
+    var instantPageMedia: (PhnogramMediaWebpage, [InstantPageGalleryEntry])?
+    if message.media.isEmpty, let entities = message.textEntitiesAttribute?.entities, entities.count == 1, let firstEntity = entities.first, case let .CustomEmoji(_, fileId) = firstEntity.type, let file = message.associatedMedia[EngineMedia.Id(namespace: Namespaces.Media.CloudFile, id: fileId)] as? PhnogramMediaFile {
         for attribute in file.attributes {
             if case let .CustomEmoji(_, _, _, reference) = attribute {
                 if let reference = reference {
@@ -132,16 +132,16 @@ public func chatMessageGalleryControllerData(
         }
     }
     for media in candidateMedia {
-        if let poll = media as? TelegramMediaPoll {
+        if let poll = media as? PhnogramMediaPoll {
             standalone = true
             galleryMedia = poll
-        } else if let paidContent = media as? TelegramMediaPaidContent, let extendedMedia = paidContent.extendedMedia.first, case .full = extendedMedia {
+        } else if let paidContent = media as? PhnogramMediaPaidContent, let extendedMedia = paidContent.extendedMedia.first, case .full = extendedMedia {
             standalone = true
             galleryMedia = paidContent
-        } else if let invoice = media as? TelegramMediaInvoice, let extendedMedia = invoice.extendedMedia, case let .full(fullMedia) = extendedMedia {
+        } else if let invoice = media as? PhnogramMediaInvoice, let extendedMedia = invoice.extendedMedia, case let .full(fullMedia) = extendedMedia {
             standalone = true
             galleryMedia = fullMedia
-        } else if let action = media as? TelegramMediaAction {
+        } else if let action = media as? PhnogramMediaAction {
             switch action.action {
             case let .photoUpdated(image), let .suggestedProfilePhoto(image):
                 if let peer = messageMainPeer(EngineMessage(message)), let image = image {
@@ -165,16 +165,16 @@ public func chatMessageGalleryControllerData(
             default:
                 break
             }
-        } else if let file = media as? TelegramMediaFile {
+        } else if let file = media as? PhnogramMediaFile {
             galleryMedia = file
-        } else if let image = media as? TelegramMediaImage {
+        } else if let image = media as? PhnogramMediaImage {
             galleryMedia = image
-        } else if let webpage = media as? TelegramMediaWebpage, case let .Loaded(content) = webpage.content {
+        } else if let webpage = media as? PhnogramMediaWebpage, case let .Loaded(content) = webpage.content {
             if let file = content.file {
                 galleryMedia = file
             } else if let image = content.image {
                 if case .link = mode, !["video"].contains(content.type) {
-                } else if ["photo", "document", "video", "gif", "telegram_album"].contains(content.type) {
+                } else if ["photo", "document", "video", "gif", "phnogram_album"].contains(content.type) {
                     galleryMedia = image
                 }
             }
@@ -201,9 +201,9 @@ public func chatMessageGalleryControllerData(
                     }
                 }
             }
-        } else if let mapMedia = media as? TelegramMediaMap {
+        } else if let mapMedia = media as? PhnogramMediaMap {
             galleryMedia = mapMedia
-        } else if let contactMedia = media as? TelegramMediaContact {
+        } else if let contactMedia = media as? PhnogramMediaContact {
             otherMedia = contactMedia
         }
     }
@@ -244,31 +244,31 @@ public func chatMessageGalleryControllerData(
         return .instantPage(gallery, centralIndex, galleryMedia)
     } else if let galleryMedia = galleryMedia {
         var galleryMedia = galleryMedia
-        if let poll = galleryMedia as? TelegramMediaPoll {
+        if let poll = galleryMedia as? PhnogramMediaPoll {
             if mediaSubject == nil || mediaSubject == .pollDescription, let attachedMedia = poll.attachedMedia {
-                if let file = attachedMedia as? TelegramMediaFile, file.isMusic {
+                if let file = attachedMedia as? PhnogramMediaFile, file.isMusic {
                     galleryMedia = file
-                } else if let map = attachedMedia as? TelegramMediaMap {
+                } else if let map = attachedMedia as? PhnogramMediaMap {
                     galleryMedia = map
                 }
             } else if case let .pollOption(opaqueIdentifier) = mediaSubject, let optionMedia = poll.options.first(where: { $0.opaqueIdentifier == opaqueIdentifier })?.media {
-                if let file = optionMedia as? TelegramMediaFile, file.isMusic {
+                if let file = optionMedia as? PhnogramMediaFile, file.isMusic {
                     galleryMedia = file
-                } else if let map = optionMedia as? TelegramMediaMap {
+                } else if let map = optionMedia as? PhnogramMediaMap {
                     galleryMedia = map
                 }
             } else if case .pollSolution = mediaSubject, let solutionMedia = poll.results.solution?.media {
-                if let file = solutionMedia as? TelegramMediaFile, file.isMusic {
+                if let file = solutionMedia as? PhnogramMediaFile, file.isMusic {
                     galleryMedia = file
-                } else if let map = solutionMedia as? TelegramMediaMap {
+                } else if let map = solutionMedia as? PhnogramMediaMap {
                     galleryMedia = map
                 }
             }
         }
         
-        if let mapMedia = galleryMedia as? TelegramMediaMap {
+        if let mapMedia = galleryMedia as? PhnogramMediaMap {
             return .map(mapMedia)
-        } else if let file = galleryMedia as? TelegramMediaFile, (file.isSticker || file.isAnimatedSticker) {
+        } else if let file = galleryMedia as? PhnogramMediaFile, (file.isSticker || file.isAnimatedSticker) {
             for attribute in file.attributes {
                 if case let .Sticker(_, reference, _) = attribute {
                     if let reference = reference {
@@ -277,14 +277,14 @@ public func chatMessageGalleryControllerData(
                     break
                 }
             }
-        } else if let file = galleryMedia as? TelegramMediaFile, file.isAnimatedSticker {
+        } else if let file = galleryMedia as? PhnogramMediaFile, file.isAnimatedSticker {
             return nil
-        } else if let file = galleryMedia as? TelegramMediaFile, file.isMusic || file.isVoice || file.isInstantVideo {
+        } else if let file = galleryMedia as? PhnogramMediaFile, file.isMusic || file.isVoice || file.isInstantVideo {
             return .audio(file)
-        } else if let file = galleryMedia as? TelegramMediaFile, file.isPass {
+        } else if let file = galleryMedia as? PhnogramMediaFile, file.isPass {
             return .pass(file)
         } else {
-            if let file = galleryMedia as? TelegramMediaFile {
+            if let file = galleryMedia as? PhnogramMediaFile {
                 if let fileName = file.fileName {
                     let ext = (fileName as NSString).pathExtension.lowercased()
                     if ext == "tgios-theme" {
@@ -340,7 +340,7 @@ public func chatMessageGalleryControllerData(
                 // from the same cached data they use.
                 let isInChatLocationHistory: Signal<Bool, NoError>
                 if case let .peer(peerId)? = chatLocation, peerId != message.id.peerId {
-                    isInChatLocationHistory = context.engine.data.get(TelegramEngine.EngineData.Item.Peer.MigratedFromGroupId(id: peerId))
+                    isInChatLocationHistory = context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.MigratedFromGroupId(id: peerId))
                     |> map { groupId -> Bool in
                         return groupId == message.id.peerId
                     }

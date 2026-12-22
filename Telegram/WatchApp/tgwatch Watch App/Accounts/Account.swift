@@ -1,6 +1,6 @@
 import Foundation
 
-/// One Telegram account managed by tgwatch. The on-disk dir name is
+/// One Phnogram account managed by tgwatch. The on-disk dir name is
 /// `id.uuidString`; everything else is metadata harvested from TDLib
 /// after a successful login.
 struct Account: Identifiable, Codable, Hashable, Sendable {

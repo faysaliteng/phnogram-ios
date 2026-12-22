@@ -86,7 +86,7 @@ public struct SecretApi73 {
             return parser(reader)
         }
         else {
-            telegramApiLog("Type constructor \(String(signature, radix: 16, uppercase: false)) not found")
+            phnogramApiLog("Type constructor \(String(signature, radix: 16, uppercase: false)) not found")
             return nil
         }
     }

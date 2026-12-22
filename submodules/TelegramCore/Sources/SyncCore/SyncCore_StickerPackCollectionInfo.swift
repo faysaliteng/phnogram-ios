@@ -47,13 +47,13 @@ public final class StickerPackCollectionInfo: ItemCollectionInfo, Equatable {
     public let accessHash: Int64
     public let title: String
     public let shortName: String
-    public let thumbnail: TelegramMediaImageRepresentation?
+    public let thumbnail: PhnogramMediaImageRepresentation?
     public let thumbnailFileId: Int64?
     public let immediateThumbnailData: Data?
     public let hash: Int32
     public let count: Int32
     
-    public init(id: ItemCollectionId, flags: StickerPackCollectionInfoFlags, accessHash: Int64, title: String, shortName: String, thumbnail: TelegramMediaImageRepresentation?, thumbnailFileId: Int64?, immediateThumbnailData: Data?, hash: Int32, count: Int32) {
+    public init(id: ItemCollectionId, flags: StickerPackCollectionInfoFlags, accessHash: Int64, title: String, shortName: String, thumbnail: PhnogramMediaImageRepresentation?, thumbnailFileId: Int64?, immediateThumbnailData: Data?, hash: Int32, count: Int32) {
         self.id = id
         self.flags = flags
         self.accessHash = accessHash
@@ -71,7 +71,7 @@ public final class StickerPackCollectionInfo: ItemCollectionInfo, Equatable {
         self.accessHash = decoder.decodeInt64ForKey("a", orElse: 0)
         self.title = decoder.decodeStringForKey("t", orElse: "")
         self.shortName = decoder.decodeStringForKey("s", orElse: "")
-        self.thumbnail = decoder.decodeObjectForKey("th", decoder: { TelegramMediaImageRepresentation(decoder: $0) }) as? TelegramMediaImageRepresentation
+        self.thumbnail = decoder.decodeObjectForKey("th", decoder: { PhnogramMediaImageRepresentation(decoder: $0) }) as? PhnogramMediaImageRepresentation
         self.thumbnailFileId = decoder.decodeOptionalInt64ForKey("tfi")
         self.immediateThumbnailData = decoder.decodeDataForKey("itd")
         self.hash = decoder.decodeInt32ForKey("h", orElse: 0)
@@ -122,7 +122,7 @@ public final class StickerPackCollectionInfo: ItemCollectionInfo, Equatable {
         self.accessHash = flatBuffersObject.accessHash
         self.title = flatBuffersObject.title
         self.shortName = flatBuffersObject.shortName
-        self.thumbnail = try flatBuffersObject.thumbnail.flatMap(TelegramMediaImageRepresentation.init(flatBuffersObject:))
+        self.thumbnail = try flatBuffersObject.thumbnail.flatMap(PhnogramMediaImageRepresentation.init(flatBuffersObject:))
         self.thumbnailFileId = flatBuffersObject.thumbnailFileId == Int64.min ? nil : flatBuffersObject.thumbnailFileId
         self.immediateThumbnailData = flatBuffersObject.immediateThumbnailData.isEmpty ? nil : Data(flatBuffersObject.immediateThumbnailData)
         self.hash = flatBuffersObject.hash

@@ -1,6 +1,6 @@
 <!--
   safe-area: the diagnostic: the six numbers and the band and corner drawn from them (corpus/safe-area/README.md)
-  idea: what your client passed for this bubble. The table shows TelegramWidget.contentSafeAreaInset, the striped strip at the bottom is the band (env(safe-area-inset-bottom)) and the red box is the corner (--tg-content-safe-area-corner-right or -left), all live: your time must sit inside the red box, over the stripes, and nothing else. Posted without a caption: a band and a corner on your interface's side (the same with a caption above the widget). With a caption below every number is 0 and there is no strip.
+  idea: what your client passed for this bubble. The table shows PhnogramWidget.contentSafeAreaInset, the striped strip at the bottom is the band (env(safe-area-inset-bottom)) and the red box is the corner (--tg-content-safe-area-corner-right or -left), all live: your time must sit inside the red box, over the stripes, and nothing else. Posted without a caption: a band and a corner on your interface's side (the same with a caption above the widget). With a caption below every number is 0 and there is no strip.
 -->
 <title>What the client passed</title>
 <style>
@@ -24,9 +24,9 @@
 <div class="ft" id="ft"></div>
 <div class="band"></div><div class="c r"></div><div class="c l"></div>
 <script>
-  var TW = window.TelegramWidget, changes = 0;
+  var TW = window.PhnogramWidget, changes = 0;
   var KEYS = [['top', 'inset-top'], ['right', 'inset-right'], ['bottom', 'inset-bottom'], ['left', 'inset-left'], ['cornerLeft', 'corner-left'], ['cornerRight', 'corner-right']];
-  // The SDK's numbers, or the same numbers from the root variables where there is no TelegramWidget (a browser).
+  // The SDK's numbers, or the same numbers from the root variables where there is no PhnogramWidget (a browser).
   function area() {
     if (TW && TW.contentSafeAreaInset) return TW.contentSafeAreaInset;
     var s = getComputedStyle(document.documentElement), a = {};

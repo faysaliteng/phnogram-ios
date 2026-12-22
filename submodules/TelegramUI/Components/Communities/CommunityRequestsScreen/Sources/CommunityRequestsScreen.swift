@@ -187,7 +187,7 @@ private final class CommunityRequestsScreenComponent: Component {
 
         private var ignoreScrolling = false
 
-        private var community: TelegramCommunity?
+        private var community: PhnogramCommunity?
         private var requests: [CommunityPeerRequest]?
         private var peers: [EnginePeer.Id: EnginePeer] = [:]
         private var cachedPeerData: [EnginePeer.Id: EngineCachedPeerData] = [:]
@@ -311,7 +311,7 @@ private final class CommunityRequestsScreenComponent: Component {
                 return
             }
             self.communityDisposable = (component.context.engine.data.subscribe(
-                TelegramEngine.EngineData.Item.Peer.Peer(id: component.communityId)
+                PhnogramEngine.EngineData.Item.Peer.Peer(id: component.communityId)
             )
             |> deliverOnMainQueue).startStrict(next: { [weak self] peer in
                 guard let self else {
@@ -379,7 +379,7 @@ private final class CommunityRequestsScreenComponent: Component {
 
             self.cachedDataDisposable?.dispose()
             self.cachedDataDisposable = (component.context.engine.data.subscribe(
-                EngineDataMap(orderedPeerIds.map(TelegramEngine.EngineData.Item.Peer.CachedData.init(id:)))
+                EngineDataMap(orderedPeerIds.map(PhnogramEngine.EngineData.Item.Peer.CachedData.init(id:)))
             )
             |> deliverOnMainQueue).startStrict(next: { [weak self] cachedDataById in
                 guard let self else {

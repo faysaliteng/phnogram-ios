@@ -6,7 +6,7 @@ import RichTextEditorCore
 
 @available(iOS 13.0, *)
 @MainActor
-final class TelegramCommandInputClientTests: XCTestCase {
+final class PhnogramCommandInputClientTests: XCTestCase {
     // MARK: Fixtures
 
     /// A minimal fake pasteboard — the simulator's `UIPasteboard.general` can be unauthorized/hang on
@@ -37,13 +37,13 @@ final class TelegramCommandInputClientTests: XCTestCase {
     /// pasteboard. `c` holds the canvas `unowned` (by design, see the client's doc comment) — a
     /// discard-pattern `_` for the canvas would release it immediately; always bind it.
     private func makeClient(_ text: String = "Hello world", width: CGFloat = 300)
-        -> (DocumentCanvasView, TelegramCommandInputClient, FakePasteboard) {
+        -> (DocumentCanvasView, PhnogramCommandInputClient, FakePasteboard) {
         let v = DocumentCanvasView()
         v.setParagraphs([ParagraphBlock(id: BlockID("p0"), runs: [TextRun(text: text)])], width: width)
         v.frame = CGRect(x: 0, y: 0, width: width, height: 300); v.layoutIfNeeded()
         let pb = FakePasteboard()
         v.pasteboard = pb
-        return (v, TelegramCommandInputClient(canvas: v, facade: nil), pb)
+        return (v, PhnogramCommandInputClient(canvas: v, facade: nil), pb)
     }
 
     private func region(_ v: DocumentCanvasView, _ id: String = "p0") -> LeafTextRegion {
@@ -114,7 +114,7 @@ final class TelegramCommandInputClientTests: XCTestCase {
     func test_canPerformPasteFollowsTheClipboardPredicate() {
         // `v` MUST be bound (not `_`): the client holds it `unowned`, and discarding it via `_` released
         // it immediately in an earlier revision of this test — the exact footgun
-        // `TelegramDocumentInputClient`'s own doc comment warns about.
+        // `PhnogramDocumentInputClient`'s own doc comment warns about.
         let (v, c, pb) = makeClient()
         withExtendedLifetime(v) {
             pb.string = nil
@@ -239,7 +239,7 @@ final class TelegramCommandInputClientTests: XCTestCase {
         XCTAssertTrue(prepared.selectionWillChange)
         // `um.groupsByEvent = false` needs an explicit bracket around the commit, or `editing`'s
         // `registerUndo` throws "must begin a group before registering undo" (the established
-        // convention — `CanvasEditingTests.swift:25`, `TelegramDocumentInputClientMutationTests`'
+        // convention — `CanvasEditingTests.swift:25`, `PhnogramDocumentInputClientMutationTests`'
         // fixture note).
         um.beginUndoGrouping(); let result = c.commit(prepared); um.endUndoGrouping()
 
@@ -316,7 +316,7 @@ final class TelegramCommandInputClientTests: XCTestCase {
     /// The third of the three transaction-discipline paths (fix round 1): `prepare` is implemented to
     /// discard a stale `outstanding` token and report a violation when called again before the first is
     /// committed (`TelegramCommandInputClient.swift`'s `prepare`, mirroring
-    /// `TelegramDocumentInputClient.prepareMutation` / `TelegramDocumentInputClientMutationTests.
+    /// `PhnogramDocumentInputClient.prepareMutation` / `PhnogramDocumentInputClientMutationTests.
     /// test_onlyOneOutstandingPreparationIsRetained` exactly) — but nothing exercised it. Asserts BOTH
     /// halves: the violation is reported, AND the first token is genuinely invalidated (its commit is
     /// rejected) while the second (the one actually retained) remains committable.
@@ -393,7 +393,7 @@ final class TelegramCommandInputClientTests: XCTestCase {
 
         var facadeChangeCalls = 0
         editor.onChange = { facadeChangeCalls += 1 }
-        let client = TelegramCommandInputClient(canvas: v, facade: editor)
+        let client = PhnogramCommandInputClient(canvas: v, facade: editor)
 
         guard case .ready(let undoPrepared) = client.prepare(.undo, sender: nil) else {
             return XCTFail("expected .ready")
@@ -417,7 +417,7 @@ final class TelegramCommandInputClientTests: XCTestCase {
         um2.beginUndoGrouping(); v2.insertText("!"); um2.endUndoGrouping()
         var directRelayCalls = 0
         v2.onContentSizeChange = { directRelayCalls += 1 }
-        let directClient = TelegramCommandInputClient(canvas: v2, facade: nil)
+        let directClient = PhnogramCommandInputClient(canvas: v2, facade: nil)
         guard case .ready(let directPrepared) = directClient.prepare(.undo, sender: nil) else {
             return XCTFail("expected .ready")
         }
@@ -454,7 +454,7 @@ final class TelegramCommandInputClientTests: XCTestCase {
         um.beginUndoGrouping(); v.insertText("!"); um.endUndoGrouping()
         XCTAssertEqual(text(v), "Alpha!")
 
-        let client = TelegramCommandInputClient(canvas: v, facade: nil)
+        let client = PhnogramCommandInputClient(canvas: v, facade: nil)
         guard case .ready(let prepared) = client.prepare(.undo, sender: nil) else {
             return XCTFail("expected .ready")
         }

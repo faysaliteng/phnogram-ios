@@ -10,7 +10,7 @@ struct VoiceNoteVisual: Identifiable, Equatable, Hashable {
     let duration: Int
     /// `VoiceNote.mimeType`; typically `audio/ogg`.
     let mimeType: String
-    /// Telegram's 5-bit packed waveform; may be empty.
+    /// Phnogram's 5-bit packed waveform; may be empty.
     let waveform: Data
     /// Caption text (formatting ignored, matching photo/video bubbles).
     let caption: String

@@ -580,8 +580,8 @@ private final class CommunityAddScreenComponent: Component {
                 return
             }
             self.dataDisposable = (combineLatest(
-                component.context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: component.peerId)),
-                component.context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.CachedData(id: component.peerId))
+                component.context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: component.peerId)),
+                component.context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.CachedData(id: component.peerId))
             )
             |> deliverOnMainQueue).startStrict(next: { [weak self] peer, cachedData in
                 guard let self else {

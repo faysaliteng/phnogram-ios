@@ -18,7 +18,7 @@ import RichTextEditorCore
 /// executed against a real composition — only against `FakeInputDocumentClient` in
 /// `BackendMarkedTextPolicyTests`. Collapsing the two stores makes them live, at five production
 /// sites, in one commit. Section B below is that enumeration, driven end to end through the REAL
-/// `TelegramDocumentInputClient` (whose `rebase` is identity-or-nil by D32 construction), and every
+/// `PhnogramDocumentInputClient` (whose `rebase` is identity-or-nil by D32 construction), and every
 /// figure in it was MEASURED AT BASE before the move and is asserted to be unchanged after it.
 ///
 /// **D13 stands**: `ghostStyledLayout` is NOT moved. It is a `weak var … : BlockLayoutEngine?` and a
@@ -197,7 +197,7 @@ final class MarkedStateAuthorityTests: XCTestCase {
     // MARK: - Section B — the three policy branches, against the REAL client
     //
     // RULING 1 (coordinator supplement §1): the three `RichTextMarkedTextPolicy` branches run against
-    // `TelegramDocumentInputClient` for the FIRST TIME in this commit. Each arm below drives a real
+    // `PhnogramDocumentInputClient` for the FIRST TIME in this commit. Each arm below drives a real
     // production site with a live composition and asserts what happens to it. Every expectation was
     // measured at BASE (before the store collapse) through the canvas's own `markedRange`, so these
     // are zero-behaviour-change assertions, not fresh policy.
@@ -209,7 +209,7 @@ final class MarkedStateAuthorityTests: XCTestCase {
     /// before the fix: with the store collapsed and `reconcileMarkedTextForExternalChange`'s
     /// `.preserveIfRebasable` fast path keyed on the backend's CACHED `documentRevision`, the typing
     /// on the first line leaves that cache behind the client's live revision (deviation D38), the
-    /// fast path does not fire, `TelegramDocumentInputClient.rebase` is identity-or-nil and returns
+    /// fast path does not fire, `PhnogramDocumentInputClient.rebase` is identity-or-nil and returns
     /// nil, and `.preserveIfRebasable` silently degrades to `.discard`.
     ///
     /// The `insertText` is LOAD-BEARING, not scene-setting: without it the backend's cache and the

@@ -278,7 +278,7 @@ public final class AlertTextComponent: Component {
                     bold: MarkdownAttributeSet(font: boldTextFont, textColor: textColor),
                     link: MarkdownAttributeSet(font: textFont, textColor: linkColor),
                     linkAttribute: { contents in
-                        return (TelegramTextAttributes.URL, contents)
+                        return (PhnogramTextAttributes.URL, contents)
                     }
                 )
                 finalText = parseMarkdownIntoAttributedString(text, attributes: markdownAttributes)
@@ -291,7 +291,7 @@ public final class AlertTextComponent: Component {
             
             // VoiceOver: the text is one element (its words without image attachments); links make it a link, the first
             // followed on activation and each one a custom action when there are several.
-            let urlKey = NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+            let urlKey = NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
             let links = accessibilityTextLinks(in: finalText, attribute: urlKey)
             self.isAccessibilityElement = true
             self.accessibilityLabel = accessibilityDisplayedText(finalText)
@@ -344,8 +344,8 @@ public final class AlertTextComponent: Component {
                         manualVisibilityControl: true,
                         resetAnimationsOnVisibilityChange: true,
                         highlightAction: { attributes in
-                            if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] {
-                                return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+                            if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] {
+                                return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
                             } else {
                                 return nil
                             }

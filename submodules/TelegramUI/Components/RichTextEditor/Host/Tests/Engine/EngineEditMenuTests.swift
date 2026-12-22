@@ -46,7 +46,7 @@ final class EngineEditMenuTests: XCTestCase {
 
     private let systemSuggested: [UIMenuElement] = [UIAction(title: "Copy") { _ in }]
 
-    /// The whole point of the rung: Telegram's Format items reach the menu.
+    /// The whole point of the rung: Phnogram's Format items reach the menu.
     func test_theHostsFormatItemsReachTheMenuOverASelection() {
         editor.contextMenuItemsProvider = { defaults in
             defaults + [UIMenu(title: "Format", children: [UIAction(title: "Link") { _ in }])]

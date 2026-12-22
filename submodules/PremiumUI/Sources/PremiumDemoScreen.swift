@@ -572,7 +572,7 @@ private final class DemoSheetContent: CombinedComponent {
         
         var isPremium: Bool?
         var reactions: [AvailableReactions.Reaction]?
-        var stickers: [TelegramMediaFile]?
+        var stickers: [PhnogramMediaFile]?
         var appIcons: [PresentationAppIcon]?
         var disposable: Disposable?
         
@@ -592,7 +592,7 @@ private final class DemoSheetContent: CombinedComponent {
             }
             
             let reactionOverrideMessages = self.context.engine.data.get(
-                EngineDataMap(accountSpecificReactionOverrides.map(\.messageId).map(TelegramEngine.EngineData.Item.Messages.Message.init))
+                EngineDataMap(accountSpecificReactionOverrides.map(\.messageId).map(PhnogramEngine.EngineData.Item.Messages.Message.init))
             )
             
             let accountSpecificStickerOverrides: [ExperimentalUISettings.AccountReactionOverrides.Item]
@@ -602,38 +602,38 @@ private final class DemoSheetContent: CombinedComponent {
                 accountSpecificStickerOverrides = []
             }
             let stickerOverrideMessages = self.context.engine.data.get(
-                EngineDataMap(accountSpecificStickerOverrides.map(\.messageId).map(TelegramEngine.EngineData.Item.Messages.Message.init))
+                EngineDataMap(accountSpecificStickerOverrides.map(\.messageId).map(PhnogramEngine.EngineData.Item.Messages.Message.init))
             )
             
             self.disposable = (combineLatest(
                 queue: Queue.mainQueue(),
                 self.context.engine.stickers.availableReactions(),
-                self.context.engine.data.subscribe(TelegramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudPremiumStickers))
+                self.context.engine.data.subscribe(PhnogramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudPremiumStickers))
                 |> take(1),
                 self.context.engine.data.get(
-                    TelegramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId),
-                    TelegramEngine.EngineData.Item.Configuration.PremiumPromo()
+                    PhnogramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId),
+                    PhnogramEngine.EngineData.Item.Configuration.PremiumPromo()
                 ),
                 reactionOverrideMessages,
                 stickerOverrideMessages
             )
-            |> map { reactions, items, data, reactionOverrideMessages, stickerOverrideMessages -> ([AvailableReactions.Reaction], [TelegramMediaFile], Bool?, PremiumPromoConfiguration?) in
-                var reactionOverrides: [MessageReaction.Reaction: TelegramMediaFile] = [:]
+            |> map { reactions, items, data, reactionOverrideMessages, stickerOverrideMessages -> ([AvailableReactions.Reaction], [PhnogramMediaFile], Bool?, PremiumPromoConfiguration?) in
+                var reactionOverrides: [MessageReaction.Reaction: PhnogramMediaFile] = [:]
                 for item in accountSpecificReactionOverrides {
                     if let maybeMessage = reactionOverrideMessages[item.messageId], let message = maybeMessage {
                         for media in message.media {
-                            if let file = media as? TelegramMediaFile, file.fileId == item.mediaId {
+                            if let file = media as? PhnogramMediaFile, file.fileId == item.mediaId {
                                 reactionOverrides[item.key] = file
                             }
                         }
                     }
                 }
                 
-                var stickerOverrides: [MessageReaction.Reaction: TelegramMediaFile] = [:]
+                var stickerOverrides: [MessageReaction.Reaction: PhnogramMediaFile] = [:]
                 for item in accountSpecificStickerOverrides {
                     if let maybeMessage = stickerOverrideMessages[item.messageId], let message = maybeMessage {
                         for media in message.media {
-                            if let file = media as? TelegramMediaFile, file.fileId == item.mediaId {
+                            if let file = media as? PhnogramMediaFile, file.fileId == item.mediaId {
                                 stickerOverrides[item.key] = file
                             }
                         }
@@ -641,7 +641,7 @@ private final class DemoSheetContent: CombinedComponent {
                 }
                 
                 if let reactions = reactions {
-                    var result: [TelegramMediaFile] = []
+                    var result: [PhnogramMediaFile] = []
                     for item in items {
                         if let mediaItem = item.contents.get(RecentMediaItem.self) {
                             result.append(mediaItem.media._parse())
@@ -650,7 +650,7 @@ private final class DemoSheetContent: CombinedComponent {
                     return (reactions.reactions.filter({ $0.isPremium }).map { reaction -> AvailableReactions.Reaction in
                         var aroundAnimation = reaction.aroundAnimation
                         if let replacementFile = reactionOverrides[reaction.value] {
-                            aroundAnimation = TelegramMediaFile.Accessor(replacementFile)
+                            aroundAnimation = PhnogramMediaFile.Accessor(replacementFile)
                         }
                         
                         return AvailableReactions.Reaction(
@@ -666,18 +666,18 @@ private final class DemoSheetContent: CombinedComponent {
                             aroundAnimation: aroundAnimation?._parse(),
                             centerAnimation: reaction.centerAnimation?._parse()
                         )
-                    }, result.map { file -> TelegramMediaFile in
+                    }, result.map { file -> PhnogramMediaFile in
                         for attribute in file.attributes {
                             switch attribute {
                             case let .Sticker(displayText, _, _):
                                 if let replacementFile = stickerOverrides[.builtin(displayText)], let dimensions = replacementFile.dimensions {
                                     let _ = dimensions
-                                    return TelegramMediaFile(
+                                    return PhnogramMediaFile(
                                         fileId: file.fileId,
                                         partialReference: file.partialReference,
                                         resource: file.resource,
                                         previewRepresentations: file.previewRepresentations,
-                                        videoThumbnails: [TelegramMediaFile.VideoThumbnail(dimensions: dimensions, resource: replacementFile.resource)],
+                                        videoThumbnails: [PhnogramMediaFile.VideoThumbnail(dimensions: dimensions, resource: replacementFile.resource)],
                                         immediateThumbnailData: file.immediateThumbnailData,
                                         mimeType: file.mimeType,
                                         size: file.size,

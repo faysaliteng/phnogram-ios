@@ -18,7 +18,7 @@ extension QrStudioColor {
 }
 
 struct QrStudioEmojiItem: Equatable {
-    let file: TelegramMediaFile
+    let file: PhnogramMediaFile
     let unicode: String?
 
     var id: Int64 {
@@ -45,8 +45,8 @@ struct QrStudioGift: Equatable {
     let id: Int64
     let gift: StarGift.UniqueGift
     let reference: StarGiftReference?
-    let model: TelegramMediaFile
-    let pattern: TelegramMediaFile
+    let model: PhnogramMediaFile
+    let pattern: PhnogramMediaFile
     let inner: QrStudioColor
     let outer: QrStudioColor
     let patternColor: QrStudioColor
@@ -62,7 +62,7 @@ struct QrStudioTheme: Equatable {
 
     let id: String
     let reference: PresentationThemeReference
-    let wallpaper: TelegramWallpaper
+    let wallpaper: PhnogramWallpaper
     let colors: [QrStudioColor]
 
     var isLight: Bool {
@@ -85,7 +85,7 @@ struct QrStudioTheme: Equatable {
     }
 }
 
-func qrStudioWallpaperColors(_ wallpaper: TelegramWallpaper) -> [QrStudioColor] {
+func qrStudioWallpaperColors(_ wallpaper: PhnogramWallpaper) -> [QrStudioColor] {
     switch wallpaper {
     case let .color(color):
         return [QrStudioColor(rgb: color)]

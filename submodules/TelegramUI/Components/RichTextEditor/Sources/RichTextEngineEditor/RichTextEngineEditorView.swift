@@ -15,10 +15,10 @@ internal protocol EnginePasteboard: AnyObject {
 
 extension UIPasteboard: EnginePasteboard {}
 
-/// A Telegram rich-text editor whose text behaviour IS the InputDec engine's.
+/// A Phnogram rich-text editor whose text behaviour IS the InputDec engine's.
 ///
 /// It owns no text layout, no caret geometry, no selection model and no input handling. It maps
-/// Telegram's `Document` onto the engine's `attributedBlocks` and forwards everything else.
+/// Phnogram's `Document` onto the engine's `attributedBlocks` and forwards everything else.
 /// Members that have not reached their rung TRAP rather than answering (Global Constraint 6).
 @available(iOS 18.4, *)
 public final class RichTextEngineEditorView: UIView {
@@ -66,7 +66,7 @@ public final class RichTextEngineEditorView: UIView {
     /// <-> `NSUUID` in a table the host layer owns, so neither model learns the other's identifier
     /// type." The engine names its blocks with `NSUUID`s and answers which of them survived an edit
     /// (`TGIDObservingBlockTextView.tgid_blockIdentifiers`, reading `IDBlockDocument.blocks`); this
-    /// table is the only place that answer is joined to Telegram's `BlockID` and paragraph structure.
+    /// table is the only place that answer is joined to Phnogram's `BlockID` and paragraph structure.
     ///
     /// Refreshed in lockstep with `currentBlocks`, from the SAME `tgid_blockIdentifiers` read
     /// that produced them (`recordBlockIdentities(_:)`), so the two can never describe different

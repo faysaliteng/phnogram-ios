@@ -9,7 +9,7 @@ import TelegramPresentationData
 
 // A media box on a fresh temporary directory, for `makePresentationTheme`.
 func makeTestMediaBox() -> MediaBox {
-    let path = NSTemporaryDirectory() + "TelegramPresentationDataTests-\(UUID().uuidString)"
+    let path = NSTemporaryDirectory() + "PhnogramPresentationDataTests-\(UUID().uuidString)"
     try? FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true)
     return MediaBox(basePath: path, isMainProcess: false)
 }

@@ -68,7 +68,7 @@ if (following) paint();
 document.querySelector('.card').addEventListener('click', e => {
   const t = e.target.closest('[data-act]');
   if (!t) return;
-  if (t.dataset.act === 'portfolio' && typeof TelegramWidget !== 'undefined') TelegramWidget.openLink('https://example.com/maya');
+  if (t.dataset.act === 'portfolio' && typeof PhnogramWidget !== 'undefined') PhnogramWidget.openLink('https://example.com/maya');
   if (t.dataset.act === 'follow') {
     following = !following;
     store.set('profile-card', { following });

@@ -144,7 +144,7 @@ extension DocumentCanvasView {
         // list was typed by hand: `BlockQuoteEditTests`, `CanvasImageEditTests`,
         // `CanvasPullQuoteEditTests`, `CanvasSelectAllTableDeleteTests`, `CanvasSelectionMenuTests`,
         // `CommandRouterTests`, `ComposerBlockQuoteSelectionTests`, `MarkedTextTests`,
-        // `SelectionInteractionTests`, `SpellCheckTapTests`, `TelegramCommandInputClientTests`.
+        // `SelectionInteractionTests`, `SpellCheckTapTests`, `PhnogramCommandInputClientTests`.
         inputBackend.notifyingSelectionChangeIgnoringCoalescing {
             applyCaretOutcome(.range(clampGlobal(from), clampGlobal(to)))
         }

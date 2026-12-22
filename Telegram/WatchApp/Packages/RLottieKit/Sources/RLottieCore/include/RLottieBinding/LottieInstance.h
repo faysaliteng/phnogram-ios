@@ -6,7 +6,7 @@ NS_ASSUME_NONNULL_BEGIN
 /// Thin wrapper around `rlottie::Animation`. Holds one parsed lottie animation in memory.
 /// rlottie's internal cache (keyed by `cacheKey`) keeps parsed paths warm across frames.
 ///
-/// Defensive caps mirroring telegram-iOS: rejects animations with width/height > 1536px,
+/// Defensive caps mirroring phnogram-iOS: rejects animations with width/height > 1536px,
 /// frameRate > 360, or duration > 9 seconds — these are typically malformed/abusive inputs.
 @interface LottieInstance : NSObject
 

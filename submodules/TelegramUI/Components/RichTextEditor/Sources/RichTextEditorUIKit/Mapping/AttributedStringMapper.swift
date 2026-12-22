@@ -57,7 +57,7 @@ public struct AttributedStringMapper {
     /// whose image could not be loaded is a non-nil `RichTextButtonIcon` with a nil `image`; see there.)
     ///
     /// It has to come from the host: the icon depends on the button's ACTION, and the editor's
-    /// Telegram-free model carries every action it cannot name as an opaque `.unsupported` blob. Only
+    /// Phnogram-free model carries every action it cannot name as an opaque `.unsupported` blob. Only
     /// the host can decode that back into the action the renderer will resolve an icon from.
     public var buttonIconProvider: ((ButtonAction) -> RichTextButtonIcon?)?
 

@@ -161,7 +161,7 @@ private final class CommunitiesScreenComponent: Component {
                 return
             }
             if self.subjectPeerDisposable == nil {
-                self.subjectPeerDisposable = (component.context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+                self.subjectPeerDisposable = (component.context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
                 |> deliverOnMainQueue).startStrict(next: { [weak self] peer in
                     guard let self else {
                         return
@@ -181,10 +181,10 @@ private final class CommunitiesScreenComponent: Component {
                     }
                     return combineLatest(
                         component.context.engine.data.subscribe(
-                            EngineDataMap(communityIds.map(TelegramEngine.EngineData.Item.Peer.Peer.init(id:)))
+                            EngineDataMap(communityIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init(id:)))
                         ),
                         component.context.engine.data.subscribe(
-                            EngineDataMap(communityIds.map(TelegramEngine.EngineData.Item.Peer.CachedData.init(id:)))
+                            EngineDataMap(communityIds.map(PhnogramEngine.EngineData.Item.Peer.CachedData.init(id:)))
                         )
                     )
                     |> map { peersById, cachedDataById -> [CommunityListEntry] in

@@ -9,7 +9,7 @@ public let chatMessageSelectionCheckSize: CGFloat = 28.0
 
 /// Whether the checkmark takes the list's plain ring rather than the one drawn for wallpapers: on the theme's own colour
 /// wallpaper (master), and without bubbles, where every theme shows the list's plain page.
-public func chatMessageSelectionCheckIsPlain(wallpaper: TelegramWallpaper, defaultWallpaper: TelegramWallpaper, bubbleMode: Bool) -> Bool {
+public func chatMessageSelectionCheckIsPlain(wallpaper: PhnogramWallpaper, defaultWallpaper: PhnogramWallpaper, bubbleMode: Bool) -> Bool {
     guard case .color = wallpaper else {
         return false
     }

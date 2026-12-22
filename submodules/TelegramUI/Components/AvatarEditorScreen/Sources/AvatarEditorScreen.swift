@@ -50,13 +50,13 @@ final class AvatarEditorScreenComponent: Component {
     let context: AccountContext
     let ready: Promise<Bool>
     let peerType: AvatarEditorScreen.PeerType
-    let markup: TelegramMediaImage.EmojiMarkup?
+    let markup: PhnogramMediaImage.EmojiMarkup?
     
     init(
         context: AccountContext,
         ready: Promise<Bool>,
         peerType: AvatarEditorScreen.PeerType,
-        markup: TelegramMediaImage.EmojiMarkup?
+        markup: PhnogramMediaImage.EmojiMarkup?
     ) {
         self.context = context
         self.ready = ready
@@ -82,7 +82,7 @@ final class AvatarEditorScreenComponent: Component {
         let ready: Promise<Bool>
         
         var selectedBackground: AvatarBackground
-        var selectedFile: TelegramMediaFile?
+        var selectedFile: PhnogramMediaFile?
         
         var keyboardContentId: AnyHashable = "emoji"
         var expanded: Bool = false
@@ -96,7 +96,7 @@ final class AvatarEditorScreenComponent: Component {
         
         private var fileDisposable: Disposable?
         
-        init(context: AccountContext, ready: Promise<Bool>, markup: TelegramMediaImage.EmojiMarkup?) {
+        init(context: AccountContext, ready: Promise<Bool>, markup: PhnogramMediaImage.EmojiMarkup?) {
             self.context = context
             self.ready = ready
          
@@ -117,7 +117,7 @@ final class AvatarEditorScreenComponent: Component {
                     })
                 case let .sticker(packReference, fileId):
                     self.fileDisposable = (context.engine.stickers.loadedStickerPack(reference: packReference, forceActualized: false)
-                    |> map { pack -> TelegramMediaFile? in
+                    |> map { pack -> PhnogramMediaFile? in
                         if case let .result(_, items, _) = pack, let item = items.first(where: { $0.file.fileId.id == fileId }) {
                             return item.file._parse()
                         }
@@ -294,7 +294,7 @@ final class AvatarEditorScreenComponent: Component {
                         let buildGroups: ([EngineRawItemCollectionItem], [String: String], StickerSearchContext.State, StickerSearchContext?) -> (groups: [EmojiPagerContentComponent.ItemGroup], canLoadMore: Bool, isSearching: Bool, searchContext: StickerSearchContext?) = { items, allEmoticons, stickerState, searchContext in
                             let hasPremium = true
 
-                            var emoji: [(String, TelegramMediaFile.Accessor?, String)] = []
+                            var emoji: [(String, PhnogramMediaFile.Accessor?, String)] = []
                             for rawItem in items {
                                 guard let item = rawItem as? StickerPackItem else {
                                     continue
@@ -337,11 +337,11 @@ final class AvatarEditorScreenComponent: Component {
                                     continue
                                 }
                                 existingIds.insert(sticker.file.fileId)
-                                let animationData = EntityKeyboardAnimationData(file: TelegramMediaFile.Accessor(sticker.file))
+                                let animationData = EntityKeyboardAnimationData(file: PhnogramMediaFile.Accessor(sticker.file))
                                 let item = EmojiPagerContentComponent.Item(
                                     animationData: animationData,
                                     content: .animation(animationData),
-                                    itemFile: TelegramMediaFile.Accessor(sticker.file),
+                                    itemFile: PhnogramMediaFile.Accessor(sticker.file),
                                     subgroupId: nil,
                                     icon: .none,
                                     tintMode: .none
@@ -471,11 +471,11 @@ final class AvatarEditorScreenComponent: Component {
                                 continue
                             }
                             existingIds.insert(itemFile.fileId)
-                            let animationData = EntityKeyboardAnimationData(file: TelegramMediaFile.Accessor(itemFile))
+                            let animationData = EntityKeyboardAnimationData(file: PhnogramMediaFile.Accessor(itemFile))
                             let item = EmojiPagerContentComponent.Item(
                                 animationData: animationData,
                                 content: .animation(animationData),
-                                itemFile: TelegramMediaFile.Accessor(itemFile),
+                                itemFile: PhnogramMediaFile.Accessor(itemFile),
                                 subgroupId: nil,
                                 icon: .none,
                                 tintMode: animationData.isTemplate ? .primary : .none
@@ -564,7 +564,7 @@ final class AvatarEditorScreenComponent: Component {
                         return
                     }
                     let context = controller.context
-                    let _ = (context.engine.data.subscribe(TelegramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudFeaturedEmojiPacks))
+                    let _ = (context.engine.data.subscribe(PhnogramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudFeaturedEmojiPacks))
                     |> take(1)
                     |> deliverOnMainQueue).start(next: { items in
                         for featuredStickerPack in items.lazy.map({ $0.contents.get(FeaturedStickerPackItem.self)! }) {
@@ -690,7 +690,7 @@ final class AvatarEditorScreenComponent: Component {
                         return
                     }
                     let context = controller.context
-                    let _ = (context.engine.data.subscribe(TelegramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudFeaturedStickerPacks))
+                    let _ = (context.engine.data.subscribe(PhnogramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudFeaturedStickerPacks))
                     |> take(1)
                     |> deliverOnMainQueue).start(next: { items in
                         for featuredStickerPack in items.lazy.map({ $0.contents.get(FeaturedStickerPackItem.self)! }) {
@@ -731,7 +731,7 @@ final class AvatarEditorScreenComponent: Component {
                         })
                         context.sharedContext.mainWindow?.presentInGlobalOverlay(contextController)
                     } else if groupId == AnyHashable("featuredTop") {
-                        let _ = (context.engine.data.subscribe(TelegramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudFeaturedStickerPacks))
+                        let _ = (context.engine.data.subscribe(PhnogramEngine.EngineData.Item.OrderedLists.ListItems(collectionId: Namespaces.OrderedItemList.CloudFeaturedStickerPacks))
                         |> take(1)
                         |> deliverOnMainQueue).start(next: { items in
                             var stickerPackIds: [Int64] = []
@@ -1673,7 +1673,7 @@ public final class AvatarEditorScreen: ViewControllerComponentContainer {
         return signal
     }
     
-    public init(context: AccountContext, inputData: Signal<AvatarKeyboardInputData, NoError>, peerType: PeerType, markup: TelegramMediaImage.EmojiMarkup?) {
+    public init(context: AccountContext, inputData: Signal<AvatarKeyboardInputData, NoError>, peerType: PeerType, markup: PhnogramMediaImage.EmojiMarkup?) {
         self.context = context
         self.inputData = inputData
         

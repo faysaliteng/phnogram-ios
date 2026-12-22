@@ -18,7 +18,7 @@ import TelegramPresentationData
 public final class StandaloneInstantPageDocumentView: UIView {
     private let documentNode: InstantPageV2DocumentContentNode
 
-    public init(context: AccountContext, file: TelegramMediaFile, colorOverride: InstantPageDocumentColorOverride? = nil) {
+    public init(context: AccountContext, file: PhnogramMediaFile, colorOverride: InstantPageDocumentColorOverride? = nil) {
         let presentationData = context.sharedContext.currentPresentationData.with { $0 }
         // Authoring: always outgoing, no message reference.
         self.documentNode = InstantPageV2DocumentContentNode(

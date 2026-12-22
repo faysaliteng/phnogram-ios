@@ -51,7 +51,7 @@ li small{font-size:13px;font-weight:400;color:var(--h)}
 <div class="row"><div id="st"></div><button id="sb" class="off"></button></div>
 <div class="lb"><div class="lh">Best times<span id="yb"></span></div><ol id="lb"></ol></div>
 <script>
-const T=window.TelegramWidget,$=i=>document.getElementById(i),pad=$('pad'),sb=$('sb'),ol=$('lb'),
+const T=window.PhnogramWidget,$=i=>document.getElementById(i),pad=$('pad'),sb=$('sb'),ol=$('lb'),
 J=(s,d)=>{try{return s?JSON.parse(s):d}catch(e){return d}},
 H=(k,v)=>{try{T.HapticFeedback[k](v)}catch(e){}},RM=matchMedia('(prefers-reduced-motion: reduce)').matches,
 E={NOT_ALLOWED:'Can’t submit from here',BUSY:'Still sending…',RATE_LIMITED:'Too fast. Wait a bit',TIMEOUT:'The bot didn’t answer. Try again',FAILED:'Couldn’t reach the bot. Try again',INVALID_ANSWER:'Bad answer from the bot'};

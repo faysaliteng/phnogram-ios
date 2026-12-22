@@ -39,7 +39,7 @@ enum StateSyncApi {
     }
 
     /// `user#b1b8cc83`: `access_hash` flags.0, `first_name` flags.1, `self` flags.10 (wire-only:
-    /// `TelegramUser(user:)` does not read it). `min` (flags.20) stays clear, so the access hash is
+    /// `PhnogramUser(user:)` does not read it). `min` (flags.20) stays clear, so the access hash is
     /// stored as `.personal`.
     static func user(id: Int64, accessHash: Int64 = 1, firstName: String = "User", isSelf: Bool = false) -> Api.User {
         var flags: Int32 = (1 << 0) | (1 << 1)
@@ -51,7 +51,7 @@ enum StateSyncApi {
 
     /// `channel#d49f34c6`: `broadcast` flags.5, `access_hash` flags.13; `left` flags.2 only when asked.
     /// `megagroup` (8), `min` (12), `forum` (30) and `flags2.monoforum` (17) stay clear: the result
-    /// parses as `TelegramChannel(info: .broadcast, participationStatus: .member)`, not a forum.
+    /// parses as `PhnogramChannel(info: .broadcast, participationStatus: .member)`, not a forum.
     static func broadcastChannel(id: Int64, accessHash: Int64 = 1, title: String = "Channel", date: Int32 = 1, left: Bool = false) -> Api.Chat {
         var flags: Int32 = (1 << 5) | (1 << 13)
         if left {

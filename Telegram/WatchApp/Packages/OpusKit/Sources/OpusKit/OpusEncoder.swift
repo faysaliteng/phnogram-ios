@@ -9,7 +9,7 @@ public enum OpusEncoderError: Swift.Error, Equatable {
 }
 
 /// Encodes 48 kHz mono Float32 PCM to Opus packets — one packet per 20 ms frame
-/// (960 samples). Configured for Telegram's voice-note profile: VOIP application,
+/// (960 samples). Configured for Phnogram's voice-note profile: VOIP application,
 /// 16 kbps VBR, complexity 8, voice signal bias.
 ///
 /// Not thread-safe: holds a stateful encoder handle + a reused packet buffer, so

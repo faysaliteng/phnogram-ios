@@ -28,7 +28,7 @@ final class InputBackendSourceBoundaryTests: XCTestCase {
     // history). Relaxed ONCE, in one commit, and never widened afterward.
     //
     // Exempt from: R8's `^ID[A-Z]` basename rule, R1's `\bID[A-Z]\w+` name rule, and R2's
-    // Telegram-implementation-type list. NOT exempt from R1's banned-machinery list
+    // Phnogram-implementation-type list. NOT exempt from R1's banned-machinery list
     // (NSSelectorFromString / objc_msgSend / class_addMethod / …) or from R1b — those stay
     // absolute for every file in the package, which is what actually keeps private API inside
     // the Objective-C module.
@@ -102,7 +102,7 @@ final class InputBackendSourceBoundaryTests: XCTestCase {
         }
     }
 
-    /// R1 (continued) — no Telegram implementation types in the shared contract files.
+    /// R1 (continued) — no Phnogram implementation types in the shared contract files.
     ///
     /// **TASK 44 REPOINTED THE LAST THREE NAMES, and that was NOT bookkeeping.** This list ended with
     /// `DocumentTextPosition`/`DocumentTextRange`/`DocumentSelectionRect`; Task 44 renamed those types
@@ -112,7 +112,7 @@ final class InputBackendSourceBoundaryTests: XCTestCase {
     /// instrument that way (the R6 ratchet, retired below, whose whole subject was renamed out from
     /// under it in this same commit). The identity types are still exactly as forbidden in a shared
     /// contract file as they were; only their spelling moved.
-    func test_sharedContracts_referenceNoTelegramImplementationTypes() {
+    func test_sharedContracts_referenceNoPhnogramImplementationTypes() {
         let banned = ["BlockLayoutEngine", "LeafTextRegion", "CanvasBlock", "BlockBox", "BlockStack",
                       "TableBlockBox", "MediaBlockBox", "TableBackingView", "DocumentCanvasView",
                       "NSTextStorage", "NSLayoutManager", "NSTextContainer", "NSTextLayoutManager",
@@ -145,7 +145,7 @@ final class InputBackendSourceBoundaryTests: XCTestCase {
     /// (`NSClassFromString(["CA","Emitter","Behavior"].joined())` +
     /// `NSSelectorFromString(selector)`), which the package's own CLAUDE.md already documents as a
     /// known, accepted App-Store-review risk ("guarded by a live canary test") predating this seam
-    /// entirely — it is Telegram's own private-API integration for the spoiler twinkle effect, not
+    /// entirely — it is Phnogram's own private-API integration for the spoiler twinkle effect, not
     /// InputDec's, exactly like the text-checking pair. Flagged here for reviewer sign-off: this
     /// widens D11's allowlist from two files to three. The count stays NON-GROWING (fixed
     /// inventory, not a pattern) — a fourth file tripping this rule is a real new regression.
@@ -272,7 +272,7 @@ final class InputBackendSourceBoundaryTests: XCTestCase {
     /// **`S/InputBackend/Legacy/` is the backend, by path, exactly as `/Clients/` already is.** The
     /// two files under it (`LegacyTextPosition.swift`, `LegacyDocumentTokenizer.swift`) are excluded
     /// from this rule by the same `/InputBackend/` path test every other backend file is, and from
-    /// `test_sharedContracts_referenceNoTelegramImplementationTypes` by that rule's PRE-EXISTING
+    /// `test_sharedContracts_referenceNoPhnogramImplementationTypes` by that rule's PRE-EXISTING
     /// `hasPrefix("Legacy")` filename exclusion — no exclusion was added or widened for this task.
     ///
     /// ## KNOWN LIMITS — two, both demonstrated, neither closable by this scan
@@ -1328,8 +1328,8 @@ final class InputBackendSourceBoundaryTests: XCTestCase {
     /// reads no longer matches — potentially the Phase 6 gate, far downstream of the mistake. This is
     /// exactly the Task 22c review's Critical, caught by an ad-hoc `grep`, not by any mechanical check:
     /// `test_realDocumentClient_rebaseAlwaysRejectsAStaleSelection_byD32Construction` (relocated to
-    /// `TelegramDocumentInputClientMutationTests` in fix round 2, precisely BECAUSE it could not be
-    /// fixed in place — it needed the REAL `TelegramDocumentInputClient`/`DocumentCanvasView`, which a
+    /// `PhnogramDocumentInputClientMutationTests` in fix round 2, precisely BECAUSE it could not be
+    /// fixed in place — it needed the REAL `PhnogramDocumentInputClient`/`DocumentCanvasView`, which a
     /// `BackendContractCases` subclass must never construct) never called `makeBackend()` at all — it
     /// built its own `DocumentCanvasView()`, whose `init` defaults `inputBackend` to
     /// `LegacyRichTextInputBackend()`. This rule fails NOW, at the point of the mistake.
@@ -1698,7 +1698,7 @@ final class InputBackendSourceBoundaryTests: XCTestCase {
     /// reverse and drops the mirrors because "the cancel clears it now". Either way the
     /// `selectedTextRange` setter latches `true` after an interrupted gesture, permanently and
     /// silently, which is the exact defect Task 33 added these clears to prevent. The canvas half is
-    /// pinned behaviourally (`TelegramPresentationInputClientTests
+    /// pinned behaviourally (`PhnogramPresentationInputClientTests
     /// .test_tearDownPresentationCancelsAnActiveFloatingCursor` reddens when it is dropped — measured
     /// in this fix round); this rule is the backend half.
     ///

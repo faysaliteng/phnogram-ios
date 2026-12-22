@@ -16,12 +16,12 @@ private final class DocumentContext {
 
 final class SecureIdVerificationDocumentsContext {
     private let context: SecureIdAccessContext
-    private let engine: TelegramEngine
+    private let engine: PhnogramEngine
     private let update: (Int64, SecureIdVerificationLocalDocumentState) -> Void
     private var contexts: [Int64: DocumentContext] = [:]
     private(set) var uploadedFiles: [Data: Data] = [:]
     
-    init(engine: TelegramEngine, context: SecureIdAccessContext, update: @escaping (Int64, SecureIdVerificationLocalDocumentState) -> Void) {
+    init(engine: PhnogramEngine, context: SecureIdAccessContext, update: @escaping (Int64, SecureIdVerificationLocalDocumentState) -> Void) {
         self.engine = engine
         self.context = context
         self.update = update

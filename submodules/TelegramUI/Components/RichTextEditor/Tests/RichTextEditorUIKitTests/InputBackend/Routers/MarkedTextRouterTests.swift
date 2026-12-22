@@ -312,7 +312,7 @@ final class MarkedTextRouterTests: XCTestCase {
     /// with the spy log reading `["unmarkText()"]` where it must be empty.
     ///
     /// **And this test is the ONLY thing that catches it — measured, not assumed.** The task brief's
-    /// Step 6 named `TelegramDocumentInputClientMutationTests` as "the direct check that
+    /// Step 6 named `PhnogramDocumentInputClientMutationTests` as "the direct check that
     /// `legacyApplyMutation`'s `.setMarkedText`/`.unmarkText` cases still reach a real body"; under the
     /// same mutation that suite stays **green, 18/18**. It cannot see the defect, because with an
     /// ATTACHED canvas a case pointed at its witness still reaches the same legacy body — one useless

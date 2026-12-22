@@ -10,12 +10,12 @@ final class ChatListCommunitySourceTests: XCTestCase {
     private let communityId = PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(100))
     private let groupId = PeerId(namespace: Namespaces.Peer.CloudGroup, id: PeerId.Id._internalFromInt64Value(200))
 
-    private var community: TelegramCommunity {
-        return TelegramCommunity(id: self.communityId, accessHash: nil, title: "Community", photo: [], creationDate: 0, participationStatus: .member, flags: [], collapsedInDialogs: true, adminRights: nil, defaultBannedRights: nil)
+    private var community: PhnogramCommunity {
+        return PhnogramCommunity(id: self.communityId, accessHash: nil, title: "Community", photo: [], creationDate: 0, participationStatus: .member, flags: [], collapsedInDialogs: true, adminRights: nil, defaultBannedRights: nil)
     }
 
-    private var group: TelegramGroup {
-        return TelegramGroup(id: self.groupId, title: "Source Group", photo: [], participantCount: 1, role: .member, membership: .Member, flags: [], defaultBannedRights: nil, migrationReference: nil, creationDate: 0, version: 0)
+    private var group: PhnogramGroup {
+        return PhnogramGroup(id: self.groupId, title: "Source Group", photo: [], participantCount: 1, role: .member, membership: .Member, flags: [], defaultBannedRights: nil, migrationReference: nil, creationDate: 0, version: 0)
     }
 
     private func message(in peerId: PeerId, peers: [Peer]) -> EngineMessage {

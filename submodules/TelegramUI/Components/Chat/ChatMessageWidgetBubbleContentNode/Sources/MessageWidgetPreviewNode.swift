@@ -22,7 +22,7 @@ public final class MessageWidgetPreviewNode: ASDisplayNode {
     /// The last `update`, for the pass a hidden preview runs once it is shown.
     private struct Arguments {
         let ownerId: AnyHashable
-        let widget: TelegramMediaWidget
+        let widget: PhnogramMediaWidget
         let theme: MessageWidgetInstance.Theme
         let locale: String
         let stoppedLabel: String
@@ -68,7 +68,7 @@ public final class MessageWidgetPreviewNode: ASDisplayNode {
     /// Shows the preview of `widget` for the result `ownerId`, laid out `contentWidth` wide and drawn scaled into
     /// `displaySize` from the node's top-left corner; the caller sets the node's frame. It runs in the app's language
     /// (`locale`, SDK v1 §2.9) and badges a stopped widget with `stoppedLabel`, as its sent bubble will.
-    public func update(widget: TelegramMediaWidget, ownerId: AnyHashable, theme: MessageWidgetInstance.Theme, locale: String, stoppedLabel: String, contentWidth: CGFloat, displaySize: CGSize, cornerRadius: CGFloat) {
+    public func update(widget: PhnogramMediaWidget, ownerId: AnyHashable, theme: MessageWidgetInstance.Theme, locale: String, stoppedLabel: String, contentWidth: CGFloat, displaySize: CGSize, cornerRadius: CGFloat) {
         assert(Thread.isMainThread)
         if self.clipView.superview == nil {
             self.clipView.clipsToBounds = true

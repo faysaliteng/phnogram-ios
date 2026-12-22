@@ -111,7 +111,7 @@ final class LocalChannelsFeedContextImpl: AddedFeedContextSource {
             |> map { view, _ -> [(ChatListIndex, PeerId)] in
                 var result: [(ChatListIndex, PeerId)] = []
                 for entry in view.entries {
-                    if case let .MessageEntry(data) = entry, let channel = data.renderedPeer.peer as? TelegramChannel, case .broadcast = channel.info {
+                    if case let .MessageEntry(data) = entry, let channel = data.renderedPeer.peer as? PhnogramChannel, case .broadcast = channel.info {
                         result.append((data.index, channel.id))
                     }
                 }
@@ -169,7 +169,7 @@ final class LocalChannelsFeedContextImpl: AddedFeedContextSource {
                     continue
                 }
                 // Service messages (a pinned post, a changed photo) are no posts; nor is an empty message.
-                if message.media.contains(where: { $0 is TelegramMediaAction }) {
+                if message.media.contains(where: { $0 is PhnogramMediaAction }) {
                     continue
                 }
                 if message.text.isEmpty && message.media.isEmpty {

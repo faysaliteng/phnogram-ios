@@ -7,7 +7,7 @@ import MtProtoKit
 
 func _internal_removePeerMember(account: Account, peerId: PeerId, memberId: PeerId) -> Signal<Void, NoError> {
     if peerId.namespace == Namespaces.Peer.CloudChannel {
-        return _internal_updateChannelMemberBannedRights(account: account, peerId: peerId, memberId: memberId, rights: TelegramChatBannedRights(flags: [.banReadMessages], untilDate: 0))
+        return _internal_updateChannelMemberBannedRights(account: account, peerId: peerId, memberId: memberId, rights: PhnogramChatBannedRights(flags: [.banReadMessages], untilDate: 0))
         |> mapToSignal { _ -> Signal<Void, NoError> in
             return .complete()
         }
@@ -15,7 +15,7 @@ func _internal_removePeerMember(account: Account, peerId: PeerId, memberId: Peer
     
     return account.postbox.transaction { transaction -> Signal<Void, NoError> in
         if let peer = transaction.getPeer(peerId), let memberPeer = transaction.getPeer(memberId), let inputUser = apiInputUser(memberPeer) {
-            if let group = peer as? TelegramGroup {
+            if let group = peer as? PhnogramGroup {
                 return account.network.request(Api.functions.messages.deleteChatUser(flags: 0, chatId: group.id.id._internalGetInt64Value(), userId: inputUser))
                 |> mapError { error -> Void in
                     return Void()
@@ -39,7 +39,7 @@ func _internal_removePeerMember(account: Account, peerId: PeerId, memberId: Peer
                                 }
                                 updatedData = updatedData.withUpdatedParticipants(CachedGroupParticipants(participants: updatedParticipants, version: participants.version))
                                 
-                                if let memberPeer = memberPeer as? TelegramUser, let _ = memberPeer.botInfo {
+                                if let memberPeer = memberPeer as? PhnogramUser, let _ = memberPeer.botInfo {
                                     let filteredBotInfos = updatedData.botInfos.filter { $0.peerId != memberPeer.id }
                                     updatedData = updatedData.withUpdatedBotInfos(filteredBotInfos)
                                 }

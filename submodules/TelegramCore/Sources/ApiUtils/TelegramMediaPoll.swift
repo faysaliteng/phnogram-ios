@@ -3,7 +3,7 @@ import Postbox
 internal import TelegramApi
 
 
-extension TelegramMediaPollOption {
+extension PhnogramMediaPollOption {
     init(apiOption: Api.PollAnswer) {
         switch apiOption {
         case let .pollAnswer(pollAnswerData):
@@ -41,7 +41,7 @@ extension TelegramMediaPollOption {
     }
 }
 
-extension TelegramMediaPollOptionVoters {
+extension PhnogramMediaPollOptionVoters {
     init(apiVoters: Api.PollAnswerVoters) {
         switch apiVoters {
             case let .pollAnswerVoters(pollAnswerVotersData):
@@ -54,18 +54,18 @@ extension TelegramMediaPollOptionVoters {
     }
 }
 
-extension TelegramMediaPollResults {
+extension PhnogramMediaPollResults {
     init(apiResults: Api.PollResults) {
         switch apiResults {
             case let .pollResults(pollResultsData):
                 let (flags, results, totalVoters, recentVoters, solution, solutionEntities) = (pollResultsData.flags, pollResultsData.results, pollResultsData.totalVoters, pollResultsData.recentVoters, pollResultsData.solution, pollResultsData.solutionEntities)
-                var parsedSolution: TelegramMediaPollResults.Solution?
+                var parsedSolution: PhnogramMediaPollResults.Solution?
                 if let solution = solution, let solutionEntities = solutionEntities, !solution.isEmpty {
                     var solutionMedia: Media?
                     if let apiSolutionMedia = pollResultsData.solutionMedia {
                         solutionMedia = textMediaAndExpirationTimerFromApiMedia(apiSolutionMedia, PeerId(namespace: Namespaces.Peer.Empty, id: PeerId.Id._internalFromInt64Value(0))).media
                     }
-                    parsedSolution = TelegramMediaPollResults.Solution(text: solution, entities: messageTextEntitiesFromApiEntities(solutionEntities), media: solutionMedia)
+                    parsedSolution = PhnogramMediaPollResults.Solution(text: solution, entities: messageTextEntitiesFromApiEntities(solutionEntities), media: solutionMedia)
                 }
                 var hasUnseenVotes: Bool?
                 if (flags & (1 << 0)) == 0 {//isMin
@@ -74,7 +74,7 @@ extension TelegramMediaPollResults {
             
                 let canViewStats = (flags & (1 << 7)) != 0
 
-                self.init(voters: results.flatMap({ $0.map(TelegramMediaPollOptionVoters.init(apiVoters:)) }), totalVoters: totalVoters, recentVoters: recentVoters.flatMap { recentVoters in
+                self.init(voters: results.flatMap({ $0.map(PhnogramMediaPollOptionVoters.init(apiVoters:)) }), totalVoters: totalVoters, recentVoters: recentVoters.flatMap { recentVoters in
                     return recentVoters.map { $0.peerId }
                 } ?? [], solution: parsedSolution, hasUnseenVotes: hasUnseenVotes, canViewStats: canViewStats)
         }

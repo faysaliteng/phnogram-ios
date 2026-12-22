@@ -375,7 +375,7 @@ class ItemListRecentSessionItemNode: ItemListRevealOptionsItemNode {
                     
                     var value = ""
                     if let string = appAttributedString?.string {
-                        // "Telegram Widgets " (an empty version) must not read with a stray space before the comma.
+                        // "Phnogram Widgets " (an empty version) must not read with a stray space before the comma.
                         value += string.trimmingCharacters(in: .whitespaces)
                     }
                     if let string = locationAttributedString?.string {

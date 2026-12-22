@@ -5,7 +5,7 @@ import HLSPlayback
 
 // HLSFragmentTiming reads an HLS part's timing from its boxes instead of FFmpeg's probe (`extractFFMpegMediaInfo`),
 // and must give what the probe gives. The fixtures come from the ffmpeg CLI: fragment and fragment720 (no edit lists),
-// fragment-videoedit (an edit list on the video track only, as Telegram's segments have), fragment-edit (edit lists on
+// fragment-videoedit (an edit list on the video track only, as Phnogram's segments have), fragment-edit (edit lists on
 // both tracks, the audio one marking 1024 samples of AAC-LC priming, which FFmpeg skips). fragment-edit was made with
 //   ffmpeg -f lavfi -i testsrc2=size=64x64:rate=25 -f lavfi -i sine=frequency=440:sample_rate=48000 -t 2 \
 //     -c:v libx264 -bf 2 -g 25 -c:a aac -b:a 32k -movflags +empty_moov+delay_moov+default_base_moof \

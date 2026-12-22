@@ -82,7 +82,7 @@ document.querySelector('.wrap').addEventListener('click', e => {
   const s = e.target.closest('[data-step]');
   if (s) return go(pos + Number(s.dataset.step));
   const l = e.target.closest('[data-link]');
-  if (l && typeof TelegramWidget !== 'undefined') TelegramWidget.openLink(l.dataset.link);
+  if (l && typeof PhnogramWidget !== 'undefined') PhnogramWidget.openLink(l.dataset.link);
   const b = e.target.closest('[data-bag]');
   if (b) {
     const i = bag.indexOf(b.dataset.bag);

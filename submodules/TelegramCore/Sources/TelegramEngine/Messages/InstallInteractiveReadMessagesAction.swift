@@ -36,7 +36,7 @@ func _internal_installInteractiveReadMessagesAction(postbox: Postbox, stateManag
                         }
                     }
                     for media in message.media {
-                        if let poll = media as? TelegramMediaPoll {
+                        if let poll = media as? PhnogramMediaPoll {
                             if poll.results.hasUnseenVotes == true {
                                 hasUnseenPollVotes = true
                             }
@@ -82,7 +82,7 @@ func _internal_installInteractiveReadMessagesAction(postbox: Postbox, stateManag
                         }
                     }
                     pollVoteLoop: for j in 0 ..< media.count {
-                        if let poll = media[j] as? TelegramMediaPoll {
+                        if let poll = media[j] as? PhnogramMediaPoll {
                             media[j] = poll.withoutUnreadResults()
                             break pollVoteLoop
                         }
@@ -227,7 +227,7 @@ private final class StoreOrUpdateMessageActionImpl: StoreOrUpdateMessageAction {
                     }
                 }
                 pollVotesLoop: for j in 0 ..< media.count {
-                    if let poll = media[j] as? TelegramMediaPoll {
+                    if let poll = media[j] as? PhnogramMediaPoll {
                         media[j] = poll.withoutUnreadResults()
                         break pollVotesLoop
                     }

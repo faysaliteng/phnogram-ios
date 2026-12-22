@@ -21,8 +21,8 @@ extension ChatControllerImpl: VNDocumentCameraViewControllerDelegate {
     
     func enqueueScan(scan: VNDocumentCameraScan, convertToPdf: Bool) {
         struct Item {
-            let resource: TelegramMediaResource
-            let previewResource: TelegramMediaResource?
+            let resource: PhnogramMediaResource
+            let previewResource: PhnogramMediaResource?
             let fileName: String
             let mimeType: String
             let size: Int64
@@ -84,15 +84,15 @@ extension ChatControllerImpl: VNDocumentCameraViewControllerDelegate {
         
         for item in items {
             let fileId = Int64.random(in: Int64.min ... Int64.max)
-            var previewRepresentations: [TelegramMediaImageRepresentation] = []
+            var previewRepresentations: [PhnogramMediaImageRepresentation] = []
             if let previewResource = item.previewResource {
-                previewRepresentations.append(TelegramMediaImageRepresentation(dimensions: PixelDimensions(width: 320, height: 320), resource: previewResource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false))
+                previewRepresentations.append(PhnogramMediaImageRepresentation(dimensions: PixelDimensions(width: 320, height: 320), resource: previewResource, progressiveSizes: [], immediateThumbnailData: nil, hasVideo: false, isPersonal: false))
             }
 
-            var attributes: [TelegramMediaFileAttribute] = []
+            var attributes: [PhnogramMediaFileAttribute] = []
             attributes.append(.FileName(fileName: item.fileName))
             
-            let file = TelegramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: fileId), partialReference: nil, resource: item.resource, previewRepresentations: previewRepresentations, videoThumbnails: [], immediateThumbnailData: nil, mimeType: item.mimeType, size: item.size, attributes: attributes, alternativeRepresentations: [])
+            let file = PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: fileId), partialReference: nil, resource: item.resource, previewRepresentations: previewRepresentations, videoThumbnails: [], immediateThumbnailData: nil, mimeType: item.mimeType, size: item.size, attributes: attributes, alternativeRepresentations: [])
             let message: EnqueueMessage = .message(text: "", attributes: [], inlineStickers: [:], mediaReference: .standalone(media: file), threadId: self.chatLocation.threadId, replyToMessageId: nil, replyToStoryId: nil, localGroupingKey: groupingKey, correlationId: nil, bubbleUpEmojiOrStickersets: [])
             messages.append(message)
         

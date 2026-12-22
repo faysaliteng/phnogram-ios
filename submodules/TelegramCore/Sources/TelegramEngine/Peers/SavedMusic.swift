@@ -15,7 +15,7 @@ public func revalidatedMusic<T>(account: Account, file: FileMediaReference, sign
     return signal(resource)
     |> `catch` { error -> Signal<T, MTRpcError> in
         if error.errorDescription == "FILE_REFERENCE_EXPIRED" {
-            return revalidateMediaResourceReference(accountPeerId: account.peerId, postbox: account.postbox, network: account.network, revalidationContext: account.mediaReferenceRevalidationContext, info: TelegramCloudMediaResourceFetchInfo(reference: file.resourceReference(resource), preferBackgroundReferenceRevalidation: false, continueInBackground: false), resource: resource)
+            return revalidateMediaResourceReference(accountPeerId: account.peerId, postbox: account.postbox, network: account.network, revalidationContext: account.mediaReferenceRevalidationContext, info: PhnogramCloudMediaResourceFetchInfo(reference: file.resourceReference(resource), preferBackgroundReferenceRevalidation: false, continueInBackground: false), resource: resource)
             |> mapError { _ -> MTRpcError in
                 return MTRpcError(errorCode: 500, errorDescription: "Internal")
             }
@@ -49,7 +49,7 @@ public final class SavedMusicIdsList: Codable, Equatable {
     }
 }
 
-func _internal_getSavedMusicById(postbox: Postbox, network: Network, peer: PeerReference, file: TelegramMediaFile) -> Signal<TelegramMediaFile?, NoError> {
+func _internal_getSavedMusicById(postbox: Postbox, network: Network, peer: PeerReference, file: PhnogramMediaFile) -> Signal<PhnogramMediaFile?, NoError> {
     let inputUser = peer.inputUser
     guard let inputUser, let resource = file.resource as? CloudDocumentMediaResource else {
         return .single(nil)
@@ -59,11 +59,11 @@ func _internal_getSavedMusicById(postbox: Postbox, network: Network, peer: PeerR
     |> `catch` { _ -> Signal<Api.users.SavedMusic?, NoError> in
         return .single(nil)
     }
-    |> map { result -> TelegramMediaFile? in
+    |> map { result -> PhnogramMediaFile? in
         if let result {
             switch result {
             case let .savedMusic(savedMusicData):
-                if let file = savedMusicData.documents.first.flatMap({ telegramMediaFileFromApiDocument($0, altDocuments: nil) }) {
+                if let file = savedMusicData.documents.first.flatMap({ phnogramMediaFileFromApiDocument($0, altDocuments: nil) }) {
                     return file
                 }
             default:
@@ -124,7 +124,7 @@ func managedSavedMusicIdsUpdates(postbox: Postbox, network: Network, accountPeer
     return (poll |> then(.complete() |> suspendAwareDelay(0.5 * 60.0 * 60.0, queue: Queue.concurrentDefaultQueue()))) |> restart
 }
 
-private func updatedSavedMusicFiles(_ files: [TelegramMediaFile], file: TelegramMediaFile, afterFileId: MediaId?) -> [TelegramMediaFile] {
+private func updatedSavedMusicFiles(_ files: [PhnogramMediaFile], file: PhnogramMediaFile, afterFileId: MediaId?) -> [PhnogramMediaFile] {
     var result = files
     if let index = result.firstIndex(where: { $0.fileId == file.fileId }), afterFileId == file.fileId {
         result[index] = file
@@ -158,7 +158,7 @@ func _internal_addSavedMusic(account: Account, file: FileMediaReference, afterFi
         guard case .boolTrue = result else { return .fail(.generic) }
         return account.postbox.transaction { transaction in
             let savedIds = transaction.getPreferencesEntry(key: PreferencesKeys.savedMusicIds())?.get(SavedMusicIdsList.self)
-            var firstFile: TelegramMediaFile?
+            var firstFile: PhnogramMediaFile?
             if let cached = transaction.retrieveItemCacheEntry(id: entryId(peerId: account.peerId))?.get(CachedProfileSavedMusic.self) {
                 let wasSaved = cached.files.contains(where: { $0.fileId == file.media.fileId }) || savedIds?.items.contains(file.media.fileId.id) == true
                 let files = updatedSavedMusicFiles(cached.files, file: file.media, afterFileId: afterFile?.media.fileId)
@@ -193,7 +193,7 @@ func _internal_removeSavedMusic(account: Account, file: FileMediaReference) -> S
         guard case .boolTrue = result else { return .complete() }
         return account.postbox.transaction { transaction in
             let savedIds = transaction.getPreferencesEntry(key: PreferencesKeys.savedMusicIds())?.get(SavedMusicIdsList.self)
-            var nextFile: TelegramMediaFile?
+            var nextFile: PhnogramMediaFile?
             if let cached = transaction.retrieveItemCacheEntry(id: entryId(peerId: account.peerId))?.get(CachedProfileSavedMusic.self) {
                 let wasSaved = cached.files.contains(where: { $0.fileId == file.media.fileId }) || savedIds?.items.contains(file.media.fileId.id) == true
                 let files = cached.files.filter { $0.fileId != file.media.fileId }
@@ -223,10 +223,10 @@ private final class CachedProfileSavedMusic: Codable {
         case count
     }
     
-    let files: [TelegramMediaFile]
+    let files: [PhnogramMediaFile]
     let count: Int32
     
-    init(files: [TelegramMediaFile], count: Int32) {
+    init(files: [PhnogramMediaFile], count: Int32) {
         self.files = files
         self.count = count
     }
@@ -234,7 +234,7 @@ private final class CachedProfileSavedMusic: Codable {
     init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
 
-        self.files = try container.decode([TelegramMediaFile].self, forKey: .files)
+        self.files = try container.decode([PhnogramMediaFile].self, forKey: .files)
         self.count = try container.decode(Int32.self, forKey: .count)
     }
     
@@ -259,7 +259,7 @@ public final class ProfileSavedMusicContext {
             case ready(canLoadMore: Bool)
         }
         
-        public var files: [TelegramMediaFile]
+        public var files: [PhnogramMediaFile]
         public var count: Int32?
         public var dataState: DataState
     }
@@ -272,7 +272,7 @@ public final class ProfileSavedMusicContext {
     private let cacheDisposable = MetaDisposable()
     private let cacheReadDisposable = MetaDisposable()
     
-    private var files: [TelegramMediaFile] = []
+    private var files: [PhnogramMediaFile] = []
     private var count: Int32?
     private var needsFirstPageRetry = false
     private var nextOffset: Int32 = 0
@@ -346,15 +346,15 @@ public final class ProfileSavedMusicContext {
         
         let signal = postbox.loadedPeerWithId(peerId)
         |> castError(MTRpcError.self)
-        |> mapToSignal { peer -> Signal<([TelegramMediaFile], Int32, Int32), MTRpcError> in
+        |> mapToSignal { peer -> Signal<([PhnogramMediaFile], Int32, Int32), MTRpcError> in
             guard let inputUser = apiInputUser(peer) else {
                 return .complete()
             }
             return network.request(Api.functions.users.getSavedMusic(id: inputUser, offset: offset, limit: 32, hash: 0))
-            |> mapToSignal { result -> Signal<([TelegramMediaFile], Int32, Int32), MTRpcError> in
+            |> mapToSignal { result -> Signal<([PhnogramMediaFile], Int32, Int32), MTRpcError> in
                 switch result {
                 case let .savedMusic(savedMusicData):
-                    return .single((savedMusicData.documents.compactMap { telegramMediaFileFromApiDocument($0, altDocuments: nil) }, savedMusicData.count, Int32(clamping: savedMusicData.documents.count)))
+                    return .single((savedMusicData.documents.compactMap { phnogramMediaFileFromApiDocument($0, altDocuments: nil) }, savedMusicData.count, Int32(clamping: savedMusicData.documents.count)))
                 case .savedMusicNotModified:
                     return .complete()
                 }
@@ -379,7 +379,7 @@ public final class ProfileSavedMusicContext {
             self.cacheReadDisposable.set(nil)
             self.needsFirstPageRetry = false
             self.nextOffset = Int32(clamping: Int64(offset) + Int64(receivedCount))
-            var mergedFiles: [TelegramMediaFile] = []
+            var mergedFiles: [PhnogramMediaFile] = []
             var indices: [MediaId: Int] = [:]
             let previousFiles = offset == 0 ? [] : self.files
             for file in previousFiles + files {

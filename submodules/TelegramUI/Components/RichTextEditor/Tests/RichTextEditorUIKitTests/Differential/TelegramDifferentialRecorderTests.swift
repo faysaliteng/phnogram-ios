@@ -5,7 +5,7 @@ import RichTextEditorDifferentialHarness
 import RichTextEditorCore
 @testable import RichTextEditorUIKit
 
-/// Task 9c, Step 4 — **the Telegram-side state recorder, and the two rulings it has to satisfy.**
+/// Task 9c, Step 4 — **the Phnogram-side state recorder, and the two rulings it has to satisfy.**
 ///
 /// The plan asks for "a recorder test on a hand-built scenario, asserting the snapshot's shape and
 /// that unsupported fields are absent rather than zero". That is the first section. The rest of the
@@ -20,15 +20,15 @@ import RichTextEditorCore
 ///     `nil`s as equal, so a field absent from both snapshots reports agreement on something never
 ///     measured. The declined list is published so Task 9d can subtract it from `comparisonFields`,
 ///     and this suite pins that the published list is exactly what the recorder actually declines.
-final class TelegramDifferentialRecorderTests: XCTestCase {
+final class PhnogramDifferentialRecorderTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        TelegramDifferentialInputFactory.install()
+        PhnogramDifferentialInputFactory.install()
     }
 
     override func tearDown() {
-        TelegramDifferentialInputFactory.uninstall()
+        PhnogramDifferentialInputFactory.uninstall()
         super.tearDown()
     }
 
@@ -38,7 +38,7 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
     /// **absent** — not zero, not an empty array. A defaulted field is a false comparison, which is
     /// worse than a missing one, and the vendored comparator cannot tell the two apart.
     func test_theSnapshotServesEveryComparisonFieldExceptTheDeclinedOnes_whichAreAbsent() throws {
-        let declined = Set(IDTelegramDeclinedComparisonFields())
+        let declined = Set(IDPhnogramDeclinedComparisonFields())
         for fileName in DifferentialCorpus.fileNames {
             let scenario = try DifferentialCorpus.firstScenario(inFile: fileName)
             let host = try makeHost(.reference, scenario)
@@ -60,12 +60,12 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
         }
     }
 
-    /// The stock arm serves the full set, including the two the Telegram arm declines. That is what
+    /// The stock arm serves the full set, including the two the Phnogram arm declines. That is what
     /// makes an unfiltered `comparisonFields` fail LOUDLY (a value against a `nil`) rather than
     /// silently — and it is the ground truth that validates the decline as a property of the editor
     /// rather than of the recorder.
-    func test_theStockSnapshotServesEveryFieldIncludingTheOnesTelegramDeclines() throws {
-        TelegramDifferentialInputFactory.uninstall()
+    func test_theStockSnapshotServesEveryFieldIncludingTheOnesPhnogramDeclines() throws {
+        PhnogramDifferentialInputFactory.uninstall()
         let scenario = try DifferentialCorpus.firstScenario(inFile: "ime-ios26.5-v1")
         let host = try makeHost(.stock, scenario)
         let recorder = IDTextInputStateRecorder(host: host)
@@ -75,17 +75,17 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
         for field in scenario.comparisonFields {
             XCTAssertNotNil(snapshot.state[field], "stock must serve \(field)")
         }
-        let declines = snapshot.state[IDTelegramSnapshotDeclinesKey] as? [String: String] ?? [:]
+        let declines = snapshot.state[IDPhnogramSnapshotDeclinesKey] as? [String: String] ?? [:]
         XCTAssertTrue(declines.isEmpty, "a stock host declines nothing: \(declines)")
     }
 
     /// The published declined list is not a hand-maintained constant that can drift: it must equal
-    /// what a Telegram host's recorder actually refuses to sample, and it must be empty for stock.
+    /// what a Phnogram host's recorder actually refuses to sample, and it must be empty for stock.
     /// Each entry must also carry a stated reason — gate item 12's requirement, sourced here rather
     /// than re-derived in Task 9d.
     func test_thePublishedDeclinedListIsExactlyWhatTheRecorderDeclines_andEachCarriesAReason() throws {
-        let published = IDTelegramDeclinedComparisonFields()
-        let reasons = IDTelegramDeclinedComparisonFieldReasons()
+        let published = IDPhnogramDeclinedComparisonFields()
+        let reasons = IDPhnogramDeclinedComparisonFieldReasons()
         XCTAssertEqual(Set(published), Set(reasons.keys),
                        "every declined field must carry a stated reason")
         for (field, reason) in reasons {
@@ -93,12 +93,12 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
         }
 
         let scenario = try DifferentialCorpus.firstScenario(inFile: "ime-ios26.5-v1")
-        let telegram = try makeHost(.reference, scenario)
-        let telegramRecorder = IDTextInputStateRecorder(host: telegram)
-        defer { telegramRecorder.detach() }
-        let telegramDeclines = telegramRecorder.capturePhase("baseline")
-            .state[IDTelegramSnapshotDeclinesKey] as? [String: String] ?? [:]
-        XCTAssertEqual(Set(telegramDeclines.keys), Set(published),
+        let phnogram = try makeHost(.reference, scenario)
+        let phnogramRecorder = IDTextInputStateRecorder(host: phnogram)
+        defer { phnogramRecorder.detach() }
+        let phnogramDeclines = phnogramRecorder.capturePhase("baseline")
+            .state[IDPhnogramSnapshotDeclinesKey] as? [String: String] ?? [:]
+        XCTAssertEqual(Set(phnogramDeclines.keys), Set(published),
                        "the recorder's measured declines and the published list disagree")
     }
 
@@ -107,8 +107,8 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
     /// invisibly equal.
     func test_theComparableFieldFilterRemovesExactlyTheDeclinedFields_preservingOrder() throws {
         for scenario in try DifferentialCorpus.allScenarios() {
-            let filtered = IDTelegramComparableFields(scenario.comparisonFields)
-            let declined = Set(IDTelegramDeclinedComparisonFields())
+            let filtered = IDPhnogramComparableFields(scenario.comparisonFields)
+            let declined = Set(IDPhnogramDeclinedComparisonFields())
             XCTAssertEqual(filtered, scenario.comparisonFields.filter { !declined.contains($0) },
                            "\(scenario.identifier): the filter must subtract exactly the declined fields, in order")
             for field in filtered {
@@ -119,13 +119,13 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
         // The inline-formatting family loses NOTHING: neither declined field appears in its
         // contract. That is the measurement that says how much the two declines actually cost.
         for scenario in try DifferentialCorpus.scenarios(inFile: "inline-formatting-ios26.5-v1") {
-            XCTAssertEqual(IDTelegramComparableFields(scenario.comparisonFields), scenario.comparisonFields)
+            XCTAssertEqual(IDPhnogramComparableFields(scenario.comparisonFields), scenario.comparisonFields)
         }
         // The other three lose exactly two of fourteen.
         for fileName in ["ime-ios26.5-v1", "autocorrection-ios26.5-v1", "inline-prediction-ios26.5-v1"] {
             for scenario in try DifferentialCorpus.scenarios(inFile: fileName) {
                 XCTAssertEqual(scenario.comparisonFields.count, 14)
-                XCTAssertEqual(IDTelegramComparableFields(scenario.comparisonFields).count, 12)
+                XCTAssertEqual(IDPhnogramComparableFields(scenario.comparisonFields).count, 12)
             }
         }
     }
@@ -135,9 +135,9 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
     /// **The map, against stock ground truth.** For a `UITextView` the character index of a position
     /// IS `offsetFromPosition:`, so running the recorder's map on the stock arm must reproduce that
     /// number for every position in the document. If it does not, the map is wrong and every
-    /// Telegram number it produces is untrustworthy.
+    /// Phnogram number it produces is untrustworthy.
     func test_theMapReproducesOffsetFromPositionOnStock_atEveryPosition() throws {
-        TelegramDifferentialInputFactory.uninstall()
+        PhnogramDifferentialInputFactory.uninstall()
         let scenario = try DifferentialCorpus.firstScenario(inFile: "ime-ios26.5-v1")
         let host = try makeHost(.stock, scenario)
         let input = host.input
@@ -160,24 +160,24 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
         let scenario = try DifferentialCorpus.firstScenario(inFile: "ime-ios26.5-v1")
         XCTAssertEqual(scenario.initialText, "Alpha middle omega\nSecond block remains unchanged.")
 
-        let telegram = try makeHost(.reference, scenario)
-        let input = telegram.input
+        let phnogram = try makeHost(.reference, scenario)
+        let input = phnogram.input
         // The caret immediately before "Second": character index 19, raw slot 21.
-        let caret = try XCTUnwrap(IDTelegramPositionForCharacterIndex(input, 19))
+        let caret = try XCTUnwrap(IDPhnogramPositionForCharacterIndex(input, 19))
         XCTAssertEqual(input.offset(from: input.beginningOfDocument, to: caret), 20,
                        "the raw axis is still sparse — the map is what fixes the report, not the editor")
         input.selectedTextRange = input.textRange(from: caret, to: caret)
 
-        let recorder = IDTextInputStateRecorder(host: telegram)
+        let recorder = IDTextInputStateRecorder(host: phnogram)
         defer { recorder.detach() }
         let selection = try XCTUnwrap(recorder.capturePhase("p").state["selection"] as? [String: Int])
         XCTAssertEqual(selection["location"], 19, "the recorder must report the STOCK character index")
         XCTAssertEqual(selection["length"], 0)
 
         // And the same caret on stock reports the same pair — which is the comparison Task 9d runs.
-        TelegramDifferentialInputFactory.uninstall()
+        PhnogramDifferentialInputFactory.uninstall()
         let stock = try makeHost(.stock, scenario)
-        let stockCaret = try XCTUnwrap(IDTelegramPositionForCharacterIndex(stock.input, 19))
+        let stockCaret = try XCTUnwrap(IDPhnogramPositionForCharacterIndex(stock.input, 19))
         stock.input.selectedTextRange = stock.input.textRange(from: stockCaret, to: stockCaret)
         let stockRecorder = IDTextInputStateRecorder(host: stock)
         defer { stockRecorder.detach() }
@@ -189,12 +189,12 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
     /// count. Without the map the editor would report one more than stock for every crossed boundary.
     func test_aSelectionSpanningTheBoundaryReportsCharacterLength_notSlotLength() throws {
         let scenario = try DifferentialCorpus.firstScenario(inFile: "ime-ios26.5-v1")
-        let telegram = try makeHost(.reference, scenario)
-        let input = telegram.input
-        let range = try XCTUnwrap(IDTelegramTextRangeForCharacterRange(input, NSRange(location: 12, length: 13)))
+        let phnogram = try makeHost(.reference, scenario)
+        let input = phnogram.input
+        let range = try XCTUnwrap(IDPhnogramTextRangeForCharacterRange(input, NSRange(location: 12, length: 13)))
         input.selectedTextRange = range
 
-        let recorder = IDTextInputStateRecorder(host: telegram)
+        let recorder = IDTextInputStateRecorder(host: phnogram)
         defer { recorder.detach() }
         let selection = try XCTUnwrap(recorder.capturePhase("p").state["selection"] as? [String: Int])
         let rawSpan = input.offset(from: range.start, to: range.end)
@@ -213,24 +213,24 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
     /// that way and failed against a correct recorder.)
     func test_positionFromBeginningAimsOneCharacterEarlyPastABoundary_whichIsWhyTheInverseMapExists() throws {
         let scenario = try DifferentialCorpus.firstScenario(inFile: "ime-ios26.5-v1")
-        let telegram = try makeHost(.reference, scenario)
-        let input = telegram.input
+        let phnogram = try makeHost(.reference, scenario)
+        let input = phnogram.input
 
         func characterIndex(_ position: UITextPosition?) -> Int? {
-            IDTelegramCharacterIndexForPosition(input, position)?.intValue
+            IDPhnogramCharacterIndexForPosition(input, position)?.intValue
         }
         // Before the boundary the two spellings agree...
         XCTAssertEqual(characterIndex(input.position(from: input.beginningOfDocument, offset: 12)), 12)
         // ...and after it they do not.
         XCTAssertEqual(characterIndex(input.position(from: input.beginningOfDocument, offset: 25)), 24,
                        "raw-offset arithmetic lands on raw 26, which is character 24")
-        XCTAssertEqual(characterIndex(IDTelegramPositionForCharacterIndex(input, 25)), 25,
+        XCTAssertEqual(characterIndex(IDPhnogramPositionForCharacterIndex(input, 25)), 25,
                        "the inverse map steps the input's own positions and lands on character 25")
 
         // Stock has no such gap, which is exactly why an improvised driver would look correct there.
-        TelegramDifferentialInputFactory.uninstall()
+        PhnogramDifferentialInputFactory.uninstall()
         let stock = try makeHost(.stock, scenario)
-        XCTAssertEqual(IDTelegramCharacterIndexForPosition(
+        XCTAssertEqual(IDPhnogramCharacterIndexForPosition(
             stock.input, stock.input.position(from: stock.input.beginningOfDocument, offset: 25))?.intValue, 25)
     }
 
@@ -242,17 +242,17 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
 
         func check(_ host: IDTextInputTestHost, _ label: String) throws {
             for index in 0...length {
-                let position = try XCTUnwrap(IDTelegramPositionForCharacterIndex(host.input, UInt(index)),
+                let position = try XCTUnwrap(IDPhnogramPositionForCharacterIndex(host.input, UInt(index)),
                                              "\(label): character \(index) is unreachable")
-                XCTAssertEqual(IDTelegramCharacterIndexForPosition(host.input, position)?.intValue, index,
+                XCTAssertEqual(IDPhnogramCharacterIndexForPosition(host.input, position)?.intValue, index,
                                "\(label): round-trip failed at \(index)")
             }
-            XCTAssertNil(IDTelegramPositionForCharacterIndex(host.input, UInt(length + 1)),
+            XCTAssertNil(IDPhnogramPositionForCharacterIndex(host.input, UInt(length + 1)),
                          "\(label): an index past the end must be nil, not clamped")
         }
 
-        try check(try makeHost(.reference, scenario), "telegram")
-        TelegramDifferentialInputFactory.uninstall()
+        try check(try makeHost(.reference, scenario), "phnogram")
+        PhnogramDifferentialInputFactory.uninstall()
         try check(try makeHost(.stock, scenario), "stock")
     }
 
@@ -264,7 +264,7 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
         func markedRange(_ host: IDTextInputTestHost) throws -> [String: Int] {
             let input = host.input
             XCTAssertTrue(input.becomeFirstResponder())
-            let caret = try XCTUnwrap(IDTelegramPositionForCharacterIndex(input, 25))
+            let caret = try XCTUnwrap(IDPhnogramPositionForCharacterIndex(input, 25))
             input.selectedTextRange = input.textRange(from: caret, to: caret)
             input.setMarkedText("ka", selectedRange: NSRange(location: 2, length: 0))
             let recorder = IDTextInputStateRecorder(host: host)
@@ -274,16 +274,16 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
             return try XCTUnwrap(snapshot.state["markedRange"] as? [String: Int])
         }
 
-        let telegram = try makeHost(.reference, scenario)
-        let telegramMarked = try markedRange(telegram)
-        TelegramDifferentialInputFactory.uninstall()
+        let phnogram = try makeHost(.reference, scenario)
+        let phnogramMarked = try markedRange(phnogram)
+        PhnogramDifferentialInputFactory.uninstall()
         let stock = try makeHost(.stock, scenario)
         let stockMarked = try markedRange(stock)
 
-        XCTAssertEqual(telegramMarked, stockMarked,
+        XCTAssertEqual(phnogramMarked, stockMarked,
                        "the mapped marked range must land on the same character indices as stock's")
-        XCTAssertEqual(telegramMarked["location"], 25)
-        XCTAssertEqual(telegramMarked["length"], 2)
+        XCTAssertEqual(phnogramMarked["location"], 25)
+        XCTAssertEqual(phnogramMarked["length"], 2)
     }
 
     /// **The residue, measured rather than asserted away.** Stepping the editor's own positions one
@@ -333,7 +333,7 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
         let canvas = try XCTUnwrap(input as? DocumentCanvasView)
 
         // "CD" — character indices 3..<5, i.e. past the paragraph boundary.
-        input.selectedTextRange = IDTelegramTextRangeForCharacterRange(input, NSRange(location: 3, length: 2))
+        input.selectedTextRange = IDPhnogramTextRangeForCharacterRange(input, NSRange(location: 3, length: 2))
         canvas.toggleBold()
 
         let recorder = IDTextInputStateRecorder(host: host)
@@ -363,7 +363,7 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
         let input = host.input
         let canvas = try XCTUnwrap(input as? DocumentCanvasView)
 
-        input.selectedTextRange = IDTelegramTextRangeForCharacterRange(input, NSRange(location: 3, length: 2))
+        input.selectedTextRange = IDPhnogramTextRangeForCharacterRange(input, NSRange(location: 3, length: 2))
         canvas.toggleBold()
 
         let recorder = IDTextInputStateRecorder(host: host)
@@ -371,7 +371,7 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
         XCTAssertEqual(recorder.capturePhase("p").state["typingInlineTraits"] as? [String], ["bold"])
 
         // Extend over "CDE": the third character is not bold, so the intersection empties.
-        input.selectedTextRange = IDTelegramTextRangeForCharacterRange(input, NSRange(location: 3, length: 3))
+        input.selectedTextRange = IDPhnogramTextRangeForCharacterRange(input, NSRange(location: 3, length: 3))
         XCTAssertEqual(recorder.capturePhase("p").state["typingInlineTraits"] as? [String], [])
     }
 
@@ -388,17 +388,17 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
             comparisonFields: ["canonical", "typingInlineTraits"],
             transactions: [DifferentialCorpus.checkpoint("baseline")])
 
-        let telegram = try makeHost(.reference, scenario)
-        let canvas = try XCTUnwrap(telegram.input as? DocumentCanvasView)
-        let telegramRecorder = IDTextInputStateRecorder(host: telegram)
-        defer { telegramRecorder.detach() }
-        XCTAssertEqual(telegramRecorder.capturePhase("p").state["typingInlineTraits"] as? [String], [],
+        let phnogram = try makeHost(.reference, scenario)
+        let canvas = try XCTUnwrap(phnogram.input as? DocumentCanvasView)
+        let phnogramRecorder = IDTextInputStateRecorder(host: phnogram)
+        defer { phnogramRecorder.detach() }
+        XCTAssertEqual(phnogramRecorder.capturePhase("p").state["typingInlineTraits"] as? [String], [],
                        "the field must be SERVED at a caret, not declined")
         canvas.toggleBold()
-        XCTAssertEqual(telegramRecorder.capturePhase("p").state["typingInlineTraits"] as? [String], [],
+        XCTAssertEqual(phnogramRecorder.capturePhase("p").state["typingInlineTraits"] as? [String], [],
                        "the editor has no pending caret format — a real divergence, reported not hidden")
 
-        TelegramDifferentialInputFactory.uninstall()
+        PhnogramDifferentialInputFactory.uninstall()
         let stock = try makeHost(.stock, scenario)
         let textView = try XCTUnwrap(stock.input as? UITextView)
         let stockRecorder = IDTextInputStateRecorder(host: stock)
@@ -421,17 +421,17 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
             transactions: [DifferentialCorpus.checkpoint("baseline")])
 
         var editors: [RichTextEditorView] = []
-        IDTextInputTestHost.id_setTelegramInputFactory { _, _, _ in
-            let editor = RichTextEditorView(frame: TelegramDifferentialInputFactory.editorFrame)
+        IDTextInputTestHost.id_setPhnogramInputFactory { _, _, _ in
+            let editor = RichTextEditorView(frame: PhnogramDifferentialInputFactory.editorFrame)
             editor.document = Document(blocks: [
                 .paragraph(ParagraphBlock(id: BlockID.generate(), runs: [TextRun(text: "AB")])),
                 .paragraph(ParagraphBlock(id: BlockID.generate(), runs: [TextRun(text: "CD")])),
             ])
-            editor.update(size: TelegramDifferentialInputFactory.editorFrame.size, insets: .zero,
-                          contentMargins: TelegramDifferentialInputFactory.textInsets)
+            editor.update(size: PhnogramDifferentialInputFactory.editorFrame.size, insets: .zero,
+                          contentMargins: PhnogramDifferentialInputFactory.textInsets)
             editors.append(editor)
             // Deliberately wrong: one character short of the canonical text.
-            return IDTelegramInputHandle(input: editor.canvas, ownerView: editor,
+            return IDPhnogramInputHandle(input: editor.canvas, ownerView: editor,
                                          attributedTextProjection: { _ in NSAttributedString(string: "AB\nC") },
                                          blockTexts: nil, typingAttributes: nil)
         }
@@ -446,7 +446,7 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
                        "canonical comes from the input itself and is unaffected")
         XCTAssertNil(snapshot.state["inlineRuns"], "a misaligned projection must not produce runs")
         XCTAssertNil(snapshot.state["typingInlineTraits"])
-        let declines = try XCTUnwrap(snapshot.state[IDTelegramSnapshotDeclinesKey] as? [String: String])
+        let declines = try XCTUnwrap(snapshot.state[IDPhnogramSnapshotDeclinesKey] as? [String: String])
         XCTAssertNotNil(declines["inlineRuns"])
         XCTAssertTrue(declines["inlineRuns"]?.contains("projection") == true, "\(declines)")
     }
@@ -486,18 +486,18 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
     }
 
     /// `storageMutationTrace` is declined structurally, not by convention: the projection cannot post
-    /// `NSTextStorageDidProcessEditingNotification`, so a trace assembled for a Telegram host would
+    /// `NSTextStorageDidProcessEditingNotification`, so a trace assembled for a Phnogram host would
     /// describe when the RECORDER sampled rather than when the editor edited.
-    func test_storageMutationTraceIsServedForStockAndDeclinedForTelegram() throws {
+    func test_storageMutationTraceIsServedForStockAndDeclinedForPhnogram() throws {
         let scenario = try DifferentialCorpus.firstScenario(inFile: "ime-ios26.5-v1")
-        let telegram = try makeHost(.reference, scenario)
-        let telegramRecorder = IDTextInputStateRecorder(host: telegram)
-        defer { telegramRecorder.detach() }
-        XCTAssertTrue(telegram.input.becomeFirstResponder())
-        telegram.input.insertText("Z")
-        XCTAssertNil(telegramRecorder.capturePhase("typed").state["storageMutationTrace"])
+        let phnogram = try makeHost(.reference, scenario)
+        let phnogramRecorder = IDTextInputStateRecorder(host: phnogram)
+        defer { phnogramRecorder.detach() }
+        XCTAssertTrue(phnogram.input.becomeFirstResponder())
+        phnogram.input.insertText("Z")
+        XCTAssertNil(phnogramRecorder.capturePhase("typed").state["storageMutationTrace"])
 
-        TelegramDifferentialInputFactory.uninstall()
+        PhnogramDifferentialInputFactory.uninstall()
         let stock = try makeHost(.stock, scenario)
         let stockRecorder = IDTextInputStateRecorder(host: stock)
         defer { stockRecorder.detach() }
@@ -510,7 +510,7 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
     /// `traits` is declined because three of the ten `UITextInputTraits` members do not exist on the
     /// editor, so the ten-key census the contract compares cannot be formed at all. What CAN be read
     /// is published under a diagnostic name, so the decline costs no measurement.
-    func test_traitsIsDeclinedForTelegramButTheReadableSubsetIsStillPublished() throws {
+    func test_traitsIsDeclinedForPhnogramButTheReadableSubsetIsStillPublished() throws {
         let scenario = try DifferentialCorpus.firstScenario(inFile: "autocorrection-ios26.5-v1")
         let host = try makeHost(.reference, scenario)
         let recorder = IDTextInputStateRecorder(host: host)
@@ -518,7 +518,7 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
         let state = recorder.capturePhase("baseline").state
 
         XCTAssertNil(state["traits"])
-        let readable = try XCTUnwrap(state["telegramReadableTraits"] as? [String: Int])
+        let readable = try XCTUnwrap(state["phnogramReadableTraits"] as? [String: Int])
         XCTAssertEqual(Set(readable.keys), Set([
             "autocorrectionType", "spellCheckingType", "smartQuotesType",
             "smartDashesType", "smartInsertDeleteType", "inlinePredictionType",
@@ -527,7 +527,7 @@ final class TelegramDifferentialRecorderTests: XCTestCase {
             // — everywhere else.
             "autocapitalizationType",
         ]), "the seven the canvas implements; the census changed: \(readable.keys.sorted())")
-        let unapplied = try XCTUnwrap(state["telegramUnappliedTraits"] as? [String: String])
+        let unapplied = try XCTUnwrap(state["phnogramUnappliedTraits"] as? [String: String])
         XCTAssertFalse(unapplied.isEmpty, "the host's construction-time census must travel with the snapshot")
     }
 

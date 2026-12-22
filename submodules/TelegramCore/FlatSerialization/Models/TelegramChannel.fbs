@@ -12,39 +12,39 @@ include "StarsAmount.fbs";
 
 namespace TelegramCore;
 
-table TelegramChannelInfo_Broadcast {
+table PhnogramChannelInfo_Broadcast {
     flags:int32 (id: 0);
 }
 
-table TelegramChannelInfo_Group {
+table PhnogramChannelInfo_Group {
     flags:int32 (id: 0);
 }
 
-union TelegramChannelInfo_Value {
-    TelegramChannelInfo_Broadcast,
-    TelegramChannelInfo_Group
+union PhnogramChannelInfo_Value {
+    PhnogramChannelInfo_Broadcast,
+    PhnogramChannelInfo_Group
 }
 
-table TelegramChannelInfo {
-    value:TelegramChannelInfo_Value (id: 1, required);
+table PhnogramChannelInfo {
+    value:PhnogramChannelInfo_Value (id: 1, required);
 }
 
-table TelegramChannel {
+table PhnogramChannel {
     id:PeerId (id: 0, required);
-    accessHash:TelegramPeerAccessHash (id: 1);
+    accessHash:PhnogramPeerAccessHash (id: 1);
     title:string (id: 2, required);
     username:string (id: 3);
-    photo:[TelegramMediaImageRepresentation] (id: 4);
+    photo:[PhnogramMediaImageRepresentation] (id: 4);
     creationDate:int32 (id: 5);
     version:int32 (id: 6);
     participationStatus:int32 (id: 7);
-    info:TelegramChannelInfo (id: 8, required);
+    info:PhnogramChannelInfo (id: 8, required);
     flags:int32 (id: 9);
     restrictionInfo:PeerAccessRestrictionInfo (id: 10);
-    adminRights:TelegramChatAdminRights (id: 11);
-    bannedRights:TelegramChatBannedRights (id: 12);
-    defaultBannedRights:TelegramChatBannedRights (id: 13);
-    usernames:[TelegramPeerUsername] (id: 14);
+    adminRights:PhnogramChatAdminRights (id: 11);
+    bannedRights:PhnogramChatBannedRights (id: 12);
+    defaultBannedRights:PhnogramChatBannedRights (id: 13);
+    usernames:[PhnogramPeerUsername] (id: 14);
     storiesHidden:OptionalBool (id: 15);
     nameColor:PeerNameColor (id: 16);
     backgroundEmojiId:int64 (id: 17);
@@ -60,4 +60,4 @@ table TelegramChannel {
     linkedCommunityId:PeerId (id: 27);
 }
 
-root_type TelegramChannel;
+root_type PhnogramChannel;

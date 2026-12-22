@@ -1,7 +1,7 @@
 namespace TelegramCore;
 
-table TelegramChatAdminRights {
+table PhnogramChatAdminRights {
     rights:int32 (id: 0);
 }
 
-root_type TelegramChatAdminRights;
+root_type PhnogramChatAdminRights;

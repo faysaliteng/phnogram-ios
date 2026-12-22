@@ -493,7 +493,7 @@ private final class ChatMessagePollOptionNode: ASDisplayNode {
     private var currentRecentVoterPeerIds: [EnginePeer.Id] = []
     private var fetchDisposable = MetaDisposable()
     
-    var option: TelegramMediaPollOption?
+    var option: PhnogramMediaPollOption?
     var forceSelected: Bool?
     private(set) var currentResult: ChatMessagePollOptionResult?
     private(set) var currentSelection: ChatMessagePollOptionSelection?
@@ -847,7 +847,7 @@ private final class ChatMessagePollOptionNode: ASDisplayNode {
         })
     }
 
-    static func asyncLayout(_ maybeNode: ChatMessagePollOptionNode?) -> (_ context: AccountContext, _ presentationData: ChatPresentationData, _ presentationContext: ChatPresentationContext, _ message: EngineRawMessage, _ poll: TelegramMediaPoll, _ option: TelegramMediaPollOption, _ translation: TranslationMessageAttribute.Additional?, _ optionResult: ChatMessagePollOptionResult?, _ forceSelected: Bool?, _ hasAnyMedia: Bool, _ constrainedWidth: CGFloat) -> (minimumWidth: CGFloat, layout: ((CGFloat) -> (CGSize, (Bool, Bool, Bool) -> ChatMessagePollOptionNode))) {
+    static func asyncLayout(_ maybeNode: ChatMessagePollOptionNode?) -> (_ context: AccountContext, _ presentationData: ChatPresentationData, _ presentationContext: ChatPresentationContext, _ message: EngineRawMessage, _ poll: PhnogramMediaPoll, _ option: PhnogramMediaPollOption, _ translation: TranslationMessageAttribute.Additional?, _ optionResult: ChatMessagePollOptionResult?, _ forceSelected: Bool?, _ hasAnyMedia: Bool, _ constrainedWidth: CGFloat) -> (minimumWidth: CGFloat, layout: ((CGFloat) -> (CGSize, (Bool, Bool, Bool) -> ChatMessagePollOptionNode))) {
         let makeTitleLayout = TextNodeWithEntities.asyncLayout(maybeNode?.titleNode)
         let currentResult = maybeNode?.currentResult
         let currentSelection = maybeNode?.currentSelection
@@ -1196,7 +1196,7 @@ private final class ChatMessagePollOptionNode: ASDisplayNode {
                     }
 
                     var isSticker = false
-                    if let media, var mediaFrame, let file = media as? TelegramMediaFile, file.isSticker || file.isCustomEmoji {
+                    if let media, var mediaFrame, let file = media as? PhnogramMediaFile, file.isSticker || file.isCustomEmoji {
                         isSticker = true
                         
                         if let dimensions = file.dimensions {
@@ -1261,17 +1261,17 @@ private final class ChatMessagePollOptionNode: ASDisplayNode {
                         var isVideo = false
                         var mediaWebpageIconTintColor: UIColor?
                         var mediaWebpageHasImageThumbnail = false
-                        if let image = media as? TelegramMediaImage, let largest = largestImageRepresentation(image.representations) {
+                        if let image = media as? PhnogramMediaImage, let largest = largestImageRepresentation(image.representations) {
                             imageSize = largest.dimensions.cgSize.aspectFilled(ChatMessagePollOptionNode.mediaSize)
-                            if mediaUpdated, let photoReference = mediaReference.concrete(TelegramMediaImage.self) {
+                            if mediaUpdated, let photoReference = mediaReference.concrete(PhnogramMediaImage.self) {
                                 mediaNode.setSignal(chatMessagePhoto(postbox: context.account.postbox, userLocation: .peer(message.id.peerId), photoReference: photoReference))
                                 updatedFetchSignal = messageMediaImageInteractiveFetched(context: context, message: message, image: image, resource: largest.resource, storeToDownloadsPeerId: nil)
                             }
-                        } else if let file = media as? TelegramMediaFile {
+                        } else if let file = media as? PhnogramMediaFile {
                             if let dimensions = file.dimensions {
                                 imageSize = dimensions.cgSize.aspectFilled(ChatMessagePollOptionNode.mediaSize)
                             }
-                            if let fileReference = mediaReference.concrete(TelegramMediaFile.self), mediaUpdated {
+                            if let fileReference = mediaReference.concrete(PhnogramMediaFile.self), mediaUpdated {
                                 if file.mimeType.hasPrefix("image/") {
                                     mediaNode.setSignal(instantPageImageFile(account: context.account, userLocation: .peer(message.id.peerId), fileReference: fileReference, fetched: true))
                                 } else {
@@ -1279,7 +1279,7 @@ private final class ChatMessagePollOptionNode: ASDisplayNode {
                                 }
                             }
                             isVideo = file.isVideo
-                        } else if let webpage = media as? TelegramMediaWebpage {
+                        } else if let webpage = media as? PhnogramMediaWebpage {
                             let webpageReference = WebpageReference(webpage)
                             if case let .Loaded(content) = webpage.content, let image = content.image {
                                 if let largest = largestImageRepresentation(image.representations) {
@@ -1323,7 +1323,7 @@ private final class ChatMessagePollOptionNode: ASDisplayNode {
                                 }
                                 mediaWebpageIconTintColor = mediaAccentColor
                             }
-                        } else if let map = media as? TelegramMediaMap {
+                        } else if let map = media as? PhnogramMediaMap {
                             if mediaUpdated {
                                 let resource = MapSnapshotMediaResource(latitude: map.latitude, longitude: map.longitude, width: Int32(ChatMessagePollOptionNode.mediaSize.width), height: Int32(ChatMessagePollOptionNode.mediaSize.height))
                                 mediaNode.setSignal(chatMapSnapshotImage(engine: context.engine, resource: resource))
@@ -1951,7 +1951,7 @@ private final class ChatMessagePollAddOptionNode: ASDisplayNode {
         }
         
         var isSticker = false
-        if let attachment = self.currentAttachment, let file = attachment.media?.media as? TelegramMediaFile, (file.isSticker || file.isCustomEmoji), let context = self.currentContext, let theme = self.currentTheme {
+        if let attachment = self.currentAttachment, let file = attachment.media?.media as? PhnogramMediaFile, (file.isSticker || file.isCustomEmoji), let context = self.currentContext, let theme = self.currentTheme {
             isSticker = true
             let animationLayer: InlineStickerItemLayer
             if let current = self.animationLayer {
@@ -2015,13 +2015,13 @@ private final class ChatMessagePollAddOptionNode: ASDisplayNode {
             var isVideo = false
             var webpageIconTintColor: UIColor?
             var webpageHasImageThumbnail = false
-            if let image = media.media as? TelegramMediaImage, let largest = largestImageRepresentation(image.representations), let photoReference = media.concrete(TelegramMediaImage.self) {
+            if let image = media.media as? PhnogramMediaImage, let largest = largestImageRepresentation(image.representations), let photoReference = media.concrete(PhnogramMediaImage.self) {
                 imageSize = largest.dimensions.cgSize.aspectFilled(imageNodeSize)
                 if updateMedia {
                     imageNode.setSignal(chatMessagePhoto(postbox: context.account.postbox, userLocation: .other, photoReference: photoReference))
                 }
                 self.appliedWebpagePlaceholderColor = nil
-            } else if let file = media.media as? TelegramMediaFile, let fileReference = media.concrete(TelegramMediaFile.self) {
+            } else if let file = media.media as? PhnogramMediaFile, let fileReference = media.concrete(PhnogramMediaFile.self) {
                 if let dimensions = file.dimensions {
                     imageSize = dimensions.cgSize.aspectFilled(imageNodeSize)
                 }
@@ -2036,7 +2036,7 @@ private final class ChatMessagePollAddOptionNode: ASDisplayNode {
                     isVideo = true
                 }
                 self.appliedWebpagePlaceholderColor = nil
-            } else if let webpage = media.media as? TelegramMediaWebpage {
+            } else if let webpage = media.media as? PhnogramMediaWebpage {
                 let webpageReference = WebpageReference(webpage)
                 if case let .Loaded(content) = webpage.content, let image = content.image {
                     if let largest = largestImageRepresentation(image.representations) {
@@ -2070,7 +2070,7 @@ private final class ChatMessagePollAddOptionNode: ASDisplayNode {
                     }
                     webpageIconTintColor = mediaAccentColor
                 }
-            } else if let map = media.media as? TelegramMediaMap {
+            } else if let map = media.media as? PhnogramMediaMap {
                 imageSize = imageNodeSize
                 if updateMedia {
                     let resource = MapSnapshotMediaResource(latitude: map.latitude, longitude: map.longitude, width: Int32(imageSize.width), height: Int32(imageSize.height))
@@ -2208,10 +2208,10 @@ public class ChatMessagePollBubbleContentNode: ChatMessageBubbleContentNode {
         }
         
         var requiresUpload: Bool {
-            if let image = self.media.media as? TelegramMediaImage, let largest = largestImageRepresentation(image.representations), !(largest.resource is CloudPhotoSizeMediaResource) {
+            if let image = self.media.media as? PhnogramMediaImage, let largest = largestImageRepresentation(image.representations), !(largest.resource is CloudPhotoSizeMediaResource) {
                 return true
             }
-            if let file = self.media.media as? TelegramMediaFile, !(file.resource is CloudDocumentMediaResource) {
+            if let file = self.media.media as? PhnogramMediaFile, !(file.resource is CloudDocumentMediaResource) {
                 return true
             }
             return false
@@ -2236,7 +2236,7 @@ public class ChatMessagePollBubbleContentNode: ChatMessageBubbleContentNode {
     private var shimmeringNodes: [ShimmeringLinkNode] = []
     private let temporaryHiddenMediaDisposable = MetaDisposable()
 
-    private var poll: TelegramMediaPoll?
+    private var poll: PhnogramMediaPoll?
     private var currentNewOptionText = NSAttributedString()
     private var currentNewOptionMedia: AttachedMedia?
     private var pendingNewOptionSubmissionText: String?
@@ -2517,7 +2517,7 @@ public class ChatMessagePollBubbleContentNode: ChatMessageBubbleContentNode {
         }
         media.progress = 0.0
         
-        if let image = media.media.media as? TelegramMediaImage, let largest = largestImageRepresentation(image.representations) {
+        if let image = media.media.media as? PhnogramMediaImage, let largest = largestImageRepresentation(image.representations) {
             media.uploadDisposable = (standaloneUploadedImage(
                 postbox: item.context.account.postbox,
                 network: item.context.account.network,
@@ -2535,7 +2535,7 @@ public class ChatMessagePollBubbleContentNode: ChatMessageBubbleContentNode {
                     media.progress = CGFloat(progress)
                 case let .result(result):
                     if case let .media(resultMedia) = result {
-                        if let resultImage = resultMedia.media as? TelegramMediaImage, let resultLargest = largestImageRepresentation(resultImage.representations) {
+                        if let resultImage = resultMedia.media as? PhnogramMediaImage, let resultLargest = largestImageRepresentation(resultImage.representations) {
                             item.context.engine.resources.moveResourceData(from: EngineMediaResource.Id(largest.resource.id), to: EngineMediaResource.Id(resultLargest.resource.id), synchronous: true)
                         }
                         media.media = resultMedia
@@ -2547,7 +2547,7 @@ public class ChatMessagePollBubbleContentNode: ChatMessageBubbleContentNode {
                 self.requestNewOptionLayoutUpdate()
                 self.updateSelection()
             })
-        } else if let file = media.media.media as? TelegramMediaFile {
+        } else if let file = media.media.media as? PhnogramMediaFile {
             media.uploadDisposable = (standaloneUploadedFile(
                 postbox: item.context.account.postbox,
                 network: item.context.account.network,
@@ -2568,7 +2568,7 @@ public class ChatMessagePollBubbleContentNode: ChatMessageBubbleContentNode {
                     media.progress = CGFloat(progress)
                 case let .result(result):
                     if case let .media(resultMedia) = result {
-                        if let resultFile = resultMedia.media as? TelegramMediaFile {
+                        if let resultFile = resultMedia.media as? PhnogramMediaFile {
                             item.context.engine.resources.moveResourceData(from: EngineMediaResource.Id(file.resource.id), to: EngineMediaResource.Id(resultFile.resource.id), synchronous: true)
                         }
                         media.media = resultMedia
@@ -2644,19 +2644,19 @@ public class ChatMessagePollBubbleContentNode: ChatMessageBubbleContentNode {
         let statusLayout = self.statusNode.asyncLayout()
         let makeAddOptionLayout = ChatMessagePollAddOptionNode.asyncLayout(self.addOptionNode)
 
-        var previousPoll: TelegramMediaPoll?
+        var previousPoll: PhnogramMediaPoll?
         let currentNewOptionText = self.currentNewOptionText
         let currentNewOptionAttachment = ChatMessagePollAddOptionNode.Attachment(media: self.currentNewOptionMedia?.media, progress: self.currentNewOptionMedia?.progress)
         let pendingNewOptionSubmissionText = self.pendingNewOptionSubmissionText
         if let item = self.item {
             for media in item.message.media {
-                if let media = media as? TelegramMediaPoll {
+                if let media = media as? PhnogramMediaPoll {
                     previousPoll = media
                 }
             }
         }
 
-        var previousOptionNodeLayouts: [Data: (_ contet: AccountContext, _ presentationData: ChatPresentationData, _ presentationContext: ChatPresentationContext, _ message: EngineRawMessage, _ poll: TelegramMediaPoll, _ option: TelegramMediaPollOption, _ translation: TranslationMessageAttribute.Additional?, _ optionResult: ChatMessagePollOptionResult?, _ forceSelected: Bool?, _ hasAnyMedia: Bool, _ constrainedWidth: CGFloat) -> (minimumWidth: CGFloat, layout: ((CGFloat) -> (CGSize, (Bool, Bool, Bool) -> ChatMessagePollOptionNode)))] = [:]
+        var previousOptionNodeLayouts: [Data: (_ contet: AccountContext, _ presentationData: ChatPresentationData, _ presentationContext: ChatPresentationContext, _ message: EngineRawMessage, _ poll: PhnogramMediaPoll, _ option: PhnogramMediaPollOption, _ translation: TranslationMessageAttribute.Additional?, _ optionResult: ChatMessagePollOptionResult?, _ forceSelected: Bool?, _ hasAnyMedia: Bool, _ constrainedWidth: CGFloat) -> (minimumWidth: CGFloat, layout: ((CGFloat) -> (CGSize, (Bool, Bool, Bool) -> ChatMessagePollOptionNode)))] = [:]
         for optionNode in self.optionNodes {
             if let option = optionNode.option {
                 previousOptionNodeLayouts[option.opaqueIdentifier] = ChatMessagePollOptionNode.asyncLayout(optionNode)
@@ -2673,7 +2673,7 @@ public class ChatMessagePollBubbleContentNode: ChatMessageBubbleContentNode {
                 
                 let incoming = item.message.effectivelyIncoming(item.context.account.peerId)
                 var isBotChat: Bool = false
-                if let peer = item.message.peers[item.message.id.peerId] as? TelegramUser, peer.botInfo != nil {
+                if let peer = item.message.peers[item.message.id.peerId] as? PhnogramUser, peer.botInfo != nil {
                     isBotChat = true
                 }
                 
@@ -2699,7 +2699,7 @@ public class ChatMessagePollBubbleContentNode: ChatMessageBubbleContentNode {
                     } else if let attribute = attribute as? ViewCountMessageAttribute {
                         viewCount = attribute.count
                     } else if let attribute = attribute as? ReplyThreadMessageAttribute, case .peer = item.chatLocation {
-                        if let channel = item.message.peers[item.message.id.peerId] as? TelegramChannel, case .group = channel.info {
+                        if let channel = item.message.peers[item.message.id.peerId] as? PhnogramChannel, case .group = channel.info {
                             dateReplies = Int(attribute.count)
                         }
                     } else if let attribute = attribute as? PaidStarsMessageAttribute, item.message.id.peerId.namespace == Namespaces.Peer.CloudChannel {
@@ -2772,9 +2772,9 @@ public class ChatMessagePollBubbleContentNode: ChatMessageBubbleContentNode {
                     ))
                 }
                 
-                var poll: TelegramMediaPoll?
+                var poll: PhnogramMediaPoll?
                 for media in item.message.media {
-                    if let media = media as? TelegramMediaPoll {
+                    if let media = media as? PhnogramMediaPoll {
                         poll = media
                         break
                     }
@@ -2936,7 +2936,7 @@ public class ChatMessagePollBubbleContentNode: ChatMessageBubbleContentNode {
                 
                 var pollOptionsFinalizeLayouts: [(hasResult: Bool, layout: (CGFloat) -> (CGSize, (Bool, Bool, Bool) -> ChatMessagePollOptionNode))] = []
                 var addOptionFinalizeLayout: ((CGFloat) -> (CGSize, (Bool, Bool) -> ChatMessagePollAddOptionNode))?
-                var orderedPollOptions: [(Int, TelegramMediaPollOption)] = []
+                var orderedPollOptions: [(Int, PhnogramMediaPollOption)] = []
                 
                 var isRestricted = false
                 if let poll = poll {
@@ -2951,7 +2951,7 @@ public class ChatMessagePollBubbleContentNode: ChatMessageBubbleContentNode {
                     var optionVoterCount: [Int: Int32] = [:]
                     var maxOptionVoterCount: Int32 = 0
                     var totalVoterCount: Int32 = 0
-                    let voters: [TelegramMediaPollOptionVoters]?
+                    let voters: [PhnogramMediaPollOptionVoters]?
                     if isClosed {
                         voters = poll.results.voters ?? []
                     } else {
@@ -2990,7 +2990,7 @@ public class ChatMessagePollBubbleContentNode: ChatMessageBubbleContentNode {
                     let hasAnyOptionMedia = orderedPollOptions.contains(where: { $0.1.media != nil })
                     
                     for (i, option) in orderedPollOptions {
-                        let makeLayout: (_ context: AccountContext, _ presentationData: ChatPresentationData, _ presentationContext: ChatPresentationContext, _ message: EngineRawMessage, _ poll: TelegramMediaPoll, _ option: TelegramMediaPollOption, _ translation: TranslationMessageAttribute.Additional?, _ optionResult: ChatMessagePollOptionResult?, _ forceSelected: Bool?, _ hasAnyMedia: Bool, _ constrainedWidth: CGFloat) -> (minimumWidth: CGFloat, layout: ((CGFloat) -> (CGSize, (Bool, Bool, Bool) -> ChatMessagePollOptionNode)))
+                        let makeLayout: (_ context: AccountContext, _ presentationData: ChatPresentationData, _ presentationContext: ChatPresentationContext, _ message: EngineRawMessage, _ poll: PhnogramMediaPoll, _ option: PhnogramMediaPollOption, _ translation: TranslationMessageAttribute.Additional?, _ optionResult: ChatMessagePollOptionResult?, _ forceSelected: Bool?, _ hasAnyMedia: Bool, _ constrainedWidth: CGFloat) -> (minimumWidth: CGFloat, layout: ((CGFloat) -> (CGSize, (Bool, Bool, Bool) -> ChatMessagePollOptionNode)))
                         if let previous = previousOptionNodeLayouts[option.opaqueIdentifier] {
                             makeLayout = previous
                         } else {
@@ -3549,7 +3549,7 @@ public class ChatMessagePollBubbleContentNode: ChatMessageBubbleContentNode {
         }
 
         var isBotChat: Bool = false
-        if let peer = item.message.peers[item.message.id.peerId] as? TelegramUser, peer.botInfo != nil {
+        if let peer = item.message.peers[item.message.id.peerId] as? PhnogramUser, peer.botInfo != nil {
             isBotChat = true
         }
 
@@ -3683,26 +3683,26 @@ public class ChatMessagePollBubbleContentNode: ChatMessageBubbleContentNode {
     override public func tapActionAtPoint(_ point: CGPoint, gesture: TapLongTapOrDoubleTapGesture, isEstimating: Bool) -> ChatMessageBubbleContentTapAction {
         let textNodeFrame = self.textNode.textNode.frame
         if let (index, attributes) = self.textNode.textNode.attributesAtPoint(CGPoint(x: point.x - textNodeFrame.minX, y: point.y - textNodeFrame.minY)) {
-            if let url = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] as? String {
+            if let url = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? String {
                 var concealed = true
-                if let (attributeText, fullText) = self.textNode.textNode.attributeSubstring(name: TelegramTextAttributes.URL, index: index) {
+                if let (attributeText, fullText) = self.textNode.textNode.attributeSubstring(name: PhnogramTextAttributes.URL, index: index) {
                     concealed = !doesUrlMatchText(url: url, text: attributeText, fullText: fullText)
                 }
                 return ChatMessageBubbleContentTapAction(content: .url(ChatMessageBubbleContentTapAction.Url(url: url, concealed: concealed)))
-            } else if let peerMention = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerMention)] as? TelegramPeerMention {
+            } else if let peerMention = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerMention)] as? PhnogramPeerMention {
                 return ChatMessageBubbleContentTapAction(content: .peerMention(peerId: peerMention.peerId, mention: peerMention.mention, openProfile: false))
-            } else if let peerName = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerTextMention)] as? String {
+            } else if let peerName = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerTextMention)] as? String {
                 return ChatMessageBubbleContentTapAction(content: .textMention(peerName))
-            } else if let botCommand = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.BotCommand)] as? String {
+            } else if let botCommand = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.BotCommand)] as? String {
                 return ChatMessageBubbleContentTapAction(content: .botCommand(botCommand))
-            } else if let hashtag = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.Hashtag)] as? TelegramHashtag {
+            } else if let hashtag = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.Hashtag)] as? PhnogramHashtag {
                 return ChatMessageBubbleContentTapAction(content: .hashtag(hashtag.peerName, hashtag.hashtag))
             } else {
                 return ChatMessageBubbleContentTapAction(content: .none)
             }
         } else {
             var isBotChat: Bool = false
-            if let item = self.item, let peer = item.message.peers[item.message.id.peerId] as? TelegramUser, peer.botInfo != nil {
+            if let item = self.item, let peer = item.message.peers[item.message.id.peerId] as? PhnogramUser, peer.botInfo != nil {
                 isBotChat = true
             }
 
@@ -3715,7 +3715,7 @@ public class ChatMessagePollBubbleContentNode: ChatMessageBubbleContentNode {
                     if let mediaFrame = optionNode.mediaFrame {
                         let absoluteMediaFrame = mediaFrame.offsetBy(dx: optionNode.frame.minX, dy: optionNode.frame.minY)
                         if absoluteMediaFrame.contains(point), let option = optionNode.option, let media = option.media {
-                            if case .longTap = gesture, let webpage = media as? TelegramMediaWebpage, let url = webpage.content.url {
+                            if case .longTap = gesture, let webpage = media as? PhnogramMediaWebpage, let url = webpage.content.url {
                                 return ChatMessageBubbleContentTapAction(content: .url(ChatMessageBubbleContentTapAction.Url(url: url, concealed: true)), rects: [absoluteMediaFrame])
                             } else if case .tap = gesture {
                                 return ChatMessageBubbleContentTapAction(content: .custom({ [weak self] in
@@ -3998,8 +3998,8 @@ private class DeadlineTimerNode: ASDisplayNode {
     }
 }
 
-private func resolvedOptionOrder(for item: ChatMessageBubbleContentItem) -> [(Int, TelegramMediaPollOption)] {
-    guard let poll = item.message.media.first(where: { $0 is TelegramMediaPoll }) as? TelegramMediaPoll else {
+private func resolvedOptionOrder(for item: ChatMessageBubbleContentItem) -> [(Int, PhnogramMediaPollOption)] {
+    guard let poll = item.message.media.first(where: { $0 is PhnogramMediaPoll }) as? PhnogramMediaPoll else {
         return []
     }
     let defaultOrderedOptions = Array(poll.options.enumerated()).map { ($0.offset, $0.element) }

@@ -64,7 +64,7 @@ private enum VerticalListContextResultsChatInputContextPanelEntry: Equatable {
     case action(PresentationTheme, String)
     case result(Int, PresentationTheme, ChatContextResult)
     /// widget-sandbox v0.2 (v0.2 W3): a widget result, with how it draws and the height its widget last reported.
-    case widgetResult(Int, PresentationTheme, ChatContextResult, TelegramMediaWidget, ChatContextResultWidgetAppearance, CGFloat?)
+    case widgetResult(Int, PresentationTheme, ChatContextResult, PhnogramMediaWidget, ChatContextResultWidgetAppearance, CGFloat?)
     
     func withUpdatedTheme(_ theme: PresentationTheme) -> VerticalListContextResultsChatInputContextPanelEntry {
         switch self {
@@ -112,7 +112,7 @@ private enum VerticalListContextResultsChatInputContextPanelEntry: Equatable {
         }
     }
     
-    func item(engine: TelegramEngine, strings: PresentationStrings, actionSelected: @escaping () -> Void, resultSelected: @escaping (ChatContextResult, ASDisplayNode, CGRect) -> Bool, widgetHeightReported: @escaping (String, CGFloat) -> Void) -> ListViewItem {
+    func item(engine: PhnogramEngine, strings: PresentationStrings, actionSelected: @escaping () -> Void, resultSelected: @escaping (ChatContextResult, ASDisplayNode, CGRect) -> Bool, widgetHeightReported: @escaping (String, CGFloat) -> Void) -> ListViewItem {
         switch self {
             case let .action(theme, title):
                 return VerticalListContextResultsChatInputPanelButtonItem(theme: theme, title: title, pressed: actionSelected)

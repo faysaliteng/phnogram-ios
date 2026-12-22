@@ -12,7 +12,7 @@ final class ConferenceAddParticipantSelectionTests: XCTestCase {
     }
 
     private func user(_ id: Int64, isBot: Bool = false) -> EnginePeer {
-        return .user(TelegramUser(
+        return .user(PhnogramUser(
             id: self.peerId(id), accessHash: nil, firstName: "U\(id)", lastName: nil, username: nil, phone: nil, photo: [],
             botInfo: isBot ? BotUserInfo(flags: [], inlinePlaceholder: nil) : nil, restrictionInfo: nil, flags: [], emojiStatus: nil,
             usernames: [], storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil,

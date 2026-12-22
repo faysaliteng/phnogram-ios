@@ -20,16 +20,16 @@ public struct ChatMediaSendItem {
     public var renderedImage: UIImage?
     public var thumbnail: UIImage?
     public var coverImage: UIImage?
-    public var stickers: [TelegramMediaFile]
+    public var stickers: [PhnogramMediaFile]
     public var options: ChatMediaSendItemOptions
     public var fileName: String?
-    var preparedImage: TelegramMediaImage?
+    var preparedImage: PhnogramMediaImage?
     var convertedGif: ChatMediaSendConvertedGif?
     var preparedLivePhoto: ChatMediaSendPreparedLivePhoto?
     var preparedAnimatedPhoto: ChatMediaSendPreparedAnimatedPhoto?
     var rendersCameraRollStill = false
 
-    public init(uniqueId: String, source: Source, values: MediaEditorValues? = nil, renderedImage: UIImage? = nil, thumbnail: UIImage? = nil, coverImage: UIImage? = nil, stickers: [TelegramMediaFile] = [], options: ChatMediaSendItemOptions, fileName: String? = nil) {
+    public init(uniqueId: String, source: Source, values: MediaEditorValues? = nil, renderedImage: UIImage? = nil, thumbnail: UIImage? = nil, coverImage: UIImage? = nil, stickers: [PhnogramMediaFile] = [], options: ChatMediaSendItemOptions, fileName: String? = nil) {
         self.uniqueId = uniqueId
         self.source = source
         self.values = values

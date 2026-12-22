@@ -120,7 +120,7 @@
 /// attributes the composition started with (what `insertText:` over the same selection uses), then —
 /// for a composition at a CARET, where typing runs it — the host's typed-text policy. Over a SELECTION the controller attributes marked text by a rule of
 /// its own — measured, a composition over a bold selection committed plain where typing stays bold,
-/// and one over a selection ending in bold+spoiler took both where typing took neither (Telegram
+/// and one over a selection ending in bold+spoiler took both where typing took neither (Phnogram
 /// composer harness, 2026-09-24, `HarnessCompositionFormattingTests`).
 - (void)id_attributeCommittedComposition:(NSRange)committed
                         typingAttributes:(nullable NSDictionary<NSAttributedStringKey, id> *)typingAttributes
@@ -166,7 +166,7 @@
 /// same text typed with `insertText:` does. The controller inserts marked text through its own
 /// replacement, which the policy never sees, and nothing re-attributed the text when the composition
 /// ended — so a composition inside a run whose marker only the policy continues (a host's spoiler,
-/// inline code) committed OUTSIDE that run (Telegram composer harness, 2026-09-24,
+/// inline code) committed OUTSIDE that run (Phnogram composer harness, 2026-09-24,
 /// `HarnessCompositionFormattingTests`).
 - (void)unmarkText {
     if (self.typedTextAttributePolicy == nil) {

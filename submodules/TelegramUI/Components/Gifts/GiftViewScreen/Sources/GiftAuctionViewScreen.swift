@@ -349,7 +349,7 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
                         }
                         let _ = (self.context.engine.data.get(
                             EngineDataList(
-                                peerIds.map(TelegramEngine.EngineData.Item.Peer.Peer.init)
+                                peerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init)
                             )
                         )
                         |> deliverOnMainQueue).startStandalone(next: { [weak self, weak controller] peerList in
@@ -385,7 +385,7 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
 
                             controller?.present(UndoOverlayController(presentationData: presentationData, content: .forward(savedMessages: savedMessages, text: text), elevatedLayout: false, animateInAsReplacement: false, action: { [weak self, weak controller] action in
                                 if let self, savedMessages, action == .info {
-                                    let _ = (self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId))
+                                    let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId))
                                     |> deliverOnMainQueue).start(next: { [weak self, weak controller] peer in
                                         guard let peer else {
                                             return
@@ -503,7 +503,7 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
         
         let variantsButton = Child(PlainButtonComponent.self)
         let acquiredButton = Child(PlainButtonComponent.self)
-        let telegramSaleButton = Child(PlainButtonComponent.self)
+        let phnogramSaleButton = Child(PlainButtonComponent.self)
         let fragmentSaleButton = Child(PlainButtonComponent.self)
         
         let moreButtonPlayOnce = ActionSlot<Void>()
@@ -823,7 +823,7 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
             let textColor = UIColor.white
             let linkColor = UIColor.white
             let markdownAttributes = MarkdownAttributes(body: MarkdownAttributeSet(font: textFont, textColor: textColor), bold: MarkdownAttributeSet(font: boldTextFont, textColor: textColor), link: MarkdownAttributeSet(font: textFont, textColor: linkColor), linkAttribute: { contents in
-                return (TelegramTextAttributes.URL, contents)
+                return (PhnogramTextAttributes.URL, contents)
             })
             
             if state.cachedChevronImage == nil || state.cachedChevronImage?.1 !== environment.theme {
@@ -926,7 +926,7 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
                 if let listedCount = listedCount, listedCount > 0  {
                     originY += 5.0
                     
-                    let telegramSaleButton = telegramSaleButton.update(
+                    let phnogramSaleButton = phnogramSaleButton.update(
                         component: PlainButtonComponent(content: AnyComponent(
                             HStack([
                                 AnyComponentWithIdentity(id: "count", component: AnyComponent(
@@ -946,7 +946,7 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
                                     )
                                 )),
                                 AnyComponentWithIdentity(id: "text", component: AnyComponent(
-                                    MultilineTextComponent(text: .plain(NSAttributedString(string: "  \(strings.Gift_Value_ForSaleOnTelegram)", font: Font.regular(17.0), textColor: theme.actionSheet.controlAccentColor)))
+                                    MultilineTextComponent(text: .plain(NSAttributedString(string: "  \(strings.Gift_Value_ForSaleOnPhnogram)", font: Font.regular(17.0), textColor: theme.actionSheet.controlAccentColor)))
                                 )),
                                 AnyComponentWithIdentity(id: "arrow", component: AnyComponent(
                                     BundleIconComponent(name: "Chat/Context Menu/Arrow", tintColor: theme.actionSheet.controlAccentColor)
@@ -961,9 +961,9 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
                         availableSize: CGSize(width: context.availableSize.width - 64.0, height: context.availableSize.height),
                         transition: context.transition
                     )
-                    context.add(telegramSaleButton
-                        .position(CGPoint(x: context.availableSize.width / 2.0, y: originY + telegramSaleButton.size.height / 2.0)))
-                    originY += telegramSaleButton.size.height
+                    context.add(phnogramSaleButton
+                        .position(CGPoint(x: context.availableSize.width / 2.0, y: originY + phnogramSaleButton.size.height / 2.0)))
+                    originY += phnogramSaleButton.size.height
                     originY += 12.0
                     
                     hasAdditionalButtons = true

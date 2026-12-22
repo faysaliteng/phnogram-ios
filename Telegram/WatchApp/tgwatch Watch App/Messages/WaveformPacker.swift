@@ -1,6 +1,6 @@
 import Foundation
 
-/// Packs linear amplitudes (each in [0, 1]) into Telegram's 5-bit LSB-first
+/// Packs linear amplitudes (each in [0, 1]) into Phnogram's 5-bit LSB-first
 /// waveform format: exactly 32 samples → 32 × 5 = 160 bits = 20 bytes. Inverse
 /// of `unpackWaveform(_:)`. Amplitudes are bucketed by index into 32 bars (peak
 /// per bucket, matching the display-side `downsample`) and peak-normalized so

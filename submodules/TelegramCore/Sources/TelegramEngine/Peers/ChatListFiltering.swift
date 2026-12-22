@@ -510,7 +510,7 @@ extension ChatListFilter {
         guard let peer = transaction.getPeer(peerId) else {
             return nil
         }
-        if let community = peer as? TelegramCommunity, community.collapsedInDialogs != true {
+        if let community = peer as? PhnogramCommunity, community.collapsedInDialogs != true {
             return nil
         }
         return apiInputPeer(peer)
@@ -875,7 +875,7 @@ private func loadAndStorePeerChatInfos(accountPeerId: PeerId, postbox: Postbox, 
         return peers.map { peer -> Api.InputDialogPeer in
             if case let .inputPeerChannel(inputPeerChannelData) = peer {
                 let peerId = peerIdFromApiCommunityId(inputPeerChannelData.channelId)
-                if let peer = transaction.getPeer(peerId) as? TelegramCommunity, let inputChannel = apiInputChannel(peer) {
+                if let peer = transaction.getPeer(peerId) as? PhnogramCommunity, let inputChannel = apiInputChannel(peer) {
                     return .inputDialogPeerCommunity(.init(community: inputChannel))
                 }
             }
@@ -921,8 +921,8 @@ private func loadAndStorePeerChatInfos(accountPeerId: PeerId, postbox: Postbox, 
                         var isExcludedFromChatList = false
                         for chat in chats {
                             if chat.peerId == peerId {
-                                if let groupOrChannel = parseTelegramGroupOrChannel(chat: chat) {
-                                    if let group = groupOrChannel as? TelegramGroup {
+                                if let groupOrChannel = parsePhnogramGroupOrChannel(chat: chat) {
+                                    if let group = groupOrChannel as? PhnogramGroup {
                                         if group.flags.contains(.deactivated) {
                                             isExcludedFromChatList = true
                                         } else {
@@ -933,7 +933,7 @@ private func loadAndStorePeerChatInfos(accountPeerId: PeerId, postbox: Postbox, 
                                                 isExcludedFromChatList = true
                                             }
                                         }
-                                    } else if let channel = groupOrChannel as? TelegramChannel {
+                                    } else if let channel = groupOrChannel as? PhnogramChannel {
                                         switch channel.participationStatus {
                                         case .member:
                                             break
@@ -963,7 +963,7 @@ private func loadAndStorePeerChatInfos(accountPeerId: PeerId, postbox: Postbox, 
                             transaction.updatePeerChatListInclusion(peerId, inclusion: .ifHasMessagesOrOneOf(groupId: groupId, pinningIndex: currentPinningIndex, minTimestamp: currentMinTimestamp))
                         }
                         
-                        notificationSettings[peer.peerId] = TelegramPeerNotificationSettings(apiSettings: notifySettings)
+                        notificationSettings[peer.peerId] = PhnogramPeerNotificationSettings(apiSettings: notifySettings)
                         
                         ttlPeriods[peer.peerId] = .known(ttlPeriod.flatMap(CachedPeerAutoremoveTimeout.Value.init(peerValue:)))
                         
@@ -984,7 +984,7 @@ private func loadAndStorePeerChatInfos(accountPeerId: PeerId, postbox: Postbox, 
                         }
                     case let .dialogCommunity(dialogCommunityData):
                         let peerId = peerIdFromApiCommunityId(dialogCommunityData.communityId)
-                        notificationSettings[peerId] = TelegramPeerNotificationSettings(apiSettings: dialogCommunityData.notifySettings)
+                        notificationSettings[peerId] = PhnogramPeerNotificationSettings(apiSettings: dialogCommunityData.notifySettings)
                     case .dialogFolder:
                         assertionFailure()
                         break

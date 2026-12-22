@@ -48,7 +48,7 @@ final class MtProtoKitTcpCounter: NSObject, MTTcpConnectionInterface {
 }
 
 /// D1, D3 and D8 of the B2 batch: with the Rust engine active, MTContext's permanent keys, its logout check
-/// and its authorization transfers go over the engine, so over HTTP or Telegram Web when TCP is blocked.
+/// and its authorization transfers go over the engine, so over HTTP or Phnogram Web when TCP is blocked.
 extension RustEngineEndToEndTests {
     private func restartServer(_ arguments: [String]) throws {
         guard let binary = TestServerProcess.binaryPath() else {
@@ -114,7 +114,7 @@ extension RustEngineEndToEndTests {
 
     // MARK: D1 — permanent keys over the engine
 
-    /// R3-A: a fresh login on a network where TCP to Telegram gets no answer and plain HTTP works. The
+    /// R3-A: a fresh login on a network where TCP to Phnogram gets no answer and plain HTTP works. The
     /// engine makes the permanent key over HTTP, MtProtoKit opens no connection, and the first call is done
     /// within seconds.
     func testR3A_AFreshLoginCompletesOverHttpWhenTcpIsBlocked() {
@@ -140,8 +140,8 @@ extension RustEngineEndToEndTests {
         XCTAssertEqual(tcp.with { $0 }, 0, "MtProtoKit opened no TCP connection")
     }
 
-    /// The same with TCP and plain HTTP dead: the key is made over Telegram Web's WebSocket.
-    func testAFreshLoginCompletesOverTelegramWebWhenTcpAndHttpAreBlocked() throws {
+    /// The same with TCP and plain HTTP dead: the key is made over Phnogram Web's WebSocket.
+    func testAFreshLoginCompletesOverPhnogramWebWhenTcpAndHttpAreBlocked() throws {
         guard #available(macOS 10.14, *), let front = self.server.webFront, let blackhole = self.server.blackhole else {
             throw XCTSkip("needs macOS 10.14 and the test server's web front")
         }
@@ -602,10 +602,10 @@ extension RustEngineEndToEndTests {
         XCTAssertGreaterThanOrEqual(self.server.hiddenKeyRejections(), 2, "the validation's two -404s, the second on a fresh connection")
     }
 
-    /// The true positive over Telegram Web only (TCP blackholed, no plain HTTP): a home key the server
+    /// The true positive over Phnogram Web only (TCP blackholed, no plain HTTP): a home key the server
     /// forgot. The engine's refusals, the check's refusal and the call under the key itself (-404 over the
     /// WebSocket) all go over WSS: exactly one logout.
-    func testAnUnknownHomeKeyStillLogsOutOverTelegramWebOnly() throws {
+    func testAnUnknownHomeKeyStillLogsOutOverPhnogramWebOnly() throws {
         guard #available(macOS 10.14, *), let front = self.server.webFront, let blackhole = self.server.blackhole else {
             throw XCTSkip("needs macOS 10.14 and the test server's web front")
         }

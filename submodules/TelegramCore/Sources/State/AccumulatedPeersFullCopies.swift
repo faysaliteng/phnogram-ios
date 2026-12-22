@@ -7,7 +7,7 @@ extension AccumulatedPeers {
     /// 2026-10-15): `other`'s copy of a peer wins, except that a min copy never replaces a full copy of the
     /// same peer. A min copy (`user` flags.20; `channel` or `community` flags.12) is what the server sends where
     /// the account may not see the full peer. Written over a full copy it loses data: a min user is merged with
-    /// the STORED user (`TelegramUser.merge` keeps the stored name and access hash, which can be older than the
+    /// the STORED user (`PhnogramUser.merge` keeps the stored name and access hash, which can be older than the
     /// full copy), and a min chat, parsed on its own, replaces the full chat outright (`updatePeers` writes
     /// `peers` without a merge).
     ///

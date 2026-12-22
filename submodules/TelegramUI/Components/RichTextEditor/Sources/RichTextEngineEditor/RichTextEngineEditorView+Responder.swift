@@ -70,7 +70,7 @@ extension RichTextEngineEditorView {
     /// The engine's `inputView` is `UIResponder`'s plain `readonly` property — `IDBlockTextView`
     /// (upstream) never overrides it, so nothing backs a direct `engine.inputView = …` assignment
     /// (it does not even compile: "'inputView' is a get-only property"). `TGIDObservingBlockTextView`
-    /// (`RichTextInputDecHost`, telegram-authored, NOT the vendored engine — Global Constraint 1
+    /// (`RichTextInputDecHost`, phnogram-authored, NOT the vendored engine — Global Constraint 1
     /// only forbids `RichTextInputDecUpstream`/`RichTextInputDecObjC/Vendor`/
     /// `RichTextEditorUIKit/Mapping`) adds `tgid_customInputView` plus a one-line `-inputView`
     /// override forwarding to it, mirroring the `tgid_setAttributedBlocks` seam already used for

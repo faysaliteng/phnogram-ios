@@ -10,7 +10,7 @@ import TelegramCore
 ///
 /// Private markdown-link URL carrying a text mention between the chat composer's `NSAttributedString`
 /// currency and the RichTextEditor `Document` (which stores it in the generic `link` field, keeping the
-/// Core model markdown-clean). Mirrors `customEmojiMarkdownURL`. It carries the raw user id, as Telegram's
+/// Core model markdown-clean). Mirrors `customEmojiMarkdownURL`. It carries the raw user id, as Phnogram's
 /// own `tg://user?id=` links and a rich page's `textMentionName` do, not a packed `PeerId` (the two differ
 /// for every id of 2^32 and above), so a pasted external link means the same user. Only a user can be
 /// mentioned by name: any other peer has no marker, and its text stays plain.

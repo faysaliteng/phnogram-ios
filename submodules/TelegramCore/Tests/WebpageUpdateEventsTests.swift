@@ -10,18 +10,18 @@ final class WebpageUpdateEventsTests: XCTestCase {
     private let otherWebpageId = MediaId(namespace: Namespaces.Media.CloudWebpage, id: 2)
 
     /// A key holding nil: the page was resolved to `webPageEmpty`.
-    private let removal: TelegramMediaWebpage?? = .some(nil)
+    private let removal: PhnogramMediaWebpage?? = .some(nil)
 
-    private func pendingWebpage(_ id: MediaId) -> TelegramMediaWebpage {
-        return TelegramMediaWebpage(webpageId: id, content: .Pending(0, "https://okinawaguide.org/"))
+    private func pendingWebpage(_ id: MediaId) -> PhnogramMediaWebpage {
+        return PhnogramMediaWebpage(webpageId: id, content: .Pending(0, "https://okinawaguide.org/"))
     }
 
-    private func update(_ webpage: TelegramMediaWebpage) -> TelegramMediaWebpage?? {
+    private func update(_ webpage: PhnogramMediaWebpage) -> PhnogramMediaWebpage?? {
         return .some(.some(webpage))
     }
 
     func testAWebpageUpdateIsRecordedWithItsContent() {
-        var updatedWebpages: [MediaId: TelegramMediaWebpage?] = [:]
+        var updatedWebpages: [MediaId: PhnogramMediaWebpage?] = [:]
 
         recordUpdatedWebpage(self.webpageId, media: self.pendingWebpage(self.webpageId), into: &updatedWebpages)
 
@@ -30,7 +30,7 @@ final class WebpageUpdateEventsTests: XCTestCase {
 
     /// `updateWebPage(webPageEmpty)` replays as a nil media update: no preview exists.
     func testAWebpageResolvedToEmptyIsRecordedAsARemoval() {
-        var updatedWebpages: [MediaId: TelegramMediaWebpage?] = [:]
+        var updatedWebpages: [MediaId: PhnogramMediaWebpage?] = [:]
 
         recordUpdatedWebpage(self.webpageId, media: nil, into: &updatedWebpages)
 
@@ -39,7 +39,7 @@ final class WebpageUpdateEventsTests: XCTestCase {
     }
 
     func testANilUpdateOfOtherMediaIsNotRecordedAsAWebpage() {
-        var updatedWebpages: [MediaId: TelegramMediaWebpage?] = [:]
+        var updatedWebpages: [MediaId: PhnogramMediaWebpage?] = [:]
 
         recordUpdatedWebpage(MediaId(namespace: Namespaces.Media.CloudFile, id: 1), media: nil, into: &updatedWebpages)
 

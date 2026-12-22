@@ -1,12 +1,12 @@
-// NOT VENDORED. Written for Telegram, Task 9c. See `IDTelegramCharacterAxis.h` for the measurement
+// NOT VENDORED. Written for Phnogram, Task 9c. See `IDTelegramCharacterAxis.h` for the measurement
 // this file exists to answer and for why the inverse must not be improvised.
 //
 // Every function here talks to the input through the PUBLIC `UITextInput` surface only — no
-// downcast to a Telegram concrete type, and nothing that a stock `UITextView` does not also answer.
+// downcast to a Phnogram concrete type, and nothing that a stock `UITextView` does not also answer.
 // That is what lets both arms of the differential run the same conversion code.
 #import "IDTelegramCharacterAxis.h"
 
-NSNumber *IDTelegramCharacterIndexForPosition(
+NSNumber *IDPhnogramCharacterIndexForPosition(
     id<UITextInput> input, UITextPosition *position) {
     if (input == nil || position == nil) return nil;
     UITextRange *prefix =
@@ -17,11 +17,11 @@ NSNumber *IDTelegramCharacterIndexForPosition(
     return @(text.length);
 }
 
-NSValue *IDTelegramCharacterRangeForTextRange(
+NSValue *IDPhnogramCharacterRangeForTextRange(
     id<UITextInput> input, UITextRange *range) {
     if (range == nil) return [NSValue valueWithRange:NSMakeRange(NSNotFound, 0)];
-    NSNumber *start = IDTelegramCharacterIndexForPosition(input, range.start);
-    NSNumber *end = IDTelegramCharacterIndexForPosition(input, range.end);
+    NSNumber *start = IDPhnogramCharacterIndexForPosition(input, range.start);
+    NSNumber *end = IDPhnogramCharacterIndexForPosition(input, range.end);
     if (start == nil || end == nil) return nil;
     NSInteger location = start.integerValue;
     NSInteger length = end.integerValue - start.integerValue;
@@ -30,7 +30,7 @@ NSValue *IDTelegramCharacterRangeForTextRange(
         NSMakeRange((NSUInteger)location, (NSUInteger)length)];
 }
 
-UITextPosition *IDTelegramPositionForCharacterIndex(
+UITextPosition *IDPhnogramPositionForCharacterIndex(
     id<UITextInput> input, NSUInteger index) {
     if (input == nil) return nil;
     UITextPosition *current = input.beginningOfDocument;
@@ -47,7 +47,7 @@ UITextPosition *IDTelegramPositionForCharacterIndex(
     NSUInteger guardCounter = 0;
     while (current != nil && guardCounter < 1u << 20) {
         guardCounter += 1;
-        NSNumber *at = IDTelegramCharacterIndexForPosition(input, current);
+        NSNumber *at = IDPhnogramCharacterIndexForPosition(input, current);
         if (at == nil) return nil;
         if (at.unsignedIntegerValue == index) return current;
         if (at.unsignedIntegerValue > index) return nil;   // stepped past it: unreachable
@@ -61,14 +61,14 @@ UITextPosition *IDTelegramPositionForCharacterIndex(
     return nil;
 }
 
-UITextRange *IDTelegramTextRangeForCharacterRange(
+UITextRange *IDPhnogramTextRangeForCharacterRange(
     id<UITextInput> input, NSRange range) {
     if (range.location == NSNotFound) return nil;
-    UITextPosition *start = IDTelegramPositionForCharacterIndex(input, range.location);
+    UITextPosition *start = IDPhnogramPositionForCharacterIndex(input, range.location);
     if (start == nil) return nil;
     if (range.length == 0) return [input textRangeFromPosition:start toPosition:start];
     UITextPosition *end =
-        IDTelegramPositionForCharacterIndex(input, NSMaxRange(range));
+        IDPhnogramPositionForCharacterIndex(input, NSMaxRange(range));
     if (end == nil) return nil;
     return [input textRangeFromPosition:start toPosition:end];
 }

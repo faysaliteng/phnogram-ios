@@ -36,7 +36,7 @@ private func videoPipelineSettings(transaction: Transaction) -> (useModernPipeli
     return (useModernPipeline, useStreamingStoryVideoWriter, useStreamingChatVideoWriter)
 }
 
-public func makeTelegramAccountAuxiliaryMethods(uploadInBackground: ((Postbox, MediaResource) -> Signal<String?, NoError>)?) -> AccountAuxiliaryMethods {
+public func makePhnogramAccountAuxiliaryMethods(uploadInBackground: ((Postbox, MediaResource) -> Signal<String?, NoError>)?) -> AccountAuxiliaryMethods {
     return AccountAuxiliaryMethods(fetchResource: { postbox, resource, ranges, _ in
         if let resource = resource as? VideoLibraryMediaResource {
             return postbox.transaction { transaction -> (useModernPipeline: Bool, useStreamingStoryVideoWriter: Bool, useStreamingChatVideoWriter: Bool) in

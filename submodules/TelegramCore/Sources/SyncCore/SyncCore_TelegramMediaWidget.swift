@@ -11,7 +11,7 @@ import zlib
 /// either and adds no size check of its own: the server bounds the HTML at 32 KB and the payload at 4 KB. Never
 /// Compression's `COMPRESSION_ZLIB`: raw deflate despite the name. Since widget-sandbox v0.2 it also carries the server's
 /// flags for what the widget may do here and the bot's state (sdk-v1 §2.13, §2.14).
-public final class TelegramMediaWidget: Media, Equatable {
+public final class PhnogramMediaWidget: Media, Equatable {
     /// The width anchor in CSS px; 0 is auto (the bubble's width).
     public let width: Int32
     /// The height anchor in CSS px; 0 is auto (the content's height).
@@ -134,12 +134,12 @@ public final class TelegramMediaWidget: Media, Equatable {
         return String(data: data, encoding: .utf8)
     }
 
-    public static func ==(lhs: TelegramMediaWidget, rhs: TelegramMediaWidget) -> Bool {
+    public static func ==(lhs: PhnogramMediaWidget, rhs: PhnogramMediaWidget) -> Bool {
         return lhs.isEqual(to: rhs)
     }
 
     public func isEqual(to other: Media) -> Bool {
-        guard let other = other as? TelegramMediaWidget else {
+        guard let other = other as? PhnogramMediaWidget else {
             return false
         }
         return self.width == other.width && self.height == other.height && self.payload == other.payload && self.isCopy == other.isCopy && self.canQuery == other.canQuery && self.backgroundQuery == other.backgroundQuery && self.chatData == other.chatData && self.publicData == other.publicData && self.publicDataHash == other.publicDataHash && self.widgetId == other.widgetId
@@ -152,7 +152,7 @@ public final class TelegramMediaWidget: Media, Equatable {
     /// The widget as a forward has it (widget-sandbox v0.2, tgw-format.md: "a forward is a copy"): a copy with no queries
     /// and no chat state; its shared state and widget id stay. A forward's local echo shows this until the server's
     /// message, with the server's own flags, replaces it.
-    public func forwardedCopy() -> TelegramMediaWidget {
-        return TelegramMediaWidget(width: self.width, height: self.height, payload: self.payload, isCopy: true, canQuery: false, backgroundQuery: false, chatData: nil, publicData: self.publicData, publicDataHash: self.publicDataHash, widgetId: self.widgetId)
+    public func forwardedCopy() -> PhnogramMediaWidget {
+        return PhnogramMediaWidget(width: self.width, height: self.height, payload: self.payload, isCopy: true, canQuery: false, backgroundQuery: false, chatData: nil, publicData: self.publicData, publicDataHash: self.publicDataHash, widgetId: self.widgetId)
     }
 }

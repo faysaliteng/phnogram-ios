@@ -5,7 +5,7 @@ import Postbox
 //
 // A `ChatInputContent` arriving from anywhere but the sticker keyboard — a pasted rich message, a
 // restored draft, an edit-load — carries `.customEmoji(fileId:file:enableAnimation:)` runs with
-// `file == nil`; the id is on the wire, the `TelegramMediaFile` is not. The chat layer resolves those
+// `file == nil`; the id is on the wire, the `PhnogramMediaFile` is not. The chat layer resolves those
 // asynchronously and writes the files back into the composer state.
 //
 // **That write-back must happen on the MODEL, never on the derived `inputText`.** Rebuilding the state
@@ -15,7 +15,7 @@ import Postbox
 // message with custom emoji, watch the headings render, then vanish a moment later when the sticker
 // resolution lands. Hence these two helpers, which walk the block tree instead.
 
-private func chatInputRunsResolvingCustomEmoji(_ runs: [ChatInputRun], files: [Int64: TelegramMediaFile]) -> [ChatInputRun] {
+private func chatInputRunsResolvingCustomEmoji(_ runs: [ChatInputRun], files: [Int64: PhnogramMediaFile]) -> [ChatInputRun] {
     return runs.map { run in
         var run = run
         switch run.attributes.entity {
@@ -104,7 +104,7 @@ extension ChatInputContent {
         return result
     }
 
-    /// Walks every block for `.customEmoji` runs still missing their `TelegramMediaFile`.
+    /// Walks every block for `.customEmoji` runs still missing their `PhnogramMediaFile`.
     ///
     /// Reads the MODEL, so it also sees emoji the flat `inputText` projection drops entirely — inside a
     /// table cell, a collapsed quote, a media caption — which the previous flat scan never resolved.
@@ -122,7 +122,7 @@ extension ChatInputContent {
     /// **Attribute-only: no text and no block structure changes**, so a `ChatInputSelection` taken
     /// against the receiver stays valid against the result. Callers rely on that to keep the caret
     /// across an async resolution.
-    public func resolvingCustomEmojiFiles(_ files: [Int64: TelegramMediaFile]) -> ChatInputContent {
+    public func resolvingCustomEmojiFiles(_ files: [Int64: PhnogramMediaFile]) -> ChatInputContent {
         guard !files.isEmpty else {
             return self
         }

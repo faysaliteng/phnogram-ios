@@ -102,8 +102,8 @@ WR_TEST(testLinkTapCallsOpenLink) {
     tapAt(env);
     tapAt(env, 50, 75);
     tapAt(env, 50, 125);
-    // SDK v1 §2.5: a Telegram host goes to openTelegramLink (LinksTests has the routes).
-    const std::vector<std::pair<std::string, std::string>> expected = {{"openTelegramLink", "[\"https://phog.live/x\"]"}};
+    // SDK v1 §2.5: a Phnogram host goes to openPhnogramLink (LinksTests has the routes).
+    const std::vector<std::pair<std::string, std::string>> expected = {{"openPhnogramLink", "[\"https://phog.live/x\"]"}};
     CHECK(env.env().host().bridgeCalls == expected);
     // A canceled click opens nothing.
     CHECK_EQ(env.env().eval("t.onclick = e => e.preventDefault(); 1"), std::string("1"));
@@ -152,8 +152,8 @@ std::string copies(RenderEnv& env) {
     return out;
 }
 
-const char* const kCopyBoth = "t.addEventListener('pointerdown', e => TelegramWidget.copyText('down-' + e.pointerType));"
-                              "t.addEventListener('click', () => TelegramWidget.copyText('click'));";
+const char* const kCopyBoth = "t.addEventListener('pointerdown', e => PhnogramWidget.copyText('down-' + e.pointerType));"
+                              "t.addEventListener('click', () => PhnogramWidget.copyText('click'));";
 
 } // namespace
 
@@ -186,8 +186,8 @@ WR_TEST(testAMousesPointerdownIsAGesture) {
 /// release that ends the hold is one.
 WR_TEST(testAContextMenuIsNoGesture) {
     RenderEnv env(page("<div id=t style=\"touch-action:none\"></div>",
-                       "t.addEventListener('contextmenu', e => { log.push('menu'); e.preventDefault(); TelegramWidget.copyText('menu'); });"
-                       "t.addEventListener('pointerup', () => TelegramWidget.copyText('up'));"));
+                       "t.addEventListener('contextmenu', e => { log.push('menu'); e.preventDefault(); PhnogramWidget.copyText('menu'); });"
+                       "t.addEventListener('pointerup', () => PhnogramWidget.copyText('up'));"));
     wr::HostState& host = wr::HostState::of(env.ctx());
     host.pointer(env.ctx(), PointerPhase::Down, 50, 25, 1, true);
     env.env().drain();
@@ -197,7 +197,7 @@ WR_TEST(testAContextMenuIsNoGesture) {
     CHECK_EQ(env.env().eval("log.join()"), std::string("menu"));
     CHECK_EQ(copies(env), std::string("[\"up\"]"));
     RenderEnv mouse(page("<div id=t style=\"touch-action:none\"></div>",
-                         "t.addEventListener('contextmenu', e => { log.push('menu'); e.preventDefault(); TelegramWidget.copyText('menu'); });"));
+                         "t.addEventListener('contextmenu', e => { log.push('menu'); e.preventDefault(); PhnogramWidget.copyText('menu'); });"));
     wr::HostState& mouseHost = wr::HostState::of(mouse.ctx());
     mouseHost.pointer(mouse.ctx(), PointerPhase::Down, 50, 25, 1, true, twidget::PointerKind::Mouse, 2);
     mouse.env().drain();

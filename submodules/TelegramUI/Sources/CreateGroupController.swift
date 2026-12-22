@@ -46,7 +46,7 @@ private struct CreateGroupArguments {
     let done: () -> Void
     let changeProfilePhoto: () -> Void
     let changeLocation: () -> Void
-    let updateWithVenue: (TelegramMediaMap) -> Void
+    let updateWithVenue: (PhnogramMediaMap) -> Void
     let updateAutoDelete: () -> Void
     let updatePublicLinkText: (String) -> Void
     let openAuction: (String) -> Void
@@ -92,7 +92,7 @@ private enum CreateGroupEntry: ItemListNodeEntry {
     case changeLocation(PresentationTheme, String)
     case locationInfo(PresentationTheme, String)
     case venueHeader(PresentationTheme, String)
-    case venue(Int32, PresentationTheme, TelegramMediaMap)
+    case venue(Int32, PresentationTheme, PhnogramMediaMap)
     
     var section: ItemListSectionId {
         switch self {
@@ -410,12 +410,12 @@ private struct CreateGroupState: Equatable {
     var addressNameValidationStatus: AddressNameValidationStatus?
 }
 
-private func createGroupEntries(presentationData: PresentationData, state: CreateGroupState, peerIds: [PeerId], view: MultiplePeersView, venues: [TelegramMediaMap]?, globalAutoremoveTimeout: Int32, requestPeer: ReplyMarkupButtonRequestPeerType.Group?) -> [CreateGroupEntry] {
+private func createGroupEntries(presentationData: PresentationData, state: CreateGroupState, peerIds: [PeerId], view: MultiplePeersView, venues: [PhnogramMediaMap]?, globalAutoremoveTimeout: Int32, requestPeer: ReplyMarkupButtonRequestPeerType.Group?) -> [CreateGroupEntry] {
     var entries: [CreateGroupEntry] = []
     
     let groupInfoState = ItemListAvatarAndNameInfoItemState(editingName: state.editingName, updatingName: nil)
     
-    let peer = TelegramGroup(id: PeerId(namespace: .max, id: PeerId.Id._internalFromInt64Value(0)), title: state.editingName.composedTitle, photo: [], participantCount: 0, role: .creator(rank: nil), membership: .Member, flags: [], defaultBannedRights: nil, migrationReference: nil, creationDate: 0, version: 0)
+    let peer = PhnogramGroup(id: PeerId(namespace: .max, id: PeerId.Id._internalFromInt64Value(0)), title: state.editingName.composedTitle, photo: [], participantCount: 0, role: .creator(rank: nil), membership: .Member, flags: [], defaultBannedRights: nil, migrationReference: nil, creationDate: 0, version: 0)
     
     entries.append(.groupInfo(presentationData.theme, presentationData.strings, presentationData.dateTimeFormat, peer, groupInfoState, state.avatar))
     
@@ -490,8 +490,8 @@ private func createGroupEntries(presentationData: PresentationData, state: Creat
     }
     
     peers.sort(by: { lhs, rhs in
-        let lhsPresence = view.presences[lhs.id] as? TelegramUserPresence
-        let rhsPresence = view.presences[rhs.id] as? TelegramUserPresence
+        let lhsPresence = view.presences[lhs.id] as? PhnogramUserPresence
+        let rhsPresence = view.presences[rhs.id] as? PhnogramUserPresence
         if let lhsPresence = lhsPresence, let rhsPresence = rhsPresence {
             if lhsPresence.status < rhsPresence.status {
                 return false
@@ -592,9 +592,9 @@ public func createGroupControllerImpl(context: AccountContext, peerIds: [PeerId]
     
     if initialTitle == nil && peerIds.count > 0 && peerIds.count < 5 {
         let _ = (context.engine.data.get(
-            TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId),
+            PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId),
             EngineDataList(
-                peerIds.map(TelegramEngine.EngineData.Item.Peer.Peer.init)
+                peerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init)
             )
         )
         |> deliverOnMainQueue).start(next: { accountPeer, peers in
@@ -635,7 +635,7 @@ public func createGroupControllerImpl(context: AccountContext, peerIds: [PeerId]
     }
     
     let addressPromise = Promise<String?>(nil)
-    let venuesPromise = Promise<[TelegramMediaMap]?>(nil)
+    let venuesPromise = Promise<[PhnogramMediaMap]?>(nil)
     if case let .locatedGroup(latitude, longitude, address) = mode {
         if let address = address {
             addressPromise.set(.single(address))
@@ -647,9 +647,9 @@ public func createGroupControllerImpl(context: AccountContext, peerIds: [PeerId]
         }
         
         venuesPromise.set(nearbyVenues(context: context, latitude: latitude, longitude: longitude)
-        |> map { contextResult -> [TelegramMediaMap]? in
+        |> map { contextResult -> [PhnogramMediaMap]? in
             if let contextResult {
-                var resultVenues: [TelegramMediaMap] = []
+                var resultVenues: [PhnogramMediaMap] = []
                 for result in contextResult.results {
                     switch result.message {
                         case let .mapLocation(mapMedia, _):
@@ -681,7 +681,7 @@ public func createGroupControllerImpl(context: AccountContext, peerIds: [PeerId]
         
         if !creating && !title.isEmpty {
             willComplete(title, {
-                let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Configuration.GlobalAutoremoveTimeout())
+                let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Configuration.GlobalAutoremoveTimeout())
                 |> deliverOnMainQueue).start(next: { maybeGlobalAutoremoveTimeout in
                     updateState { current in
                         var current = current
@@ -701,7 +701,7 @@ public func createGroupControllerImpl(context: AccountContext, peerIds: [PeerId]
                     case .supergroup:
                         createSignal = context.engine.peers.createSupergroup(title: title, description: nil, ttlPeriod: ttlPeriod)
                         |> map { peerId -> CreateGroupResult? in
-                            return CreateGroupResult(peerId: peerId, result: TelegramInvitePeersResult(forbiddenPeers: []))
+                            return CreateGroupResult(peerId: peerId, result: PhnogramInvitePeersResult(forbiddenPeers: []))
                         }
                         |> mapError { error -> CreateGroupError in
                             switch error {
@@ -730,7 +730,7 @@ public func createGroupControllerImpl(context: AccountContext, peerIds: [PeerId]
                             }
                             return context.engine.peers.createSupergroup(title: title, description: nil, location: (location.latitude, location.longitude, address))
                             |> map { peerId -> CreateGroupResult? in
-                                return CreateGroupResult(peerId: peerId, result: TelegramInvitePeersResult(forbiddenPeers: []))
+                                return CreateGroupResult(peerId: peerId, result: PhnogramInvitePeersResult(forbiddenPeers: []))
                             }
                             |> mapError { error -> CreateGroupError in
                                 switch error {
@@ -756,7 +756,7 @@ public func createGroupControllerImpl(context: AccountContext, peerIds: [PeerId]
                         let createGroupSignal: (Bool) -> Signal<CreateGroupResult?, CreateGroupError> = { isForum in
                             return context.engine.peers.createSupergroup(title: title, description: nil, isForum: isForum, ttlPeriod: ttlPeriod)
                             |> map { peerId -> CreateGroupResult? in
-                                return CreateGroupResult(peerId: peerId, result: TelegramInvitePeersResult(forbiddenPeers: []))
+                                return CreateGroupResult(peerId: peerId, result: PhnogramInvitePeersResult(forbiddenPeers: []))
                             }
                             |> mapError { error -> CreateGroupError in
                                 switch error {
@@ -798,7 +798,7 @@ public func createGroupControllerImpl(context: AccountContext, peerIds: [PeerId]
                             createSignal = createSignal
                             |> mapToSignal { result in
                                 if let result = result {
-                                    return context.engine.peers.updateChannelAdminRights(peerId: result.peerId, adminId: context.account.peerId, rights: TelegramChatAdminRights(rights: .canBeAnonymous), rank: nil)
+                                    return context.engine.peers.updateChannelAdminRights(peerId: result.peerId, adminId: context.account.peerId, rights: PhnogramChatAdminRights(rights: .canBeAnonymous), rank: nil)
                                     |> mapError { _ in
                                         return .generic
                                     }
@@ -858,14 +858,14 @@ public func createGroupControllerImpl(context: AccountContext, peerIds: [PeerId]
                                 if !result.result.forbiddenPeers.isEmpty {
                                     context.account.viewTracker.forceUpdateCachedPeerData(peerId: result.peerId)
                                     let _ = (context.engine.data.subscribe(
-                                        TelegramEngine.EngineData.Item.Peer.ExportedInvitation(id: result.peerId)
+                                        PhnogramEngine.EngineData.Item.Peer.ExportedInvitation(id: result.peerId)
                                     )
                                     |> filter { $0 != nil }
                                     |> take(1)
                                     |> timeout(1.0, queue: .mainQueue(), alternate: .single(nil))
                                     |> deliverOnMainQueue).start(next: { [weak controller] exportedInvitation in
                                         let _ = (context.engine.data.get(
-                                            TelegramEngine.EngineData.Item.Peer.Peer(id: result.peerId)
+                                            PhnogramEngine.EngineData.Item.Peer.Peer(id: result.peerId)
                                         )
                                         |> deliverOnMainQueue).start(next: { peer in
                                             if let peer, let exportedInvitation, let link = exportedInvitation.link {
@@ -1107,7 +1107,7 @@ public func createGroupControllerImpl(context: AccountContext, peerIds: [PeerId]
         })
         ensureItemVisibleImpl?(.info, true)
     }, updateAutoDelete: {
-        let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Configuration.GlobalAutoremoveTimeout())
+        let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Configuration.GlobalAutoremoveTimeout())
         |> deliverOnMainQueue).start(next: { maybeGlobalAutoremoveTimeout in
             var subItems: [ContextMenuItem] = []
             
@@ -1229,7 +1229,7 @@ public func createGroupControllerImpl(context: AccountContext, peerIds: [PeerId]
         context.account.postbox.multiplePeersView(peerIds),
         .single(nil) |> then(addressPromise.get()),
         .single(nil) |> then(venuesPromise.get()),
-        context.engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.GlobalAutoremoveTimeout())
+        context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Configuration.GlobalAutoremoveTimeout())
     )
     |> map { presentationData, state, view, address, venues, globalAutoremoveTimeout -> (ItemListControllerState, (ItemListNodeState, Any)) in
         let rightNavigationButton: ItemListNavigationButton

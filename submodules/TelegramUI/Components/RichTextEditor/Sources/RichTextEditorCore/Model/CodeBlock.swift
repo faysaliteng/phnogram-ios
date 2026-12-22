@@ -1,6 +1,6 @@
 import Foundation
 
-/// A fenced code block (Telegram `.Pre`): one block holding multi-line text (interior "\n"s) plus an
+/// A fenced code block (Phnogram `.Pre`): one block holding multi-line text (interior "\n"s) plus an
 /// optional language. Unlike a paragraph, its runs may contain "\n" — the whole block is one editable
 /// unit. Inline formatting is not represented inside a code block (a `.Pre` carries no nested entities),
 /// so its runs are plain text.

@@ -53,7 +53,7 @@ private func externalImagePixelDimensions(data: Data) -> PixelDimensions? {
 
 final class InstantPageImageNode: ASDisplayNode, InstantPageNode, InstantPageExternalMediaDimensionsNode {
     private let context: AccountContext
-    private let webPage: TelegramMediaWebpage
+    private let webPage: PhnogramMediaWebpage
     private var theme: InstantPageTheme
     private(set) var media: InstantPageMedia
     let attributes: [InstantPageImageAttribute]
@@ -121,7 +121,7 @@ final class InstantPageImageNode: ASDisplayNode, InstantPageNode, InstantPageExt
     }
     private weak var spoilerBlurredNode: TransformImageNode?
 
-    init(context: AccountContext, sourceLocation: InstantPageSourceLocation, theme: InstantPageTheme, webPage: TelegramMediaWebpage, media: InstantPageMedia, attributes: [InstantPageImageAttribute], interactive: Bool, roundCorners: Bool, fit: Bool, openMedia: @escaping (InstantPageMedia) -> Void, longPressMedia: @escaping (InstantPageMedia) -> Void, activatePinchPreview: ((PinchSourceContainerNode) -> Void)?, pinchPreviewFinished: ((InstantPageNode) -> Void)?, imageReferenceForMedia: ((TelegramMediaImage) -> ImageMediaReference)? = nil, fileReferenceForMedia: ((TelegramMediaFile) -> FileMediaReference)? = nil, autoDownloadImage: ((TelegramMediaImage) -> Bool)? = nil, autoDownloadFile: ((TelegramMediaFile) -> Bool)? = nil, emptyColor: UIColor? = nil, getPreloadedResource: @escaping (String) -> Data?) {
+    init(context: AccountContext, sourceLocation: InstantPageSourceLocation, theme: InstantPageTheme, webPage: PhnogramMediaWebpage, media: InstantPageMedia, attributes: [InstantPageImageAttribute], interactive: Bool, roundCorners: Bool, fit: Bool, openMedia: @escaping (InstantPageMedia) -> Void, longPressMedia: @escaping (InstantPageMedia) -> Void, activatePinchPreview: ((PinchSourceContainerNode) -> Void)?, pinchPreviewFinished: ((InstantPageNode) -> Void)?, imageReferenceForMedia: ((PhnogramMediaImage) -> ImageMediaReference)? = nil, fileReferenceForMedia: ((PhnogramMediaFile) -> FileMediaReference)? = nil, autoDownloadImage: ((PhnogramMediaImage) -> Bool)? = nil, autoDownloadFile: ((PhnogramMediaFile) -> Bool)? = nil, emptyColor: UIColor? = nil, getPreloadedResource: @escaping (String) -> Data?) {
         self.context = context
         self.theme = theme
         self.webPage = webPage
@@ -314,7 +314,7 @@ final class InstantPageImageNode: ASDisplayNode, InstantPageNode, InstantPageExt
     /// refresh, tap-to-open silently fails until the bubble is rebuilt on the next scroll-recycle.
     /// The image signal is deliberately NOT re-set (that is what preserves the pixels / avoids the
     /// flash); the poster stays the moved-bytes image, which is identical to the cloud image.
-    func updateInteractiveMediaBinding(sourceLocation: InstantPageSourceLocation, media: InstantPageMedia, imageReferenceForMedia: ((TelegramMediaImage) -> ImageMediaReference)?, fileReferenceForMedia: ((TelegramMediaFile) -> FileMediaReference)?) {
+    func updateInteractiveMediaBinding(sourceLocation: InstantPageSourceLocation, media: InstantPageMedia, imageReferenceForMedia: ((PhnogramMediaImage) -> ImageMediaReference)?, fileReferenceForMedia: ((PhnogramMediaFile) -> FileMediaReference)?) {
         self.media = media
         guard self.interactive else {
             return

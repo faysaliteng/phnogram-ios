@@ -18,7 +18,7 @@ extension ReplayContext {
             } else {
                 updatedIncomingThreadReadStates[peerAndThreadId] = readMaxId
             }
-            if let channel = transaction.getPeer(peerAndThreadId.peerId) as? TelegramChannel, case .group = channel.info, (channel.flags.contains(.isForum) || channel.flags.contains(.isMonoforum)) {
+            if let channel = transaction.getPeer(peerAndThreadId.peerId) as? PhnogramChannel, case .group = channel.info, (channel.flags.contains(.isForum) || channel.flags.contains(.isMonoforum)) {
                 let threadId = peerAndThreadId.threadId
                 if var data = transaction.getMessageHistoryThreadInfo(peerId: peerAndThreadId.peerId, threadId: threadId)?.data.get(MessageHistoryThreadData.self) {
                     if readMaxId > data.maxIncomingReadId {
@@ -70,7 +70,7 @@ extension ReplayContext {
             } else {
                 updatedOutgoingThreadReadStates[peerAndThreadId] = readMaxId
             }
-            if let channel = transaction.getPeer(peerAndThreadId.peerId) as? TelegramChannel, case .group = channel.info, (channel.flags.contains(.isForum) || channel.flags.contains(.isMonoforum)) {
+            if let channel = transaction.getPeer(peerAndThreadId.peerId) as? PhnogramChannel, case .group = channel.info, (channel.flags.contains(.isForum) || channel.flags.contains(.isMonoforum)) {
                 if var data = transaction.getMessageHistoryThreadInfo(peerId: peerAndThreadId.peerId, threadId: peerAndThreadId.threadId)?.data.get(MessageHistoryThreadData.self) {
                     if readMaxId >= data.maxOutgoingReadId {
                         data.maxOutgoingReadId = readMaxId
@@ -80,7 +80,7 @@ extension ReplayContext {
                         }
                     }
                 }
-            } else if let user = transaction.getPeer(peerAndThreadId.peerId) as? TelegramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasForum) {
+            } else if let user = transaction.getPeer(peerAndThreadId.peerId) as? PhnogramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasForum) {
                 if var data = transaction.getMessageHistoryThreadInfo(peerId: peerAndThreadId.peerId, threadId: peerAndThreadId.threadId)?.data.get(MessageHistoryThreadData.self) {
                     if readMaxId >= data.maxOutgoingReadId {
                         data.maxOutgoingReadId = readMaxId
@@ -109,7 +109,7 @@ extension ReplayContext {
     /// A topic edit, from `updateEditForumTopic` or a `messageActionTopicEdit` service message, applied to the topic's
     /// stored info. A topic with no stored info keeps none: an info is kept only while the topic has a stored message,
     /// and its next fetch carries the edit.
-    func applyEditForumTopic(_ peerId: PeerId, _ threadId: Int64, _ components: [TelegramMediaActionType.ForumTopicEditComponent]) {
+    func applyEditForumTopic(_ peerId: PeerId, _ threadId: Int64, _ components: [PhnogramMediaActionType.ForumTopicEditComponent]) {
         guard let initialData = transaction.getMessageHistoryThreadInfo(peerId: peerId, threadId: threadId)?.data.get(MessageHistoryThreadData.self) else {
             return
         }

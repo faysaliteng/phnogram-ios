@@ -39,7 +39,7 @@ private func sliderValueToIntensity(_ value: CGFloat, allowDark: Bool) -> Int32 
 
 private struct WallpaperPatternEntry: Comparable, Identifiable {
     let index: Int
-    let wallpaper: TelegramWallpaper
+    let wallpaper: PhnogramWallpaper
     let selected: Bool
     
     var stableId: Int64 {
@@ -64,7 +64,7 @@ private struct WallpaperPatternEntry: Comparable, Identifiable {
         return lhs.index < rhs.index
     }
     
-    func item(context: AccountContext, action: @escaping (TelegramWallpaper) -> Void) -> ListViewItem {
+    func item(context: AccountContext, action: @escaping (PhnogramWallpaper) -> Void) -> ListViewItem {
         return WallpaperPatternItem(context: context, wallpaper: self.wallpaper, selected: self.selected, action: action)
     }
 }
@@ -75,11 +75,11 @@ private class WallpaperPatternItem: ListViewItem {
     }
 
     let context: AccountContext
-    let wallpaper: TelegramWallpaper
+    let wallpaper: PhnogramWallpaper
     let selected: Bool
-    let action: (TelegramWallpaper) -> Void
+    let action: (PhnogramWallpaper) -> Void
     
-    public init(context: AccountContext, wallpaper: TelegramWallpaper, selected: Bool, action: @escaping (TelegramWallpaper) -> Void) {
+    public init(context: AccountContext, wallpaper: PhnogramWallpaper, selected: Bool, action: @escaping (PhnogramWallpaper) -> Void) {
         self.context = context
         self.wallpaper = wallpaper
         self.selected = selected
@@ -190,8 +190,8 @@ public final class WallpaperPatternPanelNode: ASDisplayNode {
     private var sliderView: TGPhotoEditorSliderView?
     
     private var disposable: Disposable?
-    public var wallpapers: [TelegramWallpaper] = []
-    private var currentWallpaper: TelegramWallpaper?
+    public var wallpapers: [PhnogramWallpaper] = []
+    private var currentWallpaper: PhnogramWallpaper?
     
     public var serviceBackgroundColor: UIColor = UIColor(rgb: 0x748698) {
         didSet {
@@ -227,7 +227,7 @@ public final class WallpaperPatternPanelNode: ASDisplayNode {
     
     private var validLayout: (CGSize, CGFloat)?
     
-    public var patternChanged: ((TelegramWallpaper?, Int32?, Bool) -> Void)?
+    public var patternChanged: ((PhnogramWallpaper?, Int32?, Bool) -> Void)?
 
     private let allowDark: Bool
 
@@ -260,7 +260,7 @@ public final class WallpaperPatternPanelNode: ASDisplayNode {
         self.addSubnode(self.titleNode)
         self.addSubnode(self.labelNode)
         self.disposable = ((context.engine.themes.wallpapers()
-        |> map { wallpapers -> [TelegramWallpaper] in
+        |> map { wallpapers -> [PhnogramWallpaper] in
             var existingIds = Set<EngineMedia.Id>()
 
             return wallpapers.filter { wallpaper in
@@ -358,7 +358,7 @@ public final class WallpaperPatternPanelNode: ASDisplayNode {
             var updatedWallpaper = wallpaper
             if case let .file(file) = updatedWallpaper {
                 let settings = WallpaperSettings(colors: backgroundColors.0, intensity: intensity, rotation: backgroundColors.1)
-                updatedWallpaper = .file(TelegramWallpaper.File(id: file.id, accessHash: file.accessHash, isCreator: file.isCreator, isDefault: file.isDefault, isPattern: updatedWallpaper.isPattern, isDark: file.isDark, slug: file.slug, file: file.file, settings: settings))
+                updatedWallpaper = .file(PhnogramWallpaper.File(id: file.id, accessHash: file.accessHash, isCreator: file.isCreator, isDefault: file.isDefault, isPattern: updatedWallpaper.isPattern, isDark: file.isDark, slug: file.slug, file: file.file, settings: settings))
             }
             
             var selected = false
@@ -421,8 +421,8 @@ public final class WallpaperPatternPanelNode: ASDisplayNode {
         }
     }
     
-    public func didAppear(initialWallpaper: TelegramWallpaper? = nil, intensity: Int32? = nil) {
-        let wallpaper: TelegramWallpaper?
+    public func didAppear(initialWallpaper: PhnogramWallpaper? = nil, intensity: Int32? = nil) {
+        let wallpaper: PhnogramWallpaper?
 
         if self.wallpapers.isEmpty {
             wallpaper = nil

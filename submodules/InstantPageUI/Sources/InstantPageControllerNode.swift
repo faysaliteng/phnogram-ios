@@ -37,7 +37,7 @@ final class InstantPageControllerNode: ASDisplayNode, ASScrollViewDelegate {
     private let pushController: (ViewController) -> Void
     private let openPeer: (EnginePeer) -> Void
     
-    private var webPage: (webPage: TelegramMediaWebpage, instantPage: InstantPage?)?
+    private var webPage: (webPage: PhnogramMediaWebpage, instantPage: InstantPage?)?
     private var initialAnchor: String?
     private var pendingAnchor: String?
     private var initialState: InstantPageStoredState?
@@ -154,7 +154,7 @@ final class InstantPageControllerNode: ASDisplayNode, ASScrollViewDelegate {
                 }, completed: { [weak self] peerIds in
                     let _ = (context.engine.data.get(
                         EngineDataList(
-                            peerIds.map(TelegramEngine.EngineData.Item.Peer.Peer.init)
+                            peerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init)
                         )
                     )
                     |> deliverOnMainQueue).start(next: { [weak self] peerList in
@@ -188,7 +188,7 @@ final class InstantPageControllerNode: ASDisplayNode, ASScrollViewDelegate {
                             }
                             strongSelf.present(UndoOverlayController(presentationData: presentationData, content: .forward(savedMessages: savedMessages, text: text), elevatedLayout: false, animateInAsReplacement: true, action: { action in
                                 if savedMessages, let self, action == .info {
-                                    let _ = (self.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId))
+                                    let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: self.context.account.peerId))
                                     |> deliverOnMainQueue).start(next: { [weak self] peer in
                                         guard let self, let peer else {
                                             return
@@ -346,7 +346,7 @@ final class InstantPageControllerNode: ASDisplayNode, ASScrollViewDelegate {
         self.scrollNode.view.addGestureRecognizer(recognizer)
     }
     
-    func updateWebPage(_ webPage: TelegramMediaWebpage?, anchor: String?, state: InstantPageStoredState? = nil) {
+    func updateWebPage(_ webPage: PhnogramMediaWebpage?, anchor: String?, state: InstantPageStoredState? = nil) {
         if self.webPage?.webPage != webPage {
             if self.webPage != nil && self.currentLayout != nil {
                 if let snaphotView = self.scrollNode.view.snapshotView(afterScreenUpdates: false) {
@@ -1237,7 +1237,7 @@ final class InstantPageControllerNode: ASDisplayNode, ASScrollViewDelegate {
         return false
     }
     
-    private func resolvedWebPage() -> (webPage: TelegramMediaWebpage, instantPage: InstantPage?)? {
+    private func resolvedWebPage() -> (webPage: PhnogramMediaWebpage, instantPage: InstantPage?)? {
         guard let (webPage, instantPage) = self.webPage else {
             return nil
         }
@@ -1262,7 +1262,7 @@ final class InstantPageControllerNode: ASDisplayNode, ASScrollViewDelegate {
         }
         
         var imageUpdated = false
-        let effectiveImage = content.image.map { image -> TelegramMediaImage in
+        let effectiveImage = content.image.map { image -> PhnogramMediaImage in
             if let updated = self.updatedImageIfNeeded(image) {
                 imageUpdated = true
                 return updated
@@ -1272,7 +1272,7 @@ final class InstantPageControllerNode: ASDisplayNode, ASScrollViewDelegate {
         }
         
         var fileUpdated = false
-        let effectiveFile = content.file.map { file -> TelegramMediaFile in
+        let effectiveFile = content.file.map { file -> PhnogramMediaFile in
             if let updated = self.updatedFileIfNeeded(file) {
                 fileUpdated = true
                 return updated
@@ -1285,7 +1285,7 @@ final class InstantPageControllerNode: ASDisplayNode, ASScrollViewDelegate {
             return (webPage, instantPage)
         }
         
-        let effectiveContent = TelegramMediaWebpageLoadedContent(
+        let effectiveContent = PhnogramMediaWebpageLoadedContent(
             url: content.url,
             displayUrl: content.displayUrl,
             hash: content.hash,
@@ -1306,7 +1306,7 @@ final class InstantPageControllerNode: ASDisplayNode, ASScrollViewDelegate {
             attributes: content.attributes,
             instantPage: effectiveInstantPage
         )
-        return (TelegramMediaWebpage(webpageId: webPage.webpageId, content: .Loaded(effectiveContent)), effectiveInstantPage)
+        return (PhnogramMediaWebpage(webpageId: webPage.webpageId, content: .Loaded(effectiveContent)), effectiveInstantPage)
     }
     
     private func updatedMediaIfNeeded(_ media: EngineMedia) -> EngineMedia? {
@@ -1320,7 +1320,7 @@ final class InstantPageControllerNode: ASDisplayNode, ASScrollViewDelegate {
         }
     }
     
-    private func updatedImageIfNeeded(_ image: TelegramMediaImage) -> TelegramMediaImage? {
+    private func updatedImageIfNeeded(_ image: PhnogramMediaImage) -> PhnogramMediaImage? {
         guard let dimensions = self.resolvedExternalMediaDimensions[image.imageId] else {
             return nil
         }
@@ -1332,7 +1332,7 @@ final class InstantPageControllerNode: ASDisplayNode, ASScrollViewDelegate {
             guard representation.resource is InstantPageExternalMediaResource, representation.dimensions != dimensions else {
                 continue
             }
-            updatedRepresentations[i] = TelegramMediaImageRepresentation(
+            updatedRepresentations[i] = PhnogramMediaImageRepresentation(
                 dimensions: dimensions,
                 resource: representation.resource,
                 progressiveSizes: representation.progressiveSizes,
@@ -1347,7 +1347,7 @@ final class InstantPageControllerNode: ASDisplayNode, ASScrollViewDelegate {
         guard didUpdate else {
             return nil
         }
-        return TelegramMediaImage(
+        return PhnogramMediaImage(
             imageId: image.imageId,
             representations: updatedRepresentations,
             videoRepresentations: image.videoRepresentations,
@@ -1360,7 +1360,7 @@ final class InstantPageControllerNode: ASDisplayNode, ASScrollViewDelegate {
         )
     }
     
-    private func updatedFileIfNeeded(_ file: TelegramMediaFile) -> TelegramMediaFile? {
+    private func updatedFileIfNeeded(_ file: PhnogramMediaFile) -> PhnogramMediaFile? {
         guard let dimensions = self.resolvedExternalMediaDimensions[file.fileId], file.resource is InstantPageExternalMediaResource else {
             return nil
         }
@@ -1370,7 +1370,7 @@ final class InstantPageControllerNode: ASDisplayNode, ASScrollViewDelegate {
             return nil
         }
         
-        return TelegramMediaFile(
+        return PhnogramMediaFile(
             fileId: file.fileId,
             partialReference: file.partialReference,
             resource: file.resource,
@@ -1385,8 +1385,8 @@ final class InstantPageControllerNode: ASDisplayNode, ASScrollViewDelegate {
         )
     }
     
-    private func fileAttributesWithResolvedDimensions(_ attributes: [TelegramMediaFileAttribute], dimensions: PixelDimensions) -> ([TelegramMediaFileAttribute], Bool) {
-        var updatedAttributes: [TelegramMediaFileAttribute] = []
+    private func fileAttributesWithResolvedDimensions(_ attributes: [PhnogramMediaFileAttribute], dimensions: PixelDimensions) -> ([PhnogramMediaFileAttribute], Bool) {
+        var updatedAttributes: [PhnogramMediaFileAttribute] = []
         var didUpdate = false
         var hasSizeAttribute = false
         
@@ -1424,12 +1424,12 @@ final class InstantPageControllerNode: ASDisplayNode, ASScrollViewDelegate {
     private func longPressMedia(_ media: InstantPageMedia) {
         let controller = makeContextMenuController(actions: [ContextMenuAction(content: .text(title: self.strings.Conversation_ContextMenuCopy, accessibilityLabel: self.strings.Conversation_ContextMenuCopy), action: { [weak self] in
             if let strongSelf = self, case let .image(image) = media.media {
-                let media = TelegramMediaImage(imageId: EngineMedia.Id(namespace: 0, id: 0), representations: image.representations, immediateThumbnailData: image.immediateThumbnailData, reference: nil, partialReference: nil, flags: [])
+                let media = PhnogramMediaImage(imageId: EngineMedia.Id(namespace: 0, id: 0), representations: image.representations, immediateThumbnailData: image.immediateThumbnailData, reference: nil, partialReference: nil, flags: [])
                 let _ = copyToPasteboard(context: strongSelf.context, userLocation: strongSelf.sourceLocation.userLocation, mediaReference: .standalone(media: media)).start()
             }
         }), ContextMenuAction(content: .text(title: self.strings.Conversation_LinkDialogSave, accessibilityLabel: self.strings.Conversation_LinkDialogSave), action: { [weak self] in
             if let strongSelf = self, case let .image(image) = media.media {
-                let media = TelegramMediaImage(imageId: EngineMedia.Id(namespace: 0, id: 0), representations: image.representations, immediateThumbnailData: image.immediateThumbnailData, reference: nil, partialReference: nil, flags: [])
+                let media = PhnogramMediaImage(imageId: EngineMedia.Id(namespace: 0, id: 0), representations: image.representations, immediateThumbnailData: image.immediateThumbnailData, reference: nil, partialReference: nil, flags: [])
                 let _ = saveToCameraRoll(context: strongSelf.context, userLocation: strongSelf.sourceLocation.userLocation, mediaReference: .standalone(media: media)).start()
             }
         }), ContextMenuAction(content: .text(title: self.strings.Conversation_ContextMenuShare, accessibilityLabel: self.strings.Conversation_ContextMenuShare), action: { [weak self] in
@@ -1778,7 +1778,7 @@ final class InstantPageControllerNode: ASDisplayNode, ASScrollViewDelegate {
                                         strongSelf.context.sharedContext.navigateToChatController(NavigateToChatControllerParams(navigationController: navigationController, context: strongSelf.context, chatLocation: .peer(peer), botAppStart: botAppStart))
                                     }
                                 case .info:
-                                    let _ = (strongSelf.context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peer.id))
+                                    let _ = (strongSelf.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peer.id))
                                     |> deliverOnMainQueue).start(next: { peer in
                                         if let strongSelf = self, let peer = peer {
                                             if let controller = strongSelf.context.sharedContext.makePeerInfoController(context: strongSelf.context, updatedPresentationData: nil, peer: peer, mode: .generic, avatarInitiallyExpanded: false, fromChat: false, requestsContext: nil) {

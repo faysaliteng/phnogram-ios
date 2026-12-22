@@ -6,11 +6,11 @@ import ChatInputTextNode
 
 /// **What broke.** On the LEGACY composer, Cut puts only plain text on the pasteboard, so cutting and
 /// pasting formatted text drops the formatting (bold, italic, spoiler, links, quotes). Copy of the
-/// same selection writes `private.telegramtext` + RTF + plain text and pastes back formatted.
+/// same selection writes `private.phnogramtext` + RTF + plain text and pastes back formatted.
 ///
 ///     "quick" Italic → select "quick" → Cut → caret at the end → Paste
 ///       legacy: "…lazy dog. quick"   all plain           (pasteboard types: public.utf8-plain-text)
-///       Copy instead of Cut: the pasted "quick" is italic     (private.telegramtext, public.utf8-plain-text, public.rtf)
+///       Copy instead of Cut: the pasted "quick" is italic     (private.phnogramtext, public.utf8-plain-text, public.rtf)
 ///       engine: Cut keeps the formatting (its fragment type)
 ///
 /// Also seen: Select All → Cut → Paste of a paragraph + bold + a quote comes back as two plain paragraphs.

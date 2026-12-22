@@ -1,7 +1,7 @@
 import Foundation
 import Postbox
 
-public enum TelegramChannelPermission {
+public enum PhnogramChannelPermission {
     case sendText
     case sendPhoto
     case sendVideo
@@ -26,8 +26,8 @@ public enum TelegramChannelPermission {
     case manageWelcomeMessages
 }
 
-public extension TelegramChannel {
-    func hasPermission(_ permission: TelegramChannelPermission, ignoreDefault: Bool = false) -> Bool {
+public extension PhnogramChannel {
+    func hasPermission(_ permission: PhnogramChannelPermission, ignoreDefault: Bool = false) -> Bool {
         if self.flags.contains(.isCreator) {
             if case .canBeAnonymous = permission {
                 if let adminRights = self.adminRights {
@@ -108,7 +108,7 @@ public extension TelegramChannel {
                         return true
                     }
                     
-                    let flags: TelegramChatBannedRightsFlags = [
+                    let flags: PhnogramChatBannedRightsFlags = [
                         .banSendText,
                         .banSendInstantVideos,
                         .banSendVoice,
@@ -290,7 +290,7 @@ public extension TelegramChannel {
         }
     }
     
-    func hasBannedPermission(_ rights: TelegramChatBannedRightsFlags, ignoreDefault: Bool = false) -> (Int32, Bool)? {
+    func hasBannedPermission(_ rights: PhnogramChatBannedRightsFlags, ignoreDefault: Bool = false) -> (Int32, Bool)? {
         if self.flags.contains(.isCreator) {
             return nil
         }

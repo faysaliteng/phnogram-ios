@@ -1,5 +1,5 @@
-#ifndef Telegram_NetworkLogging_h
-#define Telegram_NetworkLogging_h
+#ifndef Phnogram_NetworkLogging_h
+#define Phnogram_NetworkLogging_h
 
 #import <Foundation/Foundation.h>
 

@@ -12,16 +12,16 @@ public enum ChatMessageMediaKind: Equatable {
 public func chatMessageMediaKind(_ message: EngineRawMessage) -> ChatMessageMediaKind {
     var kind: ChatMessageMediaKind = .other
     for media in message.media {
-        if let action = media as? TelegramMediaAction {
+        if let action = media as? PhnogramMediaAction {
             switch action.action {
             case .phoneCall, .conferenceCall:
                 kind = .card
             default:
                 return .service
             }
-        } else if media is TelegramMediaExpiredContent {
+        } else if media is PhnogramMediaExpiredContent {
             return .service
-        } else if media is TelegramMediaPoll || media is TelegramMediaTodo || media is TelegramMediaGiveaway || media is TelegramMediaGiveawayResults || media is TelegramMediaWidget {
+        } else if media is PhnogramMediaPoll || media is PhnogramMediaTodo || media is PhnogramMediaGiveaway || media is PhnogramMediaGiveawayResults || media is PhnogramMediaWidget {
             kind = .card
         }
     }

@@ -7,7 +7,7 @@ import RichTextEditorCore
 import RichTextEditorUIKit
 import TelegramCore
 
-/// Presents the editor's table row/column structural menu as a Telegram `ContextController`, anchored to
+/// Presents the editor's table row/column structural menu as a Phnogram `ContextController`, anchored to
 /// the tapped handle described by `request`. Shared by both editor hosts (the chat composer and the
 /// attachment screen); they differ only in HOW the built controller is presented, injected via `present`.
 /// This is the ONE place that maps the editor's framework-agnostic `TableStructuralMenuRequest` to ContextUI.

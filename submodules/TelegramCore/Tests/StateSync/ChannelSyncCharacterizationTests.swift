@@ -86,7 +86,7 @@ final class ChannelSyncCharacterizationTests: StateSyncTestCase {
         let user = self.seedUserChat(200)
         let channel = self.seedChannel(308, pts: 50, storedMessageId: 10, accessHash: nil)
         self.launchIdle()
-        let storedChannel = self.fixture.peer(channel) as? TelegramChannel
+        let storedChannel = self.fixture.peer(channel) as? PhnogramChannel
         XCTAssertNotNil(storedChannel, "precondition: the channel is stored")
         XCTAssertNil(storedChannel?.accessHash, "precondition: the channel is stored without an access hash")
 

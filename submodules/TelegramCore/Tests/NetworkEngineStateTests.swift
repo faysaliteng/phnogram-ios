@@ -178,7 +178,7 @@ final class NetworkEngineStateStoreTests: XCTestCase {
     }()
 
     private var path: String!
-    private var accountManager: AccountManager<TelegramAccountManagerTypes>!
+    private var accountManager: AccountManager<PhnogramAccountManagerTypes>!
     private let appVersion = "12.1 BETA"
     private let now: Int32 = 1_760_000_000
 

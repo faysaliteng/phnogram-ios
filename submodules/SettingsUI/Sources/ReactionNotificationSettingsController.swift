@@ -398,7 +398,7 @@ public func reactionNotificationSettingsController(
         }
     )
     
-    let preferences = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.globalNotifications))
+    let preferences = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: PreferencesKeys.globalNotifications))
     
     let signal = combineLatest(queue: .mainQueue(),
         context.sharedContext.presentationData,

@@ -56,7 +56,7 @@ private enum UsernameSetupEntry: ItemListNodeEntry {
     case publicLinkInfo(PresentationTheme, String)
     
     case additionalLinkHeader(PresentationTheme, String)
-    case additionalLink(PresentationTheme, TelegramPeerUsername, Int32, Bool)
+    case additionalLink(PresentationTheme, PhnogramPeerUsername, Int32, Bool)
     case additionalLinkInfo(PresentationTheme, String)
     
     var section: ItemListSectionId {
@@ -370,11 +370,11 @@ private func usernameSetupControllerEntries(presentationData: PresentationData, 
             
             var usernames = peer.usernames
             if let temporaryOrder = temporaryOrder {
-                var usernamesMap: [String: TelegramPeerUsername] = [:]
+                var usernamesMap: [String: PhnogramPeerUsername] = [:]
                 for username in usernames {
                     usernamesMap[username.username] = username
                 }
-                var sortedUsernames: [TelegramPeerUsername] = []
+                var sortedUsernames: [PhnogramPeerUsername] = []
                 for username in temporaryOrder {
                     if let username = usernamesMap[username] {
                         sortedUsernames.append(username)
@@ -465,7 +465,7 @@ public func usernameSetupController(context: AccountContext, mode: UsernameSetup
             }))
         }
     }, shareLink: {
-        let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+        let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
         |> mapToSignal { peer -> Signal<EnginePeer, NoError> in
             if let peer {
                 return .single(peer)
@@ -541,7 +541,7 @@ public func usernameSetupController(context: AccountContext, mode: UsernameSetup
     
     let temporaryOrder = Promise<[String]?>(nil)
         
-    let peerSignal = context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: peerId))
+    let peerSignal = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
     |> deliverOnMainQueue
 
     let signal = combineLatest(
@@ -721,7 +721,7 @@ public func usernameSetupController(context: AccountContext, mode: UsernameSetup
     })
     
     controller.setReorderCompleted({ (entries: [UsernameSetupEntry]) -> Void in
-        var currentUsernames: [TelegramPeerUsername] = []
+        var currentUsernames: [PhnogramPeerUsername] = []
         for entry in entries {
             switch entry {
             case let .additionalLink(_, username, _, _):

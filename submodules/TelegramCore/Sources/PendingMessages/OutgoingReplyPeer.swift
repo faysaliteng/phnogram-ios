@@ -6,7 +6,7 @@ import Postbox
 /// It obviously must when the replied message lives in another peer. It must *also* when the
 /// destination is a forum and the replied message sits in a different topic of that same forum:
 /// the server routes a forum reply into the replied message's topic unless the reply is marked
-/// external (`reply_to_peer_id` present), regardless of `top_msg_id`. Telegram Desktop marks the
+/// external (`reply_to_peer_id` present), regardless of `top_msg_id`. Phnogram Desktop marks the
 /// reply external in exactly this case; without it, "Reply in Another Chat" into a sibling topic
 /// lands the message back in the source topic (bugs.phnogram.com/c/37773).
 ///
@@ -18,8 +18,8 @@ import Postbox
 /// `replyThreadId` should be the replied message's *live* stored `threadId` where a transaction is at
 /// hand, falling back to the enqueue-time snapshot on `ReplyMessageAttribute.threadMessageId` — the
 /// snapshot is nil when the replied message was not in the store at enqueue time, and a nil here
-/// disables the topic comparison. Known gap: bot forums (a `TelegramUser` with `hasForum`) store no
-/// default thread id for messages outside a topic (`StoreMessage_Telegram` only defaults channels to
+/// disables the topic comparison. Known gap: bot forums (a `PhnogramUser` with `hasForum`) store no
+/// default thread id for messages outside a topic (`StoreMessage_Phnogram` only defaults channels to
 /// `1`), so such a reply is not marked external; that feature is still gated `TODO:release`.
 func outgoingReplyRequiresExplicitPeer(destinationPeer: Peer, destinationThreadId: Int64?, replyMessageId: MessageId, replyThreadId: Int64?) -> Bool {
     if replyMessageId.peerId != destinationPeer.id {

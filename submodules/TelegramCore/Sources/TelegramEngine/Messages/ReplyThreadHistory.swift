@@ -301,7 +301,7 @@ private class ReplyThreadHistoryContextImpl {
             }
             
             var subPeerId: Api.InputPeer?
-            if let channel = peer as? TelegramChannel, channel.flags.contains(.isMonoforum) {
+            if let channel = peer as? PhnogramChannel, channel.flags.contains(.isMonoforum) {
                 subPeerId = transaction.getPeer(PeerId(threadId)).flatMap(apiInputPeer)
             } else {
                 let referencedMessageId = MessageId(peerId: peerId, namespace: Namespaces.Message.Cloud, id: Int32(clamping: threadId))
@@ -644,14 +644,14 @@ private func applyDiscussionMessage(transaction: Transaction, account: Account, 
 
         var isForumPost = false
         var isMonoforumPost = false
-        if let channel = transaction.getPeer(parsedIndex.id.peerId) as? TelegramChannel {
+        if let channel = transaction.getPeer(parsedIndex.id.peerId) as? PhnogramChannel {
             if channel.isForumOrMonoForum {
                 isForumPost = true
             }
             if channel.isMonoForum {
                 isMonoforumPost = true
             }
-        } else if let user = transaction.getPeer(parsedIndex.id.peerId) as? TelegramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasForum) {
+        } else if let user = transaction.getPeer(parsedIndex.id.peerId) as? PhnogramUser, let botInfo = user.botInfo, botInfo.flags.contains(.hasForum) {
             isForumPost = true
         }
 
@@ -780,7 +780,7 @@ private func replyThreadTimeZero(transaction: Transaction, peer: Peer, messageId
     // What can be requested before getDiscussionMessage answers: a post's comments by the post
     // itself, a group thread by its id. Decided from the chat, never from the UI's isChannelPost.
     let chat: ReplyThreadSubjectChat
-    if let channel = peer as? TelegramChannel {
+    if let channel = peer as? PhnogramChannel {
         if case .broadcast = channel.info {
             chat = .broadcastChannel
         } else if !channel.isForumOrMonoForum {

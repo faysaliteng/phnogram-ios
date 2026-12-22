@@ -130,7 +130,7 @@ extension ReplayContext {
                                 }
 
                                 for apiDocument in documents {
-                                    if let file = telegramMediaFileFromApiDocument(apiDocument, altDocuments: []), let id = file.id {
+                                    if let file = phnogramMediaFileFromApiDocument(apiDocument, altDocuments: []), let id = file.id {
                                         let fileIndexKeys: [MemoryBuffer]
                                         if let indexKeys = indexKeysByFile[id] {
                                             fileIndexKeys = indexKeys
@@ -256,7 +256,7 @@ extension ReplayContext {
     /// Moves the stickers the account sent to the top of the recent stickers, oldest first.
     func addRecentlyUsedStickers() {
         if !recentlyUsedStickers.isEmpty {
-            let stickerFiles: [TelegramMediaFile] = recentlyUsedStickers.values.sorted(by: {
+            let stickerFiles: [PhnogramMediaFile] = recentlyUsedStickers.values.sorted(by: {
                 return $0.0 < $1.0
             }).map({ $0.1 })
             for file in stickerFiles {
@@ -274,7 +274,7 @@ extension ReplayContext {
             var cachedDatas:[PeerId : CachedChannelData] = [:]
             for (peerId, timeout) in slowModeLastMessageTimeouts {
                 if let peer = transaction.getPeer(peerId) {
-                    if let peer = peer as? TelegramChannel {
+                    if let peer = peer as? PhnogramChannel {
                         inner: switch peer.info {
                         case let .group(info):
                             if info.flags.contains(.slowModeEnabled), peer.adminRights == nil && !peer.flags.contains(.isCreator)  {
@@ -303,7 +303,7 @@ extension ReplayContext {
         if syncRecentGifs {
             addSynchronizeSavedGifsOperation(transaction: transaction, operation: .sync)
         } else {
-            let gifFiles: [TelegramMediaFile] = recentlyUsedGifs.values.sorted(by: {
+            let gifFiles: [PhnogramMediaFile] = recentlyUsedGifs.values.sorted(by: {
                 return $0.0 < $1.0
             }).map({ $0.1 })
             for file in gifFiles {
@@ -333,7 +333,7 @@ extension ReplayContext {
     /// Turns each secret chat's typing notification into a typing activity of the chat's peer.
     func addSecretChatTypingActivities() {
         for chatPeerId in updatedSecretChatTypingActivities {
-            if let peer = transaction.getPeer(chatPeerId) as? TelegramSecretChat {
+            if let peer = transaction.getPeer(chatPeerId) as? PhnogramSecretChat {
                 let authorId = peer.regularPeerId
                 let activityValue: PeerInputActivity? = .typingText
                 if updatedTypingActivities[PeerActivitySpace(peerId: chatPeerId, category: .global)] == nil {
@@ -347,7 +347,7 @@ extension ReplayContext {
     
     /// Reads the archive privacy setting, then decrypts each secret chat's queued messages, pass after pass until a
     /// pass leaves its keychain unchanged. After a pass that adds messages, a chat in the archive moves to the root
-    /// chat list when `keepArchivedUnmuted` is off, its peer is a `TelegramSecretChat` and it counts toward the total
+    /// chat list when `keepArchivedUnmuted` is off, its peer is a `PhnogramSecretChat` and it counts toward the total
     /// unread count (`resolvedIsRemovedFromTotalUnreadCount`, read with the regular peer's notification settings, is
     /// false). The added messages' ids and each chat's first author are recorded.
     func processAddedSecretMessages() {
@@ -361,7 +361,7 @@ extension ReplayContext {
                     if !processResult.addedMessages.isEmpty {
                         let currentInclusion = transaction.getPeerChatListInclusion(peerId)
                         if let groupId = currentInclusion.groupId, groupId == Namespaces.PeerGroup.archive, !keepArchivedUnmuted {
-                            if let peer = transaction.getPeer(peerId) as? TelegramSecretChat {
+                            if let peer = transaction.getPeer(peerId) as? PhnogramSecretChat {
                                 let isRemovedFromTotalUnreadCount = resolvedIsRemovedFromTotalUnreadCount(globalSettings: transaction.getGlobalNotificationSettings(), peer: peer, peerSettings: transaction.getPeerNotificationSettings(id: peer.regularPeerId))
 
                                 if !isRemovedFromTotalUnreadCount {
@@ -445,8 +445,8 @@ extension ReplayContext {
     func applyUpdatedThemes() {
         if !updatedThemes.isEmpty {
             let entries = transaction.getOrderedListItems(collectionId: Namespaces.OrderedItemList.CloudThemes)
-            let themes = entries.map { entry -> TelegramTheme in
-                let theme = entry.contents.get(TelegramThemeNativeCodable.self)!
+            let themes = entries.map { entry -> PhnogramTheme in
+                let theme = entry.contents.get(PhnogramThemeNativeCodable.self)!
                 if let updatedTheme = updatedThemes[theme.value.id] {
                     return updatedTheme
                 } else {
@@ -457,7 +457,7 @@ extension ReplayContext {
             for theme in themes {
                 var intValue = Int32(updatedEntries.count)
                 let id = MemoryBuffer(data: Data(bytes: &intValue, count: 4))
-                if let entry = CodableEntry(TelegramThemeNativeCodable(theme)) {
+                if let entry = CodableEntry(PhnogramThemeNativeCodable(theme)) {
                     updatedEntries.append(OrderedItemListEntry(id: id, contents: entry))
                 }
             }
@@ -543,11 +543,11 @@ extension ReplayContext {
                 var isContactOrMember = false
                 if transaction.isPeerContact(peerId: peerId) {
                     isContactOrMember = true
-                } else if let peer = transaction.getPeer(peerId) as? TelegramChannel {
+                } else if let peer = transaction.getPeer(peerId) as? PhnogramChannel {
                     if peer.participationStatus == .member {
                         isContactOrMember = true
                     }
-                } else if let peer = transaction.getPeer(peerId) as? TelegramGroup {
+                } else if let peer = transaction.getPeer(peerId) as? PhnogramGroup {
                     if case .Member = peer.membership {
                         isContactOrMember = true
                     }

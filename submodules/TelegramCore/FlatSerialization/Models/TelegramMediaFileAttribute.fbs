@@ -2,7 +2,7 @@ include "StickerPackReference.fbs";
 
 namespace TelegramCore;
 
-table TelegramMediaFileAttribute_FileName {
+table PhnogramMediaFileAttribute_FileName {
     fileName:string (id: 0, required);
 }
 
@@ -13,21 +13,21 @@ table StickerMaskCoords {
     zoom:float32 (id: 3);
 }
 
-table TelegramMediaFileAttribute_Sticker {
+table PhnogramMediaFileAttribute_Sticker {
     displayText:string (id: 0, required);
     packReference:StickerPackReference (id: 1);
     maskData:StickerMaskCoords (id: 2);
 }
 
-table TelegramMediaFileAttribute_ImageSize {
+table PhnogramMediaFileAttribute_ImageSize {
     width:int32 (id: 0);
     height:int32 (id: 1);
 }
 
-table TelegramMediaFileAttribute_Animated {
+table PhnogramMediaFileAttribute_Animated {
 }
 
-table TelegramMediaFileAttribute_Video {
+table PhnogramMediaFileAttribute_Video {
     duration:float32 (id: 0);
     width:int32 (id: 1);
     height:int32 (id: 2);
@@ -37,7 +37,7 @@ table TelegramMediaFileAttribute_Video {
     videoCodec:string (id: 6);
 }
 
-table TelegramMediaFileAttribute_Audio {
+table PhnogramMediaFileAttribute_Audio {
     isVoice:bool (id: 0);
     duration:int32 (id: 1);
     title:string (id: 2);
@@ -45,41 +45,41 @@ table TelegramMediaFileAttribute_Audio {
     waveform:[ubyte] (id: 4);
 }
 
-table TelegramMediaFileAttribute_HasLinkedStickers {
+table PhnogramMediaFileAttribute_HasLinkedStickers {
 }
 
-table TelegramMediaFileAttribute_HintFileIsLarge {
+table PhnogramMediaFileAttribute_HintFileIsLarge {
 }
 
-table TelegramMediaFileAttribute_HintIsValidated {
+table PhnogramMediaFileAttribute_HintIsValidated {
 }
 
-table TelegramMediaFileAttribute_NoPremium {
+table PhnogramMediaFileAttribute_NoPremium {
 }
 
-table TelegramMediaFileAttribute_CustomEmoji {
+table PhnogramMediaFileAttribute_CustomEmoji {
     isPremium:bool (id: 0);
     isSingleColor:bool (id: 1);
     alt:string (id: 2, required);
     packReference:StickerPackReference (id: 3);
 }
 
-union TelegramMediaFileAttribute_Value {
-    TelegramMediaFileAttribute_FileName,
-    TelegramMediaFileAttribute_Sticker,
-    TelegramMediaFileAttribute_ImageSize,
-    TelegramMediaFileAttribute_Animated,
-    TelegramMediaFileAttribute_Video,
-    TelegramMediaFileAttribute_Audio,
-    TelegramMediaFileAttribute_HasLinkedStickers,
-    TelegramMediaFileAttribute_HintFileIsLarge,
-    TelegramMediaFileAttribute_HintIsValidated,
-    TelegramMediaFileAttribute_NoPremium,
-    TelegramMediaFileAttribute_CustomEmoji
+union PhnogramMediaFileAttribute_Value {
+    PhnogramMediaFileAttribute_FileName,
+    PhnogramMediaFileAttribute_Sticker,
+    PhnogramMediaFileAttribute_ImageSize,
+    PhnogramMediaFileAttribute_Animated,
+    PhnogramMediaFileAttribute_Video,
+    PhnogramMediaFileAttribute_Audio,
+    PhnogramMediaFileAttribute_HasLinkedStickers,
+    PhnogramMediaFileAttribute_HintFileIsLarge,
+    PhnogramMediaFileAttribute_HintIsValidated,
+    PhnogramMediaFileAttribute_NoPremium,
+    PhnogramMediaFileAttribute_CustomEmoji
 }
 
-table TelegramMediaFileAttribute {
-    value:TelegramMediaFileAttribute_Value (id: 1, required);
+table PhnogramMediaFileAttribute {
+    value:PhnogramMediaFileAttribute_Value (id: 1, required);
 }
 
-root_type TelegramMediaFileAttribute;
+root_type PhnogramMediaFileAttribute;

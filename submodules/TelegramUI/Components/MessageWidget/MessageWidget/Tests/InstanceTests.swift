@@ -51,8 +51,8 @@ class InstanceTests: MessageWidgetTestCase {
     /// widget-sandbox v0.1.3: the instance keeps the anchor of the latest snapshot it applied, 'bottom' from the boot and
     /// 'top' from a later timer.
     func testTheInstanceKeepsTheLatestAnchor() throws {
-        let instance = self.make("<!doctype html><body><p>a</p><script>TelegramWidget.setResizeAnchor('bottom');"
-            + " setTimeout(() => TelegramWidget.setResizeAnchor('top'), 200);</script></body>")
+        let instance = self.make("<!doctype html><body><p>a</p><script>PhnogramWidget.setResizeAnchor('bottom');"
+            + " setTimeout(() => PhnogramWidget.setResizeAnchor('top'), 200);</script></body>")
         _ = instance.layout(width: 360.0)
         XCTAssertEqual(instance.resizeAnchor, .bottom)
         self.pump(0.6)
@@ -94,11 +94,11 @@ class InstanceTests: MessageWidgetTestCase {
 
     /// SDK v1 §2.5: a link call needs a press, one call per press.
     func testOpenLinkOnlyFromATapAndOncePerTap() throws {
-        let instance = self.make("<!doctype html><body style='margin:0'><button id=go style='display:block;width:200px;height:40px' onclick=\"TelegramWidget.openLink('https://example.org/a'); TelegramWidget.openLink('https://example.org/b')\">go</button></body>")
+        let instance = self.make("<!doctype html><body style='margin:0'><button id=go style='display:block;width:200px;height:40px' onclick=\"PhnogramWidget.openLink('https://example.org/a'); PhnogramWidget.openLink('https://example.org/b')\">go</button></body>")
         _ = instance.layout(width: 360.0)
         var calls: [MessageWidgetInstance.BridgeCall] = []
         instance.onBridge = { calls.append($0) }
-        _ = instance.evaluateForTesting("TelegramWidget.openLink('https://example.org/spam'); 'ok'")
+        _ = instance.evaluateForTesting("PhnogramWidget.openLink('https://example.org/spam'); 'ok'")
         self.pump(0.1)
         XCTAssertTrue(calls.isEmpty, "a script without a tap opened a link")
         XCTAssertTrue(instance.diagnostics.contains { $0.kind == "activation-blocked" })
@@ -113,7 +113,7 @@ class InstanceTests: MessageWidgetTestCase {
         _ = instance.layout(width: 360.0)
         var calls: [MessageWidgetInstance.BridgeCall] = []
         instance.onBridge = { calls.append($0) }
-        _ = instance.evaluateForTesting("const H = TelegramWidget.HapticFeedback; H.impactOccurred('soft').notificationOccurred('warning').selectionChanged(); for (let i = 0; i < 10; i++) H.selectionChanged(); 'ok'")
+        _ = instance.evaluateForTesting("const H = PhnogramWidget.HapticFeedback; H.impactOccurred('soft').notificationOccurred('warning').selectionChanged(); for (let i = 0; i < 10; i++) H.selectionChanged(); 'ok'")
         self.pump(0.1)
         XCTAssertEqual(calls, [.haptic(kind: "impact", value: "soft"), .haptic(kind: "notification", value: "warning"), .haptic(kind: "selection", value: nil), .haptic(kind: "selection", value: nil), .haptic(kind: "selection", value: nil)])
         XCTAssertTrue(instance.diagnostics.contains { $0.kind == "haptic-limit" })
@@ -179,7 +179,7 @@ class InstanceTests: MessageWidgetTestCase {
 
     /// A disabled button takes no click, as in browsers: a tap on it reaches no handler.
     func testDisabledButtonTakesNoClick() throws {
-        let instance = self.make("<!doctype html><body style='margin:0'><button id=go disabled style='display:block;width:200px;height:40px' onclick=\"TelegramWidget.openLink('https://example.org/a'); this.disabled = true\">go</button></body>")
+        let instance = self.make("<!doctype html><body style='margin:0'><button id=go disabled style='display:block;width:200px;height:40px' onclick=\"PhnogramWidget.openLink('https://example.org/a'); this.disabled = true\">go</button></body>")
         _ = instance.layout(width: 360.0)
         var calls: [MessageWidgetInstance.BridgeCall] = []
         instance.onBridge = { calls.append($0) }
@@ -198,7 +198,7 @@ class InstanceTests: MessageWidgetTestCase {
 
     /// SDK v1 §2.5: a URL past 256 characters is a TypeError in the widget, and the host never sees it.
     func testOpenLinkThrowsOnAnOverlongURL() throws {
-        let instance = self.make("<button id=long style='display:block;height:40px'>long</button><button id=short style='display:block;height:40px'>short</button><script>document.getElementById('long').onclick = function () { TelegramWidget.openLink('https://example.com/' + 'a'.repeat(5000)) }; document.getElementById('short').onclick = function () { TelegramWidget.openLink('https://example.com/a') }</script>")
+        let instance = self.make("<button id=long style='display:block;height:40px'>long</button><button id=short style='display:block;height:40px'>short</button><script>document.getElementById('long').onclick = function () { PhnogramWidget.openLink('https://example.com/' + 'a'.repeat(5000)) }; document.getElementById('short').onclick = function () { PhnogramWidget.openLink('https://example.com/a') }</script>")
         _ = instance.layout(width: 360.0)
         var calls: [MessageWidgetInstance.BridgeCall] = []
         instance.onBridge = { calls.append($0) }

@@ -13,7 +13,7 @@ import TelegramCore
 ///   - percent-encoding of a non-ASCII path,
 ///   - a trailing `/` added to a bare host.
 ///
-/// A Telegram deep link (`tg://user?id=…`, `tg://timestamp?t=…` — the mention/date markers) never matches
+/// A Phnogram deep link (`tg://user?id=…`, `tg://timestamp?t=…` — the mention/date markers) never matches
 /// its own display text, so those entities are unaffected.
 public func chatInputLinkIsSelfReferential(text: String, url: String) -> Bool {
     let text = text.trimmingCharacters(in: .whitespacesAndNewlines)

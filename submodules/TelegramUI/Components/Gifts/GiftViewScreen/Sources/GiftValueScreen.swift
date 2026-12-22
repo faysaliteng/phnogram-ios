@@ -183,7 +183,7 @@ private final class GiftValueSheetContent: CombinedComponent {
         
         let table = Child(TableComponent.self)
         
-        let telegramSaleButton = Child(PlainButtonComponent.self)
+        let phnogramSaleButton = Child(PlainButtonComponent.self)
         let fragmentSaleButton = Child(PlainButtonComponent.self)
         
         let giftCompositionExternalState = GiftCompositionComponent.ExternalState()
@@ -203,7 +203,7 @@ private final class GiftValueSheetContent: CombinedComponent {
             let titleString: String = formatCurrencyAmount(component.valueInfo.value, currency: component.valueInfo.currency)
             var giftTitle: String = ""
             var giftCollectionTitle: String = ""
-            var animationFile: TelegramMediaFile?
+            var animationFile: PhnogramMediaFile?
             var giftIconSubject: GiftItemComponent.Subject?
             var genericGift: StarGift.Gift?
             
@@ -294,7 +294,7 @@ private final class GiftValueSheetContent: CombinedComponent {
                 if component.valueInfo.isLastSaleOnFragment {
                     descriptionText = strings.Gift_Value_DescriptionLastPriceFragment(giftTitle).string
                 } else {
-                    descriptionText = strings.Gift_Value_DescriptionLastPriceTelegram(giftTitle).string
+                    descriptionText = strings.Gift_Value_DescriptionLastPricePhnogram(giftTitle).string
                 }
             }
             if !descriptionText.isEmpty {
@@ -311,7 +311,7 @@ private final class GiftValueSheetContent: CombinedComponent {
                 let textColor = theme.list.itemPrimaryTextColor
                 
                 let markdownAttributes = MarkdownAttributes(body: MarkdownAttributeSet(font: textFont, textColor: textColor), bold: MarkdownAttributeSet(font: boldTextFont, textColor: textColor), link: MarkdownAttributeSet(font: textFont, textColor: linkColor), linkAttribute: { contents in
-                    return (TelegramTextAttributes.URL, contents)
+                    return (PhnogramTextAttributes.URL, contents)
                 })
                 
                 descriptionText = descriptionText.replacingOccurrences(of: " >]", with: "\u{00A0}>]")
@@ -334,8 +334,8 @@ private final class GiftValueSheetContent: CombinedComponent {
                         highlightColor: linkColor.withAlphaComponent(0.1),
                         highlightInset: UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: -8.0),
                         highlightAction: { attributes in
-                            if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] {
-                                return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+                            if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] {
+                                return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
                             } else {
                                 return nil
                             }
@@ -535,7 +535,7 @@ private final class GiftValueSheetContent: CombinedComponent {
             }
                                       
             if let listedCount = component.valueInfo.listedCount, let giftIconSubject {
-                let telegramSaleButton = telegramSaleButton.update(
+                let phnogramSaleButton = phnogramSaleButton.update(
                     component: PlainButtonComponent(
                         content: AnyComponent(
                             HStack([
@@ -556,7 +556,7 @@ private final class GiftValueSheetContent: CombinedComponent {
                                     )
                                 )),
                                 AnyComponentWithIdentity(id: "label", component: AnyComponent(
-                                    MultilineTextComponent(text: .plain(NSAttributedString(string: "  \(strings.Gift_Value_ForSaleOnTelegram)", font: Font.regular(17.0), textColor: theme.actionSheet.controlAccentColor)))
+                                    MultilineTextComponent(text: .plain(NSAttributedString(string: "  \(strings.Gift_Value_ForSaleOnPhnogram)", font: Font.regular(17.0), textColor: theme.actionSheet.controlAccentColor)))
                                 )),
                                 AnyComponentWithIdentity(id: "arrow", component: AnyComponent(
                                     BundleIconComponent(name: "Chat/Context Menu/Arrow", tintColor: theme.actionSheet.controlAccentColor)
@@ -575,10 +575,10 @@ private final class GiftValueSheetContent: CombinedComponent {
                     availableSize: context.availableSize,
                     transition: .immediate
                 )
-                context.add(telegramSaleButton
-                    .position(CGPoint(x: context.availableSize.width / 2.0, y: originY + telegramSaleButton.size.height / 2.0))
+                context.add(phnogramSaleButton
+                    .position(CGPoint(x: context.availableSize.width / 2.0, y: originY + phnogramSaleButton.size.height / 2.0))
                 )
-                originY += telegramSaleButton.size.height
+                originY += phnogramSaleButton.size.height
                 originY += 12.0
             }
             

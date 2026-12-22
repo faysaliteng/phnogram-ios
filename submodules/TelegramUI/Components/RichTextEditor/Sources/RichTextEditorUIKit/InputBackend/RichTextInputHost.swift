@@ -1,7 +1,7 @@
 #if canImport(UIKit)
 import UIKit
 
-/// The Telegram side of the seam. `DocumentCanvasView` conforms to this in Phase 3; the backend
+/// The Phnogram side of the seam. `DocumentCanvasView` conforms to this in Phase 3; the backend
 /// retains it WEAKLY.
 @MainActor
 @available(iOS 13.0, *)

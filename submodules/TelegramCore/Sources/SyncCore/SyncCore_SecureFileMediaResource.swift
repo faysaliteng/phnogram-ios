@@ -9,7 +9,7 @@ public struct SecureFileMediaResourceId {
     }
     
     public var uniqueId: String {
-        return "telegram-secure-file-\(self.fileId)"
+        return "phnogram-secure-file-\(self.fileId)"
     }
     
     public var hashValue: Int {
@@ -17,7 +17,7 @@ public struct SecureFileMediaResourceId {
     }
 }
 
-public final class SecureFileMediaResource: TelegramMediaResource {
+public final class SecureFileMediaResource: PhnogramMediaResource {
     public let file: SecureIdFileReference
     
     public var id: MediaResourceId {

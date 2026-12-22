@@ -8,7 +8,7 @@ public struct MediaItem: Codable, Equatable {
     public var mediaID: String
     public var kind: MediaKind
     public var naturalSize: Size2D
-    /// Telegram-style spoiler: the medium is hidden behind an animated "dust" overlay until tapped.
+    /// Phnogram-style spoiler: the medium is hidden behind an animated "dust" overlay until tapped.
     public var isSpoiler: Bool
 
     public init(mediaID: String, kind: MediaKind = .image, naturalSize: Size2D, isSpoiler: Bool = false) {

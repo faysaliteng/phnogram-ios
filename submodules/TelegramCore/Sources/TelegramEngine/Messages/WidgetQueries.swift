@@ -78,7 +78,7 @@ func botWidgetQueryError(_ error: MTRpcError) -> BotWidgetQueryError {
 
 /// Sends a widget's query of `queryType` (`data`: a request's, admitted by the widget's request gate, or a wallet call's
 /// label) to the bot of the message `messageId`, and yields the answer's `result` (nil without one). One of the two
-/// requests the app makes for a widget (design §4.A): only to Telegram's server, only the bot's data.
+/// requests the app makes for a widget (design §4.A): only to Phnogram's server, only the bot's data.
 ///
 /// Exactly one outcome: a message that is not a cloud message (a local one means nothing to the server), or one whose
 /// peer is unknown, fails at once, and no answer within `timeout` fails too (the server's own limit is 15 s; this keeps

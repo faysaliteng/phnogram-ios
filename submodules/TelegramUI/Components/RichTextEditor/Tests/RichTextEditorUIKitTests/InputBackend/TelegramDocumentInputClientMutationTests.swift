@@ -6,8 +6,8 @@ import RichTextEditorCore
 
 @available(iOS 16.0, *)
 @MainActor
-final class TelegramDocumentInputClientMutationTests: XCTestCase {
-    private func makeClient() -> (DocumentCanvasView, TelegramDocumentInputClient) {
+final class PhnogramDocumentInputClientMutationTests: XCTestCase {
+    private func makeClient() -> (DocumentCanvasView, PhnogramDocumentInputClient) {
         let v = DocumentCanvasView()
         v.setParagraphs([ParagraphBlock(id: BlockID("p0"), runs: [TextRun(text: "Alpha")]),
                          ParagraphBlock(id: BlockID("p1"), runs: [TextRun(text: "Beta")])], width: 300)
@@ -17,7 +17,7 @@ final class TelegramDocumentInputClientMutationTests: XCTestCase {
         // um.beginUndoGrouping() / um.endUndoGrouping(), or +Editing.swift's registerUndo throws
         // "must begin a group before registering undo". The suite's existing convention is
         // CanvasEditingTests.swift:25. Task 3 hit this as a fixture crash.
-        return (v, TelegramDocumentInputClient(canvas: v))
+        return (v, PhnogramDocumentInputClient(canvas: v))
     }
     private func caretSelection(_ v: DocumentCanvasView, _ offset: Int) -> RichTextCanonicalSelection {
         .caret(at: .downstream(offset))
@@ -68,7 +68,7 @@ final class TelegramDocumentInputClientMutationTests: XCTestCase {
     /// the new R10 source-boundary rule
     /// (`InputBackendSourceBoundaryTests.test_noConcreteBackendNamedOutsideMakeBackend_R10`) now
     /// catches mechanically. This class is `final` and legacy-client-specific, so testing
-    /// `TelegramDocumentInputClient.rebase` directly is exactly on-topic — no canvas edits beyond the
+    /// `PhnogramDocumentInputClient.rebase` directly is exactly on-topic — no canvas edits beyond the
     /// shared `makeClient()` fixture, no inheritance to worry about.
     ///
     /// Preserves what the ORIGINAL test actually pinned (not weakened into a tautology): D32's full

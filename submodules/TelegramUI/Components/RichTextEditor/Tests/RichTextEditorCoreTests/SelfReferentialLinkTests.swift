@@ -36,7 +36,7 @@ final class SelfReferentialLinkTests: XCTestCase {
     }
 
     /// The mention / date markers the composer stores in `link` never equal their own display text.
-    func test_telegramMarkers_areNotSelfReferential() {
+    func test_phnogramMarkers_areNotSelfReferential() {
         XCTAssertFalse(linkIsSelfReferential(text: "Alice", url: "tg://user?id=1"))
         XCTAssertFalse(linkIsSelfReferential(text: "12:00", url: "tg://timestamp?t=43200"))
     }

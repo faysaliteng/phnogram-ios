@@ -171,7 +171,7 @@ extension ChatMediaEditorScreen.Node {
         self.updatePlayButton(transition: .immediate)
     }
 
-    func sendVideo(path: String, duration: Double, values: MediaEditorValues, caption: NSAttributedString, stickers: [TelegramMediaFile], completion: @escaping (ChatMediaEditorResult) -> Void) {
+    func sendVideo(path: String, duration: Double, values: MediaEditorValues, caption: NSAttributedString, stickers: [PhnogramMediaFile], completion: @escaping (ChatMediaEditorResult) -> Void) {
         self.mediaEditor.stop()
 
         let firstFrameTime = CMTime(seconds: values.videoTrimRange?.lowerBound ?? 0.0, preferredTimescale: CMTimeScale(60))

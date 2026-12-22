@@ -44,7 +44,7 @@ public enum ChatInputInlineEntity: Equatable, Codable {
     case mention(EnginePeer.Id)
     case url(String)
     case date(Int32)
-    case customEmoji(fileId: Int64, file: TelegramMediaFile?, enableAnimation: Bool)
+    case customEmoji(fileId: Int64, file: PhnogramMediaFile?, enableAnimation: Bool)
     /// An inline `RichText.textButton`. The carrying run's text MUST be exactly one `U+FFFC`.
     case button(ChatInputButton)
 
@@ -831,7 +831,7 @@ public struct ChatInputMediaItem: Equatable {
     public var media: Media
     public var kind: ChatInputMediaKind
     public var naturalSize: ChatInputSize
-    /// Telegram-style spoiler: the medium renders behind an animated "dust" overlay until tapped.
+    /// Phnogram-style spoiler: the medium renders behind an animated "dust" overlay until tapped.
     /// Optional Codable (absent key → `false`), so pre-spoiler drafts/messages decode unchanged.
     public var isSpoiler: Bool
     public init(media: Media, kind: ChatInputMediaKind, naturalSize: ChatInputSize, isSpoiler: Bool = false) {
@@ -859,9 +859,9 @@ extension ChatInputMediaItem: Codable {
             throw DecodingError.dataCorruptedError(forKey: .mediaType, in: container, debugDescription: "Unsupported media type \(mediaTypeValue)")
         }
         switch mediaType {
-        case .image: self.media = TelegramMediaImage(decoder: mediaDecoder)
-        case .file: self.media = TelegramMediaFile(decoder: mediaDecoder)
-        case .map: self.media = TelegramMediaMap(decoder: mediaDecoder)
+        case .image: self.media = PhnogramMediaImage(decoder: mediaDecoder)
+        case .file: self.media = PhnogramMediaFile(decoder: mediaDecoder)
+        case .map: self.media = PhnogramMediaMap(decoder: mediaDecoder)
         }
         self.kind = try container.decode(ChatInputMediaKind.self, forKey: .kind)
         self.naturalSize = try container.decode(ChatInputSize.self, forKey: .naturalSize)
@@ -871,9 +871,9 @@ extension ChatInputMediaItem: Codable {
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         let mediaType: MediaType
-        if self.media is TelegramMediaImage { mediaType = .image }
-        else if self.media is TelegramMediaMap { mediaType = .map }
-        else if self.media is TelegramMediaFile { mediaType = .file }
+        if self.media is PhnogramMediaImage { mediaType = .image }
+        else if self.media is PhnogramMediaMap { mediaType = .map }
+        else if self.media is PhnogramMediaFile { mediaType = .file }
         else { mediaType = .file }
         try container.encode(mediaType.rawValue, forKey: .mediaType)
         try container.encode(PostboxEncoder().encodeObjectToRawData(self.media), forKey: .media)
@@ -984,9 +984,9 @@ extension ChatInputMedia: Codable {
             }
             let media: Media
             switch mediaType {
-            case .image: media = TelegramMediaImage(decoder: mediaDecoder)
-            case .file: media = TelegramMediaFile(decoder: mediaDecoder)
-            case .map: media = TelegramMediaMap(decoder: mediaDecoder)
+            case .image: media = PhnogramMediaImage(decoder: mediaDecoder)
+            case .file: media = PhnogramMediaFile(decoder: mediaDecoder)
+            case .map: media = PhnogramMediaMap(decoder: mediaDecoder)
             }
             let kind = try container.decode(ChatInputMediaKind.self, forKey: .kind)
             let naturalSize = try container.decode(ChatInputSize.self, forKey: .naturalSize)

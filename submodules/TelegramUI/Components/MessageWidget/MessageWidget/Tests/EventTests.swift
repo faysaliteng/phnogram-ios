@@ -103,7 +103,7 @@ class EventTests: MessageWidgetTestCase {
     /// Pin. Break: drop the restore in `HostState::PressScope`'s destructor (the press stays active after its events)
     /// and this fails (the timer's call is sent).
     func testATimerDoesNotCarryTheTapsPermission() {
-        let instance = self.make("<!doctype html><body style='margin:0'><button id=b style='display:block;width:200px;height:40px' onclick=\"setTimeout(function () { TelegramWidget.openLink('https://example.org/later') }, 0)\">b</button></body>")
+        let instance = self.make("<!doctype html><body style='margin:0'><button id=b style='display:block;width:200px;height:40px' onclick=\"setTimeout(function () { PhnogramWidget.openLink('https://example.org/later') }, 0)\">b</button></body>")
         _ = instance.layout(width: 360.0)
         var calls: [MessageWidgetInstance.BridgeCall] = []
         instance.onBridge = {

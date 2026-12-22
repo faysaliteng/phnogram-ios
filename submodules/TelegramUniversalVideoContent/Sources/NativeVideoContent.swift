@@ -71,7 +71,7 @@ public final class NativeVideoContent: UniversalVideoContent {
         return false
     }
     
-    public static func isHLSVideo(file: TelegramMediaFile) -> Bool {
+    public static func isHLSVideo(file: PhnogramMediaFile) -> Bool {
         for alternativeRepresentation in file.alternativeRepresentations {
             if alternativeRepresentation.mimeType == "application/x-mpegurl" {
                 return true

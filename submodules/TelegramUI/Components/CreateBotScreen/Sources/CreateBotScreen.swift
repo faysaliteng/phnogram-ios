@@ -212,7 +212,7 @@ final class CreateBotContentComponent: Component {
             if isFirstTime {
                 self.isPremium = component.context.isPremium
                 self.isPremiumDisposable = (component.context.engine.data.subscribe(
-                    TelegramEngine.EngineData.Item.Peer.Peer(id: component.context.account.peerId)
+                    PhnogramEngine.EngineData.Item.Peer.Peer(id: component.context.account.peerId)
                 )
                 |> map { peer -> Bool in
                     return peer?.isPremium ?? false
@@ -707,10 +707,10 @@ private final class CreateBotSheetComponent: Component {
                         text = environment.strings.CreateBot_UsernameStatus_Taken
                     case .limitExceeded:
                         let isPremium = (await component.context.engine.data.get(
-                            TelegramEngine.EngineData.Item.Peer.Peer(id: component.context.account.peerId)
+                            PhnogramEngine.EngineData.Item.Peer.Peer(id: component.context.account.peerId)
                         ).get())?.isPremium ?? false
                         let limits = await component.context.engine.data.get(
-                            TelegramEngine.EngineData.Item.Configuration.UserLimits(isPremium: isPremium)
+                            PhnogramEngine.EngineData.Item.Configuration.UserLimits(isPremium: isPremium)
                         ).get()
                         text = environment.strings.CreateBot_UsernameStatus_LimitExceeded(Int32(limits.maxBotsCreated))
                     case .suffixNotAllowed:
@@ -893,7 +893,7 @@ public class CreateBotScreen: ViewControllerComponentContainer {
         self.context = context
         
         guard let parentPeer = await context.engine.data.get(
-            TelegramEngine.EngineData.Item.Peer.Peer(id: parentBot)
+            PhnogramEngine.EngineData.Item.Peer.Peer(id: parentBot)
         ).get() else {
             return nil
         }

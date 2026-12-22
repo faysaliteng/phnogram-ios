@@ -34,11 +34,11 @@ final class InstantPageWebEmbedNode: ASDisplayNode, InstantPageNode {
         
         super.init()
         
-        let js = "var TelegramWebviewProxyProto = function() {}; " +
-            "TelegramWebviewProxyProto.prototype.postEvent = function(eventName, eventData) { " +
+        let js = "var PhnogramWebviewProxyProto = function() {}; " +
+            "PhnogramWebviewProxyProto.prototype.postEvent = function(eventName, eventData) { " +
             "window.webkit.messageHandlers.performAction.postMessage({'eventName': eventName, 'eventData': eventData}); " +
             "}; " +
-        "var TelegramWebviewProxy = new TelegramWebviewProxyProto();"
+        "var PhnogramWebviewProxy = new PhnogramWebviewProxyProto();"
         
         let configuration = WKWebViewConfiguration()
         let userController = WKUserContentController()

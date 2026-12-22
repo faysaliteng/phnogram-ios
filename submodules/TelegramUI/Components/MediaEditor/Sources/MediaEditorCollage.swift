@@ -346,7 +346,7 @@ public struct MediaEditorCollageDraft: Codable {
         public let missingCount: Int
     }
 
-    public func resolve(engine: TelegramEngine) throws -> Resolved {
+    public func resolve(engine: PhnogramEngine) throws -> Resolved {
         let directoryComponents = self.directory.split(separator: "/", omittingEmptySubsequences: false)
         guard self.version == 1, self.size == CGSize(width: 1080.0, height: 1920.0), (1 ... 6).contains(self.items.count), (1 ... 6).contains(self.rows.count), self.rows.allSatisfy({ (1 ... 6).contains($0) }), self.rows.reduce(0, +) == Int32(self.items.count), Set(self.items.map(\.id)).count == self.items.count, directoryComponents.count == 2, directoryComponents[0] == "collages", UUID(uuidString: String(directoryComponents[1])) != nil else {
             throw ResolveError.unsupported

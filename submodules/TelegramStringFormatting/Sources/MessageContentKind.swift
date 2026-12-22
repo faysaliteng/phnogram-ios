@@ -427,9 +427,9 @@ public func mediaContentKind(_ media: EngineMedia, message: EngineMessage? = nil
                 return .image
             }
         case let .full(media):
-            if media is TelegramMediaImage {
+            if media is PhnogramMediaImage {
                 return .image
-            } else if media is TelegramMediaFile {
+            } else if media is PhnogramMediaFile {
                 return .video
             } else {
                 return nil

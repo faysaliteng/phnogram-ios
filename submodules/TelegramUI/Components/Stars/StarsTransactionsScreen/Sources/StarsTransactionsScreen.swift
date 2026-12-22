@@ -584,7 +584,7 @@ final class StarsTransactionsScreenComponent: Component {
             if let titleView = self.titleView.view {
                 if titleView.superview == nil {
                     if let navigationBar = environment.controller()?.navigationBar {
-                        // The page title ("Telegram Stars", "Gram Balance").
+                        // The page title ("Phnogram Stars", "Gram Balance").
                         titleView.accessibilityTraits = .header
                         navigationBar.customOverBackgroundContentView.insertSubview(titleView, at: 0)
                     }
@@ -767,7 +767,7 @@ final class StarsTransactionsScreenComponent: Component {
             let termsFont = Font.regular(13.0)
             let termsTextColor = environment.theme.list.freeTextColor
             let termsMarkdownAttributes = MarkdownAttributes(body: MarkdownAttributeSet(font: termsFont, textColor: termsTextColor), bold: MarkdownAttributeSet(font: termsFont, textColor: termsTextColor), link: MarkdownAttributeSet(font: termsFont, textColor: environment.theme.list.itemAccentColor), linkAttribute: { contents in
-                return (TelegramTextAttributes.URL, contents)
+                return (PhnogramTextAttributes.URL, contents)
             })
             
             let balanceInfoRawString = environment.strings.Ton_WithdrawViaFragment_Info
@@ -792,8 +792,8 @@ final class StarsTransactionsScreenComponent: Component {
                         highlightColor: environment.theme.list.itemAccentColor.withAlphaComponent(0.1),
                         highlightInset: UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: -8.0),
                         highlightAction: { attributes in
-                            if let _ = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)] {
-                                return NSAttributedString.Key(rawValue: TelegramTextAttributes.URL)
+                            if let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] {
+                                return NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)
                             } else {
                                 return nil
                             }
@@ -1320,7 +1320,7 @@ public final class StarsTransactionsScreen: ViewControllerComponentContainer {
             guard let self else {
                 return
             }
-            let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
+            let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
             |> deliverOnMainQueue).start(next: { [weak self] peer in
                 guard let self, let peer else {
                     return
@@ -1547,7 +1547,7 @@ public final class StarsTransactionsScreen: ViewControllerComponentContainer {
 
                                         if case .undo = action, let navigationController = self.navigationController as? NavigationController {
                                             let _ = (context.engine.data.get(
-                                                TelegramEngine.EngineData.Item.Peer.Peer(id: peerId)
+                                                PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
                                             )
                                             |> deliverOnMainQueue).start(next: { peer in
                                                 guard let peer else {

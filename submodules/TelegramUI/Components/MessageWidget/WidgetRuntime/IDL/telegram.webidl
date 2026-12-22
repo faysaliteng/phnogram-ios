@@ -1,12 +1,12 @@
-// The bridge to the chat (M1d plan, Task 4): widget-sandbox's TelegramWidget surface, and the window and navigator
+// The bridge to the chat (M1d plan, Task 4): widget-sandbox's PhnogramWidget surface, and the window and navigator
 // members today's sandbox bundle routes through it. Not from WPT. Changes against the HTML and Clipboard API
 // signatures are in README.md.
-callback TelegramThemeCallback = undefined (DOMString theme);
+callback PhnogramThemeCallback = undefined (DOMString theme);
 
 // SDK v1 §2.1 (V2a plan, Task 3): `type` and `handler` are `any` so that unknown types and non-functions are ignored,
 // not TypeErrors (§2.11). sendMessage and on are removed.
 [LegacyNoInterfaceObject, Exposed=Window]
-interface TelegramWidget {
+interface PhnogramWidget {
   readonly attribute long profile;
   boolean isProfileAtLeast(optional any n);
   readonly attribute DOMString colorScheme;
@@ -16,10 +16,10 @@ interface TelegramWidget {
   undefined onEvent(optional any type, optional any handler);
   undefined offEvent(optional any type, optional any handler);
   undefined openLink(optional any url);
-  undefined openTelegramLink(optional any url);
+  undefined openPhnogramLink(optional any url);
   [SameObject] readonly attribute HapticFeedback HapticFeedback;
   undefined ready();
-  undefined onTheme(TelegramThemeCallback callback);
+  undefined onTheme(PhnogramThemeCallback callback);
   // SDK v1 §2.12 (widget-sandbox v0.1.3): `edge` is `any` so that anything but exactly 'top' or 'bottom' is a TypeError.
   undefined setResizeAnchor(optional any edge);
   // SDK v1 §2.13 (widget-sandbox v0.2): the bot's state and where the widget is, as the host passed them. `viewer` is a
@@ -75,7 +75,7 @@ interface Clipboard {
 
 // SDK v1 §2.10 and §2.5: no dialog, nothing sent to the host (confirm is false, prompt null); window.open returns null.
 partial interface Window {
-  [LegacyUnforgeable] readonly attribute TelegramWidget TelegramWidget;
+  [LegacyUnforgeable] readonly attribute PhnogramWidget PhnogramWidget;
   [Replaceable] readonly attribute Navigator navigator;
   any open(optional DOMString url = "", optional DOMString target = "", optional DOMString features = "");
   undefined alert(optional DOMString message = "");

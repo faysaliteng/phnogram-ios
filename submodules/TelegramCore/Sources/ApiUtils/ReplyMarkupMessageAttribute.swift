@@ -37,15 +37,15 @@ extension ReplyMarkupButtonRequestPeerType {
                 hasUsername: data.hasUsername.flatMap({ $0 == .boolTrue }),
                 isForum: data.forum.flatMap({ $0 == .boolTrue }),
                 botParticipant: (data.flags & (1 << 5)) != 0,
-                userAdminRights: data.userAdminRights.flatMap(TelegramChatAdminRights.init(apiAdminRights:)),
-                botAdminRights: data.botAdminRights.flatMap(TelegramChatAdminRights.init(apiAdminRights:))
+                userAdminRights: data.userAdminRights.flatMap(PhnogramChatAdminRights.init(apiAdminRights:)),
+                botAdminRights: data.botAdminRights.flatMap(PhnogramChatAdminRights.init(apiAdminRights:))
             ))
         case let .requestPeerTypeBroadcast(data):
             self = .channel(ReplyMarkupButtonRequestPeerType.Channel(
                 isCreator: (data.flags & (1 << 0)) != 0,
                 hasUsername: data.hasUsername.flatMap({ $0 == .boolTrue }),
-                userAdminRights: data.userAdminRights.flatMap(TelegramChatAdminRights.init(apiAdminRights:)),
-                botAdminRights: data.botAdminRights.flatMap(TelegramChatAdminRights.init(apiAdminRights:))
+                userAdminRights: data.userAdminRights.flatMap(PhnogramChatAdminRights.init(apiAdminRights:)),
+                botAdminRights: data.botAdminRights.flatMap(PhnogramChatAdminRights.init(apiAdminRights:))
             ))
         case let .requestPeerTypeCreateBot(data):
             self = .createBot(ReplyMarkupButtonRequestPeerType.CreateBot(

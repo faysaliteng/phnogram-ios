@@ -27,14 +27,14 @@ private final class SheetContent: Component {
     
     let context: AccountContext
     let peer: EnginePeer
-    let starRating: TelegramStarRating
-    let pendingStarRating: TelegramStarPendingRating?
+    let starRating: PhnogramStarRating
+    let pendingStarRating: PhnogramStarPendingRating?
     
     init(
         context: AccountContext,
         peer: EnginePeer,
-        starRating: TelegramStarRating,
-        pendingStarRating: TelegramStarPendingRating?
+        starRating: PhnogramStarRating,
+        pendingStarRating: PhnogramStarPendingRating?
     ) {
         self.context = context
         self.peer = peer
@@ -504,14 +504,14 @@ private final class ProfileLevelInfoSheetComponent: CombinedComponent {
     
     private let context: AccountContext
     private let peer: EnginePeer
-    private let starRating: TelegramStarRating
-    private let pendingStarRating: TelegramStarPendingRating?
+    private let starRating: PhnogramStarRating
+    private let pendingStarRating: PhnogramStarPendingRating?
     
     init(
         context: AccountContext,
         peer: EnginePeer,
-        starRating: TelegramStarRating,
-        pendingStarRating: TelegramStarPendingRating?
+        starRating: PhnogramStarRating,
+        pendingStarRating: PhnogramStarPendingRating?
     ) {
         self.context = context
         self.peer = peer
@@ -652,8 +652,8 @@ public final class ProfileLevelInfoScreen: ViewControllerComponentContainer {
     public init(
         context: AccountContext,
         peer: EnginePeer,
-        starRating: TelegramStarRating,
-        pendingStarRating: TelegramStarPendingRating?,
+        starRating: PhnogramStarRating,
+        pendingStarRating: PhnogramStarPendingRating?,
         customTheme: PresentationTheme?
     ) {
         self.context = context

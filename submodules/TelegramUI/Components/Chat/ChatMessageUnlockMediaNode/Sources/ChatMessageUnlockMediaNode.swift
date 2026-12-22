@@ -24,7 +24,7 @@ public class ChatMessageUnlockMediaNode: ASDisplayNode {
         public let context: AccountContext
         public let controllerInteraction: ChatControllerInteraction
         public let message: EngineMessage
-        public let media: TelegramMediaPaidContent
+        public let media: PhnogramMediaPaidContent
         public let constrainedSize: CGSize
         public let animationCache: AnimationCache?
         public let animationRenderer: MultiAnimationRenderer?
@@ -35,7 +35,7 @@ public class ChatMessageUnlockMediaNode: ASDisplayNode {
             context: AccountContext,
             controllerInteraction: ChatControllerInteraction,
             message: EngineMessage,
-            media: TelegramMediaPaidContent,
+            media: PhnogramMediaPaidContent,
             constrainedSize: CGSize,
             animationCache: AnimationCache?,
             animationRenderer: MultiAnimationRenderer?

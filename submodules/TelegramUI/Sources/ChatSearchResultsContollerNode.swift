@@ -215,7 +215,7 @@ class ChatSearchResultsControllerNode: ViewControllerTracingNode, ASScrollViewDe
             
             for message in searchResult.messages {
                 var peer = EngineRenderedPeer(message: EngineMessage(message))
-                if let group = message.peers[message.id.peerId] as? TelegramGroup, let migrationReference = group.migrationReference {
+                if let group = message.peers[message.id.peerId] as? PhnogramGroup, let migrationReference = group.migrationReference {
                     if let channelPeer = message.peers[migrationReference.peerId] {
                         peer = EngineRenderedPeer(peer: EnginePeer(channelPeer))
                     }
@@ -360,7 +360,7 @@ class ChatSearchResultsControllerNode: ViewControllerTracingNode, ASScrollViewDe
                 
                 for message in updatedResult.messages {
                     var peer = EngineRenderedPeer(message: EngineMessage(message))
-                    if let group = message.peers[message.id.peerId] as? TelegramGroup, let migrationReference = group.migrationReference {
+                    if let group = message.peers[message.id.peerId] as? PhnogramGroup, let migrationReference = group.migrationReference {
                         if let channelPeer = message.peers[migrationReference.peerId] {
                             peer = EngineRenderedPeer(peer: EnginePeer(channelPeer))
                         }

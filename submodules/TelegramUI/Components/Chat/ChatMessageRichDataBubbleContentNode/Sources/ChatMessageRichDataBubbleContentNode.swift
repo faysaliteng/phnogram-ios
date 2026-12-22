@@ -389,7 +389,7 @@ public class ChatMessageRichDataBubbleContentNode: ChatMessageBubbleContentNode 
 
     /// The message-scoped media-reference closures for the render context. Extracted so the
     /// initial build and the Local→Cloud reference refresh construct identical closures.
-    private static func mediaReferenceClosures(messageReference: MessageReference) -> (image: (TelegramMediaImage) -> ImageMediaReference, file: (TelegramMediaFile) -> FileMediaReference) {
+    private static func mediaReferenceClosures(messageReference: MessageReference) -> (image: (PhnogramMediaImage) -> ImageMediaReference, file: (PhnogramMediaFile) -> FileMediaReference) {
         return (
             image: { image in ImageMediaReference.message(message: messageReference, media: image) },
             file: { file in FileMediaReference.message(message: messageReference, media: file) }
@@ -411,7 +411,7 @@ public class ChatMessageRichDataBubbleContentNode: ChatMessageBubbleContentNode 
     /// the whole-content split — when the SAME message's content is wholly replaced.
     private func ensurePageView(
         item: ChatMessageBubbleContentItem,
-        webpage: TelegramMediaWebpage,
+        webpage: PhnogramMediaWebpage,
         page: InstantPage,
         richPageKey: ResolvedRichDataPageKey,
         showMoreExpanded: Bool,
@@ -694,7 +694,7 @@ public class ChatMessageRichDataBubbleContentNode: ChatMessageBubbleContentNode 
                 var cachedMessageSyntaxHighlight: CachedMessageSyntaxHighlight?
                 var pageLayout: InstantPageV2Layout?
                 // Built alongside pageLayout so the apply closure can hand it to ensurePageView.
-                var pageWebpage: TelegramMediaWebpage?
+                var pageWebpage: PhnogramMediaWebpage?
                 // Shape-only fingerprint of the resolved page, decided in the layout pass (pure,
                 // safe off-main, one tree walk against a pass already O(page)) and consumed by
                 // `ensurePageView` in apply.
@@ -904,7 +904,7 @@ public class ChatMessageRichDataBubbleContentNode: ChatMessageBubbleContentNode 
                     let instantPage = resolvedContent.instantPage
                     #endif
 
-                    let webpage = TelegramMediaWebpage(webpageId: EngineMedia.Id(namespace: 0, id: 0), content: .Loaded(TelegramMediaWebpageLoadedContent(
+                    let webpage = PhnogramMediaWebpage(webpageId: EngineMedia.Id(namespace: 0, id: 0), content: .Loaded(PhnogramMediaWebpageLoadedContent(
                         url: "",
                         displayUrl: "",
                         hash: 0,
@@ -1065,7 +1065,7 @@ public class ChatMessageRichDataBubbleContentNode: ChatMessageBubbleContentNode 
                     } else if let attribute = attribute as? ViewCountMessageAttribute {
                         viewCount = attribute.count
                     } else if let attribute = attribute as? ReplyThreadMessageAttribute, case .peer = item.chatLocation {
-                        if let channel = item.message.peers[item.message.id.peerId] as? TelegramChannel, case .group = channel.info {
+                        if let channel = item.message.peers[item.message.id.peerId] as? PhnogramChannel, case .group = channel.info {
                             dateReplies = Int(attribute.count)
                         }
                     } else if let attribute = attribute as? PaidStarsMessageAttribute, item.message.id.peerId.namespace == Namespaces.Peer.CloudChannel {
@@ -1964,13 +1964,13 @@ public class ChatMessageRichDataBubbleContentNode: ChatMessageBubbleContentNode 
         }
 
         let entityHit = self.entityForTapLocation(point)
-        if case .tap = gesture, !self.displayContentsUnderSpoilers, let entityHit, entityHit.attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler)] != nil {
+        if case .tap = gesture, !self.displayContentsUnderSpoilers, let entityHit, entityHit.attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler)] != nil {
             return ChatMessageBubbleContentTapAction(content: .custom({ [weak self] in
                 self?.revealSpoilers(atContentPoint: point)
             }))
         }
 
-        if let entityHit, entityHit.attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.TonAddress)] != nil {
+        if let entityHit, entityHit.attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.TonAddress)] != nil {
             guard let content = self.entityTapContent(entityHit.attributes) else {
                 return ChatMessageBubbleContentTapAction(content: .none)
             }
@@ -2151,8 +2151,8 @@ public class ChatMessageRichDataBubbleContentNode: ChatMessageBubbleContentNode 
     }
 
     private func entityTapContent(_ attributes: [NSAttributedString.Key: Any]) -> ChatMessageBubbleContentTapAction.Content? {
-        if let tonAddress = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.TonAddress)] as? InstantPageTonAddressItem {
-            if attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.Spoiler)] != nil, !self.displayContentsUnderSpoilers {
+        if let tonAddress = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.TonAddress)] as? InstantPageTonAddressItem {
+            if attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.Spoiler)] != nil, !self.displayContentsUnderSpoilers {
                 return nil
             }
             if let item = self.item, item.associatedData.isSuspiciousPeer, item.message.effectivelyIncoming(item.context.account.peerId) {
@@ -2162,19 +2162,19 @@ public class ChatMessageRichDataBubbleContentNode: ChatMessageBubbleContentNode 
                 return nil
             }
             return .tonAddress(tonAddress.address)
-        } else if let mention = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerMention)] as? TelegramPeerMention {
+        } else if let mention = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerMention)] as? PhnogramPeerMention {
             return .peerMention(peerId: mention.peerId, mention: mention.mention, openProfile: false)
-        } else if let peerName = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.PeerTextMention)] as? String {
+        } else if let peerName = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.PeerTextMention)] as? String {
             return .textMention(peerName)
-        } else if let botCommand = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.BotCommand)] as? String {
+        } else if let botCommand = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.BotCommand)] as? String {
             return .botCommand(botCommand)
-        } else if let hashtag = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.Hashtag)] as? TelegramHashtag {
+        } else if let hashtag = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.Hashtag)] as? PhnogramHashtag {
             // Cashtags are carried as a Hashtag attribute (no dedicated cashtag key/tap-action exists);
             // the leading "$" in the string distinguishes them, and the chat hashtag handler searches both.
             return .hashtag(hashtag.peerName, hashtag.hashtag)
-        } else if let bankCard = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.BankCard)] as? String {
+        } else if let bankCard = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.BankCard)] as? String {
             return .bankCard(bankCard)
-        } else if let date = attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.Date)] as? Int32 {
+        } else if let date = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.Date)] as? Int32 {
             // The displayed string is unused downstream (ChatMessageBubbleItemNode matches `.date(date, _)`).
             return .date(date, "")
         }
@@ -2284,7 +2284,7 @@ public class ChatMessageRichDataBubbleContentNode: ChatMessageBubbleContentNode 
         if let point {
             if let showMoreTextNode = self.showMoreTextNode, showMoreTextNode.frame.contains(point) {
                 rects = [showMoreTextNode.frame.offsetBy(dx: -1.0, dy: -1.0)]
-            } else if let entityHit = self.entityForTapLocation(point), entityHit.attributes[NSAttributedString.Key(rawValue: TelegramTextAttributes.TonAddress)] != nil {
+            } else if let entityHit = self.entityForTapLocation(point), entityHit.attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.TonAddress)] != nil {
                 if self.entityIsTappable(entityHit.attributes) {
                     rects = self.computeHighlightRects(item: entityHit.item, parentOffset: entityHit.parentOffset, localPoint: entityHit.localPoint)
                 }
@@ -2535,7 +2535,7 @@ public class ChatMessageRichDataBubbleContentNode: ChatMessageBubbleContentNode 
         return (url, nil)
     }
 
-    private func currentLoadedWebpage() -> TelegramMediaWebpage? {
+    private func currentLoadedWebpage() -> PhnogramMediaWebpage? {
         return nil   // V2 V0: media items are placeholders; no inline webpage resolution.
     }
 

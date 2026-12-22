@@ -54,7 +54,7 @@ public final class ChatMessageUnsupportedBubbleContentNode: ChatMessageBubbleCon
                 let serviceColor = serviceMessageColorComponents(theme: presentationData.theme.theme, wallpaper: presentationData.theme.wallpaper)
 
                 let strings = UnsupportedContentPillStrings(strings: presentationData.strings)
-                // Without bubbles the banner stands on the page, outlined by the torn strip, its Telegram badge in blue
+                // Without bubbles the banner stands on the page, outlined by the torn strip, its Phnogram badge in blue
                 // glass and its button in light glass; it spans the text column, its button on the column's trailing
                 // edge.
                 let isTornStrip = item.bubbleStyle.isBubbleless

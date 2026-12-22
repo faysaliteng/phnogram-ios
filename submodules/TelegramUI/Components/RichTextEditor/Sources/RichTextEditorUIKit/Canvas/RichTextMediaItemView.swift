@@ -8,7 +8,7 @@ public struct MediaProviderItem {
     public let mediaID: String
     public let kind: MediaKind
     public let naturalSize: CGSize
-    /// Telegram-style spoiler flag for this medium — drives the non-revealable dust cover the host draws
+    /// Phnogram-style spoiler flag for this medium — drives the non-revealable dust cover the host draws
     /// over the cell in the editor authoring preview. No default: every construction site must thread it.
     public let isSpoiler: Bool
     public init(mediaID: String, kind: MediaKind, naturalSize: CGSize, isSpoiler: Bool) {

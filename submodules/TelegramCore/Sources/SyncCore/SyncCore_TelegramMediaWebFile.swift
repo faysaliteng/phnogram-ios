@@ -1,26 +1,26 @@
 import Foundation
 import Postbox
 
-public enum TelegramMediaWebFileDecodingError: Error {
+public enum PhnogramMediaWebFileDecodingError: Error {
     case generic
 }
 
-public class TelegramMediaWebFile: Media, Codable, Equatable {
+public class PhnogramMediaWebFile: Media, Codable, Equatable {
     enum CodingKeys: String, CodingKey {
         case data
     }
     
-    public let resource: TelegramMediaResource
+    public let resource: PhnogramMediaResource
     public let mimeType: String
     public let size: Int32
-    public let attributes: [TelegramMediaFileAttribute]
+    public let attributes: [PhnogramMediaFileAttribute]
     public let peerIds: [PeerId] = []
     
     public var id: MediaId? {
         return nil
     }
     
-    public init(resource: TelegramMediaResource, mimeType: String, size: Int32, attributes: [TelegramMediaFileAttribute]) {
+    public init(resource: PhnogramMediaResource, mimeType: String, size: Int32, attributes: [PhnogramMediaFileAttribute]) {
         self.resource = resource
         self.mimeType = mimeType
         self.size = size
@@ -28,7 +28,7 @@ public class TelegramMediaWebFile: Media, Codable, Equatable {
     }
     
     public required init(decoder: PostboxDecoder) {
-        self.resource = decoder.decodeObjectForKey("r") as! TelegramMediaResource
+        self.resource = decoder.decodeObjectForKey("r") as! PhnogramMediaResource
         self.mimeType = decoder.decodeStringForKey("mt", orElse: "")
         self.size = decoder.decodeInt32ForKey("s", orElse: 0)
         self.attributes = decoder.decodeObjectArrayForKey("at")
@@ -45,8 +45,8 @@ public class TelegramMediaWebFile: Media, Codable, Equatable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         let data = try container.decode(Data.self, forKey: .data)
         let postboxDecoder = PostboxDecoder(buffer: MemoryBuffer(data: data))
-        guard let object = postboxDecoder.decodeRootObject() as? TelegramMediaWebFile else {
-            throw TelegramMediaWebFileDecodingError.generic
+        guard let object = postboxDecoder.decodeRootObject() as? PhnogramMediaWebFile else {
+            throw PhnogramMediaWebFileDecodingError.generic
         }
         self.resource = object.resource
         self.mimeType = object.mimeType
@@ -63,14 +63,14 @@ public class TelegramMediaWebFile: Media, Codable, Equatable {
     }
     
     public func isEqual(to other: Media) -> Bool {
-        guard let other = other as? TelegramMediaWebFile else {
+        guard let other = other as? PhnogramMediaWebFile else {
             return false
         }
         
         return self == other
     }
     
-    public static func ==(lhs: TelegramMediaWebFile, rhs: TelegramMediaWebFile) -> Bool {
+    public static func ==(lhs: PhnogramMediaWebFile, rhs: PhnogramMediaWebFile) -> Bool {
         if !lhs.resource.isEqual(to: rhs.resource) {
             return false
         }

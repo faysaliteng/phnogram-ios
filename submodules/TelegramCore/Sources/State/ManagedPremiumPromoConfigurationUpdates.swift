@@ -65,9 +65,9 @@ private extension PremiumPromoConfiguration {
                 self.status = statusText
                 self.statusEntities = messageTextEntitiesFromApiEntities(statusEntities)
 
-                var videos: [String: TelegramMediaFile] = [:]
+                var videos: [String: PhnogramMediaFile] = [:]
                 for (key, document) in zip(videoSections, videoFiles) {
-                    if let file = telegramMediaFileFromApiDocument(document, altDocuments: []) {
+                    if let file = phnogramMediaFileFromApiDocument(document, altDocuments: []) {
                         videos[key] = file
                     }
                 }

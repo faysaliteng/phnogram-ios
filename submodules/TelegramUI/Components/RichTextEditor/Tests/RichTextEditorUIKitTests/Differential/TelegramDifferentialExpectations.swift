@@ -34,13 +34,13 @@ internal let differentialBodyLinePitch: CGFloat = RichTextRenderMetrics.linePitc
 /// * **An entry must be NARROW.** Task 9d's Step 3a is the precedent: `selection` diverges past
 ///   every paragraph boundary for a structural reason, and 58 of the 68 scenarios touch a boundary
 ///   — so an entry excusing it would have excused ~85% of the corpus on a field every scenario
-///   compares. That divergence was MAPPED instead (`IDTelegramCharacterAxis`), and no entry for it
+///   compares. That divergence was MAPPED instead (`IDPhnogramCharacterAxis`), and no entry for it
 ///   exists here. A systematic offset is a map; only the residue is an expectation.
-/// * **A DECLINED field is not an entry.** A field a Telegram host cannot sample is removed from
-///   the comparison list by `IDTelegramComparableFields()` and carries its reason in
-///   `IDTelegramDeclinedComparisonFieldReasons()`. Declines and divergences are different facts and
+/// * **A DECLINED field is not an entry.** A field a Phnogram host cannot sample is removed from
+///   the comparison list by `IDPhnogramComparableFields()` and carries its reason in
+///   `IDPhnogramDeclinedComparisonFieldReasons()`. Declines and divergences are different facts and
 ///   the file that records one must not be able to hide the other.
-struct TelegramDifferentialExpectation {
+struct PhnogramDifferentialExpectation {
     /// A stable identifier, used in the failure report and in the baseline document.
     let name: String
     /// Why this difference is expected. Written for someone who has never read this branch.
@@ -63,26 +63,26 @@ struct ObservedDifference {
     let leftValue: Any?
     let rightValue: Any?
 
-    /// True when this is the stock-vs-Telegram comparison (either non-stock arm). The
+    /// True when this is the stock-vs-Phnogram comparison (either non-stock arm). The
     /// reference-vs-minimal pair is a different question entirely — see `caveats`.
     var isAgainstStock: Bool { leftHostKind == .stock || rightHostKind == .stock }
 
-    /// The stock arm's value, and the Telegram arm's. `nil` when this is the reference-vs-minimal
+    /// The stock arm's value, and the Phnogram arm's. `nil` when this is the reference-vs-minimal
     /// pair, which has no stock side at all — every entry below requires `isAgainstStock`, so the
     /// force of this is that a determinism difference can never be matched by naming a value.
     var stockValue: Any? { leftHostKind == .stock ? leftValue : (rightHostKind == .stock ? rightValue : nil) }
-    var telegramValue: Any? { leftHostKind == .stock ? rightValue : (rightHostKind == .stock ? leftValue : nil) }
+    var phnogramValue: Any? { leftHostKind == .stock ? rightValue : (rightHostKind == .stock ? leftValue : nil) }
 
     var description: String {
-        "\(scenarioIdentifier) [\(TelegramDifferentialExpectations.name(of: leftHostKind))"
-        + " vs \(TelegramDifferentialExpectations.name(of: rightHostKind))]"
+        "\(scenarioIdentifier) [\(PhnogramDifferentialExpectations.name(of: leftHostKind))"
+        + " vs \(PhnogramDifferentialExpectations.name(of: rightHostKind))]"
         + " field=\(fieldPath) transaction=\(transactionIndex) phase=\(phase)\n"
-        + "        left  = \(TelegramDifferentialExpectations.render(leftValue))\n"
-        + "        right = \(TelegramDifferentialExpectations.render(rightValue))"
+        + "        left  = \(PhnogramDifferentialExpectations.render(leftValue))\n"
+        + "        right = \(PhnogramDifferentialExpectations.render(rightValue))"
     }
 }
 
-enum TelegramDifferentialExpectations {
+enum PhnogramDifferentialExpectations {
 
     // MARK: - The table
 
@@ -98,11 +98,11 @@ enum TelegramDifferentialExpectations {
     /// **"Explained" does not mean "benign".** Several of these are candidate defects; the baseline
     /// document says which, and says so in the same words the report to the user used. What an entry
     /// asserts is that the difference is understood and attributable, not that it is desirable.
-    static let all: [TelegramDifferentialExpectation] = [
+    static let all: [PhnogramDifferentialExpectation] = [
 
         // ------------------------------------------------------------------ geometry
 
-        TelegramDifferentialExpectation(
+        PhnogramDifferentialExpectation(
             name: "caret-origin-differs-because-the-arms-use-different-text-metrics",
             reason: """
             The stock arm is a `UITextView` with 17pt system text; the editor lays text out on the \
@@ -125,14 +125,14 @@ enum TelegramDifferentialExpectations {
             matches: { difference in
                 guard difference.isAgainstStock, difference.fieldPath == "caretRect",
                       let stock = difference.stockValue as? [String: Any],
-                      let telegram = difference.telegramValue as? [String: Any] else { return false }
+                      let phnogram = difference.phnogramValue as? [String: Any] else { return false }
                 func number(_ value: Any?) -> Double? { (value as? NSNumber)?.doubleValue }
-                guard let sw = number(stock["width"]), let tw = number(telegram["width"]),
-                      let th = number(telegram["height"]) else { return false }
+                guard let sw = number(stock["width"]), let tw = number(phnogram["width"]),
+                      let th = number(phnogram["height"]) else { return false }
                 return sw == tw && th == differentialBodyLinePitch
             }),
 
-        TelegramDifferentialExpectation(
+        PhnogramDifferentialExpectation(
             name: "editor-returns-no-selection-rects-for-a-collapsed-range",
             reason: """
             `UITextView` answers `selectionRects(for:)` on a COLLAPSED range with one zero-width \
@@ -149,14 +149,14 @@ enum TelegramDifferentialExpectations {
             """,
             matches: { difference in
                 guard difference.isAgainstStock, difference.fieldPath == "selectionRects",
-                      let telegram = difference.telegramValue as? [Any], telegram.isEmpty,
+                      let phnogram = difference.phnogramValue as? [Any], phnogram.isEmpty,
                       let stock = difference.stockValue as? [Any], !stock.isEmpty else { return false }
                 return true
             }),
 
         // ------------------------------------------------------------------ input-delegate traffic
 
-        TelegramDifferentialExpectation(
+        PhnogramDifferentialExpectation(
             name: "editor-notifies-the-input-delegate-where-stock-stays-silent",
             reason: """
             Three shapes were measured, and in ALL of them the editor's trace CONTAINS stock's in \
@@ -176,18 +176,18 @@ enum TelegramDifferentialExpectations {
             matches: { difference in
                 guard difference.isAgainstStock, difference.fieldPath == "inputDelegateTrace",
                       let stock = difference.stockValue as? [String],
-                      let telegram = difference.telegramValue as? [String] else { return false }
-                var index = telegram.startIndex
+                      let phnogram = difference.phnogramValue as? [String] else { return false }
+                var index = phnogram.startIndex
                 for event in stock {
-                    guard let found = telegram[index...].firstIndex(of: event) else { return false }
-                    index = telegram.index(after: found)
+                    guard let found = phnogram[index...].firstIndex(of: event) else { return false }
+                    index = phnogram.index(after: found)
                 }
                 return true
             }),
 
         // ------------------------------------------------------------------ composition
 
-        TelegramDifferentialExpectation(
+        PhnogramDifferentialExpectation(
             name: "editor-registers-no-undo-step-for-an-uncommitted-composition",
             reason: """
             Stock reports `canUndo == true` as soon as `setMarkedText` puts a composition on screen; \
@@ -202,11 +202,11 @@ enum TelegramDifferentialExpectations {
             matches: { difference in
                 guard difference.isAgainstStock, difference.fieldPath == "canUndo",
                       let stock = difference.stockValue as? NSNumber,
-                      let telegram = difference.telegramValue as? NSNumber else { return false }
-                return stock.boolValue && !telegram.boolValue
+                      let phnogram = difference.phnogramValue as? NSNumber else { return false }
+                return stock.boolValue && !phnogram.boolValue
             }),
 
-        TelegramDifferentialExpectation(
+        PhnogramDifferentialExpectation(
             name: "editor-does-not-model-selection-affinity",
             reason: """
             `selectionAffinity` is `@optional` on `UITextInput` and both arms answer it, but the \
@@ -223,10 +223,10 @@ enum TelegramDifferentialExpectations {
             matches: { difference in
                 guard difference.isAgainstStock, difference.fieldPath == "affinity" else { return false }
                 return (difference.stockValue as? String) == "backward"
-                    && (difference.telegramValue as? String) == "forward"
+                    && (difference.phnogramValue as? String) == "forward"
             }),
 
-        TelegramDifferentialExpectation(
+        PhnogramDifferentialExpectation(
             name: "editor-finalizes-a-live-composition-when-it-resigns-first-responder",
             reason: """
             After `resignFirstResponder` with a composition live, stock KEEPS the marked text and \
@@ -239,20 +239,20 @@ enum TelegramDifferentialExpectations {
             matches: { difference in
                 guard difference.isAgainstStock else { return false }
                 if difference.fieldPath == "markedText" {
-                    return (difference.telegramValue as? String)?.isEmpty == true
+                    return (difference.phnogramValue as? String)?.isEmpty == true
                         && (difference.stockValue as? String)?.isEmpty == false
                 }
                 guard difference.fieldPath == "markedRange",
-                      let telegram = difference.telegramValue as? [String: Any],
+                      let phnogram = difference.phnogramValue as? [String: Any],
                       let stock = difference.stockValue as? [String: Any],
-                      let telegramLocation = telegram["location"] as? NSNumber,
+                      let phnogramLocation = phnogram["location"] as? NSNumber,
                       let stockLocation = stock["location"] as? NSNumber else { return false }
-                return telegramLocation.intValue == NSNotFound && stockLocation.intValue != NSNotFound
+                return phnogramLocation.intValue == NSNotFound && stockLocation.intValue != NSNotFound
             }),
 
         // ------------------------------------------------------------------ undo
 
-        TelegramDifferentialExpectation(
+        PhnogramDifferentialExpectation(
             name: "undo-restores-the-pre-edit-caret-where-stock-re-selects-the-restored-range",
             reason: """
             After undoing a word replacement, stock leaves the RESTORED RANGE selected \
@@ -268,18 +268,18 @@ enum TelegramDifferentialExpectations {
             matches: { difference in
                 guard difference.isAgainstStock, difference.fieldPath == "selection",
                       let stock = difference.stockValue as? [String: Any],
-                      let telegram = difference.telegramValue as? [String: Any],
+                      let phnogram = difference.phnogramValue as? [String: Any],
                       let stockLocation = (stock["location"] as? NSNumber)?.intValue,
                       let stockLength = (stock["length"] as? NSNumber)?.intValue,
-                      let telegramLocation = (telegram["location"] as? NSNumber)?.intValue,
-                      let telegramLength = (telegram["length"] as? NSNumber)?.intValue else { return false }
-                return stockLength > 0 && telegramLength == 0
-                    && telegramLocation == stockLocation + stockLength
+                      let phnogramLocation = (phnogram["location"] as? NSNumber)?.intValue,
+                      let phnogramLength = (phnogram["length"] as? NSNumber)?.intValue else { return false }
+                return stockLength > 0 && phnogramLength == 0
+                    && phnogramLocation == stockLocation + stockLength
             }),
 
         // ------------------------------------------------------------------ pending caret format
 
-        TelegramDifferentialExpectation(
+        PhnogramDifferentialExpectation(
             name: "editor-has-no-pending-caret-format",
             reason: """
             THE DIFFERENCE THE INLINE-FORMATTING FAMILY EXISTS TO FIND, and Task 9c predicted it \
@@ -301,14 +301,14 @@ enum TelegramDifferentialExpectations {
                 guard difference.isAgainstStock else { return false }
                 if difference.fieldPath == "typingInlineTraits" {
                     guard let stock = difference.stockValue as? [String],
-                          let telegram = difference.telegramValue as? [String] else { return false }
-                    return telegram.isEmpty && !stock.isEmpty
+                          let phnogram = difference.phnogramValue as? [String] else { return false }
+                    return phnogram.isEmpty && !stock.isEmpty
                 }
                 guard difference.fieldPath == "inlineRuns",
                       let stock = difference.stockValue as? [[String: Any]],
-                      let telegram = difference.telegramValue as? [[String: Any]] else { return false }
+                      let phnogram = difference.phnogramValue as? [[String: Any]] else { return false }
                 func traits(_ runs: [[String: Any]]) -> [[String]] { runs.map { ($0["traits"] as? [String]) ?? [] } }
-                return traits(telegram).allSatisfy(\.isEmpty) && traits(stock).contains { !$0.isEmpty }
+                return traits(phnogram).allSatisfy(\.isEmpty) && traits(stock).contains { !$0.isEmpty }
             }),
     ]
 
@@ -323,25 +323,25 @@ enum TelegramDifferentialExpectations {
          reason: """
          `IDTextInputHostKind` is vendored and has exactly three cases, and the vendored runner \
          executes all three for every scenario. InputDec had two of its own implementations for the \
-         two non-stock slots; Telegram has ONE. The factory therefore builds a fresh, independently \
+         two non-stock slots; Phnogram has ONE. The factory therefore builds a fresh, independently \
          constructed editor for BOTH non-stock kinds, so the reference-vs-minimal pair is a \
          DETERMINISM / EXECUTION-ORDER check — the two run at different points of the runner's order, \
          so a difference between them means state leaked across instances or the result depended on \
          when it ran. Reading a reference-vs-minimal AGREEMENT as "two backends agree" would be \
          exactly the false comfort this phase exists to prevent. No entry in `all` may match a \
          reference-vs-minimal difference: such a difference is always a finding. When a second \
-         Telegram input backend exists it takes the `Minimal` slot and the check becomes a real one.
+         Phnogram input backend exists it takes the `Minimal` slot and the check becomes a real one.
          """),
         (name: "declined-fields-are-not-compared",
          reason: """
          `storageMutationTrace` and `traits` are removed from every comparison by \
-         `IDTelegramComparableFields()`. They are NOT reported as agreeing — they are visibly not \
+         `IDPhnogramComparableFields()`. They are NOT reported as agreeing — they are visibly not \
          compared, which is the point: the vendored comparator's `leftValue == rightValue` makes two \
          absent fields equal, so leaving them in the list would have certified something nobody \
          measured. `storageMutationTrace` is in 3 of the 4 families' contracts and `traits` in the \
          same 3, so this removes 2 of 14 comparison fields for 54 scenarios and 0 of 7 for the \
          14 inline-formatting ones. Each carries its reason in \
-         `IDTelegramDeclinedComparisonFieldReasons()`.
+         `IDPhnogramDeclinedComparisonFieldReasons()`.
          """),
         (name: "one-difference-per-field-per-pair",
          reason: """
@@ -362,7 +362,7 @@ enum TelegramDifferentialExpectations {
 
     // MARK: - Classification
 
-    static func expectation(for difference: ObservedDifference) -> TelegramDifferentialExpectation? {
+    static func expectation(for difference: ObservedDifference) -> PhnogramDifferentialExpectation? {
         all.first { $0.matches(difference) }
     }
 

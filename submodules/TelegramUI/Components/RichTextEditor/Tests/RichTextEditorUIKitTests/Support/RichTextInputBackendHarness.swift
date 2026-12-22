@@ -271,7 +271,7 @@ final class RichTextInputBackendHarness {
 ///    is written BEFORE any `setBlocks`/`setParagraphs` call below (and before `DocumentCanvasView.init`,
 ///    which lays out nothing on its own but whose backend attach doesn't touch layout either way).
 /// 2. Backend SELECTION happens here, in the switch; construction of the canvas (which itself
-///    constructs the six Telegram input clients and calls `inputBackend.attach(to: self)` before its
+///    constructs the six Phnogram input clients and calls `inputBackend.attach(to: self)` before its
 ///    `init` returns) is step 1 of the spec order, backend selection is step 2, and initial
 ///    revision/selection installation + `attach(to:)` are steps 3-4 — ALL of that completes
 ///    synchronously inside the `DocumentCanvasView(inputBackend:)` call below.

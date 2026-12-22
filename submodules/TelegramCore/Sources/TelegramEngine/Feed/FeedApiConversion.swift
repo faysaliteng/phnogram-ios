@@ -2,10 +2,10 @@ import Foundation
 import Postbox
 internal import TelegramApi
 
-// The feed API is parked (layer 233 has none): what converts a removed type is behind TELEGRAM_NEWS_FEED_API, the
+// The feed API is parked (layer 233 has none): what converts a removed type is behind PHNOGRAM_NEWS_FEED_API, the
 // parsed shapes and forYouBatchElements stay compiled.
 
-#if TELEGRAM_NEWS_FEED_API
+#if PHNOGRAM_NEWS_FEED_API
 private func apiFeedPeer(_ peerId: PeerId) -> Api.Peer {
     switch peerId.namespace {
     case Namespaces.Peer.CloudUser:
@@ -45,7 +45,7 @@ enum ParsedFeedMessages {
     case page(ParsedFeedPage)
 }
 
-#if TELEGRAM_NEWS_FEED_API
+#if PHNOGRAM_NEWS_FEED_API
 func parseFeedMessages(_ result: Api.feed.FeedMessages) -> ParsedFeedMessages {
     switch result {
     case .feedMessagesNotModified:
@@ -76,7 +76,7 @@ struct ParsedForYouFeed {
     let users: [Api.User]
 }
 
-#if TELEGRAM_NEWS_FEED_API
+#if PHNOGRAM_NEWS_FEED_API
 func parseForYouFeed(_ result: Api.feed.ForYouFeed) -> ParsedForYouFeed {
     switch result {
     case let .forYouFeed(data):
@@ -120,7 +120,7 @@ func forYouBatchElements(_ elements: [ParsedForYouElement], storedById: [Message
     return batch
 }
 
-#if TELEGRAM_NEWS_FEED_API
+#if PHNOGRAM_NEWS_FEED_API
 /// nil for `interestCategoriesNotModified`.
 func parseInterestCategories(_ result: Api.feed.InterestCategories) -> EngineInterestCategories? {
     switch result {

@@ -316,7 +316,7 @@ private final class JoinSubjectSheetContentComponent: Component {
                     transition: transition,
                     component: AnyComponent(AvatarComponent(
                         context: component.context,
-                        peer: EnginePeer.legacyGroup(TelegramGroup(
+                        peer: EnginePeer.legacyGroup(PhnogramGroup(
                             id: EnginePeer.Id(namespace: Namespaces.Peer.CloudGroup, id: EnginePeer.Id.Id._internalFromInt64Value(avatarPeerIdValue)),
                             title: group.title,
                             photo: group.image.flatMap { image in

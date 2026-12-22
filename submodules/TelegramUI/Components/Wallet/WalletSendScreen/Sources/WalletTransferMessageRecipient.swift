@@ -9,7 +9,7 @@ public enum WalletTransferMessageRecipient: Equatable {
 }
 
 /// Who "Send Money" on a GRAM transfer message sends to. A transfer in a private chat with an ordinary user is with
-/// that user. Telegram Notifications reports transfers with wallets that are not Telegram users, so there the
+/// that user. Phnogram Notifications reports transfers with wallets that are not Phnogram users, so there the
 /// counterparty is the transfer's address, offered only when it parses as one (normalized as the transaction screen's
 /// Send does). Nowhere else (a group, a channel, a secret chat, a bot, a service or deleted account, the account
 /// itself) is the counterparty known: nil, and the action is not offered.
@@ -17,7 +17,7 @@ public func walletTransferMessageRecipient(chatPeer: EnginePeer?, accountPeerId:
     guard let chatPeer, case let .user(user) = chatPeer, user.id.namespace == Namespaces.Peer.CloudUser else {
         return nil
     }
-    if user.id.isTelegramNotifications {
+    if user.id.isPhnogramNotifications {
         return WalletContext.transferAddress(from: peerAddress, preserveBounce: true).flatMap { .address($0) }
     }
     if user.id != accountPeerId,

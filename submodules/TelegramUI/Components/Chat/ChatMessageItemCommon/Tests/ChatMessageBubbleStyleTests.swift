@@ -19,7 +19,7 @@ final class ChatMessageBubbleStyleTests: XCTestCase {
 
     func testBubbleModeIsAlwaysABubble() {
         XCTAssertEqual(self.style(self.message(), bubbleMode: true), .bubble)
-        XCTAssertEqual(self.style(self.message(media: [TelegramMediaAction(action: .groupCreated(title: "G"))]), bubbleMode: true), .bubble)
+        XCTAssertEqual(self.style(self.message(media: [PhnogramMediaAction(action: .groupCreated(title: "G"))]), bubbleMode: true), .bubble)
         XCTAssertEqual(self.style(self.message(media: [makeTestPoll()]), bubbleMode: true), .bubble)
     }
 
@@ -40,7 +40,7 @@ final class ChatMessageBubbleStyleTests: XCTestCase {
     }
 
     func testServiceIsServiceInBothDirections() {
-        let action = TelegramMediaAction(action: .groupCreated(title: "G"))
+        let action = PhnogramMediaAction(action: .groupCreated(title: "G"))
         XCTAssertEqual(self.style(self.message(media: [action])), .bubblelessService)
         XCTAssertEqual(self.style(self.message(isOutgoing: true, media: [action])), .bubblelessService)
     }
@@ -76,11 +76,11 @@ final class ChatMessageBubbleStyleTests: XCTestCase {
     }
 
     func testExpiredMediaIsService() {
-        XCTAssertEqual(self.style(self.message(media: [TelegramMediaExpiredContent(data: .image)])), .bubblelessService)
+        XCTAssertEqual(self.style(self.message(media: [PhnogramMediaExpiredContent(data: .image)])), .bubblelessService)
     }
 
     func testIncomingCallIsACard() {
-        let call = TelegramMediaAction(action: .phoneCall(callId: 1, discardReason: nil, duration: 30, isVideo: false))
+        let call = PhnogramMediaAction(action: .phoneCall(callId: 1, discardReason: nil, duration: 30, isVideo: false))
         XCTAssertEqual(self.style(self.message(media: [call])), .bubblelessCard)
         XCTAssertEqual(self.style(self.message(isOutgoing: true, media: [call])), .bubble)
     }
@@ -88,10 +88,10 @@ final class ChatMessageBubbleStyleTests: XCTestCase {
     func testPollsChecklistsGiveawaysAndWidgetsAreCards() {
         let cards: [Media] = [
             makeTestPoll(),
-            TelegramMediaTodo(flags: [], text: "T", textEntities: [], items: []),
-            TelegramMediaGiveaway(flags: [], channelPeerIds: [], countries: [], quantity: 1, prize: .premium(months: 3), untilDate: 0, prizeDescription: nil),
-            TelegramMediaGiveawayResults(flags: [], launchMessageId: MessageId(peerId: self.group.id, namespace: Namespaces.Message.Cloud, id: 1), additionalChannelsCount: 0, winnersPeerIds: [], winnersCount: 1, unclaimedCount: 0, prize: .premium(months: 3), untilDate: 0, prizeDescription: nil),
-            TelegramMediaWidget(width: 100, height: 100, payload: Data())
+            PhnogramMediaTodo(flags: [], text: "T", textEntities: [], items: []),
+            PhnogramMediaGiveaway(flags: [], channelPeerIds: [], countries: [], quantity: 1, prize: .premium(months: 3), untilDate: 0, prizeDescription: nil),
+            PhnogramMediaGiveawayResults(flags: [], launchMessageId: MessageId(peerId: self.group.id, namespace: Namespaces.Message.Cloud, id: 1), additionalChannelsCount: 0, winnersPeerIds: [], winnersCount: 1, unclaimedCount: 0, prize: .premium(months: 3), untilDate: 0, prizeDescription: nil),
+            PhnogramMediaWidget(width: 100, height: 100, payload: Data())
         ]
         for card in cards {
             XCTAssertEqual(self.style(self.message(media: [card])), .bubblelessCard, "\(type(of: card))")
@@ -99,6 +99,6 @@ final class ChatMessageBubbleStyleTests: XCTestCase {
     }
 }
 
-func makeTestPoll() -> TelegramMediaPoll {
-    return TelegramMediaPoll(pollId: MediaId(namespace: Namespaces.Media.CloudPoll, id: 1), publicity: .anonymous, kind: .poll(multipleAnswers: false), text: "Q", textEntities: [], options: [], correctAnswers: nil, results: TelegramMediaPollResults(voters: nil, totalVoters: nil, recentVoters: [], solution: nil, hasUnseenVotes: nil, canViewStats: false), isClosed: false, deadlineTimeout: nil, deadlineDate: nil, pollHash: 0)
+func makeTestPoll() -> PhnogramMediaPoll {
+    return PhnogramMediaPoll(pollId: MediaId(namespace: Namespaces.Media.CloudPoll, id: 1), publicity: .anonymous, kind: .poll(multipleAnswers: false), text: "Q", textEntities: [], options: [], correctAnswers: nil, results: PhnogramMediaPollResults(voters: nil, totalVoters: nil, recentVoters: [], solution: nil, hasUnseenVotes: nil, canViewStats: false), isClosed: false, deadlineTimeout: nil, deadlineDate: nil, pollHash: 0)
 }

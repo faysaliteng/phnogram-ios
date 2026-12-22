@@ -11,7 +11,7 @@ final class MentionDateMarkersTests: XCTestCase {
     }
 
     func testMentionCarriesTheRawUserId() {
-        // Telegram's own `tg://user?id=` link carries the raw user id, which a packed PeerId differs from for
+        // Phnogram's own `tg://user?id=` link carries the raw user id, which a packed PeerId differs from for
         // every id of 2^32 and above: a pasted external link must name the same user.
         let peerId = EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: EnginePeer.Id.Id._internalFromInt64Value((1 << 33) + 5))
         let url = mentionMarkdownURL(peerId: peerId)

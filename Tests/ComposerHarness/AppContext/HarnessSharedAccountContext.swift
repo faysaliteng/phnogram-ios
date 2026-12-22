@@ -12,12 +12,12 @@ import Display
 /// of read sites.
 public final class HarnessSharedAccountContext: SharedAccountContext {
     private let settings: HarnessSettings
-    private let accountManagerValue: AccountManager<TelegramAccountManagerTypes>
+    private let accountManagerValue: AccountManager<PhnogramAccountManagerTypes>
     private let presentationDataValue: Atomic<PresentationData>
     private let chatSettingsValue: Atomic<ChatSettings>
-    private let applicationBindingsValue: TelegramApplicationBindings
+    private let applicationBindingsValue: PhnogramApplicationBindings
 
-    public init(settings: HarnessSettings, accountManager: AccountManager<TelegramAccountManagerTypes>) {
+    public init(settings: HarnessSettings, accountManager: AccountManager<PhnogramAccountManagerTypes>) {
         self.settings = settings
         self.accountManagerValue = accountManager
         var presentationData = defaultPresentationData()
@@ -32,7 +32,7 @@ public final class HarnessSharedAccountContext: SharedAccountContext {
         self.chatSettingsValue = Atomic(value: ChatSettings.defaultSettings)
         // Real bindings for a foreground app with nothing to open: the widget bubble reads `applicationIsActive`
         // (`feedMessageWidgetApplicationState`) on every pass on main. Every action is a no-op; nothing here may open a URL.
-        self.applicationBindingsValue = TelegramApplicationBindings(
+        self.applicationBindingsValue = PhnogramApplicationBindings(
             isMainApp: true, appBundleId: Bundle.main.bundleIdentifier ?? "com.phnogram.Harness", appBuildType: .internal,
             containerPath: NSTemporaryDirectory(), appSpecificScheme: "tg",
             openUrl: { _ in }, openUniversalUrl: { _, _ in }, canOpenUrl: { _ in false }, getTopWindow: { nil },
@@ -46,13 +46,13 @@ public final class HarnessSharedAccountContext: SharedAccountContext {
     }
 
     /// Read by the widget bubble (`feedMessageWidgetApplicationState`: `applicationIsActive`).
-    public var applicationBindings: TelegramApplicationBindings {
+    public var applicationBindings: PhnogramApplicationBindings {
         return self.applicationBindingsValue
     }
 
     /// Read by `EmojiSuggestionsComponent.suggestionData` (from `ChatTextInputPanelNode.updateInputField`)
     /// whenever the text ends in an emoji. The real manager the harness account was opened through.
-    public var accountManager: AccountManager<TelegramAccountManagerTypes> {
+    public var accountManager: AccountManager<PhnogramAccountManagerTypes> {
         return self.accountManagerValue
     }
 
@@ -84,7 +84,7 @@ public final class HarnessSharedAccountContext: SharedAccountContext {
     }
 
     /// **`nil` is the honest answer, not a stub.** `mainWindow` is optional precisely because a
-    /// host may not have Telegram's `Window1`; the harness uses a plain scene-backed `UIWindow`,
+    /// host may not have Phnogram's `Window1`; the harness uses a plain scene-backed `UIWindow`,
     /// so there is no `Window1` to hand back. Returning one would be the lie.
     public var mainWindow: Window1? {
         return nil

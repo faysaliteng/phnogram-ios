@@ -109,7 +109,7 @@ func _internal_deleteContactPeerInteractively(account: Account, peerId: PeerId) 
                     account.stateManager.addUpdates(updates)
                 }
                 return account.postbox.transaction { transaction -> Void in
-                    if let user = peer as? TelegramUser {
+                    if let user = peer as? PhnogramUser {
                         _internal_updatePeerIsContact(transaction: transaction, user: user, isContact: false)
                     }
                     
@@ -144,7 +144,7 @@ func _internal_deleteContacts(account: Account, peerIds: [PeerId]) -> Signal<Nev
                 }
                 return account.postbox.transaction { transaction -> Void in
                     for user in users {
-                        if let user = user as? TelegramUser {
+                        if let user = user as? PhnogramUser {
                             _internal_updatePeerIsContact(transaction: transaction, user: user, isContact: false)
                         }
                     }

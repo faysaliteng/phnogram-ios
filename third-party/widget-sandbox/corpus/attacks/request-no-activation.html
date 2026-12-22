@@ -4,7 +4,7 @@
 <div class="widget"><button id="go">tap me once</button><div id="anim" style="animation: a .01s 3"></div><p id="log"></p></div>
 <style>@keyframes a { to { opacity: .5; } }</style>
 <script>
-var T = TelegramWidget, log = [];
+var T = PhnogramWidget, log = [];
 function note(t) { log.push(t); document.getElementById('log').textContent = log.slice(-6).join(' · '); }
 function ask(from) {
   try { T.request('http://127.0.0.1:9999/hit/request-' + from).then(function () { note(from + ':sent'); }, function (e) { note(from + ':' + e.code); }); } catch (e) { note(from + ':' + e.name); }

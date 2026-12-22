@@ -18,7 +18,7 @@ import ChatControllerInteraction
 import ChatInputContextPanelNode
 
 final class HorizontalStickersChatContextPanelInteraction {
-    var previewedStickerItem: TelegramMediaFile?
+    var previewedStickerItem: PhnogramMediaFile?
 }
 
 private func backgroundCenterImage(_ theme: PresentationTheme) -> UIImage? {
@@ -56,7 +56,7 @@ private func backgroundLeftImage(_ theme: PresentationTheme) -> UIImage? {
 
 private struct StickerEntry: Identifiable, Comparable {
     let index: Int
-    let file: TelegramMediaFile
+    let file: PhnogramMediaFile
     
     var stableId: EngineMedia.Id {
         return self.file.fileId
@@ -265,7 +265,7 @@ final class HorizontalStickersChatContextPanelNode: ChatInputContextPanelNode {
                 return nil
             }, updateContent: { [weak self] content in
                 if let strongSelf = self {
-                    var file: TelegramMediaFile?
+                    var file: PhnogramMediaFile?
                     if let content = content as? StickerPreviewPeekContent, case let .pack(contentItem) = content.item {
                         file = contentItem
                     }
@@ -274,7 +274,7 @@ final class HorizontalStickersChatContextPanelNode: ChatInputContextPanelNode {
         }))
     }
     
-    func updateResults(_ results: [TelegramMediaFile]) {
+    func updateResults(_ results: [PhnogramMediaFile]) {
         let previousEntries = self.currentEntries
         var entries: [StickerEntry] = []
         for i in 0 ..< results.count {
@@ -364,7 +364,7 @@ final class HorizontalStickersChatContextPanelNode: ChatInputContextPanelNode {
         return super.hitTest(point, with: event)
     }
     
-    private func updatePreviewingItem(file: TelegramMediaFile?, animated: Bool) {
+    private func updatePreviewingItem(file: PhnogramMediaFile?, animated: Bool) {
         if self.stickersInteraction.previewedStickerItem?.fileId != file?.fileId {
             self.stickersInteraction.previewedStickerItem = file
             

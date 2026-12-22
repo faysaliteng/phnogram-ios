@@ -101,9 +101,9 @@ public extension EnginePeerReadCounters {
     }
 }
 
-public extension TelegramEngine.EngineData.Item {
+public extension PhnogramEngine.EngineData.Item {
     enum Messages {
-        public struct Message: TelegramEngineDataItem, TelegramEngineMapKeyDataItem, PostboxViewDataItem {
+        public struct Message: PhnogramEngineDataItem, PhnogramEngineMapKeyDataItem, PostboxViewDataItem {
             public typealias Result = Optional<EngineMessage>
 
             fileprivate var id: EngineMessage.Id
@@ -131,7 +131,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct MessageGroup: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct MessageGroup: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = [EngineMessage]
 
             fileprivate var id: EngineMessage.Id
@@ -152,7 +152,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
 
-        public struct Messages: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct Messages: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = [EngineMessage.Id: EngineMessage]
 
             fileprivate var ids: Set<EngineMessage.Id>
@@ -177,7 +177,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct PeerReadCounters: TelegramEngineDataItem, TelegramEngineMapKeyDataItem, PostboxViewDataItem {
+        public struct PeerReadCounters: PhnogramEngineDataItem, PhnogramEngineMapKeyDataItem, PostboxViewDataItem {
             public typealias Result = EnginePeerReadCounters
 
             fileprivate let id: EnginePeer.Id
@@ -202,7 +202,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
 
-        public struct PeerUnreadCount: TelegramEngineDataItem, TelegramEngineMapKeyDataItem, PostboxViewDataItem {
+        public struct PeerUnreadCount: PhnogramEngineDataItem, PhnogramEngineMapKeyDataItem, PostboxViewDataItem {
             public typealias Result = Int
 
             fileprivate let id: EnginePeer.Id
@@ -229,7 +229,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct PeerUnreadState: TelegramEngineDataItem, TelegramEngineMapKeyDataItem, PostboxViewDataItem {
+        public struct PeerUnreadState: PhnogramEngineDataItem, PhnogramEngineMapKeyDataItem, PostboxViewDataItem {
             public struct Result: Equatable {
                 public var count: Int
                 public var isMarkedUnread: Bool
@@ -265,7 +265,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
 
-        public struct TotalReadCounters: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct TotalReadCounters: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = EngineTotalReadCounters
 
             public init() {
@@ -286,7 +286,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct ChatListIndex: TelegramEngineDataItem, TelegramEngineMapKeyDataItem, PostboxViewDataItem {
+        public struct ChatListIndex: PhnogramEngineDataItem, PhnogramEngineMapKeyDataItem, PostboxViewDataItem {
             public typealias Result = EngineChatList.Item.Index?
             
             fileprivate var id: EnginePeer.Id
@@ -310,7 +310,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct ChatListGroup: TelegramEngineDataItem, TelegramEngineMapKeyDataItem, PostboxViewDataItem {
+        public struct ChatListGroup: PhnogramEngineDataItem, PhnogramEngineMapKeyDataItem, PostboxViewDataItem {
             public typealias Result = EngineChatList.Group?
             
             fileprivate var id: EnginePeer.Id
@@ -334,7 +334,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct MessageCount: TelegramEngineDataItem, TelegramEngineMapKeyDataItem, PostboxViewDataItem {
+        public struct MessageCount: PhnogramEngineDataItem, PhnogramEngineMapKeyDataItem, PostboxViewDataItem {
             public struct ItemKey: Hashable {
                 public var peerId: EnginePeer.Id
                 public var tag: MessageTags
@@ -371,7 +371,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct ReactionTagMessageCount: TelegramEngineDataItem, TelegramEngineMapKeyDataItem, PostboxViewDataItem {
+        public struct ReactionTagMessageCount: PhnogramEngineDataItem, PhnogramEngineMapKeyDataItem, PostboxViewDataItem {
             public struct ItemKey: Hashable {
                 public var peerId: EnginePeer.Id
                 public var threadId: Int64?
@@ -405,7 +405,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct TopMessage: TelegramEngineDataItem, TelegramEngineMapKeyDataItem, PostboxViewDataItem {
+        public struct TopMessage: PhnogramEngineDataItem, PhnogramEngineMapKeyDataItem, PostboxViewDataItem {
             public typealias Result = EngineMessage?
             
             fileprivate var id: EnginePeer.Id
@@ -432,7 +432,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct SavedMessageTagStats: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct SavedMessageTagStats: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = [MessageReaction.Reaction: Int]
             
             fileprivate var peerId: EnginePeer.Id
@@ -461,7 +461,7 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct ThreadInfo: TelegramEngineDataItem, PostboxViewDataItem {
+        public struct ThreadInfo: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = MessageHistoryThreadData?
             
             fileprivate var peerId: EnginePeer.Id
@@ -484,8 +484,8 @@ public extension TelegramEngine.EngineData.Item {
             }
         }
         
-        public struct GlobalPostSearchState: TelegramEngineDataItem, PostboxViewDataItem {
-            public typealias Result = TelegramGlobalPostSearchState?
+        public struct GlobalPostSearchState: PhnogramEngineDataItem, PostboxViewDataItem {
+            public typealias Result = PhnogramGlobalPostSearchState?
             
             public init() {
             }
@@ -498,7 +498,7 @@ public extension TelegramEngine.EngineData.Item {
                 guard let view = view as? PreferencesView else {
                     preconditionFailure()
                 }
-                return view.values[PreferencesKeys.globalPostSearchState()]?.get(TelegramGlobalPostSearchState.self)
+                return view.values[PreferencesKeys.globalPostSearchState()]?.get(PhnogramGlobalPostSearchState.self)
             }
         }
     }

@@ -329,7 +329,7 @@ func _internal_requestMessageActionUrlAuth(account: Account, subject: MessageAct
             if (apiFlags & (1 << 5)) != 0 {
                 flags.insert(.showMatchCodesFirst)
             }
-            return .request(domain: domain, bot: TelegramUser(user: bot), clientData: clientData, flags: flags, matchCodes: urlAuthResultRequestData.matchCodes, userIdHint: urlAuthResultRequestData.userIdHint.flatMap { EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value($0)) })
+            return .request(domain: domain, bot: PhnogramUser(user: bot), clientData: clientData, flags: flags, matchCodes: urlAuthResultRequestData.matchCodes, userIdHint: urlAuthResultRequestData.userIdHint.flatMap { EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value($0)) })
         }
     }
 }

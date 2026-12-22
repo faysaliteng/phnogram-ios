@@ -265,8 +265,8 @@ class GroupStickerPackCurrentItemNode: ItemListRevealOptionsItemNode {
             
             let rightInset: CGFloat = params.rightInset
             
-            var file: TelegramMediaFile?
-            var previousFile: TelegramMediaFile?
+            var file: PhnogramMediaFile?
+            var previousFile: PhnogramMediaFile?
             if let currentItem = currentItem, case let .found(_, topItem, _) = currentItem.content {
                 previousFile = topItem?.file._parse()
             }
@@ -326,7 +326,7 @@ class GroupStickerPackCurrentItemNode: ItemListRevealOptionsItemNode {
             if fileUpdated {
                 if let file = file {
                     updatedImageSignal = chatMessageSticker(account: item.account, userLocation: .other, file: file, small: false)
-                    updatedFetchSignal = TelegramEngine(account: item.account).resources.fetch(reference: stickerPackFileReference(file).resourceReference(file.resource), userLocation: .other, userContentType: .sticker)
+                    updatedFetchSignal = PhnogramEngine(account: item.account).resources.fetch(reference: stickerPackFileReference(file).resourceReference(file.resource), userLocation: .other, userContentType: .sticker)
                 } else {
                     updatedImageSignal = .single({ _ in return nil })
                     updatedFetchSignal = .complete()

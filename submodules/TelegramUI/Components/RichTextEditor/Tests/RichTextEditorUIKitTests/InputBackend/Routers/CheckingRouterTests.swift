@@ -42,13 +42,13 @@ import RichTextEditorCore
 /// `NativeTextChecker` handle stays canvas-owned so `deinit` keeps invalidating it, **the teardown half
 /// of the `isSpellCheckingEnabled` `didSet` stays canvas-side and unrouted** (only the ENABLE branch
 /// routes — `test_disablingSpellCheckingRoutesNothing` is the pin), and annotation STORAGE stays on the
-/// canvas behind `TelegramAnnotationInputClient` (Task 17), including D17's non-rebasing.
+/// canvas behind `PhnogramAnnotationInputClient` (Task 17), including D17's non-rebasing.
 ///
 /// **The brief describes the five selectors as forwarding "to `annotationClient`". Measured, the
 /// direction is the OTHER WAY ROUND**, and `test_theAnnotationClientForwardsToTheCanvasNotTheReverse`
 /// is the pin: the `@objc` methods call canvas-internal translation
 /// (`applyNativeAnnotations` / `clearNativeAnnotations` / `spellResults`), and it is
-/// `TelegramAnnotationInputClient` that delegates INTO them ("Delegates verbatim to the existing
+/// `PhnogramAnnotationInputClient` that delegates INTO them ("Delegates verbatim to the existing
 /// controller-facing callback", its own doc comment). A reader who inverts that will look for a
 /// forwarding layer that does not exist.
 @MainActor
@@ -246,7 +246,7 @@ final class CheckingRouterTests: XCTestCase {
     }
 
     /// **Corrects the task brief's stated direction.** The `@objc` selectors do not forward to
-    /// `annotationClient`; `TelegramAnnotationInputClient` (Task 17) forwards INTO them. Driving the
+    /// `annotationClient`; `PhnogramAnnotationInputClient` (Task 17) forwards INTO them. Driving the
     /// client and observing the canvas's own translation store is what proves which way the arrow
     /// points: `annotationValue(for:at:revision:)` answers from `spellResults`, which only the canvas's
     /// `applyNativeAnnotations` writes.

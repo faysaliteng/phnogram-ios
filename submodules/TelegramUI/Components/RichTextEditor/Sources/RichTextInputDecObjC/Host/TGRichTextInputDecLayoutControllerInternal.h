@@ -1,4 +1,4 @@
-// AUTHORED telegram-ios-side — NOT part of the vendored snapshot. See Vendor/VENDOR.md.
+// AUTHORED phnogram-ios-side — NOT part of the vendored snapshot. See Vendor/VENDOR.md.
 #import <TargetConditionals.h>
 #if TARGET_OS_IOS
 
@@ -182,7 +182,7 @@ NS_ASSUME_NONNULL_BEGIN
 // `TGResolvePosition` rebase helper (unlike almost every other family in this file): the incoming
 // position/range's OWN, unresolved `documentRevision` is threaded straight through to
 // `TGRichTextInputDecClientBridging`'s matching annotation method, because
-// `TelegramAnnotationInputClient`'s `guard revision == canvas.documentRevision` is the REAL
+// `PhnogramAnnotationInputClient`'s `guard revision == canvas.documentRevision` is the REAL
 // staleness gate for this family (D17's pre-existing "ranges do not shift" divergence — see
 // DIVERGENCES.md entry 14) — resolving first would make that gate vacuous. `position`/`range`
 // arrive typed `UITextPosition *`/`UITextRange *` at the one-line-forward call sites (mirroring

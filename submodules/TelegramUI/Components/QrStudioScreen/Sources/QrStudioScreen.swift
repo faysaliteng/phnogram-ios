@@ -112,7 +112,7 @@ final class QrStudioScreenComponent: Component {
         private var lookDisposable: Disposable?
         private var isLookLoaded = false
         private var rawSettings: QrStudioLookSettings?
-        private var customEmojiFiles: [Int64: TelegramMediaFile] = [:]
+        private var customEmojiFiles: [Int64: PhnogramMediaFile] = [:]
         private var isLookModified = false
         private let codeMenuCooldown = ContextMenuCooldown()
         private let shareMenuCooldown = ContextMenuCooldown()
@@ -165,7 +165,7 @@ final class QrStudioScreenComponent: Component {
         private var customEmojiDisposable: Disposable?
         private var savedSettings: QrStudioLookSettings?
         private var saveWorkItem: DispatchWorkItem?
-        private var unicodeEmojiFiles: [String: TelegramMediaFile] = [:]
+        private var unicodeEmojiFiles: [String: PhnogramMediaFile] = [:]
         private var giftsContext: ProfileGiftsContext?
         private var giftsDisposable: Disposable?
 
@@ -639,7 +639,7 @@ final class QrStudioScreenComponent: Component {
             guard local != self.syncedServerLook else {
                 return
             }
-            let update: TelegramShareThemeUpdate
+            let update: PhnogramShareThemeUpdate
             switch local {
             case .default:
                 update = .default
@@ -699,7 +699,7 @@ final class QrStudioScreenComponent: Component {
             })
             let settings: Signal<QrStudioLookSettings?, NoError>
             if let key = self.lookSettingsKey() {
-                settings = context.engine.data.get(TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: key))
+                settings = context.engine.data.get(PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: key))
                 |> map { entry -> QrStudioLookSettings? in
                     return entry?.get(QrStudioLookSettings.self)
                 }
@@ -707,7 +707,7 @@ final class QrStudioScreenComponent: Component {
                 settings = .single(nil)
             }
             let localCustomFiles = settings
-            |> mapToSignal { settings -> Signal<[Int64: TelegramMediaFile], NoError> in
+            |> mapToSignal { settings -> Signal<[Int64: PhnogramMediaFile], NoError> in
                 guard let settings, !settings.customFileIds.isEmpty else {
                     return .single([:])
                 }
@@ -740,7 +740,7 @@ final class QrStudioScreenComponent: Component {
                 guard let self, !stickers.isEmpty else {
                     return
                 }
-                var unicodeFiles: [String: TelegramMediaFile] = [:]
+                var unicodeFiles: [String: PhnogramMediaFile] = [:]
                 for (emoji, items) in stickers {
                     if let item = items.first {
                         unicodeFiles[emoji] = item.file._parse()
@@ -774,7 +774,7 @@ final class QrStudioScreenComponent: Component {
                 return
             }
             let _ = component.context.engine.privacy.updateGlobalPrivacySettings().startStandalone()
-            self.privacyDisposable = (component.context.engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.GlobalPrivacy())
+            self.privacyDisposable = (component.context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Configuration.GlobalPrivacy())
             |> deliverOnMainQueue).startStrict(next: { [weak self] settings in
                 guard let self else {
                     return
@@ -2497,8 +2497,8 @@ final class QrStudioScreenComponent: Component {
 }
 
 private func qrStudioGift(_ gift: StarGift.UniqueGift, reference: StarGiftReference?) -> QrStudioGift? {
-    var model: TelegramMediaFile?
-    var pattern: TelegramMediaFile?
+    var model: PhnogramMediaFile?
+    var pattern: PhnogramMediaFile?
     var colors: (QrStudioColor, QrStudioColor, QrStudioColor, QrStudioColor)?
     for attribute in gift.attributes {
         switch attribute {

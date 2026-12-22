@@ -15,8 +15,8 @@ final class WidgetHarnessSafeAreaTests: XCTestCase {
     /// in `data-events`; claims every horizontal drag (`touch-action: none`), counts its downs in `data-downs`, and has text
     /// to select when lifted.
     private let html = "<!doctype html><body style=\"margin:0;touch-action:none\"><div style=\"height:80px;-webkit-user-select:text;user-select:text\">safe to select</div><script>"
-        + "function show() { document.documentElement.setAttribute('data-log', JSON.stringify(TelegramWidget.contentSafeAreaInset)); }"
-        + "show(); let events = 0; TelegramWidget.onEvent('contentSafeAreaChanged', () => { show();"
+        + "function show() { document.documentElement.setAttribute('data-log', JSON.stringify(PhnogramWidget.contentSafeAreaInset)); }"
+        + "show(); let events = 0; PhnogramWidget.onEvent('contentSafeAreaChanged', () => { show();"
         + " document.documentElement.setAttribute('data-events', String(++events)); }); let downs = 0;"
         + "addEventListener('pointerdown', () => document.documentElement.setAttribute('data-downs', String(++downs)));</script></body>"
 

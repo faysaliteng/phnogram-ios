@@ -88,7 +88,7 @@ func decryptedSecureIdFile(context: SecureIdAccessContext, encryptedData: Data, 
     return unpaddedFileData
 }
 
-public func uploadSecureIdFile(context: SecureIdAccessContext, engine: TelegramEngine, resource: EngineMediaResource) -> Signal<UploadSecureIdFileResult, UploadSecureIdFileError> {
+public func uploadSecureIdFile(context: SecureIdAccessContext, engine: PhnogramEngine, resource: EngineMediaResource) -> Signal<UploadSecureIdFileResult, UploadSecureIdFileError> {
     return engine.account.postbox.mediaBox.resourceData(resource._asResource())
     |> mapError { _ -> UploadSecureIdFileError in
     }
@@ -105,7 +105,7 @@ public func uploadSecureIdFile(context: SecureIdAccessContext, engine: TelegramE
             return .fail(.generic)
         }
 
-        return multipartUpload(network: engine.account.network, postbox: engine.account.postbox, source: .data(encryptedData.data), encrypt: false, tag: TelegramMediaResourceFetchTag(statsCategory: .image, userContentType: .image), hintFileSize: nil, hintFileIsLarge: false, forceNoBigParts: false)
+        return multipartUpload(network: engine.account.network, postbox: engine.account.postbox, source: .data(encryptedData.data), encrypt: false, tag: PhnogramMediaResourceFetchTag(statsCategory: .image, userContentType: .image), hintFileSize: nil, hintFileIsLarge: false, forceNoBigParts: false)
         |> mapError { _ -> UploadSecureIdFileError in
             return .generic
         }

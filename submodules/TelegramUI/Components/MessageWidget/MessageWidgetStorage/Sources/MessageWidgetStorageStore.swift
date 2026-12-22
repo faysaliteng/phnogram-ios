@@ -155,9 +155,9 @@ public final class MessageWidgetStorageStore {
 /// The writer of a real account: the message's derived data (`engine.messages.updateLocallyDerivedData`, changing only
 /// the `"widgetStorage"` key) and the account's index (an application-specific preference).
 public final class MessageWidgetEngineStorageWriter: MessageWidgetStorageWriter {
-    private let engine: TelegramEngine
+    private let engine: PhnogramEngine
 
-    public init(engine: TelegramEngine) {
+    public init(engine: PhnogramEngine) {
         self.engine = engine
     }
 
@@ -182,7 +182,7 @@ public final class MessageWidgetEngineStorageWriter: MessageWidgetStorageWriter 
     public func clearAll() -> Signal<Never, NoError> {
         let engine = self.engine
         let key = ApplicationSpecificPreferencesKeys.messageWidgetStorageIndex
-        return engine.data.get(TelegramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: key))
+        return engine.data.get(PhnogramEngine.EngineData.Item.Configuration.ApplicationSpecificPreference(key: key))
         |> mapToSignal { current -> Signal<Never, NoError> in
             let ids = current?.get(MessageWidgetStorageIndex.self)?.messageIds ?? []
             guard let empty = EngineCodableEntry(MessageWidgetStoredArea(keysAndValues: [])) else {

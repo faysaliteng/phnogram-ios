@@ -81,6 +81,6 @@ seg.addEventListener('click', e => {
 });
 document.querySelector('.tiers').addEventListener('click', e => {
   const b = e.target.closest('[data-plan]');
-  if (b && typeof TelegramWidget !== 'undefined') TelegramWidget.openLink('https://example.com/billing/upgrade?plan=' + b.dataset.plan + '&period=' + (period === 'y' ? 'yearly' : 'monthly'));
+  if (b && typeof PhnogramWidget !== 'undefined') PhnogramWidget.openLink('https://example.com/billing/upgrade?plan=' + b.dataset.plan + '&period=' + (period === 'y' ? 'yearly' : 'monthly'));
 });
 </script>

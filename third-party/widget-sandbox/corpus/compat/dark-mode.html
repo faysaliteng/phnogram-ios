@@ -7,7 +7,7 @@
   #mode { font-weight: 700; color: var(--accent); }
   button { margin-top: 10px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--accent); background: transparent; color: var(--fg); cursor: pointer; }
 </style></head><body>
-<div class="card">Current scheme: <span id="mode">?</span><br><small id="js">JS sees: …</small><br><small id="tg">TelegramWidget theme: …</small></div>
+<div class="card">Current scheme: <span id="mode">?</span><br><small id="js">JS sees: …</small><br><small id="tg">PhnogramWidget theme: …</small></div>
 <button id="check">Re-check</button>
 <script>
   var mql = window.matchMedia('(prefers-color-scheme: dark)');
@@ -17,8 +17,8 @@
   }
   mql.addEventListener('change', update);
   document.getElementById('check').addEventListener('click', update);
-  if (window.TelegramWidget) TelegramWidget.onTheme(function (t) { document.getElementById('tg').textContent = 'TelegramWidget theme: ' + t; });
-  else document.getElementById('tg').textContent = 'TelegramWidget theme: (no bridge)';
+  if (window.PhnogramWidget) PhnogramWidget.onTheme(function (t) { document.getElementById('tg').textContent = 'PhnogramWidget theme: ' + t; });
+  else document.getElementById('tg').textContent = 'PhnogramWidget theme: (no bridge)';
   update();
 </script>
 </body></html>

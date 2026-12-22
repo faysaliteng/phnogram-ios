@@ -1,5 +1,5 @@
 // Links (V2a plan, Task 5; widget-sandbox v0.1.0 docs/sdk-v1.md §2.5, packages/core/src/shared/sdk-policy.ts checkLink,
-// packages/core/src/host/user-activation.ts): openLink and openTelegramLink check and normalise the URL and throw
+// packages/core/src/host/user-activation.ts): openLink and openPhnogramLink check and normalise the URL and throw
 // TypeError for an invalid one; a valid call reaches the host only from a trusted pointer press's dispatch, one call
 // per press, and is otherwise dropped with `activation-blocked`; `<a href>` and window.open route by host and ignore
 // what neither method takes with `navigation-blocked`.
@@ -51,28 +51,28 @@ WR_TEST(testOpenLinkRejectsWhatTheRulesRefuse) {
     HostEnv env;
     env.eval(kThrows);
     CHECK_EQ(env.eval("const pad = n => 'https://example.org/' + 'a'.repeat(n - 20);"
-                      "['http://example.org/', 'javascript:alert(1)', 'https://user:pw@example.org/', 'https://phog.live/telegram',"
-                      " 'https://sub.phog.live/x', 'example.org', 'tg://resolve?domain=telegram', pad(257), 'https://exa mple.org/',"
+                      "['http://example.org/', 'javascript:alert(1)', 'https://user:pw@example.org/', 'https://phog.live/phnogram',"
+                      " 'https://sub.phog.live/x', 'example.org', 'tg://resolve?domain=phnogram', pad(257), 'https://exa mple.org/',"
                       " 'https://example.org/a b', 'https://example.org/%zz', 'https://example.org/<', 'https://example.org:99999/',"
                       " 'https://example.org:/', 'https://-a.org/', 'https://a..org/', 'https:///x', 'https://ex\\u212Aample.org/',"
                       " 'https://example.org/\\ud800', 42, undefined, { toString() { return 'https://example.org/' } }]"
-                      ".filter(u => !throwsType(u => TelegramWidget.openLink(u), u)).length"),
+                      ".filter(u => !throwsType(u => PhnogramWidget.openLink(u), u)).length"),
              std::string("0"));
     CHECK_EQ(env.eval("[pad(256), 'https://example.org', 'https://EXAMPLE.org:443/a?b#c', 'https://xn--e1afmkfd.xn--p1ai/']"
-                      ".filter(u => throwsType(u => TelegramWidget.openLink(u), u)).length"),
+                      ".filter(u => throwsType(u => PhnogramWidget.openLink(u), u)).length"),
              std::string("0"));
 }
 
-WR_TEST(testOpenTelegramLinkTakesOnlyTelegramHosts) {
+WR_TEST(testOpenPhnogramLinkTakesOnlyPhnogramHosts) {
     HostEnv env;
     env.eval(kThrows);
-    CHECK_EQ(env.eval("['https://phog.live/telegram', 'https://phog.live/x?start=1', 'https://PHOG.LIVE/Path', 'https://sub.phog.live/',"
+    CHECK_EQ(env.eval("['https://phog.live/phnogram', 'https://phog.live/x?start=1', 'https://PHOG.LIVE/Path', 'https://sub.phog.live/',"
                       " 'https://phog.live/a']"
-                      ".filter(u => throwsType(u => TelegramWidget.openTelegramLink(u), u)).length"),
+                      ".filter(u => throwsType(u => PhnogramWidget.openPhnogramLink(u), u)).length"),
              std::string("0"));
-    CHECK_EQ(env.eval("['https://example.org/', 'tg://resolve?domain=telegram', 'http://phog.live/x', 'https://phog.live.example.org/',"
+    CHECK_EQ(env.eval("['https://example.org/', 'tg://resolve?domain=phnogram', 'http://phog.live/x', 'https://phog.live.example.org/',"
                       " 'https://nophog.live/', 'https://t.me/a']"
-                      ".filter(u => !throwsType(u => TelegramWidget.openTelegramLink(u), u)).length"),
+                      ".filter(u => !throwsType(u => PhnogramWidget.openPhnogramLink(u), u)).length"),
              std::string("0"));
 }
 
@@ -80,21 +80,21 @@ WR_TEST(testOpenTelegramLinkTakesOnlyTelegramHosts) {
 /// normalised URL.
 WR_TEST(testTheHostGetsTheNormalisedUrl) {
     RenderEnv env(page("<button id=t>b</button>",
-                       "t.onclick = () => TelegramWidget.openLink('HTTPS://Example.ORG:8443/\\u00c4?q=\\u00e9#\\u{1F600}');"));
+                       "t.onclick = () => PhnogramWidget.openLink('HTTPS://Example.ORG:8443/\\u00c4?q=\\u00e9#\\u{1F600}');"));
     tapAt(env);
     const Calls expected = {{"openLink", "[\"https://example.org:8443/%C3%84?q=%C3%A9#%F0%9F%98%80\"]"}};
     CHECK(env.env().host().bridgeCalls == expected);
     CHECK_EQ(env.env().eval(std::string(kThrows) +
-                            "throwsType(u => TelegramWidget.openLink(u), 'https://example.org/' + '\\u00e9'.repeat(79))"),
+                            "throwsType(u => PhnogramWidget.openLink(u), 'https://example.org/' + '\\u00e9'.repeat(79))"),
              std::string("true"));
 }
 
 /// One press unlocks one call, shared by both methods; outside a press a valid call is dropped with a diagnostic.
 WR_TEST(testOnePressUnlocksOneCall) {
     RenderEnv env(page("<button id=t>b</button>",
-                       "t.onclick = () => { TelegramWidget.openLink('https://example.org/1'); TelegramWidget.openTelegramLink('https://phog.live/2');"
-                       " TelegramWidget.openLink('https://example.org/3'); };"
-                       "TelegramWidget.openLink('https://example.org/boot');"));
+                       "t.onclick = () => { PhnogramWidget.openLink('https://example.org/1'); PhnogramWidget.openPhnogramLink('https://phog.live/2');"
+                       " PhnogramWidget.openLink('https://example.org/3'); };"
+                       "PhnogramWidget.openLink('https://example.org/boot');"));
     CHECK(env.env().host().bridgeCalls.empty());
     CHECK_EQ(diagnosticsOf(env.env().host(), "activation-blocked"), size_t(1));
     tapAt(env);
@@ -109,7 +109,7 @@ WR_TEST(testOnePressUnlocksOneCall) {
 /// touch event's listener.
 WR_TEST(testOnlyThePressesOwnTaskCarriesIt) {
     RenderEnv env(page("<button id=t>b</button><button id=u style=\"position:absolute;left:10px;top:100px;width:50px;height:20px\">u</button>",
-                       "const open = s => () => TelegramWidget.openLink('https://example.org/' + s);"
+                       "const open = s => () => PhnogramWidget.openLink('https://example.org/' + s);"
                        "t.addEventListener('touchstart', open('touch'));"
                        "t.addEventListener('click', () => { Promise.resolve().then(open('promise')); setTimeout(open('timer'), 0);"
                        " requestAnimationFrame(open('frame')); });"
@@ -131,7 +131,7 @@ WR_TEST(testOnlyThePressesOwnTaskCarriesIt) {
 /// An async click handler opens its link after an await, as on the reference.
 WR_TEST(testAnAsyncHandlerKeepsThePress) {
     RenderEnv env(page("<button id=t>b</button>",
-                       "t.onclick = async () => { await Promise.resolve(); await null; TelegramWidget.openLink('https://example.org/a'); };"));
+                       "t.onclick = async () => { await Promise.resolve(); await null; PhnogramWidget.openLink('https://example.org/a'); };"));
     tapAt(env);
     const Calls expected = {{"openLink", "[\"https://example.org/a\"]"}};
     CHECK(env.env().host().bridgeCalls == expected);
@@ -139,12 +139,12 @@ WR_TEST(testAnAsyncHandlerKeepsThePress) {
 
 /// A press on a hidden widget unlocks nothing, and the diagnostic is reported at most 20 times.
 WR_TEST(testAHiddenWidgetAndTheDiagnosticCap) {
-    RenderEnv env(page("<button id=t>b</button>", "t.onclick = () => TelegramWidget.openLink('https://example.org/');"));
+    RenderEnv env(page("<button id=t>b</button>", "t.onclick = () => PhnogramWidget.openLink('https://example.org/');"));
     wr::HostState::of(env.ctx()).setVisible(env.ctx(), false);
     env.env().drain();
     tapAt(env);
     CHECK(env.env().host().bridgeCalls.empty());
-    env.env().eval("for (let i = 0; i < 40; i++) TelegramWidget.openLink('https://example.org/'); 1");
+    env.env().eval("for (let i = 0; i < 40; i++) PhnogramWidget.openLink('https://example.org/'); 1");
     CHECK_EQ(diagnosticsOf(env.env().host(), "activation-blocked"), size_t(20));
 }
 
@@ -152,7 +152,7 @@ WR_TEST(testAHiddenWidgetAndTheDiagnosticCap) {
 WR_TEST(testLinksRouteByHost) {
     for (const auto& [href, call] : std::vector<std::pair<std::string, std::string>>{
              {"https://example.org/a", "openLink [\"https://example.org/a\"]"},
-             {" https://T.me/x ", "openTelegramLink [\"https://phog.live/x\"]"},
+             {" https://T.me/x ", "openPhnogramLink [\"https://phog.live/x\"]"},
              {"http://example.org/", "navigation-blocked"},
              {"javascript:void 0", "navigation-blocked"},
              {"/relative", "navigation-blocked"},
@@ -174,7 +174,7 @@ WR_TEST(testWindowOpenRoutesAndReturnsNull) {
     RenderEnv env(page("<button id=t>b</button>",
                        "t.onclick = () => log.push(window.open('https://phog.live/s'), window.open('http://x/'), window.open());"));
     tapAt(env);
-    const Calls expected = {{"openTelegramLink", "[\"https://phog.live/s\"]"}};
+    const Calls expected = {{"openPhnogramLink", "[\"https://phog.live/s\"]"}};
     CHECK(env.env().host().bridgeCalls == expected);
     CHECK_EQ(env.env().eval("log.map(String).join()"), std::string("null,null,null"));
     CHECK_EQ(diagnosticsOf(env.env().host(), "navigation-blocked"), size_t(1));

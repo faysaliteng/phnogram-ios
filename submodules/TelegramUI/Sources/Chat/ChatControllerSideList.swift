@@ -116,7 +116,7 @@ extension ChatControllerImpl {
             self.addChild(listController)
             var showsNewTopicButton = kind.showsNewTopicButton
             if case .forum = kind {
-                showsNewTopicButton = (self.presentationInterfaceState.renderedPeer?.peer as? TelegramChannel)?.hasPermission(.createTopics) ?? false
+                showsNewTopicButton = (self.presentationInterfaceState.renderedPeer?.peer as? PhnogramChannel)?.hasPermission(.createTopics) ?? false
             }
             panel = ChatSideListPanelNode(kind: kind, listController: listController, presentationData: self.presentationData, showsNewTopicButton: showsNewTopicButton)
             panel.requestClose = { [weak self] in
@@ -330,8 +330,8 @@ extension ChatControllerImpl {
         let peerId = kind.parentPeerId
         let context = self.context
         let _ = (context.engine.data.get(
-            TelegramEngine.EngineData.Item.Peer.Peer(id: peerId),
-            TelegramEngine.EngineData.Item.Peer.NotificationSettings(id: peerId)
+            PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId),
+            PhnogramEngine.EngineData.Item.Peer.NotificationSettings(id: peerId)
         )
         |> deliverOnMainQueue).startStandalone(next: { [weak self, weak panel] peer, notificationSettings in
             guard let self, let panel, let peer else {

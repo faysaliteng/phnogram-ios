@@ -3,7 +3,7 @@ import XCTest
 /// **PRODUCTION MUST NOT MOVE — pinned mechanically, not by convention.**
 ///
 /// Phase 1 of the InputDec port took the ported engine out of the shipped app entirely, and verified
-/// it two ways: `bazel query 'somepath(//Telegram:Telegram, //…:RichTextInputDecUpstream)'` returns
+/// it two ways: `bazel query 'somepath(//Telegram:Phnogram, //…:RichTextInputDecUpstream)'` returns
 /// `INFO: Empty results`, and `nm` over the app binary finds **0** `IDBlockTextView` symbols, down
 /// from 299. The reason is not tidiness: `IDBlockTextView.m` has a `+load` that runs before `main()`
 /// on every launch for every user, resolves a private UIKit protocol by name, and `@throw`s an

@@ -6,15 +6,15 @@ import RichTextEditorCore
 
 @available(iOS 16.0, *)
 @MainActor
-final class TelegramDocumentInputClientReadTests: XCTestCase {
+final class PhnogramDocumentInputClientReadTests: XCTestCase {
     private func makeClient(_ texts: [String] = ["Alpha", "Beta"])
-        -> (DocumentCanvasView, TelegramDocumentInputClient) {
+        -> (DocumentCanvasView, PhnogramDocumentInputClient) {
         let v = DocumentCanvasView()
         v.setParagraphs(texts.enumerated().map {
             ParagraphBlock(id: BlockID("p\($0.offset)"), runs: [TextRun(text: $0.element)])
         }, width: 300)
         v.frame = CGRect(x: 0, y: 0, width: 300, height: 300); v.layoutIfNeeded()
-        return (v, TelegramDocumentInputClient(canvas: v))
+        return (v, PhnogramDocumentInputClient(canvas: v))
     }
 
     func test_revisionTracksTheCanvasCounter() {
@@ -70,7 +70,7 @@ final class TelegramDocumentInputClientReadTests: XCTestCase {
                 Cell(id: BlockID("b"), blocks: [.paragraph(ParagraphBlock(id: BlockID("bp"), runs: [TextRun(text: "Beta")]))]),
             ])]))], width: 320)
         v.frame = CGRect(x: 0, y: 0, width: 320, height: 600); v.layoutIfNeeded()
-        let c = TelegramDocumentInputClient(canvas: v)
+        let c = PhnogramDocumentInputClient(canvas: v)
         let regions = v.allLeafRegions()
         let cellA = regions[0], cellB = regions[1]
         let range = NSRange(location: cellA.globalStart,

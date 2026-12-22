@@ -173,7 +173,7 @@ WR_TEST(testTheTwoReferenceLists) {
 
 WR_TEST(testTheProfileIsTheTables) {
     HostEnv env;
-    CHECK_EQ(env.eval("String(TelegramWidget.profile)"), std::to_string(wr::profile::kVersion));
-    CHECK_EQ(env.eval("String(TelegramWidget.isProfileAtLeast(" + std::to_string(wr::profile::kVersion) + "))"),
+    CHECK_EQ(env.eval("String(PhnogramWidget.profile)"), std::to_string(wr::profile::kVersion));
+    CHECK_EQ(env.eval("String(PhnogramWidget.isProfileAtLeast(" + std::to_string(wr::profile::kVersion) + "))"),
              std::string("true"));
 }

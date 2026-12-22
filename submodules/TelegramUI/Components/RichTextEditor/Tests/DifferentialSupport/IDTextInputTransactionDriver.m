@@ -1,4 +1,4 @@
-// NOT VENDORED. Written for Telegram, Task 9d — the replacement for InputDec's own
+// NOT VENDORED. Written for Phnogram, Task 9d — the replacement for InputDec's own
 // `IDTextInputTransactionDriver.m`, whose three references to `IDBlockTextView` are why it could
 // not be carried over (see `PROVENANCE.md`).
 //
@@ -13,11 +13,11 @@
 // goldens, so an arm driven differently from the arm the corpus was captured against is not
 // measuring the same thing. The only edit to that branch is mechanical — InputDec's
 // `IDInlineTextTraits` (from `IDInlineTextFormatting.h`, which is not vendored) becomes the
-// file-local `IDTelegramInlineTrait` with the same four bit values and the same meanings.
+// file-local `IDPhnogramInlineTrait` with the same four bit values and the same meanings.
 //
 // ## Three deviations, all forced, all narrow
 //
-// 1. **RANGES ARE AIMED THROUGH `IDTelegramTextRangeForCharacterRange`, NEVER THROUGH
+// 1. **RANGES ARE AIMED THROUGH `IDPhnogramTextRangeForCharacterRange`, NEVER THROUGH
 //    `-positionFromPosition:offset:`.** This is the single most important line in the file. The
 //    corpus's `set-selection` and `replace-range` transactions carry ranges in STOCK CHARACTER
 //    coordinates. The original realised one with
@@ -34,7 +34,7 @@
 //    would faithfully report the resulting text, and the difference would be attributed to the
 //    editor's EDITING rather than to this file's AIM. **Two of Task 9c's own tests were written that
 //    way and failed against a correct recorder**, which is the strongest available evidence that the
-//    mistake is the natural one to make. `IDTelegramTextRangeForCharacterRange` steps the input's
+//    mistake is the natural one to make. `IDPhnogramTextRangeForCharacterRange` steps the input's
 //    own positions, so it skips the non-renderable slots exactly as the editor does and is the
 //    identity on stock.
 //
@@ -45,7 +45,7 @@
 // 2. **`set-traits` applies through `+[IDTextInputTestHost id_applyTraits:input:]`.** Every
 //    `UITextInputTraits` member is `@optional`, `UIView` implements none, and `DocumentCanvasView`
 //    implements six of the ten (Task 9b, measured), so the original's unguarded sends raise
-//    `unrecognized selector` on a Telegram host. The validation half of the original's `applyTraits:`
+//    `unrecognized selector` on a Phnogram host. The validation half of the original's `applyTraits:`
 //    — non-empty, keys a subset of the ten, values numeric — is reproduced here, because that is
 //    about the SCENARIO being well-formed and belongs to the driver; the application half is the
 //    host's, so that the guard exists in exactly one place. (For the record: **no scenario in this
@@ -56,7 +56,7 @@
 //    Swift factory registers, instead of the original's `[(IDBlockTextView *)input
 //    toggleInlineTextTrait:]` downcast. There is no neutral `UITextInput` spelling of "toggle bold
 //    over the selection", so the editor has to answer for itself; routing it through a block keeps
-//    this file free of any Telegram type, which is the same rule Task 9c's recorder follows.
+//    this file free of any Phnogram type, which is the same rule Task 9c's recorder follows.
 //
 // ## Errors name the host kind
 //
@@ -76,11 +76,11 @@ NSString *const IDTextInputTransactionErrorDomain =
 /// InputDec's `IDInlineTextTraits`, reproduced with the same bit values. The original imported it
 /// from `IDInlineTextFormatting.h`, which lives in InputDec's own text view and is therefore not
 /// vendored. It is used only as a local bitmask inside the stock branch below.
-typedef NS_OPTIONS(NSUInteger, IDTelegramInlineTrait) {
-    IDTelegramInlineTraitBold          = 1 << 0,
-    IDTelegramInlineTraitItalic        = 1 << 1,
-    IDTelegramInlineTraitUnderline     = 1 << 2,
-    IDTelegramInlineTraitStrikethrough = 1 << 3,
+typedef NS_OPTIONS(NSUInteger, IDPhnogramInlineTrait) {
+    IDPhnogramInlineTraitBold          = 1 << 0,
+    IDPhnogramInlineTraitItalic        = 1 << 1,
+    IDPhnogramInlineTraitUnderline     = 1 << 2,
+    IDPhnogramInlineTraitStrikethrough = 1 << 3,
 };
 
 @interface IDTextInputTransactionDriver ()
@@ -96,51 +96,51 @@ typedef NS_OPTIONS(NSUInteger, IDTelegramInlineTrait) {
 
 #pragma mark - Inline-trait helpers (stock branch; reproduced from the origin)
 
-static IDTelegramInlineTrait IDInlineTraitNamed(NSString *name) {
-    if ([name isEqualToString:@"bold"]) return IDTelegramInlineTraitBold;
-    if ([name isEqualToString:@"italic"]) return IDTelegramInlineTraitItalic;
+static IDPhnogramInlineTrait IDInlineTraitNamed(NSString *name) {
+    if ([name isEqualToString:@"bold"]) return IDPhnogramInlineTraitBold;
+    if ([name isEqualToString:@"italic"]) return IDPhnogramInlineTraitItalic;
     if ([name isEqualToString:@"underline"])
-        return IDTelegramInlineTraitUnderline;
+        return IDPhnogramInlineTraitUnderline;
     if ([name isEqualToString:@"strikethrough"])
-        return IDTelegramInlineTraitStrikethrough;
+        return IDPhnogramInlineTraitStrikethrough;
     return 0;
 }
 
-static IDTelegramInlineTrait IDStockInlineTraits(
+static IDPhnogramInlineTrait IDStockInlineTraits(
     NSDictionary<NSAttributedStringKey, id> *attributes) {
-    IDTelegramInlineTrait traits = 0;
+    IDPhnogramInlineTrait traits = 0;
     UIFont *font = attributes[NSFontAttributeName];
     UIFontDescriptorSymbolicTraits fontTraits =
         [font isKindOfClass:UIFont.class]
             ? font.fontDescriptor.symbolicTraits : 0;
     if ((fontTraits & UIFontDescriptorTraitBold) != 0)
-        traits |= IDTelegramInlineTraitBold;
+        traits |= IDPhnogramInlineTraitBold;
     if ((fontTraits & UIFontDescriptorTraitItalic) != 0)
-        traits |= IDTelegramInlineTraitItalic;
+        traits |= IDPhnogramInlineTraitItalic;
     if ([attributes[NSUnderlineStyleAttributeName] integerValue] != 0)
-        traits |= IDTelegramInlineTraitUnderline;
+        traits |= IDPhnogramInlineTraitUnderline;
     if ([attributes[NSStrikethroughStyleAttributeName] integerValue] != 0)
-        traits |= IDTelegramInlineTraitStrikethrough;
+        traits |= IDPhnogramInlineTraitStrikethrough;
     return traits;
 }
 
 static NSDictionary<NSAttributedStringKey, id> *
 IDStockAttributesBySettingTrait(
     NSDictionary<NSAttributedStringKey, id> *attributes,
-    IDTelegramInlineTrait trait,
+    IDPhnogramInlineTrait trait,
     BOOL enabled,
     UIFont *defaultFont) {
     NSMutableDictionary<NSAttributedStringKey, id> *result =
         attributes.mutableCopy;
-    if (trait == IDTelegramInlineTraitBold ||
-        trait == IDTelegramInlineTraitItalic) {
+    if (trait == IDPhnogramInlineTraitBold ||
+        trait == IDPhnogramInlineTraitItalic) {
         UIFont *font = [attributes[NSFontAttributeName]
             isKindOfClass:UIFont.class]
             ? attributes[NSFontAttributeName] : defaultFont;
         UIFontDescriptorSymbolicTraits symbolicTraits =
             font.fontDescriptor.symbolicTraits;
         UIFontDescriptorSymbolicTraits fontTrait =
-            trait == IDTelegramInlineTraitBold
+            trait == IDPhnogramInlineTraitBold
                 ? UIFontDescriptorTraitBold
                 : UIFontDescriptorTraitItalic;
         symbolicTraits = enabled
@@ -153,7 +153,7 @@ IDStockAttributesBySettingTrait(
             : [UIFont fontWithDescriptor:descriptor size:font.pointSize];
     } else {
         NSAttributedStringKey key =
-            trait == IDTelegramInlineTraitUnderline
+            trait == IDPhnogramInlineTraitUnderline
                 ? NSUnderlineStyleAttributeName
                 : NSStrikethroughStyleAttributeName;
         if (enabled) {
@@ -238,7 +238,7 @@ static NSString *IDHostKindName(IDTextInputHostKind kind) {
         return nil;
     }
     UITextRange *textRange =
-        IDTelegramTextRangeForCharacterRange(self.host.input, range);
+        IDPhnogramTextRangeForCharacterRange(self.host.input, range);
     if (textRange == nil) {
         [self fail:error index:index
         description:[NSString stringWithFormat:
@@ -276,7 +276,7 @@ static NSString *IDHostKindName(IDTextInputHostKind kind) {
     }
     // Applied through the host's guarded, read-back application — see deviation 2 in the header.
     // A trait the input cannot take is NOT a driver failure: it is a property of the input, and the
-    // recorder already publishes it under `telegramUnappliedTraits`. Failing here would abort a
+    // recorder already publishes it under `phnogramUnappliedTraits`. Failing here would abort a
     // scenario over a difference the oracle exists to REPORT.
     [IDTextInputTestHost id_applyTraits:traits input:self.host.input];
     return YES;
@@ -287,14 +287,14 @@ static NSString *IDHostKindName(IDTextInputHostKind kind) {
 - (BOOL)toggleInlineTraitNamed:(NSString *)name
                          index:(NSUInteger)index
                          error:(NSError **)error {
-    IDTelegramInlineTrait trait = IDInlineTraitNamed(name);
+    IDPhnogramInlineTrait trait = IDInlineTraitNamed(name);
     if (trait == 0) {
         return [self fail:error index:index
               description:@"Inline trait is unsupported."];
     }
 
     if (self.host.kind != IDTextInputHostKindStock) {
-        IDTelegramInlineTraitToggle toggle = self.host.id_inlineTraitToggle;
+        IDPhnogramInlineTraitToggle toggle = self.host.id_inlineTraitToggle;
         if (toggle == nil) {
             return [self fail:error index:index
                   description:@"The Phnogram host offers no inline-trait toggle; the factory must "

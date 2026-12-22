@@ -196,7 +196,7 @@ public enum AvatarNodeExplicitIcon {
 
 public enum AvatarNodeState: Equatable {
     case empty
-    case peerAvatar(EnginePeer.Id, PeerColor?, [String], TelegramMediaImageRepresentation?, AvatarNodeClipStyle, CGRect?)
+    case peerAvatar(EnginePeer.Id, PeerColor?, [String], PhnogramMediaImageRepresentation?, AvatarNodeClipStyle, CGRect?)
     case custom(letter: [String], explicitColorIndex: Int?, explicitIcon: AvatarNodeExplicitIcon?)
 }
 
@@ -215,9 +215,9 @@ public func ==(lhs: AvatarNodeState, rhs: AvatarNodeState) -> Bool {
 
 /// `ContentNode.setPeer(context:…)`'s mapping of an override to the representation and icon to show; an override photo
 /// never loads synchronously. Shared with `AvatarComponent`.
-public func avatarNodeResolvedImage(context genericContext: AccountContext, peer: EnginePeer?, overrideImage: AvatarNodeImageOverride?, synchronousLoad: Bool) -> (representation: TelegramMediaImageRepresentation?, icon: AvatarNodeIcon, synchronousLoad: Bool) {
+public func avatarNodeResolvedImage(context genericContext: AccountContext, peer: EnginePeer?, overrideImage: AvatarNodeImageOverride?, synchronousLoad: Bool) -> (representation: PhnogramMediaImageRepresentation?, icon: AvatarNodeIcon, synchronousLoad: Bool) {
     var synchronousLoad = synchronousLoad
-    var representation: TelegramMediaImageRepresentation?
+    var representation: PhnogramMediaImageRepresentation?
     var icon = AvatarNodeIcon.none
     if let overrideImage = overrideImage {
         switch overrideImage {
@@ -275,7 +275,7 @@ public func avatarNodePeerParameters(context genericContext: AccountContext, acc
 
 /// What `ContentNode.setPeer(context:…)` compares to decide whether anything changed. The display size is not part of
 /// it. Shared with `AvatarComponent`.
-public func avatarNodePeerState(peer: EnginePeer?, representation: TelegramMediaImageRepresentation?, clipStyle: AvatarNodeClipStyle, cutoutRect: CGRect?) -> AvatarNodeState {
+public func avatarNodePeerState(peer: EnginePeer?, representation: PhnogramMediaImageRepresentation?, clipStyle: AvatarNodeClipStyle, cutoutRect: CGRect?) -> AvatarNodeState {
     return .peerAvatar(peer?.id ?? EnginePeer.Id(0), peer?.nameColor, peer?.displayLetters ?? [], representation, clipStyle, cutoutRect)
 }
 
@@ -504,7 +504,7 @@ public enum AvatarNodeIcon: Equatable {
 
 public enum AvatarNodeImageOverride: Equatable {
     case none
-    case image(TelegramMediaImageRepresentation)
+    case image(PhnogramMediaImageRepresentation)
     case savedMessagesIcon
     case repliesIcon
     case anonymousSavedMessagesIcon(isColored: Bool)
@@ -874,7 +874,7 @@ public final class AvatarNode: ASDisplayNode {
             cutoutRect: CGRect? = nil
         ) {
             var synchronousLoad = synchronousLoad
-            var representation: TelegramMediaImageRepresentation?
+            var representation: PhnogramMediaImageRepresentation?
             var icon = AvatarNodeIcon.none
             if let overrideImage = overrideImage {
                 switch overrideImage {

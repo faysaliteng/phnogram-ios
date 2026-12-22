@@ -5,7 +5,7 @@ import RichTextEditorDifferentialHarness
 import RichTextEditorCore
 @testable import RichTextEditorUIKit
 
-/// Task 9b, Step 4 — **the Telegram-side host builds, and the facts Task 9c inherits are pinned
+/// Task 9b, Step 4 — **the Phnogram-side host builds, and the facts Task 9c inherits are pinned
 /// here rather than assumed there.**
 ///
 /// The plan's Step 4 asks for one thing (the host builds, `input` is first responder, the window is
@@ -19,21 +19,21 @@ import RichTextEditorCore
 ///     do have no-op setters.
 ///  3. **`textStylingAtPosition:inDirection:` does not exist on the editor either**, which removes
 ///     the vendored recorder's fallback for `typingInlineTraits` at a collapsed selection.
-final class TelegramDifferentialHostTests: XCTestCase {
+final class PhnogramDifferentialHostTests: XCTestCase {
 
     override func setUp() {
         super.setUp()
-        TelegramDifferentialInputFactory.install()
+        PhnogramDifferentialInputFactory.install()
     }
 
     override func tearDown() {
-        TelegramDifferentialInputFactory.uninstall()
+        PhnogramDifferentialInputFactory.uninstall()
         super.tearDown()
     }
 
     // MARK: - Step 4: the host builds
 
-    func test_theTelegramHostBuilds_andItsInputCanBecomeFirstResponderInAKeyWindow() throws {
+    func test_thePhnogramHostBuilds_andItsInputCanBecomeFirstResponderInAKeyWindow() throws {
         let scenario = try DifferentialCorpus.firstScenario(inFile: "ime-ios26.5-v1")
         let host = try makeHost(.reference, scenario)
 
@@ -60,7 +60,7 @@ final class TelegramDifferentialHostTests: XCTestCase {
     }
 
     func test_theStockHostBuildsWithoutTheFactory_andCarriesItsRealTextStorage() throws {
-        TelegramDifferentialInputFactory.uninstall()
+        PhnogramDifferentialInputFactory.uninstall()
         let scenario = try DifferentialCorpus.firstScenario(inFile: "ime-ios26.5-v1")
         let host = try makeHost(.stock, scenario)
 
@@ -76,7 +76,7 @@ final class TelegramDifferentialHostTests: XCTestCase {
     /// input, the differential run would compare stock against stock, agree perfectly, and be
     /// meaningless — a green result that measured nothing.
     func test_aNonStockHostWithNoRegisteredFactoryFails() throws {
-        TelegramDifferentialInputFactory.uninstall()
+        PhnogramDifferentialInputFactory.uninstall()
         let scenario = try DifferentialCorpus.firstScenario(inFile: "ime-ios26.5-v1")
         XCTAssertThrowsError(try IDTextInputTestHost(kind: .reference, scenario: scenario)) { raised in
             let error = raised as NSError
@@ -97,7 +97,7 @@ final class TelegramDifferentialHostTests: XCTestCase {
 
     // MARK: - Step 2: `observedTextStorage`
 
-    /// The decision recorded for Task 9c: `observedTextStorage` IS populated for a Telegram host —
+    /// The decision recorded for Task 9c: `observedTextStorage` IS populated for a Phnogram host —
     /// option (a) — but as a **validated pull projection**, not a mirror. Every refresh compares the
     /// projected string against the host's own canonical text and declines on disagreement.
     func test_theProjectedStorageReproducesTheEditorsCanonicalTextForEveryCorpusScenarioShape() throws {
@@ -183,8 +183,8 @@ final class TelegramDifferentialHostTests: XCTestCase {
     func test_theProjectedStorageRefusesToBeMutated() throws {
         let scenario = try DifferentialCorpus.firstScenario(inFile: "ime-ios26.5-v1")
         let host = try makeHost(.reference, scenario)
-        let storage = try XCTUnwrap(host.observedTextStorage as? IDTelegramProjectedTextStorage)
-        let raised = IDTelegramCatchException {
+        let storage = try XCTUnwrap(host.observedTextStorage as? IDPhnogramProjectedTextStorage)
+        let raised = IDPhnogramCatchException {
             storage.replaceCharacters(in: NSRange(location: 0, length: 0), with: "x")
         }
         XCTAssertNotNil(raised, "a projection has no upstream to write to; mutating it must raise")
@@ -219,19 +219,19 @@ final class TelegramDifferentialHostTests: XCTestCase {
         XCTAssertEqual(input.offset(from: input.beginningOfDocument, to: secondParagraphStart), 20)
 
         // The stock arm has no such gap — which is exactly why the two cannot share an index.
-        TelegramDifferentialInputFactory.uninstall()
+        PhnogramDifferentialInputFactory.uninstall()
         let stock = try makeHost(.stock, scenario)
         XCTAssertEqual(stock.input.offset(from: stock.input.beginningOfDocument,
                                           to: stock.input.endOfDocument), 50)
     }
 
     /// The traits census. Both halves are asserted: stock takes all ten, so the read-back mechanism
-    /// is validated against ground truth before its answer for Telegram is believed.
-    func test_theTraitCensusIsEmptyForStock_andNamesBothWaysTelegramFailsToTakeATrait() throws {
+    /// is validated against ground truth before its answer for Phnogram is believed.
+    func test_theTraitCensusIsEmptyForStock_andNamesBothWaysPhnogramFailsToTakeATrait() throws {
         let scenario = try DifferentialCorpus.firstScenario(inFile: "autocorrection-ios26.5-v1")
 
-        let telegram = try makeHost(.reference, scenario)
-        TelegramDifferentialInputFactory.uninstall()
+        let phnogram = try makeHost(.reference, scenario)
+        PhnogramDifferentialInputFactory.uninstall()
         let stock = try makeHost(.stock, scenario)
 
         XCTAssertTrue(stock.id_unappliedTraits.isEmpty,
@@ -262,17 +262,17 @@ final class TelegramDifferentialHostTests: XCTestCase {
         // `UITextInputTraits` setter alone would not have.
         let absent = Set(["keyboardType", "returnKeyType", "secureTextEntry"])
         let noOpSetters = Set(["inlinePredictionType", "autocapitalizationType"])
-        XCTAssertEqual(Set(telegram.id_unappliedTraits.keys), absent.union(noOpSetters),
-                       "the unapplied-trait census changed: \(telegram.id_unappliedTraits)")
+        XCTAssertEqual(Set(phnogram.id_unappliedTraits.keys), absent.union(noOpSetters),
+                       "the unapplied-trait census changed: \(phnogram.id_unappliedTraits)")
         for name in absent {
-            XCTAssertTrue(telegram.id_unappliedTraits[name]?.contains("implements neither") == true,
+            XCTAssertTrue(phnogram.id_unappliedTraits[name]?.contains("implements neither") == true,
                           "\(name) should be reported as absent, not as a no-op setter")
         }
         for name in noOpSetters {
-            XCTAssertTrue(telegram.id_unappliedTraits[name]?.contains("did not take") == true,
+            XCTAssertTrue(phnogram.id_unappliedTraits[name]?.contains("did not take") == true,
                           "\(name) should be reported as a no-op setter, not as absent")
         }
-        XCTAssertNil(telegram.id_unappliedTraits["spellCheckingType"],
+        XCTAssertNil(phnogram.id_unappliedTraits["spellCheckingType"],
                      "spellCheckingType is applied through the editor's own knob and must stick")
     }
 
@@ -283,18 +283,18 @@ final class TelegramDifferentialHostTests: XCTestCase {
     /// message and crash.
     func test_theEditorDoesNotImplementTextStylingAtPosition_whichStockDoes() throws {
         let scenario = try DifferentialCorpus.firstScenario(inFile: "inline-formatting-ios26.5-v1")
-        let telegram = try makeHost(.reference, scenario)
-        TelegramDifferentialInputFactory.uninstall()
+        let phnogram = try makeHost(.reference, scenario)
+        PhnogramDifferentialInputFactory.uninstall()
         let stock = try makeHost(.stock, scenario)
 
         let selector = NSSelectorFromString("textStylingAtPosition:inDirection:")
-        XCTAssertFalse(telegram.input.responds(to: selector))
+        XCTAssertFalse(phnogram.input.responds(to: selector))
         XCTAssertTrue(stock.input.responds(to: selector))
 
         // `selectionAffinity`, by contrast, IS answered by both — the recorder reads it
         // unconditionally at every capture, so its absence would be a crash on every scenario.
         let affinity = NSSelectorFromString("selectionAffinity")
-        XCTAssertTrue(telegram.input.responds(to: affinity))
+        XCTAssertTrue(phnogram.input.responds(to: affinity))
         XCTAssertTrue(stock.input.responds(to: affinity))
     }
 
@@ -319,7 +319,7 @@ final class TelegramDifferentialHostTests: XCTestCase {
 
     // MARK: - The two non-stock kinds
 
-    /// `IDTextInputHostKind` is vendored and the runner executes all three kinds. Telegram has one
+    /// `IDTextInputHostKind` is vendored and the runner executes all three kinds. Phnogram has one
     /// input implementation, so `Minimal` is a SECOND, INDEPENDENT instance of the same editor and
     /// the reference-vs-minimal pair is a determinism / execution-order check. Asserting that the
     /// two are distinct objects is what stops that from silently degrading into comparing an object

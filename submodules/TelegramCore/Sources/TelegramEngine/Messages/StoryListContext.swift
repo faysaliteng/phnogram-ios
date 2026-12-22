@@ -275,7 +275,7 @@ public extension EngineStoryItem {
             isMy: self.isMy,
             myReaction: self.myReaction,
             forwardInfo: self.forwardInfo?.storedForwardInfo,
-            music: self.music?._asMedia() as? TelegramMediaFile,
+            music: self.music?._asMedia() as? PhnogramMediaFile,
             authorId: self.author?.id,
             folderIds: self.folderIds
         )
@@ -642,7 +642,7 @@ public struct StoryListContextState: Equatable {
     public var loadMoreToken: AnyHashable?
     public var isCached: Bool
     public var hasCache: Bool
-    public var allEntityFiles: [MediaId: TelegramMediaFile]
+    public var allEntityFiles: [MediaId: PhnogramMediaFile]
     public var isLoading: Bool
     public init(
         peerReference: PeerReference?,
@@ -654,7 +654,7 @@ public struct StoryListContextState: Equatable {
         loadMoreToken: AnyHashable?,
         isCached: Bool,
         hasCache: Bool,
-        allEntityFiles: [MediaId: TelegramMediaFile],
+        allEntityFiles: [MediaId: PhnogramMediaFile],
         isLoading: Bool
     ) {
         self.peerReference = peerReference
@@ -1337,17 +1337,17 @@ private func _internal_storyEntityFileIds(entities: [MessageTextEntity], mediaAr
     return ids
 }
 
-private func _internal_storyEntityFiles(ids: Set<MediaId>, transaction: Transaction) -> [MediaId: TelegramMediaFile] {
-    var files: [MediaId: TelegramMediaFile] = [:]
+private func _internal_storyEntityFiles(ids: Set<MediaId>, transaction: Transaction) -> [MediaId: PhnogramMediaFile] {
+    var files: [MediaId: PhnogramMediaFile] = [:]
     for id in ids {
-        if let file = transaction.getMedia(id) as? TelegramMediaFile, file.fileId == id {
+        if let file = transaction.getMedia(id) as? PhnogramMediaFile, file.fileId == id {
             files[id] = file
         }
     }
     return files
 }
 
-private func _internal_prunedStoryEntityFiles(_ files: [MediaId: TelegramMediaFile], items: [StoryListContextState.Item]) -> [MediaId: TelegramMediaFile] {
+private func _internal_prunedStoryEntityFiles(_ files: [MediaId: PhnogramMediaFile], items: [StoryListContextState.Item]) -> [MediaId: PhnogramMediaFile] {
     var ids = Set<MediaId>()
     for item in items {
         ids.formUnion(_internal_storyEntityFileIds(entities: item.storyItem.entities, mediaAreas: item.storyItem.mediaAreas))
@@ -1389,7 +1389,7 @@ public final class PeerStoryListContext: StoryListContext {
             let folders: [State.Folder]?
             let pinnedIds: [Int32]?
             let nextOffset: Int?
-            let entityFiles: [MediaId: TelegramMediaFile]
+            let entityFiles: [MediaId: PhnogramMediaFile]
         }
 
         private var updatesDisposable: Disposable?
@@ -1409,7 +1409,7 @@ public final class PeerStoryListContext: StoryListContext {
             self.subscribeToStoryUpdates()
             let initializationDisposable = MetaDisposable()
             self.initializationDisposable.set(initializationDisposable)
-            initializationDisposable.set((account.postbox.transaction { transaction -> (PeerReference?, [State.Item], [Int32], Int, [MediaId: TelegramMediaFile], [StoryListContext.State.Folder], Bool) in
+            initializationDisposable.set((account.postbox.transaction { transaction -> (PeerReference?, [State.Item], [Int32], Int, [MediaId: PhnogramMediaFile], [StoryListContext.State.Folder], Bool) in
                 let key = ValueBoxKey(length: 8 + 1)
                 key.setInt64(0, value: peerId.toInt64())
                 key.setInt8(8, value: isArchived ? 1 : 0)
@@ -1435,7 +1435,7 @@ public final class PeerStoryListContext: StoryListContext {
                 }
 
                 var items: [State.Item] = []
-                var allEntityFiles: [MediaId: TelegramMediaFile] = [:]
+                var allEntityFiles: [MediaId: PhnogramMediaFile] = [:]
                 for storedItem in cached.items {
                     if case let .item(item) = storedItem, let media = item.media {
                         let mappedItem = EngineStoryItem(
@@ -1858,7 +1858,7 @@ public final class PeerStoryListContext: StoryListContext {
                 |> filter { $0 }
                 |> take(1)
                 |> mapToSignal { _ in
-                    return account.postbox.transaction { transaction -> ([PeerId: Peer], [MediaId: TelegramMediaFile]) in
+                    return account.postbox.transaction { transaction -> ([PeerId: Peer], [MediaId: PhnogramMediaFile]) in
                         var peers: [PeerId: Peer] = [:]
                         var entityIds = Set<MediaId>()
                         for update in updates {
@@ -2446,7 +2446,7 @@ public final class SearchStoryListContext: StoryListContext {
             let items: [State.Item]
             let totalCount: Int
             let nextOffset: String?
-            let entityFiles: [MediaId: TelegramMediaFile]
+            let entityFiles: [MediaId: PhnogramMediaFile]
         }
 
         private struct PendingPage {
@@ -2458,7 +2458,7 @@ public final class SearchStoryListContext: StoryListContext {
         private struct UpdateBatch {
             let updates: [InternalStoryUpdate]
             let peers: [PeerId: Peer]
-            let entityFiles: [MediaId: TelegramMediaFile]
+            let entityFiles: [MediaId: PhnogramMediaFile]
         }
 
         private let queue: Queue
@@ -3233,18 +3233,18 @@ public func _internal_pollPeerStories(postbox: Postbox, network: Network, accoun
                     var isContactOrMember = false
                     if transaction.isPeerContact(peerId: peerId) {
                         isContactOrMember = true
-                    } else if let peer = transaction.getPeer(peerId) as? TelegramChannel {
+                    } else if let peer = transaction.getPeer(peerId) as? PhnogramChannel {
                         if peer.participationStatus == .member {
                             isContactOrMember = true
                         }
-                    } else if let peer = transaction.getPeer(peerId) as? TelegramGroup {
+                    } else if let peer = transaction.getPeer(peerId) as? PhnogramGroup {
                         if case .Member = peer.membership {
                             isContactOrMember = true
                         }
                     }
 
                     if !updatedPeerEntries.isEmpty, shouldKeepUserStoriesInFeed(peerId: peerId, isContactOrMember: isContactOrMember) {
-                        if let user = transaction.getPeer(peerId) as? TelegramUser, let storiesHidden = user.storiesHidden {
+                        if let user = transaction.getPeer(peerId) as? PhnogramUser, let storiesHidden = user.storiesHidden {
                             if storiesHidden {
                                 if !transaction.storySubscriptionsContains(key: .hidden, peerId: peerId) {
                                     var (state, peerIds) = transaction.getAllStorySubscriptions(key: .hidden)
@@ -3258,7 +3258,7 @@ public func _internal_pollPeerStories(postbox: Postbox, network: Network, accoun
                                     transaction.replaceAllStorySubscriptions(key: .filtered, state: state, peerIds: peerIds)
                                 }
                             }
-                        } else if let channel = transaction.getPeer(peerId) as? TelegramChannel, let storiesHidden = channel.storiesHidden {
+                        } else if let channel = transaction.getPeer(peerId) as? PhnogramChannel, let storiesHidden = channel.storiesHidden {
                             if storiesHidden {
                                 if !transaction.storySubscriptionsContains(key: .hidden, peerId: peerId) {
                                     var (state, peerIds) = transaction.getAllStorySubscriptions(key: .hidden)
@@ -3295,7 +3295,7 @@ public final class BotPreviewStoryListContext: StoryListContext {
     private final class Impl {
         private let queue: Queue
         private let account: Account
-        private let engine: TelegramEngine
+        private let engine: PhnogramEngine
         private let peerId: EnginePeer.Id
         private let language: String?
         private let isArchived: Bool
@@ -3326,7 +3326,7 @@ public final class BotPreviewStoryListContext: StoryListContext {
         private var localItems: [State.Item] = []
         private var remoteItems: [State.Item] = []
         
-        init(queue: Queue, account: Account, engine: TelegramEngine, peerId: EnginePeer.Id, language: String?, assumeEmpty: Bool) {
+        init(queue: Queue, account: Account, engine: PhnogramEngine, peerId: EnginePeer.Id, language: String?, assumeEmpty: Bool) {
             self.queue = queue
             self.account = account
             self.engine = engine
@@ -3369,9 +3369,9 @@ public final class BotPreviewStoryListContext: StoryListContext {
             } else {
                 self.requestDisposable = (combineLatest(queue: queue,
                     engine.data.subscribe(
-                        TelegramEngine.EngineData.Item.Peer.Peer(id: peerId),
-                        TelegramEngine.EngineData.Item.Peer.BotPreview(id: peerId),
-                        TelegramEngine.EngineData.Item.Configuration.LocalizationList()
+                        PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId),
+                        PhnogramEngine.EngineData.Item.Peer.BotPreview(id: peerId),
+                        PhnogramEngine.EngineData.Item.Configuration.LocalizationList()
                     ),
                     account.postbox.combinedView(keys: [
                         localStateKey
@@ -3813,10 +3813,10 @@ public final class BotPreviewStoryListContext: StoryListContext {
                 
                 var inputMedia: [Api.InputMedia] = []
                 for item in media {
-                    if let image = item as? TelegramMediaImage, let resource = image.representations.last?.resource as? CloudPhotoSizeMediaResource {
+                    if let image = item as? PhnogramMediaImage, let resource = image.representations.last?.resource as? CloudPhotoSizeMediaResource {
                         inputMedia.append(.inputMediaPhoto(.init(flags: 0, id: .inputPhoto(.init(id: resource.photoId, accessHash: resource.accessHash, fileReference: Buffer(data: resource.fileReference))), ttlSeconds: nil, video: nil)))
                         inputMedia.append(Api.InputMedia.inputMediaPhoto(.init(flags: 0, id: Api.InputPhoto.inputPhoto(.init(id: resource.photoId, accessHash: resource.accessHash, fileReference: Buffer(data: resource.fileReference))), ttlSeconds: nil, video: nil)))
-                    } else if let file = item as? TelegramMediaFile, let resource = file.resource as? CloudDocumentMediaResource {
+                    } else if let file = item as? PhnogramMediaFile, let resource = file.resource as? CloudDocumentMediaResource {
                         inputMedia.append(.inputMediaDocument(.init(flags: 0, id: .inputDocument(.init(id: resource.fileId, accessHash: resource.accessHash, fileReference: Buffer(data: resource.fileReference ?? Data()))), videoCover: nil, videoTimestamp: nil, ttlSeconds: nil, query: nil)))
                     }
                 }
@@ -3911,7 +3911,7 @@ public final class BotPreviewStoryListContext: StoryListContext {
     
     public let language: String?
     
-    public init(account: Account, engine: TelegramEngine, peerId: EnginePeer.Id, language: String?, assumeEmpty: Bool) {
+    public init(account: Account, engine: PhnogramEngine, peerId: EnginePeer.Id, language: String?, assumeEmpty: Bool) {
         self.language = language
         
         let queue = Queue.mainQueue()

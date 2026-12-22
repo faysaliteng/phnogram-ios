@@ -137,7 +137,7 @@ enum ThemeSettingsColorOption: Equatable {
         }
     }
     
-    var wallpaper: TelegramWallpaper? {
+    var wallpaper: PhnogramWallpaper? {
         switch self {
             case let .accentColor(color):
                 return color.wallpaper
