@@ -7,12 +7,14 @@ import copy
 import pathlib
 import plistlib
 import re
+import shutil
 import sys
 import tempfile
 
 NAME = "Phnogram"
 BUNDLE_ID = "com.phnogram.messenger"
 SCHEME = "phnogram"
+PRIVACY_MANIFEST = pathlib.Path(__file__).resolve().parent.parent / "Telegram/Telegram-iOS/PrivacyInfo.xcprivacy"
 UPSTREAM = re.compile("tele" + "gram", re.I)
 
 
@@ -119,6 +121,8 @@ def main() -> int:
     except ValueError as error:
         print(f"error: {error}")
         return 1
+    plistlib.loads(PRIVACY_MANIFEST.read_bytes())
+    shutil.copyfile(PRIVACY_MANIFEST, app / PRIVACY_MANIFEST.name)
     with path.open("wb") as file:
         plistlib.dump(result, file, fmt=plistlib.FMT_BINARY)
     print(f"{NAME} {result.get('CFBundleShortVersionString')} ({result.get('CFBundleVersion')}), {BUNDLE_ID}")
