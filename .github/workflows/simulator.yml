@@ -1,9 +1,11 @@
 name: Simulator app
 
 # Builds Phnogram for the iPhone simulator, starts it and takes screenshots.
-# Needs no Apple account, no certificates and no secrets. Runs only when started by hand.
+# Needs no Apple account, no certificates and no secrets. Runs when started by hand or by a push to `simulator-build`.
 # A run that hits the time limit still saves its cache: start it again and it goes on from there.
 on:
+  push:
+    branches: [simulator-build]
   workflow_dispatch:
     inputs:
       server_host:
@@ -39,8 +41,8 @@ jobs:
 
       - name: Check the source
         env:
-          SERVER_HOST: ${{ inputs.server_host }}
-          SERVER_PORT: ${{ inputs.server_port }}
+          SERVER_HOST: ${{ inputs.server_host || '127.0.0.1' }}
+          SERVER_PORT: ${{ inputs.server_port || '2443' }}
         run: |
           python3 phnogram/check_paid_screens.py
           python3 phnogram/configure.py "$SERVER_HOST" "$SERVER_PORT"
