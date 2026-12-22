@@ -1,12 +1,13 @@
 name: Media metadata
 
-# Checks on a Mac that pictures and videos lose place, time and device before they are uploaded.
+# Checks on a Mac that pictures, videos and MP4 sound lose place, time and device before they are uploaded.
 on:
   workflow_dispatch:
   push:
     paths:
       - .github/workflows/media-scrub.yml
       - phnogram/media_scrub_test.swift
+      - phnogram/place.m4a
       - submodules/TelegramCore/Sources/Network/PhnoMediaScrub.swift
       - submodules/TelegramCore/Sources/Network/PhnoVideoScrub.swift
 

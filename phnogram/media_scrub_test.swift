@@ -219,15 +219,29 @@ func testMatroska() {
     checkInPlace(before, after, ["frames", "duration"], "WebM")
 }
 
-func testOtherFiles() {
-    let song = box("moov", track("soun", box("mp4a", t("1234"))), box("udta", t(model)))
-    let long = " and thirty-two more bytes of text"
-    let files = [t("%PDF-1.7" + model + long), t("PK\u{3}\u{4}" + model + long), j(box("ftyp", t("M4A ")), song), t("The free " + model + long)]
-    for bytes in files {
-        check(strip(bytes) == bytes, "documents and music are not touched")
-        check(PhnoMediaScrub.canStream(head: Data(bytes.prefix(32))), "documents and music are sent while they load")
+/// The server, the web app and the Android app check the same file.
+func testSound() {
+    guard let file = FileManager.default.contents(atPath: "phnogram/place.m4a") else {
+        check(false, "run this from the top folder: phnogram/place.m4a is missing")
+        return
     }
-    check(strip(j(box("ftyp", t("isom")), song)) == j(box("ftyp", t("isom")), song), "sound alone is not touched")
+    let memo = Bytes(file)
+    let after = strip(memo)
+    for secret in [place, model, "2026-12-22"] {
+        check(find(secret, in: memo) != nil && find(secret, in: after) == nil, "voice memo: \(secret) is gone")
+    }
+    checkInPlace(memo, after, ["frames", "length", "Morning Song", "The Artist", "The Album", "trkn", "cover", "mdirappl"], "voice memo")
+    check(!after.contains(0xd7), "voice memo: the times are gone")
+    check(strip(after) == after, "voice memo: cleaning again changes nothing")
+}
+
+func testOtherFiles() {
+    let long = " and thirty-two more bytes of text"
+    let files = [t("%PDF-1.7" + model + long), t("PK\u{3}\u{4}" + model + long), t("ID3" + model + long), t("The free " + model + long)]
+    for bytes in files {
+        check(strip(bytes) == bytes, "documents and MP3 are not touched")
+        check(PhnoMediaScrub.canStream(head: Data(bytes.prefix(32))), "documents and MP3 are sent while they load")
+    }
     check(!PhnoMediaScrub.canStream(head: Data(z(32))), "a file whose start is not there yet waits")
     check(!PhnoMediaScrub.canStream(head: Data(video().prefix(32))), "a video waits until it is complete")
     for bytes in [Bytes(video().dropLast(3)), j(t("II"), [0x2a, 0], t(model)), t("RIFF1234AVI " + model)] {
@@ -289,6 +303,7 @@ struct MediaScrubTest {
         testVideo()
         testHeic()
         testMatroska()
+        testSound()
         testOtherFiles()
         testRealPictures()
         print(failures == 0 ? "pictures and videos lose place, time and device" : "\(failures) checks failed")

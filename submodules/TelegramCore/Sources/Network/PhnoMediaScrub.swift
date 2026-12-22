@@ -1,7 +1,7 @@
 import Foundation
 import ImageIO
 
-/// Takes place, time and device out of pictures and videos before they are uploaded. The coded picture and sound, the
+/// Takes place, time and device out of pictures, videos and MP4 sound before they are uploaded. The coded picture and sound, the
 /// rotation and the colour profile stay as they are. The server checks again; both follow the same rules.
 /// Videos keep their length: what goes is blanked where it stands, so every offset stays right.
 ///
@@ -198,9 +198,6 @@ struct PhnoBytes {
             return .matroska
         } else if self.has(4, "ftypcrx ") || self.has(0, "II*\0") || self.has(0, "MM\0*") || (self.has(0, "RIFF") && self.has(8, "AVI ")) {
             return .unsupported
-        } else if self.has(4, "ftypM4A ") || self.has(4, "ftypM4B ") {
-            // Music and audiobooks.
-            return nil
         } else if ["ftyp", "moov", "mdat"].contains(where: { self.has(4, $0) }) {
             return .mp4
         } else if self.has(0, bytes: [0]) && ["wide", "free", "skip"].contains(where: { self.has(4, $0) }) {

@@ -1,6 +1,6 @@
 import Foundation
 
-/// MP4 and QuickTime videos, and the HEIC and AVIF pictures built the same way. Boxes that are not needed become empty
+/// MP4 and QuickTime videos, songs and voice memos, and the HEIC and AVIF pictures built the same way. Boxes that are not needed become empty
 /// `free` boxes of the same size.
 struct PhnoMp4Scrub {
     typealias Edit = PhnoMediaScrub.Edit
@@ -36,6 +36,11 @@ struct PhnoMp4Scrub {
     private static let pictureEntries: Set<String> = [
         "avc1", "avc3", "hvc1", "hev1", "dvh1", "dvhe", "dvav", "vp08", "vp09", "av01", "mp4v", "s263", "jpeg", "apch", "apcn", "apcs", "apco", "ap4h", "encv"
     ]
+    /// What belongs to a song: title, artist, album, composer, genre, cover, track and disc number, "no gap". The first byte of
+    /// some names is no text by itself and reads as U+FFFD.
+    private static let songTags: Set<String> = [
+        "\u{FFFD}nam", "\u{FFFD}ART", "aART", "\u{FFFD}alb", "\u{FFFD}wrt", "\u{FFFD}gen", "gnre", "covr", "trkn", "disk", "cpil", "pgap"
+    ]
     private static let subtitles: Set<String> = ["text", "sbtl", "subt", "clcp"]
     /// An empty EXIF block instead of nothing, for readers that insist.
     private static let emptyExif: [UInt8] = [0, 0, 0, 0, 0x49, 0x49, 0x2a, 0, 8, 0, 0, 0, 0, 0, 0, 0, 0, 0]
@@ -43,7 +48,9 @@ struct PhnoMp4Scrub {
     private let b: PhnoBytes
     private var result: [Edit] = []
     private var hasFragments = false
-    private var pictureTracks = 0
+    private var hasPicture = false
+    private var hasSound = false
+    private var tags: [Box] = []
 
     init(bytes: PhnoBytes) {
         self.b = bytes
@@ -71,8 +78,50 @@ struct PhnoMp4Scrub {
         }
         // A tail too short for a box: players ignore it.
         try self.zero(tail, self.b.count)
-        // Music in an MP4 file carries its title and cover in the same places: not a video, so not touched.
-        return isPicture || self.pictureTracks > 0 ? self.result : []
+        for box in self.tags {
+            if isPicture || self.hasPicture {
+                try self.blank(box)
+            } else {
+                try self.cleanSong(box)
+            }
+        }
+        return isPicture || self.hasPicture || self.hasSound ? self.result : []
+    }
+
+    /// Sound without a picture is a song or a voice memo: what names the song stays, the rest goes.
+    ///
+    /// shortcut: a cover is not looked into, clean it like a photo when covers with a place turn up.
+    private mutating func cleanSong(_ tags: Box) throws {
+        let (boxes, tail) = try self.list(tags.body, tags.end)
+        try self.zero(tail, tags.end)
+        for box in boxes {
+            guard box.name == "meta", let parts = try self.songParts(box) else {
+                try self.blank(box)
+                continue
+            }
+            for part in parts {
+                if part.name == "hdlr" {
+                    try self.zero(min(part.body + 24, part.end), part.end)
+                } else if part.name == "ilst" {
+                    let (items, rest) = try self.list(part.body, part.end)
+                    try self.zero(rest, part.end)
+                    for item in items where !PhnoMp4Scrub.songTags.contains(item.name) {
+                        try self.blank(item)
+                    }
+                } else {
+                    try self.blank(part)
+                }
+            }
+        }
+    }
+
+    /// Nil when this is not the list music players write.
+    private mutating func songParts(_ meta: Box) throws -> [Box]? {
+        guard let (parts, tail) = try? self.list(meta.body + 4, meta.end), let handler = parts.first(where: { $0.name == "hdlr" }), let kind = try? self.b.name(handler.body + 8), kind == "mdir" else {
+            return nil
+        }
+        try self.zero(tail, meta.end)
+        return parts
     }
 
     private func list(_ start: Int, _ end: Int) throws -> ([Box], Int) {
@@ -123,6 +172,10 @@ struct PhnoMp4Scrub {
         for box in boxes {
             if box.name == "gps " {
                 throw Unreadable()
+            }
+            if parent.name == "moov" && box.name == "udta" {
+                self.tags.append(box)
+                continue
             }
             var isKept = keep.contains(box.name)
             if isKept && box.name == "trak" {
@@ -182,9 +235,10 @@ struct PhnoMp4Scrub {
         let kind = try self.b.name(handler.body + 8)
         switch kind {
         case "vide", "pict", "auxv":
-            self.pictureTracks += 1
+            self.hasPicture = true
             return true
         case "soun":
+            self.hasSound = true
             return true
         default:
             break
