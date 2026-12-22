@@ -318,11 +318,11 @@ typedef enum {
     } completion:nil];
 }
 
-// The logo without its animation.
+// The logo without its animation. The two files keep their old names: they may be listed by name in the build files.
 - (UIImage *)stillLogoWithSize:(CGFloat)size
 {
-    UIImage *circle = [UIImage imageNamed:@"phnogram_sphere.png"];
-    UIImage *mark = [UIImage imageNamed:@"phnogram_plane1.png"];
+    UIImage *circle = [UIImage imageNamed:@"telegram_sphere.png"];
+    UIImage *mark = [UIImage imageNamed:@"telegram_plane1.png"];
     // The animation draws on 200 points and shows both pictures at their own size.
     CGFloat scale = size / 200.0;
     UIGraphicsImageRenderer *renderer = [[UIGraphicsImageRenderer alloc] initWithSize:CGSizeMake(size, size)];
