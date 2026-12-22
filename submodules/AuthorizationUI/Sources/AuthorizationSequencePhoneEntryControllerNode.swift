@@ -317,6 +317,8 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
     private let titleNode: ASTextNode
     private let titleActivateAreaNode: AccessibilityAreaNode
     private let noticeNode: ImmediateTextNode
+    private let termsNode: ImmediateTextNode
+    private let termsActivateAreaNode: AccessibilityAreaNode
     private let noticeActivateAreaNode: AccessibilityAreaNode
     private let phoneAndCountryNode: PhoneAndCountryNode
     private let contactSyncNode: ContactSyncNode
@@ -328,6 +330,7 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
     var accountUpdated: ((UnauthorizedAccount) -> Void)?
     
     var retryPasskey: (() -> Void)?
+    var openUrl: ((String) -> Void)?
     
     private let debugAction: () -> Void
     
@@ -422,6 +425,26 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
         
         self.noticeNode.attributedText = NSAttributedString(string: account == nil ? strings.ChangePhoneNumberNumber_Help : strings.Login_PhoneAndCountryHelp, font: Font.regular(17.0), textColor: theme.list.itemPrimaryTextColor, paragraphAlignment: .center)
         
+        self.termsNode = ImmediateTextNode()
+        self.termsNode.maximumNumberOfLines = 0
+        self.termsNode.isUserInteractionEnabled = true
+        self.termsNode.displaysAsynchronously = false
+        self.termsNode.textAlignment = .center
+        self.termsNode.lineSpacing = 0.1
+        self.termsNode.linkHighlightColor = theme.list.itemAccentColor.withAlphaComponent(0.2)
+        let termsBody = MarkdownAttributeSet(font: Font.regular(13.0), textColor: theme.list.itemSecondaryTextColor)
+        self.termsNode.attributedText = parseMarkdownIntoAttributedString(strings.PhnoLogin_LegalLinks, attributes: MarkdownAttributes(
+            body: termsBody,
+            bold: termsBody,
+            link: MarkdownAttributeSet(font: Font.regular(13.0), textColor: theme.list.itemAccentColor),
+            linkAttribute: { url in
+                return ("URL", url)
+            }
+        ), textAlignment: .center)
+        
+        self.termsActivateAreaNode = AccessibilityAreaNode()
+        self.termsActivateAreaNode.accessibilityTraits = .staticText
+        
         self.contactSyncNode = ContactSyncNode(theme: theme, strings: strings)
         
         self.phoneAndCountryNode = PhoneAndCountryNode(strings: strings, theme: theme)
@@ -449,6 +472,21 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
         self.addSubnode(self.animationNode)
         self.addSubnode(self.managedAnimationNode)
         self.contactSyncNode.isHidden = true
+        
+        // Changing the number of an existing account uses this screen too (no account here): nobody signs up there.
+        if account != nil {
+            self.addSubnode(self.termsNode)
+            self.addSubnode(self.termsActivateAreaNode)
+        }
+        self.termsNode.highlightAttributeAction = { attributes in
+            let key = NSAttributedString.Key(rawValue: "URL")
+            return attributes[key] != nil ? key : nil
+        }
+        self.termsNode.tapAttributeAction = { [weak self] attributes, _ in
+            if let url = attributes[NSAttributedString.Key(rawValue: "URL")] as? String {
+                self?.openUrl?(url)
+            }
+        }
         
         self.noticeNode.highlightAttributeAction = { attributes in
             if let _ = attributes[NSAttributedString.Key(rawValue: "URL")] {
@@ -534,7 +572,8 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
             self.titleNode,
             self.noticeNode,
             self.phoneAndCountryNode,
-            self.contactSyncNode
+            self.contactSyncNode,
+            self.termsNode
         ]
 
         for node in nodes {
@@ -563,7 +602,8 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
             self.titleNode,
             self.noticeNode,
             self.phoneAndCountryNode,
-            self.contactSyncNode
+            self.contactSyncNode,
+            self.termsNode
         ]
         
         self.animationNode.layer.animateScale(from: 0.3, to: 1.0, duration: 0.3)
@@ -656,6 +696,11 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
         } else {
             self.contactSyncNode.isHidden = true
         }
+        
+        if self.account != nil {
+            let termsSize = self.termsNode.updateLayout(CGSize(width: maximumWidth - inset * 2.0, height: CGFloat.greatestFiniteMagnitude))
+            items.append(AuthorizationLayoutItem(node: self.termsNode, size: termsSize, spacingBefore: AuthorizationLayoutItemSpacing(weight: 14.0, maxValue: 14.0), spacingAfter: AuthorizationLayoutItemSpacing(weight: 0.0, maxValue: 0.0)))
+        }
 
         if layout.size.width > 320.0, !authorizationLayoutItemsFit(height: layout.size.height - insets.top - insets.bottom - additionalBottomInset, items: items) {
             items.removeFirst()
@@ -692,6 +737,13 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
             self?.retryPasskey?()
         })
         self.noticeActivateAreaNode.frame = self.noticeNode.frame
+        
+        self.termsActivateAreaNode.applyAccessibilityText(self.termsNode.attributedText ?? NSAttributedString(), linkAttribute: NSAttributedString.Key(rawValue: "URL"), open: { [weak self] value in
+            if let url = value as? String {
+                self?.openUrl?(url)
+            }
+        })
+        self.termsActivateAreaNode.frame = self.termsNode.frame
     }
     
     func activateInput() {

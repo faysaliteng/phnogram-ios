@@ -163,6 +163,9 @@ public final class AuthorizationSequencePhoneEntryController: ViewController, MF
             }
             self.loadAndPresentPasskey(force: true)
         }
+        self.controllerNode.openUrl = { [weak self] url in
+            self?.openUrl(url)
+        }
         
         if let (code, name, number) = self.currentData {
             self.controllerNode.codeAndNumber = (code, name, number)
