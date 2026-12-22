@@ -504,7 +504,7 @@ static void TLWriteVector(TLWriter *writer, const TLFieldInfo *field, id value) 
 
 static void TLAbortMissingField(const TLConstructorInfo *info, const TLFieldInfo *field) __attribute__((noreturn));
 static void TLAbortMissingField(const TLConstructorInfo *info, const TLFieldInfo *field) {
-    fprintf(stderr, "TelegramApi: %s.%s has its flag bit set but no value\n", info->name, field->name);
+    fprintf(stderr, "Api: %s.%s has its flag bit set but no value\n", info->name, field->name);
     abort();
 }
 

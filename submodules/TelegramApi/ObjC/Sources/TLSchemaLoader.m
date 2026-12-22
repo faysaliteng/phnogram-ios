@@ -356,7 +356,7 @@ static void TLApiSchemaLoadOnce(void *_Nullable context) {
     (void)context;
     TLSchemaDecodeResult result = TLSchemaDecode(TLApiSchemaCompressed, TLApiSchemaCompressedLength, &TLApiLoadedSchema);
     if (result != TLSchemaDecodeResultOk) {
-        fprintf(stderr, "TelegramApi: the compressed schema table does not decode (TLSchemaDecodeResult %d)\n", (int)result);
+        fprintf(stderr, "Api: the compressed schema table does not decode (TLSchemaDecodeResult %d)\n", (int)result);
         abort();
     }
     __atomic_fetch_add(&TLApiSchemaLoads, 1, __ATOMIC_RELAXED);
