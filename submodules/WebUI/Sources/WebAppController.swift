@@ -809,11 +809,7 @@ public final class WebAppController: ViewController, AttachmentContainable {
                 
         @available(iOSApplicationExtension 15.0, iOS 15.0, *)
         func webView(_ webView: WKWebView, requestMediaCapturePermissionFor origin: WKSecurityOrigin, initiatedByFrame frame: WKFrameInfo, type: WKMediaCaptureType, decisionHandler: @escaping (WKPermissionDecision) -> Void) {
-            if self.controller?.isVerifyAgeBot == true && type == .camera {
-                decisionHandler(.grant)
-            } else {
-                decisionHandler(.prompt)
-            }
+            decisionHandler(.prompt)
         }
                 
         func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
@@ -1227,6 +1223,11 @@ public final class WebAppController: ViewController, AttachmentContainable {
             let currentTimestamp = CACurrentMediaTime()
             let eventData = (body["eventData"] as? String)?.data(using: .utf8)
             let json = try? JSONSerialization.jsonObject(with: eventData ?? Data(), options: []) as? [String: Any]
+            
+            if !phnoMiniAppsUsePhoneFeatures, let refusal = phnoPhoneFeatureRefusal(eventName: eventName, requestId: json?["req_id"] as? String) {
+                self.webView?.sendEvent(name: refusal.name, data: JSON(dictionary: refusal.data)?.string)
+                return
+            }
             
             switch eventName {
             case "web_app_ready":
