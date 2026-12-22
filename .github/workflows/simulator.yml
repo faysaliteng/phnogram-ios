@@ -1,7 +1,7 @@
 name: Simulator app
 
 # Builds Phnogram for the iPhone simulator, starts it and takes screenshots.
-# Needs no Apple account, no certificates and no secrets.
+# Needs no Apple account, no certificates and no secrets. Runs only when started by hand.
 # A run that hits the time limit still saves its cache: start it again and it goes on from there.
 on:
   workflow_dispatch:
