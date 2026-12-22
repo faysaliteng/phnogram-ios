@@ -2,7 +2,7 @@
 "CFBundleName" = "Phnogram";
 /* Localized versions of Info.plist keys */
 
-"NSContactsUsageDescription" = "Phnogram pujarà automàticament els vostres contactes als seus servidors xifrats, perquè pugueu connectar-vos amb els amics des de qualsevol dispositiu.";
+"NSContactsUsageDescription" = "Phnogram envia al seu servidor els números de telèfon i els noms dels vostres contactes per mostrar-vos qui ja és a Phnogram i avisar-vos quan s'hi uneixin altres persones.";
 "NSLocationWhenInUseUsageDescription" = "Si envieu la vostra ubicació als amics, Phnogram requereix accés per a mostra-los un mapa.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Si trieu de compartir la vostra ubicació en directe amb amics en un xat, Phnogram requereix accés en segon pla a la vostra ubicació per a actualitzar-la durant la compartició en directe.";
 "NSLocationAlwaysUsageDescription" = "Si trieu de compartir la vostra ubicació en directe amb amics en un xat, Phnogram requereix de tenir accés en segon pla a la vostra ubicació per a actualitzar-la durant la compartició en directe. També necessiteu això per a enviar ubicacions des d'un Apple Watch.";

@@ -310,6 +310,9 @@ public final class DeviceAccess {
         }
     }
     
+    /// Phnogram: says what happens to the contacts and then calls the closure, which shows the system's question.
+    public static var explainContacts: ((@escaping () -> Void) -> Void)?
+    
     public static func authorizeAccess(
         to subject: DeviceAccessSubject,
         onlyCheck: Bool = false,
@@ -531,11 +534,18 @@ public final class DeviceAccess {
                         } else {
                             switch CNContactStore.authorizationStatus(for: .contacts) {
                                 case .notDetermined:
-                                    let store = CNContactStore()
-                                    store.requestAccess(for: .contacts, completionHandler: { authorized, _ in
-                                        self.contactsPromise.set(.single(authorized))
-                                        completion(authorized)
-                                    })
+                                    let request: () -> Void = {
+                                        let store = CNContactStore()
+                                        store.requestAccess(for: .contacts, completionHandler: { authorized, _ in
+                                            self.contactsPromise.set(.single(authorized))
+                                            completion(authorized)
+                                        })
+                                    }
+                                    if let explainContacts = self.explainContacts {
+                                        explainContacts(request)
+                                    } else {
+                                        request()
+                                    }
                                 case .authorized:
                                     self.contactsPromise.set(.single(true))
                                     completion(true)

@@ -2,7 +2,7 @@
 "CFBundleName" = "Phnogram";
 /* Localized versions of Info.plist keys */
 
-"NSContactsUsageDescription" = "Phnogram barcha qurilmalaringizdan doʻstlaringiz bilan bogʻlana olishingiz uchun muntazam ravishda kontaktlaringizni kuchli shifrlanadigan bulut serverlariga yuklaydi.";
+"NSContactsUsageDescription" = "Phnogram kimlar Phnogram’da ekanini ko‘rsatish va boshqalar qo‘shilganda xabar berish uchun kontaktlaringizdagi telefon raqamlari va ismlarni o‘z serveriga yuboradi.";
 "NSLocationWhenInUseUsageDescription" = "Joylashuvingizni doʻstlaringizga yuborganingizda Phnogram ularga xaritani koʻrsatishi uchun ruxsat kerak boʻladi.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Chatda doʻstlarga Jonli joylashuvingizni ulashishni tanlaganingizda, Phnogram joylashuvingizni jonli ulashish davomida yangilab turishi uchun undan fonda foydalanishi kerak.";
 "NSLocationAlwaysUsageDescription" = "Chatda doʻstlarga Jonli joylashuvingizni ulashishni tanlaganingizda, Phnogram joylashuvingizni jonli ulashish davomida yangilab turishi uchun undan fonda foydalanishi kerak. Sizga bu Apple Watchdan joylashuvlarni yuborish uchun ham kerak.";

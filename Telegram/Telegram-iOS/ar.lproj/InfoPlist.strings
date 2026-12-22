@@ -1,6 +1,6 @@
 /* Localized versions of Info.plist keys */
 "CFBundleDisplayName" = "Phnogram";
-"NSContactsUsageDescription" = "سيقوم Phnogram برفع جهات الاتصال الخاصة بك باستمرار إلى خوادم التخزين السحابية ذات التشفير العالي لتتمكن من التواصل مع أصدقائك من خلال جميع أجهزتك.";
+"NSContactsUsageDescription" = "يرسل Phnogram أرقام الهواتف والأسماء الموجودة في جهات اتصالك إلى خادمه ليُظهر لك من يستخدم Phnogram ويخبرك عندما ينضم الآخرون.";
 "NSLocationWhenInUseUsageDescription" = "عندما ترغب في مشاركة مكانك مع أصدقائك، Phnogram يحتاج لصلاحيات لعرض الخريطة لهم.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "عندما تختار أن تشارك مكانك بشكل حي مع أصدقائك في المحادثة، يحتاج Phnogram إلى الوصول لموقعك في الخلفية حتى بعد إغلاق Phnogram خلال فترة المشاركة.";
 "NSLocationAlwaysUsageDescription" = "عندما تقوم بمشاركة موقعك مع أصدقائك، Phnogram يحتاج إلى الصلاحية ليعرض لهم الخريطة. كما تحتاج لإعطاء Phnogram الصلاحية لتتمكن من إرسال موقعك من ساعة آبل.";

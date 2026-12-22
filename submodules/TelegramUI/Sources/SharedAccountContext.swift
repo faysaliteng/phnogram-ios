@@ -13,6 +13,7 @@ import TelegramAudio
 import TelegramUIPreferences
 import TelegramStringFormatting
 import AccountContext
+import DeviceAccess
 import DeviceLocationManager
 import ItemListUI
 import LegacyUI
@@ -433,6 +434,18 @@ public final class SharedAccountContextImpl: SharedAccountContext {
             let strings = self.currentPresentationData.with { $0 }.strings
             let alertController = textAlertController(sharedContext: self, title: nil, text: strings.Stars_Transfer_Unavailable, actions: [TextAlertAction(type: .defaultAction, title: strings.Common_OK, action: {})])
             self.mainWindow?.present(alertController, on: .root)
+        }
+        DeviceAccess.explainContacts = { [weak self] proceed in
+            guard let self, let mainWindow = self.mainWindow else {
+                proceed()
+                return
+            }
+            let strings = self.currentPresentationData.with { $0 }.strings
+            // One button only: Apple wants an explanation to lead to the system's question, where the person can refuse.
+            let alertController = textAlertController(sharedContext: self, title: strings.PhnoContacts_Title, text: strings.PhnoContacts_Text, actions: [TextAlertAction(type: .defaultAction, title: strings.Login_Continue, action: {
+                proceed()
+            })], dismissOnOutsideTap: false)
+            mainWindow.present(alertController, on: .root)
         }
         if let mainWindow {
             PhnoUploadConsent.showWarning = { [weak self, weak mainWindow] canSendAnyway, answer in

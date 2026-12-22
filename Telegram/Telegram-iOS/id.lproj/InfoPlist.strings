@@ -2,7 +2,7 @@
 "CFBundleName" = "Phnogram";
 /* Localized versions of Info.plist keys */
 
-"NSContactsUsageDescription" = "Phnogram akan terus mengunggah kontak Anda ke penyimpanan awan yang dienkripsi penuh, sehingga Anda dapat terhubung dengan teman Anda di semua perangkat Anda.";
+"NSContactsUsageDescription" = "Phnogram mengirim nomor telepon dan nama di kontak Anda ke servernya untuk menunjukkan siapa yang sudah ada di Phnogram dan memberi tahu Anda saat orang lain bergabung.";
 "NSLocationWhenInUseUsageDescription" = "Ketika Anda mengirim lokasi untuk teman, Phnogram membutuhkan akses untuk berbagi peta.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Jika Anda memilih untuk membagikan Live Location dengan teman dalam obrolan, Phnogram memerlukan akses latar belakang ke lokasi Anda agar lokasi tetap diperbarui selama lokasi langsung dibagikan.";
 "NSLocationAlwaysUsageDescription" = "Jika Anda ingin berbagi Live Location dengan teman dalam chat, Phnogram perlu akses latar belakang ke lokasi Anda agar lokasi tetap diperbarui selama lokasi langsung dibagikan. Hal yang sama perlu dilakukan untuk berbagi lokasi dari Apple Watch.";

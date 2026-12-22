@@ -2,7 +2,7 @@
 "CFBundleName" = "Phnogram";
 /* Localized versions of Info.plist keys */
 
-"NSContactsUsageDescription" = "Phnogram will continuously upload your contacts to its heavily encrypted cloud servers to let you connect with your friends across all your devices.";
+"NSContactsUsageDescription" = "Phnogram sends the phone numbers and names in your contacts to its server to show you who is already on Phnogram and to tell you when others join.";
 "NSLocationWhenInUseUsageDescription" = "When you send your location to your friends, Phnogram needs access to show them a map.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "When you choose to share your Live Location with friends in a chat, Phnogram needs background access to your location to keep them updated for the duration of the live sharing.";
 "NSLocationAlwaysUsageDescription" = "When you choose to share your live location with friends in a chat, Phnogram needs background access to your location to keep them updated for the duration of the live sharing. You also need this to send locations from an Apple Watch.";

@@ -3163,7 +3163,7 @@ Unused sets are archived when you add more.";
 
 "Privacy.PaymentsClearInfoDoneHelp" = "Payment & shipping info cleared.";
 
-"InfoPlist.NSContactsUsageDescription" = "Phnogram will continuously upload your contacts to its heavily encrypted cloud servers to let you connect with your friends across all your devices.";
+"InfoPlist.NSContactsUsageDescription" = "Phnogram sends the phone numbers and names in your contacts to its server to show you who is already on Phnogram and to tell you when others join.";
 "InfoPlist.NSLocationWhenInUseUsageDescription" = "When you send your location to your friends, Phnogram needs access to show them a map.";
 "InfoPlist.NSCameraUsageDescription" = "We need this so that you can take and share photos and videos, as well as make video calls.";
 "InfoPlist.NSPhotoLibraryUsageDescription" = "We need this so that you can share photos and videos from your photo library.";
@@ -3329,7 +3329,7 @@ Unused sets are archived when you add more.";
 
 "Privacy.ContactsTitle" = "CONTACTS";
 "Privacy.ContactsSync" = "Sync Contacts";
-"Privacy.ContactsSyncHelp" = "Turn on to continuously sync contacts from this device with your account.";
+"Privacy.ContactsSyncHelp" = "Turn on to keep the contacts on this device in sync with your account. When you turn it off, we forget the numbers we kept to tell you when someone joins.";
 "Privacy.ContactsReset" = "Delete Synced Contacts";
 "Privacy.ContactsResetConfirmation" = "This will remove your contacts from the Phnogram servers.\nIf 'Sync Contacts' is enabled, contacts will be re-synced.";
 
@@ -3931,7 +3931,7 @@ Unused sets are archived when you add more.";
 "Permissions.PrivacyPolicy" = "Privacy Policy";
 
 "Contacts.PermissionsTitle" = "Access to Contacts";
-"Contacts.PermissionsText" = "Please allow Phnogram access to your phonebook to seamlessly find all your friends.";
+"Contacts.PermissionsText" = "Allow access to your contacts to see who is already on Phnogram.";
 "Contacts.PermissionsAllow" = "Allow Access";
 "Contacts.PermissionsAllowInSettings" = "Allow in Settings";
 "Contacts.PermissionsSuppressWarningTitle" = "Keep contacts disabled?";
@@ -12461,6 +12461,8 @@ Sorry for the inconvenience.";
 "PhnoPurchase.TestVersion" = "Purchases do not work in the test version.";
 "PhnoStars.ClosedInCountry" = "Paying this in Stars is not available in this country yet. Nothing was charged.";
 "PhnoLogin.LegalLinks" = "Read before you sign up: [Terms of Service](https://phnogram.com/terms.html) and [Privacy Policy](https://phnogram.com/privacy.html).";
+"PhnoContacts.Title" = "Find people you know";
+"PhnoContacts.Text" = "Phnogram sends the phone numbers and names in your contacts to our server, and again when they change. People who have an account appear in your contact list.\n\nOther numbers are kept in scrambled form, with the name you gave them, for at most a year, so that we can tell you when they join. We do not use them for ads, and nobody gets an invitation unless you send one.\n\nYou can turn this off and delete your contacts from our server at any time in Settings > Privacy and Security > Data Settings.";
 "PhnoContent.Hidden" = "This media may contain sexual content. That is not allowed on Phnogram, so it stays hidden.";
 
 "PhnoAnonymous.Start" = "Message anonymously";

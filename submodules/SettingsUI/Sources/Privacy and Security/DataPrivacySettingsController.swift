@@ -481,6 +481,9 @@ public func dataPrivacyController(context: AccountContext, focusOnItemTag: DataP
         }
     }, updateSyncContacts: { value in
         let _ = context.engine.contacts.updateIsContactSynchronizationEnabled(isContactSynchronizationEnabled: value).start()
+        if !value {
+            let _ = context.engine.contacts.resetSavedContacts().start()
+        }
     }, updateSuggestFrequentContacts: { value in
         let apply: () -> Void = {
             updateState { state in

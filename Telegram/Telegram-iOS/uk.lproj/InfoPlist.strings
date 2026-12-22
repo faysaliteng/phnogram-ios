@@ -2,7 +2,7 @@
 "CFBundleName" = "Phnogram";
 /* Localized versions of Info.plist keys */
 
-"NSContactsUsageDescription" = "Phnogram завантажуватиме ваші контакти до зашифрованих хмарних серверів,  щоб ви могли зʼєднуватися з друзями на всіх пристроях.";
+"NSContactsUsageDescription" = "Phnogram надсилає на свій сервер номери телефонів та імена з ваших контактів, щоб показати, хто вже є в Phnogram, і повідомити, коли приєднаються інші.";
 "NSLocationWhenInUseUsageDescription" = "Коли ви надсилаєте розташування друзям, Phnogram потребує доступу, щоб показати їм мапу.";
 "NSLocationAlwaysAndWhenInUseUsageDescription" = "Коли ви захочете поділитися Маячком із друзями у чаті, Phnogram потребує фонового доступу до розташування, щоб воно оновлювалося на час трансляції маячка.";
 "NSLocationAlwaysUsageDescription" = "Коли ви захочете поділитися Маячком із друзями у чаті, Phnogram потребує фонового доступу до розташування, щоб воно оновлювалося на час трансляції маячка. Також вам це потрібно для надсилання розташувань з Apple Watch.";
