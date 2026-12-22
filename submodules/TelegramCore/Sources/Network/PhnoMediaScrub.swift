@@ -9,7 +9,7 @@ import ImageIO
 ///
 /// These files use nothing but the system, so that phnogram/media_scrub_test.swift compiles with them alone.
 enum PhnoMediaScrub {
-    /// A picture or video whose metadata cannot be taken out. It must not be sent.
+    /// A picture or video whose metadata cannot be taken out. The sender must be asked.
     struct Unreadable: Error {
     }
 

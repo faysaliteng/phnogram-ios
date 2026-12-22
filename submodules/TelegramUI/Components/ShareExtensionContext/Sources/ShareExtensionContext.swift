@@ -897,6 +897,23 @@ public class ShareRootControllerImpl {
                 }))
             }
             
+            PhnoUploadConsent.showWarning = { [weak mainWindow] answer in
+                guard let mainWindow else {
+                    answer(false)
+                    return
+                }
+                let strings = presentationData.strings
+                let controller = standardTextAlertController(theme: AlertControllerTheme(presentationData: presentationData), title: nil, text: strings.Conversation_MetadataNotRemoved, actions: [
+                    TextAlertAction(type: .genericAction, title: strings.Common_Cancel, action: {
+                        answer(false)
+                    }),
+                    TextAlertAction(type: .defaultAction, title: strings.Chat_ScheduledForceSendProcessingVideo_Action, action: {
+                        answer(true)
+                    })
+                ], dismissOnOutsideTap: false)
+                mainWindow.present(controller, on: .root)
+            }
+            
             self.disposable.set(applicationInterface.start(next: { _, _, _, _ in }, error: { [weak self] error in
                 guard let strongSelf = self else {
                     return

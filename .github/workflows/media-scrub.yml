@@ -1,0 +1,29 @@
+name: Media metadata
+
+# Checks on a Mac that pictures and videos lose place, time and device before they are uploaded.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/media-scrub.yml
+      - phnogram/media_scrub_test.swift
+      - submodules/TelegramCore/Sources/Network/PhnoMediaScrub.swift
+      - submodules/TelegramCore/Sources/Network/PhnoVideoScrub.swift
+
+permissions:
+  contents: read
+
+jobs:
+  metadata:
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Compile and run the test
+        run: |
+          swiftc -parse-as-library phnogram/media_scrub_test.swift \
+            submodules/TelegramCore/Sources/Network/Phno{Media,Video}Scrub.swift -o "$RUNNER_TEMP/scrub"
+          "$RUNNER_TEMP/scrub"

@@ -12456,6 +12456,8 @@ Sorry for the inconvenience.";
 
 "Stars.Transfer.Unavailable" = "This purchase is not available in this app.";
 
+"Conversation.MetadataNotRemoved" = "Location and camera details could not be removed from this file.";
+
 "Stars.Transfer.Photos_1" = "%@ photo";
 "Stars.Transfer.Photos_any" = "%@ photos";
 "Stars.Transfer.Videos_1" = "%@ video";

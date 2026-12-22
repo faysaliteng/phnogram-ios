@@ -3,6 +3,43 @@ import Postbox
 import SwiftSignalKit
 import ManagedFile
 
+/// Asks before a picture or video leaves the device with its metadata. Without an explicit yes it does not.
+///
+/// shortcut: one question for each file; ask once for a whole album if sending many raw photos becomes common.
+public enum PhnoUploadConsent {
+    /// Shows the warning and answers exactly once. Set by the app and by the share extension; without it nothing is sent.
+    public static var showWarning: ((_ answer: @escaping (Bool) -> Void) -> Void)?
+    
+    // Used on the main queue only.
+    private static var waiting: [(Bool) -> Void] = []
+    
+    static func ask(_ answer: @escaping (Bool) -> Void) {
+        Queue.mainQueue().async {
+            guard self.showWarning != nil else {
+                answer(false)
+                return
+            }
+            self.waiting.append(answer)
+            if self.waiting.count == 1 {
+                self.showNext()
+            }
+        }
+    }
+    
+    private static func showNext() {
+        guard let answer = self.waiting.first else {
+            return
+        }
+        self.showWarning?({ isAllowed in
+            Queue.mainQueue().async {
+                answer(isAllowed)
+                self.waiting.removeFirst()
+                self.showNext()
+            }
+        })
+    }
+}
+
 /// What multipartUpload sends: pictures and videos without their metadata, everything else as it comes. Every upload goes
 /// through here, also the ones for secret chats (before they are encrypted) and pictures sent as files.
 ///
@@ -34,11 +71,17 @@ func phnoUploadDataWithoutMetadata(_ signal: Signal<MultipartUploadData, NoError
             isDone = true
             do {
                 subscriber.putNext(try data.withoutMetadata(output: file.path))
+            } catch is PhnoMediaScrub.Unreadable {
+                PhnoUploadConsent.ask { isAllowed in
+                    if isAllowed {
+                        subscriber.putNext(data)
+                    } else {
+                        failed()
+                    }
+                }
             } catch {
                 failed()
             }
-        }, completed: {
-            subscriber.putCompletion()
         })
         
         return ActionDisposable {
