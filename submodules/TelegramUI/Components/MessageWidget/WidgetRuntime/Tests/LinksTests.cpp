@@ -66,12 +66,12 @@ WR_TEST(testOpenLinkRejectsWhatTheRulesRefuse) {
 WR_TEST(testOpenTelegramLinkTakesOnlyTelegramHosts) {
     HostEnv env;
     env.eval(kThrows);
-    CHECK_EQ(env.eval("['https://phog.live/telegram', 'https://phog.live/x?start=1', 'https://T.ME/Path', 'https://sub.t.me/',"
+    CHECK_EQ(env.eval("['https://phog.live/telegram', 'https://phog.live/x?start=1', 'https://PHOG.LIVE/Path', 'https://sub.phog.live/',"
                       " 'https://phog.live/a']"
                       ".filter(u => throwsType(u => TelegramWidget.openTelegramLink(u), u)).length"),
              std::string("0"));
     CHECK_EQ(env.eval("['https://example.org/', 'tg://resolve?domain=telegram', 'http://phog.live/x', 'https://phog.live.example.org/',"
-                      " 'https://nott.me/']"
+                      " 'https://nophog.live/', 'https://t.me/a']"
                       ".filter(u => !throwsType(u => TelegramWidget.openTelegramLink(u), u)).length"),
              std::string("0"));
 }

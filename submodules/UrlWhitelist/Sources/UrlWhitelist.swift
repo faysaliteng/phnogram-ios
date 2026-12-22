@@ -3,7 +3,8 @@ import UrlEscaping
 
 private let whitelistedHosts: Set<String> = Set([
     "phog.live",
-    "phnogram.com"
+    "phnogram.com",
+    "phnogram.org"
 ])
 
 public func isConcealedUrlWhitelisted(_ url: URL) -> Bool {

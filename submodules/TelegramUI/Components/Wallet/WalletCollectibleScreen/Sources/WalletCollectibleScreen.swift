@@ -73,12 +73,9 @@ private func walletCollectibleFragmentUrl(collectible: WalletContext.Collectible
     switch collectible.kind {
     case .username:
         path = "username"
-        var username = collectible.name
+        let username = collectible.name
             .trimmingCharacters(in: .whitespacesAndNewlines)
             .trimmingCharacters(in: CharacterSet(charactersIn: "@"))
-        if username.lowercased().hasSuffix(".t.me") {
-            username.removeLast(".t.me".count)
-        }
         value = username
     case .anonymousNumber:
         path = "number"

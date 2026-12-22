@@ -5,6 +5,7 @@ import Emoji
 
 private let whitelistedHosts: Set<String> = Set([
     "phnogram.com",
+    "phnogram.org",
     "phog.live"
 ])
 

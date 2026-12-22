@@ -78,7 +78,7 @@ private func chatLinkContextMenuOpenMode(context: AccountContext, url: String) -
     if host.isEmpty {
         return .single(nil)
     }
-    if host == "phog.live" || host == "phog.live" || host == "phog.live" {
+    if ["phog.live", "phnogram.com", "phnogram.org"].contains(host) {
         return .single(nil)
     }
     if host.hasSuffix(".ton") || scheme.hasPrefix("tonsite") {
