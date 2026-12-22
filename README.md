@@ -28,6 +28,7 @@ Needs Xcode 27.1 and Python 3.
 ```sh
 git submodule update --init --recursive
 python3 phnogram/configure.py 127.0.0.1 2443
+python3 phnogram/patch_libraries.py
 python3 build-system/Make/Make.py --overrideXcodeVersion --cacheDir "$HOME/phnogram-bazel-cache" build \
     --configurationPath phnogram/configuration.json --xcodeManagedCodesigning \
     --buildNumber 1 --configuration debug_sim_arm64

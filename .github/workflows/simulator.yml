@@ -46,6 +46,7 @@ jobs:
         run: |
           python3 phnogram/check_paid_screens.py
           python3 phnogram/configure.py "$SERVER_HOST" "$SERVER_PORT"
+          python3 phnogram/patch_libraries.py
 
       - name: Show the machine and free disk space
         run: |
