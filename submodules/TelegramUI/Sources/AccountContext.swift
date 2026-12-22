@@ -337,29 +337,7 @@ public final class AccountContextImpl: AccountContext {
             self.inAppPurchaseManager = InAppPurchaseManager(engine: .authorized(self.engine))
             self.starsContext = self.engine.payments.peerStarsContext()
             self.tonContext = self.engine.payments.peerTonContext()
-            let accountIsCurrent = sharedContext.activeAccountContexts
-            |> map { primary, _, _ in
-                return primary?.account.id == account.id
-            }
-            |> distinctUntilChanged
-            let networkAvailable = account.networkState
-            |> map { state -> Bool in
-                if case .waitingForNetwork = state {
-                    return false
-                } else {
-                    return true
-                }
-            }
-            |> distinctUntilChanged
-            let environment = account.testingEnvironment ? "test" : "production"
-            self.walletContext = WalletContext(
-                engine: self.engine,
-                storageNamespace: "telegram.\(environment).\(UInt64(bitPattern: account.peerId.toInt64()))",
-                applicationInForeground: sharedContext.applicationBindings.applicationInForeground,
-                accountIsCurrent: accountIsCurrent,
-                networkAvailable: networkAvailable,
-                applicationIsPasscodeLocked: sharedContext.appLockContext.isPasscodeLocked
-            )
+            self.walletContext = nil // Phnogram has no wallet: no keys are made and nothing asks a server about one.
             self.giftAuctionsManager = GiftAuctionsManager(account: account)
         } else {
             self.prefetchManager = nil
