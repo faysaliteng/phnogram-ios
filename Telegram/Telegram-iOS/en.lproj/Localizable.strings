@@ -2608,7 +2608,7 @@ Unused sets are archived when you add more.";
 "Call.PhoneCallInProgressMessage" = "You can’t place a Phnogram call if you’re already on a phone call.";
 "Call.RecordingDisabledMessage" = "Please end your call before recording a voice message.";
 
-"Call.EmojiDescription" = "If these emoji are the same on %@'s screen, this call is 100%% secure.";
+"Call.EmojiDescription" = "If these emoji are the same on %@'s screen, this call is end-to-end encrypted.";
 
 "Message.VideoMessage" = "Video Message";
 
@@ -7461,12 +7461,12 @@ Sorry for the inconvenience.";
 "ReportPeer.ReasonIllegalDrugs" = "Illegal Drugs";
 "ReportPeer.ReasonPersonalDetails" = "Personal Details";
 
-"Attachment.FilesIntro" = "Send and receive files of any type, up to 2 GB\nin size each, access them instantly\non your other devices.";
+"Attachment.FilesIntro" = "Send and receive files of any type\nand open them on your other devices.";
 "Attachment.FilesSearchPlaceholder" = "Search sent files";
 
 "Attachment.MediaAccessTitle" = "Access Your Photos and Videos";
-"Attachment.MediaAccessText" = "Share an unlimited number of photos and videos of up to 2 GB each.";
-"Attachment.MediaAccessStoryText" = "Share an unlimited number of photos and videos of up to 2 GB each.";
+"Attachment.MediaAccessText" = "Share photos and videos.";
+"Attachment.MediaAccessStoryText" = "Share photos and videos.";
 
 "Attachment.LimitedMediaAccessText" = "You have limited Phnogram from accessing all of your photos.";
 "Attachment.CameraAccessText" = "Phnogram needs camera access so that you can take photos and videos.";
@@ -10981,7 +10981,7 @@ Sorry for the inconvenience.";
 "Chat.PlayOnceMesasge.DisableScreenCapture" = "Sorry, you can't play this message while screen recording is active.";
 
 "Call.EncryptedAlertTitle" = "This call is end-to-end encrypted";
-"Call.EncryptedAlertText" = "If the emoji on %@'s screen are the same, this call is 100% secure.";
+"Call.EncryptedAlertText" = "If the emoji on %@'s screen are the same, this call is end-to-end encrypted.";
 "Call.EncryptionKeyTooltip" = "Encryption key of this call";
 "Call.StatusBusy" = "Line Busy";
 "Call.StatusDeclined" = "Call Declined";
