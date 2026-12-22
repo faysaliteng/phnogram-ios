@@ -79,7 +79,9 @@ private var countryCodesByPrefix: [String: (Country, Country.CountryCode)] = [:]
 
 public func loadServerCountryCodes(accountManager: AccountManager<PhnogramAccountManagerTypes>, engine: PhnogramEngineUnauthorized, completion: @escaping () -> Void) {
     let _ = (engine.localization.getCountriesList(accountManager: accountManager, langCode: nil)
-    |> deliverOnMainQueue).start(next: { countries in
+    |> deliverOnMainQueue).start(next: { loaded in
+        // Empty until the server has answered once; the app's own list serves until then.
+        let countries = loaded.isEmpty ? loadCountryCodes() : loaded
         countryCodes = countries
         
         var countriesByPrefix: [String: (Country, Country.CountryCode)] = [:]
@@ -104,7 +106,9 @@ public func loadServerCountryCodes(accountManager: AccountManager<PhnogramAccoun
 
 public func loadServerCountryCodes(accountManager: AccountManager<PhnogramAccountManagerTypes>, engine: PhnogramEngine, completion: @escaping () -> Void) {
     let _ = (engine.localization.getCountriesList(accountManager: accountManager, langCode: nil)
-    |> deliverOnMainQueue).start(next: { countries in
+    |> deliverOnMainQueue).start(next: { loaded in
+        // Empty until the server has answered once; the app's own list serves until then.
+        let countries = loaded.isEmpty ? loadCountryCodes() : loaded
         countryCodes = countries
 
         var countriesByPrefix: [String: (Country, Country.CountryCode)] = [:]

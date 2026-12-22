@@ -437,7 +437,7 @@ public final class AccountContextImpl: AccountContext {
             let currentCountriesConfiguration = self.currentCountriesConfiguration
             self.countriesConfigurationDisposable = (self.engine.localization.getCountriesList(accountManager: sharedContext.accountManager, langCode: langCode)
             |> deliverOnMainQueue).start(next: { [weak self] value in
-                let configuration = CountriesConfiguration(countries: value)
+                let configuration = CountriesConfiguration(countries: value.isEmpty ? loadCountryCodes() : value)
                 let _ = currentCountriesConfiguration.swap(configuration)
                 self?._countriesConfiguration.set(.single(configuration))
             })
