@@ -12475,6 +12475,8 @@ Sorry for the inconvenience.";
 "PhnoAnonymous.ErrorName" = "Choose another name. It can't be your own name, or look like staff or a verified account.";
 "PhnoAnonymous.ErrorTooMany" = "You started too many new chats. Try again tomorrow.";
 "PhnoAnonymous.ErrorNotAccepted" = "They have to accept the chat first.";
+"PhnoAnonymous.PrivacyAllow" = "Anyone can message me anonymously";
+"PhnoAnonymous.PrivacyHint" = "New anonymous chats wait in your message requests. When this is off, nobody can start one; chats you already have stay.";
 "PhnoAnonymous.ErrorMedia" = "This file can't be sent anonymously: it may hold a place or details of your device that can't be removed. Send it as a photo or a compressed video instead.";
 
 "PhnoVerified.Title" = "Phnogram Verified";

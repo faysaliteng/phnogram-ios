@@ -46,9 +46,10 @@ private final class PrivacyAndSecurityControllerArguments {
     let openBrowserSelection: () -> Void
     let openEmailSettings: (String?) -> Void
     let openMessagePrivacy: () -> Void
+    let updateAnonymousPrivacy: (Bool) -> Void
     let openGiftsPrivacy: () -> Void
     
-    init(account: Account, openBlockedUsers: @escaping () -> Void, openLastSeenPrivacy: @escaping () -> Void, openGroupsPrivacy: @escaping () -> Void, openVoiceCallPrivacy: @escaping () -> Void, openProfilePhotoPrivacy: @escaping () -> Void, openForwardPrivacy: @escaping () -> Void, openPhoneNumberPrivacy: @escaping () -> Void, openVoiceMessagePrivacy: @escaping () -> Void, openBioPrivacy: @escaping () -> Void, openBirthdayPrivacy: @escaping () -> Void, openSavedMusicPrivacy: @escaping () -> Void, openPasscode: @escaping () -> Void, openTwoStepVerification: @escaping (TwoStepVerificationAccessConfiguration?) -> Void, openPasskeys: @escaping () -> Void, openActiveSessions: @escaping () -> Void, toggleArchiveAndMuteNonContacts: @escaping (Bool) -> Void, setupAccountAutoremove: @escaping () -> Void, setupMessageAutoremove: @escaping () -> Void, openDataSettings: @escaping () -> Void, openBrowserSelection: @escaping () -> Void, openEmailSettings: @escaping (String?) -> Void, openMessagePrivacy: @escaping () -> Void, openGiftsPrivacy: @escaping () -> Void) {
+    init(account: Account, openBlockedUsers: @escaping () -> Void, openLastSeenPrivacy: @escaping () -> Void, openGroupsPrivacy: @escaping () -> Void, openVoiceCallPrivacy: @escaping () -> Void, openProfilePhotoPrivacy: @escaping () -> Void, openForwardPrivacy: @escaping () -> Void, openPhoneNumberPrivacy: @escaping () -> Void, openVoiceMessagePrivacy: @escaping () -> Void, openBioPrivacy: @escaping () -> Void, openBirthdayPrivacy: @escaping () -> Void, openSavedMusicPrivacy: @escaping () -> Void, openPasscode: @escaping () -> Void, openTwoStepVerification: @escaping (TwoStepVerificationAccessConfiguration?) -> Void, openPasskeys: @escaping () -> Void, openActiveSessions: @escaping () -> Void, toggleArchiveAndMuteNonContacts: @escaping (Bool) -> Void, setupAccountAutoremove: @escaping () -> Void, setupMessageAutoremove: @escaping () -> Void, openDataSettings: @escaping () -> Void, openBrowserSelection: @escaping () -> Void, openEmailSettings: @escaping (String?) -> Void, openMessagePrivacy: @escaping () -> Void, openGiftsPrivacy: @escaping () -> Void, updateAnonymousPrivacy: @escaping (Bool) -> Void) {
         self.account = account
         self.openBlockedUsers = openBlockedUsers
         self.openLastSeenPrivacy = openLastSeenPrivacy
@@ -73,12 +74,14 @@ private final class PrivacyAndSecurityControllerArguments {
         self.openEmailSettings = openEmailSettings
         self.openMessagePrivacy = openMessagePrivacy
         self.openGiftsPrivacy = openGiftsPrivacy
+        self.updateAnonymousPrivacy = updateAnonymousPrivacy
     }
 }
 
 private enum PrivacyAndSecuritySection: Int32 {
     case general
     case privacy
+    case phnoAnonymous
     case autoArchive
     case account
     case messageAutoremove
@@ -124,6 +127,8 @@ private enum PrivacyAndSecurityEntry: ItemListNodeEntry {
     case loginEmail(PresentationTheme, String, String?)
     case loginEmailInfo(PresentationTheme, String)
     case activeSessions(PresentationTheme, String, String)
+    case phnoAnonymous(String, Bool)
+    case phnoAnonymousInfo(String)
     case autoArchiveHeader(String)
     case autoArchive(String, Bool)
     case autoArchiveInfo(String)
@@ -144,6 +149,8 @@ private enum PrivacyAndSecurityEntry: ItemListNodeEntry {
             return PrivacyAndSecuritySection.loginEmail.rawValue
         case .privacyHeader, .phoneNumberPrivacy, .lastSeenPrivacy, .profilePhotoPrivacy, .forwardPrivacy, .groupPrivacy, .groupPrivacyFooter, .voiceCallPrivacy, .voiceMessagePrivacy, .messagePrivacy, .bioPrivacy, .birthdayPrivacy, .savedMusicPrivacy, .giftsAutoSavePrivacy, .selectivePrivacyInfo:
             return PrivacyAndSecuritySection.privacy.rawValue
+        case .phnoAnonymous, .phnoAnonymousInfo:
+            return PrivacyAndSecuritySection.phnoAnonymous.rawValue
         case .autoArchiveHeader, .autoArchive, .autoArchiveInfo:
             return PrivacyAndSecuritySection.autoArchive.rawValue
         case .accountHeader, .accountTimeout, .accountInfo:
@@ -205,24 +212,28 @@ private enum PrivacyAndSecurityEntry: ItemListNodeEntry {
                 return 23
             case .selectivePrivacyInfo:
                 return 24
-            case .autoArchiveHeader:
+            case .phnoAnonymous:
                 return 25
-            case .autoArchive:
+            case .phnoAnonymousInfo:
                 return 26
-            case .autoArchiveInfo:
+            case .autoArchiveHeader:
                 return 27
-            case .accountHeader:
+            case .autoArchive:
                 return 28
-            case .accountTimeout:
+            case .autoArchiveInfo:
                 return 29
-            case .accountInfo:
+            case .accountHeader:
                 return 30
-            case .dataSettings:
+            case .accountTimeout:
                 return 31
-            case .dataSettingsInfo:
+            case .accountInfo:
                 return 32
-            case .openLinksIn:
+            case .dataSettings:
                 return 33
+            case .dataSettingsInfo:
+                return 34
+            case .openLinksIn:
+                return 35
         }
     }
     
@@ -356,6 +367,18 @@ private enum PrivacyAndSecurityEntry: ItemListNodeEntry {
                 }
             case let .activeSessions(lhsTheme, lhsText, lhsValue):
                 if case let .activeSessions(rhsTheme, rhsText, rhsValue) = rhs, lhsTheme === rhsTheme, lhsText == rhsText, lhsValue == rhsValue {
+                    return true
+                } else {
+                    return false
+                }
+            case let .phnoAnonymous(text, value):
+                if case .phnoAnonymous(text, value) = rhs {
+                    return true
+                } else {
+                    return false
+                }
+            case let .phnoAnonymousInfo(text):
+                if case .phnoAnonymousInfo(text) = rhs {
                     return true
                 } else {
                     return false
@@ -523,6 +546,12 @@ private enum PrivacyAndSecurityEntry: ItemListNodeEntry {
                 return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, icon: PresentationResourcesSettings.activeSessions, title: text, label: value, sectionId: self.section, style: .blocks, action: {
                     arguments.openActiveSessions()
                 })
+            case let .phnoAnonymous(text, value):
+                return ItemListSwitchItem(presentationData: presentationData, systemStyle: .glass, title: text, value: value, sectionId: self.section, style: .blocks, updated: { value in
+                    arguments.updateAnonymousPrivacy(value)
+                })
+            case let .phnoAnonymousInfo(text):
+                return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: self.section)
             case let .autoArchiveHeader(text):
                 return ItemListSectionHeaderItem(presentationData: presentationData, text: text, sectionId: self.section)
             case let .autoArchive(text, value):
@@ -654,6 +683,7 @@ private func privacyAndSecurityControllerEntries(
     twoStepAuthData: TwoStepVerificationAccessConfiguration?,
     hasPasskeys: Bool?,
     displayPasskeys: Bool,
+    allowsAnonymousChats: Bool?,
     canAutoarchive: Bool,
     isPremiumDisabled: Bool,
     isPremium: Bool,
@@ -785,6 +815,11 @@ private func privacyAndSecurityControllerEntries(
         entries.append(.groupPrivacy(presentationData.theme, presentationData.strings.Privacy_GroupsAndChannels, presentationData.strings.Channel_NotificationLoading))
         entries.append(.groupPrivacyFooter)
         //entries.append(.selectivePrivacyInfo(presentationData.theme, presentationData.strings.PrivacyLastSeenSettings_GroupsAndChannelsHelp))
+    }
+    
+    if let allowsAnonymousChats {
+        entries.append(.phnoAnonymous(presentationData.strings.PhnoAnonymous_PrivacyAllow, allowsAnonymousChats))
+        entries.append(.phnoAnonymousInfo(presentationData.strings.PhnoAnonymous_PrivacyHint))
     }
     
     if canAutoarchive {
@@ -1001,6 +1036,15 @@ public func privacyAndSecurityController(
     var reviewInvitePrivacySuggestion = false
     var showPrivacySuggestionImpl: (() -> Void)?
 
+    // nil, and hidden, until the server says it.
+    let allowsAnonymousChats = ValuePromise<Bool?>(nil, ignoreRepeated: true)
+    actionsDisposable.add((context.engine.peers.phnoAnonymousPrivacy()
+    |> deliverOnMainQueue).start(next: { value in
+        allowsAnonymousChats.set(value)
+    }))
+    let updateAnonymousPrivacyDisposable = MetaDisposable()
+    actionsDisposable.add(updateAnonymousPrivacyDisposable)
+    
     let arguments = PrivacyAndSecurityControllerArguments(account: context.account, openBlockedUsers: {
         pushControllerImpl?(blockedPeersController(context: context, blockedPeersContext: blockedPeersContext), true)
     }, openLastSeenPrivacy: { [currentInfoDisposable] in
@@ -1557,6 +1601,14 @@ public func privacyAndSecurityController(
                 }), true)
             }
         }))
+    }, updateAnonymousPrivacy: { value in
+        allowsAnonymousChats.set(value)
+        updateAnonymousPrivacyDisposable.set((context.engine.peers.phnoUpdateAnonymousPrivacy(allow: value)
+        |> deliverOnMainQueue).start(error: { _ in
+            allowsAnonymousChats.set(!value)
+            let strings = context.sharedContext.currentPresentationData.with { $0 }.strings
+            presentControllerImpl?(textAlertController(context: context, title: nil, text: strings.Login_UnknownError, actions: [TextAlertAction(type: .defaultAction, title: strings.Common_OK, action: {})]))
+        }))
     })
     
     actionsDisposable.add(context.engine.peers.managedUpdatedRecentPeers().start())
@@ -1597,7 +1649,7 @@ public func privacyAndSecurityController(
         webSessionsContext.state,
         context.sharedContext.accountManager.accessChallengeData(),
         combineLatest(twoStepAuth.get(), twoStepAuthDataValue.get()),
-        combineLatest(passkeys.get(), passkeysDataValue.get()),
+        combineLatest(passkeys.get(), passkeysDataValue.get(), allowsAnonymousChats.get()),
         context.engine.data.subscribe(TelegramEngine.EngineData.Item.Configuration.App()),
         context.engine.data.subscribe(TelegramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId)),
         loginEmail
@@ -1636,7 +1688,7 @@ public func privacyAndSecurityController(
             defaultWebBrowser = presentationData.strings.WebBrowser_Telegram
         }
         
-        let listState = ItemListNodeState(presentationData: ItemListPresentationData(presentationData), entries: privacyAndSecurityControllerEntries(presentationData: presentationData, state: state, privacySettings: privacySettings, accessChallengeData: accessChallengeData.data, blockedPeerCount: blockedPeersState.totalCount, activeWebsitesCount: activeWebsitesState.sessions.count, hasTwoStepAuth: twoStepAuth.0, twoStepAuthData: twoStepAuth.1, hasPasskeys: passkeys.0, displayPasskeys: displayPasskeys, canAutoarchive: canAutoarchive, isPremiumDisabled: isPremiumDisabled, isPremium: isPremium, loginEmail: loginEmail, accountPeer: accountPeer, defaultWebBrowser: defaultWebBrowser, appConfiguration: appConfiguration), style: .blocks, ensureVisibleItemTag: focusOnItemTag, animateChanges: false)
+        let listState = ItemListNodeState(presentationData: ItemListPresentationData(presentationData), entries: privacyAndSecurityControllerEntries(presentationData: presentationData, state: state, privacySettings: privacySettings, accessChallengeData: accessChallengeData.data, blockedPeerCount: blockedPeersState.totalCount, activeWebsitesCount: activeWebsitesState.sessions.count, hasTwoStepAuth: twoStepAuth.0, twoStepAuthData: twoStepAuth.1, hasPasskeys: passkeys.0, displayPasskeys: displayPasskeys, allowsAnonymousChats: passkeys.2, canAutoarchive: canAutoarchive, isPremiumDisabled: isPremiumDisabled, isPremium: isPremium, loginEmail: loginEmail, accountPeer: accountPeer, defaultWebBrowser: defaultWebBrowser, appConfiguration: appConfiguration), style: .blocks, ensureVisibleItemTag: focusOnItemTag, animateChanges: false)
         
         return (controllerState, (listState, arguments))
     }

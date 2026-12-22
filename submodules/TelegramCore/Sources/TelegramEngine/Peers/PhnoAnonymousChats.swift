@@ -136,3 +136,27 @@ private func phnoChangeAnonymousChat(account: Account, peerId: PeerId, request: 
         }
     }
 }
+
+/// Whether anyone may start an anonymous chat with the current user; nil when the server does not say.
+func _internal_phnoAnonymousPrivacy(account: Account) -> Signal<Bool?, NoError> {
+    return account.network.request(Api.functions.phno.getAnonymousPrivacy())
+    |> map { result -> Bool? in
+        switch result {
+        case .boolTrue:
+            return true
+        case .boolFalse:
+            return false
+        }
+    }
+    |> `catch` { _ -> Signal<Bool?, NoError> in
+        return .single(nil)
+    }
+}
+
+func _internal_phnoUpdateAnonymousPrivacy(account: Account, allow: Bool) -> Signal<Never, PhnoAnonymousChatError> {
+    return account.network.request(Api.functions.phno.setAnonymousPrivacy(allow: allow ? .boolTrue : .boolFalse))
+    |> mapError { error -> PhnoAnonymousChatError in
+        return PhnoAnonymousChatError(errorDescription: error.errorDescription)
+    }
+    |> ignoreValues
+}

@@ -2407,6 +2407,8 @@ phno.startAnonymousChat#077dd7ce user_id:InputUser name:string emoji:string = ph
 phno.getAnonymousChats#8f2d9cb9 = phno.AnonymousChats;
 phno.endAnonymousChat#f5edcfd9 peer:InputPeer = Updates;
 phno.revealMyself#f3c64c3e peer:InputPeer = Updates;
+phno.getAnonymousPrivacy#2650f565 = Bool;
+phno.setAnonymousPrivacy#3bdbb1bd allow:Bool = Bool;
 
 invokeAfterMsg#cb9f372d {X:Type} msg_id:long query:!X = X;
 invokeAfterMsgs#3dc4b4f0 {X:Type} msg_ids:Vector<long> query:!X = X;

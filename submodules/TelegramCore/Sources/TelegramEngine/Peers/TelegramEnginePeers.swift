@@ -161,6 +161,14 @@ public extension TelegramEngine {
         public func phnoRevealMyself(peerId: EnginePeer.Id) -> Signal<Never, PhnoAnonymousChatError> {
             return _internal_phnoRevealMyself(account: self.account, peerId: peerId)
         }
+        
+        public func phnoAnonymousPrivacy() -> Signal<Bool?, NoError> {
+            return _internal_phnoAnonymousPrivacy(account: self.account)
+        }
+        
+        public func phnoUpdateAnonymousPrivacy(allow: Bool) -> Signal<Never, PhnoAnonymousChatError> {
+            return _internal_phnoUpdateAnonymousPrivacy(account: self.account, allow: allow)
+        }
 
         public func addressNameAvailability(domain: AddressNameDomain, name: String) -> Signal<AddressNameAvailability, NoError> {
             return _internal_addressNameAvailability(account: self.account, domain: domain, name: name)
