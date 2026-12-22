@@ -70,6 +70,7 @@ jobs:
         id: build
         timeout-minutes: 300
         run: |
+          set -o pipefail
           mkdir -p "$CACHE_DIR"
           cp phnogram/ci.bazelrc phnogram/local.bazelrc
           (while true; do sleep 300; echo "[$(date +%H:%M)] $(df -h / | awk 'END {print $4}') disk free, $(memory_pressure -Q | tail -1)"; done) &
@@ -81,7 +82,12 @@ jobs:
             --configurationPath phnogram/configuration.json \
             --xcodeManagedCodesigning \
             --buildNumber "${{ github.run_number }}" \
-            --configuration debug_sim_arm64
+            --configuration debug_sim_arm64 2>&1 | tee "$RUNNER_TEMP/build.log" || {
+              code=$?
+              # Annotations can be read without a GitHub login, the log cannot. GitHub shows ten for each step.
+              perl -ne 's/\e\[[\d;]*m//g; if (/\berror:/i && !$seen{$_}++ && $n++ < 10) { s/%/%25/g; print "::error::$_" }' "$RUNNER_TEMP/build.log"
+              exit $code
+            }
 
       - name: Stop Bazel and show sizes
         if: always()
