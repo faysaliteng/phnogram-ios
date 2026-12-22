@@ -13,6 +13,16 @@ private let subscriptionProductIdentifiers: [String] = []
 // The server lists what is on sale; only products of ours are ever asked for.
 private let ownProductPrefix = "phnogram."
 
+// How long to wait before a paid purchase the server did not credit is sent again.
+private let assignRetryDelay: Double = 10.0 * 60.0
+
+private extension SKPayment {
+    /// The account that paid (see `appAccountToken`), whichever case Apple returns the UUID in.
+    var accountToken: String? {
+        return self.applicationUsername?.uppercased()
+    }
+}
+
 private extension NSDecimalNumber {
     func round(_ decimals: Int) -> NSDecimalNumber {
         return self.rounding(accordingToBehavior:
@@ -210,7 +220,6 @@ public final class InAppPurchaseManager: NSObject {
     
     // Main thread only.
     private var productIdentifiers = Set<String>()
-    private var isObservingPaymentQueue = false
     
     private var products: [Product] = []
     private var productsPromise = Promise<[Product]>([])
@@ -231,16 +240,11 @@ public final class InAppPurchaseManager: NSObject {
         self.engine = engine
                 
         super.init()
-    }
-    
-    /// To be called on the main thread when the server allows Apple in-app purchase. The payment queue then also delivers
-    /// purchases that were paid for but not credited yet.
-    public func startSelling() {
-        if self.isObservingPaymentQueue {
-            return
+        
+        // Also while the shop is closed: the queue delivers what was paid for but not credited yet, and that always counts.
+        if case .authorized = engine {
+            SKPaymentQueue.default().add(self)
         }
-        self.isObservingPaymentQueue = true
-        SKPaymentQueue.default().add(self)
     }
     
     /// Asks Apple for the prices of these products; they arrive in `availableProducts`.
@@ -531,7 +535,7 @@ public final class InAppPurchaseManager: NSObject {
                     }
                     let transactions = SKPaymentQueue.default().transactions.filter { transaction in
                         guard subscriptionProductIdentifiers.contains(transaction.payment.productIdentifier),
-                              transaction.payment.applicationUsername == nil || transaction.payment.applicationUsername == accountToken else {
+                              transaction.payment.applicationUsername == nil || transaction.payment.accountToken == accountToken else {
                             return false
                         }
                         switch transaction.transactionState {
@@ -557,7 +561,7 @@ public final class InAppPurchaseManager: NSObject {
                     |> take(1)
                     |> deliverOn(self.stateQueue)).start(next: { states in
                         let existing = states.first(where: { transaction, state in
-                            return transaction.payment.applicationUsername == accountToken || state?.purpose.isSubscription == true
+                            return transaction.payment.accountToken == accountToken || state?.purpose.isSubscription == true
                         })
                         begin(existing?.0, existing?.1?.purpose)
                     }))
@@ -685,7 +689,7 @@ extension InAppPurchaseManager: SKPaymentTransactionObserver {
             
             var transactionsToAssign: [SKPaymentTransaction] = []
             for transaction in transactions {
-                if let applicationUsername = transaction.payment.applicationUsername, applicationUsername != accountToken {
+                if let payer = transaction.payment.accountToken, payer != accountToken {
                     continue
                 }
                 
@@ -747,7 +751,7 @@ extension InAppPurchaseManager: SKPaymentTransactionObserver {
                         default:
                             break
                         }
-                    } else if case .failed = transactionState, transaction.payment.applicationUsername == accountToken {
+                    } else if case .failed = transactionState, transaction.payment.accountToken == accountToken {
                         let _ = updatePendingInAppPurchaseState(engine: self.engine, productId: productIdentifier, content: nil).start()
                     }
                 }
@@ -805,6 +809,9 @@ extension InAppPurchaseManager: SKPaymentTransactionObserver {
         }
         |> deliverOn(self.stateQueue)).start(error: { [weak self] _ in
             Logger.shared.log("InAppPurchaseManager", "Account \(accountPeerId), transaction \(transactionIdentifier) failed to assign")
+            self?.stateQueue.after(assignRetryDelay, { [weak self] in
+                self?.assign(transaction, context: context, accountPeerId: accountPeerId, queue: queue)
+            })
             guard let self, let context, self.paymentContexts[productIdentifier] === context else {
                 return
             }
@@ -817,7 +824,8 @@ extension InAppPurchaseManager: SKPaymentTransactionObserver {
                 return
             }
             self.finishedSuccessfulTransactions.insert(transactionIdentifier)
-            if self.paymentContexts[productIdentifier] === context {
+            let currentContext = self.paymentContexts[productIdentifier]
+            if currentContext == nil || currentContext === context {
                 self.paymentContexts.removeValue(forKey: productIdentifier)
                 context?.updateState(.purchased(transactionId: transactionIdentifier))
                 let _ = updatePendingInAppPurchaseState(engine: self.engine, productId: productIdentifier, content: nil).start()

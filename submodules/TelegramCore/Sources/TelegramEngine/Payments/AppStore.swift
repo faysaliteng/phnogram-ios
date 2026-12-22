@@ -121,7 +121,8 @@ private func apiInputStorePaymentPurpose(postbox: Postbox, purpose: AppStoreTran
         return postbox.loadedPeerWithId(peerId)
         |> mapToSignal { peer -> Signal<Api.InputStorePaymentPurpose, NoError> in
             guard let inputUser = apiInputUser(peer) else {
-                return .complete()
+                // The person is gone. Ending here without a request would finish a paid purchase nobody credited; the buyer keeps the Stars.
+                return .single(.inputStorePaymentStarsTopup(.init(flags: 0, stars: count, currency: currency, amount: amount, spendPurposePeer: nil)))
             }
             return .single(.inputStorePaymentStarsGift(.init(userId: inputUser, stars: count, currency: currency, amount: amount)))
         }

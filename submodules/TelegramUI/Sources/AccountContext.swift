@@ -419,15 +419,10 @@ public final class AccountContextImpl: AccountContext {
         MessageWidgetKillSwitch.isEngaged = appConfiguration.data?[MessageWidgetKillSwitch.appConfigurationKey] != nil
                 
         let currentAppConfiguration = self.currentAppConfiguration
-        let inAppPurchaseManager = self.inAppPurchaseManager
         self.appConfigurationDisposable = (self._appConfiguration.get()
         |> deliverOnMainQueue).start(next: { value in
             let _ = currentAppConfiguration.swap(value)
-            let storePolicy = PhnoStorePolicy(settings: value.data?["store_policy"])
-            PhnoStorePolicy.current = storePolicy
-            if storePolicy.starsBuy {
-                inAppPurchaseManager?.startSelling()
-            }
+            PhnoStorePolicy.current = PhnoStorePolicy(settings: value.data?["store_policy"])
             
             // Switches off the on-disk archive of compiled Metal pipelines (now, and on later launches until the key
             // is removed); pipelines are then compiled on first use as before.
