@@ -28,6 +28,11 @@ HEAD_SIZE = 12000
 TITLES = {"extras": "libjxl apngdis", "icons": "twidget icons", "math": "wamr math", "sandboxed-system-primitives": "wamr CloudABI", "Svg": "nanosvg",
           "TelegramUI": "Readability", "TelegramCore": "FlatBuffers", "LegacyComponents": "Parts of the media editor", "OpusBinding": "opus-tools"}
 RULE = "=" * 60
+SCREEN_RULE = 24
+RULER = re.compile(r"([=*_#~-])\1{24,}")
+NEW_ENTRY = re.compile(r"\s*(?:(?:portions )?copyright (?:\(c\)|©|\d)|everyone is permitted|\(c\)|©|[*•o-] |\(?\w{1,3}[.)] |https?://)", re.I)
+# Lines are at least this long when a wide page broke them, and may end this much before the longest one.
+MIN_ROW, RAGGED, SMALL_INDENT = 45, 4, 4
 ABOUT = """Phnogram is free software. It is based on the source of another messenger, published by Telegram Messenger LLP and its \
 contributors under the GNU General Public License, version 2 or later. Phnogram is not affiliated with them.
 
@@ -110,6 +115,45 @@ def notices() -> str:
     return ABOUT + "\n\n" + "\n\n\n".join(f"{RULE}\n{title}\n{RULE}\n\n{text}" for title, text in entries) + "\n"
 
 
+def for_screen(text: str) -> str:
+    """The text for a phone: lines that were broken for a wide page are joined, rulers are short. No word changes."""
+    lines = [RULER.sub(lambda ruler: ruler.group(1) * SCREEN_RULE, line) for line in text.split("\n")]
+    out = []
+    for paragraph in "\n".join(lines).split("\n\n"):
+        rows = paragraph.split("\n")
+        width = max(len(row) for row in rows)
+        joined = []
+        for index, row in enumerate(rows):
+            if index and breaks_only_for_width(rows[index - 1], row, width):
+                joined[-1] += ("" if re.search(r"\w-$", joined[-1]) else " ") + row.strip()
+            else:
+                indent = len(row) - len(row.lstrip())
+                joined.append(row if indent <= SMALL_INDENT else row.lstrip())
+        out.append("\n".join(joined))
+    result = "\n\n".join(out)
+    if words(result) != words(text):
+        raise ValueError("a licence text changed")
+    return result
+
+
+def words(text: str) -> str:
+    return re.sub(r"\s|([=*_#~-])\1{%d,}" % (SCREEN_RULE - 1), "", text)
+
+
+def breaks_only_for_width(row: str, following: str, width: int) -> bool:
+    """The next word would not have fitted, and the next line is not an entry of its own."""
+    if NEW_ENTRY.match(following) or re.search(r"\S {3,}", row) or RULER.search(row) or RULER.search(following) or not row.strip() or not following.strip():
+        return False
+    return len(row) >= MIN_ROW and len(row) + 1 + len(following.split()[0]) > width - RAGGED
+
+
+def self_test() -> None:
+    text = "=" * 60 + "\n" + " " * 20 + "TITLE\n\n  Permission is hereby granted, free of charge, to any person who\nobtains a copy of this non-\ncommercial text.\n1. One"
+    assert for_screen(text) == "=" * SCREEN_RULE + "\nTITLE\n\n  Permission is hereby granted, free of charge, to any person who obtains a copy of this non-\ncommercial text.\n1. One"
+    owners = "Copyright (c) 2010 Somebody with a long name and an address in a town\nCopyright (c) 2011 Somebody else"
+    assert for_screen(owners) == owners
+
+
 def swift(text: str) -> str:
     if '"""####' in text:
         raise ValueError("a licence text cannot be written as a Swift string")
@@ -117,8 +161,9 @@ def swift(text: str) -> str:
 
 
 def main() -> int:
+    self_test()
     text = notices()
-    for path, content in ((NOTICES, text), (SWIFT, swift(text))):
+    for path, content in ((NOTICES, text), (SWIFT, swift(for_screen(text)))):
         if "--check" in sys.argv:
             if path.read_text(encoding="utf-8") != content:
                 print(f"error: {path.name} is out of date, run python3 phnogram/make_licences.py")
