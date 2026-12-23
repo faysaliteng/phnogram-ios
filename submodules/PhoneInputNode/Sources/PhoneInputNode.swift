@@ -221,6 +221,8 @@ public final class PhoneInputNode: ASDisplayNode, UITextFieldDelegate {
             self.numberField.textField.keyboardType = .numberPad
         }
         self.numberField.textField.defaultTextAttributes = [NSAttributedString.Key.font: font, NSAttributedString.Key.kern: 1.6]
+        // Numbers run left to right in every language, and the mask is drawn from the left.
+        self.numberField.textField.textAlignment = .left
         super.init()
         
         self.addSubnode(self.countryCodeField)
