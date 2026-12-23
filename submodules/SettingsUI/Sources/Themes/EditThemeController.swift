@@ -1,5 +1,6 @@
 import Foundation
 import UIKit
+import UniformTypeIdentifiers
 import Display
 import SwiftSignalKit
 import TelegramCore
@@ -400,7 +401,9 @@ public func editThemeController(context: AccountContext, mode: EditThemeControll
         })
     }, openFile: {
         let presentationData = context.sharedContext.currentPresentationData.with { $0 }
-        let controller = legacyICloudFilePicker(theme: presentationData.theme, mode: .import, documentTypes: ["com.phnogram.Phnogram-iOS.theme"], completion: { urls in
+        // By the ending, whatever name the app's Info.plist gives the type.
+        let themeType = UTType(filenameExtension: "tgios-theme") ?? .data
+        let controller = legacyICloudFilePicker(theme: presentationData.theme, mode: .import, documentTypes: [themeType.identifier], completion: { urls in
             if let url = urls.first{
                 if let data = try? Data(contentsOf: url), let theme = makePresentationTheme(data: data) {
                     if case let .file(file) = theme.chat.defaultWallpaper, file.id == 0 {
