@@ -1,7 +1,7 @@
 """Fails when a built app contains the Watch app, or an address, key or bundle id of upstream in any of its files.
 
 Usage: python3 phnogram/check_connections.py <path to the .app>
-Also prints every host name found inside, as annotations for GitHub. The bundle ids in OWNER_IDS come from files that only the owner
+Also prints every host name found inside, as annotations for GitHub. The ids in OWNER_IDS come from files that only the owner
 may change: they are listed as warnings, and every other one is an error.
 shortcut: Swift keeps texts of up to 15 letters inside the machine code, where this does not see them; the source check
 before publishing covers those.
@@ -23,11 +23,37 @@ KEYS = ["MIIBCgKCAQEAyr+18Rex2ohtVy8sroGPBwXD3DOoKCSpjDqYoXgCqB7ioln4eDCF", "MII
 DER_HEADER = 9
 UPSTREAM_ID = re.compile(rf"(?:org|ph)\.{T}(?:\.[a-z0-9_-]+)*", re.I)
 UI = "Frameworks/TelegramUIFramework.framework/"
-OWNER_IDS = {
-    UI + "CompanionResources.bundle/Info.plist": f"org.{T}.CompanionResources",
-    UI + "MediaEditorBundle.bundle/Info.plist": f"org.{T}.MediaEditor",
-    UI + "MetalEngineMetalSourcesBundle.bundle/Info.plist": f"org.{T}.MetalEngineMetalSources",
+# Bundle in the main framework: the last part of its id.
+OWNER_BUNDLES = {
+    "AnimationCompressionBundle": "AnimationCompression",
+    "CallScreenMetalSourcesBundle": "CallScreenMetalSources",
+    "CameraBundle": "Camera",
+    "CameraNeoBundle": "CameraNeo",
+    "CameraScreenBundle": "CameraScreen",
+    "CompanionResources": "CompanionResources",
+    "DrawingUIBundle": "DrawingUI",
+    "DustEffectMetalSourcesBundle": "DustEffectMetalSources",
+    "LibprismaBundle": "Libprisma",
+    "LiquidGlassShapesMetalSourcesBundle": "LiquidGlassShapesMetalSources",
+    "MediaEditorBundle": "MediaEditor",
+    "MetalEngineMetalSourcesBundle": "MetalEngineMetalSources",
+    "PremiumDiamondComponentBundle": "PremiumDiamondComponent",
+    "PremiumUIBundle": "PremiumUI",
+    "QrStudioMetalSourcesBundle": "QrStudioMetalSources",
+    "RichTextEditorUIKitResources": "RichTextEditorUIKitResources",
+    "StoryPeerListBundle": "StoryPeerList",
+    "TelegramCallsUIBundle": "TelegramCallsUI",
+    "VoiceChatActionButtonMetalSourcesBundle": "VoiceChatActionButtonMetalSources",
+    "WalletCardComponentMetalSourcesBundle": "WalletCardComponentMetalSources",
+    "WalletSendAmountMetalSourcesBundle": "WalletSendAmountMetalSources",
+    "WallpaperBackgroundNodeBundle": "WallpaperBackgroundNode",
+    "WidgetConformance": "WidgetConformance",
+    "WidgetGames": "WidgetGames",
+    "WidgetStress": "WidgetStress",
 }
+OWNER_IDS = {f"{UI}{bundle}.bundle/Info.plist": f"org.{T}.{name}" for bundle, name in OWNER_BUNDLES.items()}
+# The type of theme files.
+OWNER_IDS["Info.plist"] = f"org.{T}.{T.title()}-iOS.theme"
 # A run of eight letters or more: shorter ones are mostly machine code that happens to look like text.
 TEXT = re.compile(rb"[\x20-\x7e]{8,}")
 URL = re.compile(r"\b(?:https?|wss?|stuns?|turns?):(?://)?([a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,24})", re.I)
@@ -58,12 +84,23 @@ def look(data: bytes) -> tuple:
     return bad, hosts
 
 
-def owner_id(name: str, data: bytes) -> str:
-    """The bundle id in this file, when it is the one that only the owner may change."""
-    if name not in OWNER_IDS:
-        return ""
-    found = plistlib.loads(data).get("CFBundleIdentifier")
-    return found if found == OWNER_IDS[name] else ""
+def without(value, text: str):
+    """The value of a property list with every text that is exactly this one emptied."""
+    if isinstance(value, list):
+        return [without(item, text) for item in value]
+    if isinstance(value, dict):
+        return {key: without(item, text) for key, item in value.items()}
+    return "" if value == text else value
+
+
+def split_owner_id(name: str, data: bytes) -> tuple:
+    """(the id in this file that only the owner may change, or ""; the file without it)."""
+    known = OWNER_IDS.get(name, "")
+    if not known:
+        return "", data
+    info = plistlib.loads(data)
+    rest = without(info, known)
+    return ("", data) if rest == info else (known, plistlib.dumps(rest))
 
 
 def check(app: pathlib.Path) -> tuple:
@@ -76,10 +113,9 @@ def check(app: pathlib.Path) -> tuple:
             errors.append(f"{name}: the Watch app is inside, and it connects to a foreign server")
         if path.is_file():
             data = path.read_bytes()
-            known = owner_id(name, data)
+            known, data = split_owner_id(name, data)
             if known:
                 owner[known] = name
-                data = data.replace(known.encode(), b"\x00")
             bad, found = look(data)
             errors += [f"{name}: {text}" for text in sorted(bad)]
             for host in found:
@@ -106,7 +142,12 @@ def self_test() -> None:
         assert check(app)[:2] == ([], {known: file}), check(app)
         (app / file).write_bytes(plistlib.dumps({"CFBundleIdentifier": known + "New"}, fmt=plistlib.FMT_BINARY))
         assert len(check(app)[0]) == 1 and not check(app)[1]
-        (app / file).unlink()
+        for file, known in OWNER_IDS.items():
+            (app / file).parent.mkdir(parents=True, exist_ok=True)
+            (app / file).write_bytes(plistlib.dumps({"A": [{"B": known}], "C": known + "2"}, fmt=plistlib.FMT_BINARY))
+            found = check(app)
+            assert found[0] == [f"{file}: {known}2"] and found[1] == {known: file}, found
+            (app / file).unlink()
         (app / "library").write_bytes(known.encode())
         assert len(check(app)[0]) == 1, "a known id in another file"
         (app / "library").unlink()
@@ -141,7 +182,7 @@ def main() -> int:
         return 2
     errors, owner, hosts = check(pathlib.Path(sys.argv[1]))
     annotate_list("notice", "Host names in the app: ", with_files(hosts))
-    annotate_list("warning", "Needs the owner, bundle ids from the build files: ", [f"{name} ({where})" for name, where in sorted(owner.items())])
+    annotate_list("warning", "Needs the owner, ids from the build files: ", [f"{name} ({where})" for name, where in sorted(owner.items())])
     annotate_list("error", f"{len(errors)} finding(s): ", errors)
     return 1 if errors else 0
 
