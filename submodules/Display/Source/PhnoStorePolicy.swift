@@ -8,9 +8,12 @@ public struct PhnoStorePolicy: Equatable {
     public let starsBuy: Bool
     /// Stars and gifts can be seen and spent in the app.
     public let starsSpend: Bool
+    /// False until the server has answered for this account: what is refused now may open in a moment.
+    public let isKnown: Bool
     
     public init(settings: Any?) {
         let policy = settings as? [String: Any]
+        self.isKnown = policy != nil
         self.starsBuy = policy?["stars_buy"] as? String == "apple"
         self.starsSpend = policy?["stars_spend"] as? Bool ?? false
     }

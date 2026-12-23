@@ -70,13 +70,14 @@ private enum PhnoVerifiedEntry: ItemListNodeEntry {
     case refund(Int32, String, String)
     case about(String)
     case product(Int32, String, InAppPurchaseManager.Product, Bool)
+    case pricesMissing(String)
     case info(String)
     
     var section: ItemListSectionId {
         switch self {
         case .status, .review, .reason, .askAgain, .withdraw, .refund, .about:
             return 0
-        case .product, .info:
+        case .product, .pricesMissing, .info:
             return 1
         }
     }
@@ -99,6 +100,8 @@ private enum PhnoVerifiedEntry: ItemListNodeEntry {
             return 99
         case let .product(months, _, _, _):
             return 100 + months
+        case .pricesMissing:
+            return 999
         case .info:
             return 1000
         }
@@ -113,7 +116,7 @@ private enum PhnoVerifiedEntry: ItemListNodeEntry {
         switch self {
         case let .status(title, value), let .review(title, value):
             return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, title: title, label: value, sectionId: self.section, style: .blocks, disclosureStyle: .none, action: nil)
-        case let .about(text), let .info(text), let .reason(text):
+        case let .about(text), let .info(text), let .reason(text), let .pricesMissing(text):
             return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: self.section)
         case let .askAgain(title):
             return ItemListActionItem(presentationData: presentationData, systemStyle: .glass, title: title, kind: .generic, alignment: .natural, sectionId: self.section, style: .blocks, action: {
@@ -286,6 +289,10 @@ public func phnoVerifiedController(context: AccountContext) -> ViewController {
             if let product = products.first(where: { $0.id == PhnoVerifiedPlan.productId(months: months) }) {
                 entries.append(.product(months, strings.MessageTimer_Months(months), product, !isBuying))
             }
+        }
+        // The purchase manager asks Apple again every ten seconds.
+        if !plan.months.isEmpty && !entries.contains(where: { if case .product = $0 { return true } else { return false } }) {
+            entries.append(.pricesMissing(strings.PhnoPurchase_PricesLoading))
         }
         entries.append(.info(strings.PhnoVerified_Info))
         

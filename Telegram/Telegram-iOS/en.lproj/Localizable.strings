@@ -12459,6 +12459,8 @@ Sorry for the inconvenience.";
 "PhnoPurchase.NotCredited" = "Apple took the payment, but it is not credited yet. The app tries again by itself. You do not need to pay again.";
 
 "PhnoLicences.Title" = "Open Source Licenses";
+"PhnoPurchase.NotReady" = "This is still loading. Please check your connection and try again in a moment.";
+"PhnoPurchase.PricesLoading" = "Waiting for prices from the App Store. They appear here by themselves. If it takes long, check your connection.";
 "PhnoPurchase.TestVersion" = "Purchases do not work in the test version.";
 "PhnoStars.ClosedInCountry" = "Paying this in Stars is not available in this country yet. Nothing was charged.";
 "PhnoLogin.AgeRestricted" = "You must be at least 13 years old to have a Phnogram account.";

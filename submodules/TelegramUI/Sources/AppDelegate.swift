@@ -22,6 +22,7 @@ import UndoUI
 import LegacyUI
 import PassportUI
 import SettingsUI
+import PremiumUI
 import AppBundle
 import UrlHandling
 import OpenSSLEncryptionProvider
@@ -2533,7 +2534,7 @@ private func extractAccountManagerState(records: AccountRecordsView<PhnogramAcco
         case "data":
             controller = dataPrivacyController(context: context.context)
         case "verified":
-            controller = context.context.sharedContext.makePremiumIntroController(context: context.context, source: .settings, forceDark: false, dismissed: nil)
+            controller = phnoVerifiedController(context: context.context)
         default:
             return
         }

@@ -432,7 +432,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
                 return
             }
             let strings = self.currentPresentationData.with { $0 }.strings
-            let alertController = textAlertController(sharedContext: self, title: nil, text: strings.Stars_Transfer_Unavailable, actions: [TextAlertAction(type: .defaultAction, title: strings.Common_OK, action: {})])
+            let alertController = textAlertController(sharedContext: self, title: nil, text: PhnoStorePolicy.current.isKnown ? strings.Stars_Transfer_Unavailable : strings.PhnoPurchase_NotReady, actions: [TextAlertAction(type: .defaultAction, title: strings.Common_OK, action: {})])
             self.mainWindow?.present(alertController, on: .root)
         }
         DeviceAccess.explainContacts = { [weak self] proceed in

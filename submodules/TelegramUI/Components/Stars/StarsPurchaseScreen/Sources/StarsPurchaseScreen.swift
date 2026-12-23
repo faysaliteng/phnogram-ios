@@ -405,6 +405,22 @@ private final class StarsPurchaseScreenContentComponent: CombinedComponent {
                 }
             }
             
+            // The purchase manager asks Apple again every ten seconds.
+            if state.products?.isEmpty ?? true {
+                items.append(AnyComponentWithIdentity(
+                    id: "loading",
+                    component: AnyComponent(MultilineTextComponent(
+                        text: .plain(NSAttributedString(
+                            string: strings.PhnoPurchase_PricesLoading,
+                            font: Font.regular(presentationData.listsFontSize.baseDisplaySize),
+                            textColor: environment.theme.list.freeTextColor
+                        )),
+                        horizontalAlignment: .center,
+                        maximumNumberOfLines: 0
+                    ))
+                ))
+            }
+            
             if !context.component.expanded && collapsedItems > 0 {
                 let titleComponent = AnyComponent(MultilineTextComponent(
                     text: .plain(NSAttributedString(
