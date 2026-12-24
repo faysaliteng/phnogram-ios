@@ -611,13 +611,22 @@ extension ChatControllerImpl {
             
             switch performDismissAction {
             case let .upgraded(upgradedToPeerId):
-                if let navigationController = self.effectiveNavigationController {
+                let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: upgradedToPeerId))
+                |> deliverOnMainQueue).startStandalone(next: { [weak self] peer in
+                    guard let self, let navigationController = self.effectiveNavigationController else {
+                        return
+                    }
                     var viewControllers = navigationController.viewControllers
                     if let index = viewControllers.firstIndex(where: { $0 === self }) {
-                        viewControllers[index] = ChatControllerImpl(context: self.context, chatLocation: .peer(id: upgradedToPeerId))
+                        // Turning topics on converts the group first, so the new one can be a list of topics already.
+                        if case let .channel(channel) = peer, channel.flags.contains(.isForum), !channel.flags.contains(.displayForumAsTabs) {
+                            viewControllers[index] = self.context.sharedContext.makeChatListController(context: self.context, location: .forum(peerId: upgradedToPeerId), controlsHistoryPreload: false, hideNetworkActivityStatus: false, previewing: false, enableDebugActions: false)
+                        } else {
+                            viewControllers[index] = ChatControllerImpl(context: self.context, chatLocation: .peer(id: upgradedToPeerId))
+                        }
                         navigationController.setViewControllers(viewControllers, animated: false)
                     }
-                }
+                })
             case .movedToForumTopics:
                 if let peerView = contentData.state.peerView, let navigationController = self.effectiveNavigationController {
                     let chatListController = self.context.sharedContext.makeChatListController(context: self.context, location: .forum(peerId: peerView.peerId), controlsHistoryPreload: false, hideNetworkActivityStatus: false, previewing: false, enableDebugActions: false)

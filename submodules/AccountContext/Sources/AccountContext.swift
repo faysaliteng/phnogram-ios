@@ -725,11 +725,19 @@ public final class NavigateToChatControllerParams {
     }
     
     public func withSkipAgeVerification(_ skipAgeVerification: Bool) -> NavigateToChatControllerParams {
+        return self.copy(chatLocation: self.chatLocation, skipAgeVerification: skipAgeVerification)
+    }
+    
+    public func withChatLocation(_ chatLocation: Location) -> NavigateToChatControllerParams {
+        return self.copy(chatLocation: chatLocation, skipAgeVerification: self.skipAgeVerification)
+    }
+    
+    private func copy(chatLocation: Location, skipAgeVerification: Bool) -> NavigateToChatControllerParams {
         return NavigateToChatControllerParams(
             navigationController: self.navigationController,
             chatController: self.chatController,
             context: self.context,
-            chatLocation: self.chatLocation,
+            chatLocation: chatLocation,
             chatLocationContextHolder: self.chatLocationContextHolder,
             subject: self.subject,
             botStart: self.botStart,

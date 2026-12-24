@@ -843,7 +843,11 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                                                     switch participant {
                                                     case let .channelParticipantSelf(channelParticipantSelfData):
                                                         let (flags, inviterId, invitedDate) = (channelParticipantSelfData.flags, channelParticipantSelfData.inviterId, channelParticipantSelfData.date)
-                                                        invitedBy = PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(inviterId))
+                                                        // Somebody who joined by themselves is named as their own inviter.
+                                                        let inviterPeerId = PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(inviterId))
+                                                        if inviterPeerId != accountPeerId {
+                                                            invitedBy = inviterPeerId
+                                                        }
                                                         if (flags & (1 << 0)) != 0 {
                                                             invitedOn = invitedDate
                                                         }

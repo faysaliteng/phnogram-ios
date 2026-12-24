@@ -13,6 +13,7 @@ private final class AccountPresenceManagerImpl {
     let isPerformingUpdate = ValuePromise<Bool>(false, ignoreRepeated: true)
     
     private var shouldKeepOnlinePresenceDisposable: Disposable?
+    private var connectionDisposable: Disposable?
     private let currentRequestDisposable = MetaDisposable()
     private var onlineTimer: SignalKitTimer?
     
@@ -33,11 +34,30 @@ private final class AccountPresenceManagerImpl {
                 self.updatePresence(value)
             }
         })
+        
+        // A lost connection or a restarted server forgets the presence, so it is told again at once and not with the next timer.
+        self.connectionDisposable = (network.connectionStatus
+        |> map { status -> Bool in
+            if case .online = status {
+                return true
+            } else {
+                return false
+            }
+        }
+        |> distinctUntilChanged
+        |> deliverOn(self.queue)).start(next: { [weak self] isConnected in
+            guard let self, isConnected, self.wasOnline else {
+                return
+            }
+            self.onlineTimer?.invalidate()
+            self.updatePresence(true)
+        })
     }
     
     deinit {
         assert(self.queue.isCurrent())
         self.shouldKeepOnlinePresenceDisposable?.dispose()
+        self.connectionDisposable?.dispose()
         self.currentRequestDisposable.dispose()
         self.onlineTimer?.invalidate()
     }

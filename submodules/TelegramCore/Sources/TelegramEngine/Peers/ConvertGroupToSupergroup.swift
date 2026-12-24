@@ -27,6 +27,14 @@ func _internal_convertGroupToSupergroup(account: Account, peerId: PeerId, additi
                 break
             }
         }
+        if createdPeerId == nil {
+            // The server may answer without a message of the new group; the old group names its successor.
+            for chat in updates.chats {
+                if let group = parsePhnogramGroupOrChannel(chat: chat) as? PhnogramGroup, group.id == peerId {
+                    createdPeerId = group.migrationReference?.peerId
+                }
+            }
+        }
         
         if let createdPeerId = createdPeerId {
             let additionalProcessingValue: Signal<Never, NoError> = additionalProcessing?(createdPeerId) ?? Signal<Never, NoError>.complete()

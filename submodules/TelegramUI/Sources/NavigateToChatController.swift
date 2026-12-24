@@ -22,6 +22,22 @@ import ChatMessageNotificationItem
 import FaceScanScreen
 
 public func navigateToChatControllerImpl(_ params: NavigateToChatControllerParams) {
+    if params.chatController == nil, case let .peer(.legacyGroup(group)) = params.chatLocation, let migrationReference = group.migrationReference {
+        // The group became a large one: its history continues there, and nobody can write in the old one.
+        let _ = (params.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: migrationReference.peerId))
+        |> deliverOnMainQueue).startStandalone(next: { peer in
+            if let peer, case let .channel(channel) = peer, case .member = channel.participationStatus {
+                navigateToChatControllerImpl(params.withChatLocation(.peer(peer)))
+            } else {
+                openChatController(params)
+            }
+        })
+    } else {
+        openChatController(params)
+    }
+}
+
+private func openChatController(_ params: NavigateToChatControllerParams) {
     if case let .peer(peer) = params.chatLocation {
         let _ = params.context.engine.peers.ensurePeerIsLocallyAvailable(peer: peer).startStandalone()
     }
