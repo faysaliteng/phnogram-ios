@@ -229,8 +229,9 @@ func _internal_deactivateAllAddressNames(account: Account, peerId: EnginePeer.Id
         for name in names {
             result = result
             |> then(_internal_toggleAddressNameActive(account: account, domain: .peer(peerId), name: name, active: false)
-            |> mapError { _ -> DeactivateAllAddressNamesError in
-                return .generic
+            |> `catch` { _ -> Signal<Void, DeactivateAllAddressNamesError> in
+                // A name that stays must not keep the others.
+                return .complete()
             }
             |> ignoreValues)
         }

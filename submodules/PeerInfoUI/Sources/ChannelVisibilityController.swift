@@ -1467,8 +1467,6 @@ public func channelVisibilityController(context: AccountContext, updatedPresenta
     let revokeAddressNameDisposable = MetaDisposable()
     actionsDisposable.add(revokeAddressNameDisposable)
     
-    let deactivateAllAddressNamesDisposable = MetaDisposable()
-    actionsDisposable.add(deactivateAllAddressNamesDisposable)
     
     let revokeLinkDisposable = MetaDisposable()
     actionsDisposable.add(revokeLinkDisposable)
@@ -1948,7 +1946,8 @@ public func channelVisibilityController(context: AccountContext, updatedPresenta
                     }
                     
                     if let selectedType = state.selectedType, case .privateChannel = selectedType, peer.usernames.firstIndex(where: { $0.isActive && !$0.flags.contains(.isEditable) }) != nil {
-                        deactivateAllAddressNamesDisposable.set(context.engine.peers.deactivateAllAddressNames(peerId: peerId).start())
+                        // One request for each name: goes on when this screen is closed.
+                        let _ = context.engine.peers.deactivateAllAddressNames(peerId: peerId).startStandalone()
                     }
                     
                     if let updatedCopyProtection = state.forwardingEnabled {

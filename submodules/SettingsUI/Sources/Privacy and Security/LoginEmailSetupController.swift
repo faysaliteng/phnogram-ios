@@ -33,6 +33,9 @@ final class LoginEmailSetupDelegate: NSObject, ASAuthorizationControllerDelegate
     }
 }
 
+/// The server's code for the previous address; the first code can be longer.
+private let phnoPreviousEmailCodeLength: Int32 = 5
+
 public func loginEmailSetupController(context: AccountContext, blocking: Bool, emailPattern: String?, canAutoDismissIfNeeded: Bool = false, navigationController: NavigationController?, completion: @escaping () -> Void, dismiss: @escaping () -> Void) -> ViewController {
     let presentationData = context.sharedContext.currentPresentationData.with { $0 }
     var dismissEmailControllerImpl: (() -> Void)?
@@ -106,6 +109,7 @@ public func loginEmailSetupController(context: AccountContext, blocking: Bool, e
                                     text = presentationData.strings.Login_InvalidCodeError
                                 case .previousEmailCodeNeeded:
                                     resetCode = true
+                                    codeController?.updateData(number: "", email: emailPattern ?? "", codeType: .email(emailPattern: "", length: phnoPreviousEmailCodeLength, resetAvailablePeriod: nil, resetPendingDate: nil, appleSignInAllowed: false, setup: true), nextType: nil, timeout: nil, termsOfService: nil, previousCodeType: nil, isPrevious: false)
                                     text = presentationData.strings.PhnoSecurity_PreviousEmailCode
                                 case .explained:
                                     return

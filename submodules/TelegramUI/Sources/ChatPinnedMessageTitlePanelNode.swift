@@ -331,8 +331,18 @@ final class ChatPinnedMessageTitlePanelNode: ChatTitleAccessoryPanelNode {
         
         var isStarsPayment = false
         if let message = interfaceState.pinnedMessage, !message.message.isRestricted(platform: "ios", contentSettings: self.context.currentContentSettings.with { $0 }) {
+            let isInvoiceInMoney = message.message.media.contains(where: { media in
+                if let invoice = media as? PhnogramMediaInvoice {
+                    return invoice.currency != "XTR" && invoice.receiptMessageId == nil
+                } else {
+                    return false
+                }
+            })
             for attribute in message.message.attributes {
                 if let attribute = attribute as? ReplyMarkupMessageAttribute, attribute.flags.contains(.inline), attribute.rows.count == 1, attribute.rows[0].buttons.count == 1 {
+                    if case .payment = attribute.rows[0].buttons[0].action, isInvoiceInMoney, !PhnoStorePolicy.paysInvoicesInMoney {
+                        continue
+                    }
                     let title = attribute.rows[0].buttons[0].title
                     actionTitle = title
                     if case .payment = attribute.rows[0].buttons[0].action, title.contains("⭐️") {
