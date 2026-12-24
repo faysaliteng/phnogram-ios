@@ -24,6 +24,9 @@ public struct PhnoStorePolicy: Equatable {
     /// Shows the neutral "not available" notice. Set once at launch; it must name no other place to buy.
     public static var showNotAvailable: (() -> Void)?
     
+    /// Invoices in money. The checkout screens are closed below (`BotCheckout...`); open them together with this.
+    public static let paysInvoicesInMoney = false
+    
     private enum Rule {
         case never
         case starsBuy

@@ -1422,6 +1422,10 @@ public final class WebAppController: ViewController, AttachmentContainable {
                                     navigationController.pushViewController(controller)
                                 })
                             } else {
+                                if !PhnoStorePolicy.paysInvoicesInMoney {
+                                    // The screen below is refused with a notice, so nothing else would answer the Mini App.
+                                    strongSelf.sendInvoiceClosedEvent(slug: slug, result: .failed)
+                                }
                                 let checkoutController = BotCheckoutController(context: strongSelf.context, invoice: invoice, source: .slug(slug), inputData: inputData, completed: { currencyValue, receiptMessageId in
                                     self?.sendInvoiceClosedEvent(slug: slug, result: .paid)
                                 }, cancelled: { [weak self] in

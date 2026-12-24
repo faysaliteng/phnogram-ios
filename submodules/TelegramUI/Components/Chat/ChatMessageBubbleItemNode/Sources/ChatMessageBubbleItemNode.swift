@@ -2429,7 +2429,7 @@ public class ChatMessageBubbleItemNode: ChatMessageItemView, ChatMessagePreviewI
                             let goodsClass = phnoGoodsClass(account: item.context.account, messageId: messageId, loaded: { [weak controllerInteraction] in
                                 controllerInteraction?.requestMessageUpdate(messageId, false, nil)
                             })
-                            hidesPaymentButtons = goodsClass?.isPayable == false
+                            hidesPaymentButtons = !PhnoStorePolicy.paysInvoicesInMoney || goodsClass?.isPayable == false
                         }
                         break
                     }
