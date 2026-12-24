@@ -756,7 +756,7 @@
 "Settings.Support" = "Ask a Question";
 "Settings.FAQ" = "Phnogram FAQ";
 "Settings.FAQ_URL" = "https://phnogram.com/faq#general";
-"Settings.FAQ_Intro" = "Please note that Phnogram Support is done by volunteers. We try to respond as quickly as possible, but it may take a while.\n\nPlease take a look at the Phnogram FAQ: it has important troubleshooting tips and answers to most questions.";
+"Settings.FAQ_Intro" = "We try to respond as quickly as possible, but it may take a while.\n\nPlease take a look at the Phnogram FAQ: it has important troubleshooting tips and answers to most questions.";
 "Settings.FAQ_Button" = "FAQ";
 "Settings.SaveIncomingPhotos" = "Save Incoming Photos";
 
@@ -17407,3 +17407,10 @@ Error: %8$@";
 "VoiceOver.Reactions.ShowAll" = "Show All Reactions";
 "VoiceOver.Reactions.Premium" = "Premium Reactions";
 "VoiceOver.Passcode.Incorrect" = "Incorrect passcode. Please try again.";
+
+"PhnoGoods.Physical" = "Physical goods";
+"PhnoGoods.Service" = "Service";
+"PhnoMiniApp.AgeRestricted" = "This is not available for your age.";
+"PhnoSecurity.SessionTooFresh" = "You signed in on this device a short time ago. To protect your account, this works no sooner than 24 hours after signing in. You can do it now on a device you have used for longer.";
+"PhnoSecurity.TooManyPasskeys" = "You have as many passkeys as an account can have. Delete one to add another.";
+"PhnoSecurity.PreviousEmailCode" = "That code is right. To confirm the change, we sent a second code to your previous email address. Please enter it here.";

@@ -3,6 +3,9 @@
 <!--
 Privacy manifest of the iPhone app. What is collected matches what the server stores; the reason codes were compared with
 the calls in the source (2026-12-22): file sizes and dates, uptime, free disk space, UserDefaults, languages of the keyboards.
+Re-read 2026-12-24 against what is new (age range from the system, place and device removed from media, Stars, seller ban): the new files
+(PhnoMediaScrub, PhnoVideoScrub, PhnoUploadData, PhnoDeclaredAgeRange) call none of the required-reason APIs; no new data type left the phone
+except the physical address typed into a shop order and the Stars balance, added below.
 Before the first upload run Xcode's privacy report and compare again. Bundled frameworks need their own file.
 -->
 <plist version="1.0">
@@ -157,7 +160,31 @@ Before the first upload run Xcode's privacy report and compare again. Bundled fr
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
 			</array>
 		</dict>
-		<!-- The age range (under 13, 13 to 15, 16 or 17, 18 and older), never a birth date. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypePhysicalAddress</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeOtherFinancialInfo</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- The age range (under 13, 13 to 15, 16 or 17, 18 and older), never a birth date from the system; a birthday only if the person adds one to the profile; passkey public keys. -->
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeOtherDataTypes</string>
