@@ -58,6 +58,26 @@ public final class ChatMessageInvoiceBubbleContentNode: ChatMessageBubbleContent
                 title = invoice.title
                 text = invoice.description
                 
+                if invoice.currency != "XTR", invoice.receiptMessageId == nil {
+                    let messageId = item.message.id
+                    let controllerInteraction = item.controllerInteraction
+                    let goodsClass = phnoGoodsClass(account: item.context.account, messageId: messageId, loaded: { [weak controllerInteraction] in
+                        controllerInteraction?.requestMessageUpdate(messageId, false, nil)
+                    })
+                    let goodsName: String?
+                    switch goodsClass?.kind {
+                    case .physical:
+                        goodsName = item.presentationData.strings.PhnoGoods_Physical
+                    case .service:
+                        goodsName = item.presentationData.strings.PhnoGoods_Service
+                    default:
+                        goodsName = nil
+                    }
+                    if let goodsName {
+                        text = invoice.description.isEmpty ? goodsName : invoice.description + "\n" + goodsName
+                    }
+                }
+                
                 if let image = invoice.photo {
                     automaticDownloadSettings = MediaAutoDownloadSettings.defaultSettings
                     mediaAndFlags = ([image], [.preferMediaBeforeText])

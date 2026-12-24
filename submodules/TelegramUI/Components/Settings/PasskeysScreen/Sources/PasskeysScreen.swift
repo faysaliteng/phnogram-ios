@@ -203,11 +203,21 @@ final class PasskeysScreenComponent: Component {
             guard let component = self.component else {
                 return
             }
+            let _ = (component.context.engine.auth.deletePasskey(id: id)
+            |> deliverOnMainQueue).startStandalone(next: { [weak self] isDeleted in
+                if isDeleted {
+                    self?.removeDeletedPasskey(id: id)
+                }
+            })
+        }
+        
+        private func removeDeletedPasskey(id: String) {
+            guard let component = self.component else {
+                return
+            }
             guard let passkey = self.passkeysData?.first(where: { $0.id == id }) else {
                 return
             }
-            let _ = component.context.engine.auth.deletePasskey(id: id).startStandalone()
-            
             self.passkeysData?.removeAll(where: { $0.id == id })
             component.passkeysDataUpdated(self.passkeysData ?? [])
             self.state?.updated(transition: .spring(duration: 0.4))

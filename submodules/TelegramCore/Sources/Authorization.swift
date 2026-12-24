@@ -753,6 +753,8 @@ public enum AuthorizationSendEmailCodeError {
     case timeout
     case invalidEmail
     case emailNotAllowed
+    /// The person already saw why.
+    case explained
 }
 
 public enum AuthorizationEmailVerificationError {
@@ -763,6 +765,10 @@ public enum AuthorizationEmailVerificationError {
     case timeout
     case invalidEmailToken
     case emailNotAllowed
+    /// The code was right; the one that was now mailed to the previous address has to be entered too.
+    case previousEmailCodeNeeded
+    /// The person already saw why.
+    case explained
 }
 
 public struct ChangeLoginEmailData: Equatable {
@@ -771,7 +777,7 @@ public struct ChangeLoginEmailData: Equatable {
 }
 
 public func sendLoginEmailChangeCode(account: Account, email: String) -> Signal<ChangeLoginEmailData, AuthorizationSendEmailCodeError> {
-    return account.network.request(Api.functions.account.sendVerifyEmailCode(purpose: .emailVerifyPurposeLoginChange, email: email), automaticFloodWait: false)
+    return account.network.requestWithPasswordProof(Api.functions.account.sendVerifyEmailCode(purpose: .emailVerifyPurposeLoginChange, email: email))
     |> `catch` { error -> Signal<Api.account.SentEmailCode, AuthorizationSendEmailCodeError> in
         let errorDescription = error.errorDescription ?? ""
         if errorDescription.hasPrefix("FLOOD_WAIT") {
@@ -782,6 +788,8 @@ public func sendLoginEmailChangeCode(account: Account, email: String) -> Signal<
             return .fail(.invalidEmail)
         } else if errorDescription.hasPrefix("EMAIL_NOT_ALLOWED") {
             return .fail(.emailNotAllowed)
+        } else if PhnoPasswordProof.isExplained(error) {
+            return .fail(.explained)
         } else {
             return .fail(.generic)
         }
@@ -853,7 +861,7 @@ public func verifyLoginEmailChange(account: Account, code: AuthorizationCode.Ema
             verification = .emailVerificationGoogle(.init(token: token))
     }
 
-    return account.network.request(Api.functions.account.verifyEmail(purpose: .emailVerifyPurposeLoginChange, verification: verification), automaticFloodWait: false)
+    return account.network.requestWithPasswordProof(Api.functions.account.verifyEmail(purpose: .emailVerifyPurposeLoginChange, verification: verification))
     |> `catch` { error -> Signal<Api.account.EmailVerified, AuthorizationEmailVerificationError> in
         let errorDescription = error.errorDescription ?? ""
         if errorDescription.hasPrefix("FLOOD_WAIT") {
@@ -866,6 +874,10 @@ public func verifyLoginEmailChange(account: Account, code: AuthorizationCode.Ema
             return .fail(.invalidEmailToken)
         } else if errorDescription == "EMAIL_NOT_ALLOWED" {
             return .fail(.emailNotAllowed)
+        } else if errorDescription == "EMAIL_OLD_CODE_NEEDED" {
+            return .fail(.previousEmailCodeNeeded)
+        } else if PhnoPasswordProof.isExplained(error) {
+            return .fail(.explained)
         } else {
             return .fail(.generic)
         }

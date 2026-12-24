@@ -492,7 +492,7 @@ public final class AuthorizationSequenceController: NavigationController, ASAuth
                                             case .invalidCode:
                                                 resetCode = true
                                                 text = strongSelf.presentationData.strings.Login_InvalidCodeError
-                                            case .generic:
+                                            case .generic, .previousEmailCodeNeeded, .explained:
                                                 text = strongSelf.presentationData.strings.Login_UnknownError
                                             case .codeExpired:
                                                 text = strongSelf.presentationData.strings.Login_CodeExpired
@@ -770,7 +770,7 @@ public final class AuthorizationSequenceController: NavigationController, ASAuth
                     switch error {
                         case .limitExceeded:
                             text = strongSelf.presentationData.strings.Login_CodeFloodError
-                        case .generic, .codeExpired:
+                        case .generic, .codeExpired, .explained:
                             text = strongSelf.presentationData.strings.Login_UnknownError
                         case .timeout:
                             text = strongSelf.presentationData.strings.Login_NetworkError
@@ -839,7 +839,7 @@ public final class AuthorizationSequenceController: NavigationController, ASAuth
                         switch error {
                             case .limitExceeded:
                                 text = strongSelf.presentationData.strings.Login_CodeFloodError
-                            case .generic, .codeExpired:
+                            case .generic, .codeExpired, .previousEmailCodeNeeded, .explained:
                                 text = strongSelf.presentationData.strings.Login_UnknownError
                             case .invalidCode:
                                 text = strongSelf.presentationData.strings.Login_InvalidCodeError

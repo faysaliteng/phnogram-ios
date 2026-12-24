@@ -104,6 +104,11 @@ public func loginEmailSetupController(context: AccountContext, blocking: Bool, e
                                 case .invalidCode:
                                     resetCode = true
                                     text = presentationData.strings.Login_InvalidCodeError
+                                case .previousEmailCodeNeeded:
+                                    resetCode = true
+                                    text = presentationData.strings.PhnoSecurity_PreviousEmailCode
+                                case .explained:
+                                    return
                                 case .generic:
                                     text = presentationData.strings.Login_UnknownError
                                 case .codeExpired:
@@ -139,6 +144,8 @@ public func loginEmailSetupController(context: AccountContext, blocking: Bool, e
             switch error {
                 case .limitExceeded:
                     text = presentationData.strings.Login_CodeFloodError
+                case .explained:
+                    return
                 case .generic, .codeExpired:
                     text = presentationData.strings.Login_UnknownError
                 case .timeout:
@@ -183,7 +190,9 @@ public func loginEmailSetupController(context: AccountContext, blocking: Bool, e
                             switch error {
                                 case .limitExceeded:
                                     text = presentationData.strings.Login_CodeFloodError
-                                case .generic, .codeExpired:
+                                case .explained:
+                                    return
+                                case .generic, .codeExpired, .previousEmailCodeNeeded:
                                     text = presentationData.strings.Login_UnknownError
                                 case .invalidCode:
                                     text = presentationData.strings.Login_InvalidCodeError

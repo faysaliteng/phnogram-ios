@@ -46,9 +46,7 @@ func _internal_requestSimpleWebView(postbox: Postbox, network: Network, botId: P
             flags |= (1 << 3)
         }
         return network.request(Api.functions.messages.requestSimpleWebView(flags: flags, bot: inputUser, url: url, startParam: startParam, themeParams: serializedThemeParams, platform: botWebViewPlatform))
-        |> mapError { _ -> RequestWebViewError in
-            return .generic
-        }
+        |> mapError(requestWebViewError)
         |> mapToSignal { result -> Signal<RequestWebViewResult, RequestWebViewError> in
             switch result {
             case let .webViewResultUrl(webViewResultUrlData):
@@ -100,9 +98,7 @@ func _internal_requestMainWebView(postbox: Postbox, network: Network, peerId: Pe
             break
         }
         return network.request(Api.functions.messages.requestMainWebView(flags: flags, peer: inputPeer, bot: inputUser, startParam: startParam, themeParams: serializedThemeParams, platform: botWebViewPlatform))
-        |> mapError { _ -> RequestWebViewError in
-            return .generic
-        }
+        |> mapError(requestWebViewError)
         |> mapToSignal { result -> Signal<RequestWebViewResult, RequestWebViewError> in
             switch result {
             case let .webViewResultUrl(webViewResultUrlData):
@@ -195,6 +191,13 @@ public struct RequestWebViewResult {
 
 public enum RequestWebViewError {
     case generic
+}
+
+private func requestWebViewError(_ error: MTRpcError) -> RequestWebViewError {
+    if error.errorDescription == "AGE_RESTRICTED" {
+        PhnoNotice.ageRestricted.post()
+    }
+    return .generic
 }
 
 private func keepWebViewSignal(network: Network, stateManager: AccountStateManager, flags: Int32, peer: Api.InputPeer, monoforumPeerId: Api.InputPeer?, bot: Api.InputUser, queryId: Int64, replyToMessageId: MessageId?, threadId: Int64?, sendAs: Api.InputPeer?) -> Signal<Never, KeepWebViewError> {
@@ -304,9 +307,7 @@ func _internal_requestWebView(postbox: Postbox, network: Network, stateManager: 
         }
 
         return network.request(Api.functions.messages.requestWebView(flags: flags, peer: inputPeer, bot: inputBot, url: url, startParam: payload, themeParams: serializedThemeParams, platform: botWebViewPlatform, replyTo: replyTo, sendAs: nil))
-        |> mapError { _ -> RequestWebViewError in
-            return .generic
-        }
+        |> mapError(requestWebViewError)
         |> mapToSignal { result -> Signal<RequestWebViewResult, RequestWebViewError> in
             switch result {
                 case let .webViewResultUrl(webViewResultUrlData):
@@ -400,9 +401,7 @@ func _internal_requestAppWebView(postbox: Postbox, network: Network, stateManage
         }
         
         return network.request(Api.functions.messages.requestAppWebView(flags: flags, peer: inputPeer, app: app, startParam: payload, themeParams: serializedThemeParams, platform: botWebViewPlatform))
-        |> mapError { _ -> RequestWebViewError in
-            return .generic
-        }
+        |> mapError(requestWebViewError)
         |> mapToSignal { result -> Signal<RequestWebViewResult, RequestWebViewError> in
             switch result {
             case let .webViewResultUrl(webViewResultUrlData):

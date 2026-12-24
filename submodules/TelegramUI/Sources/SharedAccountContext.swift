@@ -423,9 +423,32 @@ public final class SharedAccountContextImpl: SharedAccountContext {
                 text = strings.PhnoPurchase_TestVersion
             case .starsClosedInCountry:
                 text = strings.PhnoStars_ClosedInCountry
+            case .purchaseUnavailable:
+                text = strings.Stars_Transfer_Unavailable
+            case .ageRestricted:
+                text = strings.PhnoMiniApp_AgeRestricted
+            case .sessionTooFresh:
+                text = strings.PhnoSecurity_SessionTooFresh
+            case .tooManyPasskeys:
+                text = strings.PhnoSecurity_TooManyPasskeys
             }
             let alertController = textAlertController(sharedContext: self, title: nil, text: text, actions: [TextAlertAction(type: .defaultAction, title: strings.Common_OK, action: {})])
             self.mainWindow?.present(alertController, on: .root)
+        }
+        PhnoPasswordProof.ask = { [weak self] completion in
+            guard let self else {
+                completion(false)
+                return
+            }
+            let _ = (self.activeAccountContexts
+            |> take(1)
+            |> deliverOnMainQueue).startStandalone(next: { [weak self] accounts in
+                guard let mainWindow = self?.mainWindow, let context = accounts.primary else {
+                    completion(false)
+                    return
+                }
+                mainWindow.present(phnoPasswordProofController(context: context, completion: completion), on: .root)
+            })
         }
         PhnoStorePolicy.showNotAvailable = { [weak self] in
             guard let self else {

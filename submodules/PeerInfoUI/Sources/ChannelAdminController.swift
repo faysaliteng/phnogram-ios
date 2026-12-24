@@ -1432,7 +1432,7 @@ public func channelAdminController(context: AccountContext, updatedPresentationD
                 return
             }
             
-            transferOwnershipDisposable.set((context.engine.peers.checkOwnershipTranfserAvailability(memberId: adminId) |> deliverOnMainQueue).start(error: { error in
+            transferOwnershipDisposable.set((context.engine.peers.checkOwnershipTranfserAvailability(peerId: peerId, memberId: adminId) |> deliverOnMainQueue).start(error: { error in
                 let controller = channelOwnershipTransferController(
                     context: context,
                     updatedPresentationData: updatedPresentationData,

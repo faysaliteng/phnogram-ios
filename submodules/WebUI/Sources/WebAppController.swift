@@ -600,6 +600,8 @@ public final class WebAppController: ViewController, AttachmentContainable {
                             strongSelf.controller?.sameOrigin = result.flags.contains(.sameOrigin)
                             strongSelf.load(url: parsedUrl)
                         }
+                    }, error: { [weak self] _ in
+                        self?.controller?.dismiss()
                     })
                 } else {
                     if let url = controller.url, isPhnogramMeLink(url), let internalUrl = parseFullInternalUrl(sharedContext: self.context.sharedContext, context: self.context, url: url), case .peer(_, .appStart) = internalUrl {
@@ -620,6 +622,8 @@ public final class WebAppController: ViewController, AttachmentContainable {
                                 self.controller?.titleView?.title = WebAppTitle(title: botApp.title, counter: self.presentationData.strings.WebApp_Miniapp, isVerified: controller.botVerified, verificationIconFileId: self.botVerificationIconFileId)
                                 self.controller?.sameOrigin = result.flags.contains(.sameOrigin)
                                 self.load(url: parsedUrl)
+                            }, error: { [weak self] _ in
+                                self?.controller?.dismiss()
                             })
                         })
                     } else {
@@ -645,6 +649,8 @@ public final class WebAppController: ViewController, AttachmentContainable {
                                     }
                                 })
                             }
+                        }, error: { [weak self] _ in
+                            self?.controller?.dismiss()
                         })
                     }
                 }
@@ -1376,6 +1382,9 @@ public final class WebAppController: ViewController, AttachmentContainable {
                         return .single(nil)
                     }
                     |> deliverOnMainQueue).start(next: { [weak self] invoice in
+                        if invoice == nil {
+                            self?.sendInvoiceClosedEvent(slug: slug, result: .failed)
+                        }
                         if let strongSelf = self, let invoice, let navigationController = strongSelf.controller?.getNavigationController() {
                             let inputData = Promise<BotCheckoutController.InputData?>()
                             inputData.set(BotCheckoutController.InputData.fetch(context: strongSelf.context, source: .slug(slug))

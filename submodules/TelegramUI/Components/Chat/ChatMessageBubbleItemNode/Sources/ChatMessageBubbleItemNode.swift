@@ -2418,14 +2418,23 @@ public class ChatMessageBubbleItemNode: ChatMessageItemView, ChatMessagePreviewI
                     replyIsLoading = item.context.account.viewTracker.pendingMessageReferences.hasLoadingReferences(messageId: firstMessage.id)
                 }
             } else if let attribute = attribute as? ReplyMarkupMessageAttribute, attribute.flags.contains(.inline), !attribute.rows.isEmpty && !isPreview {
-                var isExtendedMedia = false
+                var hidesPaymentButtons = false
                 for media in firstMessage.media {
-                    if let invoice = media as? PhnogramMediaInvoice, let _ = invoice.extendedMedia {
-                        isExtendedMedia = true
+                    if let invoice = media as? PhnogramMediaInvoice {
+                        if let _ = invoice.extendedMedia {
+                            hidesPaymentButtons = true
+                        } else if invoice.currency != "XTR", invoice.receiptMessageId == nil {
+                            let messageId = firstMessage.id
+                            let controllerInteraction = item.controllerInteraction
+                            let goodsClass = phnoGoodsClass(account: item.context.account, messageId: messageId, loaded: { [weak controllerInteraction] in
+                                controllerInteraction?.requestMessageUpdate(messageId, false, nil)
+                            })
+                            hidesPaymentButtons = goodsClass?.isPayable == false
+                        }
                         break
                     }
                 }
-                if isExtendedMedia {
+                if hidesPaymentButtons {
                     var updatedRows: [ReplyMarkupRow] = []
                     for row in attribute.rows {
                         let updatedButtons = row.buttons.filter { button in

@@ -20,20 +20,21 @@ public enum ChatOwnershipTransferError {
     case userBlocked
 }
 
-func _internal_checkOwnershipTranfserAvailability(postbox: Postbox, network: Network, accountStateManager: AccountStateManager, memberId: PeerId) -> Signal<Never, ChatOwnershipTransferError> {
-    return postbox.transaction { transaction -> Peer? in
-        return transaction.getPeer(memberId)
+func _internal_checkOwnershipTranfserAvailability(postbox: Postbox, network: Network, accountStateManager: AccountStateManager, peerId: PeerId, memberId: PeerId) -> Signal<Never, ChatOwnershipTransferError> {
+    return postbox.transaction { transaction -> (Peer?, Peer?) in
+        return (transaction.getPeer(memberId), transaction.getPeer(peerId))
     }
     |> castError(ChatOwnershipTransferError.self)
-    |> mapToSignal { user -> Signal<Never, ChatOwnershipTransferError> in
-        guard let user = user else {
+    |> mapToSignal { user, peer -> Signal<Never, ChatOwnershipTransferError> in
+        // The server names what is missing only for a chat of this owner; without a password nothing is handed over.
+        guard let user = user, let inputPeer = peer.flatMap(apiInputPeer) else {
             return .fail(.generic)
         }
         guard let apiUser = apiInputUser(user) else {
             return .fail(.generic)
         }
         
-        return network.request(Api.functions.messages.editChatCreator(peer: .inputPeerEmpty, userId: apiUser, password: .inputCheckPasswordEmpty))
+        return network.request(Api.functions.messages.editChatCreator(peer: inputPeer, userId: apiUser, password: .inputCheckPasswordEmpty))
         |> mapError { error -> ChatOwnershipTransferError in
             if error.errorDescription == "PASSWORD_HASH_INVALID" {
                 return .requestPassword

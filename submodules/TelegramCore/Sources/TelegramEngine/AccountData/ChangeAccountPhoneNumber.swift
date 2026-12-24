@@ -34,6 +34,8 @@ public enum RequestChangeAccountPhoneNumberVerificationError {
     case phoneNumberOccupied
     case phoneBanned
     case generic
+    /// The person already saw why.
+    case explained
 }
 
 func _internal_requestChangeAccountPhoneNumberVerification(account: Account, apiId: Int32, apiHash: String, phoneNumber: String, pushNotificationConfiguration: AuthorizationCodePushNotificationConfiguration?, firebaseSecretStream: Signal<[String: String], NoError>) -> Signal<ChangeAccountPhoneNumberData, RequestChangeAccountPhoneNumberVerificationError> {
@@ -50,7 +52,7 @@ func _internal_requestChangeAccountPhoneNumberVerification(account: Account, api
         appSandbox = pushNotificationConfiguration.isSandbox ? .boolTrue : .boolFalse
     }
     
-    return account.network.request(Api.functions.account.sendChangePhoneCode(phoneNumber: phoneNumber, settings: .codeSettings(.init(flags: flags, logoutTokens: nil, token: token, appSandbox: appSandbox))), automaticFloodWait: false)
+    return account.network.requestWithPasswordProof(Api.functions.account.sendChangePhoneCode(phoneNumber: phoneNumber, settings: .codeSettings(.init(flags: flags, logoutTokens: nil, token: token, appSandbox: appSandbox))))
         |> mapError { error -> RequestChangeAccountPhoneNumberVerificationError in
             if error.errorDescription.hasPrefix("FLOOD_WAIT") {
                 return .limitExceeded
@@ -60,6 +62,8 @@ func _internal_requestChangeAccountPhoneNumberVerification(account: Account, api
                 return .phoneNumberOccupied
             } else if error.errorDescription == "PHONE_NUMBER_BANNED" {
                 return .phoneBanned
+            } else if PhnoPasswordProof.isExplained(error) {
+                return .explained
             } else {
                 return .generic
             }
@@ -207,11 +211,13 @@ public enum ChangeAccountPhoneNumberError {
     case invalidCode
     case codeExpired
     case limitExceeded
+    /// The person already saw why.
+    case explained
 }
 
 func _internal_requestChangeAccountPhoneNumber(account: Account, phoneNumber: String, phoneCodeHash: String, phoneCode: String) -> Signal<Void, ChangeAccountPhoneNumberError> {
     let accountPeerId = account.peerId
-    return account.network.request(Api.functions.account.changePhone(phoneNumber: phoneNumber, phoneCodeHash: phoneCodeHash, phoneCode: phoneCode), automaticFloodWait: false)
+    return account.network.requestWithPasswordProof(Api.functions.account.changePhone(phoneNumber: phoneNumber, phoneCodeHash: phoneCodeHash, phoneCode: phoneCode))
         |> mapError { error -> ChangeAccountPhoneNumberError in
             if error.errorDescription.hasPrefix("FLOOD_WAIT") {
                 return .limitExceeded
@@ -219,6 +225,8 @@ func _internal_requestChangeAccountPhoneNumber(account: Account, phoneNumber: St
                 return .invalidCode
             } else if error.errorDescription == "PHONE_CODE_EXPIRED" {
                 return .codeExpired
+            } else if PhnoPasswordProof.isExplained(error) {
+                return .explained
             } else {
                 return .generic
             }

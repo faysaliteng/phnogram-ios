@@ -138,7 +138,7 @@ extension ChatListControllerImpl {
                                 let _ = self.context.engine.peers.updateChannelAdminRights(peerId: chatPeer.id, adminId: peer.id, rights: PhnogramChatAdminRights(rights: .all), rank: nil).start()
                             }
                             
-                            let _ = (self.context.engine.peers.checkOwnershipTranfserAvailability(memberId: peer.id) |> deliverOnMainQueue).start(error: { [weak self] error in
+                            let _ = (self.context.engine.peers.checkOwnershipTranfserAvailability(peerId: chatPeer.id, memberId: peer.id) |> deliverOnMainQueue).start(error: { [weak self] error in
                                 guard let self, case let .user(user) = peer else {
                                     return
                                 }

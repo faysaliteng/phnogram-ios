@@ -56,12 +56,16 @@ public func ChangePhoneNumberController(context: AccountContext) -> ViewControll
                 
                 changePhoneDisposable.set((context.engine.accountData.requestChangeAccountPhoneNumber(phoneNumber: phoneNumber, phoneCodeHash: next.hash, phoneCode: code)
                 |> deliverOnMainQueue).start(error: { [weak codeController] error in
+                    codeController?.inProgress = false
+                    
                     if case .invalidCode = error {
                         codeController?.animateError(text: presentationData.strings.Login_WrongCodeError)
                     } else {
                         var resetCode = false
                         let text: String
                         switch error {
+                            case .explained:
+                                return
                             case .generic:
                                 text = presentationData.strings.Login_UnknownError
                             case .invalidCode:
@@ -125,6 +129,9 @@ public func ChangePhoneNumberController(context: AccountContext) -> ViewControll
             let text: String
             var actions: [TextAlertAction] = []
             switch error {
+            case .explained:
+                controller?.dismissConfirmation()
+                return
             case .limitExceeded:
                 text = presentationData.strings.Login_CodeFloodError
                 actions.append(TextAlertAction(type: .defaultAction, title: presentationData.strings.Common_OK, action: {}))
