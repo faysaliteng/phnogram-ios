@@ -215,40 +215,27 @@ public enum DeactivateAllAddressNamesError {
     case generic
 }
 
+/// Switches the names off one by one; the editable one is taken away with `_internal_updateAddressName`.
 func _internal_deactivateAllAddressNames(account: Account, peerId: EnginePeer.Id) -> Signal<Never, DeactivateAllAddressNamesError> {
-    return account.postbox.transaction { transaction -> Signal<Never, DeactivateAllAddressNamesError> in
-        if let peer = transaction.getPeer(peerId), let inputChannel = apiInputChannel(peer) {
-            return account.network.request(Api.functions.channels.deactivateAllUsernames(channel: inputChannel), automaticFloodWait: false)
+    return account.postbox.transaction { transaction -> [String] in
+        guard let peer = transaction.getPeer(peerId) as? PhnogramChannel else {
+            return []
+        }
+        return peer.usernames.filter { $0.isActive && !$0.flags.contains(.isEditable) }.map { $0.username }
+    }
+    |> castError(DeactivateAllAddressNamesError.self)
+    |> mapToSignal { names -> Signal<Never, DeactivateAllAddressNamesError> in
+        var result: Signal<Never, DeactivateAllAddressNamesError> = .complete()
+        for name in names {
+            result = result
+            |> then(_internal_toggleAddressNameActive(account: account, domain: .peer(peerId), name: name, active: false)
             |> mapError { _ -> DeactivateAllAddressNamesError in
                 return .generic
             }
-            |> mapToSignal { result -> Signal<Never, DeactivateAllAddressNamesError> in
-                return account.postbox.transaction { transaction -> Signal<Void, DeactivateAllAddressNamesError> in
-                    if case .boolTrue = result, let peer = transaction.getPeer(peerId) as? PhnogramChannel {
-                        var updatedNames: [PhnogramPeerUsername] = []
-                        for username in peer.usernames {
-                            var updatedFlags = username.flags
-                            updatedFlags.remove(.isActive)
-                            updatedNames.append(PhnogramPeerUsername(flags: updatedFlags, username: username.username))
-                        }
-                        let updatedUser = peer.withUpdatedAddressNames(updatedNames)
-                        updatePeersCustom(transaction: transaction, peers: [updatedUser], update: { _, updated in
-                            return updated
-                        })
-                    }
-                    return .complete()
-                }
-                |> castError(DeactivateAllAddressNamesError.self)
-                |> switchToLatest
-                |> ignoreValues
-            }
-        } else {
-            return .never()
+            |> ignoreValues)
         }
+        return result
     }
-    |> mapError { _ -> DeactivateAllAddressNamesError in
-    }
-    |> switchToLatest
 }
 
 public enum ToggleAddressNameActiveError {

@@ -338,6 +338,10 @@ private func _internal_translateMessagesByPeerId(account: Account, peerId: Engin
         } else {
             richSignal = _internal_translateRichMessages(account: account, inputPeer: inputPeer, messageIds: richMessageIds, toLang: toLang, tone: tone)
             |> map { _ in Void() }
+            // A server without this request leaves these messages as they are; the others are still translated.
+            |> `catch` { _ -> Signal<Void, TranslationError> in
+                return .single(Void())
+            }
         }
 
         let id: [Int32] = plainMessageIds.map { $0.id }

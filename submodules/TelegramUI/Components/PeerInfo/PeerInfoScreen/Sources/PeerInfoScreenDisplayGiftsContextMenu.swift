@@ -56,15 +56,17 @@ extension PeerInfoScreenNode {
                         
             if hasVisibility {
                 if let pane, case .all = pane.currentCollection {
-                    items.append(.action(ContextMenuActionItem(text: strings.PeerInfo_Gifts_AddCollection, icon: { theme in
-                        return generateTintedImage(image: UIImage(bundleImageName: "Peer Info/Gifts/AddCollection"), color: theme.contextMenu.primaryColor)
-                    }, action: { [weak pane] _, f in
-                        f(.default)
-                        
-                        if let pane {
-                            pane.createCollection()
-                        }
-                    })))
+                    if PhnoServer.hasGiftCollections {
+                        items.append(.action(ContextMenuActionItem(text: strings.PeerInfo_Gifts_AddCollection, icon: { theme in
+                            return generateTintedImage(image: UIImage(bundleImageName: "Peer Info/Gifts/AddCollection"), color: theme.contextMenu.primaryColor)
+                        }, action: { [weak pane] _, f in
+                            f(.default)
+                            
+                            if let pane {
+                                pane.createCollection()
+                            }
+                        })))
+                    }
                 } else {
                     items.append(.action(ContextMenuActionItem(text: strings.PeerInfo_Gifts_AddGifts, icon: { theme in
                         return generateTintedImage(image: UIImage(bundleImageName: "Peer Info/Gifts/AddGift"), color: theme.contextMenu.primaryColor)

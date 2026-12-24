@@ -1363,70 +1363,72 @@ final class ChannelAppearanceScreenComponent: Component {
                 contentHeight += sectionSpacing
             }
             
-            var emojiStatusContents: [AnyComponentWithIdentity<Empty>] = []
-            emojiStatusContents.append(AnyComponentWithIdentity(id: 0, component: AnyComponent(MultilineTextComponent(
-                text: .plain(NSAttributedString(
-                    string: isGroup ? environment.strings.Group_Appearance_Status : environment.strings.Channel_Appearance_Status,
-                    font: Font.regular(presentationData.listsFontSize.baseDisplaySize),
-                    textColor: environment.theme.list.itemPrimaryTextColor
-                )),
-                maximumNumberOfLines: 0
-            ))))
-            if let boostLevel = self.boostLevel, boostLevel < (isGroup ? premiumConfiguration.minGroupEmojiStatusLevel : premiumConfiguration.minChannelEmojiStatusLevel) {
-                emojiStatusContents.append(AnyComponentWithIdentity(id: 1, component: AnyComponent(BoostLevelIconComponent(
-                    strings: environment.strings,
-                    level: emojiStatusLevel
-                ))))
-            }
-            let emojiStatusSectionSize = self.emojiStatusSection.update(
-                transition: transition,
-                component: AnyComponent(ListSectionComponent(
-                    theme: environment.theme,
-                    style: .glass,
-                    header: nil,
-                    footer: AnyComponent(MultilineTextComponent(
-                        text: .plain(NSAttributedString(
-                            string: isGroup ? environment.strings.Group_Appearance_StatusFooter : environment.strings.Channel_Appearance_StatusFooter,
-                            font: Font.regular(presentationData.listsFontSize.itemListBaseHeaderFontSize),
-                            textColor: environment.theme.list.freeTextColor
-                        )),
-                        maximumNumberOfLines: 0
+            if PhnoServer.hasChannelEmojiStatus {
+                var emojiStatusContents: [AnyComponentWithIdentity<Empty>] = []
+                emojiStatusContents.append(AnyComponentWithIdentity(id: 0, component: AnyComponent(MultilineTextComponent(
+                    text: .plain(NSAttributedString(
+                        string: isGroup ? environment.strings.Group_Appearance_Status : environment.strings.Channel_Appearance_Status,
+                        font: Font.regular(presentationData.listsFontSize.baseDisplaySize),
+                        textColor: environment.theme.list.itemPrimaryTextColor
                     )),
-                    items: [
-                        AnyComponentWithIdentity(id: 0, component: AnyComponent(ListActionItemComponent(
-                            theme: environment.theme,
-                            style: .glass,
-                            title: AnyComponent(HStack(emojiStatusContents, spacing: 6.0)),
-                            icon: ListActionItemComponent.Icon(component: AnyComponentWithIdentity(id: 0, component: AnyComponent(EmojiActionIconComponent(
-                                context: component.context,
-                                color: environment.theme.list.itemAccentColor,
-                                fileId: statusFileId,
-                                file: statusFileId.flatMap { self.cachedIconFiles[$0] }
-                            )))),
-                            action: { [weak self] view in
-                                guard let self, let resolvedState = self.resolveState(), let view = view as? ListActionItemComponent.View, let iconView = view.iconView else {
-                                    return
-                                }
-                                
-                                self.openEmojiSetup(sourceView: iconView, currentFileId: resolvedState.emojiStatus?.fileId, color: nil, subject: .status)
-                            }
-                        )))
-                    ],
-                    displaySeparators: false,
-                    extendsItemHighlightToSection: true
-                )),
-                environment: {},
-                containerSize: CGSize(width: availableSize.width - sideInset - rightSideInset, height: 1000.0)
-            )
-            let emojiStatusSectionFrame = CGRect(origin: CGPoint(x: sideInset, y: contentHeight), size: emojiStatusSectionSize)
-            if let emojiStatusSectionView = self.emojiStatusSection.view {
-                if emojiStatusSectionView.superview == nil {
-                    self.scrollView.addSubview(emojiStatusSectionView)
+                    maximumNumberOfLines: 0
+                ))))
+                if let boostLevel = self.boostLevel, boostLevel < (isGroup ? premiumConfiguration.minGroupEmojiStatusLevel : premiumConfiguration.minChannelEmojiStatusLevel) {
+                    emojiStatusContents.append(AnyComponentWithIdentity(id: 1, component: AnyComponent(BoostLevelIconComponent(
+                        strings: environment.strings,
+                        level: emojiStatusLevel
+                    ))))
                 }
-                transition.setFrame(view: emojiStatusSectionView, frame: emojiStatusSectionFrame)
+                let emojiStatusSectionSize = self.emojiStatusSection.update(
+                    transition: transition,
+                    component: AnyComponent(ListSectionComponent(
+                        theme: environment.theme,
+                        style: .glass,
+                        header: nil,
+                        footer: AnyComponent(MultilineTextComponent(
+                            text: .plain(NSAttributedString(
+                                string: isGroup ? environment.strings.Group_Appearance_StatusFooter : environment.strings.Channel_Appearance_StatusFooter,
+                                font: Font.regular(presentationData.listsFontSize.itemListBaseHeaderFontSize),
+                                textColor: environment.theme.list.freeTextColor
+                            )),
+                            maximumNumberOfLines: 0
+                        )),
+                        items: [
+                            AnyComponentWithIdentity(id: 0, component: AnyComponent(ListActionItemComponent(
+                                theme: environment.theme,
+                                style: .glass,
+                                title: AnyComponent(HStack(emojiStatusContents, spacing: 6.0)),
+                                icon: ListActionItemComponent.Icon(component: AnyComponentWithIdentity(id: 0, component: AnyComponent(EmojiActionIconComponent(
+                                    context: component.context,
+                                    color: environment.theme.list.itemAccentColor,
+                                    fileId: statusFileId,
+                                    file: statusFileId.flatMap { self.cachedIconFiles[$0] }
+                                )))),
+                                action: { [weak self] view in
+                                    guard let self, let resolvedState = self.resolveState(), let view = view as? ListActionItemComponent.View, let iconView = view.iconView else {
+                                        return
+                                    }
+                                
+                                    self.openEmojiSetup(sourceView: iconView, currentFileId: resolvedState.emojiStatus?.fileId, color: nil, subject: .status)
+                                }
+                            )))
+                        ],
+                        displaySeparators: false,
+                        extendsItemHighlightToSection: true
+                    )),
+                    environment: {},
+                    containerSize: CGSize(width: availableSize.width - sideInset - rightSideInset, height: 1000.0)
+                )
+                let emojiStatusSectionFrame = CGRect(origin: CGPoint(x: sideInset, y: contentHeight), size: emojiStatusSectionSize)
+                if let emojiStatusSectionView = self.emojiStatusSection.view {
+                    if emojiStatusSectionView.superview == nil {
+                        self.scrollView.addSubview(emojiStatusSectionView)
+                    }
+                    transition.setFrame(view: emojiStatusSectionView, frame: emojiStatusSectionFrame)
+                }
+                contentHeight += emojiStatusSectionSize.height
+                contentHeight += sectionSpacing
             }
-            contentHeight += emojiStatusSectionSize.height
-            contentHeight += sectionSpacing
     
             if isGroup && contentsData.canSetStickerPack {
                 var stickerPackContents: [AnyComponentWithIdentity<Empty>] = []

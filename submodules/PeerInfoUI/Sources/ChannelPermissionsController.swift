@@ -732,7 +732,7 @@ private func channelPermissionsControllerEntries(context: AccountContext, presen
         }
         
         let participantsLimit = context.currentLimitsConfiguration.with { $0 }.maxSupergroupMemberCount
-        if channel.flags.contains(.isCreator) && !channel.flags.contains(.isGigagroup), let memberCount = cachedData.participantsSummary.memberCount, memberCount > participantsLimit - 1000 {
+        if PhnoServer.hasBroadcastGroups, channel.flags.contains(.isCreator) && !channel.flags.contains(.isGigagroup), let memberCount = cachedData.participantsSummary.memberCount, memberCount > participantsLimit - 1000 {
             entries.append(.conversionHeader(presentationData.theme, presentationData.strings.GroupInfo_Permissions_BroadcastTitle.uppercased()))
             entries.append(.conversion(presentationData.theme, presentationData.strings.GroupInfo_Permissions_BroadcastConvert))
             entries.append(.conversionInfo(presentationData.theme, presentationData.strings.GroupInfo_Permissions_BroadcastConvertInfo(presentationStringsFormattedNumber(participantsLimit, presentationData.dateTimeFormat.groupingSeparator)).string))
@@ -759,7 +759,7 @@ private func channelPermissionsControllerEntries(context: AccountContext, presen
         let canSendText = !effectiveRightsFlags.contains(.banSendText)
         let canSendMedia = banSendMediaSubList().allSatisfy({ !effectiveRightsFlags.contains($0.0) })
         let slowModeTimeout = state.modifiedSlowmodeTimeout ?? (cachedData.slowModeTimeout ?? 0)
-        if !canSendText || !canSendMedia || slowModeTimeout > 0 {
+        if PhnoServer.liftsRestrictionsForBoosts, !canSendText || !canSendMedia || slowModeTimeout > 0 {
             let unrestrictBoosters = state.modifiedUnrestrictBoosters ?? (cachedData.boostsToUnrestrict ?? 0)
             let unrestrictEnabled = unrestrictBoosters > 0
             

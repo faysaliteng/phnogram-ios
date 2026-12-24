@@ -1395,7 +1395,7 @@ final class PeerInfoPaneContainerNode: ASDisplayNode, ASGestureRecognizerDelegat
                                 }
                             }
                         },
-                        contextAction: paneKey != availablePanes.first && canManageTabs && canReorder ? { [weak self] sourceView, gesture in
+                        contextAction: PhnoServer.hasMainProfileTab && paneKey != availablePanes.first && canManageTabs && canReorder ? { [weak self] sourceView, gesture in
                             guard let self else {
                                 return
                             }

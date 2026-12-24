@@ -657,7 +657,7 @@ public final class PeerInfoGiftsPaneNode: ASDisplayNode, PeerInfoPaneNode, UIScr
                     ))
                 }
                         
-                if canEditCollections {
+                if canEditCollections && PhnoServer.hasGiftCollections {
                     tabSelectorItems.append(TabSelectorComponent.Item(
                         id: AnyHashable(GiftCollection.create.rawValue),
                         content: .component(AnyComponent(
@@ -758,7 +758,8 @@ public final class PeerInfoGiftsPaneNode: ASDisplayNode, PeerInfoPaneNode, UIScr
             let panelContentContainer: UIView
             
             var panelVisibility = params.expandProgress < 1.0 ? 0.0 : 1.0
-            if !self.canGift || self.resultsAreEmpty {
+            // For somebody who manages the channel the panel holds nothing but the switch for notifications.
+            if !self.canGift || self.resultsAreEmpty || (self.canManage && !PhnoServer.notifiesChannelsAboutGifts) {
                 panelVisibility = 0.0
             }
             self.isBottomPanelVisible = panelVisibility > 0.0
@@ -1007,7 +1008,7 @@ public final class PeerInfoGiftsPaneNode: ASDisplayNode, PeerInfoPaneNode, UIScr
         }
         
         var items: [ContextMenuItem] = []
-        if canManage {
+        if canManage && PhnoServer.hasGiftCollections {
             items.append(.action(ContextMenuActionItem(text: strings.PeerInfo_Gifts_Context_AddToCollection, textLayout: .twoLinesMax, icon: { theme in generateTintedImage(image: UIImage(bundleImageName: "Peer Info/Gifts/AddToCollection"), color: theme.contextMenu.primaryColor) }, action: { [weak self] c, f in
                 var subItems: [ContextMenuItem] = []
                 
