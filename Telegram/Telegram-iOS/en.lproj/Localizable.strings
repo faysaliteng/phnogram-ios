@@ -15920,7 +15920,7 @@ Error: %8$@";
 "Notification.StarGift.Purchased.Title" = "Purchased Gift";
 
 "LeaveGroup.Title" = "Leave %@";
-"LeaveGroup.Text" = "If you leave, **%1$@** will become the owner of **%2$@** in **1 week**.";
+"LeaveGroup.Text" = "If you leave, **%1$@** will immediately become the owner of **%2$@**.";
 "LeaveGroup.LegacyGroupText" = "If you leave, **%1$@** will immediately become the owner of **%2$@**.";
 "LeaveGroup.AppointAnotherOwner" = "Appoint Another Owner";
 "LeaveGroup.Proceed" = "Leave Group";

@@ -229,6 +229,7 @@ public final class SharedNotificationManager {
             var apnsSound: String?
             var configurationUpdate: (Int32, String, Int32, Data?)?
             var messagesDeleted: [EngineMessage.Id] = []
+            var reactionsRead: [EngineMessage.Id] = []
             if let aps = aps, let alert = aps["alert"] as? String {
                 if let range = alert.range(of: ": ") {
                     title = String(alert[..<range.lowerBound])
@@ -253,7 +254,7 @@ public final class SharedNotificationManager {
                     isLocationPolling = true
                 } else if locKey == "MESSAGE_MUTED" {
                     shouldPollState = true
-                } else if locKey == "MESSAGE_DELETED" {
+                } else if locKey == "MESSAGE_DELETED" || locKey == "READ_REACTION" {
                     var peerId: EnginePeer.Id?
                     if let fromId = payload["from_id"] {
                         let fromIdValue = fromId as! NSString
@@ -269,7 +270,12 @@ public final class SharedNotificationManager {
                         if let messageIds = payload["messages"] as? String {
                             for messageId in messageIds.split(separator: ",") {
                                 if let messageIdValue = Int32(messageId) {
-                                    messagesDeleted.append(EngineMessage.Id(peerId: peerId, namespace: Namespaces.Message.Cloud, id: messageIdValue))
+                                    let messageId = EngineMessage.Id(peerId: peerId, namespace: Namespaces.Message.Cloud, id: messageIdValue)
+                                    if locKey == "READ_REACTION" {
+                                        reactionsRead.append(messageId)
+                                    } else {
+                                        messagesDeleted.append(messageId)
+                                    }
                                 }
                             }
                         }
@@ -405,10 +411,33 @@ public final class SharedNotificationManager {
                 self.clearNotificationsManager?.commitNow()
             }
             
+            if !reactionsRead.isEmpty {
+                self.removeReactionNotifications(messageIds: reactionsRead)
+            }
+            
             if let (datacenterId, host, port, secret) = configurationUpdate {
                 account.network.mergeBackupDatacenterAddress(datacenterId: datacenterId, host: host, port: port, secret: secret)
             }
         }
+    }
+    
+    /// Only the reactions, as in the notification service: the notifications of the messages of that chat stay.
+    private func removeReactionNotifications(messageIds: [EngineMessage.Id]) {
+        UNUserNotificationCenter.current().getDeliveredNotifications(completionHandler: { notifications in
+            var identifiers: [String] = []
+            for notification in notifications {
+                let content = notification.request.content
+                guard content.categoryIdentifier == "t", let peerIdString = content.userInfo["peerId"] as? String, let peerId = Int64(peerIdString), let messageIdString = content.userInfo["msg_id"] as? String, let messageId = Int32(messageIdString) else {
+                    continue
+                }
+                if messageIds.contains(where: { $0.peerId.toInt64() == peerId && $0.id == messageId }) {
+                    identifiers.append(notification.request.identifier)
+                }
+            }
+            if !identifiers.isEmpty {
+                UNUserNotificationCenter.current().removeDeliveredNotifications(withIdentifiers: identifiers)
+            }
+        })
     }
     
     private var currentNotificationCall: (peer: EnginePeer?, internalId: CallSessionInternalId)?

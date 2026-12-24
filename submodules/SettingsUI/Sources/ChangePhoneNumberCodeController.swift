@@ -267,6 +267,8 @@ func changePhoneNumberCodeController(context: AccountContext, phoneNumber: Strin
                 let presentationData = context.sharedContext.currentPresentationData.with { $0 }
                 let alertText: String
                 switch error {
+                    case .explained:
+                        return
                     case .generic:
                         alertText = presentationData.strings.Login_UnknownError
                     case .invalidCode:
