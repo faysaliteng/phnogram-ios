@@ -43,12 +43,10 @@ private final class PhnoBusinessScreen {
             self.row("links", strings.Business_Links, { self.openLinks() }),
             PhnoRow("about", .note(strings.PhnoBusiness_About))
         ])
-        let plan = appConfiguration.data?["phno_plan"] as? [String: Any]
-        let hasPlan = (plan?["active_until"] as? Double ?? 0.0) > Date().timeIntervalSince1970
         form.sections.append([
             self.row("replies", strings.Business_QuickReplies, { self.openQuickReplies() }),
-            self.row("greeting", strings.Business_GreetingMessages, { self.openAutomaticMessage(isAway: false, hasPlan: hasPlan) }),
-            self.row("away", strings.Business_AwayMessages, { self.openAutomaticMessage(isAway: true, hasPlan: hasPlan) }),
+            self.row("greeting", strings.Business_GreetingMessages, { self.openAutomaticMessage(isAway: false) }),
+            self.row("away", strings.Business_AwayMessages, { self.openAutomaticMessage(isAway: true) }),
             self.row("chatbots", strings.Business_ChatbotsItem, { self.openChatbots() }),
             PhnoRow("plan", .note(strings.PhnoBusiness_NeedPlan))
         ])
@@ -115,9 +113,10 @@ private final class PhnoBusinessScreen {
         })
     }
     
-    private func openAutomaticMessage(isAway: Bool, hasPlan: Bool) {
+    private func openAutomaticMessage(isAway: Bool) {
         let context = self.context
-        guard hasPlan else {
+        let plan = context.currentAppConfiguration.with { $0 }.data?["phno_plan"] as? [String: Any]
+        guard (plan?["active_until"] as? Double ?? 0.0) > Date().timeIntervalSince1970 else {
             let strings = context.sharedContext.currentPresentationData.with { $0 }.strings
             self.viewController?.present(phnoTextAlert(context: context, text: strings.PhnoBusiness_NeedPlan), in: .window(.root))
             return

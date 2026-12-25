@@ -17610,6 +17610,8 @@ Error: %8$@";
 "PhnoBroadcast.Recipients" = "%@ recipients";
 "PhnoBroadcast.Result" = "Sent to %1$@, skipped %2$@ (they have not saved your number).";
 "PhnoBroadcast.Incomplete" = "A list needs a name and at least one person.";
+"PhnoError.NameMissing" = "Enter a name.";
+"PhnoBroadcast.PeopleInvalid" = "A list can have 1 to %@ people.";
 "PhnoBroadcast.Gone" = "This list no longer exists.";
 "PhnoError.ListsTooMany" = "You have the most broadcast lists allowed. Delete one to make another.";
 "PhnoError.CampaignNobody" = "Nobody here can get your offers: they never wrote to you and have not saved your number, or they stopped your offers.";

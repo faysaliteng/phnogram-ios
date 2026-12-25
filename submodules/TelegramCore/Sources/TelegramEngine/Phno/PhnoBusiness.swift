@@ -244,6 +244,10 @@ public extension PhnogramEngine.Phno {
     // MARK: Offers of other businesses
     
     func offers(businessId: EnginePeer.Id) -> Signal<PhnoOffers, PhnoError> {
+        // The business sees its own offers too, and the server has no answer for those.
+        guard businessId != self.account.peerId else {
+            return .single(PhnoOffers(businessId: businessId, isStopped: false))
+        }
         return self.inputUser(businessId)
         |> mapToSignal { inputUser -> Signal<PhnoOffers, PhnoError> in
             return self.request(Api.functions.phno.getOffersStopped(userId: inputUser))
@@ -263,7 +267,7 @@ public extension PhnogramEngine.Phno {
             return self.request(Api.functions.phno.setOffersStopped(userId: inputUser, stopped: isStopped ? .boolTrue : .boolFalse))
             |> ignoreValues
         }
-        |> afterCompleted {
+        |> beforeCompleted {
             phnoCardAnswers.set(account: account, card: PhnoCard(kind: .offers, id: businessId.id._internalGetInt64Value()), state: .offers(PhnoOffers(businessId: businessId, isStopped: isStopped)))
         }
     }

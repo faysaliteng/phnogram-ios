@@ -61,6 +61,10 @@ public func phnoErrorText(_ error: PhnoError, strings: PresentationStrings) -> S
         return strings.PhnoProduct_TitleMissing
     case "PRODUCT_PRICE_INVALID", "AMOUNT_INVALID":
         return strings.PhnoProduct_PriceInvalid
+    case "TITLE_INVALID":
+        return strings.PhnoError_NameMissing
+    case "USERS_TOO_MUCH":
+        return strings.PhnoBroadcast_PeopleInvalid("\(phnoMaxBroadcastListPeople)").string
     case "BROADCAST_LISTS_TOO_MUCH":
         return strings.PhnoError_ListsTooMany
     case "BROADCAST_LIST_INVALID":

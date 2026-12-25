@@ -2556,12 +2556,6 @@ extension ChatControllerImpl {
                 $0.updatedInterfaceState { $0.withUpdatedReplyMessageSubject(nil).withUpdatedSendMessageEffect(nil).withUpdatedPostSuggestionState(nil).withUpdatedComposeInputState(ChatTextInputState(inputText: NSAttributedString(string: ""))).withUpdatedComposeDisableUrlPreviews([]) }
             })
             
-            if !self.presentationInterfaceState.isPremium {
-                let controller = PremiumIntroScreen(context: self.context, source: .settings)
-                self.push(controller)
-                return
-            }
-            
             self.context.engine.accountData.sendMessageShortcut(peerId: peerId, id: shortcutId)
             
             /*self.chatDisplayNode.setupSendActionOnViewUpdate({ [weak self] in
