@@ -1175,7 +1175,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
             guard let strongSelf = self else {
                 return
             }
-            if phnoOpenCardLink(context: strongSelf.context, url: url.url, message: url.message, push: { strongSelf.controller?.push($0) }) {
+            if phnoOpenCardLink(context: strongSelf.context, url: url.url, push: { [weak strongSelf] in strongSelf?.controller?.push($0) }) {
                 return
             }
             strongSelf.openUrl(url: url.url, concealed: url.concealed, forceConcealed: url.forceConcealed, external: url.external ?? false)

@@ -45,8 +45,8 @@ extension ChatControllerImpl {
             self.present(UndoOverlayController(presentationData: self.presentationData, content: .succeed(text: self.presentationData.strings.PhnoCart_Added(product.title).string, timeout: nil, customUndoText: nil), elevatedLayout: false, action: { _ in return false }), in: .current)
         case .openShop, .openSplit:
             self.chatDisplayNode.dismissInput()
-            phnoOpenCard(context: context, card: card, message: message, push: { controller in
-                self.push(controller)
+            phnoOpenCard(context: context, card: card, push: { [weak self] controller in
+                self?.push(controller)
             })
         default:
             if let link = state.flatMap({ phnoCardPaymentLink(state: $0) }) {
@@ -57,10 +57,10 @@ extension ChatControllerImpl {
     }
     
     /// The title of a card is a link to what the card shows. False for any other link.
-    func phnoOpenCardLink(url: String, message: Message?) -> Bool {
-        return SettingsUI.phnoOpenCardLink(context: self.context, url: url, message: message, push: { controller in
-            self.chatDisplayNode.dismissInput()
-            self.push(controller)
+    func phnoOpenCardLink(url: String) -> Bool {
+        return SettingsUI.phnoOpenCardLink(context: self.context, url: url, push: { [weak self] controller in
+            self?.chatDisplayNode.dismissInput()
+            self?.push(controller)
         })
     }
 }

@@ -47,14 +47,6 @@ public struct PhnoCard: Hashable {
         }
         return nil
     }
-    
-    /// Who sells the product of a card: a forwarded card still belongs to the shop it came from.
-    public static func sellerId(message: Message) -> EnginePeer.Id? {
-        guard let peerId = message.forwardInfo?.author?.id ?? message.author?.id, peerId.namespace == Namespaces.Peer.CloudUser else {
-            return nil
-        }
-        return peerId
-    }
 }
 
 public enum PhnoCardState: Equatable {
@@ -141,18 +133,11 @@ public enum PhnoCardAction: String {
 final class PhnoCardAnswers {
     private struct Key: Hashable {
         let accountPeerId: PeerId
-        let kind: PhnoCard.Kind
-        /// The seller for products, which are only sent as a whole shop.
-        let id: Int64
-    }
-    
-    private enum Answer {
-        case card(PhnoCardState)
-        case products([PhnoProduct])
+        let card: PhnoCard
     }
     
     private struct Entry {
-        var answer: Answer?
+        var answer: PhnoCardState?
         /// The text of each message when it last asked. Not a set of all texts: a card can return to an earlier one.
         var askedRevisions: [MessageId: String] = [:]
         var requestIndex = 0
@@ -163,81 +148,32 @@ final class PhnoCardAnswers {
     private let entries = Atomic<[Key: Entry]>(value: [:])
     
     func state(account: Account, message: Message, card: PhnoCard, loaded: @escaping () -> Void) -> PhnoCardState? {
-        guard card.kind == .product else {
-            let key = Key(accountPeerId: account.peerId, kind: card.kind, id: card.id)
-            guard case let .card(state)? = self.ask(key: key, isEnough: { _ in false }, joinsRunningRequest: false, revision: message.text, messageId: message.id, request: self.request(account: account, card: card), loaded: loaded) else {
-                return nil
-            }
-            return state
-        }
-        guard let sellerId = PhnoCard.sellerId(message: message) else {
-            return .unavailable
-        }
-        let key = Key(accountPeerId: account.peerId, kind: .product, id: sellerId.id._internalGetInt64Value())
-        let request = PhnogramEngine.Phno(account: account).catalog(sellerId: sellerId)
-        |> map { catalog -> Answer? in
-            return .products(catalog.products)
-        }
-        |> `catch` { error -> Signal<Answer?, NoError> in
-            return .single(error.isFinal ? .products([]) : nil)
-        }
-        // A shop that was read before may have got the product since, so each missing product asks once.
-        let isKnown: (Answer) -> Bool = { answer in
-            guard case let .products(products) = answer else {
-                return false
-            }
-            return products.contains(where: { $0.id == card.id })
-        }
-        guard case let .products(products)? = self.ask(key: key, isEnough: isKnown, joinsRunningRequest: true, revision: "\(card.id)", messageId: message.id, request: request, loaded: loaded) else {
-            return nil
-        }
-        return products.first(where: { $0.id == card.id }).map { PhnoCardState.product($0) } ?? .unavailable
-    }
-    
-    func set(account: Account, card: PhnoCard, state: PhnoCardState) {
-        self.set(key: Key(accountPeerId: account.peerId, kind: card.kind, id: card.id), answer: .card(state))
-    }
-    
-    func set(account: Account, sellerId: PeerId, products: [PhnoProduct]) {
-        self.set(key: Key(accountPeerId: account.peerId, kind: .product, id: sellerId.id._internalGetInt64Value()), answer: .products(products))
-    }
-    
-    private func set(key: Key, answer: Answer) {
-        let _ = self.entries.modify { entries in
-            var entries = entries
-            var entry = entries[key] ?? Entry()
-            entry.answer = answer
-            entries[key] = entry
-            return entries
-        }
-    }
-    
-    /// The request answers nil when it is worth asking again later.
-    private func ask(key: Key, isEnough: (Answer) -> Bool, joinsRunningRequest: Bool, revision: String, messageId: MessageId, request: Signal<Answer?, NoError>, loaded: @escaping () -> Void) -> Answer? {
-        var answer: Answer?
+        let key = Key(accountPeerId: account.peerId, card: card)
+        var answer: PhnoCardState?
         var newRequestIndex: Int?
         let _ = self.entries.modify { entries in
             var entries = entries
             var entry = entries[key] ?? Entry()
             answer = entry.answer
             newRequestIndex = nil
-            if let answer, isEnough(answer) {
-                return entries
-            }
-            if entry.askedRevisions[messageId] != revision && !(joinsRunningRequest && entry.isLoading) {
-                entry.askedRevisions[messageId] = revision
+            if entry.askedRevisions[message.id] != message.text {
+                entry.askedRevisions[message.id] = message.text
                 entry.requestIndex += 1
                 entry.isLoading = true
                 newRequestIndex = entry.requestIndex
             }
             if entry.isLoading {
-                entry.waiting[messageId] = loaded
+                entry.waiting[message.id] = loaded
             }
             entries[key] = entry
             return entries
         }
         if let newRequestIndex {
-            let _ = (request
+            let _ = (PhnogramEngine.Phno(account: account).cardState(card: card)
+            |> map(Optional.init)
+            |> `catch` { _ -> Signal<PhnoCardState?, NoError> in
+                return .single(nil)
+            }
             |> deliverOnMainQueue).startStandalone(next: { [weak self] answer in
                 self?.finish(key: key, requestIndex: newRequestIndex, answer: answer)
             })
@@ -245,13 +181,24 @@ final class PhnoCardAnswers {
         return answer
     }
     
-    private func finish(key: Key, requestIndex: Int, answer: Answer?) {
+    func set(account: Account, card: PhnoCard, state: PhnoCardState) {
+        let _ = self.entries.modify { entries in
+            var entries = entries
+            var entry = entries[Key(accountPeerId: account.peerId, card: card)] ?? Entry()
+            entry.answer = state
+            entries[Key(accountPeerId: account.peerId, card: card)] = entry
+            return entries
+        }
+    }
+    
+    private func finish(key: Key, requestIndex: Int, answer: PhnoCardState?) {
         var waiting: [() -> Void] = []
         let _ = self.entries.modify { entries in
             waiting = []
             guard var entry = entries[key], entry.requestIndex == requestIndex else {
                 return entries
             }
+            // Nil when it is worth asking again later.
             if let answer {
                 waiting = Array(entry.waiting.values)
                 entry.answer = answer
@@ -269,16 +216,6 @@ final class PhnoCardAnswers {
             loaded()
         }
     }
-    
-    private func request(account: Account, card: PhnoCard) -> Signal<Answer?, NoError> {
-        return PhnogramEngine.Phno(account: account).cardState(card: card)
-        |> map { state -> Answer? in
-            return .card(state)
-        }
-        |> `catch` { _ -> Signal<Answer?, NoError> in
-            return .single(nil)
-        }
-    }
 }
 
 let phnoCardAnswers = PhnoCardAnswers()
@@ -290,12 +227,11 @@ public func phnoCardState(account: Account, message: Message, card: PhnoCard, lo
 }
 
 public extension PhnogramEngine.Phno {
-    /// Orders, payment requests, split payments and events. Products come with their shop: see `catalog`.
     func cardState(card: PhnoCard) -> Signal<PhnoCardState, PhnoError> {
         let state: Signal<PhnoCardState, PhnoError>
         switch card.kind {
         case .product:
-            state = .single(.unavailable)
+            state = self.product(id: card.id) |> map { PhnoCardState.product($0) }
         case .order:
             state = self.order(id: card.id) |> map { PhnoCardState.order($0) }
         case .paymentRequest:

@@ -230,21 +230,39 @@ public extension PhnogramEngine.Phno {
         let account = self.account
         return self.inputUser(sellerId)
         |> mapToSignal { inputUser -> Signal<PhnoCatalog, PhnoError> in
-            return self.request(Api.functions.phno.getCatalog(seller: inputUser))
-            |> mapToSignal { result -> Signal<PhnoCatalog, PhnoError> in
-                switch result {
-                case let .catalog(data):
-                    let catalog = PhnoCatalog(products: data.products.map(PhnoProduct.init(apiProduct:)), paymentMethods: data.paymentMethods)
-                    return account.postbox.transaction { transaction -> PhnoCatalog in
-                        updatePeers(transaction: transaction, accountPeerId: account.peerId, peers: AccumulatedPeers(users: data.users))
-                        return catalog
-                    }
-                    |> castError(PhnoError.self)
-                }
-            }
+            return self.storeCatalog(self.request(Api.functions.phno.getCatalog(seller: inputUser)))
         }
         |> beforeNext { catalog in
-            phnoCardAnswers.set(account: account, sellerId: sellerId, products: catalog.products)
+            for product in catalog.products {
+                phnoCardAnswers.set(account: account, card: PhnoCard(kind: .product, id: product.id), state: .product(product))
+            }
+        }
+    }
+    
+    /// One product with its seller, whom a card in a channel does not name. Hidden and deleted products are PRODUCT_ID_INVALID.
+    func product(id: Int64) -> Signal<PhnoProduct, PhnoError> {
+        return self.storeCatalog(self.request(Api.functions.phno.getProduct(id: id)))
+        |> mapToSignal { catalog -> Signal<PhnoProduct, PhnoError> in
+            guard let product = catalog.products.first else {
+                return .fail(PhnoError(code: "PRODUCT_ID_INVALID"))
+            }
+            return .single(product)
+        }
+    }
+    
+    private func storeCatalog(_ request: Signal<Api.phno.Catalog, PhnoError>) -> Signal<PhnoCatalog, PhnoError> {
+        let account = self.account
+        return request
+        |> mapToSignal { result -> Signal<PhnoCatalog, PhnoError> in
+            switch result {
+            case let .catalog(data):
+                let catalog = PhnoCatalog(products: data.products.map(PhnoProduct.init(apiProduct:)), paymentMethods: data.paymentMethods)
+                return account.postbox.transaction { transaction -> PhnoCatalog in
+                    updatePeers(transaction: transaction, accountPeerId: account.peerId, peers: AccumulatedPeers(users: data.users))
+                    return catalog
+                }
+                |> castError(PhnoError.self)
+            }
         }
     }
     
@@ -290,8 +308,12 @@ public extension PhnogramEngine.Phno {
     }
     
     func deleteProduct(id: Int64) -> Signal<Never, PhnoError> {
+        let account = self.account
         return self.request(Api.functions.phno.deleteProduct(id: id))
         |> ignoreValues
+        |> afterCompleted {
+            phnoCardAnswers.set(account: account, card: PhnoCard(kind: .product, id: id), state: .unavailable)
+        }
     }
     
     func setPaymentMethods(_ methods: [String]) -> Signal<Never, PhnoError> {

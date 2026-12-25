@@ -3452,7 +3452,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
             let progress = urlData.progress
             let forceExternal = urlData.external ?? false
             
-            if strongSelf.phnoOpenCardLink(url: url, message: message) {
+            if strongSelf.phnoOpenCardLink(url: url) {
                 return
             }
             
