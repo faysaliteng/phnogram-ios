@@ -43,25 +43,14 @@ final class PhnoKeptMessages {
     }
 }
 
-/// What an edit does to the timer of a message. The server starts the timer again when a message is let go, but the edit has
-/// only its length: counted from the day of the message it may be over, and the phone would delete the message at once.
-func phnoApplyTimerEdit(accountPeerId: PeerId, previous: Message, updated: StoreMessage) -> StoreMessage {
-    guard previous.id.peerId.namespace == Namespaces.Peer.CloudUser else {
-        return updated
-    }
+/// The timer in the edit is the one that counts: the server gives a message that is let go the time until its new end, and one
+/// that is kept none, with which Postbox forgets when to delete it. Here only the list of kept messages has to follow.
+func phnoTimerEdited(accountPeerId: PeerId, previous: Message, updated: StoreMessage) {
     let hadTimer = previous.attributes.contains(where: { $0 is AutoremoveTimeoutMessageAttribute })
-    let timer = updated.attributes.first(where: { $0 is AutoremoveTimeoutMessageAttribute }) as? AutoremoveTimeoutMessageAttribute
-    guard hadTimer != (timer != nil) else {
-        return updated
+    let hasTimer = updated.attributes.contains(where: { $0 is AutoremoveTimeoutMessageAttribute })
+    if hadTimer != hasTimer {
+        PhnoKeptMessages.shared.timerChanged(accountPeerId: accountPeerId, peerId: previous.id.peerId)
     }
-    PhnoKeptMessages.shared.timerChanged(accountPeerId: accountPeerId, peerId: previous.id.peerId)
-    let now = Int32(CFAbsoluteTimeGetCurrent() + NSTimeIntervalSince1970)
-    guard let timer, let beginTime = timer.countdownBeginTime, autoremoveExpiryTimestamp(countdownBeginTime: beginTime, timeout: timer.timeout) <= now else {
-        return updated
-    }
-    return updated.withUpdatedAttributes(updated.attributes.map { attribute in
-        return attribute is AutoremoveTimeoutMessageAttribute ? AutoremoveTimeoutMessageAttribute(timeout: timer.timeout, countdownBeginTime: now) : attribute
-    })
 }
 
 public extension PhnogramEngine.Phno {

@@ -55,7 +55,7 @@ extension ChatControllerImpl {
     
     /// Which messages were kept, while the chat is open: a kept message looks like any other.
     func phnoKeepListOfKeptMessages() {
-        guard case let .peer(peerId) = self.chatLocation, peerId.namespace == Namespaces.Peer.CloudUser, apiLayer(context: self.context) >= PhnoApiLayer.chatLock else {
+        guard case let .peer(peerId) = self.chatLocation, peerId.namespace == Namespaces.Peer.CloudUser, apiLayer(context: self.context) >= PhnoApiLayer.keptMessages else {
             return
         }
         self.phnoDisposables.add(self.context.engine.phno.refreshKeptMessages(peerId: peerId).startStrict())
@@ -64,7 +64,7 @@ extension ChatControllerImpl {
 
 /// "Keep in chat" for messages that will disappear, "Don't keep" for those that somebody kept.
 func phnoKeepMessagesItem(context: AccountContext, messages: [Message], controllerInteraction: ChatControllerInteraction?) -> ContextMenuItem? {
-    guard let peerId = messages.first?.id.peerId, peerId.namespace == Namespaces.Peer.CloudUser, apiLayer(context: context) >= PhnoApiLayer.chatLock, messages.allSatisfy({ $0.id.namespace == Namespaces.Message.Cloud }) else {
+    guard let peerId = messages.first?.id.peerId, peerId.namespace == Namespaces.Peer.CloudUser, apiLayer(context: context) >= PhnoApiLayer.keptMessages, messages.allSatisfy({ $0.id.namespace == Namespaces.Message.Cloud }) else {
         return nil
     }
     let keptIds = context.engine.phno.keptMessageIds(peerId: peerId)

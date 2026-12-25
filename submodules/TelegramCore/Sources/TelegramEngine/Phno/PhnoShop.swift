@@ -7,8 +7,9 @@ internal import TelegramApi
 /// `phno_api_layer` of the app configuration from which the server has a feature.
 public enum PhnoApiLayer {
     public static let pinDuration: Double = 2
-    /// Kept messages and the chat lock with its reset by email.
-    public static let chatLock: Double = 4
+    public static let keptMessages: Double = 4
+    /// The first server that lets a new device prove its owner by email.
+    public static let chatLock: Double = 6
     public static let shop: Double = 4
     public static let events: Double = 5
     public static let autoLabels: Double = 7
