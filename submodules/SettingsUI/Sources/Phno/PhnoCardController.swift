@@ -28,6 +28,28 @@ public func phnoCardPaymentLink(state: PhnoCardState) -> String? {
     }
 }
 
+/// The title of a card is a link to what the card shows. False for any other link.
+public func phnoOpenCardLink(context: AccountContext, url: String, message: EngineRawMessage?, push: (ViewController) -> Void) -> Bool {
+    guard let card = PhnoCard(url: url) else {
+        return false
+    }
+    phnoOpenCard(context: context, card: card, message: message, push: push)
+    return true
+}
+
+public func phnoOpenCard(context: AccountContext, card: PhnoCard, message: EngineRawMessage?, push: (ViewController) -> Void) {
+    guard card.kind == .product else {
+        push(phnoCardController(context: context, card: card))
+        return
+    }
+    // Only the shop knows its products, so a bare link to one can't be opened.
+    guard let sellerId = message.flatMap({ PhnoCard.sellerId(message: $0) }) else {
+        context.sharedContext.presentGlobalController(phnoErrorAlert(context: context, error: PhnoError(code: "PRODUCT_ID_INVALID")), nil)
+        return
+    }
+    push(phnoShopController(context: context, sellerId: sellerId, productId: card.id))
+}
+
 private struct PhnoCardScreenState: Equatable {
     var card: PhnoCardState?
     var error: PhnoError?

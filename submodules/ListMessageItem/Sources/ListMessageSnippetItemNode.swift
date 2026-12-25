@@ -901,11 +901,11 @@ public final class ListMessageSnippetItemNode: ListMessageNode {
                     }
                 } else {
                     if isPhnogramMeLink(content.url) || !item.interaction.openMessage(message, .link) {
-                        item.interaction.openUrl(currentPrimaryUrl, false, false, nil)
+                        item.interaction.openUrl(currentPrimaryUrl, false, false, message)
                     }
                 }
             } else {
-                item.interaction.openUrl(currentPrimaryUrl, false, false, nil)
+                item.interaction.openUrl(currentPrimaryUrl, false, false, message)
             }
         }
     }
@@ -960,10 +960,10 @@ public final class ListMessageSnippetItemNode: ListMessageNode {
                                     if let webpage = self.currentMedia as? PhnogramMediaWebpage, case let .Loaded(content) = webpage.content, content.instantPage != nil {
                                         item.interaction.openInstantPage(message, nil)
                                     } else {
-                                        item.interaction.openUrl(url, false, false, nil)
+                                        item.interaction.openUrl(url, false, false, message)
                                     }
                                 } else {
-                                    item.interaction.openUrl(url, false, true, nil)
+                                    item.interaction.openUrl(url, false, true, message)
                                 }
                             }
                         case .hold, .doubleTap, .secondaryTap:

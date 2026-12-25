@@ -34,13 +34,16 @@ struct PhnoRow {
     var action: (() -> Void)?
     var textUpdated: ((String) -> Void)?
     var valueUpdated: ((Bool) -> Void)?
+    /// Called when the row comes into view, more than once.
+    var appeared: (() -> Void)?
     
-    init(_ id: String, _ content: Content, action: (() -> Void)? = nil, textUpdated: ((String) -> Void)? = nil, valueUpdated: ((Bool) -> Void)? = nil) {
+    init(_ id: String, _ content: Content, action: (() -> Void)? = nil, textUpdated: ((String) -> Void)? = nil, valueUpdated: ((Bool) -> Void)? = nil, appeared: (() -> Void)? = nil) {
         self.id = id
         self.content = content
         self.action = action
         self.textUpdated = textUpdated
         self.valueUpdated = valueUpdated
+        self.appeared = appeared
     }
 }
 
@@ -105,7 +108,13 @@ func phnoFormController<State>(context: AccountContext, state: Signal<State, NoE
     |> afterDisposed {
         disposable.dispose()
     }
-    return ItemListController(context: context, state: signal)
+    let controller = ItemListController(context: context, state: signal)
+    controller.visibleEntriesUpdated = { entries in
+        for entry in entries {
+            (entry as? PhnoRowEntry)?.row.appeared?()
+        }
+    }
+    return controller
 }
 
 private struct PhnoRowEntry: ItemListNodeEntry {

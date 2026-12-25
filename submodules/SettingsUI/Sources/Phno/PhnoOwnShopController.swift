@@ -31,10 +31,12 @@ private final class PhnoOwnShopScreen {
     private let context: AccountContext
     private let state = PhnoFormState(PhnoOwnShopState())
     private let loadDisposable = MetaDisposable()
-    private let thumbnailsDisposable = MetaDisposable()
     private let methodsDisposable = MetaDisposable()
     private let labelsDisposable = MetaDisposable()
     private weak var viewController: ViewController?
+    private lazy var thumbnails = PhnoThumbnails(context: self.context, loaded: { [weak self] id, image in
+        self?.state.update { $0.thumbnails[id] = image }
+    })
     
     init(context: AccountContext) {
         self.context = context
@@ -49,7 +51,6 @@ private final class PhnoOwnShopScreen {
     
     deinit {
         self.loadDisposable.dispose()
-        self.thumbnailsDisposable.dispose()
         self.methodsDisposable.dispose()
         self.labelsDisposable.dispose()
     }
@@ -69,6 +70,7 @@ private final class PhnoOwnShopScreen {
             guard let self else {
                 return
             }
+            let before = self.state.current.catalog?.products
             self.state.update { state in
                 let methods = catalog.paymentMethods.joined(separator: "\n")
                 // The shop is read again after each saved product; what is being typed here stays.
@@ -79,9 +81,9 @@ private final class PhnoOwnShopScreen {
                 state.catalog = catalog
                 state.error = nil
             }
-            self.thumbnailsDisposable.set(phnoLoadThumbnails(context: context, products: catalog.products, loaded: { [weak self] id, image in
-                self?.state.update { $0.thumbnails[id] = image }
-            }))
+            if let before {
+                self.thumbnails.loadNew(in: catalog.products, before: before)
+            }
         }, error: { [weak self] error in
             self?.state.update { $0.error = error }
         }))
@@ -132,6 +134,8 @@ private final class PhnoOwnShopScreen {
             let id = product.id
             rows.append(PhnoRow("product-\(id)", .disclosure(title: product.title, label: label.joined(separator: " · "), isDetail: true, icon: product.photo.flatMap { state.thumbnails[$0.imageId] }), action: { [weak self] in
                 self?.openEditor(productId: id)
+            }, appeared: { [weak self] in
+                self?.thumbnails.load(product.photo)
             }))
         }
         rows.append(PhnoRow("add", .button(title: strings.PhnoProduct_New, kind: .generic), action: { [weak self] in

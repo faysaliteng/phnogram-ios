@@ -44,7 +44,10 @@ extension ChatControllerImpl {
             phnoAddToCart(context: context, product: product)
             self.present(UndoOverlayController(presentationData: self.presentationData, content: .succeed(text: self.presentationData.strings.PhnoCart_Added(product.title).string, timeout: nil, customUndoText: nil), elevatedLayout: false, action: { _ in return false }), in: .current)
         case .openShop, .openSplit:
-            self.phnoOpen(card: card, message: message)
+            self.chatDisplayNode.dismissInput()
+            phnoOpenCard(context: context, card: card, message: message, push: { controller in
+                self.push(controller)
+            })
         default:
             if let link = state.flatMap({ phnoCardPaymentLink(state: $0) }) {
                 phnoOpenLink(context: context, url: link)
@@ -55,24 +58,9 @@ extension ChatControllerImpl {
     
     /// The title of a card is a link to what the card shows. False for any other link.
     func phnoOpenCardLink(url: String, message: Message?) -> Bool {
-        guard let card = PhnoCard(url: url) else {
-            return false
-        }
-        self.phnoOpen(card: card, message: message)
-        return true
-    }
-    
-    private func phnoOpen(card: PhnoCard, message: Message?) {
-        self.chatDisplayNode.dismissInput()
-        guard card.kind == .product else {
-            self.push(phnoCardController(context: self.context, card: card))
-            return
-        }
-        // Only the shop knows its products, so a bare link to one can't be opened.
-        guard let sellerId = message.flatMap({ PhnoCard.sellerId(message: $0) }) else {
-            self.present(phnoErrorAlert(context: self.context, error: PhnoError(code: "PRODUCT_ID_INVALID")), in: .window(.root))
-            return
-        }
-        self.push(phnoShopController(context: self.context, sellerId: sellerId, productId: card.id))
+        return SettingsUI.phnoOpenCardLink(context: self.context, url: url, message: message, push: { controller in
+            self.chatDisplayNode.dismissInput()
+            self.push(controller)
+        })
     }
 }

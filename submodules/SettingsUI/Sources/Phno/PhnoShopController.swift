@@ -31,6 +31,9 @@ private final class PhnoShopScreens {
     private let state: PhnoFormState<PhnoShopState>
     private let disposables = DisposableSet()
     private let sendDisposable = MetaDisposable()
+    private lazy var thumbnails = PhnoThumbnails(context: self.context, loaded: { [weak self] id, image in
+        self?.state.update { $0.thumbnails[id] = image }
+    })
     
     init(context: AccountContext, sellerId: EnginePeer.Id) {
         self.context = context
@@ -49,9 +52,6 @@ private final class PhnoShopScreens {
             if self.apply(catalog: catalog) {
                 self.context.sharedContext.presentGlobalController(phnoErrorAlert(context: self.context, error: PhnoError(code: "PRICE_CHANGED")), nil)
             }
-            self.disposables.add(phnoLoadThumbnails(context: self.context, products: catalog.products, loaded: { [weak self] id, image in
-                self?.state.update { $0.thumbnails[id] = image }
-            }))
         }, error: { [weak self] error in
             self?.state.update { $0.error = error }
         }))
@@ -162,6 +162,8 @@ private final class PhnoShopScreens {
         let id = product.id
         return PhnoRow("\(prefix)-\(id)", .disclosure(title: product.title, label: label, isDetail: true, icon: product.photo.flatMap { state.thumbnails[$0.imageId] }), action: { [weak self] in
             self?.openProduct(id: id)
+        }, appeared: { [weak self] in
+            self?.thumbnails.load(product.photo)
         })
     }
     
@@ -342,16 +344,42 @@ func phnoProductsByCollection(_ products: [PhnoProduct]) -> [(collection: String
     return result
 }
 
-// shortcut: loads the small photo of every product at once; load them as rows appear if shops grow to hundreds of photos
-func phnoLoadThumbnails(context: AccountContext, products: [PhnoProduct], loaded: @escaping (EngineMedia.Id, UIImage) -> Void) -> Disposable {
-    let disposables = DisposableSet()
-    for photo in products.compactMap({ $0.photo }) {
-        disposables.add((phnoThumbnailImage(context: context, photo: photo)
-        |> deliverOnMainQueue).start(next: { image in
+/// Loads the small photo of a product once, when its row comes into view. For the main queue only.
+final class PhnoThumbnails {
+    private let context: AccountContext
+    private let loaded: (EngineMedia.Id, UIImage) -> Void
+    private var requests: [EngineMedia.Id: Disposable] = [:]
+    
+    init(context: AccountContext, loaded: @escaping (EngineMedia.Id, UIImage) -> Void) {
+        self.context = context
+        self.loaded = loaded
+    }
+    
+    deinit {
+        for request in self.requests.values {
+            request.dispose()
+        }
+    }
+    
+    func load(_ photo: PhnogramMediaImage?) {
+        guard let photo, self.requests[photo.imageId] == nil else {
+            return
+        }
+        let request = MetaDisposable()
+        self.requests[photo.imageId] = request
+        request.set((phnoThumbnailImage(context: self.context, photo: photo)
+        |> deliverOnMainQueue).start(next: { [weak self] image in
             if let image {
-                loaded(photo.imageId, image)
+                self?.loaded(photo.imageId, image)
             }
         }))
     }
-    return disposables
+    
+    /// After the shop was read again: the rows in view may show new photos without coming into view again.
+    func loadNew(in products: [PhnoProduct], before: [PhnoProduct]) {
+        let known = Set(before.compactMap { $0.photo?.imageId })
+        for photo in products.compactMap({ $0.photo }) where !known.contains(photo.imageId) {
+            self.load(photo)
+        }
+    }
 }
