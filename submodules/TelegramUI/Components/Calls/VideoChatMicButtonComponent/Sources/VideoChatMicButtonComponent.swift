@@ -220,6 +220,7 @@ public final class VideoChatMicButtonComponent: Component {
     let call: VideoChatCall?
     let strings: PresentationStrings
     let content: Content
+    let connectingTitle: String?
     let isCollapsed: Bool
     let isCompact: Bool
     let customIconScale: CGFloat?
@@ -231,6 +232,7 @@ public final class VideoChatMicButtonComponent: Component {
         call: VideoChatCall?,
         strings: PresentationStrings,
         content: Content,
+        connectingTitle: String? = nil,
         isCollapsed: Bool,
         isCompact: Bool,
         customIconScale: CGFloat? = nil,
@@ -241,6 +243,7 @@ public final class VideoChatMicButtonComponent: Component {
         self.call = call
         self.strings = strings
         self.content = content
+        self.connectingTitle = connectingTitle
         self.isCollapsed = isCollapsed
         self.isCompact = isCompact
         self.customIconScale = customIconScale
@@ -254,6 +257,9 @@ public final class VideoChatMicButtonComponent: Component {
             return false
         }
         if lhs.content != rhs.content {
+            return false
+        }
+        if lhs.connectingTitle != rhs.connectingTitle {
             return false
         }
         if lhs.isCollapsed != rhs.isCollapsed {
@@ -388,7 +394,7 @@ public final class VideoChatMicButtonComponent: Component {
             var isEnabled = true
             switch component.content {
             case .connecting:
-                titleText = component.strings.VoiceChat_Connecting
+                titleText = component.connectingTitle ?? component.strings.VoiceChat_Connecting
                 isEnabled = false
             case let .muted(forced):
                 if forced {

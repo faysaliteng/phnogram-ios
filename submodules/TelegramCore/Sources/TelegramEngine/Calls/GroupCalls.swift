@@ -614,6 +614,9 @@ func _internal_getGroupCallParticipants(account: Account, reference: InternalGro
 
 public enum JoinGroupCallError {
     case generic
+    /// The host has a waiting room and has not decided yet.
+    case waitingForHost
+    case declinedByHost
     case anonymousNotAllowed
     case tooManyParticipants
     case invalidJoinAsPeer
@@ -706,6 +709,10 @@ func _internal_joinGroupCall(account: Account, peerId: PeerId?, joinAs: PeerId?,
                     return .fail(.error(.anonymousNotAllowed))
                 } else if error.errorDescription == "GROUPCALL_PARTICIPANTS_TOO_MUCH" {
                     return .fail(.error(.tooManyParticipants))
+                } else if error.errorDescription == "GROUPCALL_JOIN_WAITING" {
+                    return .fail(.error(.waitingForHost))
+                } else if error.errorDescription == "GROUPCALL_JOIN_DECLINED" {
+                    return .fail(.error(.declinedByHost))
                 } else if error.errorDescription == "JOIN_AS_PEER_INVALID" {
                     if let peerId {
                         let _ = (account.postbox.transaction { transaction -> Void in

@@ -1587,6 +1587,7 @@ public protocol SharedAccountContext: AnyObject {
     func makeStorySelectionController(context: AccountContext, peerId: EnginePeer.Id, excludeIds: [Int32], completion: @escaping ([EngineStoryItem]) -> Void) -> ViewController
     func makeArchiveSettingsController(context: AccountContext) -> ViewController
     func makePhnoHiddenAdminsController(context: AccountContext, peerId: EnginePeer.Id) -> ViewController
+    func makePhnoCallWaitingController(context: AccountContext, callId: Int64, accessHash: Int64) -> ViewController
     func phnoToggleChatLock(context: AccountContext, peerId: EnginePeer.Id, push: @escaping (ViewController) -> Void)
     func makeFilterSettingsController(context: AccountContext, modal: Bool, scrollToTags: Bool, dismissed: (() -> Void)?) -> ViewController
     func makeBusinessSetupScreen(context: AccountContext) -> ViewController

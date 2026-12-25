@@ -3259,6 +3259,10 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         return phnoHiddenAdminsController(context: context, peerId: peerId)
     }
     
+    public func makePhnoCallWaitingController(context: AccountContext, callId: Int64, accessHash: Int64) -> ViewController {
+        return phnoCallWaitingController(context: context, callId: callId, accessHash: accessHash)
+    }
+    
     public func phnoToggleChatLock(context: AccountContext, peerId: EnginePeer.Id, push: @escaping (ViewController) -> Void) {
         SettingsUI.phnoToggleChatLock(context: context, peerId: peerId, push: push)
     }

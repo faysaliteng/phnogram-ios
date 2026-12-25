@@ -87,6 +87,10 @@ public func phnoErrorText(_ error: PhnoError, strings: PresentationStrings) -> S
         return strings.PhnoSticker_EmojiInvalid
     case "STICKERSET_INVALID":
         return strings.PhnoSticker_PackGone
+    case "GROUPCALL_ADMIN_REQUIRED":
+        return strings.PhnoError_AdminNeeded
+    case "GROUPCALL_INVALID":
+        return strings.PhnoCall_Ended
     case "URL_INVALID":
         return strings.PhnoProduct_LinkInvalid
     default:

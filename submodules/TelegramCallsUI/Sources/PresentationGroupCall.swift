@@ -764,6 +764,7 @@ public final class PresentationGroupCallImpl: PresentationGroupCall {
     private let joinDisposable = MetaDisposable()
     private let screencastJoinDisposable = MetaDisposable()
     private let requestDisposable = MetaDisposable()
+    private let waitingForHostDisposable = MetaDisposable()
     private let startDisposable = MetaDisposable()
     private var groupCallParticipantUpdatesDisposable: Disposable?
     
@@ -1293,6 +1294,7 @@ public final class PresentationGroupCallImpl: PresentationGroupCall {
         self.joinDisposable.dispose()
         self.screencastJoinDisposable.dispose()
         self.requestDisposable.dispose()
+        self.waitingForHostDisposable.dispose()
         self.startDisposable.dispose()
         self.groupCallParticipantUpdatesDisposable?.dispose()
         self.leaveDisposable.dispose()
@@ -2174,7 +2176,12 @@ public final class PresentationGroupCallImpl: PresentationGroupCall {
                     guard let self else {
                         return
                     }
-                    if case .anonymousNotAllowed = error {
+                    if case .waitingForHost = error {
+                        self.waitForHost(reference: reference)
+                        return
+                    } else if case .declinedByHost = error {
+                        self.presentWaitingResult(text: self.accountContext.sharedContext.currentPresentationData.with { $0 }.strings.PhnoCall_Declined)
+                    } else if case .anonymousNotAllowed = error {
                         let presentationData = self.accountContext.sharedContext.currentPresentationData.with { $0 }
                         self.accountContext.sharedContext.mainWindow?.present(textAlertController(context: self.accountContext, title: nil, text: self.isChannel ? presentationData.strings.LiveStream_AnonymousDisabledAlertText : presentationData.strings.VoiceChat_AnonymousDisabledAlertText, actions: [
                             TextAlertAction(type: .genericAction, title: presentationData.strings.Common_OK, action: {})
@@ -2979,11 +2986,51 @@ public final class PresentationGroupCallImpl: PresentationGroupCall {
         self.beginTone(tone: .custom(name: name, loopCount: 1))
     }
     
+    /// Asks until the host decides. The call stays as it is, so leaving it is how a person stops waiting.
+    private func waitForHost(reference: InternalGroupCallReference) {
+        guard !self.leaving && !self.markedAsCanBeRemoved else {
+            return
+        }
+        self.stateValue.isWaitingForHost = true
+        self.waitingForHostDisposable.set((self.accountContext.engine.phno.callAdmission(reference: reference)
+        |> deliverOnMainQueue).start(next: { [weak self] admission in
+            guard let self, !self.leaving && !self.markedAsCanBeRemoved else {
+                return
+            }
+            let strings = self.accountContext.sharedContext.currentPresentationData.with { $0 }.strings
+            switch admission {
+            case .admitted:
+                self.requestCall(movingFromBroadcastToRtc: false)
+                return
+            case .declined:
+                self.presentWaitingResult(text: strings.PhnoCall_Declined)
+            case .expired:
+                self.presentWaitingResult(text: strings.PhnoCall_WaitExpired)
+            case .callEnded:
+                self.presentWaitingResult(text: strings.PhnoCall_Ended)
+            }
+            self.markAsCanBeRemoved()
+        }))
+    }
+    
+    private func stopWaitingForHost() {
+        self.waitingForHostDisposable.set(nil)
+        self.stateValue.isWaitingForHost = false
+    }
+    
+    private func presentWaitingResult(text: String) {
+        let strings = self.accountContext.sharedContext.currentPresentationData.with { $0 }.strings
+        self.accountContext.sharedContext.mainWindow?.present(textAlertController(context: self.accountContext, title: nil, text: text, actions: [
+            TextAlertAction(type: .genericAction, title: strings.Common_OK, action: {})
+        ]), on: .root, blockInteraction: false, completion: {})
+    }
+    
     private func markAsCanBeRemoved() {
         if self.markedAsCanBeRemoved {
             return
         }
         self.markedAsCanBeRemoved = true
+        self.stopWaitingForHost()
 
         self.genericCallContext?.stop(account: self.account, reportCallId: nil, debugLog: self.debugLog)
         self.screencastIPCContext?.disableScreencast(account: self.account)
@@ -3073,6 +3120,7 @@ public final class PresentationGroupCallImpl: PresentationGroupCall {
     
     public func leave(terminateIfPossible: Bool) -> Signal<Bool, NoError> {
         self.leaving = true
+        self.stopWaitingForHost()
         if let callInfo = self.internalState.callInfo {
             if terminateIfPossible {
                 self.leaveDisposable.set((self.accountContext.engine.calls.stopGroupCall(peerId: self.peerId, callId: callInfo.id, accessHash: callInfo.accessHash)
@@ -3730,6 +3778,7 @@ public final class PresentationGroupCallImpl: PresentationGroupCall {
     }
     
     private func requestCall(movingFromBroadcastToRtc: Bool) {
+        self.stopWaitingForHost()
         if !self.didInitializeConnectionMode || self.currentConnectionMode != .none {
             self.didInitializeConnectionMode = true
             self.currentConnectionMode = .none

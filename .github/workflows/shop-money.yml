@@ -1,6 +1,6 @@
-name: Shop amounts and chat lock
+name: Shop amounts, chat lock and waiting room
 
-# Checks on a Mac how prices are written, read and split, and the steps of the chat lock.
+# Checks on a Mac how prices are written, read and split, the steps of the chat lock, and what ends the wait for a host.
 on:
   workflow_dispatch:
   push:
@@ -10,6 +10,8 @@ on:
       - submodules/TelegramCore/Sources/TelegramEngine/Phno/PhnoMoney.swift
       - phnogram/chat_lock_test.swift
       - submodules/TelegramCore/Sources/TelegramEngine/Phno/PhnoChatLockRules.swift
+      - phnogram/call_admission_test.swift
+      - submodules/TelegramCore/Sources/TelegramEngine/Phno/PhnoCallAdmission.swift
 
 permissions:
   contents: read
@@ -31,3 +33,6 @@ jobs:
           swiftc -parse-as-library phnogram/chat_lock_test.swift \
             submodules/TelegramCore/Sources/TelegramEngine/Phno/PhnoChatLockRules.swift -o "$RUNNER_TEMP/lock"
           "$RUNNER_TEMP/lock"
+          swiftc -parse-as-library phnogram/call_admission_test.swift \
+            submodules/TelegramCore/Sources/TelegramEngine/Phno/PhnoCallAdmission.swift -o "$RUNNER_TEMP/admission"
+          "$RUNNER_TEMP/admission"

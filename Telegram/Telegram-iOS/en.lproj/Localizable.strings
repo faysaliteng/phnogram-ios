@@ -17670,3 +17670,14 @@ Error: %8$@";
 "PhnoSticker.SendPack" = "Send sticker pack";
 "PhnoSticker.NoPacks" = "You have no sticker packs yet.";
 "PhnoSticker.PackGone" = "This sticker pack is no longer available.";
+
+"PhnoCall.Waiting" = "Waiting for the host to let you in.";
+"PhnoCall.Declined" = "The host didn't let you in.";
+"PhnoCall.WaitExpired" = "Nobody let you in. Try joining again.";
+"PhnoCall.Ended" = "This call has ended.";
+"PhnoCall.WaitingRoom" = "Waiting room";
+"PhnoCall.WaitingRoomHint" = "People who join by link wait until a host lets them in.";
+"PhnoCall.JoinRequests" = "Waiting to join";
+"PhnoCall.NoJoinRequests" = "Nobody is waiting.";
+"PhnoCall.Admit" = "Let in";
+"PhnoCall.Decline" = "Decline";

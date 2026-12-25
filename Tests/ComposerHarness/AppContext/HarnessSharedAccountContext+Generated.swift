@@ -222,6 +222,9 @@ extension HarnessSharedAccountContext {
     public func makePhnoHiddenAdminsController(context: AccountContext, peerId: EnginePeer.Id) -> ViewController {
         fatalError("harness: SharedAccountContext.makePhnoHiddenAdminsController is not provided")
     }
+    public func makePhnoCallWaitingController(context: AccountContext, callId: Int64, accessHash: Int64) -> ViewController {
+        fatalError("harness: SharedAccountContext.makePhnoCallWaitingController is not provided")
+    }
     public func phnoToggleChatLock(context: AccountContext, peerId: EnginePeer.Id, push: @escaping (ViewController) -> Void) {
         fatalError("harness: SharedAccountContext.phnoToggleChatLock is not provided")
     }

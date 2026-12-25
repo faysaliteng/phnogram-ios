@@ -272,6 +272,21 @@ extension VideoChatScreenComponent.View {
             }
         }
     
+        let phnoApiLayer = currentCall.accountContext.currentAppConfiguration.with({ $0 }).data?["phno_api_layer"] as? Double ?? 0.0
+        if canManageCall, phnoApiLayer >= PhnoApiLayer.callWaitingRoom, case let .group(groupCall) = currentCall, case let .id(callId, accessHash)? = groupCall.currentReference {
+            items.append(.action(ContextMenuActionItem(text: environment.strings.PhnoCall_WaitingRoom, icon: { theme -> UIImage? in
+                return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Groups"), color: theme.actionSheet.primaryTextColor)
+            }, action: { [weak self] _, f in
+                f(.default)
+                
+                guard let self, let currentCall = self.currentCall else {
+                    return
+                }
+                let context = currentCall.accountContext
+                self.environment?.controller()?.push(context.sharedContext.makePhnoCallWaitingController(context: context, callId: callId, accessHash: accessHash))
+            })))
+        }
+        
         if let inviteLinks = self.inviteLinks {
             items.append(.action(ContextMenuActionItem(text: environment.strings.VoiceChat_Share, icon: { theme in
                 return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Link"), color: theme.actionSheet.primaryTextColor)

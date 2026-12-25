@@ -2419,7 +2419,9 @@ final class VideoChatScreenComponent: Component {
             
             var idleTitleStatusText: [AnimatedTextComponent.Item] = []
             if let callState = self.callState {
-                if callState.networkState == .connected, let members = self.members {
+                if callState.isWaitingForHost {
+                    idleTitleStatusText.append(AnimatedTextComponent.Item(id: AnyHashable(7), isUnbreakable: false, content: .text(environment.strings.PhnoCall_Waiting)))
+                } else if callState.networkState == .connected, let members = self.members {
                     let totalCount = max(1, members.totalCount)
                     idleTitleStatusText.append(AnimatedTextComponent.Item(id: AnyHashable(0), isUnbreakable: false, content: .number(totalCount, minDigits: 0)))
                     idleTitleStatusText.append(AnimatedTextComponent.Item(id: AnyHashable(1), isUnbreakable: false, content: .text(environment.strings.VoiceChat_SubtitleParticipants(Int32(totalCount)))))
@@ -3186,6 +3188,7 @@ final class VideoChatScreenComponent: Component {
                     call: call,
                     strings: environment.strings,
                     content: micButtonContent,
+                    connectingTitle: self.callState?.isWaitingForHost == true ? environment.strings.Call_StatusWaiting : nil,
                     isCollapsed: areButtonsActuallyCollapsed || buttonsOnTheSide,
                     isCompact: true,
                     updateUnmutedStateIsPushToTalk: { [weak self] unmutedStateIsPushToTalk in

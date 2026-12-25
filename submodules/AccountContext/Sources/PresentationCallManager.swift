@@ -241,6 +241,8 @@ public struct PresentationGroupCallState: Equatable {
     public var isMyVideoActive: Bool
     public var isUnifiedStream: Bool
     public var defaultSendAs: EnginePeer.Id?
+    /// The call has a waiting room, and the host has not let this person in yet.
+    public var isWaitingForHost: Bool = false
     
     public init(
         myPeerId: EnginePeer.Id,

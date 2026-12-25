@@ -17,6 +17,8 @@ public enum PhnoApiLayer {
     public static let loginCode: Double = 11
     public static let stickers: Double = 11
     public static let messageRequests: Double = 12
+    /// The waiting room of group calls and call links.
+    public static let callWaitingRoom: Double = 13
     /// Offer campaigns and the quick buttons of a business.
     public static let business: Double = 15
     public static let adminHiding: Double = 16
