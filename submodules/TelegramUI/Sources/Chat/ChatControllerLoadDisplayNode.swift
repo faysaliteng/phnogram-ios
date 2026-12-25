@@ -4145,7 +4145,19 @@ extension ChatControllerImpl {
                 guard let self else {
                     return
                 }
-                let _ = self.context.engine.peers.updatePeerSendAsPeer(peerId: peerId, sendAs: peer.id).startStandalone()
+                let select: () -> Void = { [weak self] in
+                    let _ = self?.context.engine.peers.updatePeerSendAsPeer(peerId: peerId, sendAs: peer.id).startStandalone()
+                }
+                // A hidden admin who writes under their own name shows the members who they are.
+                guard let channel = self.presentationInterfaceState.renderedPeer?.chatMainPeer as? PhnogramChannel, channel.hasPermission(.canBeAnonymous), peer.id == self.context.account.peerId, peer.id != myPeerId else {
+                    select()
+                    return
+                }
+                let strings = self.presentationData.strings
+                self.present(textAlertController(context: self.context, title: strings.PhnoSendAsSelf_Title, text: strings.PhnoSendAsSelf_Text, actions: [
+                    TextAlertAction(type: .genericAction, title: strings.Common_Cancel, action: {}),
+                    TextAlertAction(type: .defaultAction, title: strings.PhnoSendAsSelf_Confirm, action: select)
+                ]), in: .window(.root))
             }, presentToast: { [weak self] peer in
                 if let strongSelf = self {
                     HapticFeedback().impact()

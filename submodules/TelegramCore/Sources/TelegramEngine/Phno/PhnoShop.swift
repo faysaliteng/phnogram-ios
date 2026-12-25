@@ -14,6 +14,9 @@ public enum PhnoApiLayer {
     public static let events: Double = 5
     public static let autoLabels: Double = 7
     public static let splitPayments: Double = 9
+    public static let loginCode: Double = 11
+    public static let messageRequests: Double = 12
+    public static let adminHiding: Double = 16
 }
 
 public struct PhnoProduct: Equatable {

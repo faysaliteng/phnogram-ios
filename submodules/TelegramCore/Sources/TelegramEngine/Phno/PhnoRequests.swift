@@ -61,6 +61,10 @@ extension PhnogramEngine.Phno {
         return self.input(peerId, convert: { apiInputUser($0) })
     }
     
+    func inputChannel(_ peerId: PeerId) -> Signal<Api.InputChannel, PhnoError> {
+        return self.input(peerId, convert: { apiInputChannel($0) })
+    }
+    
     private func input<T>(_ peerId: PeerId, convert: @escaping (Peer) -> T?) -> Signal<T, PhnoError> {
         return self.account.postbox.transaction { transaction -> T? in
             return transaction.getPeer(peerId).flatMap(convert)

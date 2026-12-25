@@ -32,6 +32,7 @@ private final class RecentSessionsControllerArguments {
     let terminateAllWebSessions: () -> Void
 
     let addDevice: () -> Void
+    let phnoLinkByCode: () -> Void
     
     let openOtherAppsUrl: () -> Void
     let setupAuthorizationTTL: () -> Void
@@ -39,7 +40,7 @@ private final class RecentSessionsControllerArguments {
     let openDesktopLink: () -> Void
     let openWebLink: () -> Void
     
-    init(context: AccountContext, setSessionIdWithRevealedOptions: @escaping (Int64?, Int64?) -> Void, removeSession: @escaping (Int64) -> Void, terminateOtherSessions: @escaping () -> Void, openSession: @escaping (RecentAccountSession) -> Void, openConnectedBotSession: @escaping (PhnogramAccountConnectedBot) -> Void, openWebSession: @escaping (WebAuthorization, EnginePeer?) -> Void, removeWebSession: @escaping (Int64) -> Void, terminateAllWebSessions: @escaping () -> Void, addDevice: @escaping () -> Void, openOtherAppsUrl: @escaping () -> Void, setupAuthorizationTTL: @escaping () -> Void, openDesktopLink: @escaping () -> Void, openWebLink: @escaping () -> Void) {
+    init(context: AccountContext, setSessionIdWithRevealedOptions: @escaping (Int64?, Int64?) -> Void, removeSession: @escaping (Int64) -> Void, terminateOtherSessions: @escaping () -> Void, openSession: @escaping (RecentAccountSession) -> Void, openConnectedBotSession: @escaping (PhnogramAccountConnectedBot) -> Void, openWebSession: @escaping (WebAuthorization, EnginePeer?) -> Void, removeWebSession: @escaping (Int64) -> Void, terminateAllWebSessions: @escaping () -> Void, addDevice: @escaping () -> Void, phnoLinkByCode: @escaping () -> Void, openOtherAppsUrl: @escaping () -> Void, setupAuthorizationTTL: @escaping () -> Void, openDesktopLink: @escaping () -> Void, openWebLink: @escaping () -> Void) {
         self.context = context
         self.setSessionIdWithRevealedOptions = setSessionIdWithRevealedOptions
         self.removeSession = removeSession
@@ -53,6 +54,7 @@ private final class RecentSessionsControllerArguments {
         self.terminateAllWebSessions = terminateAllWebSessions
         
         self.addDevice = addDevice
+        self.phnoLinkByCode = phnoLinkByCode
         
         self.openOtherAppsUrl = openOtherAppsUrl
         
@@ -380,7 +382,7 @@ private enum RecentSessionsEntry: ItemListNodeEntry {
             }, tag: RecentSessionsEntryTag.terminateOtherSessions)
         case let .currentAddDevice(_, text):
             return ItemListPeerActionItem(presentationData: presentationData, systemStyle: .glass, icon: PresentationResourcesItemList.addDeviceIcon(presentationData.theme), title: text, sectionId: self.section, height: .generic, color: .accent, editing: false, action: {
-                arguments.addDevice()
+                arguments.phnoLinkByCode()
             })
         case let .currentSessionInfo(_, text):
             return ItemListTextItem(presentationData: presentationData, text: .markdown(text), sectionId: self.section, linkAction: { action in
@@ -509,7 +511,7 @@ private struct RecentSessionsControllerState: Equatable {
     }
 }
 
-private func recentSessionsControllerEntries(presentationData: PresentationData, state: RecentSessionsControllerState, sessionsState: ActiveSessionsContextState, connectedBot: PhnogramAccountConnectedBot?, connectedBotPeer: EnginePeer?, enableQRLogin: Bool) -> [RecentSessionsEntry] {
+private func recentSessionsControllerEntries(presentationData: PresentationData, state: RecentSessionsControllerState, sessionsState: ActiveSessionsContextState, connectedBot: PhnogramAccountConnectedBot?, connectedBotPeer: EnginePeer?, enableQRLogin: Bool, canLinkByCode: Bool) -> [RecentSessionsEntry] {
     var entries: [RecentSessionsEntry] = []
     
     entries.append(.header(SortIndex(section: 0, item: 0), presentationData.strings.AuthSessions_HeaderInfo))
@@ -521,6 +523,11 @@ private func recentSessionsControllerEntries(presentationData: PresentationData,
         if let index = sessionsState.sessions.firstIndex(where: { $0.hash == 0 }) {
             existingSessionIds.insert(sessionsState.sessions[index].hash)
             entries.append(.currentSession(SortIndex(section: 1, item: currentSessionItemIndex), presentationData.strings, presentationData.dateTimeFormat, sessionsState.sessions[index]))
+            currentSessionItemIndex += 1
+        }
+        
+        if canLinkByCode {
+            entries.append(.currentAddDevice(SortIndex(section: 1, item: currentSessionItemIndex), presentationData.strings.PhnoLinkDevice_Title))
             currentSessionItemIndex += 1
         }
         
@@ -902,6 +909,8 @@ public func recentSessionsController(context: AccountContext, activeSessionsCont
             }
             pushControllerImpl?(QrCodeScanScreen(context: context, subject: .authTransfer(activeSessionsContext: activeSessionsContext)))
         })
+    }, phnoLinkByCode: {
+        pushControllerImpl?(phnoLinkDeviceController(context: context, activeSessionsContext: activeSessionsContext))
     }, openOtherAppsUrl: {
         context.sharedContext.openExternalUrl(context: context, urlContext: .generic, url: "https://phnogram.com/apps", forceExternal: true, presentationData: context.sharedContext.currentPresentationData.with { $0 }, navigationController: nil, dismissInput: {})
     }, setupAuthorizationTTL: {
@@ -1021,7 +1030,7 @@ public func recentSessionsController(context: AccountContext, activeSessionsCont
             case (.websites, let websites, let peers):
                 entries = recentSessionsControllerEntries(presentationData: presentationData, state: state, websites: websites, peers: peers)
             default:
-                entries = recentSessionsControllerEntries(presentationData: presentationData, state: state, sessionsState: sessionsState, connectedBot: connectedBotAndPeer.0, connectedBotPeer: connectedBotAndPeer.1, enableQRLogin: enableQRLogin)
+                entries = recentSessionsControllerEntries(presentationData: presentationData, state: state, sessionsState: sessionsState, connectedBot: connectedBotAndPeer.0, connectedBotPeer: connectedBotAndPeer.1, enableQRLogin: enableQRLogin, canLinkByCode: phnoApiLayer(context: context) >= PhnoApiLayer.loginCode)
         }
         
         let previousMode = previousMode.swap(mode)

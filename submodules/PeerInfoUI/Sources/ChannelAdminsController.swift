@@ -19,6 +19,7 @@ private final class ChannelAdminsControllerArguments {
     let context: AccountContext
     
     let openRecentActions: () -> Void
+    let openHiddenAdmins: () -> Void
     let setPeerIdWithRevealedOptions: (EnginePeer.Id?, EnginePeer.Id?) -> Void
     let removeAdmin: (EnginePeer.Id) -> Void
     let addAdmin: () -> Void
@@ -26,9 +27,10 @@ private final class ChannelAdminsControllerArguments {
     let updateAntiSpamEnabled: (Bool) -> Void
     let updateSignaturesAndProfilesEnabled: (Bool, Bool) -> Void
     
-    init(context: AccountContext, openRecentActions: @escaping () -> Void, setPeerIdWithRevealedOptions: @escaping (EnginePeer.Id?, EnginePeer.Id?) -> Void, removeAdmin: @escaping (EnginePeer.Id) -> Void, addAdmin: @escaping () -> Void, openAdmin: @escaping (ChannelParticipant) -> Void, updateAntiSpamEnabled: @escaping (Bool) -> Void, updateSignaturesAndProfilesEnabled: @escaping (Bool, Bool) -> Void) {
+    init(context: AccountContext, openRecentActions: @escaping () -> Void, openHiddenAdmins: @escaping () -> Void, setPeerIdWithRevealedOptions: @escaping (EnginePeer.Id?, EnginePeer.Id?) -> Void, removeAdmin: @escaping (EnginePeer.Id) -> Void, addAdmin: @escaping () -> Void, openAdmin: @escaping (ChannelParticipant) -> Void, updateAntiSpamEnabled: @escaping (Bool) -> Void, updateSignaturesAndProfilesEnabled: @escaping (Bool, Bool) -> Void) {
         self.context = context
         self.openRecentActions = openRecentActions
+        self.openHiddenAdmins = openHiddenAdmins
         self.setPeerIdWithRevealedOptions = setPeerIdWithRevealedOptions
         self.removeAdmin = removeAdmin
         self.addAdmin = addAdmin
@@ -53,6 +55,7 @@ private enum ChannelAdminsSection: Int32 {
     case administration
     case admins
     case signMessages
+    case hiddenAdmins
 }
 
 private enum ChannelAdminsEntryStableId: Hashable {
@@ -74,6 +77,8 @@ private enum ChannelAdminsEntry: ItemListNodeEntry {
     case showAuthorProfiles(PresentationTheme, String, Bool, Bool)
     case signMessagesInfo(PresentationTheme, String)
     
+    case phnoHiddenAdmins(String)
+    
     var section: ItemListSectionId {
         switch self {
         case .recentActions, .antiSpam, .antiSpamInfo:
@@ -82,6 +87,8 @@ private enum ChannelAdminsEntry: ItemListNodeEntry {
             return ChannelAdminsSection.admins.rawValue
         case .signMessages, .showAuthorProfiles, .signMessagesInfo:
             return ChannelAdminsSection.signMessages.rawValue
+        case .phnoHiddenAdmins:
+            return ChannelAdminsSection.hiddenAdmins.rawValue
         }
     }
     
@@ -107,6 +114,8 @@ private enum ChannelAdminsEntry: ItemListNodeEntry {
             return .index(7)
         case .signMessagesInfo:
             return .index(9)
+        case .phnoHiddenAdmins:
+            return .index(10)
         }
     }
     
@@ -196,6 +205,12 @@ private enum ChannelAdminsEntry: ItemListNodeEntry {
                 } else {
                     return false
                 }
+            case let .phnoHiddenAdmins(text):
+                if case .phnoHiddenAdmins(text) = rhs {
+                    return true
+                } else {
+                    return false
+                }
             case let .signMessagesInfo(lhsTheme, lhsText):
                 if case let .signMessagesInfo(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
                     return true
@@ -268,6 +283,12 @@ private enum ChannelAdminsEntry: ItemListNodeEntry {
                         return true
                 }
             case .signMessagesInfo:
+                if case .phnoHiddenAdmins = rhs {
+                    return true
+                } else {
+                    return false
+                }
+            case .phnoHiddenAdmins:
                 return false
         }
     }
@@ -278,6 +299,10 @@ private enum ChannelAdminsEntry: ItemListNodeEntry {
             case let .recentActions(_, text):
                 return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, icon: PresentationResourcesSettings.recentActions, title: text, label: "", sectionId: self.section, style: .blocks, action: {
                     arguments.openRecentActions()
+                })
+            case let .phnoHiddenAdmins(text):
+                return ItemListDisclosureItem(presentationData: presentationData, systemStyle: .glass, title: text, label: "", sectionId: self.section, style: .blocks, action: {
+                    arguments.openHiddenAdmins()
                 })
             case let .antiSpam(_, text, value):
                 return ItemListSwitchItem(presentationData: presentationData, systemStyle: .glass, icon: PresentationResourcesSettings.antiSpam, title: text, value: value, sectionId: self.section, style: .blocks, updated: { value in
@@ -422,7 +447,7 @@ private struct ChannelAdminsControllerState: Equatable {
     }
 }
 
-private func channelAdminsControllerEntries(presentationData: PresentationData, accountPeerId: EnginePeer.Id, peer: EnginePeer?, state: ChannelAdminsControllerState, participants: [RenderedChannelParticipant]?, antiSpamAvailable: Bool, antiSpamEnabled: Bool, signMessagesEnabled: Bool, showAuthorProfilesEnabled: Bool) -> [ChannelAdminsEntry] {
+private func channelAdminsControllerEntries(presentationData: PresentationData, accountPeerId: EnginePeer.Id, peer: EnginePeer?, state: ChannelAdminsControllerState, participants: [RenderedChannelParticipant]?, antiSpamAvailable: Bool, antiSpamEnabled: Bool, signMessagesEnabled: Bool, showAuthorProfilesEnabled: Bool, canHideAdmins: Bool) -> [ChannelAdminsEntry] {
     if participants == nil || participants?.count == nil {
         return []
     }
@@ -582,6 +607,10 @@ private func channelAdminsControllerEntries(presentationData: PresentationData, 
                     entries.append(.showAuthorProfiles(presentationData.theme, presentationData.strings.Channel_ShowAuthors, showAuthorProfilesEnabled, signMessagesEnabled))
                     entries.append(.signMessagesInfo(presentationData.theme, presentationData.strings.Channel_ShowAuthorsFooter))
                 }
+            }
+            
+            if canHideAdmins && (peer.flags.contains(.isCreator) || peer.adminRights != nil) {
+                entries.append(.phnoHiddenAdmins(presentationData.strings.PhnoHideAdmin_Title))
             }
         }
     } else if case let .legacyGroup(peer) = peer {
@@ -777,6 +806,7 @@ public func channelAdminsController(
         }
     })
     
+    var reloadsAdmins = false
     let arguments = ChannelAdminsControllerArguments(context: context, openRecentActions: {
         let _ = (currentPeerId.get()
         |> take(1)
@@ -793,6 +823,13 @@ public func channelAdminsController(
                     pushControllerImpl?(context.sharedContext.makeChatRecentActionsController(context: context, peer: peer, adminPeerId: nil, luninsState: nil))
                 }
             })
+        })
+    }, openHiddenAdmins: {
+        let _ = (currentPeerId.get()
+        |> take(1)
+        |> deliverOnMainQueue).start(next: { peerId in
+            reloadsAdmins = true
+            pushControllerImpl?(context.sharedContext.makePhnoHiddenAdminsController(context: context, peerId: peerId))
         })
     }, setPeerIdWithRevealedOptions: { peerId, fromPeerId in
         updateState { state in
@@ -1153,7 +1190,7 @@ public func channelAdminsController(
         }
 
         let controllerState = ItemListControllerState(presentationData: ItemListPresentationData(presentationData), title: .text(title), leftNavigationButton: nil, rightNavigationButton: rightNavigationButton, secondaryRightNavigationButton: secondaryRightNavigationButton, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back), animateChanges: true)
-        let listState = ItemListNodeState(presentationData: ItemListPresentationData(presentationData), entries: channelAdminsControllerEntries(presentationData: presentationData, accountPeerId: context.account.peerId, peer: view.peer, state: state, participants: admins, antiSpamAvailable: antiSpamAvailable, antiSpamEnabled: antiSpamEnabled, signMessagesEnabled: signMessagesEnabled, showAuthorProfilesEnabled: showAuthorProfilesEnabled), style: .blocks, emptyStateItem: emptyStateItem, searchItem: searchItem, animateChanges: previous != nil && admins != nil && previous!.count >= admins!.count)
+        let listState = ItemListNodeState(presentationData: ItemListPresentationData(presentationData), entries: channelAdminsControllerEntries(presentationData: presentationData, accountPeerId: context.account.peerId, peer: view.peer, state: state, participants: admins, antiSpamAvailable: antiSpamAvailable, antiSpamEnabled: antiSpamEnabled, signMessagesEnabled: signMessagesEnabled, showAuthorProfilesEnabled: showAuthorProfilesEnabled, canHideAdmins: (context.currentAppConfiguration.with { $0 }.data?["phno_api_layer"] as? Double ?? 0) >= PhnoApiLayer.adminHiding), style: .blocks, emptyStateItem: emptyStateItem, searchItem: searchItem, animateChanges: previous != nil && admins != nil && previous!.count >= admins!.count)
         
         return (controllerState, (listState, arguments))
     } |> afterDisposed {
@@ -1187,6 +1224,20 @@ public func channelAdminsController(
             }
         })
         f()
+    }
+    controller.didAppear = { _ in
+        guard reloadsAdmins else {
+            return
+        }
+        reloadsAdmins = false
+        // The editor of an admin saves the rights that this list has, with or without hiding.
+        let _ = (currentPeerId.get()
+        |> take(1)
+        |> deliverOnMainQueue).start(next: { peerId in
+            if let control = membersAndLoadMoreControlValue.with({ $0?.1 }) {
+                context.peerChannelMemberCategoriesContextsManager.reset(peerId: peerId, control: control)
+            }
+        })
     }
     controller.visibleBottomContentOffsetChanged = { offset in
         if case let .known(value) = offset, value < 40.0 {

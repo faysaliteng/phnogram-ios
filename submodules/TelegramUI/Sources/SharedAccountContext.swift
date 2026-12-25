@@ -3249,6 +3249,10 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         return PeerInfoStoryGridScreen(context: context, peerId: peerId, scope: .saved, excludeIds: excludeIds, selectionModeCompletion: completion)
     }
     
+    public func makePhnoHiddenAdminsController(context: AccountContext, peerId: EnginePeer.Id) -> ViewController {
+        return phnoHiddenAdminsController(context: context, peerId: peerId)
+    }
+    
     public func phnoToggleChatLock(context: AccountContext, peerId: EnginePeer.Id, push: @escaping (ViewController) -> Void) {
         SettingsUI.phnoToggleChatLock(context: context, peerId: peerId, push: push)
     }
