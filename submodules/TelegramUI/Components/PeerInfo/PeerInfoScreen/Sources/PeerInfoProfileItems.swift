@@ -1388,6 +1388,14 @@ func editingItems(data: PeerInfoScreenData?, boostStatus: ChannelBoostStatus?, s
                             interaction.openParticipantsSection(.memberRequests)
                         }))
                     }
+                } else if channel.adminRights != nil {
+                    // Every admin may hide themselves, and the switch is below the list of admins.
+                    let phnoApiLayer = context.currentAppConfiguration.with { $0 }.data?["phno_api_layer"] as? Double ?? 0
+                    if phnoApiLayer >= PhnoApiLayer.adminHiding {
+                        items[.peerAdditionalSettings]!.append(PeerInfoScreenDisclosureItem(id: ItemAdmins, text: presentationData.strings.GroupInfo_Administrators, icon: PresentationResourcesSettings.admins, action: {
+                            interaction.openParticipantsSection(.admins)
+                        }))
+                    }
                 }
                 
                 if let cachedData = data.cachedData as? CachedChannelData, cachedData.flags.contains(.canViewStats) {
