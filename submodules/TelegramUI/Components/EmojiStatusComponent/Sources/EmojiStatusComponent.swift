@@ -44,7 +44,7 @@ private func cachedEmojiStatusBadge(_ key: EmojiStatusBadgeKey, generate: () -> 
     return image
 }
 
-/// The Premium star, a template the layer tints with the status colour.
+/// The Premium lunin, a template the layer tints with the status colour.
 private let emojiStatusPremiumBadge: UIImage? = {
     guard let sourceImage = UIImage(bundleImageName: "Chat/Input/Media/EntityInputPremiumIcon") else {
         return nil
@@ -278,7 +278,7 @@ public final class EmojiStatusComponent: Component {
         
         private weak var state: EmptyComponentState?
         private var component: EmojiStatusComponent?
-        private var starsLayer: StarsEffectLayer?
+        private var luninsLayer: LuninsEffectLayer?
         
         private var iconLayer: SimpleLayer?
         private var iconLayerImage: UIImage?
@@ -347,21 +347,21 @@ public final class EmojiStatusComponent: Component {
             self.isUserInteractionEnabled = component.action != nil
             
             if let particleColor = component.particleColor {
-                let starsLayer: StarsEffectLayer
-                if let current = self.starsLayer {
-                    starsLayer = current
+                let luninsLayer: LuninsEffectLayer
+                if let current = self.luninsLayer {
+                    luninsLayer = current
                 } else {
-                    starsLayer = StarsEffectLayer()
-                    self.layer.insertSublayer(starsLayer, at: 0)
-                    self.starsLayer = starsLayer
+                    luninsLayer = LuninsEffectLayer()
+                    self.layer.insertSublayer(luninsLayer, at: 0)
+                    self.luninsLayer = luninsLayer
                 }
                 let side = floor(availableSize.width * 1.25)
-                let starsFrame = CGSize(width: side, height: side).centered(in: CGRect(origin: .zero, size: availableSize))
-                starsLayer.frame = starsFrame
-                starsLayer.update(color: particleColor, size: starsFrame.size)
-            } else if let starsLayer = self.starsLayer {
-                self.starsLayer = nil
-                starsLayer.removeFromSuperlayer()
+                let luninsFrame = CGSize(width: side, height: side).centered(in: CGRect(origin: .zero, size: availableSize))
+                luninsLayer.frame = luninsFrame
+                luninsLayer.update(color: particleColor, size: luninsFrame.size)
+            } else if let luninsLayer = self.luninsLayer {
+                self.luninsLayer = nil
+                luninsLayer.removeFromSuperlayer()
             }
             
             //let previousContent = self.component?.content
@@ -723,7 +723,7 @@ public func topicIconColors(for color: Int32) -> ([UInt32], [UInt32]) {
     return topicColors[color] ?? ([0x6FB9F0, 0x0261E4], [0x026CB5, 0x064BB7])
 }
 
-public final class StarsEffectLayer: SimpleLayer {
+public final class LuninsEffectLayer: SimpleLayer {
     private let emitterLayer = CAEmitterLayer()
     
     public override init() {
@@ -743,7 +743,7 @@ public final class StarsEffectLayer: SimpleLayer {
     private func setup(color: UIColor, size: CGSize) {
         let emitter = CAEmitterCell()
         emitter.name = "emitter"
-        emitter.contents = UIImage(bundleImageName: "Premium/Stars/Particle")?.cgImage
+        emitter.contents = UIImage(bundleImageName: "Premium/Lunins/Particle")?.cgImage
         emitter.birthRate = 8.0
         emitter.lifetime = 2.0
         emitter.velocity = 0.1

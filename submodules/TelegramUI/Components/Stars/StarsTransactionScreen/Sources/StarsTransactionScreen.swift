@@ -30,11 +30,11 @@ import GlassBarButtonComponent
 import TableComponent
 import PeerTableCellComponent
 
-private final class StarsTransactionSheetContent: CombinedComponent {
+private final class LuninsTransactionSheetContent: CombinedComponent {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     let context: AccountContext
-    let subject: StarsTransactionScreen.Subject
+    let subject: LuninsTransactionScreen.Subject
     let cancel: (Bool) -> Void
     let openPeer: (EnginePeer, Bool) -> Void
     let openMessage: (EngineMessage.Id) -> Void
@@ -47,7 +47,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
     
     init(
         context: AccountContext,
-        subject: StarsTransactionScreen.Subject,
+        subject: LuninsTransactionScreen.Subject,
         cancel: @escaping  (Bool) -> Void,
         openPeer: @escaping (EnginePeer, Bool) -> Void,
         openMessage: @escaping (EngineMessage.Id) -> Void,
@@ -71,7 +71,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
         self.sendGift = sendGift
     }
     
-    static func ==(lhs: StarsTransactionSheetContent, rhs: StarsTransactionSheetContent) -> Bool {
+    static func ==(lhs: LuninsTransactionSheetContent, rhs: LuninsTransactionSheetContent) -> Bool {
         if lhs.context !== rhs.context {
             return false
         }
@@ -92,7 +92,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
         
         var inProgress = false
         
-        init(context: AccountContext, subject: StarsTransactionScreen.Subject) {
+        init(context: AccountContext, subject: LuninsTransactionScreen.Subject) {
             self.context = context
             
             super.init()
@@ -103,14 +103,14 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                 if case let .peer(peer) = transaction.peer {
                     peerIds.append(peer.id)
                 }
-                if let starrefPeerId = transaction.starrefPeerId {
-                    peerIds.append(starrefPeerId)
+                if let luninrefPeerId = transaction.luninrefPeerId {
+                    peerIds.append(luninrefPeerId)
                 }
             case let .receipt(receipt):
                 peerIds.append(receipt.botPaymentId)
             case let .gift(message):
                 peerIds.append(message.id.peerId)
-                if let action = message.media.first(where: { $0 is PhnogramMediaAction }) as? PhnogramMediaAction, case let .prizeStars(_, _, boostPeerId, _, _) = action.action, let boostPeerId {
+                if let action = message.media.first(where: { $0 is PhnogramMediaAction }) as? PhnogramMediaAction, case let .prizeLunins(_, _, boostPeerId, _, _) = action.action, let boostPeerId {
                     peerIds.append(boostPeerId)
                 }
             case let .subscription(subscription):
@@ -155,12 +155,12 @@ private final class StarsTransactionSheetContent: CombinedComponent {
     static var body: Body {
         let closeButton = Child(GlassBarButtonComponent.self)
         let title = Child(MultilineTextComponent.self)
-        let star = Child(StarsImageComponent.self)
-        let activeStar = Child(PremiumStarComponent.self)
+        let lunin = Child(LuninsImageComponent.self)
+        let activeLunin = Child(PremiumLuninComponent.self)
         let gift = Child(GiftCompositionComponent.self)
         let amountBackground = Child(RoundedRectangle.self)
         let amount = Child(BalancedTextComponent.self)
-        let amountStar = Child(BundleIconComponent.self)
+        let amountLunin = Child(BundleIconComponent.self)
         let description = Child(MultilineTextComponent.self)
         let table = Child(TableComponent.self)
         let additional = Child(BalancedTextComponent.self)
@@ -194,7 +194,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
             let amountText: String
             var descriptionText: String
             var boostsText: String?
-            let additionalText = strings.Stars_Transaction_Terms
+            let additionalText = strings.Lunins_Transaction_Terms
             var buttonText: String? = strings.Common_OK
             
             var cancelButtonText: String?
@@ -210,7 +210,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
             var via: String?
             var messageId: EngineMessage.Id?
             var toPeer: EnginePeer?
-            var transactionPeer: StarsContext.State.Transaction.Peer?
+            var transactionPeer: LuninsContext.State.Transaction.Peer?
             var media: [AnyMediaReference] = []
             var photo: PhnogramMediaWebFile?
             var transactionStatus: (String, UIColor)? = nil
@@ -227,7 +227,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
             var isBoost = false
             var giftAnimationSubject: GiftCompositionComponent.Subject?
             var isGiftUpgrade = false
-            var giftAvailability: StarGift.Gift.Availability?
+            var giftAvailability: LuninGift.Gift.Availability?
             var isRefProgram = false
             var isPaidMessage = false
             var isPostsSearch = false
@@ -236,23 +236,23 @@ private final class StarsTransactionSheetContent: CombinedComponent {
             var delayedCloseOnOpenPeer = true
             switch subject {
             case let .boost(peerId, boost):
-                guard let stars = boost.stars else {
+                guard let lunins = boost.lunins else {
                     fatalError()
                 }
                 let boosts = boost.multiplier
-                titleText = strings.Stars_Transaction_Giveaway_Boost_Stars(Int32(clamping: stars))
+                titleText = strings.Lunins_Transaction_Giveaway_Boost_Lunins(Int32(clamping: lunins))
                 descriptionText = ""
-                boostsText = strings.Stars_Transaction_Giveaway_Boost_Boosts(boosts)
-                count = CurrencyAmount(amount: StarsAmount(value: stars, nanos: 0), currency: .stars)
+                boostsText = strings.Lunins_Transaction_Giveaway_Boost_Boosts(boosts)
+                count = CurrencyAmount(amount: LuninsAmount(value: lunins, nanos: 0), currency: .lunins)
                 date = boost.date
                 toPeer = state.peerMap[peerId]
                 giveawayMessageId = boost.giveawayMessageId
                 isBoost = true
             case let .importer(peer, pricing, importer, usdRate):
                 let usdValue = formatTonUsdValue(pricing.amount.value, divide: false, rate: usdRate, dateTimeFormat: environment.dateTimeFormat)
-                titleText = strings.Stars_Transaction_Subscription_Title
-                descriptionText = strings.Stars_Transaction_Subscription_PerMonthUsd(usdValue).string
-                count = CurrencyAmount(amount: pricing.amount, currency: .stars)
+                titleText = strings.Lunins_Transaction_Subscription_Title
+                descriptionText = strings.Lunins_Transaction_Subscription_PerMonthUsd(usdValue).string
+                count = CurrencyAmount(amount: pricing.amount, currency: .lunins)
                 countOnTop = true
                 date = importer.date
                 toPeer = importer.peer.peer.flatMap(EnginePeer.init)
@@ -269,12 +269,12 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                 if let title = subscription.title {
                     titleText = title
                 } else {
-                    titleText = strings.Stars_Transaction_Subscription_Title
+                    titleText = strings.Lunins_Transaction_Subscription_Title
                 }
                 photo = subscription.photo
                 
                 descriptionText = ""
-                count = CurrencyAmount(amount: subscription.pricing.amount, currency: .stars)
+                count = CurrencyAmount(amount: subscription.pricing.amount, currency: .lunins)
                 date = subscription.untilDate
                 if case let .channel(channel) = subscription.peer, channel.creationDate > 0 {
                     additionalDate = channel.creationDate
@@ -300,67 +300,67 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                 
                 if hasLeft || isKicked {
                     if subscription.flags.contains(.isCancelled) {
-                        statusText = strings.Stars_Transaction_Subscription_Cancelled
+                        statusText = strings.Lunins_Transaction_Subscription_Cancelled
                         statusIsDestructive = true
                         if date > Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970) {
-                            buttonText = strings.Stars_Transaction_Subscription_Renew
+                            buttonText = strings.Lunins_Transaction_Subscription_Renew
                         } else {
                             if let _ = subscription.inviteHash, !isKicked {
-                                buttonText = strings.Stars_Transaction_Subscription_JoinAgainChannel
+                                buttonText = strings.Lunins_Transaction_Subscription_JoinAgainChannel
                             } else {
                                 buttonText = strings.Common_OK
                             }
                         }
                     } else {
                         if date < Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970) {
-                            statusText = strings.Stars_Transaction_Subscription_Expired(stringForMediumDate(timestamp: subscription.untilDate, strings: strings, dateTimeFormat: dateTimeFormat, withTime: false)).string
-                            buttonText = strings.Stars_Transaction_Subscription_Renew
+                            statusText = strings.Lunins_Transaction_Subscription_Expired(stringForMediumDate(timestamp: subscription.untilDate, strings: strings, dateTimeFormat: dateTimeFormat, withTime: false)).string
+                            buttonText = strings.Lunins_Transaction_Subscription_Renew
                         } else {
-                            statusText = strings.Stars_Transaction_Subscription_LeftChannel(stringForMediumDate(timestamp: subscription.untilDate, strings: strings, dateTimeFormat: dateTimeFormat, withTime: false)).string
-                            buttonText = strings.Stars_Transaction_Subscription_JoinChannel
+                            statusText = strings.Lunins_Transaction_Subscription_LeftChannel(stringForMediumDate(timestamp: subscription.untilDate, strings: strings, dateTimeFormat: dateTimeFormat, withTime: false)).string
+                            buttonText = strings.Lunins_Transaction_Subscription_JoinChannel
                         }
                     }
                     isCancelled = true
                 } else {
                     if subscription.flags.contains(.isCancelledByBot) {
                         if case let .user(user) = subscription.peer, user.botInfo == nil {
-                            statusText = strings.Stars_Transaction_Subscription_CancelledByBusiness
+                            statusText = strings.Lunins_Transaction_Subscription_CancelledByBusiness
                         } else {
-                            statusText = strings.Stars_Transaction_Subscription_CancelledByBot
+                            statusText = strings.Lunins_Transaction_Subscription_CancelledByBot
                         }
                         statusIsDestructive = true
                         buttonText = strings.Common_OK
                         isCancelled = true
                     } else if subscription.flags.contains(.isCancelled) {
-                        statusText = strings.Stars_Transaction_Subscription_Cancelled
+                        statusText = strings.Lunins_Transaction_Subscription_Cancelled
                         statusIsDestructive = true
                         if date > Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970) {
-                            buttonText = strings.Stars_Transaction_Subscription_Renew
+                            buttonText = strings.Lunins_Transaction_Subscription_Renew
                         } else {
                             if let _ = subscription.invoiceSlug {
-                                buttonText = strings.Stars_Transaction_Subscription_Renew
+                                buttonText = strings.Lunins_Transaction_Subscription_Renew
                             } else if let _ = subscription.inviteHash, !isKicked {
-                                buttonText = strings.Stars_Transaction_Subscription_JoinAgainChannel
+                                buttonText = strings.Lunins_Transaction_Subscription_JoinAgainChannel
                             } else {
                                 buttonText = strings.Common_OK
                             }
                         }
                         isCancelled = true
                     } else {
-                        statusText = strings.Stars_Transaction_Subscription_Active(stringForMediumDate(timestamp: subscription.untilDate, strings: strings, dateTimeFormat: dateTimeFormat, withTime: false)).string
-                        cancelButtonText = strings.Stars_Transaction_Subscription_Cancel
+                        statusText = strings.Lunins_Transaction_Subscription_Active(stringForMediumDate(timestamp: subscription.untilDate, strings: strings, dateTimeFormat: dateTimeFormat, withTime: false)).string
+                        cancelButtonText = strings.Lunins_Transaction_Subscription_Cancel
                         buttonText = strings.Common_OK
                     }
                 }
             case let .transaction(transaction, parentPeer):
-                if let starGift = transaction.starGift {
-                    switch starGift {
+                if let luninGift = transaction.luninGift {
+                    switch luninGift {
                     case .generic:
-                        if transaction.flags.contains(.isStarGiftAuctionBid) {
-                            titleText = strings.Stars_Transaction_GiftAuctionBid
+                        if transaction.flags.contains(.isLuninGiftAuctionBid) {
+                            titleText = strings.Lunins_Transaction_GiftAuctionBid
                             isGiftAuctionBid = true
                         } else {
-                            titleText = strings.Stars_Transaction_Gift_Title
+                            titleText = strings.Lunins_Transaction_Gift_Title
                         }
                         descriptionText = ""
                     case let .unique(gift):
@@ -375,16 +375,16 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                     }
                     transactionPeer = transaction.peer
                     
-                    switch starGift {
+                    switch luninGift {
                     case let .generic(gift):
                         giftAnimationSubject = .generic(gift.file)
                         giftAvailability = gift.availability
                     case let .unique(gift):
                         giftAnimationSubject = .unique(nil, gift)
                     }
-                    isGiftUpgrade = transaction.flags.contains(.isStarGiftUpgrade)
+                    isGiftUpgrade = transaction.flags.contains(.isLuninGiftUpgrade)
                 } else if let giveawayMessageIdValue = transaction.giveawayMessageId {
-                    titleText = strings.Stars_Transaction_Giveaway_Title
+                    titleText = strings.Lunins_Transaction_Giveaway_Title
                     descriptionText = ""
                     count = transaction.count
                     transactionId = transaction.id
@@ -395,7 +395,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                     }
                     transactionPeer = transaction.peer
                 } else if let _ = transaction.subscriptionPeriod {
-                    titleText = strings.Stars_Transaction_SubscriptionFee
+                    titleText = strings.Lunins_Transaction_SubscriptionFee
                     descriptionText = ""
                     count = transaction.count
                     transactionId = transaction.id
@@ -406,13 +406,13 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                     transactionPeer = transaction.peer
                     isSubscriptionFee = true
                 } else if transaction.flags.contains(.isGift) {
-                    titleText = strings.Stars_Gift_Received_Title
+                    titleText = strings.Lunins_Gift_Received_Title
                     count = transaction.count
                     
                     if count.currency == .ton {
-                        descriptionText = strings.Stars_Gift_Ton_Text
+                        descriptionText = strings.Lunins_Gift_Ton_Text
                     } else {
-                        descriptionText = strings.Stars_Gift_Received_Text
+                        descriptionText = strings.Lunins_Gift_Received_Text
                     }
                     
                     countOnTop = true
@@ -423,36 +423,36 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                     }
                     transactionPeer = transaction.peer
                     isGift = true
-                } else if let starrefCommissionPermille = transaction.starrefCommissionPermille {
+                } else if let luninrefCommissionPermille = transaction.luninrefCommissionPermille {
                     isRefProgram = true
                     if transaction.flags.contains(.isLiveStreamPaidMessage) {
                         isPaidMessage = true
                         if transaction.flags.contains(.isReaction) {
-                            titleText = strings.Stars_Transaction_LiveStreamReaction
+                            titleText = strings.Lunins_Transaction_LiveStreamReaction
                         } else {
-                            titleText = strings.Stars_Transaction_LiveStreamPaidMessage(transaction.paidMessageCount ?? 1)
+                            titleText = strings.Lunins_Transaction_LiveStreamPaidMessage(transaction.paidMessageCount ?? 1)
                         }
                         if !transaction.flags.contains(.isRefund) {
                             countOnTop = true
                             if transaction.flags.contains(.isReaction) {
-                                descriptionText = strings.Stars_Transaction_LiveStreamReaction_Text(formatPermille(1000 - starrefCommissionPermille)).string
+                                descriptionText = strings.Lunins_Transaction_LiveStreamReaction_Text(formatPermille(1000 - luninrefCommissionPermille)).string
                             } else {
-                                descriptionText = strings.Stars_Transaction_LiveStreamPaidMessage_Text(formatPermille(1000 - starrefCommissionPermille)).string
+                                descriptionText = strings.Lunins_Transaction_LiveStreamPaidMessage_Text(formatPermille(1000 - luninrefCommissionPermille)).string
                             }
                         } else {
                             descriptionText = ""
                         }
                     } else if transaction.flags.contains(.isPaidMessage) {
                         isPaidMessage = true
-                        titleText = strings.Stars_Transaction_PaidMessage(transaction.paidMessageCount ?? 1)
+                        titleText = strings.Lunins_Transaction_PaidMessage(transaction.paidMessageCount ?? 1)
                         if !transaction.flags.contains(.isRefund) {
                             countOnTop = true
-                            descriptionText = strings.Stars_Transaction_PaidMessage_Text(formatPermille(1000 - starrefCommissionPermille)).string
+                            descriptionText = strings.Lunins_Transaction_PaidMessage_Text(formatPermille(1000 - luninrefCommissionPermille)).string
                         } else {
                             descriptionText = ""
                         }
-                    } else if transaction.starrefPeerId == nil {
-                        titleText = strings.StarsTransaction_TitleCommission(formatPermille(starrefCommissionPermille)).string
+                    } else if transaction.luninrefPeerId == nil {
+                        titleText = strings.LuninsTransaction_TitleCommission(formatPermille(luninrefCommissionPermille)).string
                         countOnTop = false
                         descriptionText = ""
                     } else {
@@ -468,7 +468,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                         toPeer = peer
                     }
                 } else if transaction.flags.contains(.isReaction) {
-                    titleText = strings.Stars_Transaction_Reaction_Title
+                    titleText = strings.Lunins_Transaction_Reaction_Title
                     descriptionText = ""
                     messageId = transaction.paidMessageId
                     count = transaction.count
@@ -480,7 +480,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                     transactionPeer = transaction.peer
                     isReaction = true
                 } else if transaction.flags.contains(.isPostsSearch) {
-                    titleText = strings.Stars_Transaction_SearchFee_Title
+                    titleText = strings.Lunins_Transaction_SearchFee_Title
                     descriptionText = ""
                     count = transaction.count
                     transactionId = transaction.id
@@ -491,70 +491,70 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                     case let .peer(peer):
                         if let months = transaction.premiumGiftMonths {
                             premiumGiftMonths = months
-                            titleText = strings.Stars_Transaction_PhnogramPremium(months)
+                            titleText = strings.Lunins_Transaction_PhnogramPremium(months)
                         } else if transaction.flags.contains(.isLiveStreamPaidMessage) {
                             isPaidMessage = true
                             if transaction.flags.contains(.isReaction) {
-                                titleText = strings.Stars_Transaction_LiveStreamReaction
+                                titleText = strings.Lunins_Transaction_LiveStreamReaction
                             } else {
-                                titleText = strings.Stars_Transaction_LiveStreamPaidMessage(transaction.paidMessageCount ?? 1)
+                                titleText = strings.Lunins_Transaction_LiveStreamPaidMessage(transaction.paidMessageCount ?? 1)
                             }
                         } else if transaction.flags.contains(.isPaidMessage) {
                             isPaidMessage = true
-                            titleText = strings.Stars_Transaction_PaidMessage(transaction.paidMessageCount ?? 1)
+                            titleText = strings.Lunins_Transaction_PaidMessage(transaction.paidMessageCount ?? 1)
                         } else if !transaction.media.isEmpty {
-                            titleText = strings.Stars_Transaction_MediaPurchase
+                            titleText = strings.Lunins_Transaction_MediaPurchase
                         } else {
                             titleText = transaction.title ?? peer.compactDisplayTitle
                         }
                     case .appStore:
-                        titleText = strings.Stars_Transaction_AppleTopUp_Title
-                        via = strings.Stars_Transaction_AppleTopUp_Subtitle
+                        titleText = strings.Lunins_Transaction_AppleTopUp_Title
+                        via = strings.Lunins_Transaction_AppleTopUp_Subtitle
                     case .playMarket:
-                        titleText = strings.Stars_Transaction_GoogleTopUp_Title
-                        via = strings.Stars_Transaction_GoogleTopUp_Subtitle
+                        titleText = strings.Lunins_Transaction_GoogleTopUp_Title
+                        via = strings.Lunins_Transaction_GoogleTopUp_Subtitle
                     case .premiumBot:
-                        titleText = strings.Stars_Transaction_PremiumBotTopUp_Title
-                        via = strings.Stars_Transaction_PremiumBotTopUp_Subtitle
+                        titleText = strings.Lunins_Transaction_PremiumBotTopUp_Title
+                        via = strings.Lunins_Transaction_PremiumBotTopUp_Subtitle
                     case .fragment:
                         if parentPeer.id == component.context.account.peerId {
                             if (transaction.count.amount.value < 0 && !transaction.flags.contains(.isRefund)) || (transaction.count.amount.value > 0 && transaction.flags.contains(.isRefund)) {
                                 switch transaction.count.currency {
-                                case .stars:
-                                    titleText = strings.Stars_Transaction_FragmentWithdrawal_Title
+                                case .lunins:
+                                    titleText = strings.Lunins_Transaction_FragmentWithdrawal_Title
                                 case .ton:
-                                    titleText = strings.Stars_Transaction_FragmentWithdrawalTon_Title
+                                    titleText = strings.Lunins_Transaction_FragmentWithdrawalTon_Title
                                 }
-                                via = strings.Stars_Transaction_FragmentWithdrawal_Subtitle
+                                via = strings.Lunins_Transaction_FragmentWithdrawal_Subtitle
                             } else {
                                 switch transaction.count.currency {
-                                case .stars:
-                                    titleText = strings.Stars_Transaction_FragmentTopUp_Title
+                                case .lunins:
+                                    titleText = strings.Lunins_Transaction_FragmentTopUp_Title
                                 case .ton:
-                                    titleText = strings.Stars_Transaction_FragmentTopUpTon_Title
+                                    titleText = strings.Lunins_Transaction_FragmentTopUpTon_Title
                                 }
-                                via = strings.Stars_Transaction_FragmentTopUp_Subtitle
+                                via = strings.Lunins_Transaction_FragmentTopUp_Subtitle
                             }
                         } else {
                             switch transaction.count.currency {
-                            case .stars:
-                                titleText = strings.Stars_Transaction_FragmentWithdrawal_Title
+                            case .lunins:
+                                titleText = strings.Lunins_Transaction_FragmentWithdrawal_Title
                             case .ton:
-                                titleText = strings.Stars_Transaction_FragmentWithdrawalTon_Title
+                                titleText = strings.Lunins_Transaction_FragmentWithdrawalTon_Title
                             }
-                            via = strings.Stars_Transaction_FragmentWithdrawal_Subtitle
+                            via = strings.Lunins_Transaction_FragmentWithdrawal_Subtitle
                         }
                     case .ads:
-                        titleText = strings.Stars_Transaction_PhnogramAds_Title
-                        via = strings.Stars_Transaction_PhnogramAds_Subtitle
+                        titleText = strings.Lunins_Transaction_PhnogramAds_Title
+                        via = strings.Lunins_Transaction_PhnogramAds_Subtitle
                     case .apiLimitExtension:
-                        titleText = strings.Stars_Transaction_PhnogramBotApi_Title
+                        titleText = strings.Lunins_Transaction_PhnogramBotApi_Title
                     case .unsupported:
-                        titleText = strings.Stars_Transaction_Unsupported_Title
+                        titleText = strings.Lunins_Transaction_Unsupported_Title
                     }
                     
                     if let floodskipNumber = transaction.floodskipNumber {
-                        descriptionText = strings.Stars_Transaction_PhnogramBotApi_Messages(floodskipNumber)
+                        descriptionText = strings.Lunins_Transaction_PhnogramBotApi_Messages(floodskipNumber)
                     } else if !transaction.media.isEmpty {
                         var description: String = ""
                         var photoCount: Int32 = 0
@@ -567,18 +567,18 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                             }
                         }
                         if photoCount > 0 && videoCount > 0 {
-                            description += strings.Stars_Transaction_MediaAnd(strings.Stars_Transaction_Photos(photoCount), strings.Stars_Transaction_Videos(videoCount)).string
+                            description += strings.Lunins_Transaction_MediaAnd(strings.Lunins_Transaction_Photos(photoCount), strings.Lunins_Transaction_Videos(videoCount)).string
                         } else if photoCount > 0 {
                             if photoCount > 1 {
-                                description += strings.Stars_Transaction_Photos(photoCount)
+                                description += strings.Lunins_Transaction_Photos(photoCount)
                             } else {
-                                description += strings.Stars_Transaction_SinglePhoto
+                                description += strings.Lunins_Transaction_SinglePhoto
                             }
                         } else if videoCount > 0 {
                             if videoCount > 1 {
-                                description += strings.Stars_Transaction_Videos(videoCount)
+                                description += strings.Lunins_Transaction_Videos(videoCount)
                             } else {
-                                description += strings.Stars_Transaction_SingleVideo
+                                description += strings.Lunins_Transaction_SingleVideo
                             }
                         }
                         descriptionText = description
@@ -595,11 +595,11 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                         toPeer = peer
                     }
                     transactionPeer = transaction.peer
-                    media = transaction.media.map { AnyMediaReference.starsTransaction(transaction: StarsTransactionReference(peerId: parentPeer.id, ton: false, id: transaction.id, isRefund: transaction.flags.contains(.isRefund)), media: $0) }
+                    media = transaction.media.map { AnyMediaReference.luninsTransaction(transaction: LuninsTransactionReference(peerId: parentPeer.id, ton: false, id: transaction.id, isRefund: transaction.flags.contains(.isRefund)), media: $0) }
                     photo = transaction.photo
                     
                     if transaction.flags.contains(.isRefund) {
-                        transactionStatus = (strings.Stars_Transaction_Refund, theme.list.itemDisclosureActions.constructive.fillColor)
+                        transactionStatus = (strings.Lunins_Transaction_Refund, theme.list.itemDisclosureActions.constructive.fillColor)
                     } else if transaction.flags.contains(.isPending) {
                         transactionStatus = (strings.Monetization_Transaction_Pending, theme.list.itemDisclosureActions.warning.fillColor)
                     }
@@ -607,7 +607,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
             case let .receipt(receipt):
                 titleText = receipt.invoiceMedia.title
                 descriptionText = receipt.invoiceMedia.description
-                count = CurrencyAmount(amount: StarsAmount(value: (receipt.invoice.prices.first?.amount ?? receipt.invoiceMedia.totalAmount) * -1, nanos: 0), currency: .stars)
+                count = CurrencyAmount(amount: LuninsAmount(value: (receipt.invoice.prices.first?.amount ?? receipt.invoiceMedia.totalAmount) * -1, nanos: 0), currency: .lunins)
                 transactionId = receipt.transactionId
                 date = receipt.date
                 if let peer = state.peerMap[receipt.botPaymentId] {
@@ -619,12 +619,12 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                 let incoming = message.flags.contains(.Incoming)
 
                 let peerName = state.peerMap[message.id.peerId]?.compactDisplayTitle ?? ""
-                descriptionText = incoming ? strings.Stars_Gift_Received_Text : strings.Stars_Gift_Sent_Text(peerName).string
+                descriptionText = incoming ? strings.Lunins_Gift_Received_Text : strings.Lunins_Gift_Sent_Text(peerName).string
                 if let action = message.media.first(where: { $0 is PhnogramMediaAction }) as? PhnogramMediaAction {
-                    if case let .giftStars(_, _, countValue, _, _, _) = action.action {
-                        titleText = incoming ? strings.Stars_Gift_Received_Title : strings.Stars_Gift_Sent_Title
+                    if case let .giftLunins(_, _, countValue, _, _, _) = action.action {
+                        titleText = incoming ? strings.Lunins_Gift_Received_Title : strings.Lunins_Gift_Sent_Title
                         
-                        count = CurrencyAmount(amount: StarsAmount(value: countValue, nanos: 0), currency: .stars)
+                        count = CurrencyAmount(amount: LuninsAmount(value: countValue, nanos: 0), currency: .lunins)
                         if !incoming {
                             countIsGeneric = true
                         }
@@ -635,10 +635,10 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                         } else {
                             toPeer = state.peerMap[message.id.peerId]
                         }
-                    } else if case let .prizeStars(countValue, _, boostPeerId, _, giveawayMessageIdValue) = action.action {
-                        titleText = strings.Stars_Transaction_Giveaway_Title
+                    } else if case let .prizeLunins(countValue, _, boostPeerId, _, giveawayMessageIdValue) = action.action {
+                        titleText = strings.Lunins_Transaction_Giveaway_Title
                         
-                        count = CurrencyAmount(amount: StarsAmount(value: countValue, nanos: 0), currency: .stars)
+                        count = CurrencyAmount(amount: LuninsAmount(value: countValue, nanos: 0), currency: .lunins)
                         countOnTop = true
                         transactionId = nil
                         giveawayMessageId = giveawayMessageIdValue
@@ -696,11 +696,11 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                 headerTextColor = theme.actionSheet.primaryTextColor
             }
             
-            let absCount = StarsAmount(value: abs(count.amount.value), nanos: abs(count.amount.nanos))
+            let absCount = LuninsAmount(value: abs(count.amount.value), nanos: abs(count.amount.nanos))
             let formattedAmount: String
             switch count.currency {
-            case .stars:
-                formattedAmount = formatStarsAmountText(absCount, dateTimeFormat: dateTimeFormat)
+            case .lunins:
+                formattedAmount = formatLuninsAmountText(absCount, dateTimeFormat: dateTimeFormat)
             case .ton:
                 formattedAmount = formatTonAmountText(absCount.value, dateTimeFormat: dateTimeFormat, maxDecimalPositions: nil)
             }
@@ -713,12 +713,12 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                 countBackgroundColor = UIColor(rgb: 0x9671ff)
                 countFont = Font.with(size: 14.0, design: .round, weight: .semibold)
             } else if isSubscription || isSubscriber {
-                amountText = strings.Stars_Transaction_Subscription_PerMonth(formattedAmount).string
+                amountText = strings.Lunins_Transaction_Subscription_PerMonth(formattedAmount).string
                 countColor = theme.list.itemSecondaryTextColor
             } else if countIsGeneric {
                 amountText = "\(formattedAmount)"
                 countColor = theme.list.itemPrimaryTextColor
-            } else if count.amount < StarsAmount.zero {
+            } else if count.amount < LuninsAmount.zero {
                 amountText = "- \(formattedAmount)"
                 if case .unique = giftAnimationSubject {
                     countColor = .white
@@ -758,8 +758,8 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                 premiumGiftMonths = 1000
             }
             
-            let imageSubject: StarsImageComponent.Subject
-            var imageIcon: StarsImageComponent.Icon?
+            let imageSubject: LuninsImageComponent.Subject
+            var imageIcon: LuninsImageComponent.Icon?
             if isPostsSearch {
                 imageSubject = .search
             } else if let premiumGiftMonths {
@@ -786,7 +786,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                 imageSubject = .none
             }
             if isSubscription || isSubscriber || isSubscriptionFee || giveawayMessageId != nil {
-                imageIcon = count.currency == .ton ? nil : .star
+                imageIcon = count.currency == .ton ? nil : .lunin
             } else {
                 imageIcon = nil
             }
@@ -795,8 +795,8 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                 imageIcon = nil
             }
             
-            var starOriginY: CGFloat = 81.0
-            var starChild: _UpdatedChildComponent
+            var luninOriginY: CGFloat = 81.0
+            var luninChild: _UpdatedChildComponent
             if let giftAnimationSubject {
                 let animationHeight: CGFloat
                 if case .unique = giftAnimationSubject {
@@ -804,7 +804,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                 } else {
                     animationHeight = 210.0
                 }
-                starChild = gift.update(
+                luninChild = gift.update(
                     component: GiftCompositionComponent(
                         context: component.context,
                         theme: theme,
@@ -814,10 +814,10 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                     availableSize: CGSize(width: context.availableSize.width, height: animationHeight),
                     transition: .immediate
                 )
-                starOriginY = animationHeight / 2.0
+                luninOriginY = animationHeight / 2.0
             } else if isBoost {
-                starChild = activeStar.update(
-                    component: PremiumStarComponent(
+                luninChild = activeLunin.update(
+                    component: PremiumLuninComponent(
                         theme: theme,
                         isIntro: false,
                         isVisible: true,
@@ -835,8 +835,8 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                     transition: .immediate
                 )
             } else {
-                starChild = star.update(
-                    component: StarsImageComponent(
+                luninChild = lunin.update(
+                    component: LuninsImageComponent(
                         context: component.context,
                         subject: imageSubject,
                         theme: theme,
@@ -871,26 +871,26 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                 transition: .immediate
             )
             
-            let amountStarIconName: String
-            var amountStarTintColor: UIColor?
-            var amountStarMaxSize: CGSize?
+            let amountLuninIconName: String
+            var amountLuninTintColor: UIColor?
+            var amountLuninMaxSize: CGSize?
             var amountOffset = CGPoint()
             if boostsText != nil {
-                amountStarIconName = "Premium/BoostButtonIcon"
+                amountLuninIconName = "Premium/BoostButtonIcon"
             } else if case .ton = count.currency {
-                amountStarIconName = "Ads/TonBig"
-                amountStarTintColor = countColor
-                amountStarMaxSize = CGSize(width: 14.0, height: 14.0)
+                amountLuninIconName = "Ads/TonBig"
+                amountLuninTintColor = countColor
+                amountLuninMaxSize = CGSize(width: 14.0, height: 14.0)
                 amountOffset.y += 4.0 - UIScreenPixel
             } else {
-                amountStarIconName = "Premium/Stars/StarMedium"
+                amountLuninIconName = "Premium/Lunins/LuninMedium"
             }
             
-            let amountStar = amountStar.update(
+            let amountLunin = amountLunin.update(
                 component: BundleIconComponent(
-                    name: amountStarIconName,
-                    tintColor: amountStarTintColor,
-                    maxSize: amountStarMaxSize
+                    name: amountLuninIconName,
+                    tintColor: amountLuninTintColor,
+                    maxSize: amountLuninMaxSize
                 ),
                 availableSize: context.availableSize,
                 transition: .immediate
@@ -905,27 +905,27 @@ private final class StarsTransactionSheetContent: CombinedComponent {
             if isGiftUpgrade {
                 tableItems.append(.init(
                     id: "reason",
-                    title: strings.Stars_Transaction_Giveaway_Reason,
+                    title: strings.Lunins_Transaction_Giveaway_Reason,
                     component: AnyComponent(
-                        MultilineTextComponent(text: .plain(NSAttributedString(string: strings.Stars_Transaction_GiftUpgrade, font: tableFont, textColor: tableTextColor)))
+                        MultilineTextComponent(text: .plain(NSAttributedString(string: strings.Lunins_Transaction_GiftUpgrade, font: tableFont, textColor: tableTextColor)))
                     )
                 ))
             } else if case .unique = giftAnimationSubject {
                 let reason: String
-                if case let .transaction(transaction, _) = subject, transaction.flags.contains(.isStarGiftOffer) {
+                if case let .transaction(transaction, _) = subject, transaction.flags.contains(.isLuninGiftOffer) {
                     reason = strings.Gift_Offer_Title
-                } else if count.amount < StarsAmount.zero, case let .transaction(transaction, _) = subject {
-                    if transaction.flags.contains(.isStarGiftResale) {
-                        reason = strings.Stars_Transaction_GiftPurchase
+                } else if count.amount < LuninsAmount.zero, case let .transaction(transaction, _) = subject {
+                    if transaction.flags.contains(.isLuninGiftResale) {
+                        reason = strings.Lunins_Transaction_GiftPurchase
                     } else {
-                        reason = strings.Stars_Transaction_GiftTransfer
+                        reason = strings.Lunins_Transaction_GiftTransfer
                     }
                 } else {
-                    reason = strings.Stars_Transaction_GiftSale
+                    reason = strings.Lunins_Transaction_GiftSale
                 }
                 tableItems.append(.init(
                     id: "reason",
-                    title: strings.Stars_Transaction_Giveaway_Reason,
+                    title: strings.Lunins_Transaction_Giveaway_Reason,
                     component: AnyComponent(
                         MultilineTextComponent(text: .plain(NSAttributedString(string: reason, font: tableFont, textColor: tableTextColor)))
                     )
@@ -935,7 +935,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
             if isGift && !isGiftAuctionBid, toPeer == nil {
                 tableItems.append(.init(
                     id: "from",
-                    title: strings.Stars_Transaction_From,
+                    title: strings.Lunins_Transaction_From,
                     component: AnyComponent(
                         Button(
                             content: AnyComponent(
@@ -948,7 +948,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                             ),
                             action: {
                                 let presentationData = component.context.sharedContext.currentPresentationData.with { $0 }
-                                component.context.sharedContext.openExternalUrl(context: component.context, urlContext: .generic, url: strings.Stars_Transaction_FragmentUnknown_URL, forceExternal: true, presentationData: presentationData, navigationController: nil, dismissInput: {})
+                                component.context.sharedContext.openExternalUrl(context: component.context, urlContext: .generic, url: strings.Lunins_Transaction_FragmentUnknown_URL, forceExternal: true, presentationData: presentationData, navigationController: nil, dismissInput: {})
                                 Queue.mainQueue().after(1.0, {
                                     component.cancel(false)
                                 })
@@ -959,23 +959,23 @@ private final class StarsTransactionSheetContent: CombinedComponent {
             } else if let toPeer, !isRefProgram && !isGiftAuctionBid {
                 let title: String
                 if isGiftUpgrade {
-                    title = strings.Stars_Transaction_GiftFrom
+                    title = strings.Lunins_Transaction_GiftFrom
                 } else if isSubscription {
                     if isBotSubscription {
-                        title = strings.Stars_Transaction_Subscription_Bot
+                        title = strings.Lunins_Transaction_Subscription_Bot
                     } else if isBusinessSubscription {
-                        title = strings.Stars_Transaction_Subscription_Business
+                        title = strings.Lunins_Transaction_Subscription_Business
                     } else {
-                        title = strings.Stars_Transaction_Subscription_Subscription
+                        title = strings.Lunins_Transaction_Subscription_Subscription
                     }
                 } else if isSubscriber {
-                    title = strings.Stars_Transaction_Subscription_Subscriber
+                    title = strings.Lunins_Transaction_Subscription_Subscriber
                 } else {
-                    title = count.amount < StarsAmount.zero || countIsGeneric ? strings.Stars_Transaction_To : strings.Stars_Transaction_From
+                    title = count.amount < LuninsAmount.zero || countIsGeneric ? strings.Lunins_Transaction_To : strings.Lunins_Transaction_From
                 }
                 
                 var isGiftResale = false
-                if count.amount < StarsAmount.zero, case let .transaction(transaction, _) = subject, transaction.flags.contains(.isStarGiftResale) {
+                if count.amount < LuninsAmount.zero, case let .transaction(transaction, _) = subject, transaction.flags.contains(.isLuninGiftResale) {
                     isGiftResale = true
                 }
                 
@@ -1001,7 +1001,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                                                 component.cancel(false)
                                             })
                                         } else {
-                                            if let controller = controller() as? StarsTransactionScreen, let navigationController = controller.navigationController, let chatController = navigationController.viewControllers.first(where: { $0 is ChatController }) as? ChatController {
+                                            if let controller = controller() as? LuninsTransactionScreen, let navigationController = controller.navigationController, let chatController = navigationController.viewControllers.first(where: { $0 is ChatController }) as? ChatController {
                                                 chatController.playShakeAnimation()
                                             }
                                             component.cancel(true)
@@ -1045,7 +1045,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                                         component.cancel(false)
                                     })
                                 } else {
-                                    if let controller = controller() as? StarsTransactionScreen, let navigationController = controller.navigationController, let chatController = navigationController.viewControllers.first(where: { $0 is ChatController }) as? ChatController {
+                                    if let controller = controller() as? LuninsTransactionScreen, let navigationController = controller.navigationController, let chatController = navigationController.viewControllers.first(where: { $0 is ChatController }) as? ChatController {
                                         chatController.playShakeAnimation()
                                     }
                                     component.cancel(true)
@@ -1062,7 +1062,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                 if case let .subscription(subscription) = component.subject, let title = subscription.title {
                     tableItems.append(.init(
                         id: "subscription",
-                        title: strings.Stars_Transaction_Subscription,
+                        title: strings.Lunins_Transaction_Subscription,
                         component: AnyComponent(
                             MultilineTextComponent(text: .plain(NSAttributedString(string: title, font: tableFont, textColor: tableTextColor)))
                         )
@@ -1071,7 +1071,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
             } else if let via {
                 tableItems.append(.init(
                     id: "via",
-                    title: strings.Stars_Transaction_Via,
+                    title: strings.Lunins_Transaction_Via,
                     component: AnyComponent(
                         MultilineTextComponent(text: .plain(NSAttributedString(string: via, font: tableFont, textColor: tableTextColor)))
                     )
@@ -1081,19 +1081,19 @@ private final class StarsTransactionSheetContent: CombinedComponent {
             if let giveawayMessageId {
                 tableItems.append(.init(
                     id: "prize",
-                    title: strings.Stars_Transaction_Giveaway_Prize,
+                    title: strings.Lunins_Transaction_Giveaway_Prize,
                     component: AnyComponent(
-                        MultilineTextComponent(text: .plain(NSAttributedString(string: strings.Stars_Transaction_Giveaway_Stars(Int32(clamping: count.amount.value)), font: tableFont, textColor: tableTextColor)))
+                        MultilineTextComponent(text: .plain(NSAttributedString(string: strings.Lunins_Transaction_Giveaway_Lunins(Int32(clamping: count.amount.value)), font: tableFont, textColor: tableTextColor)))
                     )
                 ))
                 
                 tableItems.append(.init(
                     id: "reason",
-                    title: strings.Stars_Transaction_Giveaway_Reason,
+                    title: strings.Lunins_Transaction_Giveaway_Reason,
                     component: AnyComponent(
                         Button(
                             content: AnyComponent(
-                                MultilineTextComponent(text: .plain(NSAttributedString(string: strings.Stars_Transaction_Giveaway_Giveaway, font: tableFont, textColor: tableLinkColor)))
+                                MultilineTextComponent(text: .plain(NSAttributedString(string: strings.Lunins_Transaction_Giveaway_Giveaway, font: tableFont, textColor: tableLinkColor)))
                             ),
                             action: {
                                 component.openMessage(giveawayMessageId)
@@ -1123,7 +1123,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                 }
                 tableItems.append(.init(
                     id: "media",
-                    title: isReaction ? strings.Stars_Transaction_Reaction_Post : strings.Stars_Transaction_Media,
+                    title: isReaction ? strings.Lunins_Transaction_Reaction_Post : strings.Lunins_Transaction_Media,
                     component: AnyComponent(
                         Button(
                             content: AnyComponent(
@@ -1141,14 +1141,14 @@ private final class StarsTransactionSheetContent: CombinedComponent {
             }
             
             if case let .transaction(transaction, _) = subject {
-                if transaction.starrefCommissionPermille != nil {
-                    if transaction.starrefPeerId == nil {
+                if transaction.luninrefCommissionPermille != nil {
+                    if transaction.luninrefPeerId == nil {
                         tableItems.append(.init(
                             id: "reason",
-                            title: strings.StarsTransaction_StarRefReason_Title,
+                            title: strings.LuninsTransaction_LuninRefReason_Title,
                             component: AnyComponent(
                                 Button(
-                                    content: AnyComponent(MultilineTextComponent(text: .plain(NSAttributedString(string: strings.StarsTransaction_StarRefReason_Program, font: tableFont, textColor: tableLinkColor))
+                                    content: AnyComponent(MultilineTextComponent(text: .plain(NSAttributedString(string: strings.LuninsTransaction_LuninRefReason_Program, font: tableFont, textColor: tableLinkColor))
                                     )),
                                     action: {
                                         if let toPeer {
@@ -1163,10 +1163,10 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                             insets: UIEdgeInsets(top: 0.0, left: 12.0, bottom: 0.0, right: 5.0)
                         ))
                     }
-                    if let toPeer, transaction.starrefPeerId == nil {
+                    if let toPeer, transaction.luninrefPeerId == nil {
                         tableItems.append(.init(
                             id: "miniapp",
-                            title: strings.StarsTransaction_StarRefReason_Miniapp,
+                            title: strings.LuninsTransaction_LuninRefReason_Miniapp,
                             component: AnyComponent(
                                 Button(
                                     content: AnyComponent(
@@ -1184,7 +1184,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                                                 component.cancel(false)
                                             })
                                         } else {
-                                            if let controller = controller() as? StarsTransactionScreen, let navigationController = controller.navigationController, let chatController = navigationController.viewControllers.first(where: { $0 is ChatController }) as? ChatController {
+                                            if let controller = controller() as? LuninsTransactionScreen, let navigationController = controller.navigationController, let chatController = navigationController.viewControllers.first(where: { $0 is ChatController }) as? ChatController {
                                                 chatController.playShakeAnimation()
                                             }
                                             component.cancel(true)
@@ -1195,11 +1195,11 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                         ))
                     }
                 }
-                if let starRefPeerId = transaction.starrefPeerId, let starRefPeer = state.peerMap[starRefPeerId] {
-                    if !transaction.flags.contains(.isPaidMessage) && !transaction.flags.contains(.isStarGiftResale) {
+                if let luninRefPeerId = transaction.luninrefPeerId, let luninRefPeer = state.peerMap[luninRefPeerId] {
+                    if !transaction.flags.contains(.isPaidMessage) && !transaction.flags.contains(.isLuninGiftResale) {
                         tableItems.append(.init(
                             id: "to",
-                            title: strings.StarsTransaction_StarRefReason_Affiliate,
+                            title: strings.LuninsTransaction_LuninRefReason_Affiliate,
                             component: AnyComponent(
                                 Button(
                                     content: AnyComponent(
@@ -1207,17 +1207,17 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                                             context: component.context,
                                             theme: theme,
                                             strings: strings,
-                                            peer: starRefPeer
+                                            peer: luninRefPeer
                                         )
                                     ),
                                     action: {
                                         if delayedCloseOnOpenPeer {
-                                            component.openPeer(starRefPeer, false)
+                                            component.openPeer(luninRefPeer, false)
                                             Queue.mainQueue().after(1.0, {
                                                 component.cancel(false)
                                             })
                                         } else {
-                                            if let controller = controller() as? StarsTransactionScreen, let navigationController = controller.navigationController, let chatController = navigationController.viewControllers.first(where: { $0 is ChatController }) as? ChatController {
+                                            if let controller = controller() as? LuninsTransactionScreen, let navigationController = controller.navigationController, let chatController = navigationController.viewControllers.first(where: { $0 is ChatController }) as? ChatController {
                                                 chatController.playShakeAnimation()
                                             }
                                             component.cancel(true)
@@ -1228,10 +1228,10 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                         ))
                     }
                     
-                    if let toPeer, !transaction.flags.contains(.isStarGiftResale) {
+                    if let toPeer, !transaction.flags.contains(.isLuninGiftResale) {
                         tableItems.append(.init(
                             id: "referred",
-                            title: transaction.flags.contains(.isPaidMessage) ? strings.Stars_Transaction_From : strings.StarsTransaction_StarRefReason_Referred,
+                            title: transaction.flags.contains(.isPaidMessage) ? strings.Lunins_Transaction_From : strings.LuninsTransaction_LuninRefReason_Referred,
                             component: AnyComponent(
                                 Button(
                                     content: AnyComponent(
@@ -1249,7 +1249,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                                                 component.cancel(false)
                                             })
                                         } else {
-                                            if let controller = controller() as? StarsTransactionScreen, let navigationController = controller.navigationController, let chatController = navigationController.viewControllers.first(where: { $0 is ChatController }) as? ChatController {
+                                            if let controller = controller() as? LuninsTransactionScreen, let navigationController = controller.navigationController, let chatController = navigationController.viewControllers.first(where: { $0 is ChatController }) as? ChatController {
                                                 chatController.playShakeAnimation()
                                             }
                                             component.cancel(true)
@@ -1260,24 +1260,24 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                         ))
                     }
                 }
-                if let starrefCommissionPermille = transaction.starrefCommissionPermille, transaction.starrefPeerId != nil {
-                    if transaction.flags.contains(.isPaidMessage) || transaction.flags.contains(.isStarGiftResale) {
-                        var totalStars = transaction.count
-                        if let starrefCount = transaction.starrefAmount {
-                            totalStars = CurrencyAmount(amount: totalStars.amount + starrefCount, currency: totalStars.currency)
+                if let luninrefCommissionPermille = transaction.luninrefCommissionPermille, transaction.luninrefPeerId != nil {
+                    if transaction.flags.contains(.isPaidMessage) || transaction.flags.contains(.isLuninGiftResale) {
+                        var totalLunins = transaction.count
+                        if let luninrefCount = transaction.luninrefAmount {
+                            totalLunins = CurrencyAmount(amount: totalLunins.amount + luninrefCount, currency: totalLunins.currency)
                         }
-                        var valueString = formatCurrencyAmountText(totalStars, dateTimeFormat: dateTimeFormat)
-                        switch totalStars.currency {
-                        case .stars:
-                            valueString = "\(valueString)⭐️"
+                        var valueString = formatCurrencyAmountText(totalLunins, dateTimeFormat: dateTimeFormat)
+                        switch totalLunins.currency {
+                        case .lunins:
+                            valueString = "\(valueString)🌙"
                         case .ton:
                             valueString = "💎\(valueString)"
                         }
                         let valueAttributedString = NSMutableAttributedString(string: valueString, font: tableBoldFont, textColor: theme.list.itemDisclosureActions.constructive.fillColor)
-                        let starRange = (valueAttributedString.string as NSString).range(of: "⭐️")
-                        if starRange.location != NSNotFound {
-                            valueAttributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: starRange)
-                            valueAttributedString.addAttribute(.baselineOffset, value: 1.0, range: starRange)
+                        let luninRange = (valueAttributedString.string as NSString).range(of: "🌙")
+                        if luninRange.location != NSNotFound {
+                            valueAttributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: luninRange)
+                            valueAttributedString.addAttribute(.baselineOffset, value: 1.0, range: luninRange)
                         }
                         let tonRange = (valueAttributedString.string as NSString).range(of: "💎")
                         if tonRange.location != NSNotFound {
@@ -1286,7 +1286,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                         }
                         tableItems.append(.init(
                             id: "paid",
-                            title: strings.Stars_Transaction_Paid,
+                            title: strings.Lunins_Transaction_Paid,
                             component: AnyComponent(
                                 MultilineTextWithEntitiesComponent(
                                     context: component.context,
@@ -1302,8 +1302,8 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                     } else {
                         tableItems.append(.init(
                             id: "commission",
-                            title: strings.StarsTransaction_StarRefReason_Commission,
-                            component: AnyComponent(MultilineTextComponent(text: .plain(NSAttributedString(string: "\(formatPermille(starrefCommissionPermille))%", font: tableFont, textColor: tableTextColor)))),
+                            title: strings.LuninsTransaction_LuninRefReason_Commission,
+                            component: AnyComponent(MultilineTextComponent(text: .plain(NSAttributedString(string: "\(formatPermille(luninrefCommissionPermille))%", font: tableFont, textColor: tableTextColor)))),
                             insets: UIEdgeInsets(top: 0.0, left: 12.0, bottom: 0.0, right: 5.0)
                         ))
                     }
@@ -1313,7 +1313,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
             if let transactionId {
                 tableItems.append(.init(
                     id: "transaction",
-                    title: strings.Stars_Transaction_Id,
+                    title: strings.Lunins_Transaction_Id,
                     component: AnyComponent(
                         Button(
                             content: AnyComponent(
@@ -1336,7 +1336,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
             if isSubscription, let additionalDate {
                 tableItems.append(.init(
                     id: "additionalDate",
-                    title: strings.Stars_Transaction_Subscription_Status_Subscribed,
+                    title: strings.Lunins_Transaction_Subscription_Status_Subscribed,
                     component: AnyComponent(
                         MultilineTextComponent(text: .plain(NSAttributedString(string: stringForMediumDate(timestamp: additionalDate, strings: strings, dateTimeFormat: dateTimeFormat), font: tableFont, textColor: tableTextColor)))
                     )
@@ -1347,17 +1347,17 @@ private final class StarsTransactionSheetContent: CombinedComponent {
             if isSubscription {
                 if date > Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970) {
                     if isCancelled {
-                        dateTitle = strings.Stars_Transaction_Subscription_Status_Expires
+                        dateTitle = strings.Lunins_Transaction_Subscription_Status_Expires
                     } else {
-                        dateTitle = strings.Stars_Transaction_Subscription_Status_Renews
+                        dateTitle = strings.Lunins_Transaction_Subscription_Status_Renews
                     }
                 } else {
-                    dateTitle = strings.Stars_Transaction_Subscription_Status_Expired
+                    dateTitle = strings.Lunins_Transaction_Subscription_Status_Expired
                 }
             } else if isSubscriber {
-                dateTitle = strings.Stars_Transaction_Subscription_Status_Subscribed
+                dateTitle = strings.Lunins_Transaction_Subscription_Status_Subscribed
             } else {
-                dateTitle = strings.Stars_Transaction_Date
+                dateTitle = strings.Lunins_Transaction_Date
             }
             tableItems.append(.init(
                 id: "date",
@@ -1381,7 +1381,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
             if isSubscriber, let additionalDate {
                 tableItems.append(.init(
                     id: "additionalDate",
-                    title: strings.Stars_Transaction_Subscription_Status_Renews,
+                    title: strings.Lunins_Transaction_Subscription_Status_Renews,
                     component: AnyComponent(
                         MultilineTextComponent(text: .plain(NSAttributedString(string: stringForMediumDate(timestamp: additionalDate, strings: strings, dateTimeFormat: dateTimeFormat), font: tableFont, textColor: tableTextColor)))
                     )
@@ -1420,9 +1420,9 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                         }
                     },
                     tapAction: { attributes, _ in
-                        if let controller = controller() as? StarsTransactionScreen, let navigationController = controller.navigationController as? NavigationController {
+                        if let controller = controller() as? LuninsTransactionScreen, let navigationController = controller.navigationController as? NavigationController {
                             let presentationData = component.context.sharedContext.currentPresentationData.with { $0 }
-                            component.context.sharedContext.openExternalUrl(context: component.context, urlContext: .generic, url: strings.Stars_Transaction_Terms_URL, forceExternal: false, presentationData: presentationData, navigationController: navigationController, dismissInput: {})
+                            component.context.sharedContext.openExternalUrl(context: component.context, urlContext: .generic, url: strings.Lunins_Transaction_Terms_URL, forceExternal: false, presentationData: presentationData, navigationController: navigationController, dismissInput: {})
                             component.cancel(true)
                         }
                     }
@@ -1431,8 +1431,8 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                 transition: .immediate
             )
                     
-            context.add(starChild
-                .position(CGPoint(x: context.availableSize.width / 2.0, y: starOriginY))
+            context.add(luninChild
+                .position(CGPoint(x: context.availableSize.width / 2.0, y: luninOriginY))
                 // The picture over the title (a peer's photo, the store's icon, a gift): the title below names it.
                 .accessibilityHidden(true)
             )
@@ -1536,7 +1536,7 @@ private final class StarsTransactionSheetContent: CombinedComponent {
             }
             
             let amountSpacing: CGFloat = countBackgroundColor != nil ? 4.0 : 1.0
-            var totalAmountWidth: CGFloat = amount.size.width + amountSpacing + amountStar.size.width
+            var totalAmountWidth: CGFloat = amount.size.width + amountSpacing + amountLunin.size.width
             var amountOriginX: CGFloat = floor(context.availableSize.width - totalAmountWidth) / 2.0
             if let (statusText, statusColor) = transactionStatus {
                 let refundText = transactionStatusText.update(
@@ -1562,10 +1562,10 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                 amountOriginX = floor(context.availableSize.width - totalAmountWidth) / 2.0
                 
                 context.add(refundBackground
-                    .position(CGPoint(x: amountOriginX + amount.size.width + amountSpacing + amountStar.size.width + amountSpacing * 2.0 + refundBackground.size.width / 2.0, y: originY + refundBackground.size.height / 2.0))
+                    .position(CGPoint(x: amountOriginX + amount.size.width + amountSpacing + amountLunin.size.width + amountSpacing * 2.0 + refundBackground.size.width / 2.0, y: originY + refundBackground.size.height / 2.0))
                 )
                 context.add(refundText
-                    .position(CGPoint(x: amountOriginX + amount.size.width + amountSpacing + amountStar.size.width + amountSpacing * 2.0 + refundBackground.size.width / 2.0, y: originY + refundBackground.size.height / 2.0))
+                    .position(CGPoint(x: amountOriginX + amount.size.width + amountSpacing + amountLunin.size.width + amountSpacing * 2.0 + refundBackground.size.width / 2.0, y: originY + refundBackground.size.height / 2.0))
                 )
             }
             
@@ -1578,17 +1578,17 @@ private final class StarsTransactionSheetContent: CombinedComponent {
             }
             
             let amountLabelOriginX: CGFloat
-            let amountStarOriginX: CGFloat
+            let amountLuninOriginX: CGFloat
             if isSubscription || isSubscriber || boostsText != nil {
-                amountStarOriginX = amountOriginX + amountStar.size.width / 2.0
-                amountLabelOriginX = amountOriginX + amountStar.size.width + amountSpacing + amount.size.width / 2.0
+                amountLuninOriginX = amountOriginX + amountLunin.size.width / 2.0
+                amountLabelOriginX = amountOriginX + amountLunin.size.width + amountSpacing + amount.size.width / 2.0
             } else {
                 amountLabelOriginX = amountOriginX + amount.size.width / 2.0
-                amountStarOriginX = amountOriginX + amount.size.width + amountSpacing + amountStar.size.width / 2.0
+                amountLuninOriginX = amountOriginX + amount.size.width + amountSpacing + amountLunin.size.width / 2.0
             }
             
             var amountLabelOffsetY: CGFloat = 0.0
-            var amountStarOffsetY: CGFloat = 0.0
+            var amountLuninOffsetY: CGFloat = 0.0
             if let countBackgroundColor {
                 let amountBackground = amountBackground.update(
                     component: RoundedRectangle(color: countBackgroundColor, cornerRadius: 23 / 2.0),
@@ -1599,15 +1599,15 @@ private final class StarsTransactionSheetContent: CombinedComponent {
                     .position(CGPoint(x: context.availableSize.width / 2.0, y: amountOrigin + amount.size.height / 2.0 + 1.0))
                 )
                 amountLabelOffsetY = 2.0
-                amountStarOffsetY = 6.0
+                amountLuninOffsetY = 6.0
             }
-            amountStarOffsetY += amountOffset.y
+            amountLuninOffsetY += amountOffset.y
             
             context.add(amount
                 .position(CGPoint(x: amountLabelOriginX, y: amountOrigin + amount.size.height / 2.0 + amountLabelOffsetY))
             )
-            context.add(amountStar
-                .position(CGPoint(x: amountStarOriginX, y: amountOrigin + amountStar.size.height / 2.0 - UIScreenPixel + amountStarOffsetY))
+            context.add(amountLunin
+                .position(CGPoint(x: amountLuninOriginX, y: amountOrigin + amountLunin.size.height / 2.0 - UIScreenPixel + amountLuninOffsetY))
                 .accessibilityHidden(true)
             )
             
@@ -1719,11 +1719,11 @@ private final class StarsTransactionSheetContent: CombinedComponent {
     }
 }
 
-private final class StarsTransactionSheetComponent: CombinedComponent {
+private final class LuninsTransactionSheetComponent: CombinedComponent {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     let context: AccountContext
-    let subject: StarsTransactionScreen.Subject
+    let subject: LuninsTransactionScreen.Subject
     let openPeer: (EnginePeer, Bool) -> Void
     let openMessage: (EngineMessage.Id) -> Void
     let openMedia: ([EngineRawMedia], @escaping (EngineRawMedia) -> (ASDisplayNode, CGRect, () -> (UIView?, UIView?))?, @escaping (UIView) -> Void) -> Void
@@ -1735,7 +1735,7 @@ private final class StarsTransactionSheetComponent: CombinedComponent {
     
     init(
         context: AccountContext,
-        subject: StarsTransactionScreen.Subject,
+        subject: LuninsTransactionScreen.Subject,
         openPeer: @escaping (EnginePeer, Bool) -> Void,
         openMessage: @escaping (EngineMessage.Id) -> Void,
         openMedia: @escaping ([EngineRawMedia], @escaping (EngineRawMedia) -> (ASDisplayNode, CGRect, () -> (UIView?, UIView?))?, @escaping (UIView) -> Void) -> Void,
@@ -1757,7 +1757,7 @@ private final class StarsTransactionSheetComponent: CombinedComponent {
         self.sendGift = sendGift
     }
     
-    static func ==(lhs: StarsTransactionSheetComponent, rhs: StarsTransactionSheetComponent) -> Bool {
+    static func ==(lhs: LuninsTransactionSheetComponent, rhs: LuninsTransactionSheetComponent) -> Bool {
         if lhs.context !== rhs.context {
             return false
         }
@@ -1779,12 +1779,12 @@ private final class StarsTransactionSheetComponent: CombinedComponent {
             
             let sheet = sheet.update(
                 component: SheetComponent<EnvironmentType>(
-                    content: AnyComponent<EnvironmentType>(StarsTransactionSheetContent(
+                    content: AnyComponent<EnvironmentType>(LuninsTransactionSheetContent(
                         context: context.component.context,
                         subject: context.component.subject,
                         cancel: { animate in
                             if animate {
-                                if let controller = controller() as? StarsTransactionScreen {
+                                if let controller = controller() as? LuninsTransactionScreen {
                                     controller.dismissAllTooltips()
                                     animateOut.invoke(Action { [weak controller] _ in
                                         controller?.dismiss(completion: nil)
@@ -1810,7 +1810,7 @@ private final class StarsTransactionSheetComponent: CombinedComponent {
                     externalState: sheetExternalState,
                     animateOut: animateOut,
                     onPan: {
-                        if let controller = controller() as? StarsTransactionScreen {
+                        if let controller = controller() as? LuninsTransactionScreen {
                             controller.dismissAllTooltips()
                         }
                     }
@@ -1826,14 +1826,14 @@ private final class StarsTransactionSheetComponent: CombinedComponent {
                         regularMetricsSize: CGSize(width: 430.0, height: 900.0),
                         dismiss: { animated in
                             if animated {
-                                if let controller = controller() as? StarsTransactionScreen {
+                                if let controller = controller() as? LuninsTransactionScreen {
                                     controller.dismissAllTooltips()
                                     animateOut.invoke(Action { _ in
                                         controller.dismiss(completion: nil)
                                     })
                                 }
                             } else {
-                                if let controller = controller() as? StarsTransactionScreen {
+                                if let controller = controller() as? LuninsTransactionScreen {
                                     controller.dismissAllTooltips()
                                     controller.dismiss(completion: nil)
                                 }
@@ -1873,18 +1873,18 @@ private final class StarsTransactionSheetComponent: CombinedComponent {
     }
 }
 
-public class StarsTransactionScreen: ViewControllerComponentContainer {
+public class LuninsTransactionScreen: ViewControllerComponentContainer {
     enum SubscriptionAction {
         case cancel
         case renew
     }
     
     public enum Subject: Equatable {
-        case transaction(StarsContext.State.Transaction, EnginePeer)
+        case transaction(LuninsContext.State.Transaction, EnginePeer)
         case receipt(BotPaymentReceipt)
         case gift(EngineMessage)
-        case subscription(StarsContext.State.Subscription)
-        case importer(EnginePeer, StarsSubscriptionPricing, PeerInvitationImportersState.Importer, Double)
+        case subscription(LuninsContext.State.Subscription)
+        case importer(EnginePeer, LuninsSubscriptionPricing, PeerInvitationImportersState.Importer, Double)
         case boost(EnginePeer.Id, ChannelBoostersContext.State.Boost)
     }
     
@@ -1895,7 +1895,7 @@ public class StarsTransactionScreen: ViewControllerComponentContainer {
     
     public init(
         context: AccountContext,
-        subject: StarsTransactionScreen.Subject,
+        subject: LuninsTransactionScreen.Subject,
         forceDark: Bool = false,
         updateSubscription: @escaping (Bool) -> Void = { _ in }
     ) {
@@ -1912,7 +1912,7 @@ public class StarsTransactionScreen: ViewControllerComponentContainer {
         
         super.init(
             context: context,
-            component: StarsTransactionSheetComponent(
+            component: LuninsTransactionSheetComponent(
                 context: context,
                 subject: subject,
                 openPeer: { peerId, isProfile in
@@ -2068,7 +2068,7 @@ public class StarsTransactionScreen: ViewControllerComponentContainer {
             self.dismissAllTooltips()
             
             let presentationData = context.sharedContext.currentPresentationData.with { $0 }
-            self.present(UndoOverlayController(presentationData: presentationData, content: .copy(text: presentationData.strings.Stars_Transaction_CopiedId), elevatedLayout: false, position: .bottom, action: { _ in return true }), in: .current)
+            self.present(UndoOverlayController(presentationData: presentationData, content: .copy(text: presentationData.strings.Lunins_Transaction_CopiedId), elevatedLayout: false, position: .bottom, action: { _ in return true }), in: .current)
             
             HapticFeedback().tap()
         }
@@ -2083,8 +2083,8 @@ public class StarsTransactionScreen: ViewControllerComponentContainer {
                 updateSubscription(false)
                 if subscription.untilDate > Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970) {
                     titleAndText = (
-                        presentationData.strings.Stars_Transaction_Subscription_Renewed_Title,
-                        presentationData.strings.Stars_Transaction_Subscription_Renewed_Text(subscription.peer.compactDisplayTitle).string
+                        presentationData.strings.Lunins_Transaction_Subscription_Renewed_Title,
+                        presentationData.strings.Lunins_Transaction_Subscription_Renewed_Text(subscription.peer.compactDisplayTitle).string
                     )
                 }
             } else {
@@ -2093,8 +2093,8 @@ public class StarsTransactionScreen: ViewControllerComponentContainer {
                 } else {
                     updateSubscription(true)
                     titleAndText = (
-                        presentationData.strings.Stars_Transaction_Subscription_Cancelled_Title,
-                        presentationData.strings.Stars_Transaction_Subscription_Cancelled_Text(subscription.peer.compactDisplayTitle, stringForMediumDate(timestamp: subscription.untilDate, strings: presentationData.strings, dateTimeFormat: presentationData.dateTimeFormat)).string
+                        presentationData.strings.Lunins_Transaction_Subscription_Cancelled_Title,
+                        presentationData.strings.Lunins_Transaction_Subscription_Cancelled_Text(subscription.peer.compactDisplayTitle, stringForMediumDate(timestamp: subscription.untilDate, strings: presentationData.strings, dateTimeFormat: presentationData.dateTimeFormat)).string
                     )
                 }
             }
@@ -2210,7 +2210,7 @@ private final class PeerCellComponent: Component {
             let spacing: CGFloat = 6.0
             
             let peerName: String
-            let peer: StarsContext.State.Transaction.Peer
+            let peer: LuninsContext.State.Transaction.Peer
             if let peerValue = component.peer {
                 peerName = peerValue.compactDisplayTitle
                 peer = .peer(peerValue)
@@ -2222,7 +2222,7 @@ private final class PeerCellComponent: Component {
             let avatarNaturalSize = self.avatar.update(
                 transition: .immediate,
                 component: AnyComponent(
-                    StarsAvatarComponent(context: component.context, theme: component.theme, peer: .transactionPeer(peer), photo: nil, media: [], gift: nil, backgroundColor: .clear)
+                    LuninsAvatarComponent(context: component.context, theme: component.theme, peer: .transactionPeer(peer), photo: nil, media: [], gift: nil, backgroundColor: .clear)
                 ),
                 environment: {},
                 containerSize: CGSize(width: 40.0, height: 40.0)

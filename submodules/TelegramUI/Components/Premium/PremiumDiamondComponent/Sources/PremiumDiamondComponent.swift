@@ -98,7 +98,7 @@ public final class InteractiveDiamondComponent: Component {
             let holding: Bool
         }
 
-        private let diamondLayer = InteractiveDiamondLayer(backgroundStars: false)
+        private let diamondLayer = InteractiveDiamondLayer(backgroundLunins: false)
         public let pressGesture = UILongPressGestureRecognizer()
         private let pinchGesture = UIPinchGestureRecognizer()
         private var initialZoom: Float?
@@ -144,7 +144,7 @@ public final class InteractiveDiamondComponent: Component {
         private var diamondWidth: CGFloat = 0.0
         private var walletScale: CGFloat = 1.0
         private var walletLeftInset: CGFloat = .greatestFiniteMagnitude
-        private var walletStarCanvasSize = CGSize(width: 240.0, height: 240.0)
+        private var walletLuninCanvasSize = CGSize(width: 240.0, height: 240.0)
         private var expansionStyle: ExpansionStyle = .centered
         private var expandedCenter: CGPoint?
         private var refractionSource: RefractionSource?
@@ -189,7 +189,7 @@ public final class InteractiveDiamondComponent: Component {
             style.animationMode = .continuous
             style.rotationSpeed = 2 * .pi / 26
             style.swayScale = 1
-            style.backgroundStars = false
+            style.backgroundLunins = false
             style.mainSparkleOnRotation = true
             style.releaseTilt = 2.6
             self.diamondLayer.update(style: style)
@@ -443,15 +443,15 @@ public final class InteractiveDiamondComponent: Component {
                 let halfWidth = self.diamondWidth * CGFloat(self.diamondLayer.pose.grow * self.diamondLayer.zoom) * self.walletScale * 0.55
                 self.diamondLayer.position.x = restingCenter.x + max(0.0, halfWidth - self.walletLeftInset)
             }
-            self.diamondLayer.starOffset = self.expansionStyle == .wallet
+            self.diamondLayer.luninOffset = self.expansionStyle == .wallet
                 ? CGPoint(x: restingCenter.x - self.diamondLayer.position.x, y: restingCenter.y - self.diamondLayer.position.y)
                 : .zero
             self.updateRefractionPosition()
             if self.openingScale != nil {
                 self.diamondLayer.renderSize = CGSize(width: 320.0, height: 320.0)
-            } else if self.diamondLayer.isCompletingTransfer || self.diamondLayer.hasStarBursts {
+            } else if self.diamondLayer.isCompletingTransfer || self.diamondLayer.hasLuninBursts {
                 self.diamondLayer.renderSize = self.expansionStyle == .wallet
-                    ? self.walletStarCanvasSize
+                    ? self.walletLuninCanvasSize
                     : CGSize(width: 240.0, height: 240.0)
             } else if expanded {
                 self.diamondLayer.renderSize = CGSize(width: 220.0, height: 220.0)
@@ -494,13 +494,13 @@ public final class InteractiveDiamondComponent: Component {
             self.applyExpansion()
         }
 
-        public func updateWalletTilt(pitch: CGFloat, roll: CGFloat, scale: CGFloat, leftInset: CGFloat, starCanvasSize: CGSize) {
+        public func updateWalletTilt(pitch: CGFloat, roll: CGFloat, scale: CGFloat, leftInset: CGFloat, luninCanvasSize: CGSize) {
             guard self.expansionStyle == .wallet else { return }
             self.walletScale = scale
             self.walletLeftInset = leftInset
-            self.walletStarCanvasSize = CGSize(
-                width: max(240.0, ceil(starCanvasSize.width)),
-                height: max(240.0, ceil(starCanvasSize.height))
+            self.walletLuninCanvasSize = CGSize(
+                width: max(240.0, ceil(luninCanvasSize.width)),
+                height: max(240.0, ceil(luninCanvasSize.height))
             )
             var style = self.diamondLayer.diamondStyle
             style.tilt = Float(-pitch * 2.8)
@@ -511,7 +511,7 @@ public final class InteractiveDiamondComponent: Component {
         }
 
         /// Wallet screens change the rendered width, keeping one surface for the whole entrance.
-        /// This is independent of holding the stone: it does not enable the lens or emit stars.
+        /// This is independent of holding the stone: it does not enable the lens or emit lunin.
         public func updateOpeningScale(_ scale: CGFloat?) {
             guard self.openingScale != scale else { return }
             self.openingScale = scale
@@ -553,23 +553,23 @@ public final class InteractiveDiamondComponent: Component {
         public func updateWalletTransfer(width: CGFloat, rotationSpeed: Float, completion: Bool, isDark: Bool, appearance: Appearance = .blue) {
             self.diamondLayer.lightBackground = !isDark
             var style = self.diamondLayer.diamondStyle
-            let startsCompletion = completion && !style.backgroundStars
+            let startsCompletion = completion && !style.backgroundLunins
             style.animationMode = .continuous
             style.appearance = appearance
             style.widthPoints = Float(width)
             style.rotationSpeed = rotationSpeed
             style.swayScale = 2.4
             style.floatAmplitude = 0.0
-            style.backgroundStars = completion
-            style.steadyStars = false
-            style.starZoom = 0.55
-            style.starEmission = 0.3
+            style.backgroundLunins = completion
+            style.steadyLunins = false
+            style.luninZoom = 0.55
+            style.luninEmission = 0.3
             style.burstSize = 0.7
             style.burstFadeInDuration = 0.0
             self.diamondLayer.update(style: style, preservingMotion: true)
             if startsCompletion {
                 self.spin(12.0, decay: 0.7)
-                self.diamondLayer.emitStarBurst()
+                self.diamondLayer.emitLuninBurst()
             }
             self.applyExpansion()
         }
@@ -637,10 +637,10 @@ public final class InteractiveDiamondComponent: Component {
             if returningFromFlight {
                 style.rotationSpeed = 2.0 * .pi / 26.0
                 let defaults = DiamondStyle()
-                style.backgroundStars = false
-                style.steadyStars = defaults.steadyStars
-                style.starZoom = defaults.starZoom
-                style.starEmission = defaults.starEmission
+                style.backgroundLunins = false
+                style.steadyLunins = defaults.steadyLunins
+                style.luninZoom = defaults.luninZoom
+                style.luninEmission = defaults.luninEmission
                 style.burstSize = defaults.burstSize
                 style.burstFadeInDuration = defaults.burstFadeInDuration
             }
@@ -668,9 +668,9 @@ public final class InteractiveDiamondComponent: Component {
             style.releaseDecay = component.expansionStyle != .centered ? 1.1 : 0.0
             style.releaseTilt = component.expansionStyle != .centered ? 0.0 : 2.6
             style.tapToSpin = isInteractive && component.tapToSpin
-            style.starOpacity = component.expansionStyle == .wallet ? 0.0 : 1.0
-            style.rightwardStars = component.expansionStyle == .wallet
-            style.starReferenceSize = component.expansionStyle == .wallet ? 240.0 : 0.0
+            style.luninOpacity = component.expansionStyle == .wallet ? 0.0 : 1.0
+            style.rightwardLunins = component.expansionStyle == .wallet
+            style.luninReferenceSize = component.expansionStyle == .wallet ? 240.0 : 0.0
             if component.expansionStyle != .wallet {
                 style.tilt = 0.0
                 style.lean = 0.0

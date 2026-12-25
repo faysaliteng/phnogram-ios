@@ -133,7 +133,7 @@ public enum PhnogramMediaActionType: PostboxCoding, Equatable {
                 case 0:
                     reason = .generic
                 case 1:
-                    reason = .lowBalance(balanceNeeded: decoder.decodeCodable(CurrencyAmount.self, forKey: "lowbal.val") ?? CurrencyAmount(amount: StarsAmount.zero, currency: .stars))
+                    reason = .lowBalance(balanceNeeded: decoder.decodeCodable(CurrencyAmount.self, forKey: "lowbal.val") ?? CurrencyAmount(amount: LuninsAmount.zero, currency: .lunins))
                 default:
                     assertionFailure()
                     reason = .generic
@@ -199,16 +199,16 @@ public enum PhnogramMediaActionType: PostboxCoding, Equatable {
         }
     }
     
-    public struct StarGiftAuctionBidFlags: OptionSet {
+    public struct LuninGiftAuctionBidFlags: OptionSet {
         public var rawValue: Int32
         public init(rawValue: Int32) {
             self.rawValue = rawValue
         }
         
-        public static let isAcquired = StarGiftAuctionBidFlags(rawValue: 1 << 0)
-        public static let isOutbid = StarGiftAuctionBidFlags(rawValue: 1 << 1)
-        public static let isReturned = StarGiftAuctionBidFlags(rawValue: 1 << 2)
-        public static let isFinal = StarGiftAuctionBidFlags(rawValue: 1 << 3)
+        public static let isAcquired = LuninGiftAuctionBidFlags(rawValue: 1 << 0)
+        public static let isOutbid = LuninGiftAuctionBidFlags(rawValue: 1 << 1)
+        public static let isReturned = LuninGiftAuctionBidFlags(rawValue: 1 << 2)
+        public static let isFinal = LuninGiftAuctionBidFlags(rawValue: 1 << 3)
     }
     
     public struct GroupCreatorChange: Codable, Equatable {
@@ -280,17 +280,17 @@ public enum PhnogramMediaActionType: PostboxCoding, Equatable {
     case setChatWallpaper(wallpaper: PhnogramWallpaper, forBoth: Bool)
     case setSameChatWallpaper(wallpaper: PhnogramWallpaper)
     case giftCode(slug: String, fromGiveaway: Bool, isUnclaimed: Bool, boostPeerId: PeerId?, months: Int32, currency: String?, amount: Int64?, cryptoCurrency: String?, cryptoAmount: Int64?, text: String?, entities: [MessageTextEntity]?)
-    case giveawayLaunched(stars: Int64?)
+    case giveawayLaunched(lunins: Int64?)
     case joinedChannel
-    case giveawayResults(winners: Int32, unclaimed: Int32, stars: Bool)
+    case giveawayResults(winners: Int32, unclaimed: Int32, lunins: Bool)
     case boostsApplied(boosts: Int32)
     case paymentRefunded(peerId: PeerId, currency: String, totalAmount: Int64, payload: Data?, transactionId: String)
-    case giftStars(currency: String, amount: Int64, count: Int64, cryptoCurrency: String?, cryptoAmount: Int64?, transactionId: String?)
-    case prizeStars(amount: Int64, isUnclaimed: Bool, boostPeerId: PeerId?, transactionId: String?, giveawayMessageId: MessageId?)
-    case starGift(gift: StarGift, convertStars: Int64?, text: String?, entities: [MessageTextEntity]?, nameHidden: Bool, savedToProfile: Bool, converted: Bool, upgraded: Bool, canUpgrade: Bool, upgradeStars: Int64?, isRefunded: Bool, isPrepaidUpgrade: Bool, upgradeMessageId: Int32?, peerId: EnginePeer.Id?, senderId: EnginePeer.Id?, savedId: Int64?, prepaidUpgradeHash: String?, giftMessageId: Int32?, upgradeSeparate: Bool, isAuctionAcquired: Bool, toPeerId: EnginePeer.Id?, number: Int32?)
-    case starGiftUnique(gift: StarGift, isUpgrade: Bool, isTransferred: Bool, savedToProfile: Bool, canExportDate: Int32?, transferStars: Int64?, isRefunded: Bool, isPrepaidUpgrade: Bool, peerId: EnginePeer.Id?, senderId: EnginePeer.Id?, savedId: Int64?, resaleAmount: CurrencyAmount?, canTransferDate: Int32?, canResaleDate: Int32?, dropOriginalDetailsStars: Int64?, assigned: Bool, fromOffer: Bool, canCraftAt: Int32?, isCrafted: Bool, text: String?, entities: [MessageTextEntity]?, nameHidden: Bool)
-    case paidMessagesRefunded(count: Int32, stars: Int64)
-    case paidMessagesPriceEdited(stars: Int64, broadcastMessagesAllowed: Bool)
+    case giftLunins(currency: String, amount: Int64, count: Int64, cryptoCurrency: String?, cryptoAmount: Int64?, transactionId: String?)
+    case prizeLunins(amount: Int64, isUnclaimed: Bool, boostPeerId: PeerId?, transactionId: String?, giveawayMessageId: MessageId?)
+    case luninGift(gift: LuninGift, convertLunins: Int64?, text: String?, entities: [MessageTextEntity]?, nameHidden: Bool, savedToProfile: Bool, converted: Bool, upgraded: Bool, canUpgrade: Bool, upgradeLunins: Int64?, isRefunded: Bool, isPrepaidUpgrade: Bool, upgradeMessageId: Int32?, peerId: EnginePeer.Id?, senderId: EnginePeer.Id?, savedId: Int64?, prepaidUpgradeHash: String?, giftMessageId: Int32?, upgradeSeparate: Bool, isAuctionAcquired: Bool, toPeerId: EnginePeer.Id?, number: Int32?)
+    case luninGiftUnique(gift: LuninGift, isUpgrade: Bool, isTransferred: Bool, savedToProfile: Bool, canExportDate: Int32?, transferLunins: Int64?, isRefunded: Bool, isPrepaidUpgrade: Bool, peerId: EnginePeer.Id?, senderId: EnginePeer.Id?, savedId: Int64?, resaleAmount: CurrencyAmount?, canTransferDate: Int32?, canResaleDate: Int32?, dropOriginalDetailsLunins: Int64?, assigned: Bool, fromOffer: Bool, canCraftAt: Int32?, isCrafted: Bool, text: String?, entities: [MessageTextEntity]?, nameHidden: Bool)
+    case paidMessagesRefunded(count: Int32, lunins: Int64)
+    case paidMessagesPriceEdited(lunins: Int64, broadcastMessagesAllowed: Bool)
     case conferenceCall(ConferenceCall)
     case todoCompletions(completed: [Int32], incompleted: [Int32])
     case todoAppendTasks([PhnogramMediaTodo.Item])
@@ -300,8 +300,8 @@ public enum PhnogramMediaActionType: PostboxCoding, Equatable {
     case suggestedPostSuccess(amount: CurrencyAmount)
     case suggestedPostRefund(SuggestedPostRefund)
     case suggestedBirthday(PhnogramBirthday)
-    case starGiftPurchaseOffer(gift: StarGift, amount: CurrencyAmount, expireDate: Int32, isAccepted: Bool, isDeclined: Bool)
-    case starGiftPurchaseOfferDeclined(gift: StarGift, amount: CurrencyAmount, hasExpired: Bool)
+    case luninGiftPurchaseOffer(gift: LuninGift, amount: CurrencyAmount, expireDate: Int32, isAccepted: Bool, isDeclined: Bool)
+    case luninGiftPurchaseOfferDeclined(gift: LuninGift, amount: CurrencyAmount, hasExpired: Bool)
     case groupCreatorChange(GroupCreatorChange)
     case copyProtectionToggle(previousValue: Bool, newValue: Bool)
     case copyProtectionRequest(hasExpired: Bool, previousValue: Bool, newValue: Bool)
@@ -419,17 +419,17 @@ public enum PhnogramMediaActionType: PostboxCoding, Equatable {
         case 36:
             self = .giftCode(slug: decoder.decodeStringForKey("slug", orElse: ""), fromGiveaway: decoder.decodeBoolForKey("give", orElse: false), isUnclaimed: decoder.decodeBoolForKey("unclaimed", orElse: false), boostPeerId: decoder.decodeOptionalInt64ForKey("pi").flatMap { PeerId($0) }, months: decoder.decodeInt32ForKey("months", orElse: 0), currency: decoder.decodeOptionalStringForKey("currency"), amount: decoder.decodeOptionalInt64ForKey("amount"), cryptoCurrency: decoder.decodeOptionalStringForKey("cryptoCurrency"), cryptoAmount: decoder.decodeOptionalInt64ForKey("cryptoAmount"), text: decoder.decodeOptionalStringForKey("text"), entities: decoder.decodeOptionalObjectArrayWithDecoderForKey("entities"))
         case 37:
-            self = .giveawayLaunched(stars: decoder.decodeOptionalInt64ForKey("stars"))
+            self = .giveawayLaunched(lunins: decoder.decodeOptionalInt64ForKey("lunins"))
         case 38:
             self = .joinedChannel
         case 39:
-            self = .giveawayResults(winners: decoder.decodeInt32ForKey("winners", orElse: 0), unclaimed: decoder.decodeInt32ForKey("unclaimed", orElse: 0), stars: decoder.decodeBoolForKey("stars", orElse: false))
+            self = .giveawayResults(winners: decoder.decodeInt32ForKey("winners", orElse: 0), unclaimed: decoder.decodeInt32ForKey("unclaimed", orElse: 0), lunins: decoder.decodeBoolForKey("lunins", orElse: false))
         case 40:
             self = .boostsApplied(boosts: decoder.decodeInt32ForKey("boosts", orElse: 0))
         case 41:
             self = .paymentRefunded(peerId: PeerId(decoder.decodeInt64ForKey("pi", orElse: 0)), currency: decoder.decodeStringForKey("currency", orElse: ""), totalAmount: decoder.decodeInt64ForKey("amount", orElse: 0), payload: decoder.decodeDataForKey("payload"), transactionId: decoder.decodeStringForKey("transactionId", orElse: ""))
         case 42:
-            self = .giftStars(currency: decoder.decodeStringForKey("currency", orElse: ""), amount: decoder.decodeInt64ForKey("amount", orElse: 0), count: decoder.decodeInt64ForKey("count", orElse: 0), cryptoCurrency: decoder.decodeOptionalStringForKey("cryptoCurrency"), cryptoAmount: decoder.decodeOptionalInt64ForKey("cryptoAmount"), transactionId: decoder.decodeOptionalStringForKey("transactionId"))
+            self = .giftLunins(currency: decoder.decodeStringForKey("currency", orElse: ""), amount: decoder.decodeInt64ForKey("amount", orElse: 0), count: decoder.decodeInt64ForKey("count", orElse: 0), cryptoCurrency: decoder.decodeOptionalStringForKey("cryptoCurrency"), cryptoAmount: decoder.decodeOptionalInt64ForKey("cryptoAmount"), transactionId: decoder.decodeOptionalStringForKey("transactionId"))
         case 43:
             let boostPeerId = decoder.decodeOptionalInt64ForKey("pi").flatMap { PeerId($0) }
             let giveawayMsgId = decoder.decodeOptionalInt32ForKey("giveawayMsgId")
@@ -437,21 +437,21 @@ public enum PhnogramMediaActionType: PostboxCoding, Equatable {
             if let boostPeerId, let giveawayMsgId {
                 giveawayMessageId = MessageId(peerId: boostPeerId, namespace: Namespaces.Message.Cloud, id: giveawayMsgId)
             }
-            self = .prizeStars(amount: decoder.decodeInt64ForKey("amount", orElse: 0), isUnclaimed: decoder.decodeBoolForKey("unclaimed", orElse: false), boostPeerId: boostPeerId, transactionId: decoder.decodeOptionalStringForKey("transactionId"), giveawayMessageId: giveawayMessageId)
+            self = .prizeLunins(amount: decoder.decodeInt64ForKey("amount", orElse: 0), isUnclaimed: decoder.decodeBoolForKey("unclaimed", orElse: false), boostPeerId: boostPeerId, transactionId: decoder.decodeOptionalStringForKey("transactionId"), giveawayMessageId: giveawayMessageId)
         case 44:
-            self = .starGift(gift: decoder.decodeObjectForKey("gift", decoder: { StarGift(decoder: $0) }) as! StarGift, convertStars: decoder.decodeOptionalInt64ForKey("convertStars"), text: decoder.decodeOptionalStringForKey("text"), entities: decoder.decodeOptionalObjectArrayWithDecoderForKey("entities"), nameHidden: decoder.decodeBoolForKey("nameHidden", orElse: false), savedToProfile: decoder.decodeBoolForKey("savedToProfile", orElse: false), converted: decoder.decodeBoolForKey("converted", orElse: false), upgraded: decoder.decodeBoolForKey("upgraded", orElse: false), canUpgrade: decoder.decodeBoolForKey("canUpgrade", orElse: false), upgradeStars: decoder.decodeOptionalInt64ForKey("upgradeStars"), isRefunded: decoder.decodeBoolForKey("isRefunded", orElse: false), isPrepaidUpgrade: decoder.decodeBoolForKey("isPrepaidUpgrade", orElse: false), upgradeMessageId: decoder.decodeOptionalInt32ForKey("upgradeMessageId"), peerId: decoder.decodeOptionalInt64ForKey("peerId").flatMap { EnginePeer.Id($0) }, senderId: decoder.decodeOptionalInt64ForKey("senderId").flatMap { EnginePeer.Id($0) }, savedId: decoder.decodeOptionalInt64ForKey("savedId"), prepaidUpgradeHash: decoder.decodeOptionalStringForKey("prepaidUpgradeHash"), giftMessageId: decoder.decodeOptionalInt32ForKey("giftMessageId"), upgradeSeparate: decoder.decodeOptionalBoolForKey("upgradeSeparate") ?? false, isAuctionAcquired: decoder.decodeOptionalBoolForKey("isAuctionAcquired") ?? false, toPeerId: decoder.decodeOptionalInt64ForKey("toPeerId").flatMap { EnginePeer.Id($0) }, number: decoder.decodeOptionalInt32ForKey("number"))
+            self = .luninGift(gift: decoder.decodeObjectForKey("gift", decoder: { LuninGift(decoder: $0) }) as! LuninGift, convertLunins: decoder.decodeOptionalInt64ForKey("convertLunins"), text: decoder.decodeOptionalStringForKey("text"), entities: decoder.decodeOptionalObjectArrayWithDecoderForKey("entities"), nameHidden: decoder.decodeBoolForKey("nameHidden", orElse: false), savedToProfile: decoder.decodeBoolForKey("savedToProfile", orElse: false), converted: decoder.decodeBoolForKey("converted", orElse: false), upgraded: decoder.decodeBoolForKey("upgraded", orElse: false), canUpgrade: decoder.decodeBoolForKey("canUpgrade", orElse: false), upgradeLunins: decoder.decodeOptionalInt64ForKey("upgradeLunins"), isRefunded: decoder.decodeBoolForKey("isRefunded", orElse: false), isPrepaidUpgrade: decoder.decodeBoolForKey("isPrepaidUpgrade", orElse: false), upgradeMessageId: decoder.decodeOptionalInt32ForKey("upgradeMessageId"), peerId: decoder.decodeOptionalInt64ForKey("peerId").flatMap { EnginePeer.Id($0) }, senderId: decoder.decodeOptionalInt64ForKey("senderId").flatMap { EnginePeer.Id($0) }, savedId: decoder.decodeOptionalInt64ForKey("savedId"), prepaidUpgradeHash: decoder.decodeOptionalStringForKey("prepaidUpgradeHash"), giftMessageId: decoder.decodeOptionalInt32ForKey("giftMessageId"), upgradeSeparate: decoder.decodeOptionalBoolForKey("upgradeSeparate") ?? false, isAuctionAcquired: decoder.decodeOptionalBoolForKey("isAuctionAcquired") ?? false, toPeerId: decoder.decodeOptionalInt64ForKey("toPeerId").flatMap { EnginePeer.Id($0) }, number: decoder.decodeOptionalInt32ForKey("number"))
         case 45:
             var resaleAmount: CurrencyAmount?
             if let amount = decoder.decodeCodable(CurrencyAmount.self, forKey: "resaleAmount") {
                 resaleAmount = amount
-            } else if let stars = decoder.decodeOptionalInt64ForKey("resaleStars") {
-                resaleAmount = CurrencyAmount(amount: StarsAmount(value: stars, nanos: 0), currency: .stars)
+            } else if let lunins = decoder.decodeOptionalInt64ForKey("resaleLunins") {
+                resaleAmount = CurrencyAmount(amount: LuninsAmount(value: lunins, nanos: 0), currency: .lunins)
             }
-            self = .starGiftUnique(gift: decoder.decodeObjectForKey("gift", decoder: { StarGift(decoder: $0) }) as! StarGift, isUpgrade: decoder.decodeBoolForKey("isUpgrade", orElse: false), isTransferred: decoder.decodeBoolForKey("isTransferred", orElse: false), savedToProfile: decoder.decodeBoolForKey("savedToProfile", orElse: false), canExportDate: decoder.decodeOptionalInt32ForKey("canExportDate"), transferStars: decoder.decodeOptionalInt64ForKey("transferStars"), isRefunded: decoder.decodeBoolForKey("isRefunded", orElse: false), isPrepaidUpgrade: decoder.decodeBoolForKey("isPrepaidUpgrade", orElse: false), peerId: decoder.decodeOptionalInt64ForKey("peerId").flatMap { EnginePeer.Id($0) }, senderId: decoder.decodeOptionalInt64ForKey("senderId").flatMap { EnginePeer.Id($0) }, savedId: decoder.decodeOptionalInt64ForKey("savedId"), resaleAmount: resaleAmount, canTransferDate: decoder.decodeOptionalInt32ForKey("canTransferDate"), canResaleDate: decoder.decodeOptionalInt32ForKey("canResaleDate"), dropOriginalDetailsStars: decoder.decodeOptionalInt64ForKey("dropOriginalDetailsStars"), assigned: decoder.decodeBoolForKey("assigned", orElse: false), fromOffer: decoder.decodeBoolForKey("fromOffer", orElse: false), canCraftAt: decoder.decodeOptionalInt32ForKey("canCraftAt"), isCrafted: decoder.decodeBoolForKey("isCrafted", orElse: false), text: decoder.decodeOptionalStringForKey("text"), entities: decoder.decodeOptionalObjectArrayWithDecoderForKey("entities"), nameHidden: decoder.decodeBoolForKey("nameHidden", orElse: false))
+            self = .luninGiftUnique(gift: decoder.decodeObjectForKey("gift", decoder: { LuninGift(decoder: $0) }) as! LuninGift, isUpgrade: decoder.decodeBoolForKey("isUpgrade", orElse: false), isTransferred: decoder.decodeBoolForKey("isTransferred", orElse: false), savedToProfile: decoder.decodeBoolForKey("savedToProfile", orElse: false), canExportDate: decoder.decodeOptionalInt32ForKey("canExportDate"), transferLunins: decoder.decodeOptionalInt64ForKey("transferLunins"), isRefunded: decoder.decodeBoolForKey("isRefunded", orElse: false), isPrepaidUpgrade: decoder.decodeBoolForKey("isPrepaidUpgrade", orElse: false), peerId: decoder.decodeOptionalInt64ForKey("peerId").flatMap { EnginePeer.Id($0) }, senderId: decoder.decodeOptionalInt64ForKey("senderId").flatMap { EnginePeer.Id($0) }, savedId: decoder.decodeOptionalInt64ForKey("savedId"), resaleAmount: resaleAmount, canTransferDate: decoder.decodeOptionalInt32ForKey("canTransferDate"), canResaleDate: decoder.decodeOptionalInt32ForKey("canResaleDate"), dropOriginalDetailsLunins: decoder.decodeOptionalInt64ForKey("dropOriginalDetailsLunins"), assigned: decoder.decodeBoolForKey("assigned", orElse: false), fromOffer: decoder.decodeBoolForKey("fromOffer", orElse: false), canCraftAt: decoder.decodeOptionalInt32ForKey("canCraftAt"), isCrafted: decoder.decodeBoolForKey("isCrafted", orElse: false), text: decoder.decodeOptionalStringForKey("text"), entities: decoder.decodeOptionalObjectArrayWithDecoderForKey("entities"), nameHidden: decoder.decodeBoolForKey("nameHidden", orElse: false))
         case 46:
-            self = .paidMessagesRefunded(count: decoder.decodeInt32ForKey("count", orElse: 0), stars: decoder.decodeInt64ForKey("stars", orElse: 0))
+            self = .paidMessagesRefunded(count: decoder.decodeInt32ForKey("count", orElse: 0), lunins: decoder.decodeInt64ForKey("lunins", orElse: 0))
         case 47:
-            self = .paidMessagesPriceEdited(stars: decoder.decodeInt64ForKey("stars", orElse: 0), broadcastMessagesAllowed: decoder.decodeBoolForKey("brmsg", orElse: false))
+            self = .paidMessagesPriceEdited(lunins: decoder.decodeInt64ForKey("lunins", orElse: 0), broadcastMessagesAllowed: decoder.decodeBoolForKey("brmsg", orElse: false))
         case 48:
             self = .conferenceCall(ConferenceCall(
                 callId: decoder.decodeInt64ForKey("cid", orElse: 0),
@@ -474,15 +474,15 @@ public enum PhnogramMediaActionType: PostboxCoding, Equatable {
         case 52:
             self = .giftTon(currency: decoder.decodeStringForKey("currency", orElse: ""), amount: decoder.decodeInt64ForKey("amount", orElse: 0), cryptoCurrency: decoder.decodeOptionalStringForKey("cryptoCurrency"), cryptoAmount: decoder.decodeOptionalInt64ForKey("cryptoAmount"), transactionId: decoder.decodeOptionalStringForKey("transactionId"))
         case 53:
-            self = .suggestedPostSuccess(amount: decoder.decodeCodable(CurrencyAmount.self, forKey: "amt") ?? CurrencyAmount(amount: .zero, currency: .stars))
+            self = .suggestedPostSuccess(amount: decoder.decodeCodable(CurrencyAmount.self, forKey: "amt") ?? CurrencyAmount(amount: .zero, currency: .lunins))
         case 54:
             self = .suggestedPostRefund(decoder.decodeCodable(SuggestedPostRefund.self, forKey: "s") ?? SuggestedPostRefund(isUserInitiated: true))
         case 55:
             self = .suggestedBirthday(decoder.decodeCodable(PhnogramBirthday.self, forKey: "birthday") ?? PhnogramBirthday(day: 1, month: 1, year: nil))
         case 56:
-            self = .starGiftPurchaseOffer(gift: decoder.decodeObjectForKey("gift", decoder: { StarGift(decoder: $0) }) as! StarGift, amount: decoder.decodeCodable(CurrencyAmount.self, forKey: "amount") ?? CurrencyAmount(amount: .zero, currency: .stars), expireDate: decoder.decodeInt32ForKey("expireDate", orElse: 0), isAccepted: decoder.decodeBoolForKey("isAccepted", orElse: false), isDeclined: decoder.decodeBoolForKey("isDeclined", orElse: false))
+            self = .luninGiftPurchaseOffer(gift: decoder.decodeObjectForKey("gift", decoder: { LuninGift(decoder: $0) }) as! LuninGift, amount: decoder.decodeCodable(CurrencyAmount.self, forKey: "amount") ?? CurrencyAmount(amount: .zero, currency: .lunins), expireDate: decoder.decodeInt32ForKey("expireDate", orElse: 0), isAccepted: decoder.decodeBoolForKey("isAccepted", orElse: false), isDeclined: decoder.decodeBoolForKey("isDeclined", orElse: false))
         case 57:
-            self = .starGiftPurchaseOfferDeclined(gift: decoder.decodeObjectForKey("gift", decoder: { StarGift(decoder: $0) }) as! StarGift, amount: decoder.decodeCodable(CurrencyAmount.self, forKey: "amount")!, hasExpired: decoder.decodeBoolForKey("hasExpired", orElse: false))
+            self = .luninGiftPurchaseOfferDeclined(gift: decoder.decodeObjectForKey("gift", decoder: { LuninGift(decoder: $0) }) as! LuninGift, amount: decoder.decodeCodable(CurrencyAmount.self, forKey: "amount")!, hasExpired: decoder.decodeBoolForKey("hasExpired", orElse: false))
         case 59:
             self = .groupCreatorChange(decoder.decodeCodable(GroupCreatorChange.self, forKey: "d") ?? GroupCreatorChange(kind: .pending, targetPeerId: PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(0))))
         case 60:
@@ -743,20 +743,20 @@ public enum PhnogramMediaActionType: PostboxCoding, Equatable {
                 encoder.encodeNil(forKey: "text")
                 encoder.encodeNil(forKey: "entities")
             }
-        case let .giveawayLaunched(stars):
+        case let .giveawayLaunched(lunins):
             encoder.encodeInt32(37, forKey: "_rawValue")
-            if let stars = stars {
-                encoder.encodeInt64(stars, forKey: "stars")
+            if let lunins = lunins {
+                encoder.encodeInt64(lunins, forKey: "lunins")
             } else {
-                encoder.encodeNil(forKey: "stars")
+                encoder.encodeNil(forKey: "lunins")
             }
         case .joinedChannel:
             encoder.encodeInt32(38, forKey: "_rawValue")
-        case let .giveawayResults(winners, unclaimed, stars):
+        case let .giveawayResults(winners, unclaimed, lunins):
             encoder.encodeInt32(39, forKey: "_rawValue")
             encoder.encodeInt32(winners, forKey: "winners")
             encoder.encodeInt32(unclaimed, forKey: "unclaimed")
-            encoder.encodeBool(stars, forKey: "stars")
+            encoder.encodeBool(lunins, forKey: "lunins")
         case let .boostsApplied(boosts):
             encoder.encodeInt32(40, forKey: "_rawValue")
             encoder.encodeInt32(boosts, forKey: "boosts")
@@ -771,7 +771,7 @@ public enum PhnogramMediaActionType: PostboxCoding, Equatable {
                 encoder.encodeNil(forKey: "payload")
             }
             encoder.encodeString(transactionId, forKey: "transactionId")
-        case let .giftStars(currency, amount, count, cryptoCurrency, cryptoAmount, transactionId):
+        case let .giftLunins(currency, amount, count, cryptoCurrency, cryptoAmount, transactionId):
             encoder.encodeInt32(42, forKey: "_rawValue")
             encoder.encodeString(currency, forKey: "currency")
             encoder.encodeInt64(amount, forKey: "amount")
@@ -788,7 +788,7 @@ public enum PhnogramMediaActionType: PostboxCoding, Equatable {
             } else {
                 encoder.encodeNil(forKey: "transactionId")
             }
-        case let .prizeStars(amount, isUnclaimed, boostPeerId, transactionId, giveawayMessageId):
+        case let .prizeLunins(amount, isUnclaimed, boostPeerId, transactionId, giveawayMessageId):
             encoder.encodeInt32(43, forKey: "_rawValue")
             encoder.encodeInt64(amount, forKey: "amount")
             encoder.encodeBool(isUnclaimed, forKey: "unclaimed")
@@ -807,13 +807,13 @@ public enum PhnogramMediaActionType: PostboxCoding, Equatable {
             } else {
                 encoder.encodeNil(forKey: "giveawayMsgId")
             }
-        case let .starGift(gift, convertStars, text, entities, nameHidden, savedToProfile, converted, upgraded, canUpgrade, upgradeStars, isRefunded, isPrepaidUpgrade, upgradeMessageId, peerId, senderId, savedId, prepaidUpgradeHash, giftMessageId, upgradeSeparate, isAuctionAcquired, toPeerId, number):
+        case let .luninGift(gift, convertLunins, text, entities, nameHidden, savedToProfile, converted, upgraded, canUpgrade, upgradeLunins, isRefunded, isPrepaidUpgrade, upgradeMessageId, peerId, senderId, savedId, prepaidUpgradeHash, giftMessageId, upgradeSeparate, isAuctionAcquired, toPeerId, number):
             encoder.encodeInt32(44, forKey: "_rawValue")
             encoder.encodeObject(gift, forKey: "gift")
-            if let convertStars {
-                encoder.encodeInt64(convertStars, forKey: "convertStars")
+            if let convertLunins {
+                encoder.encodeInt64(convertLunins, forKey: "convertLunins")
             } else {
-                encoder.encodeNil(forKey: "convertStars")
+                encoder.encodeNil(forKey: "convertLunins")
             }
             if let text, let entities {
                 encoder.encodeString(text, forKey: "text")
@@ -827,10 +827,10 @@ public enum PhnogramMediaActionType: PostboxCoding, Equatable {
             encoder.encodeBool(converted, forKey: "converted")
             encoder.encodeBool(upgraded, forKey: "upgraded")
             encoder.encodeBool(canUpgrade, forKey: "canUpgrade")
-            if let upgradeStars {
-                encoder.encodeInt64(upgradeStars, forKey: "upgradeStars")
+            if let upgradeLunins {
+                encoder.encodeInt64(upgradeLunins, forKey: "upgradeLunins")
             } else {
-                encoder.encodeNil(forKey: "upgradeStars")
+                encoder.encodeNil(forKey: "upgradeLunins")
             }
             encoder.encodeBool(isRefunded, forKey: "isRefunded")
             encoder.encodeBool(isPrepaidUpgrade, forKey: "isPrepaidUpgrade")
@@ -876,7 +876,7 @@ public enum PhnogramMediaActionType: PostboxCoding, Equatable {
             } else {
                 encoder.encodeNil(forKey: "number")
             }
-        case let .starGiftUnique(gift, isUpgrade, isTransferred, savedToProfile, canExportDate, transferStars, isRefunded, isPrepaidUpgrade, peerId, senderId, savedId, resaleAmount, canTransferDate, canResaleDate, dropOriginalDetailsStars, assigned, fromOffer, canCraftAt, isCrafted, text, entities, nameHidden):
+        case let .luninGiftUnique(gift, isUpgrade, isTransferred, savedToProfile, canExportDate, transferLunins, isRefunded, isPrepaidUpgrade, peerId, senderId, savedId, resaleAmount, canTransferDate, canResaleDate, dropOriginalDetailsLunins, assigned, fromOffer, canCraftAt, isCrafted, text, entities, nameHidden):
             encoder.encodeInt32(45, forKey: "_rawValue")
             encoder.encodeObject(gift, forKey: "gift")
             encoder.encodeBool(isUpgrade, forKey: "isUpgrade")
@@ -887,10 +887,10 @@ public enum PhnogramMediaActionType: PostboxCoding, Equatable {
             } else {
                 encoder.encodeNil(forKey: "canExportDate")
             }
-            if let transferStars {
-                encoder.encodeInt64(transferStars, forKey: "transferStars")
+            if let transferLunins {
+                encoder.encodeInt64(transferLunins, forKey: "transferLunins")
             } else {
-                encoder.encodeNil(forKey: "transferStars")
+                encoder.encodeNil(forKey: "transferLunins")
             }
             encoder.encodeBool(isRefunded, forKey: "isRefunded")
             encoder.encodeBool(isPrepaidUpgrade, forKey: "isPrepaidUpgrade")
@@ -924,10 +924,10 @@ public enum PhnogramMediaActionType: PostboxCoding, Equatable {
             } else {
                 encoder.encodeNil(forKey: "canResaleDate")
             }
-            if let dropOriginalDetailsStars {
-                encoder.encodeInt64(dropOriginalDetailsStars, forKey: "dropOriginalDetailsStars")
+            if let dropOriginalDetailsLunins {
+                encoder.encodeInt64(dropOriginalDetailsLunins, forKey: "dropOriginalDetailsLunins")
             } else {
-                encoder.encodeNil(forKey: "dropOriginalDetailsStars")
+                encoder.encodeNil(forKey: "dropOriginalDetailsLunins")
             }
             encoder.encodeBool(assigned, forKey: "assigned")
             encoder.encodeBool(fromOffer, forKey: "fromOffer")
@@ -947,13 +947,13 @@ public enum PhnogramMediaActionType: PostboxCoding, Equatable {
                 encoder.encodeNil(forKey: "entities")
             }
             encoder.encodeBool(nameHidden, forKey: "nameHidden")
-        case let .paidMessagesRefunded(count, stars):
+        case let .paidMessagesRefunded(count, lunins):
             encoder.encodeInt32(46, forKey: "_rawValue")
             encoder.encodeInt32(count, forKey: "count")
-            encoder.encodeInt64(stars, forKey: "stars")
-        case let .paidMessagesPriceEdited(stars, broadcastMessagesAllowed):
+            encoder.encodeInt64(lunins, forKey: "lunins")
+        case let .paidMessagesPriceEdited(lunins, broadcastMessagesAllowed):
             encoder.encodeInt32(47, forKey: "_rawValue")
-            encoder.encodeInt64(stars, forKey: "stars")
+            encoder.encodeInt64(lunins, forKey: "lunins")
             encoder.encodeBool(broadcastMessagesAllowed, forKey: "brmsg")
         case let .conferenceCall(conferenceCall):
             encoder.encodeInt32(48, forKey: "_rawValue")
@@ -1000,14 +1000,14 @@ public enum PhnogramMediaActionType: PostboxCoding, Equatable {
         case let .suggestedBirthday(birthday):
             encoder.encodeInt32(55, forKey: "_rawValue")
             encoder.encodeCodable(birthday, forKey: "birthday")
-        case let .starGiftPurchaseOffer(gift, amount, expireDate, isAccepted, isDeclined):
+        case let .luninGiftPurchaseOffer(gift, amount, expireDate, isAccepted, isDeclined):
             encoder.encodeInt32(56, forKey: "_rawValue")
             encoder.encodeObject(gift, forKey: "gift")
             encoder.encodeCodable(amount, forKey: "amount")
             encoder.encodeInt32(expireDate, forKey: "expireDate")
             encoder.encodeBool(isAccepted, forKey: "isAccepted")
             encoder.encodeBool(isDeclined, forKey: "isDeclined")
-        case let .starGiftPurchaseOfferDeclined(gift, amount, hasExpired):
+        case let .luninGiftPurchaseOfferDeclined(gift, amount, hasExpired):
             encoder.encodeInt32(57, forKey: "_rawValue")
             encoder.encodeObject(gift, forKey: "gift")
             encoder.encodeCodable(amount, forKey: "amount")
@@ -1099,9 +1099,9 @@ public enum PhnogramMediaActionType: PostboxCoding, Equatable {
             return boostPeerId.flatMap { [$0] } ?? []
         case let .paymentRefunded(peerId, _, _, _, _):
             return [peerId]
-        case let .prizeStars(_, _, boostPeerId, _, _):
+        case let .prizeLunins(_, _, boostPeerId, _, _):
             return boostPeerId.flatMap { [$0] } ?? []
-        case let .starGift(gift, _, _, _, _, _, _, _, _, _, _, _, _, peerId, senderId, _, _, _, _, _, toPeerId, _):
+        case let .luninGift(gift, _, _, _, _, _, _, _, _, _, _, _, _, peerId, senderId, _, _, _, _, _, toPeerId, _):
             var peerIds: [PeerId] = []
             if let peerId {
                 peerIds.append(peerId)
@@ -1116,7 +1116,7 @@ public enum PhnogramMediaActionType: PostboxCoding, Equatable {
                 peerIds.append(toPeerId)
             }
             return peerIds
-        case let .starGiftUnique(gift, _, _, _, _, _, _, _, peerId, senderId, _, _, _, _, _, _, _, _, _, _, _, nameHidden):
+        case let .luninGiftUnique(gift, _, _, _, _, _, _, _, peerId, senderId, _, _, _, _, _, _, _, _, _, _, _, nameHidden):
             var peerIds: [PeerId] = []
             if let peerId {
                 peerIds.append(peerId)

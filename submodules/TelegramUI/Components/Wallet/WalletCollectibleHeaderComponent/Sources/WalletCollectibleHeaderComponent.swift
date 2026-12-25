@@ -99,7 +99,7 @@ public final class WalletCollectibleHeaderComponent: Component {
         public let lottie: WalletNftFile?
         public let collectionName: String?
         public let collectionUrl: String?
-        public let uniqueGift: StarGift.UniqueGift?
+        public let uniqueGift: LuninGift.UniqueGift?
 
         public init(
             name: String,
@@ -107,7 +107,7 @@ public final class WalletCollectibleHeaderComponent: Component {
             lottie: WalletNftFile?,
             collectionName: String?,
             collectionUrl: String?,
-            uniqueGift: StarGift.UniqueGift? = nil
+            uniqueGift: LuninGift.UniqueGift? = nil
         ) {
             self.name = name
             self.image = image

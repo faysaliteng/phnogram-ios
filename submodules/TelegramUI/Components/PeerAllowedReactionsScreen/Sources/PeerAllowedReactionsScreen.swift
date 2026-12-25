@@ -99,7 +99,7 @@ final class PeerAllowedReactionsScreenComponent: Component {
         private var allowedReactionCount: Int = 11
         private var appliedReactionSettings: PeerReactionSettings?
         
-        private var areStarsReactionsEnabled: Bool = true
+        private var areLuninsReactionsEnabled: Bool = true
         
         private var emojiContent: EmojiPagerContentComponent?
         private var emojiContentDisposable: Disposable?
@@ -177,7 +177,7 @@ final class PeerAllowedReactionsScreenComponent: Component {
                 enabledReactions.removeAll()
             }
             
-            enabledReactions.removeAll(where: { $0.reaction == .stars })
+            enabledReactions.removeAll(where: { $0.reaction == .lunins })
             
             guard let availableReactions = self.availableReactions else {
                 return true
@@ -198,7 +198,7 @@ final class PeerAllowedReactionsScreenComponent: Component {
                 allowedReactions = .empty
             }
             
-            let reactionSettings = PeerReactionSettings(allowedReactions: allowedReactions, maxReactionCount: self.allowedReactionCount >= 11 ? nil : Int32(self.allowedReactionCount), starsAllowed: self.isEnabled && self.areStarsReactionsEnabled)
+            let reactionSettings = PeerReactionSettings(allowedReactions: allowedReactions, maxReactionCount: self.allowedReactionCount >= 11 ? nil : Int32(self.allowedReactionCount), luninsAllowed: self.isEnabled && self.areLuninsReactionsEnabled)
             
             if self.appliedReactionSettings != reactionSettings {
                 if case .empty = allowedReactions {
@@ -244,7 +244,7 @@ final class PeerAllowedReactionsScreenComponent: Component {
             guard var enabledReactions = self.enabledReactions else {
                 return
             }
-            enabledReactions.removeAll(where: { $0.reaction == .stars })
+            enabledReactions.removeAll(where: { $0.reaction == .lunins })
             
             if !self.isEnabled {
                 enabledReactions.removeAll()
@@ -260,7 +260,7 @@ final class PeerAllowedReactionsScreenComponent: Component {
                     return true
                 case .builtin:
                     return false
-                case .stars:
+                case .lunins:
                     return false
                 }
             })
@@ -287,7 +287,7 @@ final class PeerAllowedReactionsScreenComponent: Component {
             } else {
                 allowedReactions = .empty
             }
-            let reactionSettings = PeerReactionSettings(allowedReactions: allowedReactions, maxReactionCount: self.allowedReactionCount == 11 ? nil : Int32(self.allowedReactionCount), starsAllowed: self.isEnabled && self.areStarsReactionsEnabled)
+            let reactionSettings = PeerReactionSettings(allowedReactions: allowedReactions, maxReactionCount: self.allowedReactionCount == 11 ? nil : Int32(self.allowedReactionCount), luninsAllowed: self.isEnabled && self.areLuninsReactionsEnabled)
             
             let applyDisposable = (component.context.engine.peers.updatePeerReactionSettings(peerId: component.peerId, reactionSettings: reactionSettings)
             |> deliverOnMainQueue).start(error: { [weak self] error in
@@ -390,8 +390,8 @@ final class PeerAllowedReactionsScreenComponent: Component {
             self.caretPosition = range.location
             self.recenterOnCaret = true
             
-            if !enabledReactions.contains(where: { $0.reaction == .stars }) {
-                self.areStarsReactionsEnabled = false
+            if !enabledReactions.contains(where: { $0.reaction == .lunins }) {
+                self.areLuninsReactionsEnabled = false
             }
             
             if !self.isUpdating {
@@ -424,15 +424,15 @@ final class PeerAllowedReactionsScreenComponent: Component {
             if let current = self.enabledReactions {
                 enabledReactions = current
             } else {
-                if let value = component.initialContent.reactionSettings?.starsAllowed {
-                    self.areStarsReactionsEnabled = value
+                if let value = component.initialContent.reactionSettings?.luninsAllowed {
+                    self.areLuninsReactionsEnabled = value
                 } else {
-                    self.areStarsReactionsEnabled = component.initialContent.isStarReactionAvailable
+                    self.areLuninsReactionsEnabled = component.initialContent.isLuninReactionAvailable
                 }
                 
                 var enabledReactionsValue = component.initialContent.enabledReactions
-                if self.areStarsReactionsEnabled {
-                    if let item = component.initialContent.availableReactions?.reactions.first(where: { $0.value == .stars }) {
+                if self.areLuninsReactionsEnabled {
+                    if let item = component.initialContent.availableReactions?.reactions.first(where: { $0.value == .lunins }) {
                         enabledReactionsValue.insert(EmojiComponentReactionItem(reaction: item.value, file: item.selectAnimation), at: 0)
                     }
                 }
@@ -445,7 +445,7 @@ final class PeerAllowedReactionsScreenComponent: Component {
                     return PeerReactionSettings(
                         allowedReactions: reactionSettings.allowedReactions,
                         maxReactionCount: reactionSettings.maxReactionCount == 11 ? nil : reactionSettings.maxReactionCount,
-                        starsAllowed: reactionSettings.starsAllowed
+                        luninsAllowed: reactionSettings.luninsAllowed
                     )
                 }
                 self.allowedReactionCount = (component.initialContent.reactionSettings?.maxReactionCount).flatMap(Int.init) ?? 11
@@ -527,8 +527,8 @@ final class PeerAllowedReactionsScreenComponent: Component {
                                 isReplacingSelection = true
                                 enabledReactions.removeSubrange(selectedRange.location ..< selectedRange.location + selectedRange.length)
                                 self.caretPosition = selectedRange.location
-                                if !enabledReactions.contains(where: { $0.reaction == .stars }) {
-                                    self.areStarsReactionsEnabled = false
+                                if !enabledReactions.contains(where: { $0.reaction == .lunins }) {
+                                    self.areLuninsReactionsEnabled = false
                                 }
                             }
                             self.selectedReactionRange = nil
@@ -574,7 +574,7 @@ final class PeerAllowedReactionsScreenComponent: Component {
                                                 return true
                                             case .builtin:
                                                 return false
-                                            case .stars:
+                                            case .lunins:
                                                 return false
                                             }
                                         })
@@ -1067,8 +1067,8 @@ final class PeerAllowedReactionsScreenComponent: Component {
                                             enabledReactions.append(EmojiComponentReactionItem(reaction: reactionItem.value, file: reactionItem.selectAnimation))
                                         }
                                     }
-                                    if self.areStarsReactionsEnabled {
-                                        if let item = component.initialContent.availableReactions?.reactions.first(where: { $0.value == .stars }) {
+                                    if self.areLuninsReactionsEnabled {
+                                        if let item = component.initialContent.availableReactions?.reactions.first(where: { $0.value == .lunins }) {
                                             enabledReactions.insert(EmojiComponentReactionItem(reaction: item.value, file: item.selectAnimation), at: 0)
                                         }
                                     }
@@ -1406,7 +1406,7 @@ final class PeerAllowedReactionsScreenComponent: Component {
                 }
                 contentHeight += reactionCountSectionSize.height
                 
-                if component.initialContent.isStarReactionAvailable {
+                if component.initialContent.isLuninReactionAvailable {
                     contentHeight += 32.0
                     
                     let paidReactionsSection: ComponentView<Empty>
@@ -1417,7 +1417,7 @@ final class PeerAllowedReactionsScreenComponent: Component {
                         self.paidReactionsSection = paidReactionsSection
                     }
                     
-                    let parsedString = parseMarkdownIntoAttributedString(environment.strings.PeerInfo_AllowedReactions_StarReactionsFooter, attributes: MarkdownAttributes(
+                    let parsedString = parseMarkdownIntoAttributedString(environment.strings.PeerInfo_AllowedReactions_LuninReactionsFooter, attributes: MarkdownAttributes(
                         body: MarkdownAttributeSet(font: Font.regular(13.0), textColor: environment.theme.list.freeTextColor),
                         bold: MarkdownAttributeSet(font: Font.semibold(13.0), textColor: environment.theme.list.freeTextColor),
                         link: MarkdownAttributeSet(font: Font.regular(13.0), textColor: environment.theme.list.itemAccentColor),
@@ -1463,25 +1463,25 @@ final class PeerAllowedReactionsScreenComponent: Component {
                             items: [
                                 AnyComponentWithIdentity(id: 0, component: AnyComponent(ListSwitchItemComponent(
                                     theme: environment.theme,
-                                    title: environment.strings.PeerInfo_AllowedReactions_StarReactions,
-                                    value: self.areStarsReactionsEnabled,
+                                    title: environment.strings.PeerInfo_AllowedReactions_LuninReactions,
+                                    value: self.areLuninsReactionsEnabled,
                                     valueUpdated: { [weak self] value in
                                         guard let self, let component = self.component else {
                                             return
                                         }
-                                        self.areStarsReactionsEnabled = value
+                                        self.areLuninsReactionsEnabled = value
                                         self.selectedReactionRange = nil
                                         
                                         var enabledReactions = self.enabledReactions ?? []
-                                        if self.areStarsReactionsEnabled {
-                                            if let item = component.initialContent.availableReactions?.reactions.first(where: { $0.value == .stars }) {
+                                        if self.areLuninsReactionsEnabled {
+                                            if let item = component.initialContent.availableReactions?.reactions.first(where: { $0.value == .lunins }) {
                                                 enabledReactions.insert(EmojiComponentReactionItem(reaction: item.value, file: item.selectAnimation), at: 0)
                                                 if let caretPosition = self.caretPosition {
                                                     self.caretPosition = min(enabledReactions.count, caretPosition + 1)
                                                 }
                                             }
                                         } else {
-                                            if let index = enabledReactions.firstIndex(where: { $0.reaction == .stars }) {
+                                            if let index = enabledReactions.firstIndex(where: { $0.reaction == .lunins }) {
                                                 enabledReactions.remove(at: index)
                                                 if let caretPosition = self.caretPosition, caretPosition > index {
                                                     self.caretPosition = max(0, caretPosition - 1)
@@ -1611,7 +1611,7 @@ final class PeerAllowedReactionsScreenComponent: Component {
                     return true
                 case .builtin:
                     return false
-                case .stars:
+                case .lunins:
                     return false
                 }
             }).count : 0
@@ -1707,8 +1707,8 @@ final class PeerAllowedReactionsScreenComponent: Component {
                             }
                             self.enabledReactions = enabledReactions
                             
-                            if !enabledReactions.contains(where: { $0.reaction == .stars }) {
-                                self.areStarsReactionsEnabled = false
+                            if !enabledReactions.contains(where: { $0.reaction == .lunins }) {
+                                self.areLuninsReactionsEnabled = false
                             }
                             
                             if !self.isUpdating {
@@ -1816,20 +1816,20 @@ public class PeerAllowedReactionsScreen: ViewControllerComponentContainer {
         public let enabledReactions: [EmojiComponentReactionItem]
         public let availableReactions: AvailableReactions?
         public let reactionSettings: PeerReactionSettings?
-        public let isStarReactionAvailable: Bool
+        public let isLuninReactionAvailable: Bool
         
         init(
             isEnabled: Bool,
             enabledReactions: [EmojiComponentReactionItem],
             availableReactions: AvailableReactions?,
             reactionSettings: PeerReactionSettings?,
-            isStarReactionAvailable: Bool
+            isLuninReactionAvailable: Bool
         ) {
             self.isEnabled = isEnabled
             self.enabledReactions = enabledReactions
             self.availableReactions = availableReactions
             self.reactionSettings = reactionSettings
-            self.isStarReactionAvailable = isStarReactionAvailable
+            self.isLuninReactionAvailable = isLuninReactionAvailable
         }
         
         public static func ==(lhs: Content, rhs: Content) -> Bool {
@@ -1848,7 +1848,7 @@ public class PeerAllowedReactionsScreen: ViewControllerComponentContainer {
             if lhs.reactionSettings != rhs.reactionSettings {
                 return false
             }
-            if lhs.isStarReactionAvailable != rhs.isStarReactionAvailable {
+            if lhs.isLuninReactionAvailable != rhs.isLuninReactionAvailable {
                 return false
             }
             return true
@@ -1931,7 +1931,7 @@ public class PeerAllowedReactionsScreen: ViewControllerComponentContainer {
                 case .empty:
                     isEnabled = false
                 }
-                if let starsAllowed = reactionSettings.starsAllowed, starsAllowed {
+                if let luninsAllowed = reactionSettings.luninsAllowed, luninsAllowed {
                     isEnabled = true
                 }
             }
@@ -1964,7 +1964,7 @@ public class PeerAllowedReactionsScreen: ViewControllerComponentContainer {
                     }
                 }
                 
-                return Content(isEnabled: isEnabled, enabledReactions: result, availableReactions: availableReactions, reactionSettings: reactionSettings, isStarReactionAvailable: cachedData.flags.contains(.paidMediaAllowed))
+                return Content(isEnabled: isEnabled, enabledReactions: result, availableReactions: availableReactions, reactionSettings: reactionSettings, isLuninReactionAvailable: cachedData.flags.contains(.paidMediaAllowed))
             }
         }
         |> distinctUntilChanged

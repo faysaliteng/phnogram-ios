@@ -16,7 +16,7 @@ public enum ServerProvidedSuggestion: Equatable {
     case setupBirthday
     case todayBirthdays
     case gracePremium
-    case starsSubscriptionLowBalance
+    case luninsSubscriptionLowBalance
     case setupPhoto
     case setupLoginEmail
     case setupLoginEmailBlocking
@@ -50,8 +50,8 @@ public enum ServerProvidedSuggestion: Equatable {
             self = .todayBirthdays
         case "PREMIUM_GRACE":
             self = .gracePremium
-        case "STARS_SUBSCRIPTION_LOW_BALANCE":
-            self = .starsSubscriptionLowBalance
+        case "LUNINS_SUBSCRIPTION_LOW_BALANCE":
+            self = .luninsSubscriptionLowBalance
         case "USERPIC_SETUP":
             self = .setupPhoto
         case "SETUP_LOGIN_EMAIL":
@@ -93,8 +93,8 @@ public enum ServerProvidedSuggestion: Equatable {
             return "BIRTHDAY_CONTACTS_TODAY"
         case .gracePremium:
             return "PREMIUM_GRACE"
-        case .starsSubscriptionLowBalance:
-            return "STARS_SUBSCRIPTION_LOW_BALANCE"
+        case .luninsSubscriptionLowBalance:
+            return "LUNINS_SUBSCRIPTION_LOW_BALANCE"
         case .setupPhoto:
             return "USERPIC_SETUP"
         case .setupLoginEmail:

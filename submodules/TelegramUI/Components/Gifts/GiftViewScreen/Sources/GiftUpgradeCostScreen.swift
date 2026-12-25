@@ -26,11 +26,11 @@ private final class GiftUpgradeCostScreenComponent: Component {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     let context: AccountContext
-    let upgradePreview: StarGiftUpgradePreview
+    let upgradePreview: LuninGiftUpgradePreview
     
     init(
         context: AccountContext,
-        upgradePreview: StarGiftUpgradePreview
+        upgradePreview: LuninGiftUpgradePreview
     ) {
         self.context = context
         self.upgradePreview = upgradePreview
@@ -52,7 +52,7 @@ private final class GiftUpgradeCostScreenComponent: Component {
         private var isUpdating: Bool = false
         
         private var upgradePreviewTimer: SwiftSignalKit.Timer?
-        private var effectiveUpgradePrice: StarGiftUpgradePreview.Price?
+        private var effectiveUpgradePrice: LuninGiftUpgradePreview.Price?
         
         override init(frame: CGRect) {
             super.init(frame: frame)
@@ -72,7 +72,7 @@ private final class GiftUpgradeCostScreenComponent: Component {
             let currentTime = Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970)
             if let currentPrice = self.effectiveUpgradePrice {
                 if let price = upgradePreview.nextPrices.reversed().first(where: { currentTime >= $0.date  }) {
-                    if price.stars != currentPrice.stars {
+                    if price.lunins != currentPrice.lunins {
                         self.effectiveUpgradePrice = price
                         if !self.isUpdating {
                             self.state?.updated(transition: .immediate.withUserData(ProfileLevelRatingBarComponent.TransitionHint(animate: true)))
@@ -123,9 +123,9 @@ private final class GiftUpgradeCostScreenComponent: Component {
             var contentHeight: CGFloat = 56.0
             
             var value: CGFloat = 0.0
-            if let startStars = component.upgradePreview.prices.first?.stars, let endStars = component.upgradePreview.prices.last?.stars {
-                let effectiveValue = self.effectiveUpgradePrice?.stars ?? endStars
-                value = (CGFloat(effectiveValue - endStars) / CGFloat(startStars - endStars))
+            if let startLunins = component.upgradePreview.prices.first?.lunins, let endLunins = component.upgradePreview.prices.last?.lunins {
+                let effectiveValue = self.effectiveUpgradePrice?.lunins ?? endLunins
+                value = (CGFloat(effectiveValue - endLunins) / CGFloat(startLunins - endLunins))
             }
             value = pow(value, 0.6)
             value = min(0.96, 1.0 - value)
@@ -135,12 +135,12 @@ private final class GiftUpgradeCostScreenComponent: Component {
                 component: AnyComponent(ProfileLevelRatingBarComponent(
                     theme: environment.theme,
                     value: value,
-                    leftLabel: environment.strings.Gift_UpgradeCost_Stars(Int32(clamping: component.upgradePreview.prices.first?.stars ?? 0)),
-                    rightLabel: environment.strings.Gift_UpgradeCost_Stars(Int32(clamping: component.upgradePreview.prices.last?.stars ?? 0)),
-                    badgeValue: "\(self.effectiveUpgradePrice?.stars ?? 0)",
+                    leftLabel: environment.strings.Gift_UpgradeCost_Lunins(Int32(clamping: component.upgradePreview.prices.first?.lunins ?? 0)),
+                    rightLabel: environment.strings.Gift_UpgradeCost_Lunins(Int32(clamping: component.upgradePreview.prices.last?.lunins ?? 0)),
+                    badgeValue: "\(self.effectiveUpgradePrice?.lunins ?? 0)",
                     badgeTotal: "",
                     level: 0,
-                    icon: .stars,
+                    icon: .lunins,
                     inversed: true
                 )),
                 environment: {},
@@ -187,15 +187,15 @@ private final class GiftUpgradeCostScreenComponent: Component {
                 if price.date < currentTime {
                     continue
                 }
-                let valueString = "⭐️\(presentationStringsFormattedNumber(abs(Int32(clamping: price.stars)), environment.dateTimeFormat.groupingSeparator))"
+                let valueString = "🌙\(presentationStringsFormattedNumber(abs(Int32(clamping: price.lunins)), environment.dateTimeFormat.groupingSeparator))"
                 let valueAttributedString = NSMutableAttributedString(string: valueString, font: Font.regular(15.0), textColor: environment.theme.list.itemPrimaryTextColor)
-                let range = (valueAttributedString.string as NSString).range(of: "⭐️")
+                let range = (valueAttributedString.string as NSString).range(of: "🌙")
                 if range.location != NSNotFound {
-                    valueAttributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: range)
+                    valueAttributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: range)
                     valueAttributedString.addAttribute(.baselineOffset, value: 1.0, range: range)
                 }
                 tableItems.append(TableComponent.Item(
-                    id: price.stars,
+                    id: price.lunins,
                     title: stringForGiftUpgradeTimestamp(strings: environment.strings, dateTimeFormat: environment.dateTimeFormat, timestamp: price.date),
                     titleFont: .bold,
                     component: AnyComponent(MultilineTextWithEntitiesComponent(context: component.context, animationCache: component.context.animationCache, animationRenderer: component.context.animationRenderer, placeholderColor: .white, text: .plain(valueAttributedString)))
@@ -265,11 +265,11 @@ private final class SheetContainerComponent: CombinedComponent {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     let context: AccountContext
-    let upgradePreview: StarGiftUpgradePreview
+    let upgradePreview: LuninGiftUpgradePreview
    
     init(
         context: AccountContext,
-        upgradePreview: StarGiftUpgradePreview
+        upgradePreview: LuninGiftUpgradePreview
     ) {
         self.context = context
         self.upgradePreview = upgradePreview
@@ -424,7 +424,7 @@ public class GiftUpgradeCostScreen: ViewControllerComponentContainer {
     
     public init(
         context: AccountContext,
-        upgradePreview: StarGiftUpgradePreview
+        upgradePreview: LuninGiftUpgradePreview
     ) {
         self.context = context
         

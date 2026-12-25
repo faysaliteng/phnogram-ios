@@ -197,14 +197,14 @@ private final class GiftMessageScreenComponent: Component {
 
     let context: AccountContext
     let peer: EnginePeer
-    let gift: StarGift.UniqueGift
+    let gift: LuninGift.UniqueGift
     let dismissOnCompletion: Bool
     let completion: (GiftMessageScreen.Result) -> Void
 
     init(
         context: AccountContext,
         peer: EnginePeer,
-        gift: StarGift.UniqueGift,
+        gift: LuninGift.UniqueGift,
         dismissOnCompletion: Bool,
         completion: @escaping (GiftMessageScreen.Result) -> Void
     ) {
@@ -625,7 +625,7 @@ private final class GiftMessageScreenComponent: Component {
                     strings: environment.strings,
                     style: .gift,
                     placeholder: .plain(environment.strings.Gift_Message_InputPlaceholder),
-                    sendPaidMessageStars: nil,
+                    sendPaidMessageLunins: nil,
                     maxLength: Int(maxLength),
                     queryTypes: [],
                     alwaysDarkWhenHasText: false,
@@ -783,8 +783,8 @@ private final class GiftMessageScreenComponent: Component {
                             chatPeerId: component.peer.id == accountPeer.id ? nil : component.peer.id,
                             text: hasPreviewText ? inputText.string : "",
                             entities: hasPreviewText ? generateChatInputTextEntities(inputText) : [],
-                            upgradeStars: nil,
-                            chargeStars: nil,
+                            upgradeLunins: nil,
+                            chargeLunins: nil,
                             bottomInset: max(0.0, containerFrame.height - previewHeight),
                             contentHeight: previewHeight,
                             maximumBubbleBottom: publicToggleFrame.minY - 16.0,
@@ -857,7 +857,7 @@ public final class GiftMessageScreen: ViewControllerComponentContainer {
 
     private let accountContext: AccountContext
     private let peer: EnginePeer
-    private let gift: StarGift.UniqueGift
+    private let gift: LuninGift.UniqueGift
 
     private var didPlayAppearAnimation = false
     private var didPresentMessageHint = false
@@ -866,7 +866,7 @@ public final class GiftMessageScreen: ViewControllerComponentContainer {
     public init(
         context: AccountContext,
         peer: EnginePeer,
-        gift: StarGift.UniqueGift,
+        gift: LuninGift.UniqueGift,
         dismissOnCompletion: Bool = true,
         completion: @escaping (Result) -> Void
     ) {

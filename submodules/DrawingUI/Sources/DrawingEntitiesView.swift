@@ -348,7 +348,7 @@ public final class DrawingEntitiesView: UIView, TGPhotoDrawingEntitiesView {
                 shape.rotation = rotation
                 let size = self.newEntitySize()
                 shape.referenceDrawingSize = self.size
-                if shape.shapeType == .star {
+                if shape.shapeType == .lunin {
                     shape.size = size
                 } else {
                     shape.size = CGSize(width: size.width, height: round(size.height * 0.75))

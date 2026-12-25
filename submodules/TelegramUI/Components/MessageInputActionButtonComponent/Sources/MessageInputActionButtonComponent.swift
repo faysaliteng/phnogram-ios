@@ -126,7 +126,7 @@ private extension MessageInputActionButtonComponent.Mode {
             return ButtonIcon(icon: .send)
         case .close:
             return ButtonIcon(icon: .close)
-        case .stars:
+        case .lunins:
             return nil
         default:
             return nil
@@ -138,7 +138,7 @@ public final class MessageInputActionButtonComponent: Component {
     public enum Mode: Equatable {
         case none
         case send
-        case stars(Int64)
+        case lunins(Int64)
         case apply
         case voiceInput
         case videoInput
@@ -263,8 +263,8 @@ public final class MessageInputActionButtonComponent: Component {
         private var accentBackgroundView: UIView?
         private let sendIconView: UIImageView
         private var reactionHeartView: UIImageView?
-        private var starsIconView: UIImageView?
-        private var starsTextView: ComponentView<Empty>?
+        private var luninsIconView: UIImageView?
+        private var luninsTextView: ComponentView<Empty>?
         private var moreButton: MoreHeaderButton?
         private var animation: ComponentView<Empty>?
         private var reactionIconView: ReactionIconView?
@@ -511,7 +511,7 @@ public final class MessageInputActionButtonComponent: Component {
             var accessibilityValue: String?
             var accessibilityTraits: UIAccessibilityTraits = .button
             switch component.mode {
-            case .send, .stars:
+            case .send, .lunins:
                 accessibilityLabel = component.strings.VoiceOver_MessageContextSend
             case .apply:
                 accessibilityLabel = component.strings.Common_Done
@@ -570,7 +570,7 @@ public final class MessageInputActionButtonComponent: Component {
                 break
             case .captionUp, .captionDown:
                 sendAlpha = 0.0
-            case .send, .apply, .attach, .delete, .forward, .removeVideoInput, .repost, .stars, .close:
+            case .send, .apply, .attach, .delete, .forward, .removeVideoInput, .repost, .lunins, .close:
                 sendAlpha = 1.0
             case let .like(reaction, _, _):
                 if reaction != nil {
@@ -795,39 +795,39 @@ public final class MessageInputActionButtonComponent: Component {
                 }
             }
             
-            if case let .stars(amount) = component.mode {
+            if case let .lunins(amount) = component.mode {
                 let _ = amount
-                var starsTransition = transition
+                var luninsTransition = transition
                 
-                let starsIconView: UIImageView
-                if let current = self.starsIconView {
-                    starsIconView = current
+                let luninsIconView: UIImageView
+                if let current = self.luninsIconView {
+                    luninsIconView = current
                 } else {
-                    starsTransition = starsTransition.withAnimation(.none)
-                    starsIconView = UIImageView()
-                    self.starsIconView = starsIconView
-                    starsIconView.image = UIImage(bundleImageName: "Premium/Stars/ButtonStar")?.withRenderingMode(.alwaysTemplate)
-                    starsIconView.tintColor = .white
-                    self.addSubview(starsIconView)
+                    luninsTransition = luninsTransition.withAnimation(.none)
+                    luninsIconView = UIImageView()
+                    self.luninsIconView = luninsIconView
+                    luninsIconView.image = UIImage(bundleImageName: "Premium/Lunins/ButtonLunin")?.withRenderingMode(.alwaysTemplate)
+                    luninsIconView.tintColor = .white
+                    self.addSubview(luninsIconView)
                     
                     if !transition.animation.isImmediate {
-                        starsIconView.layer.animateAlpha(from: 0.0, to: 1.0, duration: 0.18)
+                        luninsIconView.layer.animateAlpha(from: 0.0, to: 1.0, duration: 0.18)
                     }
                 }
                 
-                if let image = starsIconView.image {
+                if let image = luninsIconView.image {
                     let iconFrame = CGRect(origin: CGPoint(x: floorToScreenPixels((availableSize.width - image.size.width) * 0.5), y: floorToScreenPixels((availableSize.height - image.size.height) * 0.5)), size: image.size)
-                    starsTransition.setPosition(view: starsIconView, position: iconFrame.center)
-                    starsTransition.setBounds(view: starsIconView, bounds: CGRect(origin: CGPoint(), size: iconFrame.size))
+                    luninsTransition.setPosition(view: luninsIconView, position: iconFrame.center)
+                    luninsTransition.setBounds(view: luninsIconView, bounds: CGRect(origin: CGPoint(), size: iconFrame.size))
                 }
             } else {
-                if let starsIconView = self.starsIconView {
-                    self.starsIconView = nil
-                    starsIconView.removeFromSuperview()
+                if let luninsIconView = self.luninsIconView {
+                    self.luninsIconView = nil
+                    luninsIconView.removeFromSuperview()
                 }
-                if let starsTextView = self.starsTextView {
-                    self.starsTextView = nil
-                    starsTextView.view?.removeFromSuperview()
+                if let luninsTextView = self.luninsTextView {
+                    self.luninsTextView = nil
+                    luninsTextView.view?.removeFromSuperview()
                 }
             }
             
@@ -880,7 +880,7 @@ public final class MessageInputActionButtonComponent: Component {
                 
                 if previousComponent?.mode != component.mode {
                     switch component.mode {
-                    case .none, .send, .apply, .voiceInput, .attach, .delete, .forward, .unavailableVoiceInput, .more, .like, .repost, .captionUp, .captionDown, .stars, .close:
+                    case .none, .send, .apply, .voiceInput, .attach, .delete, .forward, .unavailableVoiceInput, .more, .like, .repost, .captionUp, .captionDown, .lunins, .close:
                         micButton.updateMode(mode: .audio, animated: !transition.animation.isImmediate)
                     case .videoInput, .removeVideoInput:
                         micButton.updateMode(mode: .video, animated: !transition.animation.isImmediate)

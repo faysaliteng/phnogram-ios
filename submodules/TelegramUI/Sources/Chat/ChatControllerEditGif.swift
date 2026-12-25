@@ -16,7 +16,7 @@ extension ChatControllerImpl {
             return
         }
         let hasSilentPosting = peer.id != self.context.account.peerId
-        let hasSchedule = self.presentationInterfaceState.subject != .scheduledMessages && peer.id.namespace != Namespaces.Peer.SecretChat && self.presentationInterfaceState.sendPaidMessageStars == nil
+        let hasSchedule = self.presentationInterfaceState.subject != .scheduledMessages && peer.id.namespace != Namespaces.Peer.SecretChat && self.presentationInterfaceState.sendPaidMessageLunins == nil
         let mode: LegacyMediaEditorMode = addCaption ? .caption : .default
         if self.context.routesToChatMediaEditorV2(.animatedFileEditor), let initialTool = chatMediaEditorInitialTool(mode) {
             presentChatMediaEditor(
@@ -47,7 +47,7 @@ extension ChatControllerImpl {
                 },
                 isAnimation: chatMediaEditorIsAnimation(mode: mode, mediaIsAnimated: true),
                 originalMediaReference: { [weak self] in
-                    return self?.presentationInterfaceState.sendPaidMessageStars == nil ? file.abstract : nil
+                    return self?.presentationInterfaceState.sendPaidMessageLunins == nil ? file.abstract : nil
                 },
                 sendMessages: { [weak self] messages, silentPosting, scheduleTime, isCaptionAbove in
                     guard let self else {
@@ -86,8 +86,8 @@ extension ChatControllerImpl {
             getCaptionPanelView: { [weak self] in
                 return self?.getCaptionPanelView(isFile: false, hasTimer: false)
             },
-            photoToolbarView: { [context = self.context] backButton, doneButton, solidBackground, hasSendStarsButton in
-                return makeMediaPickerPhotoToolbarView(context: context, backButton: backButton, doneButton: doneButton, solidBackground: solidBackground, hasSendStarsButton: hasSendStarsButton)
+            photoToolbarView: { [context = self.context] backButton, doneButton, solidBackground, hasSendLuninsButton in
+                return makeMediaPickerPhotoToolbarView(context: context, backButton: backButton, doneButton: doneButton, solidBackground: solidBackground, hasSendLuninsButton: hasSendLuninsButton)
             },
             hasSilentPosting: hasSilentPosting,
             hasSchedule: hasSchedule,

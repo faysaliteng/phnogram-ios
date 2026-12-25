@@ -22,21 +22,21 @@ extension ChatControllerImpl {
         guard let renderedPeer = self.presentationInterfaceState.renderedPeer.flatMap(EngineRenderedPeer.init) else {
             return
         }
-        if let sendPaidMessageStars = self.presentationInterfaceState.sendPaidMessageStars, self.presentationInterfaceState.interfaceState.editMessage == nil {
-            let totalAmount = sendPaidMessageStars.value * Int64(count)
+        if let sendPaidMessageLunins = self.presentationInterfaceState.sendPaidMessageLunins, self.presentationInterfaceState.interfaceState.editMessage == nil {
+            let totalAmount = sendPaidMessageLunins.value * Int64(count)
             
             let _ = (ApplicationSpecificNotice.dismissedPaidMessageWarningNamespace(accountManager: self.context.sharedContext.accountManager, peerId: peer.id)
             |> take(1)
             |> deliverOnMainQueue).start(next: { [weak self] dismissedAmount in
-                guard let self, let starsContext = self.context.starsContext else {
+                guard let self, let luninsContext = self.context.luninsContext else {
                     return
                 }
-                if !alwaysAsk, let dismissedAmount, dismissedAmount == sendPaidMessageStars.value, let currentState = starsContext.currentState, currentState.balance.value > totalAmount {
+                if !alwaysAsk, let dismissedAmount, dismissedAmount == sendPaidMessageLunins.value, let currentState = luninsContext.currentState, currentState.balance.value > totalAmount {
                     if count < 3 && totalAmount < 100 {
                         completion(false)
                     } else {
                         completion(true)
-                        self.displayPaidMessageUndo(count: count, amount: sendPaidMessageStars)
+                        self.displayPaidMessageUndo(count: count, amount: sendPaidMessageLunins)
                     }
                 } else {
                     var presentationData = self.presentationData
@@ -55,7 +55,7 @@ extension ChatControllerImpl {
                         updatedPresentationData: nil,
                         peers: [renderedPeer],
                         count: count,
-                        amount: sendPaidMessageStars,
+                        amount: sendPaidMessageLunins,
                         totalAmount: nil,
                         hasCheck: !alwaysAsk,
                         navigationController: self.navigationController as? NavigationController,
@@ -65,19 +65,19 @@ extension ChatControllerImpl {
                             }
                             
                             if dontAskAgain {
-                                let _ = ApplicationSpecificNotice.setDismissedPaidMessageWarningNamespace(accountManager: self.context.sharedContext.accountManager, peerId: peer.id, amount: sendPaidMessageStars.value).start()
+                                let _ = ApplicationSpecificNotice.setDismissedPaidMessageWarningNamespace(accountManager: self.context.sharedContext.accountManager, peerId: peer.id, amount: sendPaidMessageLunins.value).start()
                             }
                             
-                            if let currentState = starsContext.currentState, currentState.balance.value < totalAmount {
-                                let _ = (self.context.engine.payments.starsTopUpOptions()
+                            if let currentState = luninsContext.currentState, currentState.balance.value < totalAmount {
+                                let _ = (self.context.engine.payments.luninsTopUpOptions()
                                 |> take(1)
                                 |> deliverOnMainQueue).startStandalone(next: { [weak self] options in
                                     guard let self else {
                                         return
                                     }
-                                    let controller = self.context.sharedContext.makeStarsPurchaseScreen(context: self.context, starsContext: starsContext, options: options, purpose: .sendMessage(peerId: peer.id, requiredStars: totalAmount), targetPeerId: nil, customTheme: nil, completion: { stars in
-                                        starsContext.add(balance: StarsAmount(value: stars, nanos: 0))
-                                        let _ = (starsContext.onUpdate
+                                    let controller = self.context.sharedContext.makeLuninsPurchaseScreen(context: self.context, luninsContext: luninsContext, options: options, purpose: .sendMessage(peerId: peer.id, requiredLunins: totalAmount), targetPeerId: nil, customTheme: nil, completion: { lunins in
+                                        luninsContext.add(balance: LuninsAmount(value: lunins, nanos: 0))
+                                        let _ = (luninsContext.onUpdate
                                         |> deliverOnMainQueue).start(next: {
                                             completion(false)
                                         })
@@ -97,7 +97,7 @@ extension ChatControllerImpl {
         }
     }
     
-    func displayPaidMessageUndo(count: Int32, amount: StarsAmount) {
+    func displayPaidMessageUndo(count: Int32, amount: LuninsAmount) {
         guard let peerId = self.chatLocation.peerId else {
             return
         }
@@ -110,11 +110,11 @@ extension ChatControllerImpl {
         }
         
         let title = self.presentationData.strings.Chat_PaidMessage_Sent_Title(count)
-        let text = self.presentationData.strings.Chat_PaidMessage_Sent_Text(self.presentationData.strings.Chat_PaidMessage_Sent_Text_Stars(Int32(clamping: amount.value * Int64(count)))).string
+        let text = self.presentationData.strings.Chat_PaidMessage_Sent_Text(self.presentationData.strings.Chat_PaidMessage_Sent_Text_Lunins(Int32(clamping: amount.value * Int64(count)))).string
         let textItems: [AnimatedTextComponent.Item] = [
             AnimatedTextComponent.Item(id: 0, content: .text(text))
         ]
-        let controller = UndoOverlayController(presentationData: self.presentationData, content: .starsSent(context: self.context, title: title, text: textItems, hasUndo: true), elevatedLayout: false, position: .top, action: { [weak self] action in
+        let controller = UndoOverlayController(presentationData: self.presentationData, content: .luninsSent(context: self.context, title: title, text: textItems, hasUndo: true), elevatedLayout: false, position: .top, action: { [weak self] action in
             guard let self else {
                 return false
             }

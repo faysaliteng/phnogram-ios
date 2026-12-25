@@ -56,7 +56,7 @@ protocol ReactionItemNode: ASDisplayNode {
 private let lockedBackgroundImage: UIImage = generateFilledCircleImage(diameter: 16.0, color: .white)!.withRenderingMode(.alwaysTemplate)
 private let lockedBadgeIcon: UIImage? = generateTintedImage(image: UIImage(bundleImageName: "Chat/Input/Media/PanelBadgeLock"), color: .white)
 
-private final class StarsButtonEffectLayer: SimpleLayer {
+private final class LuninsButtonEffectLayer: SimpleLayer {
     let gradientLayer = SimpleGradientLayer()
     let emitterLayer = CAEmitterLayer()
     
@@ -80,7 +80,7 @@ private final class StarsButtonEffectLayer: SimpleLayer {
         
         let emitter = CAEmitterCell()
         emitter.name = "emitter"
-        emitter.contents = UIImage(bundleImageName: "Premium/Stars/Particle")?.cgImage
+        emitter.contents = UIImage(bundleImageName: "Premium/Lunins/Particle")?.cgImage
         emitter.birthRate = 25.0
         emitter.lifetime = 2.0
         emitter.velocity = 12.0
@@ -144,7 +144,7 @@ public final class ReactionNode: ASDisplayNode, ReactionItemNode {
     let selectionTintView: UIView?
     let selectionView: UIView?
     
-    private var starsEffectLayer: StarsButtonEffectLayer?
+    private var luninsEffectLayer: LuninsButtonEffectLayer?
     
     /// VoiceOver: a custom emoji reaction is named by its alt emoji, decoded from the file only when VoiceOver asks.
     override public var accessibilityLabel: String? {
@@ -227,10 +227,10 @@ public final class ReactionNode: ASDisplayNode, ReactionItemNode {
         
         super.init()
         
-        if case .stars = item.reaction.rawValue {
-            let starsEffectLayer = StarsButtonEffectLayer()
-            self.starsEffectLayer = starsEffectLayer
-            self.layer.addSublayer(starsEffectLayer)
+        if case .lunins = item.reaction.rawValue {
+            let luninsEffectLayer = LuninsButtonEffectLayer()
+            self.luninsEffectLayer = luninsEffectLayer
+            self.layer.addSublayer(luninsEffectLayer)
         }
         
         if item.stillAnimation.isCustomTemplateEmoji {
@@ -334,17 +334,17 @@ public final class ReactionNode: ASDisplayNode, ReactionItemNode {
     }
     
     public func animateHideEffects() {
-        if let starsEffectLayer = self.starsEffectLayer {
-            starsEffectLayer.animateAlpha(from: 1.0, to: 0.0, duration: 0.2, removeOnCompletion: false)
+        if let luninsEffectLayer = self.luninsEffectLayer {
+            luninsEffectLayer.animateAlpha(from: 1.0, to: 0.0, duration: 0.2, removeOnCompletion: false)
         }
     }
     
     public func updateLayout(size: CGSize, isExpanded: Bool, largeExpanded: Bool, isPreviewing: Bool, transition: ContainedViewLayoutTransition) {
         let intrinsicSize = size
         
-        if let starsEffectLayer = self.starsEffectLayer {
-            transition.updateFrame(layer: starsEffectLayer, frame: CGRect(origin: CGPoint(), size: size))
-            starsEffectLayer.update(theme: self.theme, size: size, transition: transition)
+        if let luninsEffectLayer = self.luninsEffectLayer {
+            transition.updateFrame(layer: luninsEffectLayer, frame: CGRect(origin: CGPoint(), size: size))
+            luninsEffectLayer.update(theme: self.theme, size: size, transition: transition)
         }
         
         let animationSize = self.item.stillAnimation.dimensions?.cgSize ?? CGSize(width: 512.0, height: 512.0)
@@ -613,7 +613,7 @@ final class PremiumReactionsNode: ASDisplayNode, ReactionItemNode {
     private let backgroundMaskNode: ASImageNode
     private let backgroundOverlayNode: ASImageNode
     private let imageNode: ASImageNode
-    private var starsNode: PremiumStarsNode?
+    private var luninsNode: PremiumLuninsNode?
     
     private let maskContainerNode: ASDisplayNode
     private let maskImageNode: ASImageNode
@@ -680,10 +680,10 @@ final class PremiumReactionsNode: ASDisplayNode, ReactionItemNode {
         self.view.insertSubview(backgroundView, at: 0)
         self.backgroundView = backgroundView
         
-        let starsNode = PremiumStarsNode()
-        starsNode.frame = CGRect(origin: .zero, size: CGSize(width: 32.0, height: 32.0))
-        self.backgroundView?.contentView.addSubview(starsNode.view)
-        self.starsNode = starsNode
+        let luninsNode = PremiumLuninsNode()
+        luninsNode.frame = CGRect(origin: .zero, size: CGSize(width: 32.0, height: 32.0))
+        self.backgroundView?.contentView.addSubview(luninsNode.view)
+        self.luninsNode = luninsNode
     }
     
     func willAppear(animated: Bool) {

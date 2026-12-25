@@ -37,8 +37,8 @@ struct QrStudioLookSettings: Codable, Equatable {
     var codeExpires: Bool?
     var themeId: String?
     var backdropId: Int32?
-    var gift: StarGift.UniqueGift?
-    var giftReference: StarGiftReference?
+    var gift: LuninGift.UniqueGift?
+    var giftReference: LuninGiftReference?
 
     init(kind: Int32, colorId: Int32?, emoji: [Emoji], giftId: Int64?, themeId: String? = nil, backdropId: Int32? = nil) {
         self.backdropId = backdropId

@@ -356,7 +356,7 @@ fragment float4 walletCardBackgroundFragment(
     constant WalletCardLens &lens [[buffer(1)]],
     constant float2 *hull [[buffer(2)]],
     constant WalletCardStyle &style [[buffer(3)]],
-    texture2d<float> starsMap [[texture(0)]],
+    texture2d<float> luninsMap [[texture(0)]],
     texture2d<float> noiseMap [[texture(1)]],
     texture2d<float> qrMap [[texture(2)]],
     texture2d<float> blurredChip [[texture(3)]],
@@ -522,18 +522,18 @@ fragment float4 walletCardBackgroundFragment(
         float2(-1.0),
         float2(1.0)
     );
-    constexpr float starDepthPoints = 4.0;
+    constexpr float luninDepthPoints = 4.0;
     float2 inverseCardSize = 1.0 / float2(safeWidth, safeHeight);
-    float2 starParallax = float2(
+    float2 luninParallax = float2(
         normalizedSurfaceTilt.x,
         -normalizedSurfaceTilt.y
-    ) * starDepthPoints * inverseCardSize;
-    float4 star = starsMap.sample(cardSampler, uv + starParallax);
-    float starPhase = star.g / max(star.a, 0.001);
-    float twinkle = 0.6 + 0.4 * sin(uniforms.time * 1.7 + starPhase * 6.28318);
+    ) * luninDepthPoints * inverseCardSize;
+    float4 lunin = luninsMap.sample(cardSampler, uv + luninParallax);
+    float luninPhase = lunin.g / max(lunin.a, 0.001);
+    float twinkle = 0.6 + 0.4 * sin(uniforms.time * 1.7 + luninPhase * 6.28318);
     float highlightCoverage = smoothstep(0.16, 0.58, radialWedge * lobeBalance);
-    float starAlpha = 0.5
-        * star.a
+    float luninAlpha = 0.5
+        * lunin.a
         * (0.72 + 0.28 * colorBlend)
         * twinkle
         * highlightCoverage;
@@ -542,9 +542,9 @@ fragment float4 walletCardBackgroundFragment(
         ((16.0 * gradient - 12.0) * gradient + 4.0) * gradient,
         gradient <= float3(0.25)
     );
-    gradient = mix(gradient, lifted, starAlpha);
+    gradient = mix(gradient, lifted, luninAlpha);
     float3 spark = float3(0.55, 0.8, 1.0)
-        * starAlpha * starAlpha * (0.4 + 0.4 * colorBlend);
+        * luninAlpha * luninAlpha * (0.4 + 0.4 * colorBlend);
 
     gradient += (fineGrain - 0.5) * 0.014;
     gradient *= 1.0 - 0.14 * smoothstep(0.965, 1.0, uv.y);

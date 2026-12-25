@@ -46,7 +46,7 @@ public class ChatMessagePaymentAlertController: AlertScreen {
         navigationController: NavigationController?,
         chatPeerId: EnginePeer.Id,
         showBalance: Bool = true,
-        currencySignal: Signal<CurrencyAmount.Currency, NoError> = .single(.stars),
+        currencySignal: Signal<CurrencyAmount.Currency, NoError> = .single(.lunins),
         animateBalanceOverlay: Bool = true
     ) {
         self.context = context
@@ -96,7 +96,7 @@ public class ChatMessagePaymentAlertController: AlertScreen {
         navigationController: NavigationController?,
         chatPeerId: EnginePeer.Id,
         showBalance: Bool = true,
-        currency: CurrencyAmount.Currency = .stars,
+        currency: CurrencyAmount.Currency = .lunins,
         animateBalanceOverlay: Bool = true
     ) {
         self.init(
@@ -127,7 +127,7 @@ public class ChatMessagePaymentAlertController: AlertScreen {
     private func animateOut() {
         if !self.animateBalanceOverlay {
             if case .ton = self.currency, let initialCurrency, initialCurrency != self.currency {
-                self.currency = .stars
+                self.currency = .lunins
                 if let layout = self.validLayout {
                     self.containerLayoutUpdated(layout, transition: .animated(duration: 0.25, curve: .easeInOut))
                 }
@@ -162,23 +162,23 @@ public class ChatMessagePaymentAlertController: AlertScreen {
             let balanceSize = self.balance.update(
                 transition: balanceTransition,
                 component: AnyComponent(
-                    StarsBalanceOverlayComponent(
+                    LuninsBalanceOverlayComponent(
                         context: context,
                         peerId: self.chatPeerId.namespace == Namespaces.Peer.CloudChannel ? self.chatPeerId : context.account.peerId,
                         theme: self.presentationData.theme,
                         currency: currency,
                         action: { [weak self] in
-                            guard let self, let starsContext = context.starsContext, let navigationController = self.parentNavigationController, let currency = self.currency else {
+                            guard let self, let luninsContext = context.luninsContext, let navigationController = self.parentNavigationController, let currency = self.currency else {
                                 return
                             }
                             switch currency {
-                            case .stars:
-                                let _ = (context.engine.payments.starsTopUpOptions()
+                            case .lunins:
+                                let _ = (context.engine.payments.luninsTopUpOptions()
                                 |> take(1)
                                 |> deliverOnMainQueue).startStandalone(next: { options in
-                                    let controller = context.sharedContext.makeStarsPurchaseScreen(
+                                    let controller = context.sharedContext.makeLuninsPurchaseScreen(
                                         context: context,
-                                        starsContext: starsContext,
+                                        luninsContext: luninsContext,
                                         options: options,
                                         purpose: .generic,
                                         targetPeerId: nil,
@@ -222,8 +222,8 @@ public func chatMessagePaymentAlertController(
     updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)?,
     peers: [EngineRenderedPeer],
     count: Int32,
-    amount: StarsAmount,
-    totalAmount: StarsAmount?,
+    amount: LuninsAmount,
+    totalAmount: LuninsAmount?,
     hasCheck: Bool = true,
     navigationController: NavigationController?,
     completion: @escaping (Bool) -> Void
@@ -233,8 +233,8 @@ public func chatMessagePaymentAlertController(
     let messagesString = strings.Chat_PaidMessage_Confirm_Text_Messages(count)
     let text: String
     if peers.count == 1, let peer = peers.first {
-        let amountString = strings.Chat_PaidMessage_Confirm_Text_Stars(Int32(clamping: amount.value))
-        let totalString = strings.Chat_PaidMessage_Confirm_Text_Stars(Int32(clamping: amount.value * Int64(count)))
+        let amountString = strings.Chat_PaidMessage_Confirm_Text_Lunins(Int32(clamping: amount.value))
+        let totalString = strings.Chat_PaidMessage_Confirm_Text_Lunins(Int32(clamping: amount.value * Int64(count)))
         if case let .channel(channel) = peer.chatOrMonoforumMainPeer, case .broadcast = channel.info {
             text = strings.Chat_PaidMessage_Confirm_SingleComment_Text(EnginePeer(channel).compactDisplayTitle, amountString, totalString, messagesString).string
         } else {
@@ -243,7 +243,7 @@ public func chatMessagePaymentAlertController(
     } else {
         let amount = totalAmount ?? amount
         let usersString = strings.Chat_PaidMessage_Confirm_Text_Users(Int32(peers.count))
-        let totalString = strings.Chat_PaidMessage_Confirm_Text_Stars(Int32(clamping: amount.value * Int64(count)))
+        let totalString = strings.Chat_PaidMessage_Confirm_Text_Lunins(Int32(clamping: amount.value * Int64(count)))
         text = strings.Chat_PaidMessage_Confirm_Multiple_Text(usersString, totalString, messagesString).string
     }
         
@@ -295,7 +295,7 @@ public func chatMessageRemovePaymentAlertController(
     updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)?,
     peer: EnginePeer,
     chatPeer: EnginePeer,
-    amount: StarsAmount?,
+    amount: LuninsAmount?,
     navigationController: NavigationController?,
     completion: @escaping (Bool) -> Void
 ) -> ViewController {
@@ -329,7 +329,7 @@ public func chatMessageRemovePaymentAlertController(
         content.append(AnyComponentWithIdentity(
             id: "check",
             component: AnyComponent(
-                AlertCheckComponent(title: strings.Chat_PaidMessage_RemoveFee_Refund(strings.Chat_PaidMessage_RemoveFee_Refund_Stars(Int32(clamping: amount.value))).string, initialValue: false, externalState: checkState)
+                AlertCheckComponent(title: strings.Chat_PaidMessage_RemoveFee_Refund(strings.Chat_PaidMessage_RemoveFee_Refund_Lunins(Int32(clamping: amount.value))).string, initialValue: false, externalState: checkState)
             )
         ))
     }

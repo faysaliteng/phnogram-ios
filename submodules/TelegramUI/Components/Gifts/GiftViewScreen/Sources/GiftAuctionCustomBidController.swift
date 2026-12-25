@@ -248,7 +248,7 @@ private final class AlertAmountFieldComponent: Component {
                         placeholderText: component.placeholder,
                         textFieldOffset: CGPoint(x: -4.0, y: -1.0),
                         labelText: nil,
-                        currency: .stars,
+                        currency: .lunins,
                         dateTimeFormat: presentationData.dateTimeFormat,
                         amountUpdated: { [weak self] value in
                             guard let self else {

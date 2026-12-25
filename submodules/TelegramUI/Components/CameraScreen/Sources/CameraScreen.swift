@@ -430,7 +430,7 @@ private final class CameraScreenComponent: CombinedComponent {
         private var allowComments = true
         private var isForwardingDisabled = false
         private var pin = true
-        private var paidMessageStars: Int64 = 0
+        private var paidMessageLunins: Int64 = 0
         
         private(set) var liveStreamStory: EngineStoryItem?
         private(set) var liveStreamContent: StoryContentContext?
@@ -1221,7 +1221,7 @@ private final class CameraScreenComponent: CombinedComponent {
                     allowComments: self.allowComments,
                     isForwardingDisabled: self.isForwardingDisabled,
                     pin: self.pin,
-                    paidMessageStars: self.paidMessageStars
+                    paidMessageLunins: self.paidMessageLunins
                 ),
                 closeFriends: self.closeFriends.get(),
                 adminedChannels: self.adminedChannels.get(),
@@ -1234,7 +1234,7 @@ private final class CameraScreenComponent: CombinedComponent {
                 let settingsController = LiveStreamSettingsScreen(
                     context: self.context,
                     stateContext: stateContext,
-                    editCategory: { [weak self] privacy, allowComments, isForwardingDisabled, pin, paidMessageStars in
+                    editCategory: { [weak self] privacy, allowComments, isForwardingDisabled, pin, paidMessageLunins in
                         guard let self else {
                             return
                         }
@@ -1246,11 +1246,11 @@ private final class CameraScreenComponent: CombinedComponent {
                             self.allowComments = allowComments
                             self.isForwardingDisabled = isForwardingDisabled
                             self.pin = pin
-                            self.paidMessageStars = paidMessageStars
+                            self.paidMessageLunins = paidMessageLunins
                             self.presentLiveSettings()
                         })
                     },
-                    editBlockedPeers: { [weak self] privacy, allowComments, isForwardingDisabled, pin, paidMessageStars in
+                    editBlockedPeers: { [weak self] privacy, allowComments, isForwardingDisabled, pin, paidMessageLunins in
                         guard let self else {
                             return
                         }
@@ -1261,7 +1261,7 @@ private final class CameraScreenComponent: CombinedComponent {
                             self.allowComments = allowComments
                             self.isForwardingDisabled = isForwardingDisabled
                             self.pin = pin
-                            self.paidMessageStars = paidMessageStars
+                            self.paidMessageLunins = paidMessageLunins
                             self.presentLiveSettings()
                         })
                     },
@@ -1274,7 +1274,7 @@ private final class CameraScreenComponent: CombinedComponent {
                         self.allowComments = result.allowComments
                         self.isForwardingDisabled = result.isForwardingDisabled
                         self.pin = result.pin
-                        self.paidMessageStars = result.paidMessageStars
+                        self.paidMessageLunins = result.paidMessageLunins
                         if result.startRtmpStream {
                             self.startLiveStream(rtmp: true)
                         }
@@ -1357,7 +1357,7 @@ private final class CameraScreenComponent: CombinedComponent {
                     privacy: privacy,
                     isForwardingDisabled: self.isForwardingDisabled,
                     messagesEnabled: self.allowComments,
-                    sendPaidMessageStars: self.paidMessageStars
+                    sendPaidMessageLunins: self.paidMessageLunins
                 )
                 |> deliverOnMainQueue).start(next: { [weak self, weak controller] story in
                     guard let self else {

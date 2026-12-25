@@ -123,7 +123,7 @@ public final class EntityKeyboardAnimationData: Equatable {
         self.init(id: .file(file.fileId), type: type, resource: resource, dimensions: file.dimensions?.cgSize ?? CGSize(width: 512.0, height: 512.0), immediateThumbnailData: file.immediateThumbnailData, isReaction: isReaction, isTemplate: isTemplate)
     }
     
-    public convenience init?(gift: StarGift.UniqueGift) {
+    public convenience init?(gift: LuninGift.UniqueGift) {
         var file: PhnogramMediaFile?
         var color: UIColor?
         for attribute in gift.attributes {
@@ -366,11 +366,11 @@ public final class EmojiPagerContentComponent: Component {
             case animation(EntityKeyboardAnimationData.Id)
             case staticEmoji(String)
             case icon(Icon)
-            case starGift(String)
+            case luninGift(String)
         }
         
         public enum Icon: Equatable, Hashable {
-            case premiumStar
+            case premiumLunin
             case topic(String, Int32)
             case stop
             case add
@@ -411,7 +411,7 @@ public final class EmojiPagerContentComponent: Component {
         public let animationData: EntityKeyboardAnimationData?
         public let content: ItemContent
         public let itemFile: PhnogramMediaFile.Accessor?
-        public let itemGift: StarGift.UniqueGift?
+        public let itemGift: LuninGift.UniqueGift?
         public let subgroupId: Int32?
         public let icon: Icon
         public let tintMode: TintMode
@@ -420,7 +420,7 @@ public final class EmojiPagerContentComponent: Component {
             animationData: EntityKeyboardAnimationData?,
             content: ItemContent,
             itemFile: PhnogramMediaFile.Accessor?,
-            itemGift: StarGift.UniqueGift? = nil,
+            itemGift: LuninGift.UniqueGift? = nil,
             subgroupId: Int32?,
             icon: Icon,
             tintMode: TintMode
@@ -1645,7 +1645,7 @@ public final class EmojiPagerContentComponent: Component {
                     }
                 case let .icon(icon):
                     switch icon {
-                    case .premiumStar:
+                    case .premiumLunin:
                         label = strings.Premium_Title
                     case let .topic(title, _):
                         label = title

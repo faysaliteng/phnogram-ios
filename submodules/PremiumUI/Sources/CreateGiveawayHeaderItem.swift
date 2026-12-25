@@ -17,21 +17,21 @@ final class CreateGiveawayHeaderItem: ItemListControllerHeaderItem {
     let strings: PresentationStrings
     let title: String
     let text: String
-    let isStars: Bool
+    let isLunins: Bool
     let cancel: () -> Void
     
-    init(theme: PresentationTheme, strings: PresentationStrings, title: String, text: String, isStars: Bool, cancel: @escaping () -> Void) {
+    init(theme: PresentationTheme, strings: PresentationStrings, title: String, text: String, isLunins: Bool, cancel: @escaping () -> Void) {
         self.theme = theme
         self.strings = strings
         self.title = title
         self.text = text
-        self.isStars = isStars
+        self.isLunins = isLunins
         self.cancel = cancel
     }
     
     func isEqual(to: ItemListControllerHeaderItem) -> Bool {
         if let item = to as? CreateGiveawayHeaderItem {
-            return self.theme === item.theme && self.title == item.title && self.text == item.text && self.isStars == item.isStars
+            return self.theme === item.theme && self.title == item.title && self.text == item.text && self.isLunins == item.isLunins
         } else {
             return false
         }
@@ -135,12 +135,12 @@ class CreateGiveawayHeaderItemNode: ItemListControllerHeaderItemNode {
         let titleScale = 1.0 - fraction * 0.18
                 
         let centerX = layout.safeInsets.left + (layout.size.width - layout.safeInsets.left - layout.safeInsets.right) / 2.0
-        let starPosition = CGPoint(
+        let luninPosition = CGPoint(
             x: centerX,
             y: -contentOffset + 80.0
         )
         if let view = self.hostView {
-            transition.updatePosition(layer: view.layer, position: starPosition)
+            transition.updatePosition(layer: view.layer, position: luninPosition)
         }
         
         let titlePosition = CGPoint(
@@ -192,7 +192,7 @@ class CreateGiveawayHeaderItemNode: ItemListControllerHeaderItemNode {
                
         let colors: [UIColor]
         let particleColor: UIColor?
-        if self.item.isStars {
+        if self.item.isLunins {
             colors = [
                 UIColor(rgb: 0xe57d02),
                 UIColor(rgb: 0xf09903),
@@ -209,7 +209,7 @@ class CreateGiveawayHeaderItemNode: ItemListControllerHeaderItemNode {
             particleColor = nil
         }
         
-        let component = AnyComponent(PremiumStarComponent(
+        let component = AnyComponent(PremiumLuninComponent(
             theme: self.item.theme,
             isIntro: true,
             isVisible: true,

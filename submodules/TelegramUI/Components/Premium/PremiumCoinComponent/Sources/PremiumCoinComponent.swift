@@ -116,7 +116,7 @@ public final class PremiumCoinComponent: Component {
         
         private var delayTapsTill: Double?
         @objc private func handleTap(_ gesture: UITapGestureRecognizer) {
-            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "star", recursively: false) else {
+            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "lunin", recursively: false) else {
                 return
             }
             
@@ -188,7 +188,7 @@ public final class PremiumCoinComponent: Component {
         
         private var previousYaw: Float = 0.0
         @objc private func handlePan(_ gesture: UIPanGestureRecognizer) {
-            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "star", recursively: false) else {
+            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "lunin", recursively: false) else {
                 return
             }
             
@@ -267,7 +267,7 @@ public final class PremiumCoinComponent: Component {
         }
         
         private func maybeAnimateIn() {
-            guard let scene = self.sceneView.scene, let _ = scene.rootNode.childNode(withName: "star", recursively: false), let animateFrom = self.animateFrom, var containerView = self.containerView else {
+            guard let scene = self.sceneView.scene, let _ = scene.rootNode.childNode(withName: "lunin", recursively: false), let animateFrom = self.animateFrom, var containerView = self.containerView else {
                 return
             }
                         
@@ -316,7 +316,7 @@ public final class PremiumCoinComponent: Component {
         }
         
         private func setupScaleAnimation() {
-            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "star", recursively: false) else {
+            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "lunin", recursively: false) else {
                 return
             }
 
@@ -335,7 +335,7 @@ public final class PremiumCoinComponent: Component {
         }
         
         private func setupGradientAnimation() {
-            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "star", recursively: false) else {
+            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "lunin", recursively: false) else {
                 return
             }
       
@@ -357,7 +357,7 @@ public final class PremiumCoinComponent: Component {
         }
         
         private func setupShineAnimation() {
-            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "star", recursively: false) else {
+            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "lunin", recursively: false) else {
                 return
             }
             
@@ -393,7 +393,7 @@ public final class PremiumCoinComponent: Component {
         }
         
         private func playAppearanceAnimation(velocity: CGFloat? = nil, smallAngle: Bool = false, mirror: Bool = false, explode: Bool = false) {
-            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "star", recursively: false) else {
+            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "lunin", recursively: false) else {
                 return
             }
             
@@ -526,7 +526,7 @@ public final class PremiumCoinComponent: Component {
                 visibleLogo = "Affiliate"
             }
             
-            if let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "star", recursively: false) {
+            if let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "lunin", recursively: false) {
                 for node in node.childNodes {
                     if ["Business", "Affiliate"].contains(node.name) {
                         node.isHidden = node.name != visibleLogo

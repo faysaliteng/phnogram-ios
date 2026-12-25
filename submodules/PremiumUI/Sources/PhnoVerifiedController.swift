@@ -180,7 +180,7 @@ public func phnoVerifiedController(context: AccountContext) -> ViewController {
         isBuying.set(true)
         // The server grants what the signed product id stands for; this purpose only has to exist.
         let (currency, amount) = product.priceCurrencyAndAmount
-        let purpose: AppStoreTransactionPurpose = .stars(count: 0, currency: currency, amount: amount, peerId: nil)
+        let purpose: AppStoreTransactionPurpose = .lunins(count: 0, currency: currency, amount: amount, peerId: nil)
         let purchase = context.engine.payments.canPurchasePremium(purpose: purpose)
         |> castError(InAppPurchaseManager.PurchaseError.self)
         |> mapToSignal { isAvailable -> Signal<InAppPurchaseManager.PurchaseState, InAppPurchaseManager.PurchaseError> in

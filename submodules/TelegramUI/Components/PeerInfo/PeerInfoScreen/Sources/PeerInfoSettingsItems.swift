@@ -287,11 +287,11 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
             interaction.openSettings(.premium)
         }))
     }
-    if let starsState = data.starsState {
+    if let luninsState = data.luninsState {
         if !premiumConfiguration.areGiftsDisabled {
             let balanceText: NSAttributedString
-            if abs(starsState.balance.value) > 0 {
-                let formattedLabel = formatStarsAmountText(starsState.balance, dateTimeFormat: presentationData.dateTimeFormat)
+            if abs(luninsState.balance.value) > 0 {
+                let formattedLabel = formatLuninsAmountText(luninsState.balance, dateTimeFormat: presentationData.dateTimeFormat)
                 let smallLabelFont = Font.regular(floor(presentationData.listsFontSize.itemListBaseFontSize / 17.0 * 13.0))
                 let labelFont = Font.regular(presentationData.listsFontSize.itemListBaseFontSize)
                 let labelColor = presentationData.theme.list.itemSecondaryTextColor
@@ -299,12 +299,12 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
             } else {
                 balanceText = NSAttributedString()
             }
-            items[.payment]!.append(PeerInfoScreenDisclosureItem(id: 102, label: .attributedText(balanceText), text: presentationData.strings.Settings_Stars, icon: PresentationResourcesSettings.stars, action: {
-                interaction.openSettings(.stars)
+            items[.payment]!.append(PeerInfoScreenDisclosureItem(id: 102, label: .attributedText(balanceText), text: presentationData.strings.Settings_Lunins, icon: PresentationResourcesSettings.lunins, action: {
+                interaction.openSettings(.lunins)
             }))
         }
     }
-    if !premiumConfiguration.areStarsDisabled {
+    if !premiumConfiguration.areLuninsDisabled {
         items[.payment]!.append(PeerInfoScreenDisclosureItem(id: 103, label: .text(""), text: presentationData.strings.PhnoVerified_Title, icon: PresentationResourcesSettings.business, action: {
             interaction.openSettings(.phnoVerified)
         }))
@@ -314,7 +314,7 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
             interaction.openSettings(.businessSetup)
         }))
     }
-    if data.starsState != nil {
+    if data.luninsState != nil {
         if !premiumConfiguration.areGiftsDisabled {
             items[.payment]!.append(PeerInfoScreenDisclosureItem(id: 105, label: .text(""), text: presentationData.strings.Settings_SendGift, icon: PresentationResourcesSettings.premiumGift, action: {
                 interaction.openSettings(.premiumGift)

@@ -5,15 +5,15 @@ internal import TelegramApi
 import MtProtoKit
 import EncryptionProvider
 
-/// Stars and TON balances, the wallet, stars revenue, the paid-reaction default privacy, gift auctions and the emoji
+/// Lunin and TON balances, the wallet, lunin revenue, the paid-reaction default privacy, gift auctions and the emoji
 /// game.
 extension ReplayContext {
-    func applyUpdateStarsBalance(_ peerId: PeerId, _ currency: CurrencyAmount.Currency, _ balance: StarsAmount) {
+    func applyUpdateLuninsBalance(_ peerId: PeerId, _ currency: CurrencyAmount.Currency, _ balance: LuninsAmount) {
         switch currency {
         case .ton:
             updatedTonBalance[peerId] = balance
-        case .stars:
-            updatedStarsBalance[peerId] = balance
+        case .lunins:
+            updatedLuninsBalance[peerId] = balance
         }
     }
     
@@ -29,20 +29,20 @@ extension ReplayContext {
         updatedAgentSettings = settings
     }
     
-    func applyUpdateStarsRevenueStatus(_ peerId: PeerId, _ status: StarsRevenueStats.Balances) {
-        updatedStarsRevenueStatus[peerId] = status
+    func applyUpdateLuninsRevenueStatus(_ peerId: PeerId, _ status: LuninsRevenueStats.Balances) {
+        updatedLuninsRevenueStatus[peerId] = status
     }
     
-    func applyUpdateStarsReactionsDefaultPrivacy(_ value: PhnogramPaidReactionPrivacy) {
-        updatedStarsReactionsDefaultPrivacy = value
+    func applyUpdateLuninsReactionsDefaultPrivacy(_ value: PhnogramPaidReactionPrivacy) {
+        updatedLuninsReactionsDefaultPrivacy = value
     }
     
-    func applyUpdateStarGiftAuctionState(_ giftId: Int64, _ state: GiftAuctionContext.State.AuctionState) {
-        updatedStarGiftAuctionState[giftId] = state
+    func applyUpdateLuninGiftAuctionState(_ giftId: Int64, _ state: GiftAuctionContext.State.AuctionState) {
+        updatedLuninGiftAuctionState[giftId] = state
     }
     
-    func applyUpdateStarGiftAuctionMyState(_ giftId: Int64, _ state: GiftAuctionContext.State.MyState) {
-        updatedStarGiftAuctionMyState[giftId] = state
+    func applyUpdateLuninGiftAuctionMyState(_ giftId: Int64, _ state: GiftAuctionContext.State.MyState) {
+        updatedLuninGiftAuctionMyState[giftId] = state
     }
     
     func applyUpdateEmojiGameInfo(_ info: EmojiGameInfo) {

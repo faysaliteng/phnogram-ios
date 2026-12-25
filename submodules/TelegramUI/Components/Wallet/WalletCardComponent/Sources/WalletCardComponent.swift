@@ -2035,7 +2035,7 @@ public final class WalletCardComponent: Component {
                     roll: (followsCardTilt ? CGFloat(self.currentCardY) : 0.0) + self.styleGemH.value * 0.33 / 2.6,
                     scale: 1.0 + 0.16 * CGFloat(tilt),
                     leftInset: diamondCenter.x - 14.0 * scale * self.primaryBalanceScale,
-                    starCanvasSize: CGSize(
+                    luninCanvasSize: CGSize(
                         width: 2.0 * (max(diamondCenter.x, self.currentSize.width - diamondCenter.x) + 2.0),
                         height: 2.0 * (max(diamondCenter.y, self.currentSize.height - diamondCenter.y) + 2.0)
                     )

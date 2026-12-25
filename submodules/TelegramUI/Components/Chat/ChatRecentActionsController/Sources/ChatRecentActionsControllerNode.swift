@@ -846,7 +846,7 @@ final class ChatRecentActionsControllerNode: ViewControllerTracingNode {
         }, updateChatLocationThread: { _, _ in
         }, requestToggleTodoMessageItem: { _, _, _ in
         }, displayTodoToggleUnavailable: { _ in
-        }, openStarsPurchase: { _ in
+        }, openLuninsPurchase: { _ in
         }, openRankInfo: { _, _, _ in
         }, openSetPeerAvatar: {
         }, displayPollRestrictedToast: { _ in
@@ -1560,13 +1560,13 @@ final class ChatRecentActionsControllerNode: ViewControllerTracingNode {
                                 case let .peek(peer, deadline):
                                     openPeer(peer, ChatPeekTimeout(deadline: deadline, linkData: link))
                                 case let .invite(invite):
-                                    if let subscriptionPricing = invite.subscriptionPricing, let subscriptionFormId = invite.subscriptionFormId, let starsContext = context.starsContext {
+                                    if let subscriptionPricing = invite.subscriptionPricing, let subscriptionFormId = invite.subscriptionFormId, let luninsContext = context.luninsContext {
                                         let inputData = Promise<BotCheckoutController.InputData?>()
                                         var photo: [PhnogramMediaImageRepresentation] = []
                                         if let photoRepresentation = invite.photoRepresentation {
                                             photo.append(photoRepresentation)
                                         }
-                                        let channel = PhnogramChannel(id: EnginePeer.Id(namespace: Namespaces.Peer.CloudChannel, id: EnginePeer.Id.Id._internalFromInt64Value(0)), accessHash: .genericPublic(0), title: invite.title, username: nil, photo: photo, creationDate: 0, version: 0, participationStatus: .left, info: .broadcast(PhnogramChannelBroadcastInfo(flags: [])), flags: [], restrictionInfo: nil, adminRights: nil, bannedRights: nil, defaultBannedRights: nil, usernames: [], storiesHidden: nil, nameColor: invite.nameColor, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, emojiStatus: nil, approximateBoostLevel: nil, subscriptionUntilDate: nil, verificationIconFileId: nil, sendPaidMessageStars: nil, linkedMonoforumId: nil)
+                                        let channel = PhnogramChannel(id: EnginePeer.Id(namespace: Namespaces.Peer.CloudChannel, id: EnginePeer.Id.Id._internalFromInt64Value(0)), accessHash: .genericPublic(0), title: invite.title, username: nil, photo: photo, creationDate: 0, version: 0, participationStatus: .left, info: .broadcast(PhnogramChannelBroadcastInfo(flags: [])), flags: [], restrictionInfo: nil, adminRights: nil, bannedRights: nil, defaultBannedRights: nil, usernames: [], storiesHidden: nil, nameColor: invite.nameColor, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, emojiStatus: nil, approximateBoostLevel: nil, subscriptionUntilDate: nil, verificationIconFileId: nil, sendPaidMessageLunins: nil, linkedMonoforumId: nil)
                                         let invoice = PhnogramMediaInvoice(title: "", description: "", photo: nil, receiptMessageId: nil, currency: "XTR", totalAmount: subscriptionPricing.amount.value, startParam: "", extendedMedia: nil, subscriptionPeriod: nil, flags: [], version: 0)
                                         
                                         inputData.set(.single(BotCheckoutController.InputData(
@@ -1587,22 +1587,22 @@ final class ChatRecentActionsControllerNode: ViewControllerTracingNode {
                                             botPeer: EnginePeer(channel)
                                         )))
                                         
-                                        let starsInputData = combineLatest(
+                                        let luninsInputData = combineLatest(
                                             inputData.get(),
-                                            starsContext.state
+                                            luninsContext.state
                                         )
-                                        |> map { data, state -> (StarsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)? in
+                                        |> map { data, state -> (LuninsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)? in
                                             if let data, let state {
                                                 return (state, data.form, data.botPeer, nil)
                                             } else {
                                                 return nil
                                             }
                                         }
-                                        let _ = (starsInputData
+                                        let _ = (luninsInputData
                                         |> SwiftSignalKit.filter { $0 != nil }
                                         |> take(1)
                                         |> deliverOnMainQueue).start(next: { _ in
-                                            let controller = context.sharedContext.makeStarsSubscriptionTransferScreen(context: context, starsContext: starsContext, invoice: invoice, link: link, inputData: starsInputData, navigateToPeer: { peer in
+                                            let controller = context.sharedContext.makeLuninsSubscriptionTransferScreen(context: context, luninsContext: luninsContext, invoice: invoice, link: link, inputData: luninsInputData, navigateToPeer: { peer in
                                                 openPeer(peer, nil)
                                             })
                                             navigationController?.pushViewController(controller)
@@ -1704,7 +1704,7 @@ final class ChatRecentActionsControllerNode: ViewControllerTracingNode {
                         break
                     case .premiumOffer:
                         break
-                    case .starsTopup:
+                    case .luninsTopup:
                         break
                     case let .joinVoiceChat(peerId, invite):
                         strongSelf.presentController(VoiceChatJoinScreen(context: strongSelf.context, peerId: peerId, invite: invite, join: { call in
@@ -1723,7 +1723,7 @@ final class ChatRecentActionsControllerNode: ViewControllerTracingNode {
                         break
                     case .messageLink:
                         break
-                    case .stars:
+                    case .lunins:
                         break
                     case .ton:
                         break

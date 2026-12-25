@@ -804,20 +804,20 @@ final class SendInviteLinkScreenComponent: Component {
     let subject: SendInviteLinkScreenSubject
     let peers: [PhnogramForbiddenInvitePeer]
     let peerPresences: [EnginePeer.Id: EnginePeer.Presence]
-    let sendPaidMessageStars: [EnginePeer.Id: StarsAmount]
+    let sendPaidMessageLunins: [EnginePeer.Id: LuninsAmount]
     
     init(
         context: AccountContext,
         subject: SendInviteLinkScreenSubject,
         peers: [PhnogramForbiddenInvitePeer],
         peerPresences: [EnginePeer.Id: EnginePeer.Presence],
-        sendPaidMessageStars: [EnginePeer.Id: StarsAmount]
+        sendPaidMessageLunins: [EnginePeer.Id: LuninsAmount]
     ) {
         self.context = context
         self.subject = subject
         self.peers = peers
         self.peerPresences = peerPresences
-        self.sendPaidMessageStars = sendPaidMessageStars
+        self.sendPaidMessageLunins = sendPaidMessageLunins
     }
     
     static func ==(lhs: SendInviteLinkScreenComponent, rhs: SendInviteLinkScreenComponent) -> Bool {
@@ -830,7 +830,7 @@ final class SendInviteLinkScreenComponent: Component {
         if lhs.peerPresences != rhs.peerPresences {
             return false
         }
-        if lhs.sendPaidMessageStars != rhs.sendPaidMessageStars {
+        if lhs.sendPaidMessageLunins != rhs.sendPaidMessageLunins {
             return false
         }
         return true
@@ -887,14 +887,14 @@ final class SendInviteLinkScreenComponent: Component {
             }
         }
         
-        private func presentPaidMessageAlertIfNeeded(peers: [EngineRenderedPeer], requiresStars: [EnginePeer.Id: StarsAmount], completion: @escaping () -> Void) {
+        private func presentPaidMessageAlertIfNeeded(peers: [EngineRenderedPeer], requiresLunins: [EnginePeer.Id: LuninsAmount], completion: @escaping () -> Void) {
             guard let component = self.component else {
                 completion()
                 return
             }
-            var totalAmount: StarsAmount = .zero
+            var totalAmount: LuninsAmount = .zero
             for peer in peers {
-                if let amount = requiresStars[peer.peerId] {
+                if let amount = requiresLunins[peer.peerId] {
                     totalAmount = totalAmount + amount
                 }
             }
@@ -925,7 +925,7 @@ final class SendInviteLinkScreenComponent: Component {
             }
             self.presentPaidMessageAlertIfNeeded(
                 peers: selectedPeers.map { EngineRenderedPeer(peer: $0.peer) },
-                requiresStars: component.sendPaidMessageStars,
+                requiresLunins: component.sendPaidMessageLunins,
                 completion: { [weak self] in
                     guard let self, let component = self.component, let controller = self.environment?.controller() else {
                         return
@@ -933,8 +933,8 @@ final class SendInviteLinkScreenComponent: Component {
                     
                     for peerId in Array(self.selectedItems) {
                         var messageAttributes: [EngineMessage.Attribute] = []
-                        if let sendPaidMessageStars = component.sendPaidMessageStars[peerId] {
-                            messageAttributes.append(PaidStarsMessageAttribute(stars: sendPaidMessageStars, postponeSending: false))
+                        if let sendPaidMessageLunins = component.sendPaidMessageLunins[peerId] {
+                            messageAttributes.append(PaidLuninsMessageAttribute(lunins: sendPaidMessageLunins, postponeSending: false))
                         }
                         let _ = enqueueMessages(account: component.context.account, peerId: peerId, messages: [.message(text: link, attributes: messageAttributes, inlineStickers: [:], mediaReference: nil, threadId: nil, replyToMessageId: nil, replyToStoryId: nil, localGroupingKey: nil, correlationId: nil, bubbleUpEmojiOrStickersets: [])]).startStandalone()
                     }
@@ -1188,7 +1188,7 @@ public class SendInviteLinkScreen: ViewControllerComponentContainer {
                 subject: subject,
                 peers: peers,
                 peerPresences: [:],
-                sendPaidMessageStars: [:]
+                sendPaidMessageLunins: [:]
             ),
             navigationBarAppearance: .none,
             theme: theme.flatMap { .custom($0) } ?? .default
@@ -1203,10 +1203,10 @@ public class SendInviteLinkScreen: ViewControllerComponentContainer {
                 peers.map(\.peer.id).map(PhnogramEngine.EngineData.Item.Peer.Presence.init(id:))
             ),
             EngineDataMap(
-                peers.map(\.peer.id).map(PhnogramEngine.EngineData.Item.Peer.SendPaidMessageStars.init(id:))
+                peers.map(\.peer.id).map(PhnogramEngine.EngineData.Item.Peer.SendPaidMessageLunins.init(id:))
             )
         )
-        |> deliverOnMainQueue).start(next: { [weak self] presences, sendPaidMessageStars in
+        |> deliverOnMainQueue).start(next: { [weak self] presences, sendPaidMessageLunins in
             guard let self else {
                 return
             }
@@ -1216,10 +1216,10 @@ public class SendInviteLinkScreen: ViewControllerComponentContainer {
                     parsedPresences[id] = presence
                 }
             }
-            var parsedSendPaidMessageStars: [EnginePeer.Id: StarsAmount] = [:]
-            for (id, sendPaidMessageStars) in sendPaidMessageStars {
-                if let sendPaidMessageStars {
-                    parsedSendPaidMessageStars[id] = sendPaidMessageStars
+            var parsedSendPaidMessageLunins: [EnginePeer.Id: LuninsAmount] = [:]
+            for (id, sendPaidMessageLunins) in sendPaidMessageLunins {
+                if let sendPaidMessageLunins {
+                    parsedSendPaidMessageLunins[id] = sendPaidMessageLunins
                 }
             }
             self.updateComponent(
@@ -1228,7 +1228,7 @@ public class SendInviteLinkScreen: ViewControllerComponentContainer {
                     subject: subject,
                     peers: peers,
                     peerPresences: parsedPresences,
-                    sendPaidMessageStars: parsedSendPaidMessageStars
+                    sendPaidMessageLunins: parsedSendPaidMessageLunins
                 )),
                 transition: .immediate
             )

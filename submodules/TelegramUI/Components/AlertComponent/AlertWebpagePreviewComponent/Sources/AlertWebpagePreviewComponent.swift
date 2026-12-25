@@ -257,7 +257,7 @@ public final class AlertWebpagePreviewComponent: Component {
                     updateChatLocationThread: { _, _ in },
                     requestToggleTodoMessageItem: { _, _, _ in },
                     displayTodoToggleUnavailable: { _ in },
-                    openStarsPurchase: { _ in },
+                    openLuninsPurchase: { _ in },
                     openRankInfo: { _, _, _ in },
                     openSetPeerAvatar: {},
                     displayPollRestrictedToast: { _ in },
@@ -310,7 +310,7 @@ public final class AlertWebpagePreviewComponent: Component {
                 availableMessageEffects: nil,
                 savedMessageTags: nil,
                 defaultReaction: nil,
-                areStarReactionsEnabled: false,
+                areLuninReactionsEnabled: false,
                 isPremium: false,
                 accountPeer: nil,
                 forceInlineReactions: true,
@@ -489,7 +489,7 @@ private func makeAlertWebpagePreviewContent(
         }
     case "phnogram_nft":
         for attribute in webpage.attributes {
-            if case let .starGift(gift) = attribute, case let .unique(uniqueGift) = gift.gift {
+            if case let .luninGift(gift) = attribute, case let .unique(uniqueGift) = gift.gift {
                 let media = UniqueGiftPreviewMedia(content: uniqueGift)
                 result.mediaAndFlags = ([media], [])
                 break

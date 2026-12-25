@@ -69,7 +69,7 @@ public func loadCompressedScene(name: String, version: Int) -> SCNScene? {
     return scene
 }
 
-public final class PremiumStarComponent: Component {
+public final class PremiumLuninComponent: Component {
     let theme: PresentationTheme
     let isIntro: Bool
     let isVisible: Bool
@@ -96,7 +96,7 @@ public final class PremiumStarComponent: Component {
         self.backgroundColor = backgroundColor
     }
     
-    public static func ==(lhs: PremiumStarComponent, rhs: PremiumStarComponent) -> Bool {
+    public static func ==(lhs: PremiumLuninComponent, rhs: PremiumLuninComponent) -> Bool {
         return lhs.theme === rhs.theme && lhs.isIntro == rhs.isIntro && lhs.isVisible == rhs.isVisible && lhs.hasIdleAnimations == rhs.hasIdleAnimations && lhs.colors == rhs.colors && lhs.particleColor == rhs.particleColor && lhs.backgroundColor == rhs.backgroundColor
     }
     
@@ -114,7 +114,7 @@ public final class PremiumStarComponent: Component {
             return false
         }
         
-        private var component: PremiumStarComponent?
+        private var component: PremiumLuninComponent?
         
         private var _ready = Promise<Bool>()
         public var ready: Signal<Bool, NoError> {
@@ -171,7 +171,7 @@ public final class PremiumStarComponent: Component {
         
         private var delayTapsTill: Double?
         @objc private func handleTap(_ gesture: UITapGestureRecognizer) {
-            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "star", recursively: false) else {
+            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "lunin", recursively: false) else {
                 return
             }
             
@@ -243,7 +243,7 @@ public final class PremiumStarComponent: Component {
         
         private var previousYaw: Float = 0.0
         @objc private func handlePan(_ gesture: UIPanGestureRecognizer) {
-            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "star", recursively: false) else {
+            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "lunin", recursively: false) else {
                 return
             }
             
@@ -296,7 +296,7 @@ public final class PremiumStarComponent: Component {
         }
         
         private func updateColors(animated: Bool = false) {
-            guard let component = self.component, let colors = component.colors, let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "star", recursively: false) else {
+            guard let component = self.component, let colors = component.colors, let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "lunin", recursively: false) else {
                 return
             }
             if animated {
@@ -315,13 +315,13 @@ public final class PremiumStarComponent: Component {
                 "particles_center"
             ]
             
-            let starNames: [String] = [
+            let luninNames: [String] = [
                 "coins_left",
                 "coins_right"
             ]
             
             if let particleColor = component.particleColor {
-                for name in starNames {
+                for name in luninNames {
                     if let node = scene.rootNode.childNode(withName: name, recursively: false), let particleSystem = node.particleSystems?.first {
                         if animated {
                             particleSystem.warmupDuration = 0.0
@@ -350,7 +350,7 @@ public final class PremiumStarComponent: Component {
                 }
             } else {
                 if animated {
-                    for name in starNames {
+                    for name in luninNames {
                         if let node = scene.rootNode.childNode(withName: name, recursively: false) {
                             node.isHidden = true
                         }
@@ -424,7 +424,7 @@ public final class PremiumStarComponent: Component {
         }
         
         private func maybeAnimateIn() {
-            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "star", recursively: false), let animateFrom = self.animateFrom, var containerView = self.containerView else {
+            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "lunin", recursively: false), let animateFrom = self.animateFrom, var containerView = self.containerView else {
                 return
             }
                         
@@ -499,7 +499,7 @@ public final class PremiumStarComponent: Component {
         }
         
         private func setupScaleAnimation() {
-            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "star", recursively: false) else {
+            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "lunin", recursively: false) else {
                 return
             }
 
@@ -518,7 +518,7 @@ public final class PremiumStarComponent: Component {
         }
         
         private func setupGradientAnimation() {
-            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "star", recursively: false) else {
+            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "lunin", recursively: false) else {
                 return
             }
             guard let initial = node.geometry?.materials.first?.diffuse.contentsTransform else {
@@ -537,7 +537,7 @@ public final class PremiumStarComponent: Component {
         }
         
         private func setupShineAnimation() {
-            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "star", recursively: false) else {
+            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "lunin", recursively: false) else {
                 return
             }
             guard let initial = node.geometry?.materials.first?.emission.contentsTransform else {
@@ -568,7 +568,7 @@ public final class PremiumStarComponent: Component {
             explode: Bool = false,
             force: Bool = false
         ) {
-            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "star", recursively: false) else {
+            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "lunin", recursively: false) else {
                 return
             }
             
@@ -688,7 +688,7 @@ public final class PremiumStarComponent: Component {
             node.addAnimation(springAnimation, forKey: "rotate")
         }
         
-        func update(component: PremiumStarComponent, availableSize: CGSize, transition: ComponentTransition) -> CGSize {
+        func update(component: PremiumLuninComponent, availableSize: CGSize, transition: ComponentTransition) -> CGSize {
             let previousComponent = self.component
             self.component = component
             
@@ -725,7 +725,7 @@ public final class PremiumStarComponent: Component {
     }
 }
 
-public final class StandalonePremiumStarComponent: Component {
+public final class StandalonePremiumLuninComponent: Component {
     let theme: PresentationTheme
     let colors: [UIColor]?
     
@@ -737,7 +737,7 @@ public final class StandalonePremiumStarComponent: Component {
         self.colors = colors
     }
     
-    public static func ==(lhs: StandalonePremiumStarComponent, rhs: StandalonePremiumStarComponent) -> Bool {
+    public static func ==(lhs: StandalonePremiumLuninComponent, rhs: StandalonePremiumLuninComponent) -> Bool {
         return lhs.theme === rhs.theme && lhs.colors == rhs.colors
     }
     
@@ -754,7 +754,7 @@ public final class StandalonePremiumStarComponent: Component {
             return false
         }
         
-        private var component: StandalonePremiumStarComponent?
+        private var component: StandalonePremiumLuninComponent?
         
         private var _ready = Promise<Bool>()
         public var ready: Signal<Bool, NoError> {
@@ -798,7 +798,7 @@ public final class StandalonePremiumStarComponent: Component {
             self.sceneView.scene = scene
             self.sceneView.delegate = self
             
-            if let component = self.component, let node = scene.rootNode.childNode(withName: "star", recursively: false), let colors =
+            if let component = self.component, let node = scene.rootNode.childNode(withName: "lunin", recursively: false), let colors =
                 component.colors {
                 node.geometry?.materials.first?.diffuse.contents = generateDiffuseTexture(colors: colors)
             }
@@ -834,7 +834,7 @@ public final class StandalonePremiumStarComponent: Component {
         }
         
         private func setupScaleAnimation() {
-            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "star", recursively: false) else {
+            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "lunin", recursively: false) else {
                 return
             }
 
@@ -853,7 +853,7 @@ public final class StandalonePremiumStarComponent: Component {
         }
         
         private func setupGradientAnimation() {
-            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "star", recursively: false) else {
+            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "lunin", recursively: false) else {
                 return
             }
             guard let initial = node.geometry?.materials.first?.diffuse.contentsTransform else {
@@ -872,7 +872,7 @@ public final class StandalonePremiumStarComponent: Component {
         }
         
         private func playAppearanceAnimation(velocity: CGFloat? = nil, smallAngle: Bool = false, mirror: Bool = false) {
-            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "star", recursively: false) else {
+            guard let scene = self.sceneView.scene, let node = scene.rootNode.childNode(withName: "lunin", recursively: false) else {
                 return
             }
         
@@ -909,7 +909,7 @@ public final class StandalonePremiumStarComponent: Component {
             node.addAnimation(animation, forKey: "rotate")
         }
         
-        func update(component: StandalonePremiumStarComponent, availableSize: CGSize, transition: ComponentTransition) -> CGSize {
+        func update(component: StandalonePremiumLuninComponent, availableSize: CGSize, transition: ComponentTransition) -> CGSize {
             self.component = component
             
             self.setup()

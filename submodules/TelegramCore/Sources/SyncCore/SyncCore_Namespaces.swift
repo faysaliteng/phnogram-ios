@@ -105,7 +105,7 @@ public struct Namespaces {
         public static let CloudFeaturedChannelStatusEmoji: Int32 = 27
         public static let CloudDisabledChannelStatusEmoji: Int32 = 28
         public static let CloudDefaultTagReactions: Int32 = 29
-        public static let CloudUniqueStarGifts: Int32 = 30
+        public static let CloudUniqueLuninGifts: Int32 = 30
         public static let NewBotConnectionReviews: Int32 = 31
     }
     
@@ -144,10 +144,10 @@ public struct Namespaces {
         public static let savedMessageTags: Int8 = 35
         public static let applicationIcons: Int8 = 36
         public static let availableMessageEffects: Int8 = 37
-        public static let cachedStarsRevenueStats: Int8 = 38
+        public static let cachedLuninsRevenueStats: Int8 = 38
         public static let cachedRevenueStats: Int8 = 39
         public static let recommendedApps: Int8 = 40
-        public static let starsReactionDefaultToPrivate: Int8 = 41
+        public static let luninsReactionDefaultToPrivate: Int8 = 41
         public static let cachedPremiumGiftCodeOptions: Int8 = 42
         public static let cachedProfileGifts: Int8 = 43
         public static let recommendedBots: Int8 = 44
@@ -170,7 +170,7 @@ public struct Namespaces {
         /// TelegramCore's ids must stay below 64, where applicationSpecificItemCacheCollectionId starts.
         public static let feed: Int8 = 60
         public static let shareThemeBackdrops: Int8 = 61
-        public static let cachedUniqueStarGifts: Int8 = 62
+        public static let cachedUniqueLuninGifts: Int8 = 62
         public static let cachedAgent: Int8 = 63
     }
     
@@ -225,7 +225,7 @@ public extension PendingMessageActionType {
     static let updateReaction = PendingMessageActionType(rawValue: 1)
     static let sendScheduledMessageImmediately = PendingMessageActionType(rawValue: 2)
     static let readReactionOrPollVote = PendingMessageActionType(rawValue: 3)
-    static let sendStarsReaction = PendingMessageActionType(rawValue: 4)
+    static let sendLuninsReaction = PendingMessageActionType(rawValue: 4)
     static let sendPostponedPaidMessage = PendingMessageActionType(rawValue: 5)
     static let walletTransfer = PendingMessageActionType(rawValue: 6)
 }
@@ -343,7 +343,7 @@ private enum PreferencesKeyValues: Int32 {
     case timezoneList = 38
     case botBiometricsState = 39
     case businessLinks = 40
-    case starGifts = 41
+    case luninGifts = 41
     case botStorageState = 42
     case secureBotStorageState = 43
     case serverSuggestionInfo = 44
@@ -592,9 +592,9 @@ public struct PreferencesKeys {
         return key
     }
     
-    public static func starGifts() -> ValueBoxKey {
+    public static func luninGifts() -> ValueBoxKey {
         let key = ValueBoxKey(length: 4)
-        key.setInt32(0, value: PreferencesKeyValues.starGifts.rawValue)
+        key.setInt32(0, value: PreferencesKeyValues.luninGifts.rawValue)
         return key
     }
     

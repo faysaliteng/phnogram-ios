@@ -53,13 +53,13 @@ final class PeerInfoPaneWrapper {
 
 private final class GiftsTabItemComponent: Component {
     let context: AccountContext
-    let icons: [ProfileGiftsContext.State.StarGift]
+    let icons: [ProfileGiftsContext.State.LuninGift]
     let title: String
     let theme: PresentationTheme
     
     init(
         context: AccountContext,
-        icons: [ProfileGiftsContext.State.StarGift],
+        icons: [ProfileGiftsContext.State.LuninGift],
         title: String,
         theme: PresentationTheme
     ) {
@@ -224,7 +224,7 @@ final class PeerInfoPaneTabsContainerPaneNode: ASDisplayNode {
     private var iconLayers: [AnyHashable: InlineStickerItemLayer] = [:]
     
     private var isSelected: Bool = false
-    private var icons: [ProfileGiftsContext.State.StarGift] = []
+    private var icons: [ProfileGiftsContext.State.LuninGift] = []
     private var titleWidth: CGFloat?
     
     init(pressed: @escaping () -> Void) {
@@ -247,7 +247,7 @@ final class PeerInfoPaneTabsContainerPaneNode: ASDisplayNode {
         self.pressed()
     }
     
-    func updateText(context: AccountContext, title: String, icons: [ProfileGiftsContext.State.StarGift] = [], isSelected: Bool, presentationData: PresentationData) {
+    func updateText(context: AccountContext, title: String, icons: [ProfileGiftsContext.State.LuninGift] = [], isSelected: Bool, presentationData: PresentationData) {
         self.isSelected = isSelected
         self.titleNode.attributedText = NSAttributedString(string: title, font: Font.medium(14.0), textColor: isSelected ? presentationData.theme.list.itemAccentColor : presentationData.theme.list.itemSecondaryTextColor)
         self.icons = icons
@@ -395,7 +395,7 @@ final class PeerInfoPaneTabsContainerPaneNode: ASDisplayNode {
 struct PeerInfoPaneSpecifier: Equatable {
     var key: PeerInfoPaneKey
     var title: String
-    var icons: [ProfileGiftsContext.State.StarGift]
+    var icons: [ProfileGiftsContext.State.LuninGift]
 }
 
 private func interpolateFrame(from fromValue: CGRect, to toValue: CGRect, t: CGFloat) -> CGRect {
@@ -1341,7 +1341,7 @@ final class PeerInfoPaneContainerNode: ASDisplayNode, ASGestureRecognizerDelegat
                     case .savedMessages:
                         content = .title(HorizontalTabsComponent.Tab.Title(text: presentationData.strings.PeerInfo_SavedMessagesTabTitle, entities: [], enableAnimations: false))
                     case .gifts:
-                        var icons: [ProfileGiftsContext.State.StarGift] = []
+                        var icons: [ProfileGiftsContext.State.LuninGift] = []
                         if let gifts = data?.profileGiftsContext?.currentState?.gifts.prefix(3) {
                             icons = Array(gifts)
                         }

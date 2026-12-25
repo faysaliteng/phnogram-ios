@@ -104,10 +104,10 @@ final class ChatMessageMergeFingerprintTests: XCTestCase {
         // paid messages
         cases.append(("group/user1/paid", makeMessage(
             peer: group, author: user1,
-            attributes: [PaidStarsMessageAttribute(stars: StarsAmount(value: 5, nanos: 0), postponeSending: false)])))
+            attributes: [PaidLuninsMessageAttribute(lunins: LuninsAmount(value: 5, nanos: 0), postponeSending: false)])))
         cases.append(("monoforum/user1/paid", makeMessage(
             peer: monoforum, author: user1,
-            attributes: [PaidStarsMessageAttribute(stars: StarsAmount(value: 5, nanos: 0), postponeSending: false)])))
+            attributes: [PaidLuninsMessageAttribute(lunins: LuninsAmount(value: 5, nanos: 0), postponeSending: false)])))
 
         // inline reply markup
         cases.append(("group/user1/inlineMarkup", makeMessage(

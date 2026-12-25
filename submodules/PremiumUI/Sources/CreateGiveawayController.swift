@@ -33,9 +33,9 @@ private final class CreateGiveawayControllerArguments {
     let scrollToDescription: () -> Void
     let setItemIdWithRevealedOptions: (EnginePeer.Id?, EnginePeer.Id?) -> Void
     let removeChannel: (EnginePeer.Id) -> Void
-    let expandStars: () -> Void
+    let expandLunins: () -> Void
     
-    init(context: AccountContext, updateState: @escaping ((CreateGiveawayControllerState) -> CreateGiveawayControllerState) -> Void, dismissInput: @escaping () -> Void, openPeersSelection: @escaping () -> Void, openChannelsSelection: @escaping () -> Void, openCountriesSelection: @escaping () -> Void, openPremiumIntro: @escaping () -> Void, scrollToDate: @escaping () -> Void, scrollToDescription: @escaping () -> Void, setItemIdWithRevealedOptions: @escaping (EnginePeer.Id?, EnginePeer.Id?) -> Void, removeChannel: @escaping (EnginePeer.Id) -> Void, expandStars: @escaping () -> Void) {
+    init(context: AccountContext, updateState: @escaping ((CreateGiveawayControllerState) -> CreateGiveawayControllerState) -> Void, dismissInput: @escaping () -> Void, openPeersSelection: @escaping () -> Void, openChannelsSelection: @escaping () -> Void, openCountriesSelection: @escaping () -> Void, openPremiumIntro: @escaping () -> Void, scrollToDate: @escaping () -> Void, scrollToDescription: @escaping () -> Void, setItemIdWithRevealedOptions: @escaping (EnginePeer.Id?, EnginePeer.Id?) -> Void, removeChannel: @escaping (EnginePeer.Id) -> Void, expandLunins: @escaping () -> Void) {
         self.context = context
         self.updateState = updateState
         self.dismissInput = dismissInput
@@ -47,14 +47,14 @@ private final class CreateGiveawayControllerArguments {
         self.scrollToDescription = scrollToDescription
         self.setItemIdWithRevealedOptions = setItemIdWithRevealedOptions
         self.removeChannel = removeChannel
-        self.expandStars = expandStars
+        self.expandLunins = expandLunins
     }
 }
 
 private enum CreateGiveawaySection: Int32 {
     case header
     case mode
-    case stars
+    case lunins
     case subscriptions
     case channels
     case users
@@ -82,15 +82,15 @@ private enum CreateGiveawayEntry: ItemListNodeEntry {
     
     case modeHeader(PresentationTheme, String)
     case giftPremium(PresentationTheme, String, String, Bool)
-    case giftStars(PresentationTheme, String, String, Bool)
+    case giftLunins(PresentationTheme, String, String, Bool)
     
     case prepaidHeader(PresentationTheme, String)
     case prepaid(PresentationTheme, String, String, PrepaidGiveaway)
     
-    case starsHeader(PresentationTheme, String, String)
-    case stars(Int32, PresentationTheme, Int32, String, String, String, Bool, Int32)
-    case starsMore(PresentationTheme, String)
-    case starsInfo(PresentationTheme, String)
+    case luninsHeader(PresentationTheme, String, String)
+    case lunins(Int32, PresentationTheme, Int32, String, String, String, Bool, Int32)
+    case luninsMore(PresentationTheme, String)
+    case luninsInfo(PresentationTheme, String)
     
     case subscriptionsHeader(PresentationTheme, String, String)
     case subscriptions(PresentationTheme, Int32, [Int32])
@@ -126,10 +126,10 @@ private enum CreateGiveawayEntry: ItemListNodeEntry {
         switch self {
         case .header:
             return CreateGiveawaySection.header.rawValue
-        case .modeHeader, .giftPremium, .giftStars, .prepaidHeader, .prepaid:
+        case .modeHeader, .giftPremium, .giftLunins, .prepaidHeader, .prepaid:
             return CreateGiveawaySection.mode.rawValue
-        case .starsHeader, .stars, .starsMore, .starsInfo:
-            return CreateGiveawaySection.stars.rawValue
+        case .luninsHeader, .lunins, .luninsMore, .luninsInfo:
+            return CreateGiveawaySection.lunins.rawValue
         case .subscriptionsHeader, .subscriptions, .subscriptionsInfo:
             return CreateGiveawaySection.subscriptions.rawValue
         case .channelsHeader, .channel, .channelAdd, .channelsInfo:
@@ -155,19 +155,19 @@ private enum CreateGiveawayEntry: ItemListNodeEntry {
             return -1
         case .giftPremium:
             return 0
-        case .giftStars:
+        case .giftLunins:
             return 1
         case .prepaidHeader:
             return 2
         case .prepaid:
             return 3
-        case .starsHeader:
+        case .luninsHeader:
             return 4
-        case let .stars(_, _, stars, _, _, _, _, _):
-            return 5 + stars
-        case .starsMore:
+        case let .lunins(_, _, lunins, _, _, _, _, _):
+            return 5 + lunins
+        case .luninsMore:
             return 100000
-        case .starsInfo:
+        case .luninsInfo:
             return 100001
         case .subscriptionsHeader:
             return 100002
@@ -238,8 +238,8 @@ private enum CreateGiveawayEntry: ItemListNodeEntry {
             } else {
                 return false
             }
-        case let .giftStars(lhsTheme, lhsText, lhsSubtext, lhsSelected):
-            if case let .giftStars(rhsTheme, rhsText, rhsSubtext, rhsSelected) = rhs, lhsTheme === rhsTheme, lhsText == rhsText, lhsSubtext == rhsSubtext, lhsSelected == rhsSelected {
+        case let .giftLunins(lhsTheme, lhsText, lhsSubtext, lhsSelected):
+            if case let .giftLunins(rhsTheme, rhsText, rhsSubtext, rhsSelected) = rhs, lhsTheme === rhsTheme, lhsText == rhsText, lhsSubtext == rhsSubtext, lhsSelected == rhsSelected {
                 return true
             } else {
                 return false
@@ -256,26 +256,26 @@ private enum CreateGiveawayEntry: ItemListNodeEntry {
             } else {
                 return false
             }
-        case let .starsHeader(lhsTheme, lhsText, lhsAdditionalText):
-            if case let .starsHeader(rhsTheme, rhsText, rhsAdditionalText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText, lhsAdditionalText == rhsAdditionalText {
+        case let .luninsHeader(lhsTheme, lhsText, lhsAdditionalText):
+            if case let .luninsHeader(rhsTheme, rhsText, rhsAdditionalText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText, lhsAdditionalText == rhsAdditionalText {
                 return true
             } else {
                 return false
             }
-        case let .stars(lhsIndex, lhsTheme, lhsStars, lhsTitle, lhsSubtitle, lhsLabel, lhsIsSelected, lhsMaxWinners):
-            if case let .stars(rhsIndex, rhsTheme, rhsStars, rhsTitle, rhsSubtitle, rhsLabel, rhsIsSelected, rhsMaxWinners) = rhs, lhsIndex == rhsIndex, lhsTheme === rhsTheme, lhsStars == rhsStars, lhsTitle == rhsTitle, lhsSubtitle == rhsSubtitle, lhsLabel == rhsLabel, lhsIsSelected == rhsIsSelected, lhsMaxWinners == rhsMaxWinners {
+        case let .lunins(lhsIndex, lhsTheme, lhsLunins, lhsTitle, lhsSubtitle, lhsLabel, lhsIsSelected, lhsMaxWinners):
+            if case let .lunins(rhsIndex, rhsTheme, rhsLunins, rhsTitle, rhsSubtitle, rhsLabel, rhsIsSelected, rhsMaxWinners) = rhs, lhsIndex == rhsIndex, lhsTheme === rhsTheme, lhsLunins == rhsLunins, lhsTitle == rhsTitle, lhsSubtitle == rhsSubtitle, lhsLabel == rhsLabel, lhsIsSelected == rhsIsSelected, lhsMaxWinners == rhsMaxWinners {
                 return true
             } else {
                 return false
             }
-        case let .starsMore(lhsTheme, lhsText):
-            if case let .starsMore(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
+        case let .luninsMore(lhsTheme, lhsText):
+            if case let .luninsMore(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
                 return true
             } else {
                 return false
             }
-        case let .starsInfo(lhsTheme, lhsText):
-            if case let .starsInfo(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
+        case let .luninsInfo(lhsTheme, lhsText):
+            if case let .luninsInfo(rhsTheme, rhsText) = rhs, lhsTheme === rhsTheme, lhsText == rhsText {
                 return true
             } else {
                 return false
@@ -447,11 +447,11 @@ private enum CreateGiveawayEntry: ItemListNodeEntry {
                     arguments.openPeersSelection()
                 }
             })
-        case let .giftStars(_, title, subtitle, isSelected):
-            return GiftOptionItem(presentationData: presentationData, systemStyle: .glass, context: arguments.context, icon: .image(color: .stars, name: "Peer Info/PremiumIcon"), title: title, subtitle: subtitle, subtitleActive: false, isSelected: isSelected, sectionId: self.section, action: {
+        case let .giftLunins(_, title, subtitle, isSelected):
+            return GiftOptionItem(presentationData: presentationData, systemStyle: .glass, context: arguments.context, icon: .image(color: .lunins, name: "Peer Info/PremiumIcon"), title: title, subtitle: subtitle, subtitleActive: false, isSelected: isSelected, sectionId: self.section, action: {
                 arguments.updateState { state in
                     var updatedState = state
-                    updatedState.mode = .starsGiveaway
+                    updatedState.mode = .luninsGiveaway
                     return updatedState
                 }
             })
@@ -475,28 +475,28 @@ private enum CreateGiveawayEntry: ItemListNodeEntry {
                 }
                 icon = "Premium/Giveaway"
                 boosts = prepaidGiveaway.quantity * 4
-            case let .stars(_, boostCount):
-                color = .stars
-                icon = "Premium/PremiumStar"
+            case let .lunins(_, boostCount):
+                color = .lunins
+                icon = "Premium/PremiumLunin"
                 boosts = boostCount
             }
             return GiftOptionItem(presentationData: presentationData, systemStyle: .glass, context: arguments.context, icon: .image(color: color, name: icon), title: title, titleFont: .bold, titleBadge: "\(boosts)", subtitle: subtitle, sectionId: self.section, action: nil)
-        case let .starsHeader(_, text, additionalText):
+        case let .luninsHeader(_, text, additionalText):
             return ItemListSectionHeaderItem(presentationData: presentationData, text: text, accessoryText: ItemListSectionHeaderAccessoryText(value: additionalText, color: .generic), sectionId: self.section)
-        case let .stars(_, _, stars, title, subtitle, label, isSelected, maxWinners):
-            return GiftOptionItem(presentationData: presentationData, context: arguments.context, title: title, subtitle: subtitle, subtitleFont: .small, label: .generic(label), badge: nil, isSelected: isSelected, stars: Int64(stars), sectionId: self.section, action: {
+        case let .lunins(_, _, lunins, title, subtitle, label, isSelected, maxWinners):
+            return GiftOptionItem(presentationData: presentationData, context: arguments.context, title: title, subtitle: subtitle, subtitleFont: .small, label: .generic(label), badge: nil, isSelected: isSelected, lunins: Int64(lunins), sectionId: self.section, action: {
                 arguments.updateState { state in
                     var updatedState = state
-                    updatedState.stars = Int64(stars)
+                    updatedState.lunins = Int64(lunins)
                     updatedState.winners = min(updatedState.winners, maxWinners)
                     return updatedState
                 }
             })
-        case let .starsMore(theme, title):
+        case let .luninsMore(theme, title):
             return ItemListPeerActionItem(presentationData: presentationData, systemStyle: .glass, icon: PresentationResourcesItemList.downArrowImage(theme), title: title, sectionId: self.section, editing: false, action: {
-                arguments.expandStars()
+                arguments.expandLunins()
             })
-        case let .starsInfo(_, text):
+        case let .luninsInfo(_, text):
             return ItemListTextItem(presentationData: presentationData, text: .plain(text), sectionId: self.section)
         case let .subscriptionsHeader(_, text, additionalText):
             return ItemListSectionHeaderItem(presentationData: presentationData, text: text, accessoryText: ItemListSectionHeaderAccessoryText(value: additionalText, color: .generic), sectionId: self.section)
@@ -506,7 +506,7 @@ private enum CreateGiveawayEntry: ItemListNodeEntry {
                     var updatedState = state
                     if state.mode == .giveaway {
                         updatedState.subscriptions = value
-                    } else if state.mode == .starsGiveaway {
+                    } else if state.mode == .luninsGiveaway {
                         updatedState.winners = value
                     }
                     return updatedState
@@ -711,8 +711,8 @@ private struct PremiumGiftProduct: Equatable {
     }
 }
 
-private struct StarsGiveawayProduct: Equatable {
-    let giveawayOption: StarsGiveawayOption
+private struct LuninsGiveawayProduct: Equatable {
+    let giveawayOption: LuninsGiveawayOption
     let storeProduct: InAppPurchaseManager.Product
     
     var id: String {
@@ -733,7 +733,7 @@ private func createGiveawayControllerEntries(
     peers: [EnginePeer.Id: EnginePeer],
     products: [PremiumGiftProduct],
     defaultPrice: (Int64, NSDecimalNumber),
-    starsGiveawayOptions: [StarsGiveawayProduct],
+    luninsGiveawayOptions: [LuninsGiveawayProduct],
     minDate: Int32,
     maxDate: Int32
 ) -> [CreateGiveawayEntry] {
@@ -768,7 +768,7 @@ private func createGiveawayControllerEntries(
         entries.append(.modeHeader(presentationData.theme, presentationData.strings.BoostGift_Prize.uppercased()))
         entries.append(.giftPremium(presentationData.theme, presentationData.strings.BoostGift_Prize_Premium, recipientsText, state.mode == .giveaway || state.mode == .gift))
         
-        entries.append(.giftStars(presentationData.theme, presentationData.strings.BoostGift_Prize_Stars, presentationData.strings.BoostGift_CreateGiveawayInfo, state.mode == .starsGiveaway))
+        entries.append(.giftLunins(presentationData.theme, presentationData.strings.BoostGift_Prize_Lunins, presentationData.strings.BoostGift_CreateGiveawayInfo, state.mode == .luninsGiveaway))
     case let .prepaid(prepaidGiveaway):
         entries.append(.prepaidHeader(presentationData.theme, presentationData.strings.BoostGift_PrepaidGiveawayTitle))
         let title: String
@@ -777,45 +777,45 @@ private func createGiveawayControllerEntries(
         case let .premium(months):
             title = presentationData.strings.BoostGift_PrepaidGiveawayCount(prepaidGiveaway.quantity)
             text = presentationData.strings.BoostGift_PrepaidGiveawayMonths("\(months)").string
-        case let .stars(stars, _):
-            title = presentationData.strings.BoostGift_PrepaidGiveaway_StarsCount(Int32(stars))
-            text = presentationData.strings.BoostGift_PrepaidGiveaway_StarsWinners(prepaidGiveaway.quantity)
+        case let .lunins(lunins, _):
+            title = presentationData.strings.BoostGift_PrepaidGiveaway_LuninsCount(Int32(lunins))
+            text = presentationData.strings.BoostGift_PrepaidGiveaway_LuninsWinners(prepaidGiveaway.quantity)
         }
         entries.append(.prepaid(presentationData.theme, title, text, prepaidGiveaway))
     }
     
-    if case .generic = subject, case .starsGiveaway = state.mode, !starsGiveawayOptions.isEmpty {
-        let selectedOption = starsGiveawayOptions.first(where: { $0.giveawayOption.count == state.stars })!
-        entries.append(.starsHeader(presentationData.theme, presentationData.strings.BoostGift_Stars_Title.uppercased(), presentationData.strings.BoostGift_Stars_Boosts(selectedOption.giveawayOption.yearlyBoosts).uppercased()))
+    if case .generic = subject, case .luninsGiveaway = state.mode, !luninsGiveawayOptions.isEmpty {
+        let selectedOption = luninsGiveawayOptions.first(where: { $0.giveawayOption.count == state.lunins })!
+        entries.append(.luninsHeader(presentationData.theme, presentationData.strings.BoostGift_Lunins_Title.uppercased(), presentationData.strings.BoostGift_Lunins_Boosts(selectedOption.giveawayOption.yearlyBoosts).uppercased()))
         
         var i: Int32 = 0
-        for product in starsGiveawayOptions {
-            if !state.starsExpanded && product.giveawayOption.isExtended {
+        for product in luninsGiveawayOptions {
+            if !state.luninsExpanded && product.giveawayOption.isExtended {
                 continue
             }
-            let giftTitle: String = presentationData.strings.BoostGift_Stars_Stars(Int32(clamping: product.giveawayOption.count))
+            let giftTitle: String = presentationData.strings.BoostGift_Lunins_Lunins(Int32(clamping: product.giveawayOption.count))
             let maxWinners = product.giveawayOption.winners.sorted(by: { $0.users < $1.users }).last?.users ?? 1
 
-            let starsPerUser: Int64
+            let luninsPerUser: Int64
             if let winners = product.giveawayOption.winners.first(where: { $0.users == state.winners }) {
-                starsPerUser = winners.starsPerUser
+                luninsPerUser = winners.luninsPerUser
             } else {
-                starsPerUser = product.giveawayOption.count / Int64(state.winners)
+                luninsPerUser = product.giveawayOption.count / Int64(state.winners)
             }
-            let subtitle = presentationData.strings.BoostGift_Stars_PerUser("\(starsPerUser)").string
+            let subtitle = presentationData.strings.BoostGift_Lunins_PerUser("\(luninsPerUser)").string
             let label = product.storeProduct.price
             
-            let isSelected = product.giveawayOption.count == state.stars
-            entries.append(.stars(i, presentationData.theme, Int32(product.giveawayOption.count), giftTitle, subtitle, label, isSelected, maxWinners))
+            let isSelected = product.giveawayOption.count == state.lunins
+            entries.append(.lunins(i, presentationData.theme, Int32(product.giveawayOption.count), giftTitle, subtitle, label, isSelected, maxWinners))
             
             i += 1
         }
         
-        if !state.starsExpanded {
-            entries.append(.starsMore(presentationData.theme, presentationData.strings.BoostGift_Stars_ShowMoreOptions))
+        if !state.luninsExpanded {
+            entries.append(.luninsMore(presentationData.theme, presentationData.strings.BoostGift_Lunins_ShowMoreOptions))
         }
         
-        entries.append(.starsInfo(presentationData.theme, presentationData.strings.BoostGift_Stars_Info))
+        entries.append(.luninsInfo(presentationData.theme, presentationData.strings.BoostGift_Lunins_Info))
     }
     
     let appendDurationEntries = {
@@ -827,7 +827,7 @@ private func createGiveawayControllerEntries(
             recipientCount = Int(state.subscriptions)
         case .gift:
             recipientCount = state.peers.count
-        case .starsGiveaway:
+        case .luninsGiveaway:
             recipientCount = Int(state.subscriptions)
         }
         
@@ -868,18 +868,18 @@ private func createGiveawayControllerEntries(
     }
     
     switch state.mode {
-    case .giveaway, .starsGiveaway:
-        if case .starsGiveaway = state.mode {
+    case .giveaway, .luninsGiveaway:
+        if case .luninsGiveaway = state.mode {
             if case .prepaid = subject {
             } else {
                 var values: [Int32] = [1]
-                if let selectedOption = starsGiveawayOptions.first(where: { $0.giveawayOption.count == state.stars }) {
+                if let selectedOption = luninsGiveawayOptions.first(where: { $0.giveawayOption.count == state.lunins }) {
                     values = selectedOption.giveawayOption.winners.map { $0.users }
                 }
                 if values.count > 1 {
-                    entries.append(.subscriptionsHeader(presentationData.theme, presentationData.strings.BoostGift_Stars_Winners, ""))
+                    entries.append(.subscriptionsHeader(presentationData.theme, presentationData.strings.BoostGift_Lunins_Winners, ""))
                     entries.append(.subscriptions(presentationData.theme, state.winners, values))
-                    entries.append(.subscriptionsInfo(presentationData.theme, presentationData.strings.BoostGift_Stars_WinnersInfo))
+                    entries.append(.subscriptionsInfo(presentationData.theme, presentationData.strings.BoostGift_Lunins_WinnersInfo))
                 }
             }
         } else {
@@ -896,8 +896,8 @@ private func createGiveawayControllerEntries(
             boostCount = state.subscriptions * 4
         case .gift:
             boostCount = Int32(state.peers.count) * 4
-        case .starsGiveaway:
-            boostCount = Int32(state.stars) / 500
+        case .luninsGiveaway:
+            boostCount = Int32(state.lunins) / 500
         }
         
         entries.append(.channelsHeader(presentationData.theme, isGroup ? presentationData.strings.BoostGift_GroupsAndChannelsTitle.uppercased() : presentationData.strings.BoostGift_ChannelsAndGroupsTitle.uppercased()))
@@ -937,7 +937,7 @@ private func createGiveawayControllerEntries(
         entries.append(.usersNew(presentationData.theme, isGroup ? presentationData.strings.BoostGift_Group_OnlyNewMembers : presentationData.strings.BoostGift_OnlyNewSubscribers, countriesText, state.onlyNewEligible))
         entries.append(.usersInfo(presentationData.theme, isGroup ? presentationData.strings.BoostGift_Group_LimitMembersInfo : presentationData.strings.BoostGift_LimitSubscribersInfo))
         
-        if case .starsGiveaway = state.mode  {
+        if case .luninsGiveaway = state.mode  {
 
         } else {
             if case .generic = subject {
@@ -946,16 +946,16 @@ private func createGiveawayControllerEntries(
         }
         
         entries.append(.prizeDescription(presentationData.theme, presentationData.strings.BoostGift_AdditionalPrizes, state.showPrizeDescription))
-        var prizeDescriptionInfoText = state.mode == .starsGiveaway ? presentationData.strings.BoostGift_AdditionalPrizesInfoStarsOff : presentationData.strings.BoostGift_AdditionalPrizesInfoOff
+        var prizeDescriptionInfoText = state.mode == .luninsGiveaway ? presentationData.strings.BoostGift_AdditionalPrizesInfoLuninsOff : presentationData.strings.BoostGift_AdditionalPrizesInfoOff
         if state.showPrizeDescription {
             entries.append(.prizeDescriptionText(presentationData.theme, presentationData.strings.BoostGift_AdditionalPrizesPlaceholder, state.prizeDescription, state.subscriptions))
            
-            if state.mode == .starsGiveaway {
-                let starsString = presentationData.strings.BoostGift_AdditionalPrizesInfoStars(Int32(clamping: state.stars))
+            if state.mode == .luninsGiveaway {
+                let luninsString = presentationData.strings.BoostGift_AdditionalPrizesInfoLunins(Int32(clamping: state.lunins))
                 if state.prizeDescription.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                    prizeDescriptionInfoText = presentationData.strings.BoostGift_AdditionalPrizesInfoStarsOn(starsString, "").string
+                    prizeDescriptionInfoText = presentationData.strings.BoostGift_AdditionalPrizesInfoLuninsOn(luninsString, "").string
                 } else {
-                    prizeDescriptionInfoText = presentationData.strings.BoostGift_AdditionalPrizesInfoStarsOn(starsString, presentationData.strings.BoostGift_AdditionalPrizesInfoStarsAndOther("\(state.winners)", state.prizeDescription).string).string
+                    prizeDescriptionInfoText = presentationData.strings.BoostGift_AdditionalPrizesInfoLuninsOn(luninsString, presentationData.strings.BoostGift_AdditionalPrizesInfoLuninsAndOther("\(state.winners)", state.prizeDescription).string).string
                 }
             } else {
                 let monthsString = presentationData.strings.BoostGift_AdditionalPrizesInfoForMonths(state.selectedMonths ?? 12)
@@ -976,14 +976,14 @@ private func createGiveawayControllerEntries(
         
         let timeInfoText: String
         if isGroup {
-            if case .starsGiveaway = state.mode {
-                timeInfoText = presentationData.strings.BoostGift_Group_StarsDateInfo(presentationData.strings.BoostGift_Group_DateInfoMembers(Int32(state.winners))).string
+            if case .luninsGiveaway = state.mode {
+                timeInfoText = presentationData.strings.BoostGift_Group_LuninsDateInfo(presentationData.strings.BoostGift_Group_DateInfoMembers(Int32(state.winners))).string
             } else {
                 timeInfoText = presentationData.strings.BoostGift_Group_DateInfo(presentationData.strings.BoostGift_Group_DateInfoMembers(Int32(state.subscriptions))).string
             }
         } else {
-            if case .starsGiveaway = state.mode {
-                timeInfoText = presentationData.strings.BoostGift_StarsDateInfo(presentationData.strings.BoostGift_DateInfoSubscribers(Int32(state.winners))).string
+            if case .luninsGiveaway = state.mode {
+                timeInfoText = presentationData.strings.BoostGift_LuninsDateInfo(presentationData.strings.BoostGift_DateInfoSubscribers(Int32(state.winners))).string
             } else {
                 timeInfoText = presentationData.strings.BoostGift_DateInfo(presentationData.strings.BoostGift_DateInfoSubscribers(Int32(state.subscriptions))).string
             }
@@ -1003,12 +1003,12 @@ private struct CreateGiveawayControllerState: Equatable {
     enum Mode {
         case giveaway
         case gift
-        case starsGiveaway
+        case luninsGiveaway
     }
     
     var mode: Mode
     var subscriptions: Int32
-    var stars: Int64
+    var lunins: Int64
     var winners: Int32
     var channels: [EnginePeer.Id] = []
     var peers: [EnginePeer.Id] = []
@@ -1023,7 +1023,7 @@ private struct CreateGiveawayControllerState: Equatable {
     var pickingExpiryDate = false
     var revealedItemId: EnginePeer.Id? = nil
     var updating = false
-    var starsExpanded = false
+    var luninsExpanded = false
 }
 
 public enum CreateGiveawaySubject {
@@ -1035,21 +1035,21 @@ public func createGiveawayController(context: AccountContext, updatedPresentatio
     let actionsDisposable = DisposableSet()
     
     let initialSubscriptions: Int32
-    let initialStars: Int64
+    let initialLunins: Int64
     let initialWinners: Int32
     var initialMode: CreateGiveawayControllerState.Mode = .giveaway
     if case let .prepaid(prepaidGiveaway) = subject {
-        if case let .stars(stars, _) = prepaidGiveaway.prize {
-            initialStars = stars
-            initialMode = .starsGiveaway
+        if case let .lunins(lunins, _) = prepaidGiveaway.prize {
+            initialLunins = lunins
+            initialMode = .luninsGiveaway
         } else {
-            initialStars = 500
+            initialLunins = 500
         }
         initialSubscriptions = prepaidGiveaway.quantity
         initialWinners = prepaidGiveaway.quantity
     } else {
         initialSubscriptions = 5
-        initialStars = 500
+        initialLunins = 500
         initialWinners = 5
     }
     let currentTime = Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970)
@@ -1068,7 +1068,7 @@ public func createGiveawayController(context: AccountContext, updatedPresentatio
     let minDate = currentTime + 60 * 1
     let maxDate = currentTime + context.userLimits.maxGiveawayPeriodSeconds
     
-    let initialState: CreateGiveawayControllerState = CreateGiveawayControllerState(mode: initialMode, subscriptions: initialSubscriptions, stars: initialStars, winners: initialWinners, time: expiryTime)
+    let initialState: CreateGiveawayControllerState = CreateGiveawayControllerState(mode: initialMode, subscriptions: initialSubscriptions, lunins: initialLunins, winners: initialWinners, time: expiryTime)
 
     let statePromise = ValuePromise(initialState, ignoreRepeated: true)
     let stateValue = Atomic(value: initialState)
@@ -1079,7 +1079,7 @@ public func createGiveawayController(context: AccountContext, updatedPresentatio
     let isGroupValue = Atomic<Bool>(value: false)
     
     let productsValue = Atomic<[PremiumGiftProduct]?>(value: nil)
-    let starsValue = Atomic<[StarsGiveawayProduct]?>(value: nil)
+    let luninsValue = Atomic<[LuninsGiveawayProduct]?>(value: nil)
 
     var buyActionImpl: (() -> Void)?
     var openPeersSelectionImpl: (() -> Void)?
@@ -1125,10 +1125,10 @@ public func createGiveawayController(context: AccountContext, updatedPresentatio
             return updatedState
         }
     },
-    expandStars: {
+    expandLunins: {
         updateState { state in
             var updatedState = state
-            updatedState.starsExpanded = true
+            updatedState.luninsExpanded = true
             return updatedState
         }
     })
@@ -1157,15 +1157,15 @@ public func createGiveawayController(context: AccountContext, updatedPresentatio
         return (gifts, defaultPrice)
     }
     
-    let starsGiveawayOptions: Signal<[StarsGiveawayProduct], NoError> = combineLatest(
-        .single([]) |> then(context.engine.payments.starsGiveawayOptions()),
+    let luninsGiveawayOptions: Signal<[LuninsGiveawayProduct], NoError> = combineLatest(
+        .single([]) |> then(context.engine.payments.luninsGiveawayOptions()),
         context.inAppPurchaseManager?.availableProducts ?? .single([])
     )
     |> map { options, products in
-        var result: [StarsGiveawayProduct] = []
+        var result: [LuninsGiveawayProduct] = []
         for option in options {
             if let product = products.first(where: { $0.id == option.storeProductId }), !product.isSubscription {
-                result.append(StarsGiveawayProduct(giveawayOption: option, storeProduct: product))
+                result.append(LuninsGiveawayProduct(giveawayOption: option, storeProduct: product))
             }
         }
         return result
@@ -1186,10 +1186,10 @@ public func createGiveawayController(context: AccountContext, updatedPresentatio
             }
         },
         productsAndDefaultPrice,
-        starsGiveawayOptions
+        luninsGiveawayOptions
     )
     |> deliverOnMainQueue
-    |> map { presentationData, stateAndPeersMap, productsAndDefaultPrice, starsGiveawayOptions -> (ItemListControllerState, (ItemListNodeState, Any)) in
+    |> map { presentationData, stateAndPeersMap, productsAndDefaultPrice, luninsGiveawayOptions -> (ItemListControllerState, (ItemListNodeState, Any)) in
         var presentationData = presentationData
         
         let (products, defaultPrice) = productsAndDefaultPrice
@@ -1206,7 +1206,7 @@ public func createGiveawayController(context: AccountContext, updatedPresentatio
         let _ = isGroupValue.swap(isGroup)
                 
         let headerText = isGroup ? presentationData.strings.BoostGift_NewDescriptionGroup : presentationData.strings.BoostGift_NewDescription
-        let headerItem = CreateGiveawayHeaderItem(theme: presentationData.theme, strings: presentationData.strings, title: presentationData.strings.BoostGift_Title, text: headerText, isStars: state.mode == .starsGiveaway, cancel: {
+        let headerItem = CreateGiveawayHeaderItem(theme: presentationData.theme, strings: presentationData.strings, title: presentationData.strings.BoostGift_Title, text: headerText, isLunins: state.mode == .luninsGiveaway, cancel: {
             dismissImpl?()
         })
         
@@ -1216,8 +1216,8 @@ public func createGiveawayController(context: AccountContext, updatedPresentatio
             badgeCount = state.subscriptions * 4
         case .gift:
             badgeCount = Int32(state.peers.count) * 4
-        case .starsGiveaway:
-            badgeCount = Int32(state.stars) / 500
+        case .luninsGiveaway:
+            badgeCount = Int32(state.lunins) / 500
         }
         let footerItem = CreateGiveawayFooterItem(theme: presentationData.theme, title: state.mode == .gift ? presentationData.strings.BoostGift_GiftPremium : presentationData.strings.BoostGift_StartGiveaway, badgeCount: badgeCount, isLoading: state.updating, action: {
             if case .prepaid = subject {
@@ -1232,8 +1232,8 @@ public func createGiveawayController(context: AccountContext, updatedPresentatio
         let leftNavigationButton = ItemListNavigationButton(content: .none, style: .regular, enabled: false, action: {})
         
         let _ = productsValue.swap(products)
-        let previousStars = starsValue.swap(starsGiveawayOptions)
-        if (previousStars ?? []).isEmpty && !starsGiveawayOptions.isEmpty {
+        let previousLunins = luninsValue.swap(luninsGiveawayOptions)
+        if (previousLunins ?? []).isEmpty && !luninsGiveawayOptions.isEmpty {
             
         }
         
@@ -1255,7 +1255,7 @@ public func createGiveawayController(context: AccountContext, updatedPresentatio
             if previousState.showPrizeDescription != state.showPrizeDescription {
                 animateChanges = true
             }
-            if previousState.starsExpanded != state.starsExpanded {
+            if previousState.luninsExpanded != state.luninsExpanded {
                 animateChanges = true
             }
         }
@@ -1268,7 +1268,7 @@ public func createGiveawayController(context: AccountContext, updatedPresentatio
         }
         
         let controllerState = ItemListControllerState(presentationData: ItemListPresentationData(presentationData), title: .text(""), leftNavigationButton: leftNavigationButton, rightNavigationButton: nil, backNavigationButton: ItemListBackButton(title: presentationData.strings.Common_Back), animateChanges: true)
-        let listState = ItemListNodeState(presentationData: ItemListPresentationData(presentationData), entries: createGiveawayControllerEntries(peerId: peerId, subject: subject, state: state, presentationData: presentationData, locale: locale, peers: peers, products: products, defaultPrice: defaultPrice, starsGiveawayOptions: starsGiveawayOptions, minDate: minDate, maxDate: maxDate), style: .blocks, emptyStateItem: nil, headerItem: headerItem, footerItem: footerItem, crossfadeState: false, animateChanges: animateChanges)
+        let listState = ItemListNodeState(presentationData: ItemListPresentationData(presentationData), entries: createGiveawayControllerEntries(peerId: peerId, subject: subject, state: state, presentationData: presentationData, locale: locale, peers: peers, products: products, defaultPrice: defaultPrice, luninsGiveawayOptions: luninsGiveawayOptions, minDate: minDate, maxDate: maxDate), style: .blocks, emptyStateItem: nil, headerItem: headerItem, footerItem: footerItem, crossfadeState: false, animateChanges: animateChanges)
         
         return (controllerState, (listState, arguments))
     }
@@ -1307,9 +1307,9 @@ public func createGiveawayController(context: AccountContext, updatedPresentatio
                 return
             }
             var selectedProduct: PremiumGiftProduct?
-            var selectedStarsProduct: StarsGiveawayProduct?
+            var selectedLuninsProduct: LuninsGiveawayProduct?
             let selectedMonths = state.selectedMonths ?? 12
-            let selectedStars = state.stars
+            let selectedLunins = state.lunins
             switch state.mode {
             case .giveaway:
                 if let product = products.first(where: { $0.months == selectedMonths && $0.giftOption.users == state.subscriptions }) {
@@ -1319,12 +1319,12 @@ public func createGiveawayController(context: AccountContext, updatedPresentatio
                 if let product = products.first(where: { $0.months == selectedMonths && $0.giftOption.users == 1 }) {
                     selectedProduct = product
                 }
-            case .starsGiveaway:
-                guard let starsOptions = starsValue.with({ $0 }), !starsOptions.isEmpty else {
+            case .luninsGiveaway:
+                guard let luninsOptions = luninsValue.with({ $0 }), !luninsOptions.isEmpty else {
                     return
                 }
-                if let product = starsOptions.first(where: { $0.giveawayOption.count == selectedStars }) {
-                    selectedStarsProduct = product
+                if let product = luninsOptions.first(where: { $0.giveawayOption.count == selectedLunins }) {
+                    selectedLuninsProduct = product
                 }
             }
             
@@ -1370,16 +1370,16 @@ public func createGiveawayController(context: AccountContext, updatedPresentatio
                 purpose = .giftCode(peerIds: state.peers, boostPeer: peerId, currency: currency, amount: amount, text: nil, entities: nil)
                 quantity = Int32(state.peers.count)
                 storeProduct = selectedProduct.storeProduct
-            case .starsGiveaway:
-                guard let selectedStarsProduct else {
+            case .luninsGiveaway:
+                guard let selectedLuninsProduct else {
                     return
                 }
-                let (currency, amount) = selectedStarsProduct.storeProduct.priceCurrencyAndAmount
+                let (currency, amount) = selectedLuninsProduct.storeProduct.priceCurrencyAndAmount
                 let currentTime = Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970)
                 let untilDate = max(state.time, currentTime + 60)
-                purpose = .starsGiveaway(stars: selectedStarsProduct.giveawayOption.count, boostPeer: peerId, additionalPeerIds: state.channels.filter { $0 != peerId }, countries: state.countries, onlyNewSubscribers: state.onlyNewEligible, showWinners: state.showWinners, prizeDescription: state.prizeDescription.isEmpty ? nil : state.prizeDescription, randomId: Int64.random(in: .min ..< .max), untilDate: untilDate, currency: currency, amount: amount, users: state.winners)
+                purpose = .luninsGiveaway(lunins: selectedLuninsProduct.giveawayOption.count, boostPeer: peerId, additionalPeerIds: state.channels.filter { $0 != peerId }, countries: state.countries, onlyNewSubscribers: state.onlyNewEligible, showWinners: state.showWinners, prizeDescription: state.prizeDescription.isEmpty ? nil : state.prizeDescription, randomId: Int64.random(in: .min ..< .max), untilDate: untilDate, currency: currency, amount: amount, users: state.winners)
                 quantity = 1
-                storeProduct = selectedStarsProduct.storeProduct
+                storeProduct = selectedLuninsProduct.storeProduct
             }
             
             guard let storeProduct else {
@@ -1414,16 +1414,16 @@ public func createGiveawayController(context: AccountContext, updatedPresentatio
                                 case .giveaway:
                                     title = presentationData.strings.BoostGift_GiveawayCreated_Title
                                     text = isGroup ? presentationData.strings.BoostGift_Group_GiveawayCreated_Text : presentationData.strings.BoostGift_GiveawayCreated_Text
-                                case .starsGiveaway:
-                                    title = presentationData.strings.BoostGift_StarsGiveawayCreated_Title
-                                    text = isGroup ? presentationData.strings.BoostGift_Group_StarsGiveawayCreated_Text : presentationData.strings.BoostGift_StarsGiveawayCreated_Text
+                                case .luninsGiveaway:
+                                    title = presentationData.strings.BoostGift_LuninsGiveawayCreated_Title
+                                    text = isGroup ? presentationData.strings.BoostGift_Group_LuninsGiveawayCreated_Text : presentationData.strings.BoostGift_LuninsGiveawayCreated_Text
                                 case .gift:
                                     title = presentationData.strings.BoostGift_PremiumGifted_Title
                                     text = isGroup ? presentationData.strings.BoostGift_Group_PremiumGifted_Text : presentationData.strings.BoostGift_PremiumGifted_Text
                                 }
                                 
                                 var content: UndoOverlayContent
-                                if case .starsGiveaway = state.mode {
+                                if case .luninsGiveaway = state.mode {
                                     content = .universal(
                                         animation: "StarsBuy",
                                         scale: 0.066,
@@ -1499,8 +1499,8 @@ public func createGiveawayController(context: AccountContext, updatedPresentatio
             switch prepaidGiveaway.prize {
             case .premium:
                 purpose = .premium
-            case let .stars(stars, _):
-                purpose = .stars(stars: stars, users: state.winners)
+            case let .lunins(lunins, _):
+                purpose = .lunins(lunins: lunins, users: state.winners)
             }
             
             let _ = (context.engine.payments.launchPrepaidGiveaway(peerId: peerId, id: prepaidGiveaway.id, purpose: purpose, additionalPeerIds: state.channels.filter { $0 != peerId }, countries: state.countries, onlyNewSubscribers: state.onlyNewEligible, showWinners: state.showWinners, prizeDescription: state.prizeDescription.isEmpty ? nil : state.prizeDescription, randomId: Int64.random(in: .min ..< .max), untilDate: state.time)

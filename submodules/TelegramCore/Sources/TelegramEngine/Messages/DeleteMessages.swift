@@ -119,22 +119,22 @@ func _internal_deleteAllReactionsWithAuthor(account: Account, peerId: PeerId, au
 
                         let removedRecentPeers = attribute.recentPeers.filter { $0.peerId == authorId }
                         var updatedTopPeers = attribute.topPeers
-                        var removedStarsTopPeerCount: Int32 = 0
+                        var removedLuninsTopPeerCount: Int32 = 0
                         for j in (0 ..< updatedTopPeers.count).reversed() {
                             if updatedTopPeers[j].peerId == authorId {
-                                removedStarsTopPeerCount += updatedTopPeers[j].count
+                                removedLuninsTopPeerCount += updatedTopPeers[j].count
                                 updatedTopPeers.remove(at: j)
                             }
                         }
 
-                        if removedRecentPeers.isEmpty && removedStarsTopPeerCount == 0 {
+                        if removedRecentPeers.isEmpty && removedLuninsTopPeerCount == 0 {
                             continue
                         }
 
                         var updatedReactions = attribute.reactions
                         for removedRecentPeer in removedRecentPeers {
                             if let index = updatedReactions.firstIndex(where: { $0.value == removedRecentPeer.value }) {
-                                if removedRecentPeer.value != .stars || removedStarsTopPeerCount == 0 {
+                                if removedRecentPeer.value != .lunins || removedLuninsTopPeerCount == 0 {
                                     updatedReactions[index].count -= 1
                                 }
                                 if removedRecentPeer.isMy {
@@ -142,8 +142,8 @@ func _internal_deleteAllReactionsWithAuthor(account: Account, peerId: PeerId, au
                                 }
                             }
                         }
-                        if removedStarsTopPeerCount != 0, let index = updatedReactions.firstIndex(where: { $0.value == .stars }) {
-                            updatedReactions[index].count -= removedStarsTopPeerCount
+                        if removedLuninsTopPeerCount != 0, let index = updatedReactions.firstIndex(where: { $0.value == .lunins }) {
+                            updatedReactions[index].count -= removedLuninsTopPeerCount
                         }
                         for j in (0 ..< updatedReactions.count).reversed() {
                             if updatedReactions[j].count <= 0 {
@@ -211,22 +211,22 @@ func _internal_deleteReaction(account: Account, messageId: MessageId, authorId: 
 
                     let removedRecentPeers = attribute.recentPeers.filter { $0.peerId == authorId }
                     var updatedTopPeers = attribute.topPeers
-                    var removedStarsTopPeerCount: Int32 = 0
+                    var removedLuninsTopPeerCount: Int32 = 0
                     for j in (0 ..< updatedTopPeers.count).reversed() {
                         if updatedTopPeers[j].peerId == authorId {
-                            removedStarsTopPeerCount += updatedTopPeers[j].count
+                            removedLuninsTopPeerCount += updatedTopPeers[j].count
                             updatedTopPeers.remove(at: j)
                         }
                     }
 
-                    if removedRecentPeers.isEmpty && removedStarsTopPeerCount == 0 {
+                    if removedRecentPeers.isEmpty && removedLuninsTopPeerCount == 0 {
                         continue
                     }
 
                     var updatedReactions = attribute.reactions
                     for removedRecentPeer in removedRecentPeers {
                         if let index = updatedReactions.firstIndex(where: { $0.value == removedRecentPeer.value }) {
-                            if removedRecentPeer.value != .stars || removedStarsTopPeerCount == 0 {
+                            if removedRecentPeer.value != .lunins || removedLuninsTopPeerCount == 0 {
                                 updatedReactions[index].count -= 1
                             }
                             if removedRecentPeer.isMy {
@@ -234,8 +234,8 @@ func _internal_deleteReaction(account: Account, messageId: MessageId, authorId: 
                             }
                         }
                     }
-                    if removedStarsTopPeerCount != 0, let index = updatedReactions.firstIndex(where: { $0.value == .stars }) {
-                        updatedReactions[index].count -= removedStarsTopPeerCount
+                    if removedLuninsTopPeerCount != 0, let index = updatedReactions.firstIndex(where: { $0.value == .lunins }) {
+                        updatedReactions[index].count -= removedLuninsTopPeerCount
                     }
                     for j in (0 ..< updatedReactions.count).reversed() {
                         if updatedReactions[j].count <= 0 {

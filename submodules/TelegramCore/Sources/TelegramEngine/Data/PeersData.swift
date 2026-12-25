@@ -467,8 +467,8 @@ public extension PhnogramEngine.EngineData.Item {
             }
         }
         
-        public struct SendPaidMessageStars: PhnogramEngineDataItem, PhnogramEngineMapKeyDataItem, PostboxViewDataItem {
-            public typealias Result = Optional<StarsAmount>
+        public struct SendPaidMessageLunins: PhnogramEngineDataItem, PhnogramEngineMapKeyDataItem, PostboxViewDataItem {
+            public typealias Result = Optional<LuninsAmount>
 
             fileprivate var id: EnginePeer.Id
             public var mapKey: EnginePeer.Id {
@@ -488,9 +488,9 @@ public extension PhnogramEngine.EngineData.Item {
                     preconditionFailure()
                 }
                 if let cachedPeerData = view.cachedData as? CachedUserData {
-                    return cachedPeerData.sendPaidMessageStars
+                    return cachedPeerData.sendPaidMessageLunins
                 } else if let channel = peerViewMainPeer(view) as? PhnogramChannel {
-                    return channel.sendPaidMessageStars
+                    return channel.sendPaidMessageLunins
                 } else {
                     return nil
                 }
@@ -498,7 +498,7 @@ public extension PhnogramEngine.EngineData.Item {
         }
         
         public struct SendMessageToChannelPrice: PhnogramEngineDataItem, PhnogramEngineMapKeyDataItem, PostboxViewDataItem {
-            public typealias Result = Optional<StarsAmount>
+            public typealias Result = Optional<LuninsAmount>
 
             fileprivate var id: EnginePeer.Id
             public var mapKey: EnginePeer.Id {
@@ -518,7 +518,7 @@ public extension PhnogramEngine.EngineData.Item {
                     preconditionFailure()
                 }
                 if let channel = peerViewMainPeer(view) as? PhnogramChannel {
-                    return channel.sendPaidMessageStars
+                    return channel.sendPaidMessageLunins
                 } else {
                     return nil
                 }
@@ -894,7 +894,7 @@ public extension PhnogramEngine.EngineData.Item {
             }
         }
         
-        public struct StarGiftsCount: PhnogramEngineDataItem, PhnogramEngineMapKeyDataItem, PostboxViewDataItem {
+        public struct LuninGiftsCount: PhnogramEngineDataItem, PhnogramEngineMapKeyDataItem, PostboxViewDataItem {
             public typealias Result = Int32?
 
             fileprivate var id: EnginePeer.Id
@@ -915,10 +915,10 @@ public extension PhnogramEngine.EngineData.Item {
                     preconditionFailure()
                 }
                 if let cachedData = view.cachedPeerData as? CachedUserData {
-                    return cachedData.starGiftsCount
+                    return cachedData.luninGiftsCount
                 }
                 if let cachedData = view.cachedPeerData as? CachedChannelData {
-                    return cachedData.starGiftsCount
+                    return cachedData.luninGiftsCount
                 }
                 return nil
                 
@@ -1352,7 +1352,7 @@ public extension PhnogramEngine.EngineData.Item {
             }
         }
         
-        public struct CanViewStarsRevenue: PhnogramEngineDataItem, PhnogramEngineMapKeyDataItem, PostboxViewDataItem {
+        public struct CanViewLuninsRevenue: PhnogramEngineDataItem, PhnogramEngineMapKeyDataItem, PostboxViewDataItem {
             public typealias Result = Bool
 
             fileprivate var id: EnginePeer.Id
@@ -1373,7 +1373,7 @@ public extension PhnogramEngine.EngineData.Item {
                     preconditionFailure()
                 }
                 if let cachedData = view.cachedPeerData as? CachedChannelData {
-                    return cachedData.flags.contains(.canViewStarsRevenue)
+                    return cachedData.flags.contains(.canViewLuninsRevenue)
                 } else {
                     return false
                 }
@@ -1381,7 +1381,7 @@ public extension PhnogramEngine.EngineData.Item {
         }
         
         
-        public struct StarGiftsAvailable: PhnogramEngineDataItem, PhnogramEngineMapKeyDataItem, PostboxViewDataItem {
+        public struct LuninGiftsAvailable: PhnogramEngineDataItem, PhnogramEngineMapKeyDataItem, PostboxViewDataItem {
             public typealias Result = Bool
 
             fileprivate var id: EnginePeer.Id
@@ -1402,7 +1402,7 @@ public extension PhnogramEngine.EngineData.Item {
                     preconditionFailure()
                 }
                 if let cachedData = view.cachedPeerData as? CachedChannelData {
-                    return cachedData.flags.contains(.starGiftsAvailable)
+                    return cachedData.flags.contains(.luninGiftsAvailable)
                 } else {
                     return false
                 }
@@ -2657,18 +2657,18 @@ public extension PhnogramEngine.EngineData.Item {
             }
         }
         
-        public struct StarsReactionDefaultPrivacy: PhnogramEngineDataItem, PostboxViewDataItem {
+        public struct LuninsReactionDefaultPrivacy: PhnogramEngineDataItem, PostboxViewDataItem {
             public typealias Result = PhnogramPaidReactionPrivacy
             
             public init() {
             }
             
             var key: PostboxViewKey {
-                return .cachedItem(ItemCacheEntryId(collectionId: Namespaces.CachedItemCollection.starsReactionDefaultToPrivate, key: StarsReactionDefaultToPrivateData.key()))
+                return .cachedItem(ItemCacheEntryId(collectionId: Namespaces.CachedItemCollection.luninsReactionDefaultToPrivate, key: LuninsReactionDefaultToPrivateData.key()))
             }
             
             func extract(view: PostboxView) -> Result {
-                if let value = (view as? CachedItemView)?.value?.get(StarsReactionDefaultToPrivateData.self) {
+                if let value = (view as? CachedItemView)?.value?.get(LuninsReactionDefaultToPrivateData.self) {
                     return value.privacy
                 } else {
                     return .default
@@ -2676,8 +2676,8 @@ public extension PhnogramEngine.EngineData.Item {
             }
         }
         
-        public struct StarRefProgram: PhnogramEngineDataItem, PostboxViewDataItem {
-            public typealias Result = PhnogramStarRefProgram?
+        public struct LuninRefProgram: PhnogramEngineDataItem, PostboxViewDataItem {
+            public typealias Result = PhnogramLuninRefProgram?
             
             public let id: EnginePeer.Id
             
@@ -2694,7 +2694,7 @@ public extension PhnogramEngine.EngineData.Item {
                     preconditionFailure()
                 }
                 if let cachedData = view.cachedPeerData as? CachedUserData {
-                    return cachedData.starRefProgram
+                    return cachedData.luninRefProgram
                 } else {
                     return nil
                 }

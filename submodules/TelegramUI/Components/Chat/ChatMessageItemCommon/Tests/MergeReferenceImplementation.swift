@@ -94,7 +94,7 @@ func referenceMessagesShouldBeMerged(accountPeerId: EnginePeer.Id, _ lhs: Engine
     }
     
     var isPaid = false
-    if let _ = lhs.paidStarsAttribute, let _ = rhs.paidStarsAttribute {
+    if let _ = lhs.paidLuninsAttribute, let _ = rhs.paidLuninsAttribute {
         isPaid = true
     }
     

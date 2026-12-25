@@ -70,7 +70,7 @@ final class ChatContextResultWidgetTests: XCTestCase {
         guard case let .widget(resultMedia, _, _, _) = message else {
             return XCTFail("not a widget result")
         }
-        let outgoing = _internal_outgoingMessageWithChatContextResult(to: self.peer(Namespaces.Peer.CloudUser), threadId: nil, botId: self.peer(Namespaces.Peer.CloudUser), result: self.result(message), replyToMessageId: nil, replyToStoryId: nil, hideVia: false, silentPosting: false, scheduleTime: nil, sendPaidMessageStars: nil, postpone: false, correlationId: nil)
+        let outgoing = _internal_outgoingMessageWithChatContextResult(to: self.peer(Namespaces.Peer.CloudUser), threadId: nil, botId: self.peer(Namespaces.Peer.CloudUser), result: self.result(message), replyToMessageId: nil, replyToStoryId: nil, hideVia: false, silentPosting: false, scheduleTime: nil, sendPaidMessageLunins: nil, postpone: false, correlationId: nil)
         guard case let .message(text, attributes, _, mediaReference, _, _, _, _, _, _) = try XCTUnwrap(outgoing) else {
             return XCTFail("not a message")
         }
@@ -87,7 +87,7 @@ final class ChatContextResultWidgetTests: XCTestCase {
 
     func testAWidgetResultInASecretChatSendsItsTextAlone() throws {
         let secretPeer = self.peer(Namespaces.Peer.SecretChat)
-        let outgoing = _internal_outgoingMessageWithChatContextResult(to: secretPeer, threadId: nil, botId: self.peer(Namespaces.Peer.CloudUser), result: self.result(self.widgetResultMessage()), replyToMessageId: nil, replyToStoryId: nil, hideVia: false, silentPosting: false, scheduleTime: nil, sendPaidMessageStars: nil, postpone: false, correlationId: nil)
+        let outgoing = _internal_outgoingMessageWithChatContextResult(to: secretPeer, threadId: nil, botId: self.peer(Namespaces.Peer.CloudUser), result: self.result(self.widgetResultMessage()), replyToMessageId: nil, replyToStoryId: nil, hideVia: false, silentPosting: false, scheduleTime: nil, sendPaidMessageLunins: nil, postpone: false, correlationId: nil)
         guard case let .message(text, attributes, _, mediaReference, _, _, _, _, _, _) = try XCTUnwrap(outgoing) else {
             return XCTFail("not a message")
         }
@@ -95,7 +95,7 @@ final class ChatContextResultWidgetTests: XCTestCase {
         XCTAssertNil(mediaReference)
         XCTAssertFalse(attributes.contains { $0 is ReplyMarkupMessageAttribute })
 
-        let empty = _internal_outgoingMessageWithChatContextResult(to: secretPeer, threadId: nil, botId: self.peer(Namespaces.Peer.CloudUser), result: self.result(self.widgetResultMessage(caption: "")), replyToMessageId: nil, replyToStoryId: nil, hideVia: false, silentPosting: false, scheduleTime: nil, sendPaidMessageStars: nil, postpone: false, correlationId: nil)
+        let empty = _internal_outgoingMessageWithChatContextResult(to: secretPeer, threadId: nil, botId: self.peer(Namespaces.Peer.CloudUser), result: self.result(self.widgetResultMessage(caption: "")), replyToMessageId: nil, replyToStoryId: nil, hideVia: false, silentPosting: false, scheduleTime: nil, sendPaidMessageLunins: nil, postpone: false, correlationId: nil)
         XCTAssertNil(empty)
     }
 }

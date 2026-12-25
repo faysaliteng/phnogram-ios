@@ -356,8 +356,8 @@ public enum PresentationResourceKey: Int32 {
     case chatAttachedContentCloseIcon
     case chatPollAddIcon
     
-    case chatEmptyStateStarIcon
-    case chatPlaceholderStarIcon
+    case chatEmptyStateLuninIcon
+    case chatPlaceholderLuninIcon
     case chatUserInfoWarningIcon
     
     case avatarPremiumLockBadgeBackground
@@ -365,8 +365,8 @@ public enum PresentationResourceKey: Int32 {
     case shareAvatarPremiumLockBadgeBackground
     case shareAvatarPremiumLockBadge
     
-    case shareAvatarStarsLockBadgeBackground
-    case shareAvatarStarsLockBadgeInnerBackground
+    case shareAvatarLuninsLockBadgeBackground
+    case shareAvatarLuninsLockBadgeInnerBackground
     
     case sharedLinkIcon
     

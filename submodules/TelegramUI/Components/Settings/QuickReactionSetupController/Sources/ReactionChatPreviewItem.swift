@@ -203,7 +203,7 @@ class ReactionChatPreviewItemNode: ListViewItemNode {
                             strongSelf.beginReactionAnimation(reactionItem: reactionItem)
                         }
                     })
-                case .stars:
+                case .lunins:
                     for reaction in availableReactions.reactions {
                         guard let centerAnimation = reaction.centerAnimation else {
                             continue

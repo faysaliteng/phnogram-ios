@@ -14,7 +14,7 @@ public final class PhnogramMediaGiveawayResults: Media, Equatable {
     
     public enum Prize: Equatable {
         case premium(months: Int32)
-        case stars(amount: Int64)
+        case lunins(amount: Int64)
     }
     
     public var id: MediaId? {
@@ -55,8 +55,8 @@ public final class PhnogramMediaGiveawayResults: Media, Equatable {
         self.unclaimedCount = decoder.decodeInt32ForKey("unc", orElse: 0)
         if let months = decoder.decodeOptionalInt32ForKey("mts") {
             self.prize = .premium(months: months)
-        } else if let stars = decoder.decodeOptionalInt64ForKey("str") {
-            self.prize = .stars(amount: stars)
+        } else if let lunins = decoder.decodeOptionalInt64ForKey("str") {
+            self.prize = .lunins(amount: lunins)
         } else {
             self.prize = .premium(months: 0)
         }
@@ -75,7 +75,7 @@ public final class PhnogramMediaGiveawayResults: Media, Equatable {
         switch self.prize {
         case let .premium(months):
             encoder.encodeInt32(months, forKey: "mts")
-        case let .stars(amount):
+        case let .lunins(amount):
             encoder.encodeInt64(amount, forKey: "str")
         }
         encoder.encodeInt32(self.untilDate, forKey: "unt")

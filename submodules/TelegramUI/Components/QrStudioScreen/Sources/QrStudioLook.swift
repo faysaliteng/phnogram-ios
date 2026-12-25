@@ -43,8 +43,8 @@ struct QrStudioEmojiItem: Equatable {
 
 struct QrStudioGift: Equatable {
     let id: Int64
-    let gift: StarGift.UniqueGift
-    let reference: StarGiftReference?
+    let gift: LuninGift.UniqueGift
+    let reference: LuninGiftReference?
     let model: PhnogramMediaFile
     let pattern: PhnogramMediaFile
     let inner: QrStudioColor

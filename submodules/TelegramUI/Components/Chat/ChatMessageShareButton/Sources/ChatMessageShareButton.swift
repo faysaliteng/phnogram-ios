@@ -29,7 +29,7 @@ public class ChatMessageShareButton: ASDisplayNode {
     private var bottomButton: HighlightTrackingButtonNode?
     private var bottomIconNode: ASImageNode?
     
-    private var starsView: StarsView?
+    private var luninsView: LuninsView?
     
     private var separatorNode: ASDisplayNode?
     
@@ -376,19 +376,19 @@ public class ChatMessageShareButton: ASDisplayNode {
         }
         
         if isSummarize {
-            let starsView: StarsView
-            if let current = self.starsView {
-                starsView = current
+            let luninsView: LuninsView
+            if let current = self.luninsView {
+                luninsView = current
             } else {
-                starsView = StarsView()
-                self.starsView = starsView
-                self.view.insertSubview(starsView, belowSubview: self.topIconNode.view)
+                luninsView = LuninsView()
+                self.luninsView = luninsView
+                self.view.insertSubview(luninsView, belowSubview: self.topIconNode.view)
             }
-            starsView.frame = CGRect(origin: .zero, size: size)
-            starsView.update(size: size, color: .white)
-        } else if let starsView = self.starsView {
-            self.starsView = nil
-            starsView.removeFromSuperview()
+            luninsView.frame = CGRect(origin: .zero, size: size)
+            luninsView.update(size: size, color: .white)
+        } else if let luninsView = self.luninsView {
+            self.luninsView = nil
+            luninsView.removeFromSuperview()
         }
         
         return size
@@ -399,10 +399,10 @@ public class ChatMessageShareButton: ASDisplayNode {
     }
 }
 
-private final class StarsView: UIView {
+private final class LuninsView: UIView {
     private let hierarchyTrackingLayer: HierarchyTrackingLayer
-    private let topStar = SimpleLayer()
-    private let bottomStar = SimpleLayer()
+    private let topLunin = SimpleLayer()
+    private let bottomLunin = SimpleLayer()
         
     override init(frame: CGRect) {
         self.hierarchyTrackingLayer = HierarchyTrackingLayer()
@@ -419,18 +419,18 @@ private final class StarsView: UIView {
             self.updateAnimations()
         }
         
-        self.layer.addSublayer(self.topStar)
-        self.layer.addSublayer(self.bottomStar)
+        self.layer.addSublayer(self.topLunin)
+        self.layer.addSublayer(self.bottomLunin)
         
-        let image = UIImage(bundleImageName: "Settings/Storage/ParticleStar")
-        self.topStar.contents = image?.cgImage
-        self.bottomStar.contents = image?.cgImage
+        let image = UIImage(bundleImageName: "Settings/Storage/ParticleLunin")
+        self.topLunin.contents = image?.cgImage
+        self.bottomLunin.contents = image?.cgImage
         
-        self.topStar.bounds = CGRect(origin: .zero, size: CGSize(width: 10.0, height: 10.0))
-        self.bottomStar.bounds = CGRect(origin: .zero, size: CGSize(width: 10.0, height: 10.0))
+        self.topLunin.bounds = CGRect(origin: .zero, size: CGSize(width: 10.0, height: 10.0))
+        self.bottomLunin.bounds = CGRect(origin: .zero, size: CGSize(width: 10.0, height: 10.0))
         
-        self.topStar.opacity = 0.5
-        self.bottomStar.opacity = 0.5
+        self.topLunin.opacity = 0.5
+        self.bottomLunin.opacity = 0.5
     }
     
     required init(coder: NSCoder) {
@@ -445,7 +445,7 @@ private final class StarsView: UIView {
         topAnimation.autoreverses = true
         topAnimation.repeatCount = Float.infinity
         topAnimation.beginTime = CACurrentMediaTime()
-        self.topStar.add(topAnimation, forKey: "blink")
+        self.topLunin.add(topAnimation, forKey: "blink")
         
         let bottomAnimation = CAKeyframeAnimation(keyPath: "transform.scale")
         bottomAnimation.values = [1.0 as NSNumber, 1.0 as NSNumber, 0.55 as NSNumber]
@@ -454,14 +454,14 @@ private final class StarsView: UIView {
         bottomAnimation.autoreverses = true
         bottomAnimation.repeatCount = Float.infinity
         bottomAnimation.beginTime = CACurrentMediaTime() + 0.9
-        self.bottomStar.add(bottomAnimation, forKey: "blink")
+        self.bottomLunin.add(bottomAnimation, forKey: "blink")
     }
             
     func update(size: CGSize, color: UIColor) {
-        self.topStar.layerTintColor = color.cgColor
-        self.bottomStar.layerTintColor = color.cgColor
+        self.topLunin.layerTintColor = color.cgColor
+        self.bottomLunin.layerTintColor = color.cgColor
         
-        self.topStar.position = CGPoint(x: 9.0, y: 9.0)
-        self.bottomStar.position = CGPoint(x: size.width - 9.0, y: size.height - 9.0)
+        self.topLunin.position = CGPoint(x: 9.0, y: 9.0)
+        self.bottomLunin.position = CGPoint(x: size.width - 9.0, y: size.height - 9.0)
     }
 }

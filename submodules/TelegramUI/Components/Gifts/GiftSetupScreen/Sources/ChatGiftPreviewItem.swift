@@ -15,8 +15,8 @@ import ListItemComponentAdaptor
 final class ChatGiftPreviewItem: ListViewItem, ItemListItem, ListItemComponentAdaptor.ItemGenerator {
     enum Subject: Equatable {
         case premium(months: Int32, amount: Int64, currency: String)
-        case starGift(gift: StarGift.Gift)
-        case uniqueGift(gift: StarGift.UniqueGift, nameHidden: Bool)
+        case luninGift(gift: LuninGift.Gift)
+        case uniqueGift(gift: LuninGift.UniqueGift, nameHidden: Bool)
     }
     let context: AccountContext
     let theme: PresentationTheme
@@ -34,8 +34,8 @@ final class ChatGiftPreviewItem: ListViewItem, ItemListItem, ListItemComponentAd
     let chatPeerId: EnginePeer.Id?
     let text: String
     let entities: [MessageTextEntity]
-    let upgradeStars: Int64?
-    let chargeStars: Int64?
+    let upgradeLunins: Int64?
+    let chargeLunins: Int64?
     let bottomInset: CGFloat
     let contentHeight: CGFloat
     let maximumBubbleBottom: CGFloat?
@@ -58,8 +58,8 @@ final class ChatGiftPreviewItem: ListViewItem, ItemListItem, ListItemComponentAd
         chatPeerId: EnginePeer.Id?,
         text: String,
         entities: [MessageTextEntity],
-        upgradeStars: Int64?,
-        chargeStars: Int64?,
+        upgradeLunins: Int64?,
+        chargeLunins: Int64?,
         bottomInset: CGFloat = 0.0,
         contentHeight: CGFloat = 370.0,
         maximumBubbleBottom: CGFloat? = nil,
@@ -81,8 +81,8 @@ final class ChatGiftPreviewItem: ListViewItem, ItemListItem, ListItemComponentAd
         self.chatPeerId = chatPeerId
         self.text = text
         self.entities = entities
-        self.upgradeStars = upgradeStars
-        self.chargeStars = chargeStars
+        self.upgradeLunins = upgradeLunins
+        self.chargeLunins = chargeLunins
         self.bottomInset = bottomInset
         self.contentHeight = contentHeight
         self.maximumBubbleBottom = maximumBubbleBottom
@@ -164,10 +164,10 @@ final class ChatGiftPreviewItem: ListViewItem, ItemListItem, ListItemComponentAd
         if lhs.entities != rhs.entities {
             return false
         }
-        if lhs.upgradeStars != rhs.upgradeStars {
+        if lhs.upgradeLunins != rhs.upgradeLunins {
             return false
         }
-        if lhs.chargeStars != rhs.chargeStars {
+        if lhs.chargeLunins != rhs.chargeLunins {
             return false
         }
         if lhs.bottomInset != rhs.bottomInset {
@@ -266,22 +266,22 @@ final class ChatGiftPreviewItemNode: ListViewItemNode {
                             action: .giftPremium(currency: currency, amount: amount, days: months * 30, cryptoCurrency: nil, cryptoAmount: nil, text: item.text, entities: item.entities)
                         )
                     ]
-                case let .starGift(gift):
+                case let .luninGift(gift):
                     media = [
                         PhnogramMediaAction(
-                            action: .starGift(gift: .generic(gift), convertStars: gift.convertStars, text: item.text, entities: item.entities, nameHidden: false, savedToProfile: false, converted: false, upgraded: false, canUpgrade: gift.upgradeStars != nil, upgradeStars: item.upgradeStars, isRefunded: false, isPrepaidUpgrade: false, upgradeMessageId: nil, peerId: nil, senderId: nil, savedId: nil, prepaidUpgradeHash: nil, giftMessageId: nil, upgradeSeparate: false, isAuctionAcquired: false, toPeerId: nil, number: nil)
+                            action: .luninGift(gift: .generic(gift), convertLunins: gift.convertLunins, text: item.text, entities: item.entities, nameHidden: false, savedToProfile: false, converted: false, upgraded: false, canUpgrade: gift.upgradeLunins != nil, upgradeLunins: item.upgradeLunins, isRefunded: false, isPrepaidUpgrade: false, upgradeMessageId: nil, peerId: nil, senderId: nil, savedId: nil, prepaidUpgradeHash: nil, giftMessageId: nil, upgradeSeparate: false, isAuctionAcquired: false, toPeerId: nil, number: nil)
                         )
                     ]
                 case let .uniqueGift(gift, nameHidden):
                     media = [
                         PhnogramMediaAction(
-                            action: .starGiftUnique(
+                            action: .luninGiftUnique(
                                 gift: .unique(gift),
                                 isUpgrade: false,
                                 isTransferred: false,
                                 savedToProfile: false,
                                 canExportDate: nil,
-                                transferStars: nil,
+                                transferLunins: nil,
                                 isRefunded: false,
                                 isPrepaidUpgrade: false,
                                 peerId: chatPeerId,
@@ -290,7 +290,7 @@ final class ChatGiftPreviewItemNode: ListViewItemNode {
                                 resaleAmount: nil,
                                 canTransferDate: nil,
                                 canResaleDate: nil,
-                                dropOriginalDetailsStars: nil,
+                                dropOriginalDetailsLunins: nil,
                                 assigned: false,
                                 fromOffer: false,
                                 canCraftAt: nil,

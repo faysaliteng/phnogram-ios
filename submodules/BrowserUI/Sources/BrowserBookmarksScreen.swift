@@ -189,7 +189,7 @@ public final class BrowserBookmarksScreen: ViewController {
             }, updateChatLocationThread: { _, _ in
             }, requestToggleTodoMessageItem: { _, _, _ in
             }, displayTodoToggleUnavailable: { _ in
-            }, openStarsPurchase: { _ in
+            }, openLuninsPurchase: { _ in
             }, openRankInfo: { _, _, _ in
             }, openSetPeerAvatar: {
             }, displayPollRestrictedToast: { _ in

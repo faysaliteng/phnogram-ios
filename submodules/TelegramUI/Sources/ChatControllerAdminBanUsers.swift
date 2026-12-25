@@ -468,9 +468,9 @@ extension ChatControllerImpl {
                     let titleString: String
                     let textString: String
                     switch attribute.currency {
-                    case .stars:
-                        titleString = self.presentationData.strings.Chat_DeletePaidMessageStars_Title
-                        textString = self.presentationData.strings.Chat_DeletePaidMessageStars_Text
+                    case .lunins:
+                        titleString = self.presentationData.strings.Chat_DeletePaidMessageLunins_Title
+                        textString = self.presentationData.strings.Chat_DeletePaidMessageLunins_Text
                     case .ton:
                         titleString = self.presentationData.strings.Chat_DeletePaidMessageTon_Title
                         textString = self.presentationData.strings.Chat_DeletePaidMessageTon_Text

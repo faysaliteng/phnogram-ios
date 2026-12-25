@@ -295,7 +295,7 @@ public final class ChatInputMessageAccessoryPanel: Component {
         private var isOptionsHintVisible: Bool = false
         private var isOptionsHintDisabled: Bool = false
         
-        private var inlineTextStarImage: UIImage?
+        private var inlineTextLuninImage: UIImage?
         private var inlineTextTonImage: (UIImage, UIColor)?
         
         public var transitionData: ChatInputAccessoryPanelTransitionData? {
@@ -839,7 +839,7 @@ public final class ChatInputMessageAccessoryPanel: Component {
                     let currencySymbol: String
                     let amountString: String
                     switch price.currency {
-                    case .stars:
+                    case .lunins:
                         currencySymbol = "#"
                         amountString = "\(price.amount)"
                     case .ton:
@@ -870,23 +870,23 @@ public final class ChatInputMessageAccessoryPanel: Component {
                 }
                 
                 let mutableTextString = NSMutableAttributedString(attributedString: textString)
-                for currency in [.stars, .ton] as [CurrencyAmount.Currency] {
-                    var inlineTextStarImage: UIImage?
-                    if let current = self.inlineTextStarImage {
-                        inlineTextStarImage = current
+                for currency in [.lunins, .ton] as [CurrencyAmount.Currency] {
+                    var inlineTextLuninImage: UIImage?
+                    if let current = self.inlineTextLuninImage {
+                        inlineTextLuninImage = current
                     } else {
-                        if let image = UIImage(bundleImageName: "Premium/Stars/StarSmall") {
-                            let starInsets = UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0)
-                            inlineTextStarImage = generateImage(CGSize(width: starInsets.left + image.size.width + starInsets.right, height: image.size.height), rotatedContext: { size, context in
+                        if let image = UIImage(bundleImageName: "Premium/Lunins/LuninSmall") {
+                            let luninInsets = UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0)
+                            inlineTextLuninImage = generateImage(CGSize(width: luninInsets.left + image.size.width + luninInsets.right, height: image.size.height), rotatedContext: { size, context in
                                 context.clear(CGRect(origin: CGPoint(), size: size))
                                 UIGraphicsPushContext(context)
                                 defer {
                                     UIGraphicsPopContext()
                                 }
                                 
-                                image.draw(at: CGPoint(x: starInsets.left, y: starInsets.top))
+                                image.draw(at: CGPoint(x: luninInsets.left, y: luninInsets.top))
                             })?.withRenderingMode(.alwaysOriginal)
-                            self.inlineTextStarImage = inlineTextStarImage
+                            self.inlineTextLuninImage = inlineTextLuninImage
                         }
                     }
                     
@@ -913,9 +913,9 @@ public final class ChatInputMessageAccessoryPanel: Component {
                     let currencySymbol: String
                     let currencyImage: UIImage?
                     switch currency {
-                    case .stars:
+                    case .lunins:
                         currencySymbol = "#"
-                        currencyImage = inlineTextStarImage
+                        currencyImage = inlineTextLuninImage
                     case .ton:
                         currencySymbol = "$"
                         currencyImage = inlineTextTonImage

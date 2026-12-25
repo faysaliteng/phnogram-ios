@@ -373,7 +373,7 @@ public struct GlobalPrivacySettings: Equatable, Codable {
     public enum NonContactChatsPrivacy: Equatable, Codable {
         case everybody
         case requirePremium
-        case paidMessages(StarsAmount)
+        case paidMessages(LuninsAmount)
         
         public init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: StringCodingKey.self)
@@ -384,7 +384,7 @@ public struct GlobalPrivacySettings: Equatable, Codable {
             case 1:
                 self = .requirePremium
             case 2:
-                self = .paidMessages(StarsAmount(value: try container.decodeIfPresent(Int64.self, forKey: "stars") ?? 0, nanos: 0))
+                self = .paidMessages(LuninsAmount(value: try container.decodeIfPresent(Int64.self, forKey: "lunins") ?? 0, nanos: 0))
             default:
                 assertionFailure()
                 self = .everybody
@@ -400,7 +400,7 @@ public struct GlobalPrivacySettings: Equatable, Codable {
                 try container.encode(1 as Int32, forKey: "t")
             case let .paidMessages(amount):
                 try container.encode(2 as Int32, forKey: "t")
-                try container.encode(amount.value, forKey: "stars")
+                try container.encode(amount.value, forKey: "lunins")
             }
         }
     }

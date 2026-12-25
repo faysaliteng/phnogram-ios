@@ -484,7 +484,7 @@ final class ChatSearchTitleAccessoryPanelNode: ChatTitleAccessoryPanelNode, Chat
                     break
                 case let .custom(fileId):
                     customFileIds.append(fileId)
-                case .stars:
+                case .lunins:
                     break
                 }
             }
@@ -512,7 +512,7 @@ final class ChatSearchTitleAccessoryPanelNode: ChatTitleAccessoryPanelNode, Chat
                 let title = savedMessageTags?.tags.first(where: { $0.reaction == reaction })?.title
                 
                 switch reaction {
-                case .builtin, .stars:
+                case .builtin, .lunins:
                     if let availableReactions {
                         inner: for availableReaction in availableReactions.reactions {
                             if availableReaction.value == reaction {
@@ -765,7 +765,7 @@ final class ChatSearchTitleAccessoryPanelNode: ChatTitleAccessoryPanelNode, Chat
         
         let reactionFile: Signal<PhnogramMediaFile?, NoError>
         switch reaction {
-        case .builtin, .stars:
+        case .builtin, .lunins:
             reactionFile = self.context.engine.stickers.availableReactions()
             |> take(1)
             |> map { availableReactions -> PhnogramMediaFile? in

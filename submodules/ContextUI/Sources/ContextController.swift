@@ -633,7 +633,7 @@ public enum ContextControllerTip: Equatable {
     case messageCopyProtection(text: String)
     case animatedEmoji(text: String?, arguments: TextNodeWithEntities.Arguments?, file: PhnogramMediaFile?, action: (() -> Void)?)
     case notificationTopicExceptions(text: String, action: (() -> Void)?)
-    case starsReactions(topCount: Int)
+    case luninsReactions(topCount: Int)
     case videoProcessing
     case collageReordering
     case deleteReaction
@@ -688,8 +688,8 @@ public enum ContextControllerTip: Equatable {
             } else {
                 return false
             }
-        case let .starsReactions(topCount):
-            if case .starsReactions(topCount) = rhs {
+        case let .luninsReactions(topCount):
+            if case .luninsReactions(topCount) = rhs {
                 return true
             } else {
                 return false

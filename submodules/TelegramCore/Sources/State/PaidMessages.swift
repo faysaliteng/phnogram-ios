@@ -3,11 +3,11 @@ internal import TelegramApi
 import Postbox
 import SwiftSignalKit
 
-func _internal_getPaidMessagesRevenue(account: Account, scopePeerId: PeerId, peerId: PeerId) -> Signal<StarsAmount?, NoError> {
+func _internal_getPaidMessagesRevenue(account: Account, scopePeerId: PeerId, peerId: PeerId) -> Signal<LuninsAmount?, NoError> {
     return account.postbox.transaction { transaction -> (Api.InputPeer?, Api.InputUser?) in
         return (transaction.getPeer(scopePeerId).flatMap(apiInputPeer), transaction.getPeer(peerId).flatMap(apiInputUser))
     }
-    |> mapToSignal { scopeInputPeer, inputUser -> Signal<StarsAmount?, NoError> in
+    |> mapToSignal { scopeInputPeer, inputUser -> Signal<LuninsAmount?, NoError> in
         if scopePeerId != account.peerId {
             if scopeInputPeer == nil {
                 return .never()
@@ -27,14 +27,14 @@ func _internal_getPaidMessagesRevenue(account: Account, scopePeerId: PeerId, pee
         |> `catch` { _ -> Signal<Api.account.PaidMessagesRevenue?, NoError> in
             return .single(nil)
         }
-        |> map { result -> StarsAmount? in
+        |> map { result -> LuninsAmount? in
             guard let result else {
                 return nil
             }
             switch result {
             case let .paidMessagesRevenue(paidMessagesRevenueData):
-                let amount = paidMessagesRevenueData.starsAmount
-                return StarsAmount(value: amount, nanos: 0)
+                let amount = paidMessagesRevenueData.luninsAmount
+                return LuninsAmount(value: amount, nanos: 0)
             }
         }
     }
@@ -78,7 +78,7 @@ func _internal_addNoPaidMessagesException(account: Account, scopePeerId: PeerId,
                     transaction.updatePeerCachedData(peerIds: Set([peerId]), update: { _, cachedData in
                         if let cachedData = cachedData as? CachedUserData {
                             var settings = cachedData.peerStatusSettings ?? .init()
-                            settings.paidMessageStars = nil
+                            settings.paidMessageLunins = nil
                             return cachedData.withUpdatedPeerStatusSettings(settings)
                         }
                         return cachedData
@@ -137,17 +137,17 @@ func _internal_reinstateNoPaidMessagesException(account: Account, scopePeerId: P
     }
 }
 
-func _internal_updateChannelPaidMessagesStars(account: Account, peerId: PeerId, stars: StarsAmount?, broadcastMessagesAllowed: Bool) -> Signal<Never, NoError> {
+func _internal_updateChannelPaidMessagesLunins(account: Account, peerId: PeerId, lunins: LuninsAmount?, broadcastMessagesAllowed: Bool) -> Signal<Never, NoError> {
     return account.postbox.transaction { transaction -> Signal<Never, NoError> in
         guard let peer = transaction.getPeer(peerId), let inputChannel = apiInputChannel(peer) else {
             return .complete()
         }
         var flags: Int32 = 0
-        var stars = stars
+        var lunins = lunins
         if broadcastMessagesAllowed {
             flags |= (1 << 0)
-            if stars == nil {
-                stars = StarsAmount(value: 0, nanos: 0)
+            if lunins == nil {
+                lunins = LuninsAmount(value: 0, nanos: 0)
             }
         }
         
@@ -166,14 +166,14 @@ func _internal_updateChannelPaidMessagesStars(account: Account, peerId: PeerId, 
             
             if let linkedMonoforumId = channel.linkedMonoforumId, let monoforumChannel = transaction.getPeer(linkedMonoforumId) as? PhnogramChannel {
                 let monoforumChannel = monoforumChannel
-                    .withUpdatedSendPaidMessageStars(stars)
+                    .withUpdatedSendPaidMessageLunins(lunins)
                 transaction.updatePeersInternal([monoforumChannel], update: { _, channel in
                     return monoforumChannel
                 })
             }
         }
         
-        return account.network.request(Api.functions.channels.updatePaidMessagesPrice(flags: flags, channel: inputChannel, sendPaidMessagesStars: stars?.value ?? 0))
+        return account.network.request(Api.functions.channels.updatePaidMessagesPrice(flags: flags, channel: inputChannel, sendPaidMessagesLunins: lunins?.value ?? 0))
         |> map(Optional.init)
         |> `catch` { _ -> Signal<Api.Updates?, NoError> in
             return .single(nil)
@@ -264,7 +264,7 @@ private final class ManagedApplyPendingPaidMessageActionsHelper {
     }
 }
 
-private func withTakenStarsAction(postbox: Postbox, type: PendingMessageActionType, id: MessageId, _ f: @escaping (Transaction, PendingMessageActionsEntry?) -> Signal<Never, NoError>) -> Signal<Never, NoError> {
+private func withTakenLuninsAction(postbox: Postbox, type: PendingMessageActionType, id: MessageId, _ f: @escaping (Transaction, PendingMessageActionsEntry?) -> Signal<Never, NoError>) -> Signal<Never, NoError> {
     return postbox.transaction { transaction -> Signal<Never, NoError> in
         var result: PendingMessageActionsEntry?
         
@@ -305,7 +305,7 @@ func managedApplyPendingPaidMessageActions(postbox: Postbox, network: Network, s
             }
             
             for (entry, disposable) in beginOperations {
-                let signal = withTakenStarsAction(postbox: postbox, type: .sendPostponedPaidMessage, id: entry.id, { transaction, entry -> Signal<Never, NoError> in
+                let signal = withTakenLuninsAction(postbox: postbox, type: .sendPostponedPaidMessage, id: entry.id, { transaction, entry -> Signal<Never, NoError> in
                     if let entry = entry {
                         if let _ = entry.action as? PostponeSendPaidMessageAction {
                             let triggerSignal: Signal<Void, NoError> = stateManager.forceSendPendingPaidMessage

@@ -29,26 +29,26 @@ private final class SheetContent: CombinedComponent {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     let context: AccountContext
-    let starsContext: StarsContext
+    let luninsContext: LuninsContext
     let invoice: PhnogramMediaInvoice
     let source: BotPaymentInvoiceSource
     let extendedMedia: [PhnogramExtendedMedia]
-    let inputData: Signal<(StarsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>
+    let inputData: Signal<(LuninsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>
     let navigateToPeer: ((EnginePeer) -> Void)?
     let dismiss: () -> Void
     
     init(
         context: AccountContext,
-        starsContext: StarsContext,
+        luninsContext: LuninsContext,
         invoice: PhnogramMediaInvoice,
         source: BotPaymentInvoiceSource,
         extendedMedia: [PhnogramExtendedMedia],
-        inputData: Signal<(StarsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>,
+        inputData: Signal<(LuninsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>,
         navigateToPeer: ((EnginePeer) -> Void)?,
         dismiss: @escaping () -> Void
     ) {
         self.context = context
-        self.starsContext = starsContext
+        self.luninsContext = luninsContext
         self.invoice = invoice
         self.source = source
         self.extendedMedia = extendedMedia
@@ -71,10 +71,10 @@ private final class SheetContent: CombinedComponent {
     }
     
     final class State: ComponentState {
-        var cachedStarImage: (UIImage, PresentationTheme)?
+        var cachedLuninImage: (UIImage, PresentationTheme)?
         
         private let context: AccountContext
-        private let starsContext: StarsContext
+        private let luninsContext: LuninsContext
         private let source: BotPaymentInvoiceSource
         private let extendedMedia: [PhnogramExtendedMedia]
         private let invoice: PhnogramMediaInvoice
@@ -83,33 +83,33 @@ private final class SheetContent: CombinedComponent {
         private(set) var chatPeer: EnginePeer?
         private(set) var authorPeer: EnginePeer?
         private var peerDisposable: Disposable?
-        private(set) var balance: StarsAmount?
+        private(set) var balance: LuninsAmount?
         private(set) var form: BotPaymentForm?
         private(set) var navigateToPeer: ((EnginePeer) -> Void)?
         
         private var stateDisposable: Disposable?
         
         private var optionsDisposable: Disposable?
-        private(set) var options: [StarsTopUpOption] = [] {
+        private(set) var options: [LuninsTopUpOption] = [] {
             didSet {
                 self.optionsPromise.set(self.options)
             }
         }
-        private let optionsPromise = ValuePromise<[StarsTopUpOption]?>(nil)
+        private let optionsPromise = ValuePromise<[LuninsTopUpOption]?>(nil)
         
         var inProgress = false
         
         init(
             context: AccountContext,
-            starsContext: StarsContext,
+            luninsContext: LuninsContext,
             source: BotPaymentInvoiceSource,
             extendedMedia: [PhnogramExtendedMedia],
             invoice: PhnogramMediaInvoice,
-            inputData: Signal<(StarsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>,
+            inputData: Signal<(LuninsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>,
             navigateToPeer: ((EnginePeer) -> Void)?
         ) {
             self.context = context
-            self.starsContext = starsContext
+            self.luninsContext = luninsContext
             self.source = source
             self.extendedMedia = extendedMedia
             self.invoice = invoice
@@ -132,15 +132,15 @@ private final class SheetContent: CombinedComponent {
                 guard let self else {
                     return
                 }
-                self.balance = inputData?.0.balance ?? StarsAmount.zero
+                self.balance = inputData?.0.balance ?? LuninsAmount.zero
                 self.form = inputData?.1
                 self.botPeer = inputData?.2
                 self.chatPeer = chatPeer
                 self.authorPeer = inputData?.3
                 self.updated(transition: .immediate)
                 
-                if self.optionsDisposable == nil, let balance = self.balance, balance < StarsAmount(value: self.invoice.totalAmount, nanos: 0) {
-                    self.optionsDisposable = (context.engine.payments.starsTopUpOptions()
+                if self.optionsDisposable == nil, let balance = self.balance, balance < LuninsAmount(value: self.invoice.totalAmount, nanos: 0) {
+                    self.optionsDisposable = (context.engine.payments.luninsTopUpOptions()
                     |> deliverOnMainQueue).start(next: { [weak self] options in
                         guard let self else {
                             return
@@ -150,7 +150,7 @@ private final class SheetContent: CombinedComponent {
                 }
             })
             
-            self.stateDisposable = (starsContext.state
+            self.stateDisposable = (luninsContext.state
             |> deliverOnMainQueue).start(next: { [weak self] state in
                 guard let self else {
                     return
@@ -179,13 +179,13 @@ private final class SheetContent: CombinedComponent {
                 self.inProgress = true
                 self.updated()
                 
-                let _ = (self.context.engine.payments.sendStarsPaymentForm(formId: form.id, source: self.source)
+                let _ = (self.context.engine.payments.sendLuninsPaymentForm(formId: form.id, source: self.source)
                 |> deliverOnMainQueue).start(next: { [weak self] _ in
                     guard let self else {
                         return
                     }
                     completion(true)
-                    if case let .starsChatSubscription(link) = self.source {
+                    if case let .luninsChatSubscription(link) = self.source {
                         let _ = (self.context.engine.peers.joinLinkInformation(link)
                         |> deliverOnMainQueue).startStandalone(next: { result in
                             if case let .alreadyJoined(peer) = result {
@@ -209,7 +209,7 @@ private final class SheetContent: CombinedComponent {
                 })
             }
             
-            if balance < StarsAmount(value: self.invoice.totalAmount, nanos: 0) {
+            if balance < LuninsAmount(value: self.invoice.totalAmount, nanos: 0) {
                 if self.options.isEmpty {
                     self.inProgress = true
                     self.updated()
@@ -229,7 +229,7 @@ private final class SheetContent: CombinedComponent {
                             self.inProgress = true
                             self.updated()
                             
-                            let _ = (self.starsContext.state
+                            let _ = (self.luninsContext.state
                             |> filter { state in
                                 if let state {
                                     return !state.flags.contains(.isPendingBalance)
@@ -243,7 +243,7 @@ private final class SheetContent: CombinedComponent {
                                 }
 
                                 Queue.mainQueue().after(0.1, { [weak self] in
-                                    if let self, let balance = self.balance, balance < StarsAmount(value: self.invoice.totalAmount, nanos: 0) {
+                                    if let self, let balance = self.balance, balance < LuninsAmount(value: self.invoice.totalAmount, nanos: 0) {
                                         self.inProgress = false
                                         self.updated()
                                         
@@ -263,12 +263,12 @@ private final class SheetContent: CombinedComponent {
     }
     
     func makeState() -> State {
-        return State(context: self.context, starsContext: self.starsContext, source: self.source, extendedMedia: self.extendedMedia, invoice: self.invoice, inputData: self.inputData, navigateToPeer: self.navigateToPeer)
+        return State(context: self.context, luninsContext: self.luninsContext, source: self.source, extendedMedia: self.extendedMedia, invoice: self.invoice, inputData: self.inputData, navigateToPeer: self.navigateToPeer)
     }
         
     static var body: Body {
         let background = Child(RoundedRectangle.self)
-        let star = Child(StarsImageComponent.self)
+        let lunin = Child(LuninsImageComponent.self)
         let closeButton = Child(GlassBarButtonComponent.self)
         let title = Child(Text.self)
         let peerShortcut = Child(PlainButtonComponent.self)
@@ -301,7 +301,7 @@ private final class SheetContent: CombinedComponent {
             )
             
             var isExtendedMedia = false
-            let subject: StarsImageComponent.Subject
+            let subject: LuninsImageComponent.Subject
             if !component.extendedMedia.isEmpty {
                 subject = .extendedMedia(component.extendedMedia)
                 isExtendedMedia = true
@@ -321,26 +321,26 @@ private final class SheetContent: CombinedComponent {
             }
             
             var isSubscription = false
-            if case .starsChatSubscription = component.source {
+            if case .luninsChatSubscription = component.source {
                 isSubscription = true
             } else if let _ = component.invoice.subscriptionPeriod {
                 isSubscription = true
             }
-            let star = star.update(
-                component: StarsImageComponent(
+            let lunin = lunin.update(
+                component: LuninsImageComponent(
                     context: component.context,
                     subject: subject,
                     theme: theme,
                     diameter: 90.0,
                     backgroundColor: theme.actionSheet.opaqueItemBackgroundColor,
-                    icon: isSubscription && !isBot ? .star : nil,
+                    icon: isSubscription && !isBot ? .lunin : nil,
                     value: isBot ? component.invoice.totalAmount : nil
                 ),
                 availableSize: CGSize(width: min(414.0, context.availableSize.width), height: 220.0),
                 transition: context.transition
             )
-            context.add(star
-                .position(CGPoint(x: context.availableSize.width / 2.0, y: star.size.height / 2.0 - 27.0))
+            context.add(lunin
+                .position(CGPoint(x: context.availableSize.width / 2.0, y: lunin.size.height / 2.0 - 27.0))
             )
             
             
@@ -377,10 +377,10 @@ private final class SheetContent: CombinedComponent {
                 if isBot {
                     titleString = component.invoice.title
                 } else {
-                    titleString = strings.Stars_Transfer_Subscribe_Channel_Title
+                    titleString = strings.Lunins_Transfer_Subscribe_Channel_Title
                 }
             } else {
-                titleString = strings.Stars_Transfer_Title
+                titleString = strings.Lunins_Transfer_Title
             }
             
             let title = title.update(
@@ -431,10 +431,10 @@ private final class SheetContent: CombinedComponent {
             
             let amount = component.invoice.totalAmount
             let infoText: String
-            if case .starsChatSubscription = context.component.source {
-                infoText = strings.Stars_Transfer_SubscribeInfo(state.botPeer?.compactDisplayTitle ?? "", strings.Stars_Transfer_Info_Stars(Int32(clamping: amount))).string
+            if case .luninsChatSubscription = context.component.source {
+                infoText = strings.Lunins_Transfer_SubscribeInfo(state.botPeer?.compactDisplayTitle ?? "", strings.Lunins_Transfer_Info_Lunins(Int32(clamping: amount))).string
             } else if let _ = component.invoice.subscriptionPeriod {
-                infoText = strings.Stars_Transfer_BotSubscribeInfo(component.invoice.title, state.botPeer?.compactDisplayTitle ?? "", strings.Stars_Transfer_BotSubscribeInfo_Stars(Int32(clamping: amount))).string
+                infoText = strings.Lunins_Transfer_BotSubscribeInfo(component.invoice.title, state.botPeer?.compactDisplayTitle ?? "", strings.Lunins_Transfer_BotSubscribeInfo_Lunins(Int32(clamping: amount))).string
             } else if !component.extendedMedia.isEmpty {
                 var description: String = ""
                 var photoCount: Int32 = 0
@@ -447,45 +447,45 @@ private final class SheetContent: CombinedComponent {
                     }
                 }
                 if photoCount > 0 && videoCount > 0 {
-                    description = strings.Stars_Transfer_MediaAnd("**\(strings.Stars_Transfer_Photos(photoCount))**", "**\(strings.Stars_Transfer_Videos(videoCount))**").string
+                    description = strings.Lunins_Transfer_MediaAnd("**\(strings.Lunins_Transfer_Photos(photoCount))**", "**\(strings.Lunins_Transfer_Videos(videoCount))**").string
                 } else if photoCount > 0 {
                     if photoCount > 1 {
-                        description += "**\(strings.Stars_Transfer_Photos(photoCount))**"
+                        description += "**\(strings.Lunins_Transfer_Photos(photoCount))**"
                     } else {
-                        description += "**\(strings.Stars_Transfer_SinglePhoto)**"
+                        description += "**\(strings.Lunins_Transfer_SinglePhoto)**"
                     }
                 } else if videoCount > 0 {
                     if videoCount > 1 {
-                        description += "**\(strings.Stars_Transfer_Videos(videoCount))**"
+                        description += "**\(strings.Lunins_Transfer_Videos(videoCount))**"
                     } else {
-                        description += "**\(strings.Stars_Transfer_SingleVideo)**"
+                        description += "**\(strings.Lunins_Transfer_SingleVideo)**"
                     }
                 }
                 
                 if let authorPeerName = state.authorPeer?.compactDisplayTitle {
-                    infoText = strings.Stars_Transfer_UnlockBotInfo(
+                    infoText = strings.Lunins_Transfer_UnlockBotInfo(
                         description,
                         authorPeerName,
-                        strings.Stars_Transfer_Info_Stars(Int32(clamping: amount))
+                        strings.Lunins_Transfer_Info_Lunins(Int32(clamping: amount))
                     ).string
                 } else if let botPeerName = state.botPeer?.compactDisplayTitle {
-                    infoText = strings.Stars_Transfer_UnlockBotInfo(
+                    infoText = strings.Lunins_Transfer_UnlockBotInfo(
                         description,
                         botPeerName,
-                        strings.Stars_Transfer_Info_Stars(Int32(clamping: amount))
+                        strings.Lunins_Transfer_Info_Lunins(Int32(clamping: amount))
                     ).string
                 } else {
-                    infoText = strings.Stars_Transfer_UnlockInfo(
+                    infoText = strings.Lunins_Transfer_UnlockInfo(
                         description,
                         state.chatPeer?.compactDisplayTitle ?? "",
-                        strings.Stars_Transfer_Info_Stars(Int32(clamping: amount))
+                        strings.Lunins_Transfer_Info_Lunins(Int32(clamping: amount))
                     ).string
                 }
             } else {
-                infoText = strings.Stars_Transfer_Info(
+                infoText = strings.Lunins_Transfer_Info(
                     component.invoice.title,
                     state.botPeer?.compactDisplayTitle ?? "",
-                    strings.Stars_Transfer_Info_Stars(Int32(clamping: amount))
+                    strings.Lunins_Transfer_Info_Lunins(Int32(clamping: amount))
                 ).string
             }
             
@@ -511,7 +511,7 @@ private final class SheetContent: CombinedComponent {
             let balanceTitle = balanceTitle.update(
                 component: MultilineTextComponent(
                     text: .plain(NSAttributedString(
-                        string: environment.strings.Stars_Transfer_Balance,
+                        string: environment.strings.Lunins_Transfer_Balance,
                         font: Font.regular(14.0),
                         textColor: textColor
                     )),
@@ -523,7 +523,7 @@ private final class SheetContent: CombinedComponent {
             
             let smallLabelFont = Font.regular(11.0)
             let labelFont = Font.semibold(14.0)
-            let formattedBalance = formatStarsAmountText(state.balance ?? StarsAmount.zero, dateTimeFormat: environment.dateTimeFormat)
+            let formattedBalance = formatLuninsAmountText(state.balance ?? LuninsAmount.zero, dateTimeFormat: environment.dateTimeFormat)
             let balanceText = tonAmountAttributedString(formattedBalance, integralFont: labelFont, fractionalFont: smallLabelFont, color: textColor, decimalSeparator: environment.dateTimeFormat.decimalSeparator)
             
             let balanceValue = balanceValue.update(
@@ -535,7 +535,7 @@ private final class SheetContent: CombinedComponent {
                 transition: .immediate
             )
             let balanceIcon = balanceIcon.update(
-                component: BundleIconComponent(name: "Premium/Stars/StarSmall", tintColor: nil),
+                component: BundleIconComponent(name: "Premium/Lunins/LuninSmall", tintColor: nil),
                 availableSize: context.availableSize,
                 transition: .immediate
             )
@@ -551,30 +551,30 @@ private final class SheetContent: CombinedComponent {
                 .position(CGPoint(x: context.availableSize.width - 16.0 - environment.safeInsets.right - balanceValue.size.width / 2.0, y: topBalanceOriginY + balanceTitle.size.height + balanceValue.size.height / 2.0))
             )
            
-            if state.cachedStarImage == nil || state.cachedStarImage?.1 !== theme {
-                state.cachedStarImage = (generateTintedImage(image: UIImage(bundleImageName: "Item List/PremiumIcon"), color: theme.list.itemCheckColors.foregroundColor)!, theme)
+            if state.cachedLuninImage == nil || state.cachedLuninImage?.1 !== theme {
+                state.cachedLuninImage = (generateTintedImage(image: UIImage(bundleImageName: "Item List/PremiumIcon"), color: theme.list.itemCheckColors.foregroundColor)!, theme)
             }
             
             let amountString = presentationStringsFormattedNumber(Int32(amount), presentationData.dateTimeFormat.groupingSeparator)
             let buttonAttributedString: NSMutableAttributedString
-            if case .starsChatSubscription = component.source {
-                buttonAttributedString = NSMutableAttributedString(string: "\(strings.Stars_Transfer_SubscribeFor)   #  \(amountString) \(strings.Stars_Transfer_SubscribePerMonth)", font: Font.semibold(17.0), textColor: theme.list.itemCheckColors.foregroundColor, paragraphAlignment: .center)
+            if case .luninsChatSubscription = component.source {
+                buttonAttributedString = NSMutableAttributedString(string: "\(strings.Lunins_Transfer_SubscribeFor)   #  \(amountString) \(strings.Lunins_Transfer_SubscribePerMonth)", font: Font.semibold(17.0), textColor: theme.list.itemCheckColors.foregroundColor, paragraphAlignment: .center)
                 
             } else if let _ = component.invoice.subscriptionPeriod {
-                buttonAttributedString = NSMutableAttributedString(string: "\(strings.Stars_Transfer_SubscribeFor)   #  \(amountString) \(strings.Stars_Transfer_SubscribePerMonth)", font: Font.semibold(17.0), textColor: theme.list.itemCheckColors.foregroundColor, paragraphAlignment: .center)
+                buttonAttributedString = NSMutableAttributedString(string: "\(strings.Lunins_Transfer_SubscribeFor)   #  \(amountString) \(strings.Lunins_Transfer_SubscribePerMonth)", font: Font.semibold(17.0), textColor: theme.list.itemCheckColors.foregroundColor, paragraphAlignment: .center)
             } else {
-                buttonAttributedString = NSMutableAttributedString(string: "\(strings.Stars_Transfer_Pay)   #  \(amountString)", font: Font.semibold(17.0), textColor: theme.list.itemCheckColors.foregroundColor, paragraphAlignment: .center)
+                buttonAttributedString = NSMutableAttributedString(string: "\(strings.Lunins_Transfer_Pay)   #  \(amountString)", font: Font.semibold(17.0), textColor: theme.list.itemCheckColors.foregroundColor, paragraphAlignment: .center)
             }
-            if let range = buttonAttributedString.string.range(of: "#"), let starImage = state.cachedStarImage?.0 {
-                buttonAttributedString.addAttribute(.attachment, value: starImage, range: NSRange(range, in: buttonAttributedString.string))
+            if let range = buttonAttributedString.string.range(of: "#"), let luninImage = state.cachedLuninImage?.0 {
+                buttonAttributedString.addAttribute(.attachment, value: luninImage, range: NSRange(range, in: buttonAttributedString.string))
                 buttonAttributedString.addAttribute(.foregroundColor, value: environment.theme.list.itemCheckColors.foregroundColor, range: NSRange(range, in: buttonAttributedString.string))
                 buttonAttributedString.addAttribute(.baselineOffset, value: 1.0, range: NSRange(range, in: buttonAttributedString.string))
             }
             
-            let controller = environment.controller() as? StarsTransferScreen
+            let controller = environment.controller() as? LuninsTransferScreen
                         
             let accountContext = component.context
-            let starsContext = component.starsContext
+            let luninsContext = component.luninsContext
             let botTitle = state.botPeer?.compactDisplayTitle ?? ""
             let invoice = component.invoice
             let isMedia = !component.extendedMedia.isEmpty
@@ -595,30 +595,30 @@ private final class SheetContent: CombinedComponent {
                     isEnabled: true,
                     displaysProgress: state.inProgress,
                     action: { [weak state, weak controller] in
-                        state?.buy(requestTopUp: { [weak controller, starsContext] completion in
+                        state?.buy(requestTopUp: { [weak controller, luninsContext] completion in
                             let premiumConfiguration = PremiumConfiguration.with(appConfiguration: accountContext.currentAppConfiguration.with { $0 })
-                            if !premiumConfiguration.areStarsDisabled {
-                                let purpose: StarsPurchasePurpose
+                            if !premiumConfiguration.areLuninsDisabled {
+                                let purpose: LuninsPurchasePurpose
                                 if isMedia {
-                                    purpose = .unlockMedia(requiredStars: invoice.totalAmount)
+                                    purpose = .unlockMedia(requiredLunins: invoice.totalAmount)
                                 } else if let peerId = state?.botPeer?.id {
-                                    purpose = .transfer(peerId: peerId, requiredStars: invoice.totalAmount)
+                                    purpose = .transfer(peerId: peerId, requiredLunins: invoice.totalAmount)
                                 } else {
                                     purpose = .generic
                                 }
-                                let purchaseController = accountContext.sharedContext.makeStarsPurchaseScreen(
+                                let purchaseController = accountContext.sharedContext.makeLuninsPurchaseScreen(
                                     context: accountContext,
-                                    starsContext: starsContext,
+                                    luninsContext: luninsContext,
                                     options: state?.options ?? [],
                                     purpose: purpose,
                                     targetPeerId: nil,
                                     customTheme: nil,
-                                    completion: { [weak starsContext] stars in
-                                        guard let starsContext else {
+                                    completion: { [weak luninsContext] lunins in
+                                        guard let luninsContext else {
                                             return
                                         }
-                                        starsContext.add(balance: StarsAmount(value: stars, nanos: 0))
-                                        let _ = (starsContext.onUpdate
+                                        luninsContext.add(balance: LuninsAmount(value: lunins, nanos: 0))
+                                        let _ = (luninsContext.onUpdate
                                         |> deliverOnMainQueue).start(next: {
                                             completion()
                                         })
@@ -626,21 +626,21 @@ private final class SheetContent: CombinedComponent {
                                 )
                                 controller?.push(purchaseController)
                             } else {
-                                let alertController = textAlertController(context: accountContext, title: nil, text: presentationData.strings.Stars_Transfer_Unavailable, actions: [TextAlertAction(type: .defaultAction, title: presentationData.strings.Common_OK, action: {})])
+                                let alertController = textAlertController(context: accountContext, title: nil, text: presentationData.strings.Lunins_Transfer_Unavailable, actions: [TextAlertAction(type: .defaultAction, title: presentationData.strings.Common_OK, action: {})])
                                 controller?.present(alertController, in: .window(.root))
                             }
                         }, completion: { [weak controller] success in
                             if success {
                                 let presentationData = accountContext.sharedContext.currentPresentationData.with { $0 }
-                                var title = presentationData.strings.Stars_Transfer_PurchasedTitle
+                                var title = presentationData.strings.Lunins_Transfer_PurchasedTitle
                                 let text: String
                                 if isSubscription {
-                                    title = presentationData.strings.Stars_Transfer_Subscribe_Successful_Title
-                                    text = presentationData.strings.Stars_Transfer_Subscribe_Successful_Text(presentationData.strings.Stars_Transfer_Purchased_Stars(Int32(clamping: invoice.totalAmount)), botTitle).string
+                                    title = presentationData.strings.Lunins_Transfer_Subscribe_Successful_Title
+                                    text = presentationData.strings.Lunins_Transfer_Subscribe_Successful_Text(presentationData.strings.Lunins_Transfer_Purchased_Lunins(Int32(clamping: invoice.totalAmount)), botTitle).string
                                 } else if let _ = component.invoice.extendedMedia {
-                                    text = presentationData.strings.Stars_Transfer_UnlockedText( presentationData.strings.Stars_Transfer_Purchased_Stars(Int32(clamping: invoice.totalAmount))).string
+                                    text = presentationData.strings.Lunins_Transfer_UnlockedText( presentationData.strings.Lunins_Transfer_Purchased_Lunins(Int32(clamping: invoice.totalAmount))).string
                                 } else {
-                                    text = presentationData.strings.Stars_Transfer_PurchasedText(invoice.title, botTitle, presentationData.strings.Stars_Transfer_Purchased_Stars(Int32(clamping: invoice.totalAmount))).string
+                                    text = presentationData.strings.Lunins_Transfer_PurchasedText(invoice.title, botTitle, presentationData.strings.Lunins_Transfer_Purchased_Lunins(Int32(clamping: invoice.totalAmount))).string
                                 }
                                 
                                 if let navigationController = controller?.navigationController {
@@ -670,7 +670,7 @@ private final class SheetContent: CombinedComponent {
                             controller?.dismissAnimated()
                             
                             Queue.mainQueue().after(2.5) {
-                                starsContext.load(force: true)
+                                luninsContext.load(force: true)
                             }
                         })
                     }
@@ -683,8 +683,8 @@ private final class SheetContent: CombinedComponent {
             )
             contentSize.height += button.size.height
             
-            let termsText = isSubscription ? strings.Stars_Subscription_Terms : strings.Stars_Transfer_Terms
-            let termsURL = isSubscription ? strings.Stars_Subscription_Terms_URL : strings.Stars_Transfer_Terms_URL
+            let termsText = isSubscription ? strings.Lunins_Subscription_Terms : strings.Lunins_Transfer_Terms
+            let termsURL = isSubscription ? strings.Lunins_Subscription_Terms_URL : strings.Lunins_Transfer_Terms_URL
             
             contentSize.height += 14.0
             
@@ -737,28 +737,28 @@ private final class SheetContent: CombinedComponent {
     }
 }
 
-private final class StarsTransferSheetComponent: CombinedComponent {
+private final class LuninsTransferSheetComponent: CombinedComponent {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     private let context: AccountContext
-    private let starsContext: StarsContext
+    private let luninsContext: LuninsContext
     private let invoice: PhnogramMediaInvoice
     private let source: BotPaymentInvoiceSource
     private let extendedMedia: [PhnogramExtendedMedia]
-    private let inputData: Signal<(StarsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>
+    private let inputData: Signal<(LuninsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>
     private let navigateToPeer: ((EnginePeer) -> Void)?
     
     init(
         context: AccountContext,
-        starsContext: StarsContext,
+        luninsContext: LuninsContext,
         invoice: PhnogramMediaInvoice,
         source: BotPaymentInvoiceSource,
         extendedMedia: [PhnogramExtendedMedia],
-        inputData: Signal<(StarsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>,
+        inputData: Signal<(LuninsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>,
         navigateToPeer: ((EnginePeer) -> Void)?
     ) {
         self.context = context
-        self.starsContext = starsContext
+        self.luninsContext = luninsContext
         self.invoice = invoice
         self.source = source
         self.extendedMedia = extendedMedia
@@ -766,7 +766,7 @@ private final class StarsTransferSheetComponent: CombinedComponent {
         self.navigateToPeer = navigateToPeer
     }
     
-    static func ==(lhs: StarsTransferSheetComponent, rhs: StarsTransferSheetComponent) -> Bool {
+    static func ==(lhs: LuninsTransferSheetComponent, rhs: LuninsTransferSheetComponent) -> Bool {
         if lhs.context !== rhs.context {
             return false
         }
@@ -792,7 +792,7 @@ private final class StarsTransferSheetComponent: CombinedComponent {
                 component: SheetComponent<EnvironmentType>(
                     content: AnyComponent<EnvironmentType>(SheetContent(
                         context: context.component.context,
-                        starsContext: context.component.starsContext,
+                        luninsContext: context.component.luninsContext,
                         invoice: context.component.invoice,
                         source: context.component.source,
                         extendedMedia: context.component.extendedMedia,
@@ -850,18 +850,18 @@ private final class StarsTransferSheetComponent: CombinedComponent {
     }
 }
 
-public final class StarsTransferScreen: ViewControllerComponentContainer {
+public final class LuninsTransferScreen: ViewControllerComponentContainer {
     private let context: AccountContext
     private let extendedMedia: [PhnogramExtendedMedia]
     private let completion: (Bool) -> Void
         
     public init(
         context: AccountContext,
-        starsContext: StarsContext,
+        luninsContext: LuninsContext,
         invoice: PhnogramMediaInvoice,
         source: BotPaymentInvoiceSource,
         extendedMedia: [PhnogramExtendedMedia] = [],
-        inputData: Signal<(StarsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>,
+        inputData: Signal<(LuninsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>,
         navigateToPeer: ((EnginePeer) -> Void)? = nil,
         completion: @escaping (Bool) -> Void
     ) {
@@ -871,9 +871,9 @@ public final class StarsTransferScreen: ViewControllerComponentContainer {
                 
         super.init(
             context: context,
-            component: StarsTransferSheetComponent(
+            component: LuninsTransferSheetComponent(
                 context: context,
-                starsContext: starsContext,
+                luninsContext: luninsContext,
                 invoice: invoice,
                 source: source,
                 extendedMedia: extendedMedia,
@@ -887,7 +887,7 @@ public final class StarsTransferScreen: ViewControllerComponentContainer {
         
         self.navigationPresentation = .flatModal
         
-        starsContext.load(force: false)
+        luninsContext.load(force: false)
     }
     
     deinit {

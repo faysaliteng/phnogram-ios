@@ -281,7 +281,6 @@ private let subjectives: [String] = [
     "Shimmer",
     "Sky",
     "Spice",
-    "Star",
     "Sugar",
     "Sunrise",
     "Sunset",

@@ -111,12 +111,12 @@ final class WalletCardStickersTests: XCTestCase {
         XCTAssertEqual(decoded.scale, 1)
     }
     private func nft(_ address: String = "gift") -> WalletNftItem {
-        let gift = StarGift.UniqueGift(id: 1, giftId: 2, title: "Cake", number: 42, slug: "Cake-42",
+        let gift = LuninGift.UniqueGift(id: 1, giftId: 2, title: "Cake", number: 42, slug: "Cake-42",
             owner: nil, attributes: [.backdrop(name: "Gold", id: 1, innerColor: 0xffaa00, outerColor: 0x884400,
                 patternColor: 0x663300, textColor: 0xffffff, rarity: .permille(10))], availability: .init(issued: 1, total: 100), giftAddress: address,
             resellAmounts: nil, resellForTonOnly: false, releasedBy: nil, valueAmount: nil,
             valueCurrency: nil, valueUsdAmount: nil, flags: [], themePeerId: nil, peerColor: nil,
-            hostPeerId: nil, minOfferStars: nil, craftChancePermille: nil)
+            hostPeerId: nil, minOfferLunins: nil, craftChancePermille: nil)
         return WalletNftItem(collectionAddress: nil, address: address, ownerAddress: "wallet", index: "42",
             name: "Cake", description: nil, image: nil, imageSmall: nil, contentUrl: nil, lottie: nil,
             attributes: nil, extra: nil, gift: gift)

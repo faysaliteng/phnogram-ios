@@ -521,12 +521,12 @@ final class ChatbotSetupScreenComponent: Component {
             }
         }
         
-        private func presentStarGiftsWarningIfNeeded(_ key: PhnogramBusinessBotRights, completion: @escaping (Bool) -> Void) -> Bool {
+        private func presentLuninGiftsWarningIfNeeded(_ key: PhnogramBusinessBotRights, completion: @escaping (Bool) -> Void) -> Bool {
             guard let component = self.component, let environment = self.environment, let botResolutionState = self.botResolutionState, case let .found(peer, _) = botResolutionState.state, let controller = environment.controller() else {
                 return false
             }
             
-            if !key.contains(.transferAndUpgradeGifts) && !key.contains(.transferStars) && !key.contains(.editUsername) {
+            if !key.contains(.transferAndUpgradeGifts) && !key.contains(.transferLunins) && !key.contains(.editUsername) {
                 completion(true)
                 return false
             } else {
@@ -536,8 +536,8 @@ final class ChatbotSetupScreenComponent: Component {
                     text = environment.strings.ChatbotSetup_Gift_Warning_UsernameText(botUsername).string
                 } else if key == .transferAndUpgradeGifts {
                     text = environment.strings.ChatbotSetup_Gift_Warning_GiftsText(botUsername).string
-                } else if key == .transferStars {
-                    text = environment.strings.ChatbotSetup_Gift_Warning_StarsText(botUsername).string
+                } else if key == .transferLunins {
+                    text = environment.strings.ChatbotSetup_Gift_Warning_LuninsText(botUsername).string
                 } else {
                     text = environment.strings.ChatbotSetup_Gift_Warning_CombinedText(botUsername).string
                 }
@@ -635,12 +635,12 @@ final class ChatbotSetupScreenComponent: Component {
                         Permission(id: "avatar", key: .editProfilePhoto, title: environment.strings.ChatbotSetup_Rights_EditProfilePhoto),
                         Permission(id: "username", key: .editUsername,  title: environment.strings.ChatbotSetup_Rights_EditUsername)
                     ], expanded: false),
-                    Permission(id: "gifts", title: environment.strings.ChatbotSetup_Rights_ManageGiftsAndStars, subpermissions: [
+                    Permission(id: "gifts", title: environment.strings.ChatbotSetup_Rights_ManageGiftsAndLunins, subpermissions: [
                         Permission(id: "view", key: .viewGifts, title: environment.strings.ChatbotSetup_Rights_ViewGifts),
                         Permission(id: "sell", key: .sellGifts, title: environment.strings.ChatbotSetup_Rights_SellGifts),
                         Permission(id: "settings", key: .changeGiftSettings, title: environment.strings.ChatbotSetup_Rights_ChangeGiftSettings),
                         Permission(id: "transfer", key: .transferAndUpgradeGifts, title: environment.strings.ChatbotSetup_Rights_TransferAndUpgradeGifts),
-                        Permission(id: "transferStars", key: .transferStars, title: environment.strings.ChatbotSetup_Rights_TransferStars)
+                        Permission(id: "transferLunins", key: .transferLunins, title: environment.strings.ChatbotSetup_Rights_TransferLunins)
                     ], expanded: false),
                     Permission(id: "stories", key: .manageStories, title: environment.strings.ChatbotSetup_Rights_ManageStories)
                 ]
@@ -1219,7 +1219,7 @@ final class ChatbotSetupScreenComponent: Component {
                                         }
                                         self.temporaryEnabledPermissions.insert(permission.id)
                                        
-                                        let presentedWarning = self.presentStarGiftsWarningIfNeeded(combinedKey, completion: { [weak self] value in
+                                        let presentedWarning = self.presentLuninGiftsWarningIfNeeded(combinedKey, completion: { [weak self] value in
                                             guard let self else {
                                                 return
                                             }
@@ -1302,7 +1302,7 @@ final class ChatbotSetupScreenComponent: Component {
                                         }
                                         if let key = subpermission.key {
                                             if !value {
-                                                let _ = self.presentStarGiftsWarningIfNeeded(key, completion: { [weak self] value in
+                                                let _ = self.presentLuninGiftsWarningIfNeeded(key, completion: { [weak self] value in
                                                     guard let self else {
                                                         return
                                                     }

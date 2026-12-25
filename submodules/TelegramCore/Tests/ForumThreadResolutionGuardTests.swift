@@ -32,7 +32,7 @@ final class ForumThreadResolutionGuardTests: XCTestCase {
             approximateBoostLevel: nil,
             subscriptionUntilDate: nil,
             verificationIconFileId: nil,
-            sendPaidMessageStars: nil,
+            sendPaidMessageLunins: nil,
             linkedMonoforumId: nil
         )
     }

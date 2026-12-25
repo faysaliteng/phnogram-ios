@@ -460,7 +460,7 @@ struct DiamondSparkleGeometry {
 
     struct Vertex {
         var contours: SIMD4<Float> // wide.xy, narrow.zw, in the original authoring units
-        var material: SIMD4<Float> // layer: 0 circular glow, 1 star glow, 2 white core, 3/4 small glow/core
+        var material: SIMD4<Float> // layer: 0 circular glow, 1 lunin glow, 2 white core, 3/4 small glow/core
     }
     private struct Outline {
         var vertices: [SIMD2<Float>]

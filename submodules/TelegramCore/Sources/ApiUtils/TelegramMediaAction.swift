@@ -180,9 +180,9 @@ func phnogramMediaActionFromApiAction(_ action: Api.MessageAction) -> PhnogramMe
             entities = nil
         }
         return PhnogramMediaAction(action: .giftPremium(currency: currency, amount: amount, days: days, cryptoCurrency: cryptoCurrency, cryptoAmount: cryptoAmount, text: text, entities: entities))
-    case let .messageActionGiftStars(messageActionGiftStarsData):
-        let (currency, amount, stars, cryptoCurrency, cryptoAmount, transactionId) = (messageActionGiftStarsData.currency, messageActionGiftStarsData.amount, messageActionGiftStarsData.stars, messageActionGiftStarsData.cryptoCurrency, messageActionGiftStarsData.cryptoAmount, messageActionGiftStarsData.transactionId)
-        return PhnogramMediaAction(action: .giftStars(currency: currency, amount: amount, count: stars, cryptoCurrency: cryptoCurrency, cryptoAmount: cryptoAmount, transactionId: transactionId))
+    case let .messageActionGiftLunins(messageActionGiftLuninsData):
+        let (currency, amount, lunins, cryptoCurrency, cryptoAmount, transactionId) = (messageActionGiftLuninsData.currency, messageActionGiftLuninsData.amount, messageActionGiftLuninsData.lunins, messageActionGiftLuninsData.cryptoCurrency, messageActionGiftLuninsData.cryptoAmount, messageActionGiftLuninsData.transactionId)
+        return PhnogramMediaAction(action: .giftLunins(currency: currency, amount: amount, count: lunins, cryptoCurrency: cryptoCurrency, cryptoAmount: cryptoAmount, transactionId: transactionId))
     case let .messageActionTopicCreate(messageActionTopicCreateData):
         let (title, iconColor, iconEmojiId) = (messageActionTopicCreateData.title, messageActionTopicCreateData.iconColor, messageActionTopicCreateData.iconEmojiId)
         return PhnogramMediaAction(action: .topicCreated(title: title, iconColor: iconColor, iconFileId: iconEmojiId))
@@ -220,10 +220,10 @@ func phnogramMediaActionFromApiAction(_ action: Api.MessageAction) -> PhnogramMe
         }
         return PhnogramMediaAction(action: .giftCode(slug: slug, fromGiveaway: (flags & (1 << 0)) != 0, isUnclaimed: (flags & (1 << 5)) != 0, boostPeerId: boostPeer?.peerId, months: days, currency: currency, amount: amount, cryptoCurrency: cryptoCurrency, cryptoAmount: cryptoAmount, text: text, entities: entities))
     case let .messageActionGiveawayLaunch(messageActionGiveawayLaunchData):
-        return PhnogramMediaAction(action: .giveawayLaunched(stars: messageActionGiveawayLaunchData.stars))
+        return PhnogramMediaAction(action: .giveawayLaunched(lunins: messageActionGiveawayLaunchData.lunins))
     case let .messageActionGiveawayResults(messageActionGiveawayResultsData):
         let (flags, winners, unclaimed) = (messageActionGiveawayResultsData.flags, messageActionGiveawayResultsData.winnersCount, messageActionGiveawayResultsData.unclaimedCount)
-        return PhnogramMediaAction(action: .giveawayResults(winners: winners, unclaimed: unclaimed, stars: (flags & (1 << 0)) != 0))
+        return PhnogramMediaAction(action: .giveawayResults(winners: winners, unclaimed: unclaimed, lunins: (flags & (1 << 0)) != 0))
     case let .messageActionBoostApply(messageActionBoostApplyData):
         let boosts = messageActionBoostApplyData.boosts
         return PhnogramMediaAction(action: .boostsApplied(boosts: boosts))
@@ -236,11 +236,11 @@ func phnogramMediaActionFromApiAction(_ action: Api.MessageAction) -> PhnogramMe
             transactionId = id
         }
         return PhnogramMediaAction(action: .paymentRefunded(peerId: peer.peerId, currency: currency, totalAmount: totalAmount, payload: payload?.makeData(), transactionId: transactionId))
-    case let .messageActionPrizeStars(messageActionPrizeStarsData):
-        let (flags, stars, transactionId, boostPeer, giveawayMsgId) = (messageActionPrizeStarsData.flags, messageActionPrizeStarsData.stars, messageActionPrizeStarsData.transactionId, messageActionPrizeStarsData.boostPeer, messageActionPrizeStarsData.giveawayMsgId)
-        return PhnogramMediaAction(action: .prizeStars(amount: stars, isUnclaimed: (flags & (1 << 2)) != 0, boostPeerId: boostPeer.peerId, transactionId: transactionId, giveawayMessageId: MessageId(peerId: boostPeer.peerId, namespace: Namespaces.Message.Cloud, id: giveawayMsgId)))
-    case let .messageActionStarGift(messageActionStarGiftData):
-        let (flags, apiGift, message, convertStars, upgradeMessageId, upgradeStars, fromId, peer, savedId, prepaidUpgradeHash, giftMessageId, toId, number) = (messageActionStarGiftData.flags, messageActionStarGiftData.gift, messageActionStarGiftData.message, messageActionStarGiftData.convertStars, messageActionStarGiftData.upgradeMsgId, messageActionStarGiftData.upgradeStars, messageActionStarGiftData.fromId, messageActionStarGiftData.peer, messageActionStarGiftData.savedId, messageActionStarGiftData.prepaidUpgradeHash, messageActionStarGiftData.giftMsgId, messageActionStarGiftData.toId, messageActionStarGiftData.giftNum)
+    case let .messageActionPrizeLunins(messageActionPrizeLuninsData):
+        let (flags, lunins, transactionId, boostPeer, giveawayMsgId) = (messageActionPrizeLuninsData.flags, messageActionPrizeLuninsData.lunins, messageActionPrizeLuninsData.transactionId, messageActionPrizeLuninsData.boostPeer, messageActionPrizeLuninsData.giveawayMsgId)
+        return PhnogramMediaAction(action: .prizeLunins(amount: lunins, isUnclaimed: (flags & (1 << 2)) != 0, boostPeerId: boostPeer.peerId, transactionId: transactionId, giveawayMessageId: MessageId(peerId: boostPeer.peerId, namespace: Namespaces.Message.Cloud, id: giveawayMsgId)))
+    case let .messageActionLuninGift(messageActionLuninGiftData):
+        let (flags, apiGift, message, convertLunins, upgradeMessageId, upgradeLunins, fromId, peer, savedId, prepaidUpgradeHash, giftMessageId, toId, number) = (messageActionLuninGiftData.flags, messageActionLuninGiftData.gift, messageActionLuninGiftData.message, messageActionLuninGiftData.convertLunins, messageActionLuninGiftData.upgradeMsgId, messageActionLuninGiftData.upgradeLunins, messageActionLuninGiftData.fromId, messageActionLuninGiftData.peer, messageActionLuninGiftData.savedId, messageActionLuninGiftData.prepaidUpgradeHash, messageActionLuninGiftData.giftMsgId, messageActionLuninGiftData.toId, messageActionLuninGiftData.giftNum)
         let text: String?
         let entities: [MessageTextEntity]?
         switch message {
@@ -252,12 +252,12 @@ func phnogramMediaActionFromApiAction(_ action: Api.MessageAction) -> PhnogramMe
             text = nil
             entities = nil
         }
-        guard let gift = StarGift(apiStarGift: apiGift) else {
+        guard let gift = LuninGift(apiLuninGift: apiGift) else {
             return nil
         }
-        return PhnogramMediaAction(action: .starGift(gift: gift, convertStars: convertStars, text: text, entities: entities, nameHidden: (flags & (1 << 0)) != 0, savedToProfile: (flags & (1 << 2)) != 0, converted: (flags & (1 << 3)) != 0, upgraded: (flags & (1 << 5)) != 0, canUpgrade: (flags & (1 << 10)) != 0, upgradeStars: upgradeStars, isRefunded: (flags & (1 << 9)) != 0, isPrepaidUpgrade: (flags & (1 << 13)) != 0, upgradeMessageId: upgradeMessageId, peerId: peer?.peerId, senderId: fromId?.peerId, savedId: savedId, prepaidUpgradeHash: prepaidUpgradeHash, giftMessageId: giftMessageId, upgradeSeparate: (flags & (1 << 16)) != 0, isAuctionAcquired: (flags & (1 << 17)) != 0, toPeerId: toId?.peerId, number: number))
-    case let .messageActionStarGiftUnique(messageActionStarGiftUniqueData):
-        let (flags, apiGift, canExportAt, transferStars, fromId, peer, savedId, resaleAmount, canTransferDate, canResaleDate, dropOriginalDetailsStars, canCraftAt, message) = (messageActionStarGiftUniqueData.flags, messageActionStarGiftUniqueData.gift, messageActionStarGiftUniqueData.canExportAt, messageActionStarGiftUniqueData.transferStars, messageActionStarGiftUniqueData.fromId, messageActionStarGiftUniqueData.peer, messageActionStarGiftUniqueData.savedId, messageActionStarGiftUniqueData.resaleAmount, messageActionStarGiftUniqueData.canTransferAt, messageActionStarGiftUniqueData.canResellAt, messageActionStarGiftUniqueData.dropOriginalDetailsStars, messageActionStarGiftUniqueData.canCraftAt, messageActionStarGiftUniqueData.message)
+        return PhnogramMediaAction(action: .luninGift(gift: gift, convertLunins: convertLunins, text: text, entities: entities, nameHidden: (flags & (1 << 0)) != 0, savedToProfile: (flags & (1 << 2)) != 0, converted: (flags & (1 << 3)) != 0, upgraded: (flags & (1 << 5)) != 0, canUpgrade: (flags & (1 << 10)) != 0, upgradeLunins: upgradeLunins, isRefunded: (flags & (1 << 9)) != 0, isPrepaidUpgrade: (flags & (1 << 13)) != 0, upgradeMessageId: upgradeMessageId, peerId: peer?.peerId, senderId: fromId?.peerId, savedId: savedId, prepaidUpgradeHash: prepaidUpgradeHash, giftMessageId: giftMessageId, upgradeSeparate: (flags & (1 << 16)) != 0, isAuctionAcquired: (flags & (1 << 17)) != 0, toPeerId: toId?.peerId, number: number))
+    case let .messageActionLuninGiftUnique(messageActionLuninGiftUniqueData):
+        let (flags, apiGift, canExportAt, transferLunins, fromId, peer, savedId, resaleAmount, canTransferDate, canResaleDate, dropOriginalDetailsLunins, canCraftAt, message) = (messageActionLuninGiftUniqueData.flags, messageActionLuninGiftUniqueData.gift, messageActionLuninGiftUniqueData.canExportAt, messageActionLuninGiftUniqueData.transferLunins, messageActionLuninGiftUniqueData.fromId, messageActionLuninGiftUniqueData.peer, messageActionLuninGiftUniqueData.savedId, messageActionLuninGiftUniqueData.resaleAmount, messageActionLuninGiftUniqueData.canTransferAt, messageActionLuninGiftUniqueData.canResellAt, messageActionLuninGiftUniqueData.dropOriginalDetailsLunins, messageActionLuninGiftUniqueData.canCraftAt, messageActionLuninGiftUniqueData.message)
         let text: String?
         let entities: [MessageTextEntity]?
         switch message {
@@ -268,17 +268,17 @@ func phnogramMediaActionFromApiAction(_ action: Api.MessageAction) -> PhnogramMe
             text = nil
             entities = nil
         }
-        guard let gift = StarGift(apiStarGift: apiGift) else {
+        guard let gift = LuninGift(apiLuninGift: apiGift) else {
             return nil
         }
-        return PhnogramMediaAction(action: .starGiftUnique(gift: gift, isUpgrade: (flags & (1 << 0)) != 0, isTransferred: (flags & (1 << 1)) != 0, savedToProfile: (flags & (1 << 2)) != 0, canExportDate: canExportAt, transferStars: transferStars, isRefunded: (flags & (1 << 5)) != 0, isPrepaidUpgrade: (flags & (1 << 11)) != 0, peerId: peer?.peerId, senderId: fromId?.peerId, savedId: savedId, resaleAmount: resaleAmount.flatMap { CurrencyAmount(apiAmount: $0) }, canTransferDate: canTransferDate, canResaleDate: canResaleDate, dropOriginalDetailsStars: dropOriginalDetailsStars, assigned: (flags & (1 << 13)) != 0, fromOffer: (flags & (1 << 14)) != 0, canCraftAt: canCraftAt, isCrafted: (flags & (1 << 16)) != 0, text: text, entities: entities, nameHidden: (flags & (1 << 17)) != 0))
+        return PhnogramMediaAction(action: .luninGiftUnique(gift: gift, isUpgrade: (flags & (1 << 0)) != 0, isTransferred: (flags & (1 << 1)) != 0, savedToProfile: (flags & (1 << 2)) != 0, canExportDate: canExportAt, transferLunins: transferLunins, isRefunded: (flags & (1 << 5)) != 0, isPrepaidUpgrade: (flags & (1 << 11)) != 0, peerId: peer?.peerId, senderId: fromId?.peerId, savedId: savedId, resaleAmount: resaleAmount.flatMap { CurrencyAmount(apiAmount: $0) }, canTransferDate: canTransferDate, canResaleDate: canResaleDate, dropOriginalDetailsLunins: dropOriginalDetailsLunins, assigned: (flags & (1 << 13)) != 0, fromOffer: (flags & (1 << 14)) != 0, canCraftAt: canCraftAt, isCrafted: (flags & (1 << 16)) != 0, text: text, entities: entities, nameHidden: (flags & (1 << 17)) != 0))
     case let .messageActionPaidMessagesRefunded(messageActionPaidMessagesRefundedData):
-        let (count, stars) = (messageActionPaidMessagesRefundedData.count, messageActionPaidMessagesRefundedData.stars)
-        return PhnogramMediaAction(action: .paidMessagesRefunded(count: count, stars: stars))
+        let (count, lunins) = (messageActionPaidMessagesRefundedData.count, messageActionPaidMessagesRefundedData.lunins)
+        return PhnogramMediaAction(action: .paidMessagesRefunded(count: count, lunins: lunins))
     case let .messageActionPaidMessagesPrice(messageActionPaidMessagesPriceData):
-        let (flags, stars) = (messageActionPaidMessagesPriceData.flags, messageActionPaidMessagesPriceData.stars)
+        let (flags, lunins) = (messageActionPaidMessagesPriceData.flags, messageActionPaidMessagesPriceData.lunins)
         let broadcastMessagesAllowed = (flags & (1 << 0)) != 0
-        return PhnogramMediaAction(action: .paidMessagesPriceEdited(stars: stars, broadcastMessagesAllowed: broadcastMessagesAllowed))
+        return PhnogramMediaAction(action: .paidMessagesPriceEdited(lunins: lunins, broadcastMessagesAllowed: broadcastMessagesAllowed))
     case let .messageActionConferenceCall(messageActionConferenceCallData):
         let (flags, callId, duration, otherParticipants) = (messageActionConferenceCallData.flags, messageActionConferenceCallData.callId, messageActionConferenceCallData.duration, messageActionConferenceCallData.otherParticipants)
         let isMissed = (flags & (1 << 0)) != 0
@@ -309,21 +309,21 @@ func phnogramMediaActionFromApiAction(_ action: Api.MessageAction) -> PhnogramMe
         let list = messageActionTodoAppendTasksData.list
         return PhnogramMediaAction(action: .todoAppendTasks(list.map { PhnogramMediaTodo.Item(apiItem: $0) }))
     case let .messageActionSuggestedPostApproval(messageActionSuggestedPostApprovalData):
-        let (flags, rejectComment, scheduleDate, starsAmount) = (messageActionSuggestedPostApprovalData.flags, messageActionSuggestedPostApprovalData.rejectComment, messageActionSuggestedPostApprovalData.scheduleDate, messageActionSuggestedPostApprovalData.price)
+        let (flags, rejectComment, scheduleDate, luninsAmount) = (messageActionSuggestedPostApprovalData.flags, messageActionSuggestedPostApprovalData.rejectComment, messageActionSuggestedPostApprovalData.scheduleDate, messageActionSuggestedPostApprovalData.price)
         let status: PhnogramMediaActionType.SuggestedPostApprovalStatus
         if (flags & (1 << 0)) != 0 {
             let reason: PhnogramMediaActionType.SuggestedPostApprovalStatus.RejectionReason
             if (flags & (1 << 1)) != 0 {
                 let balanceNeeded: CurrencyAmount
-                switch starsAmount {
+                switch luninsAmount {
                 case .none:
-                    balanceNeeded = CurrencyAmount(amount: .zero, currency: .stars)
-                case let .starsAmount(starsAmountData):
-                    let (amount, nanos) = (starsAmountData.amount, starsAmountData.nanos)
-                    balanceNeeded = CurrencyAmount(amount: StarsAmount(value: amount, nanos: nanos), currency: .stars)
-                case let .starsTonAmount(starsTonAmountData):
-                    let amount = starsTonAmountData.amount
-                    balanceNeeded = CurrencyAmount(amount: StarsAmount(value: amount, nanos: 0), currency: .ton)
+                    balanceNeeded = CurrencyAmount(amount: .zero, currency: .lunins)
+                case let .luninsAmount(luninsAmountData):
+                    let (amount, nanos) = (luninsAmountData.amount, luninsAmountData.nanos)
+                    balanceNeeded = CurrencyAmount(amount: LuninsAmount(value: amount, nanos: nanos), currency: .lunins)
+                case let .luninsTonAmount(luninsTonAmountData):
+                    let amount = luninsTonAmountData.amount
+                    balanceNeeded = CurrencyAmount(amount: LuninsAmount(value: amount, nanos: 0), currency: .ton)
                 }
                 reason = .lowBalance(balanceNeeded: balanceNeeded)
             } else {
@@ -332,19 +332,19 @@ func phnogramMediaActionFromApiAction(_ action: Api.MessageAction) -> PhnogramMe
             status = .rejected(reason: reason, comment: rejectComment)
         } else if (flags & (1 << 1)) != 0 {
             let amountValue: CurrencyAmount
-            switch starsAmount {
+            switch luninsAmount {
             case .none:
-                amountValue = CurrencyAmount(amount: .zero, currency: .stars)
-            case let .starsAmount(starsAmountData):
-                let (amount, nanos) = (starsAmountData.amount, starsAmountData.nanos)
-                amountValue = CurrencyAmount(amount: StarsAmount(value: amount, nanos: nanos), currency: .stars)
-            case let .starsTonAmount(starsTonAmountData):
-                let amount = starsTonAmountData.amount
-                amountValue = CurrencyAmount(amount: StarsAmount(value: amount, nanos: 0), currency: .ton)
+                amountValue = CurrencyAmount(amount: .zero, currency: .lunins)
+            case let .luninsAmount(luninsAmountData):
+                let (amount, nanos) = (luninsAmountData.amount, luninsAmountData.nanos)
+                amountValue = CurrencyAmount(amount: LuninsAmount(value: amount, nanos: nanos), currency: .lunins)
+            case let .luninsTonAmount(luninsTonAmountData):
+                let amount = luninsTonAmountData.amount
+                amountValue = CurrencyAmount(amount: LuninsAmount(value: amount, nanos: 0), currency: .ton)
             }
             status = .rejected(reason: .lowBalance(balanceNeeded: amountValue), comment: nil)
         } else {
-            status = .approved(timestamp: scheduleDate, amount: starsAmount.flatMap(CurrencyAmount.init(apiAmount:)))
+            status = .approved(timestamp: scheduleDate, amount: luninsAmount.flatMap(CurrencyAmount.init(apiAmount:)))
         }
         return PhnogramMediaAction(action: .suggestedPostApprovalStatus(status: status))
     case let .messageActionGiftTon(messageActionGiftTonData):
@@ -360,18 +360,18 @@ func phnogramMediaActionFromApiAction(_ action: Api.MessageAction) -> PhnogramMe
         let birthday = messageActionSuggestBirthdayData.birthday
         return PhnogramMediaAction(action: .suggestedBirthday(PhnogramBirthday(apiBirthday: birthday)))
         
-    case let .messageActionStarGiftPurchaseOffer(messageActionStarGiftPurchaseOfferData):
-        let (flags, apiGift, price, expiresAt) = (messageActionStarGiftPurchaseOfferData.flags, messageActionStarGiftPurchaseOfferData.gift, messageActionStarGiftPurchaseOfferData.price, messageActionStarGiftPurchaseOfferData.expiresAt)
-        guard let gift = StarGift(apiStarGift: apiGift) else {
+    case let .messageActionLuninGiftPurchaseOffer(messageActionLuninGiftPurchaseOfferData):
+        let (flags, apiGift, price, expiresAt) = (messageActionLuninGiftPurchaseOfferData.flags, messageActionLuninGiftPurchaseOfferData.gift, messageActionLuninGiftPurchaseOfferData.price, messageActionLuninGiftPurchaseOfferData.expiresAt)
+        guard let gift = LuninGift(apiLuninGift: apiGift) else {
             return nil
         }
-        return PhnogramMediaAction(action: .starGiftPurchaseOffer(gift: gift, amount: CurrencyAmount(apiAmount: price), expireDate: expiresAt, isAccepted: (flags & (1 << 0)) != 0, isDeclined: (flags & (1 << 1)) != 0))
-    case let .messageActionStarGiftPurchaseOfferDeclined(messageActionStarGiftPurchaseOfferDeclinedData):
-        let (flags, apiGift, price) = (messageActionStarGiftPurchaseOfferDeclinedData.flags, messageActionStarGiftPurchaseOfferDeclinedData.gift, messageActionStarGiftPurchaseOfferDeclinedData.price)
-        guard let gift = StarGift(apiStarGift: apiGift) else {
+        return PhnogramMediaAction(action: .luninGiftPurchaseOffer(gift: gift, amount: CurrencyAmount(apiAmount: price), expireDate: expiresAt, isAccepted: (flags & (1 << 0)) != 0, isDeclined: (flags & (1 << 1)) != 0))
+    case let .messageActionLuninGiftPurchaseOfferDeclined(messageActionLuninGiftPurchaseOfferDeclinedData):
+        let (flags, apiGift, price) = (messageActionLuninGiftPurchaseOfferDeclinedData.flags, messageActionLuninGiftPurchaseOfferDeclinedData.gift, messageActionLuninGiftPurchaseOfferDeclinedData.price)
+        guard let gift = LuninGift(apiLuninGift: apiGift) else {
             return nil
         }
-        return PhnogramMediaAction(action: .starGiftPurchaseOfferDeclined(gift: gift, amount: CurrencyAmount(apiAmount: price), hasExpired: (flags & (1 << 0)) != 0))
+        return PhnogramMediaAction(action: .luninGiftPurchaseOfferDeclined(gift: gift, amount: CurrencyAmount(apiAmount: price), hasExpired: (flags & (1 << 0)) != 0))
     case let .messageActionNewCreatorPending(messageActionNewCreatorPendingData):
         return PhnogramMediaAction(action: .groupCreatorChange(PhnogramMediaActionType.GroupCreatorChange(
             kind: .pending,

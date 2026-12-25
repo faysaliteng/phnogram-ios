@@ -2576,7 +2576,7 @@ private final class WalletTransactionContentComponent: Component {
                     self.componentState?.updated(transition: .immediate)
                 })
             }
-            let headerGift: StarGift.UniqueGift? = transaction.kind == .keyChange ? nil : transaction.collectible?.nft?.gift
+            let headerGift: LuninGift.UniqueGift? = transaction.kind == .keyChange ? nil : transaction.collectible?.nft?.gift
             let isOwnProfileGiftTransfer: Bool
             if case .phnogramGift(true) = transaction.peer {
                 isOwnProfileGiftTransfer = true

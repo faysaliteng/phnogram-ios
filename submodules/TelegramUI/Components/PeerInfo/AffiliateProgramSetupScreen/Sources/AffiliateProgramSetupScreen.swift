@@ -138,17 +138,17 @@ final class AffiliateProgramSetupScreenComponent: Component {
         private var isApplying: Bool = false
         private var applyDisposable: Disposable?
         
-        private var currentProgram: PhnogramStarRefProgram?
+        private var currentProgram: PhnogramLuninRefProgram?
         private var programEndTimer: Foundation.Timer?
         
-        private var connectedStarBots: EngineConnectedStarRefBotsContext?
-        private var connectedStarBotsState: EngineConnectedStarRefBotsContext.State?
-        private var connectedStarBotsStateDisposable: Disposable?
+        private var connectedLuninBots: EngineConnectedLuninRefBotsContext?
+        private var connectedLuninBotsState: EngineConnectedLuninRefBotsContext.State?
+        private var connectedLuninBotsStateDisposable: Disposable?
         private var expectedManualRemoveConnectedBotUrl: String?
         
-        private var suggestedStarBots: EngineSuggestedStarRefBotsContext?
-        private var suggestedStarBotsState: EngineSuggestedStarRefBotsContext.State?
-        private var suggestedStarBotsStateDisposable: Disposable?
+        private var suggestedLuninBots: EngineSuggestedLuninRefBotsContext?
+        private var suggestedLuninBotsState: EngineSuggestedLuninRefBotsContext.State?
+        private var suggestedLuninBotsStateDisposable: Disposable?
         
         private var isSuggestedSortModeUpdating: Bool = false
         
@@ -181,8 +181,8 @@ final class AffiliateProgramSetupScreenComponent: Component {
         deinit {
             self.applyDisposable?.dispose()
             self.programEndTimer?.invalidate()
-            self.connectedStarBotsStateDisposable?.dispose()
-            self.suggestedStarBotsStateDisposable?.dispose()
+            self.connectedLuninBotsStateDisposable?.dispose()
+            self.suggestedLuninBotsStateDisposable?.dispose()
         }
 
         func scrollToTop() {
@@ -300,7 +300,7 @@ final class AffiliateProgramSetupScreenComponent: Component {
             }
             
             self.isApplying = true
-            self.applyDisposable = (component.context.engine.peers.updateStarRefProgram(
+            self.applyDisposable = (component.context.engine.peers.updateLuninRefProgram(
                 id: component.initialContent.peerId,
                 program: (commissionPermille: programPermille, durationMonths: programDuration)
             )
@@ -328,7 +328,7 @@ final class AffiliateProgramSetupScreenComponent: Component {
             }
             
             self.isApplying = true
-            self.applyDisposable = (component.context.engine.peers.updateStarRefProgram(
+            self.applyDisposable = (component.context.engine.peers.updateLuninRefProgram(
                 id: component.initialContent.peerId,
                 program: nil
             )
@@ -384,24 +384,24 @@ final class AffiliateProgramSetupScreenComponent: Component {
             
             if self.scrollView.bounds.maxY >= self.scrollView.contentSize.height - 100.0 {
                 var shouldLoadMoreConnected = false
-                if let connectedStarBotsState = self.connectedStarBotsState, connectedStarBotsState.isLoaded, connectedStarBotsState.nextOffset != nil {
+                if let connectedLuninBotsState = self.connectedLuninBotsState, connectedLuninBotsState.isLoaded, connectedLuninBotsState.nextOffset != nil {
                     shouldLoadMoreConnected = true
                 }
                 
                 var shouldLoadMoreSuggested = false
-                if let suggestedStarBotsState = self.suggestedStarBotsState, suggestedStarBotsState.isLoaded, suggestedStarBotsState.nextOffset != nil {
+                if let suggestedLuninBotsState = self.suggestedLuninBotsState, suggestedLuninBotsState.isLoaded, suggestedLuninBotsState.nextOffset != nil {
                     shouldLoadMoreSuggested = true
                 }
                 
                 if shouldLoadMoreConnected {
-                    self.connectedStarBots?.loadMore()
+                    self.connectedLuninBots?.loadMore()
                 } else if shouldLoadMoreSuggested {
-                    self.suggestedStarBots?.loadMore()
+                    self.suggestedLuninBots?.loadMore()
                 }
             }
         }
         
-        private func openConnectedBot(bot: EngineConnectedStarRefBotsContext.Item) {
+        private func openConnectedBot(bot: EngineConnectedLuninRefBotsContext.Item) {
             guard let component = self.component else {
                 return
             }
@@ -439,28 +439,28 @@ final class AffiliateProgramSetupScreenComponent: Component {
             })
         }
         
-        private func leaveProgram(bot: EngineConnectedStarRefBotsContext.Item) {
+        private func leaveProgram(bot: EngineConnectedLuninRefBotsContext.Item) {
             self.expectedManualRemoveConnectedBotUrl = bot.url
-            self.connectedStarBots?.remove(url: bot.url)
+            self.connectedLuninBots?.remove(url: bot.url)
         }
         
         private func openSortModeMenu(sourceView: UIView) {
             guard let component = self.component, let environment = self.environment, let controller = environment.controller() else {
                 return
             }
-            guard let suggestedStarBots = self.suggestedStarBots else {
+            guard let suggestedLuninBots = self.suggestedLuninBots else {
                 return
             }
             
             var items: [ContextMenuItem] = []
             
-            let availableModes: [(EngineSuggestedStarRefBotsContext.SortMode, String)] = [
+            let availableModes: [(EngineSuggestedLuninRefBotsContext.SortMode, String)] = [
                 (.profitability, environment.strings.AffiliateProgram_SortSelectorProfitability),
                 (.revenue, environment.strings.AffiliateProgram_SortSelectorRevenue),
                 (.date, environment.strings.AffiliateProgram_SortSelectorDate)
             ]
             for (mode, title) in availableModes {
-                let isSelected = mode == suggestedStarBots.sortMode
+                let isSelected = mode == suggestedLuninBots.sortMode
                 items.append(.action(ContextMenuActionItem(text: title, icon: { theme in
                     if isSelected {
                         return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Check"), color: theme.actionSheet.primaryTextColor)
@@ -473,20 +473,20 @@ final class AffiliateProgramSetupScreenComponent: Component {
                     guard let self else {
                         return
                     }
-                    if self.suggestedStarBots?.sortMode != mode {
+                    if self.suggestedLuninBots?.sortMode != mode {
                         self.isSuggestedSortModeUpdating = true
                         self.state?.updated(transition: .immediate)
                         
-                        let suggestedStarBots = component.context.engine.peers.suggestedStarRefBots(id: component.initialContent.peerId, sortMode: mode)
-                        self.suggestedStarBots = suggestedStarBots
-                        self.suggestedStarBotsStateDisposable?.dispose()
-                        self.suggestedStarBotsStateDisposable = (suggestedStarBots.state
+                        let suggestedLuninBots = component.context.engine.peers.suggestedLuninRefBots(id: component.initialContent.peerId, sortMode: mode)
+                        self.suggestedLuninBots = suggestedLuninBots
+                        self.suggestedLuninBotsStateDisposable?.dispose()
+                        self.suggestedLuninBotsStateDisposable = (suggestedLuninBots.state
                         |> deliverOnMainQueue).startStrict(next: { [weak self] state in
                             guard let self else {
                                 return
                             }
                             self.isSuggestedSortModeUpdating = false
-                            self.suggestedStarBotsState = state
+                            self.suggestedLuninBotsState = state
                             self.state?.updated(transition: .immediate)
                         })
                     }
@@ -607,9 +607,9 @@ final class AffiliateProgramSetupScreenComponent: Component {
                         self.durationMinValue = 0
                     }
                 case .connectedPrograms:
-                    let connectedStarBots = component.context.engine.peers.connectedStarRefBots(id: component.initialContent.peerId)
-                    self.connectedStarBots = connectedStarBots
-                    self.connectedStarBotsStateDisposable = (connectedStarBots.state
+                    let connectedLuninBots = component.context.engine.peers.connectedLuninRefBots(id: component.initialContent.peerId)
+                    self.connectedLuninBots = connectedLuninBots
+                    self.connectedLuninBotsStateDisposable = (connectedLuninBots.state
                     |> deliverOnMainQueue).startStrict(next: { [weak self] state in
                         guard let self else {
                             return
@@ -618,24 +618,24 @@ final class AffiliateProgramSetupScreenComponent: Component {
                         if let expectedManualRemoveConnectedBotUrl = self.expectedManualRemoveConnectedBotUrl {
                             self.expectedManualRemoveConnectedBotUrl = nil
                             
-                            if let currentState = self.connectedStarBotsState {
+                            if let currentState = self.connectedLuninBotsState {
                                 if currentState.items.count == state.items.count + 1 && currentState.items.contains(where: { $0.url == expectedManualRemoveConnectedBotUrl }) && !state.items.contains(where: { $0.url == expectedManualRemoveConnectedBotUrl }) {
                                     transition = .easeInOut(duration: 0.25)
                                 }
                             }
                         }
-                        self.connectedStarBotsState = state
+                        self.connectedLuninBotsState = state
                         self.state?.updated(transition: transition)
                     })
                     
-                    let suggestedStarBots = component.context.engine.peers.suggestedStarRefBots(id: component.initialContent.peerId, sortMode: .profitability)
-                    self.suggestedStarBots = suggestedStarBots
-                    self.suggestedStarBotsStateDisposable = (suggestedStarBots.state
+                    let suggestedLuninBots = component.context.engine.peers.suggestedLuninRefBots(id: component.initialContent.peerId, sortMode: .profitability)
+                    self.suggestedLuninBots = suggestedLuninBots
+                    self.suggestedLuninBotsStateDisposable = (suggestedLuninBots.state
                     |> deliverOnMainQueue).startStrict(next: { [weak self] state in
                         guard let self else {
                             return
                         }
-                        self.suggestedStarBotsState = state
+                        self.suggestedLuninBotsState = state
                         self.state?.updated(transition: .immediate)
                     })
                 }
@@ -1254,12 +1254,12 @@ final class AffiliateProgramSetupScreenComponent: Component {
                 
                 contentHeight += bottomPanelFrame.height
             case .connectedPrograms:
-                if let connectedStarBotsState = self.connectedStarBotsState, connectedStarBotsState.isLoaded, let suggestedStarBots = self.suggestedStarBots, let suggestedStarBotsState = self.suggestedStarBotsState, suggestedStarBotsState.isLoaded {
-                    let suggestedStarBotListItems = suggestedStarBotsState.items.filter({ item in !connectedStarBotsState.items.contains(where: { $0.peer.id == item.peer.id }) })
+                if let connectedLuninBotsState = self.connectedLuninBotsState, connectedLuninBotsState.isLoaded, let suggestedLuninBots = self.suggestedLuninBots, let suggestedLuninBotsState = self.suggestedLuninBotsState, suggestedLuninBotsState.isLoaded {
+                    let suggestedLuninBotListItems = suggestedLuninBotsState.items.filter({ item in !connectedLuninBotsState.items.contains(where: { $0.peer.id == item.peer.id }) })
                     
                     do {
                         var activeSectionItems: [AnyComponentWithIdentity<Empty>] = []
-                        for item in connectedStarBotsState.items {
+                        for item in connectedLuninBotsState.items {
                             let durationTitle: String
                             if let durationMonths = item.durationMonths {
                                 durationTitle = timeIntervalString(strings: environment.strings, value: durationMonths * (30 * 24 * 60 * 60))
@@ -1431,16 +1431,16 @@ final class AffiliateProgramSetupScreenComponent: Component {
                                 self.scrollView.addSubview(activeProgramsSectionView)
                             }
                             transition.setFrame(view: activeProgramsSectionView, frame: activeProgramsSectionFrame)
-                            transition.setAlpha(view: activeProgramsSectionView, alpha: connectedStarBotsState.items.isEmpty ? 0.0 : 1.0)
+                            transition.setAlpha(view: activeProgramsSectionView, alpha: connectedLuninBotsState.items.isEmpty ? 0.0 : 1.0)
                         }
-                        if !connectedStarBotsState.items.isEmpty {
+                        if !connectedLuninBotsState.items.isEmpty {
                             contentHeight += activeProgramsSectionSize.height
                             contentHeight += sectionSpacing
                         }
                     }
                     do {
                         var suggestedSectionItems: [AnyComponentWithIdentity<Empty>] = []
-                        if suggestedStarBotListItems.isEmpty {
+                        if suggestedLuninBotListItems.isEmpty {
                             suggestedSectionItems.append(AnyComponentWithIdentity(id: "empty", component: AnyComponent(ZStack([
                                 AnyComponentWithIdentity(id: 0, component: AnyComponent(Rectangle(color: .clear, width: nil, height: 100.0))),
                                 AnyComponentWithIdentity(id: 1, component: AnyComponent(MultilineTextComponent(
@@ -1451,7 +1451,7 @@ final class AffiliateProgramSetupScreenComponent: Component {
                                 )))
                             ]))))
                         }
-                        for item in suggestedStarBotListItems {
+                        for item in suggestedLuninBotListItems {
                             let commissionTitle = "\(formatPermille(item.program.commissionPermille))%"
                             let durationTitle: String
                             if let durationMonths = item.program.durationMonths {
@@ -1520,7 +1520,7 @@ final class AffiliateProgramSetupScreenComponent: Component {
                                                         return
                                                     }
                                                     
-                                                    let _ = (component.context.engine.peers.connectStarRefBot(id: component.initialContent.peerId, botId: peer.id)
+                                                    let _ = (component.context.engine.peers.connectLuninRefBot(id: component.initialContent.peerId, botId: peer.id)
                                                     |> deliverOnMainQueue).startStandalone(next: { [weak self] result in
                                                         guard let self else {
                                                             return
@@ -1546,11 +1546,11 @@ final class AffiliateProgramSetupScreenComponent: Component {
                             )),
                             maximumNumberOfLines: 0
                         ))))
-                        if suggestedStarBotListItems.count > 1 {
+                        if suggestedLuninBotListItems.count > 1 {
                             suggestedHeaderItems.append(AnyComponentWithIdentity(id: 1, component: AnyComponent(BotSectionSortButtonComponent(
                                 theme: environment.theme,
                                 strings: environment.strings,
-                                sortMode: suggestedStarBots.sortMode,
+                                sortMode: suggestedLuninBots.sortMode,
                                 action: { [weak self] sourceView in
                                     guard let self else {
                                         return
@@ -1581,12 +1581,12 @@ final class AffiliateProgramSetupScreenComponent: Component {
                             }
                             transition.setFrame(view: suggestedProgramsSectionView, frame: suggestedProgramsSectionFrame)
                             
-                            suggestedProgramsSectionView.isHidden = connectedStarBotsState.nextOffset != nil
+                            suggestedProgramsSectionView.isHidden = connectedLuninBotsState.nextOffset != nil
                             
                             suggestedProgramsSectionView.contentViewImpl.alpha = self.isSuggestedSortModeUpdating ? 0.6 : 1.0
                             suggestedProgramsSectionView.contentViewImpl.isUserInteractionEnabled = !self.isSuggestedSortModeUpdating
                         }
-                        if connectedStarBotsState.nextOffset == nil {
+                        if connectedLuninBotsState.nextOffset == nil {
                             contentHeight += suggestedProgramsSectionSize.height
                             contentHeight += sectionSpacing
                         }
@@ -1626,9 +1626,9 @@ final class AffiliateProgramSetupScreenComponent: Component {
 public class AffiliateProgramSetupScreen: ViewControllerComponentContainer {
     enum Mode {
         final class EditProgram {
-            let currentRefProgram: PhnogramStarRefProgram?
+            let currentRefProgram: PhnogramLuninRefProgram?
             
-            init(currentRefProgram: PhnogramStarRefProgram?) {
+            init(currentRefProgram: PhnogramLuninRefProgram?) {
                 self.currentRefProgram = currentRefProgram
             }
         }
@@ -1715,13 +1715,13 @@ public class AffiliateProgramSetupScreen: ViewControllerComponentContainer {
         switch mode {
         case .editProgram:
             return context.engine.data.get(
-                PhnogramEngine.EngineData.Item.Peer.StarRefProgram(id: peerId)
+                PhnogramEngine.EngineData.Item.Peer.LuninRefProgram(id: peerId)
             )
-            |> map { starRefProgram in
+            |> map { luninRefProgram in
                 return Content(
                     peerId: peerId,
                     mode: .editProgram(Mode.EditProgram(
-                        currentRefProgram: starRefProgram
+                        currentRefProgram: luninRefProgram
                     ))
                 )
             }

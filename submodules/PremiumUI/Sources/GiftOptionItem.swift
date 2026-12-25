@@ -19,7 +19,7 @@ public final class GiftOptionItem: ListViewItem, ItemListItem {
             case red
             case violet
             case premium
-            case stars
+            case lunins
         }
         
         case peer(EnginePeer)
@@ -64,11 +64,11 @@ public final class GiftOptionItem: ListViewItem, ItemListItem {
     let label: Label?
     let badge: String?
     let isSelected: Bool?
-    let stars: Int64?
+    let lunins: Int64?
     public let sectionId: ItemListSectionId
     let action: (() -> Void)?
     
-    public init(presentationData: ItemListPresentationData, systemStyle: ItemListSystemStyle = .legacy, context: AccountContext, icon: Icon? = nil, title: String, titleFont: Font = .regular, titleBadge: String? = nil, subtitle: String?, subtitleFont: SubtitleFont = .regular, subtitleActive: Bool = false, label: Label? = nil, badge: String? = nil, isSelected: Bool? = nil, stars: Int64? = nil, sectionId: ItemListSectionId, action: (() -> Void)?) {
+    public init(presentationData: ItemListPresentationData, systemStyle: ItemListSystemStyle = .legacy, context: AccountContext, icon: Icon? = nil, title: String, titleFont: Font = .regular, titleBadge: String? = nil, subtitle: String?, subtitleFont: SubtitleFont = .regular, subtitleActive: Bool = false, label: Label? = nil, badge: String? = nil, isSelected: Bool? = nil, lunins: Int64? = nil, sectionId: ItemListSectionId, action: (() -> Void)?) {
         self.presentationData = presentationData
         self.systemStyle = systemStyle
         self.icon = icon
@@ -82,7 +82,7 @@ public final class GiftOptionItem: ListViewItem, ItemListItem {
         self.label = label
         self.badge = badge
         self.isSelected = isSelected
-        self.stars = stars
+        self.lunins = lunins
         self.sectionId = sectionId
         self.action = action
     }
@@ -153,7 +153,7 @@ class GiftOptionItemNode: ItemListRevealOptionsItemNode {
     private let titleBadge = ComponentView<Empty>()
     private let statusNode: TextNode
     private var statusArrowNode: ASImageNode?
-    private var starsIconNode: ASImageNode?
+    private var luninsIconNode: ASImageNode?
     
     private var labelBackgroundNode: ASImageNode?
     private let labelNode: TextNode
@@ -412,7 +412,7 @@ class GiftOptionItemNode: ItemListRevealOptionsItemNode {
                                     UIColor(rgb: 0xb56eec)
                                 ]
                                 diagonal = true
-                            case .stars:
+                            case .lunins:
                                 colors = [UIColor(rgb: 0xdd6f12), UIColor(rgb: 0xfec80f)]
                                 diagonal = true
                             }
@@ -458,21 +458,21 @@ class GiftOptionItemNode: ItemListRevealOptionsItemNode {
                     }
                     
                     var titleOffset: CGFloat = 0.0
-                    if let stars = item.stars {
-                        let starsIconNode: ASImageNode
-                        if let current = strongSelf.starsIconNode {
-                            starsIconNode = current
+                    if let lunins = item.lunins {
+                        let luninsIconNode: ASImageNode
+                        if let current = strongSelf.luninsIconNode {
+                            luninsIconNode = current
                         } else {
-                            starsIconNode = ASImageNode()
-                            starsIconNode.displaysAsynchronously = false
-                            strongSelf.addSubnode(starsIconNode)
-                            strongSelf.starsIconNode = starsIconNode
+                            luninsIconNode = ASImageNode()
+                            luninsIconNode.displaysAsynchronously = false
+                            strongSelf.addSubnode(luninsIconNode)
+                            strongSelf.luninsIconNode = luninsIconNode
                             
-                            starsIconNode.image = generateStarsIcon(amount: stars)
+                            luninsIconNode.image = generateLuninsIcon(amount: lunins)
                         }
                         
-                        if let icon = starsIconNode.image {
-                            starsIconNode.frame = CGRect(origin: CGPoint(x: leftInset + editingOffset + avatarInset, y: 10.0), size: icon.size)
+                        if let icon = luninsIconNode.image {
+                            luninsIconNode.frame = CGRect(origin: CGPoint(x: leftInset + editingOffset + avatarInset, y: 10.0), size: icon.size)
                             titleOffset += icon.size.width + 3.0
                         }
                     }
@@ -718,8 +718,8 @@ class GiftOptionItemNode: ItemListRevealOptionsItemNode {
     }
 }
 
-private func generateStarsIcon(amount: Int64) -> UIImage {
-    let stars: [Int64: Int] = [
+private func generateLuninsIcon(amount: Int64) -> UIImage {
+    let lunins: [Int64: Int] = [
         15: 1,
         75: 2,
         250: 3,
@@ -740,7 +740,7 @@ private func generateStarsIcon(amount: Int64) -> UIImage {
         25000: 7,
         35000: 7
     ]
-    let count = stars[amount] ?? 1
+    let count = lunins[amount] ?? 1
     
     let image = generateGradientTintedImage(
         image: UIImage(bundleImageName: "Peer Info/PremiumIcon"),
@@ -779,7 +779,7 @@ private func generateStarsIcon(amount: Int64) -> UIImage {
         
         var originX = floorToScreenPixels((size.width - totalWidth) / 2.0)
         
-        let mainImage = UIImage(bundleImageName: "Premium/Stars/StarLarge")
+        let mainImage = UIImage(bundleImageName: "Premium/Lunins/LuninLarge")
         if let cgImage = mainImage?.cgImage, let partCGImage = partImage.cgImage {
             context.draw(cgImage, in: CGRect(origin: CGPoint(x: originX, y: 0.0), size: imageSize).insetBy(dx: -1.5, dy: -1.5), byTiling: false)
             originX += spacing + UIScreenPixel

@@ -755,9 +755,9 @@ public extension Message {
         return nil
     }
     
-    var paidStarsAttribute: PaidStarsMessageAttribute? {
+    var paidLuninsAttribute: PaidLuninsMessageAttribute? {
         for attribute in self.attributes {
-            if let attribute = attribute as? PaidStarsMessageAttribute {
+            if let attribute = attribute as? PaidLuninsMessageAttribute {
                 return attribute
             }
         }

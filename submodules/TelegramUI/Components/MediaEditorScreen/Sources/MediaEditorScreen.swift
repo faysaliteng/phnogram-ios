@@ -991,7 +991,7 @@ final class MediaEditorScreenComponent: Component {
                         strings: environment.strings,
                         style: .editor,
                         placeholder: .plain(environment.strings.Story_Editor_InputPlaceholderAddCaption),
-                        sendPaidMessageStars: nil,
+                        sendPaidMessageLunins: nil,
                         maxLength: Int(component.context.userLimits.maxStoryCaptionLength),
                         queryTypes: [.mention, .hashtag],
                         alwaysDarkWhenHasText: false,
@@ -3601,7 +3601,7 @@ public final class MediaEditorScreenImpl: ViewController, MediaEditorScreen, UID
                     }
                 } else if case let .gift(gift) = subject {
                     isGift = true
-                    let media: [EngineMedia] = [.action(PhnogramMediaAction(action: .starGiftUnique(gift: .unique(gift), isUpgrade: false, isTransferred: false, savedToProfile: false, canExportDate: nil, transferStars: nil, isRefunded: false, isPrepaidUpgrade: false, peerId: nil, senderId: nil, savedId: nil, resaleAmount: nil, canTransferDate: nil, canResaleDate: nil, dropOriginalDetailsStars: nil, assigned: false, fromOffer: false, canCraftAt: nil, isCrafted: false, text: nil, entities: nil, nameHidden: false)))]
+                    let media: [EngineMedia] = [.action(PhnogramMediaAction(action: .luninGiftUnique(gift: .unique(gift), isUpgrade: false, isTransferred: false, savedToProfile: false, canExportDate: nil, transferLunins: nil, isRefunded: false, isPrepaidUpgrade: false, peerId: nil, senderId: nil, savedId: nil, resaleAmount: nil, canTransferDate: nil, canResaleDate: nil, dropOriginalDetailsLunins: nil, assigned: false, fromOffer: false, canCraftAt: nil, isCrafted: false, text: nil, entities: nil, nameHidden: false)))]
                     let message = EngineMessage(stableId: 0, stableVersion: 0, id: EngineMessage.Id(peerId: self.context.account.peerId, namespace: Namespaces.Message.Cloud, id: -1), globallyUniqueId: nil, groupingKey: nil, groupInfo: nil, threadId: nil, timestamp: 0, flags: [], tags: [], globalTags: [], localTags: [], customTags: [], forwardInfo: nil, author: nil, text: "", attributes: [], media: media, peers: [:], associatedMessages: [:], associatedMessageIds: [], associatedMedia: [:], associatedThreadInfo: nil, associatedStories: [:])
                     messages = .single([message])
                 } else {
@@ -6616,7 +6616,7 @@ public final class MediaEditorScreenImpl: ViewController, MediaEditorScreen, UID
         case asset(PHAsset)
         case draft(MediaEditorDraft, Int64?)
         case message([EngineMessage.Id])
-        case gift(StarGift.UniqueGift)
+        case gift(LuninGift.UniqueGift)
         case sticker(PhnogramMediaFile, [String])
         case multiple([Subject])
         
@@ -9201,7 +9201,7 @@ private func allowedStoryReactions(context: AccountContext) -> Signal<[ReactionI
                     largeApplicationAnimation: nil,
                     isCustom: true
                 ))
-            case .stars:
+            case .lunins:
                 break
             }
         }

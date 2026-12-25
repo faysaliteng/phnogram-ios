@@ -1324,7 +1324,7 @@ final class ShareControllerNode: ViewControllerTracingNode, ASScrollViewDelegate
             |> take(1)
             |> map { views -> ([EnginePeer.Id: EngineRenderedPeer?], [EnginePeer.Id: Int64]) in
                 var result: [EnginePeer.Id: EngineRenderedPeer?] = [:]
-                var requiresStars: [EnginePeer.Id: Int64] = [:]
+                var requiresLunins: [EnginePeer.Id: Int64] = [:]
                 for peerId in peerIds {
                     if let view = views.views[PostboxViewKey.basicPeer(peerId)] as? PeerView, let peer = peerViewMainPeer(view) {
                         var peers: [EnginePeer.Id: EnginePeer] = [peer.id: EnginePeer(peer)]
@@ -1334,16 +1334,16 @@ final class ShareControllerNode: ViewControllerTracingNode, ASScrollViewDelegate
                         result[peerId] = EngineRenderedPeer(peerId: peer.id, peers: peers, associatedMedia: [:])
                         if peer is PhnogramUser, let cachedPeerDataView = views.views[PostboxViewKey.cachedPeerData(peerId: peerId)] as? CachedPeerDataView {
                             if let cachedData = cachedPeerDataView.cachedPeerData as? CachedUserData {
-                                requiresStars[peerId] = cachedData.sendPaidMessageStars?.value
+                                requiresLunins[peerId] = cachedData.sendPaidMessageLunins?.value
                             }
                         } else if let channel = peer as? PhnogramChannel {
-                            requiresStars[peerId] = channel.sendPaidMessageStars?.value
+                            requiresLunins[peerId] = channel.sendPaidMessageLunins?.value
                         }
                     }
                 }
-                return (result, requiresStars)
+                return (result, requiresLunins)
             }
-            |> deliverOnMainQueue).start(next: { [weak self] peers, requiresStars in
+            |> deliverOnMainQueue).start(next: { [weak self] peers, requiresLunins in
                 guard let self else {
                     return
                 }
@@ -1359,7 +1359,7 @@ final class ShareControllerNode: ViewControllerTracingNode, ASScrollViewDelegate
                     return
                 }
 
-                self.presentPaidMessageAlertIfNeeded(peers: mappedPeers, requiresStars: requiresStars, completion: { [weak self] in
+                self.presentPaidMessageAlertIfNeeded(peers: mappedPeers, requiresLunins: requiresLunins, completion: { [weak self] in
                     self?.commitSend(peerId: peerId, showNames: showNames, silently: silently)
                 })
                 
@@ -1369,17 +1369,17 @@ final class ShareControllerNode: ViewControllerTracingNode, ASScrollViewDelegate
         }
     }
     
-    private func presentPaidMessageAlertIfNeeded(peers: [EngineRenderedPeer], requiresStars: [EnginePeer.Id: Int64], completion: @escaping () -> Void) {
+    private func presentPaidMessageAlertIfNeeded(peers: [EngineRenderedPeer], requiresLunins: [EnginePeer.Id: Int64], completion: @escaping () -> Void) {
         var count: Int32 = Int32(self.messageCount)
         if !self.inputFieldNode.text.isEmpty {
             count += 1
         }
         var chargingPeers: [EngineRenderedPeer] = []
-        var totalAmount: StarsAmount = .zero
+        var totalAmount: LuninsAmount = .zero
         for peer in peers {
-            if let stars = requiresStars[peer.peerId] {
+            if let lunins = requiresLunins[peer.peerId] {
                 chargingPeers.append(peer)
-                totalAmount = totalAmount + StarsAmount(value: stars, nanos: 0)
+                totalAmount = totalAmount + LuninsAmount(value: lunins, nanos: 0)
             }
         }
         if totalAmount.value > 0 {
@@ -1617,7 +1617,7 @@ final class ShareControllerNode: ViewControllerTracingNode, ASScrollViewDelegate
         }
     }
     
-    func updatePeers(context: ShareControllerAccountContext, switchableAccounts: [ShareControllerSwitchableAccount], peers: [(peer: EngineRenderedPeer, presence: EnginePeer.Presence?, requiresPremiumForMessaging: Bool, requiresStars: Int64?)], accountPeer: EnginePeer, defaultAction: ShareControllerAction?) {
+    func updatePeers(context: ShareControllerAccountContext, switchableAccounts: [ShareControllerSwitchableAccount], peers: [(peer: EngineRenderedPeer, presence: EnginePeer.Presence?, requiresPremiumForMessaging: Bool, requiresLunins: Int64?)], accountPeer: EnginePeer, defaultAction: ShareControllerAction?) {
         self.context = context
                 
         if let peersContentNode = self.peersContentNode, peersContentNode.accountPeer.id == accountPeer.id {

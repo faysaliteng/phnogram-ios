@@ -4,7 +4,7 @@ table PeerEmojiStatusContentEmoji {
     fileId:int64 (id: 0);
 }
 
-table PeerEmojiStatusContentStarGift {
+table PeerEmojiStatusContentLuninGift {
     id:int64 (id: 0);
     fileId:int64 (id: 1);
     title:string (id: 2, required);
@@ -18,7 +18,7 @@ table PeerEmojiStatusContentStarGift {
 
 union PeerEmojiStatusContent_Value {
     PeerEmojiStatusContentEmoji,
-    PeerEmojiStatusContentStarGift
+    PeerEmojiStatusContentLuninGift
 }
 
 table PeerEmojiStatusContent {

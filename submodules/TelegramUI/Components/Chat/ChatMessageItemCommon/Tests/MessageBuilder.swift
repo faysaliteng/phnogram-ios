@@ -86,7 +86,7 @@ func makeChannel(id: Int64, info: PhnogramChannelInfo, flags: PhnogramChannelFla
         approximateBoostLevel: nil,
         subscriptionUntilDate: nil,
         verificationIconFileId: nil,
-        sendPaidMessageStars: nil,
+        sendPaidMessageLunins: nil,
         linkedMonoforumId: linkedMonoforumId
     )
 }

@@ -10,10 +10,10 @@ import TelegramVoip
 import AccountContext
 import AlertComponent
 
-func rateCallAndSendLogs(engine: PhnogramEngine, callId: CallId, starsCount: Int, comment: String, userInitiated: Bool, includeLogs: Bool) -> Signal<Void, NoError> {
+func rateCallAndSendLogs(engine: PhnogramEngine, callId: CallId, luninsCount: Int, comment: String, userInitiated: Bool, includeLogs: Bool) -> Signal<Void, NoError> {
     let peerId = EnginePeer.Id(namespace: Namespaces.Peer.CloudUser, id: EnginePeer.Id.Id._internalFromInt64Value(4244000))
 
-    let rate = engine.calls.rateCall(callId: callId, starsCount: Int32(starsCount), comment: comment, userInitiated: userInitiated)
+    let rate = engine.calls.rateCall(callId: callId, luninsCount: Int32(luninsCount), comment: comment, userInitiated: userInitiated)
     if includeLogs {
         let id = Int64.random(in: Int64.min ... Int64.max)
         let name = "\(callId.id)_\(callId.accessHash).log.json"
@@ -60,14 +60,14 @@ public func callRatingController(
         )
     ))
     content.append(AnyComponentWithIdentity(
-        id: "stars",
+        id: "lunins",
         component: AnyComponent(
             AlertCallRatingComponent(completion: { rating in
                 dismissImpl?()
                 if rating < 4 {
                     push(callFeedbackController(sharedContext: sharedContext, account: account, callId: callId, rating: rating, userInitiated: userInitiated, isVideo: isVideo))
                 } else {
-                    let _ = rateCallAndSendLogs(engine: PhnogramEngine(account: account), callId: callId, starsCount: rating, comment: "", userInitiated: userInitiated, includeLogs: false).start()
+                    let _ = rateCallAndSendLogs(engine: PhnogramEngine(account: account), callId: callId, luninsCount: rating, comment: "", userInitiated: userInitiated, includeLogs: false).start()
                 }
             })
         )
@@ -103,7 +103,7 @@ private final class AlertCallRatingComponent: Component {
     
     public final class View: UIView {
         private var containerView: UIView
-        private let starButtons: [HighlightTrackingButton]
+        private let luninButtons: [HighlightTrackingButton]
         
         var rating: Int?
         
@@ -113,19 +113,19 @@ private final class AlertCallRatingComponent: Component {
         public override init(frame: CGRect) {
             self.containerView = UIView()
             
-            var starButtons: [HighlightTrackingButton] = []
+            var luninButtons: [HighlightTrackingButton] = []
             for _ in 0 ..< 5 {
-                starButtons.append(HighlightTrackingButton())
+                luninButtons.append(HighlightTrackingButton())
             }
-            self.starButtons = starButtons
+            self.luninButtons = luninButtons
             
             super.init(frame: frame)
             
             self.addSubview(self.containerView)
             
-            for button in self.starButtons {
-                button.addTarget(self, action: #selector(self.starPressed(_:)), for: .touchDown)
-                button.addTarget(self, action: #selector(self.starReleased(_:)), for: .touchUpInside)
+            for button in self.luninButtons {
+                button.addTarget(self, action: #selector(self.luninPressed(_:)), for: .touchDown)
+                button.addTarget(self, action: #selector(self.luninReleased(_:)), for: .touchUpInside)
                 self.containerView.addSubview(button)
             }
             
@@ -139,7 +139,7 @@ private final class AlertCallRatingComponent: Component {
         @objc func panGesture(_ gestureRecognizer: UIPanGestureRecognizer) {
             let location = gestureRecognizer.location(in: self.containerView)
             var selectedButton: HighlightTrackingButton?
-            for button in self.starButtons {
+            for button in self.luninButtons {
                 if button.frame.contains(location) {
                     selectedButton = button
                     break
@@ -148,44 +148,44 @@ private final class AlertCallRatingComponent: Component {
             if let selectedButton = selectedButton {
                 switch gestureRecognizer.state {
                     case .began, .changed:
-                        self.starPressed(selectedButton)
+                        self.luninPressed(selectedButton)
                     case .ended:
-                        self.starReleased(selectedButton)
+                        self.luninReleased(selectedButton)
                     case .cancelled:
-                        self.resetStars()
+                        self.resetLunins()
                     default:
                         break
                 }
             } else {
-                self.resetStars()
+                self.resetLunins()
             }
         }
         
-        private func resetStars() {
-            for i in 0 ..< self.starButtons.count {
-                let node = self.starButtons[i]
+        private func resetLunins() {
+            for i in 0 ..< self.luninButtons.count {
+                let node = self.luninButtons[i]
                 node.isSelected = false
             }
         }
         
-        @objc func starPressed(_ sender: HighlightTrackingButton) {
-            if let index = self.starButtons.firstIndex(of: sender) {
+        @objc func luninPressed(_ sender: HighlightTrackingButton) {
+            if let index = self.luninButtons.firstIndex(of: sender) {
                 self.rating = index + 1
-                for i in 0 ..< self.starButtons.count {
-                    let node = self.starButtons[i]
+                for i in 0 ..< self.luninButtons.count {
+                    let node = self.luninButtons[i]
                     node.isSelected = i <= index
                 }
             }
         }
         
-        @objc func starReleased(_ sender: HighlightTrackingButton) {
+        @objc func luninReleased(_ sender: HighlightTrackingButton) {
             guard let component = self.component else {
                 return
             }
-            if let index = self.starButtons.firstIndex(of: sender) {
+            if let index = self.luninButtons.firstIndex(of: sender) {
                 self.rating = index + 1
-                for i in 0 ..< self.starButtons.count {
-                    let node = self.starButtons[i]
+                for i in 0 ..< self.luninButtons.count {
+                    let node = self.luninButtons[i]
                     node.isSelected = i <= index
                 }
                 if let rating = self.rating {
@@ -196,11 +196,11 @@ private final class AlertCallRatingComponent: Component {
         
         func update(component: AlertCallRatingComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<AlertComponentEnvironment>, transition: ComponentTransition) -> CGSize {
             if self.component == nil {
-                for i in 0 ..< self.starButtons.count {
-                    let button = self.starButtons[i]
-                    button.setImage(UIImage(bundleImageName: "Call/Star")?.withRenderingMode(.alwaysTemplate), for: .normal)
-                    button.setImage(UIImage(bundleImageName: "Call/StarHighlighted")?.withRenderingMode(.alwaysTemplate), for: .selected)
-                    button.setImage(UIImage(bundleImageName: "Call/StarHighlighted")?.withRenderingMode(.alwaysTemplate), for: [.selected, .highlighted])
+                for i in 0 ..< self.luninButtons.count {
+                    let button = self.luninButtons[i]
+                    button.setImage(UIImage(bundleImageName: "Call/Lunin")?.withRenderingMode(.alwaysTemplate), for: .normal)
+                    button.setImage(UIImage(bundleImageName: "Call/LuninHighlighted")?.withRenderingMode(.alwaysTemplate), for: .selected)
+                    button.setImage(UIImage(bundleImageName: "Call/LuninHighlighted")?.withRenderingMode(.alwaysTemplate), for: [.selected, .highlighted])
                 }
             }
             
@@ -209,15 +209,15 @@ private final class AlertCallRatingComponent: Component {
             
             let environment = environment[AlertComponentEnvironment.self]
                         
-            let buttonCount = CGFloat(self.starButtons.count)
-            let starSize = CGSize(width: 42.0, height: 38.0)
-            let starsOrigin = floorToScreenPixels((availableSize.width - starSize.width * buttonCount) / 2.0)
-            self.containerView.frame = CGRect(origin: CGPoint(x: starsOrigin, y: 0.0), size: CGSize(width: starSize.width * buttonCount, height: starSize.height))
-            for i in 0 ..< self.starButtons.count {
-                let button = self.starButtons[i]
+            let buttonCount = CGFloat(self.luninButtons.count)
+            let luninSize = CGSize(width: 42.0, height: 38.0)
+            let luninsOrigin = floorToScreenPixels((availableSize.width - luninSize.width * buttonCount) / 2.0)
+            self.containerView.frame = CGRect(origin: CGPoint(x: luninsOrigin, y: 0.0), size: CGSize(width: luninSize.width * buttonCount, height: luninSize.height))
+            for i in 0 ..< self.luninButtons.count {
+                let button = self.luninButtons[i]
                 button.imageView?.tintColor = environment.theme.actionSheet.controlAccentColor
                 
-                transition.setFrame(view: button, frame: CGRect(x: starSize.width * CGFloat(i), y: 0.0, width: starSize.width, height: starSize.height))
+                transition.setFrame(view: button, frame: CGRect(x: luninSize.width * CGFloat(i), y: 0.0, width: luninSize.width, height: luninSize.height))
             }
             
             return CGSize(width: availableSize.width, height: 38.0)

@@ -569,7 +569,7 @@ public final class StoryItemSetViewListComponent: Component {
                                     if case let .view(view) = item {
                                         animationFile = view.reactionFile
                                     }
-                                case .stars:
+                                case .lunins:
                                     if let availableReactions = component.availableReactions {
                                         for availableReaction in availableReactions.reactionItems {
                                             if availableReaction.reaction.rawValue == reaction {

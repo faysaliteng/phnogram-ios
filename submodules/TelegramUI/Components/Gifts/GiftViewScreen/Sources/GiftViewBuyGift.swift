@@ -9,16 +9,16 @@ import TelegramStringFormatting
 import BalanceNeededScreen
 import GiftSetupScreen
 
-public func buyStarGiftImpl(
+public func buyLuninGiftImpl(
     context: AccountContext,
     recipientPeerId: EnginePeer.Id,
-    uniqueGift: StarGift.UniqueGift,
+    uniqueGift: LuninGift.UniqueGift,
     showAttributes: Bool,
     acceptedPrice: CurrencyAmount? = nil,
     skipConfirmation: Bool = false,
     message: GiftMessageScreen.Result? = nil,
-    starsTopUpOptions: Signal<[StarsTopUpOption]?, NoError>,
-    buyGift: ((String, EnginePeer.Id, CurrencyAmount?, Bool, String?, [MessageTextEntity]?) -> Signal<Never, BuyStarGiftError>)?,
+    luninsTopUpOptions: Signal<[LuninsTopUpOption]?, NoError>,
+    buyGift: ((String, EnginePeer.Id, CurrencyAmount?, Bool, String?, [MessageTextEntity]?) -> Signal<Never, BuyLuninGiftError>)?,
     getController: @escaping () -> ViewController?,
     updateProgress: @escaping (Bool) -> Void,
     updateIsBalanceVisible: @escaping (Bool) -> Void,
@@ -54,14 +54,14 @@ public func buyStarGiftImpl(
         let proceed: () -> Void = {
             updateProgress(true)
             
-            let buyGiftImpl: ((String, EnginePeer.Id, CurrencyAmount?, Bool, String?, [MessageTextEntity]?) -> Signal<Never, BuyStarGiftError>)
+            let buyGiftImpl: ((String, EnginePeer.Id, CurrencyAmount?, Bool, String?, [MessageTextEntity]?) -> Signal<Never, BuyLuninGiftError>)
             if let buyGift {
                 buyGiftImpl = { slug, peerId, price, hideName, text, entities in
                     return buyGift(slug, peerId, price, hideName, text, entities)
                 }
             } else {
                 buyGiftImpl = { slug, peerId, price, hideName, text, entities in
-                    return context.engine.payments.buyStarGift(slug: slug, peerId: peerId, price: price, hideName: hideName, text: text, entities: entities)
+                    return context.engine.payments.buyLuninGift(slug: slug, peerId: peerId, price: price, hideName: hideName, text: text, entities: entities)
                 }
             }
             
@@ -82,8 +82,8 @@ public func buyStarGiftImpl(
                     let errorTitle = presentationData.strings.Gift_Buy_ErrorPriceChanged_Title
                     let originalPriceString: String
                     switch finalPrice.currency {
-                    case .stars:
-                        originalPriceString = presentationData.strings.Gift_Buy_ErrorPriceChanged_Text_Stars(Int32(clamping: finalPrice.amount.value))
+                    case .lunins:
+                        originalPriceString = presentationData.strings.Gift_Buy_ErrorPriceChanged_Text_Lunins(Int32(clamping: finalPrice.amount.value))
                     case .ton:
                         originalPriceString = formatTonAmountText(finalPrice.amount.value, dateTimeFormat: presentationData.dateTimeFormat, maxDecimalPositions: nil, formatString: presentationData.strings.Currency_Grams)
                     }
@@ -91,8 +91,8 @@ public func buyStarGiftImpl(
                     let newPriceString: String
                     let buttonText: String
                     switch newPrice.currency {
-                    case .stars:
-                        newPriceString = presentationData.strings.Gift_Buy_ErrorPriceChanged_Text_Stars(Int32(clamping: newPrice.amount.value))
+                    case .lunins:
+                        newPriceString = presentationData.strings.Gift_Buy_ErrorPriceChanged_Text_Lunins(Int32(clamping: newPrice.amount.value))
                         buttonText = presentationData.strings.Gift_Buy_Confirm_BuyFor(Int32(clamping: newPrice.amount.value))
                     case .ton:
                         let tonValueString = formatTonAmountText(newPrice.amount.value, dateTimeFormat: presentationData.dateTimeFormat, maxDecimalPositions: nil)
@@ -107,7 +107,7 @@ public func buyStarGiftImpl(
                         text: errorText,
                         actions: [
                             TextAlertAction(type: .defaultAction, title: buttonText, action: {
-                                buyStarGiftImpl(
+                                buyLuninGiftImpl(
                                     context: context,
                                     recipientPeerId: recipientPeerId,
                                     uniqueGift: uniqueGift,
@@ -115,7 +115,7 @@ public func buyStarGiftImpl(
                                     acceptedPrice: newPrice,
                                     skipConfirmation: true,
                                     message: message,
-                                    starsTopUpOptions: starsTopUpOptions,
+                                    luninsTopUpOptions: luninsTopUpOptions,
                                     buyGift: buyGift,
                                     getController: getController,
                                     updateProgress: updateProgress,
@@ -140,8 +140,8 @@ public func buyStarGiftImpl(
 
                 Queue.mainQueue().after(2.5) {
                     switch finalPrice.currency {
-                    case .stars:
-                        context.starsContext?.load(force: true)
+                    case .lunins:
+                        context.luninsContext?.load(force: true)
                     case .ton:
                         context.tonContext?.load(force: true)
                     }
@@ -149,38 +149,38 @@ public func buyStarGiftImpl(
             })
         }
         
-        if finalPrice.currency == .stars, let starsContext = context.starsContext, let starsState = context.starsContext?.currentState, starsState.balance < finalPrice.amount {
-            let _ = (starsTopUpOptions
+        if finalPrice.currency == .lunins, let luninsContext = context.luninsContext, let luninsState = context.luninsContext?.currentState, luninsState.balance < finalPrice.amount {
+            let _ = (luninsTopUpOptions
              |> filter { $0 != nil }
              |> take(1)
              |> deliverOnMainQueue).startStandalone(next: { options in
                 guard let controller = getController() else {
                     return
                 }
-                let purchaseController = context.sharedContext.makeStarsPurchaseScreen(
+                let purchaseController = context.sharedContext.makeLuninsPurchaseScreen(
                     context: context,
-                    starsContext: starsContext,
+                    luninsContext: luninsContext,
                     options: options ?? [],
-                    purpose: .buyStarGift(requiredStars: finalPrice.amount.value),
+                    purpose: .buyLuninGift(requiredLunins: finalPrice.amount.value),
                     targetPeerId: nil,
                     customTheme: nil,
-                    completion: { stars in
-                        guard let starsContext = context.starsContext else {
+                    completion: { lunins in
+                        guard let luninsContext = context.luninsContext else {
                             return
                         }
                         updateProgress(true)
                         
-                        starsContext.add(balance: StarsAmount(value: stars, nanos: 0))
-                        let _ = (starsContext.onUpdate
+                        luninsContext.add(balance: LuninsAmount(value: lunins, nanos: 0))
+                        let _ = (luninsContext.onUpdate
                         |> deliverOnMainQueue).start(next: {
                             Queue.mainQueue().after(0.1, {
-                                guard let starsContext = context.starsContext, let starsState = starsContext.currentState else {
+                                guard let luninsContext = context.luninsContext, let luninsState = luninsContext.currentState else {
                                     return
                                 }
-                                if starsState.balance < finalPrice.amount {
+                                if luninsState.balance < finalPrice.amount {
                                     updateProgress(false)
                                     
-                                    buyStarGiftImpl(
+                                    buyLuninGiftImpl(
                                         context: context,
                                         recipientPeerId: recipientPeerId,
                                         uniqueGift: uniqueGift,
@@ -188,7 +188,7 @@ public func buyStarGiftImpl(
                                         acceptedPrice: acceptedPrice,
                                         skipConfirmation: true,
                                         message: message,
-                                        starsTopUpOptions: starsTopUpOptions,
+                                        luninsTopUpOptions: luninsTopUpOptions,
                                         buyGift: buyGift,
                                         getController: getController,
                                         updateProgress: updateProgress,
@@ -222,7 +222,7 @@ public func buyStarGiftImpl(
     }
     
     if skipConfirmation {
-        action(acceptedPrice?.currency ?? .stars, message ?? GiftMessageScreen.Result(hideName: true, text: nil, entities: nil), {})
+        action(acceptedPrice?.currency ?? .lunins, message ?? GiftMessageScreen.Result(hideName: true, text: nil, entities: nil), {})
     } else {
         let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: recipientPeerId))
         |> deliverOnMainQueue).start(next: { peer in

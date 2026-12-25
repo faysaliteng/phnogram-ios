@@ -181,7 +181,7 @@ public enum CodableDrawingEntity: Equatable {
                     messageId: messageId
                 )
             } else if case let .gift(gift, _) = entity.content {
-                return .starGift(
+                return .luninGift(
                     coordinates: coordinates,
                     slug: gift.slug
                 )

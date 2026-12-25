@@ -7,19 +7,19 @@ private final class UpdatedWebpageSubscriberContext {
     let subscribers = Bag<(PhnogramMediaWebpage?) -> Void>()
 }
 
-private final class UpdatedStarsBalanceSubscriberContext {
-    let subscribers = Bag<([PeerId: StarsAmount]) -> Void>()
+private final class UpdatedLuninsBalanceSubscriberContext {
+    let subscribers = Bag<([PeerId: LuninsAmount]) -> Void>()
 }
 
-private final class UpdatedStarsRevenueStatusSubscriberContext {
-    let subscribers = Bag<([PeerId: StarsRevenueStats.Balances]) -> Void>()
+private final class UpdatedLuninsRevenueStatusSubscriberContext {
+    let subscribers = Bag<([PeerId: LuninsRevenueStats.Balances]) -> Void>()
 }
 
-private final class UpdatedStarGiftAuctionStateSubscriberContext {
+private final class UpdatedLuninGiftAuctionStateSubscriberContext {
     let subscribers = Bag<([Int64: GiftAuctionContext.State.AuctionState]) -> Void>()
 }
 
-private final class UpdatedStarGiftAuctionMyStateSubscriberContext {
+private final class UpdatedLuninGiftAuctionMyStateSubscriberContext {
     let subscribers = Bag<([Int64: GiftAuctionContext.State.MyState]) -> Void>()
 }
 
@@ -32,7 +32,7 @@ private final class UpdatedStarGiftAuctionMyStateSubscriberContext {
 /// gone, as a `[weak self]` on the Impl would be.
 ///
 /// Everything runs on the manager's queue: the Impl calls in from there, and every pipe and subscriber fires
-/// there. The subscription signals (`updatedWebpage(_:)`, `updatedStarsBalance()`, ...) and the `modify...`
+/// there. The subscription signals (`updatedWebpage(_:)`, `updatedLuninsBalance()`, ...) and the `modify...`
 /// methods hop to the queue themselves, which is inline when they are called there, as they are.
 ///
 /// A `dispatchEvents` operation runs in three phases, in this order:
@@ -161,9 +161,9 @@ final class AccountStateEventHub {
         return self.botPreviewUpdatesPipe.signal()
     }
 
-    let forceSendPendingStarsReactionPipe = ValuePipe<MessageId>()
-    var forceSendPendingStarsReaction: Signal<MessageId, NoError> {
-        return self.forceSendPendingStarsReactionPipe.signal()
+    let forceSendPendingLuninsReactionPipe = ValuePipe<MessageId>()
+    var forceSendPendingLuninsReaction: Signal<MessageId, NoError> {
+        return self.forceSendPendingLuninsReactionPipe.signal()
     }
 
     let forceSendPendingPaidMessagePipe = ValuePipe<PeerId>()
@@ -181,9 +181,9 @@ final class AccountStateEventHub {
         return self.sentScheduledMessageIdsPipe.signal()
     }
 
-    let starRefBotConnectionEventsPipe = ValuePipe<StarRefBotConnectionEvent>()
-    var starRefBotConnectionEvents: Signal<StarRefBotConnectionEvent, NoError> {
-        return self.starRefBotConnectionEventsPipe.signal()
+    let luninRefBotConnectionEventsPipe = ValuePipe<LuninRefBotConnectionEvent>()
+    var luninRefBotConnectionEvents: Signal<LuninRefBotConnectionEvent, NoError> {
+        return self.luninRefBotConnectionEventsPipe.signal()
     }
 
     let installedStickerPacksArchivedEventsPipe = ValuePipe<Int>()
@@ -192,11 +192,11 @@ final class AccountStateEventHub {
     }
 
     private var updatedWebpageContexts: [MediaId: UpdatedWebpageSubscriberContext] = [:]
-    private var updatedStarsBalanceContext = UpdatedStarsBalanceSubscriberContext()
-    private var updatedTonBalanceContext = UpdatedStarsBalanceSubscriberContext()
-    private var updatedStarsRevenueStatusContext = UpdatedStarsRevenueStatusSubscriberContext()
-    private var updatedStarGiftAuctionStateContext = UpdatedStarGiftAuctionStateSubscriberContext()
-    private var updatedStarGiftAuctionMyStateContext = UpdatedStarGiftAuctionMyStateSubscriberContext()
+    private var updatedLuninsBalanceContext = UpdatedLuninsBalanceSubscriberContext()
+    private var updatedTonBalanceContext = UpdatedLuninsBalanceSubscriberContext()
+    private var updatedLuninsRevenueStatusContext = UpdatedLuninsRevenueStatusSubscriberContext()
+    private var updatedLuninGiftAuctionStateContext = UpdatedLuninGiftAuctionStateSubscriberContext()
+    private var updatedLuninGiftAuctionMyStateContext = UpdatedLuninGiftAuctionMyStateSubscriberContext()
 
     private let reportMessageDeliveryDisposable = DisposableSet()
     private let updateEmojiGameInfoDisposable = MetaDisposable()
@@ -330,8 +330,8 @@ final class AccountStateEventHub {
         if !events.updatedWebpages.isEmpty {
             self.notifyUpdatedWebpages(events.updatedWebpages)
         }
-        if !events.updatedStarsBalance.isEmpty {
-            self.notifyUpdatedStarsBalance(events.updatedStarsBalance)
+        if !events.updatedLuninsBalance.isEmpty {
+            self.notifyUpdatedLuninsBalance(events.updatedLuninsBalance)
         }
         if !events.updatedTonBalance.isEmpty {
             self.notifyUpdatedTonBalance(events.updatedTonBalance)
@@ -348,14 +348,14 @@ final class AccountStateEventHub {
         if let updatedAgentSettings = events.updatedAgentSettings {
             self.agentSettingsUpdatesPipe.putNext(updatedAgentSettings)
         }
-        if !events.updatedStarsRevenueStatus.isEmpty {
-            self.notifyUpdatedStarsRevenueStatus(events.updatedStarsRevenueStatus)
+        if !events.updatedLuninsRevenueStatus.isEmpty {
+            self.notifyUpdatedLuninsRevenueStatus(events.updatedLuninsRevenueStatus)
         }
-        if !events.updatedStarGiftAuctionState.isEmpty {
-            self.notifyUpdatedStarGiftAuctionState(events.updatedStarGiftAuctionState)
+        if !events.updatedLuninGiftAuctionState.isEmpty {
+            self.notifyUpdatedLuninGiftAuctionState(events.updatedLuninGiftAuctionState)
         }
-        if !events.updatedStarGiftAuctionMyState.isEmpty {
-            self.notifyUpdatedStarGiftAuctionMyState(events.updatedStarGiftAuctionMyState)
+        if !events.updatedLuninGiftAuctionMyState.isEmpty {
+            self.notifyUpdatedLuninGiftAuctionMyState(events.updatedLuninGiftAuctionMyState)
         }
         if let updatedEmojiGameInfo = events.updatedEmojiGameInfo {
             self.updateEmojiGameInfoDisposable.set(self.postbox.transaction({ transaction in
@@ -477,19 +477,19 @@ final class AccountStateEventHub {
         }
     }
 
-    func updatedStarsBalance() -> Signal<[PeerId: StarsAmount], NoError> {
+    func updatedLuninsBalance() -> Signal<[PeerId: LuninsAmount], NoError> {
         let queue = self.queue
         return Signal { [weak self] subscriber in
             let disposable = MetaDisposable()
             queue.async {
                 if let strongSelf = self {
-                    let index = strongSelf.updatedStarsBalanceContext.subscribers.add({ starsBalance in
-                        subscriber.putNext(starsBalance)
+                    let index = strongSelf.updatedLuninsBalanceContext.subscribers.add({ luninsBalance in
+                        subscriber.putNext(luninsBalance)
                     })
 
                     disposable.set(ActionDisposable {
                         if let strongSelf = self {
-                            strongSelf.updatedStarsBalanceContext.subscribers.remove(index)
+                            strongSelf.updatedLuninsBalanceContext.subscribers.remove(index)
                         }
                     })
                 }
@@ -498,20 +498,20 @@ final class AccountStateEventHub {
         }
     }
 
-    private func notifyUpdatedStarsBalance(_ updatedStarsBalance: [PeerId: StarsAmount]) {
-        for subscriber in self.updatedStarsBalanceContext.subscribers.copyItems() {
-            subscriber(updatedStarsBalance)
+    private func notifyUpdatedLuninsBalance(_ updatedLuninsBalance: [PeerId: LuninsAmount]) {
+        for subscriber in self.updatedLuninsBalanceContext.subscribers.copyItems() {
+            subscriber(updatedLuninsBalance)
         }
     }
 
-    func updatedTonBalance() -> Signal<[PeerId: StarsAmount], NoError> {
+    func updatedTonBalance() -> Signal<[PeerId: LuninsAmount], NoError> {
         let queue = self.queue
         return Signal { [weak self] subscriber in
             let disposable = MetaDisposable()
             queue.async {
                 if let strongSelf = self {
-                    let index = strongSelf.updatedTonBalanceContext.subscribers.add({ starsBalance in
-                        subscriber.putNext(starsBalance)
+                    let index = strongSelf.updatedTonBalanceContext.subscribers.add({ luninsBalance in
+                        subscriber.putNext(luninsBalance)
                     })
 
                     disposable.set(ActionDisposable {
@@ -525,25 +525,25 @@ final class AccountStateEventHub {
         }
     }
 
-    private func notifyUpdatedTonBalance(_ updatedTonBalance: [PeerId: StarsAmount]) {
+    private func notifyUpdatedTonBalance(_ updatedTonBalance: [PeerId: LuninsAmount]) {
         for subscriber in self.updatedTonBalanceContext.subscribers.copyItems() {
             subscriber(updatedTonBalance)
         }
     }
 
-    func updatedStarsRevenueStatus() -> Signal<[PeerId: StarsRevenueStats.Balances], NoError> {
+    func updatedLuninsRevenueStatus() -> Signal<[PeerId: LuninsRevenueStats.Balances], NoError> {
         let queue = self.queue
         return Signal { [weak self] subscriber in
             let disposable = MetaDisposable()
             queue.async {
                 if let strongSelf = self {
-                    let index = strongSelf.updatedStarsRevenueStatusContext.subscribers.add({ revenueBalances in
+                    let index = strongSelf.updatedLuninsRevenueStatusContext.subscribers.add({ revenueBalances in
                         subscriber.putNext(revenueBalances)
                     })
 
                     disposable.set(ActionDisposable {
                         if let strongSelf = self {
-                            strongSelf.updatedStarsRevenueStatusContext.subscribers.remove(index)
+                            strongSelf.updatedLuninsRevenueStatusContext.subscribers.remove(index)
                         }
                     })
                 }
@@ -552,25 +552,25 @@ final class AccountStateEventHub {
         }
     }
 
-    private func notifyUpdatedStarsRevenueStatus(_ updatedStarsRevenueStatus: [PeerId: StarsRevenueStats.Balances]) {
-        for subscriber in self.updatedStarsRevenueStatusContext.subscribers.copyItems() {
-            subscriber(updatedStarsRevenueStatus)
+    private func notifyUpdatedLuninsRevenueStatus(_ updatedLuninsRevenueStatus: [PeerId: LuninsRevenueStats.Balances]) {
+        for subscriber in self.updatedLuninsRevenueStatusContext.subscribers.copyItems() {
+            subscriber(updatedLuninsRevenueStatus)
         }
     }
 
-    func updatedStarGiftAuctionState() -> Signal<[Int64: GiftAuctionContext.State.AuctionState], NoError> {
+    func updatedLuninGiftAuctionState() -> Signal<[Int64: GiftAuctionContext.State.AuctionState], NoError> {
         let queue = self.queue
         return Signal { [weak self] subscriber in
             let disposable = MetaDisposable()
             queue.async {
                 if let strongSelf = self {
-                    let index = strongSelf.updatedStarGiftAuctionStateContext.subscribers.add({ starsBalance in
-                        subscriber.putNext(starsBalance)
+                    let index = strongSelf.updatedLuninGiftAuctionStateContext.subscribers.add({ luninsBalance in
+                        subscriber.putNext(luninsBalance)
                     })
 
                     disposable.set(ActionDisposable {
                         if let strongSelf = self {
-                            strongSelf.updatedStarGiftAuctionStateContext.subscribers.remove(index)
+                            strongSelf.updatedLuninGiftAuctionStateContext.subscribers.remove(index)
                         }
                     })
                 }
@@ -579,25 +579,25 @@ final class AccountStateEventHub {
         }
     }
 
-    private func notifyUpdatedStarGiftAuctionState(_ updatedStarGiftAuctionState: [Int64: GiftAuctionContext.State.AuctionState]) {
-        for subscriber in self.updatedStarGiftAuctionStateContext.subscribers.copyItems() {
-            subscriber(updatedStarGiftAuctionState)
+    private func notifyUpdatedLuninGiftAuctionState(_ updatedLuninGiftAuctionState: [Int64: GiftAuctionContext.State.AuctionState]) {
+        for subscriber in self.updatedLuninGiftAuctionStateContext.subscribers.copyItems() {
+            subscriber(updatedLuninGiftAuctionState)
         }
     }
 
-    func updatedStarGiftAuctionMyState() -> Signal<[Int64: GiftAuctionContext.State.MyState], NoError> {
+    func updatedLuninGiftAuctionMyState() -> Signal<[Int64: GiftAuctionContext.State.MyState], NoError> {
         let queue = self.queue
         return Signal { [weak self] subscriber in
             let disposable = MetaDisposable()
             queue.async {
                 if let strongSelf = self {
-                    let index = strongSelf.updatedStarGiftAuctionMyStateContext.subscribers.add({ starsBalance in
-                        subscriber.putNext(starsBalance)
+                    let index = strongSelf.updatedLuninGiftAuctionMyStateContext.subscribers.add({ luninsBalance in
+                        subscriber.putNext(luninsBalance)
                     })
 
                     disposable.set(ActionDisposable {
                         if let strongSelf = self {
-                            strongSelf.updatedStarGiftAuctionMyStateContext.subscribers.remove(index)
+                            strongSelf.updatedLuninGiftAuctionMyStateContext.subscribers.remove(index)
                         }
                     })
                 }
@@ -606,9 +606,9 @@ final class AccountStateEventHub {
         }
     }
 
-    private func notifyUpdatedStarGiftAuctionMyState(_ updatedStarGiftAuctionMyState: [Int64: GiftAuctionContext.State.MyState]) {
-        for subscriber in self.updatedStarGiftAuctionMyStateContext.subscribers.copyItems() {
-            subscriber(updatedStarGiftAuctionMyState)
+    private func notifyUpdatedLuninGiftAuctionMyState(_ updatedLuninGiftAuctionMyState: [Int64: GiftAuctionContext.State.MyState]) {
+        for subscriber in self.updatedLuninGiftAuctionMyStateContext.subscribers.copyItems() {
+            subscriber(updatedLuninGiftAuctionMyState)
         }
     }
 
@@ -624,7 +624,7 @@ final class AccountStateEventHub {
         }
     }
 
-    func addStarRefBotConnectionEvent(event: StarRefBotConnectionEvent) {
-        self.starRefBotConnectionEventsPipe.putNext(event)
+    func addLuninRefBotConnectionEvent(event: LuninRefBotConnectionEvent) {
+        self.luninRefBotConnectionEventsPipe.putNext(event)
     }
 }

@@ -241,7 +241,7 @@ func mediaContentToUpload(accountPeerId: PeerId, network: Network, postbox: Post
                 return .content(PendingMessageUploadedContentAndReuploadInfo(
                     content: .media(.inputMediaPaidMedia(.init(
                         flags: 0,
-                        starsAmount: paidContent.amount,
+                        luninsAmount: paidContent.amount,
                         extendedMedia: media,
                         payload: nil
                     )), text),

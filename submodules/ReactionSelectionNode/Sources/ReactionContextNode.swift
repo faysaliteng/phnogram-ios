@@ -72,8 +72,8 @@ public final class ReactionItem {
             return .builtin(value)
         case let .custom(fileId):
             return .custom(fileId: fileId, file: self.listAnimation._parse())
-        case .stars:
-            return .stars
+        case .lunins:
+            return .lunins
         }
     }
 }
@@ -260,7 +260,7 @@ private final class TitleLabelView: UIView {
     }
 }
 
-/// The name VoiceOver reads for a reaction in the picker: the emoji itself, or the paid (star) and Premium items by
+/// The name VoiceOver reads for a reaction in the picker: the emoji itself, or the paid (lunin) and Premium items by
 /// name. A custom emoji's alt emoji is looked up by `ReactionNode` when VoiceOver asks, not here (it decodes the file).
 func reactionContextItemAccessibilityLabel(_ item: ReactionContextItem, strings: PresentationStrings) -> String? {
     switch item {
@@ -273,8 +273,8 @@ func reactionContextItemAccessibilityLabel(_ item: ReactionContextItem, strings:
         case .custom:
             // Read from the file only when VoiceOver asks (ReactionNode.accessibilityLabel).
             return nil
-        case .stars:
-            return strings.Stars_Intro_Transaction_Reaction_Title
+        case .lunins:
+            return strings.Lunins_Intro_Transaction_Reaction_Title
         }
     case .premium:
         return strings.VoiceOver_Reactions_Premium
@@ -1025,7 +1025,7 @@ public final class ReactionContextNode: ASDisplayNode, ASScrollViewDelegate {
                     break
                 case .custom:
                     loopIdle = true
-                case .stars:
+                case .lunins:
                     break
                 }
             }
@@ -1744,8 +1744,8 @@ public final class ReactionContextNode: ASDisplayNode, ASScrollViewDelegate {
                             updateReaction = .builtin(value)
                         case let .custom(fileId):
                             updateReaction = .custom(fileId: fileId, file: nil)
-                        case .stars:
-                            updateReaction = .stars
+                        case .lunins:
+                            updateReaction = .lunins
                         }
                         
                         let reactionItem = ReactionItem(
@@ -2741,7 +2741,7 @@ public final class ReactionContextNode: ASDisplayNode, ASScrollViewDelegate {
                 switchToInlineImmediately = forceSwitchToInlineImmediately
             case .custom:
                 switchToInlineImmediately = !self.didTriggerExpandedReaction
-            case .stars:
+            case .lunins:
                 switchToInlineImmediately = forceSwitchToInlineImmediately
             }
         } else {
@@ -2767,7 +2767,7 @@ public final class ReactionContextNode: ASDisplayNode, ASScrollViewDelegate {
         var selfTargetBounds = targetView.bounds
         if case .builtin = itemNode.item.reaction.rawValue {
             selfTargetBounds = selfTargetBounds.insetBy(dx: -selfTargetBounds.width * 0.5, dy: -selfTargetBounds.height * 0.5)
-        } else if case .stars = itemNode.item.reaction.rawValue {
+        } else if case .lunins = itemNode.item.reaction.rawValue {
             selfTargetBounds = selfTargetBounds.insetBy(dx: -selfTargetBounds.width * 0.13, dy: -selfTargetBounds.height * 0.13).offsetBy(dx: -0.5, dy: -0.5)
         }
         
@@ -3012,7 +3012,7 @@ public final class ReactionContextNode: ASDisplayNode, ASScrollViewDelegate {
         
         if !switchToInlineImmediately {
             let maxDuration: Double
-            if case .stars = value {
+            if case .lunins = value {
                 maxDuration = 3.0
             } else {
                 maxDuration = 2.0
@@ -3451,7 +3451,7 @@ public final class StandaloneReactionAnimation: ASDisplayNode {
                     switchToInlineImmediately = false
                 case .custom:
                     switchToInlineImmediately = true
-                case .stars:
+                case .lunins:
                     switchToInlineImmediately = true
                     playAnimationInline = true
                 }
@@ -3499,7 +3499,7 @@ public final class StandaloneReactionAnimation: ASDisplayNode {
         var expandedSize: CGSize = selfTargetRect.size
         if isLarge {
             expandedSize = CGSize(width: 120.0, height: 120.0)
-        } else if case .stars = reaction.reaction.rawValue {
+        } else if case .lunins = reaction.reaction.rawValue {
             expandedSize = CGSize(width: 120.0, height: 120.0)
         }
         
@@ -3509,7 +3509,7 @@ public final class StandaloneReactionAnimation: ASDisplayNode {
         let incomingMessage: Bool = expandedFrame.midX < self.bounds.width / 2.0
         if isLarge && !forceSmallEffectAnimation {
             effectFrame = expandedFrame.insetBy(dx: -expandedFrame.width * 0.5, dy: -expandedFrame.height * 0.5).offsetBy(dx: incomingMessage ? (expandedFrame.width - 50.0) : (-expandedFrame.width + 50.0), dy: 0.0)
-        } else if case .stars = reaction.reaction.rawValue {
+        } else if case .lunins = reaction.reaction.rawValue {
             effectFrame = expandedFrame.insetBy(dx: -expandedFrame.width * 0.5, dy: -expandedFrame.height * 0.5)
         } else {
             effectFrame = expandedFrame.insetBy(dx: -expandedSize.width, dy: -expandedSize.height)
@@ -3540,7 +3540,7 @@ public final class StandaloneReactionAnimation: ASDisplayNode {
         var additionalAnimationResource: PhnogramMediaResource?
         if isLarge && !forceSmallEffectAnimation {
             additionalAnimationResource = reaction.largeApplicationAnimation?._parse().resource
-        } else if case .stars = reaction.reaction.rawValue {
+        } else if case .lunins = reaction.reaction.rawValue {
             additionalAnimationResource = reaction.largeApplicationAnimation?._parse().resource ?? reaction.applicationAnimation?._parse().resource
         } else {
             additionalAnimationResource = reaction.applicationAnimation?._parse().resource
@@ -3848,7 +3848,7 @@ public final class StandaloneReactionAnimation: ASDisplayNode {
         var selfTargetBounds = targetView.bounds
         if let itemNode = self.itemNode, case .builtin = itemNode.item.reaction.rawValue {
             selfTargetBounds = selfTargetBounds.insetBy(dx: -selfTargetBounds.width * 0.5, dy: -selfTargetBounds.height * 0.5)
-        } else if let itemNode = self.itemNode, case .stars = itemNode.item.reaction.rawValue {
+        } else if let itemNode = self.itemNode, case .lunins = itemNode.item.reaction.rawValue {
             selfTargetBounds = selfTargetBounds.insetBy(dx: -selfTargetBounds.width * 0.0, dy: -selfTargetBounds.height * 0.0)
         }
         
@@ -3856,7 +3856,7 @@ public final class StandaloneReactionAnimation: ASDisplayNode {
         
         if let itemNode = self.itemNode, case .builtin = itemNode.item.reaction.rawValue {
             targetFrame = targetFrame.insetBy(dx: -targetFrame.width * 0.5, dy: -targetFrame.height * 0.5)
-        } else if let itemNode = self.itemNode, case .stars = itemNode.item.reaction.rawValue {
+        } else if let itemNode = self.itemNode, case .lunins = itemNode.item.reaction.rawValue {
             targetFrame = targetFrame.insetBy(dx: -targetFrame.width * 0.0, dy: -targetFrame.height * 0.0)
         }
         
@@ -3904,10 +3904,10 @@ public final class StandaloneReactionAnimation: ASDisplayNode {
     }
     
     public func animateOutToReaction(context: AccountContext, theme: PresentationTheme, item: ReactionItem, value: MessageReaction.Reaction, sourceView: UIView, targetView: UIView, hideNode: Bool, forceSwitchToInlineImmediately: Bool = false, animateTargetContainer: UIView?, addStandaloneReactionAnimation: ((StandaloneReactionAnimation) -> Void)?, onHit: (() -> Void)?, completion: @escaping () -> Void) {
-        let star = ComponentView<Empty>()
-        let starSize = star.update(
+        let lunin = ComponentView<Empty>()
+        let luninSize = lunin.update(
             transition: .immediate,
-            component: AnyComponent(StandalonePremiumStarComponent(
+            component: AnyComponent(StandalonePremiumLuninComponent(
                 theme: theme,
                 colors: [
                     UIColor(rgb: 0xe57d02),
@@ -3919,7 +3919,7 @@ public final class StandaloneReactionAnimation: ASDisplayNode {
             environment: {},
             containerSize: CGSize(width: 240.0, height: 240.0)
         )
-        guard let starView = star.view else {
+        guard let luninView = lunin.view else {
             return
         }
         
@@ -3928,15 +3928,15 @@ public final class StandaloneReactionAnimation: ASDisplayNode {
         }
         
         self.view.addSubview(sourceCloneView)
-        self.view.addSubview(starView)
+        self.view.addSubview(luninView)
         
         sourceCloneView.layer.animateAlpha(from: 1.0, to: 0.0, duration: 0.08, removeOnCompletion: false)
-        starView.layer.animateAlpha(from: 0.0, to: 1.0, duration: 0.12)
+        luninView.layer.animateAlpha(from: 0.0, to: 1.0, duration: 0.12)
         
         let didTriggerExpandedReaction = "".isEmpty
         
         let sourceFrame = sourceView.convert(sourceView.bounds, to: self.view)
-        starView.bounds = CGRect(origin: CGPoint(), size: starSize)
+        luninView.bounds = CGRect(origin: CGPoint(), size: luninSize)
         
         sourceView.layer.isHidden = true
         
@@ -3980,7 +3980,7 @@ public final class StandaloneReactionAnimation: ASDisplayNode {
         
         let transition: ContainedViewLayoutTransition = .animated(duration: 0.4, curve: .linear)
         
-        starView.center = expandedFrame.center
+        luninView.center = expandedFrame.center
         sourceCloneView.frame = sourceFrame
         
         let additionalAnimationNode: DefaultAnimatedStickerNodeImpl?
@@ -4067,20 +4067,20 @@ public final class StandaloneReactionAnimation: ASDisplayNode {
             additionalAnimationCompleted = true
         }
         
-        starView.center = selfTargetRect.center
+        luninView.center = selfTargetRect.center
         sourceCloneView.center = selfTargetRect.center
         
-        let starSourceScale = sourceFrame.width / starSize.width
-        let starDestinationScale = selfTargetRect.width / starSize.width
+        let luninSourceScale = sourceFrame.width / luninSize.width
+        let luninDestinationScale = selfTargetRect.width / luninSize.width
         
         let elevation: CGFloat = min(selfSourceRect.center.y, expandedFrame.center.y) - selfSourceRect.center.y - 40.0
         let keyframes = generateParabollicMotionKeyframes(from: selfSourceRect.center, to: expandedFrame.center, elevation: -elevation)
-        let scaleKeyframes = generateScaleKeyframes(from: starSourceScale, center: 1.0, to: starDestinationScale)
-        starView.layer.transform = CATransform3DMakeScale(starDestinationScale, starDestinationScale, 1.0)
-        transition.animateScaleWithKeyframes(layer: starView.layer, keyframes: scaleKeyframes)
-        transition.animatePositionWithKeyframes(layer: starView.layer, keyframes: keyframes, completion: { [weak starView, weak targetView, weak animateTargetContainer] _ in
+        let scaleKeyframes = generateScaleKeyframes(from: luninSourceScale, center: 1.0, to: luninDestinationScale)
+        luninView.layer.transform = CATransform3DMakeScale(luninDestinationScale, luninDestinationScale, 1.0)
+        transition.animateScaleWithKeyframes(layer: luninView.layer, keyframes: scaleKeyframes)
+        transition.animatePositionWithKeyframes(layer: luninView.layer, keyframes: keyframes, completion: { [weak luninView, weak targetView, weak animateTargetContainer] _ in
             let afterCompletion: () -> Void = {
-                guard let starView else {
+                guard let luninView else {
                     return
                 }
                 if let animateTargetContainer = animateTargetContainer {
@@ -4098,12 +4098,12 @@ public final class StandaloneReactionAnimation: ASDisplayNode {
                 if let targetView = targetView as? ReactionIconView {
                     if switchToInlineImmediately {
                         targetView.updateIsAnimationHidden(isAnimationHidden: false, transition: .immediate)
-                        starView.isHidden = true
+                        luninView.isHidden = true
                     } else {
                         targetView.updateIsAnimationHidden(isAnimationHidden: true, transition: .immediate)
                     }
                 } else if let targetView = targetView as? UIImageView {
-                    starView.isHidden = true
+                    luninView.isHidden = true
                     targetView.layer.animateAlpha(from: 0.0, to: 1.0, duration: 0.12)
                     targetView.layer.animateScale(from: 0.2, to: 1.0, duration: 0.12)
                 }

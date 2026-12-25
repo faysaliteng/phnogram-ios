@@ -78,10 +78,10 @@ public final class MessageReactionButtonsNode: ASDisplayNode {
                 deselectedForeground: themeColors.reactionInactiveForeground.argb,
                 selectedForeground: themeColors.reactionActiveForeground.argb,
                 selectedIconTintColor: 0,
-                deselectedStarsBackground: themeColors.reactionStarsInactiveBackground.argb,
-                selectedStarsBackground: themeColors.reactionStarsActiveBackground.argb,
-                deselectedStarsForeground: themeColors.reactionStarsInactiveForeground.argb,
-                selectedStarsForeground: themeColors.reactionStarsActiveForeground.argb,
+                deselectedLuninsBackground: themeColors.reactionLuninsInactiveBackground.argb,
+                selectedLuninsBackground: themeColors.reactionLuninsActiveBackground.argb,
+                deselectedLuninsForeground: themeColors.reactionLuninsInactiveForeground.argb,
+                selectedLuninsForeground: themeColors.reactionLuninsActiveForeground.argb,
                 extractedBackground: presentationData.theme.theme.contextMenu.backgroundColor.argb,
                 extractedForeground: presentationData.theme.theme.contextMenu.primaryColor.argb,
                 extractedSelectedForeground: presentationData.theme.theme.overallDarkAppearance ? themeColors.reactionActiveForeground.argb : presentationData.theme.theme.list.itemCheckColors.foregroundColor.argb,
@@ -97,10 +97,10 @@ public final class MessageReactionButtonsNode: ASDisplayNode {
                 deselectedForeground: themeColors.reactionInactiveForeground.argb,
                 selectedForeground: themeColors.reactionActiveForeground.argb,
                 selectedIconTintColor: 0,
-                deselectedStarsBackground: themeColors.reactionStarsInactiveBackground.argb,
-                selectedStarsBackground: themeColors.reactionStarsActiveBackground.argb,
-                deselectedStarsForeground: themeColors.reactionStarsInactiveForeground.argb,
-                selectedStarsForeground: themeColors.reactionStarsActiveForeground.argb,
+                deselectedLuninsBackground: themeColors.reactionLuninsInactiveBackground.argb,
+                selectedLuninsBackground: themeColors.reactionLuninsActiveBackground.argb,
+                deselectedLuninsForeground: themeColors.reactionLuninsInactiveForeground.argb,
+                selectedLuninsForeground: themeColors.reactionLuninsActiveForeground.argb,
                 extractedBackground: presentationData.theme.theme.contextMenu.backgroundColor.argb,
                 extractedForeground: presentationData.theme.theme.contextMenu.primaryColor.argb,
                 extractedSelectedForeground: presentationData.theme.theme.overallDarkAppearance ? themeColors.reactionActiveForeground.argb : presentationData.theme.theme.list.itemCheckColors.foregroundColor.argb,
@@ -121,10 +121,10 @@ public final class MessageReactionButtonsNode: ASDisplayNode {
                 deselectedForeground: themeColors.reactionInactiveForeground.argb,
                 selectedForeground: themeColors.reactionActiveForeground.argb,
                 selectedIconTintColor: presentationData.theme.theme.overallDarkAppearance ? 0 : presentationData.theme.theme.chat.message.incoming.accentTextColor.argb,
-                deselectedStarsBackground: selectReactionFillStaticColor(theme: presentationData.theme.theme, wallpaper: presentationData.theme.wallpaper, isStars: true).argb,
-                selectedStarsBackground: themeColors.reactionStarsActiveBackground.argb,
-                deselectedStarsForeground: themeColors.reactionStarsInactiveForeground.argb,
-                selectedStarsForeground: themeColors.reactionStarsActiveForeground.argb,
+                deselectedLuninsBackground: selectReactionFillStaticColor(theme: presentationData.theme.theme, wallpaper: presentationData.theme.wallpaper, isLunins: true).argb,
+                selectedLuninsBackground: themeColors.reactionLuninsActiveBackground.argb,
+                deselectedLuninsForeground: themeColors.reactionLuninsInactiveForeground.argb,
+                selectedLuninsForeground: themeColors.reactionLuninsActiveForeground.argb,
                 extractedBackground: presentationData.theme.theme.contextMenu.backgroundColor.argb,
                 extractedForeground: presentationData.theme.theme.contextMenu.primaryColor.argb,
                 extractedSelectedForeground: presentationData.theme.theme.contextMenu.primaryColor.argb,
@@ -143,7 +143,7 @@ public final class MessageReactionButtonsNode: ASDisplayNode {
         if chatMessageBubblelessReactionsAreGlass(bubbleMode: presentationData.chatBubbleCorners.bubbleMode, isInsideOutgoingBubble: isInsideOutgoingBubble) {
             reactionColors.isGlass = true
             reactionColors.deselectedBackground = 0
-            reactionColors.deselectedStarsBackground = 0
+            reactionColors.deselectedLuninsBackground = 0
             reactionColors.deselectedForeground = presentationData.theme.theme.list.itemPrimaryTextColor.argb
             let incomingColors = bubbleColorComponents(theme: presentationData.theme.theme, incoming: true, wallpaper: !presentationData.theme.wallpaper.isEmpty)
             reactionColors.selectedBackground = incomingColors.reactionActiveBackground.argb
@@ -164,7 +164,7 @@ public final class MessageReactionButtonsNode: ASDisplayNode {
         
         let isTag = message.areReactionsTags(accountPeerId: context.account.peerId)
         
-        var hadStars = false
+        var hadLunins = false
         var mappedReactions = reactions.reactions.map { reaction in
             var centerAnimation: PhnogramMediaFile?
             var animationFileId: Int64?
@@ -181,8 +181,8 @@ public final class MessageReactionButtonsNode: ASDisplayNode {
                 }
             case let .custom(fileId):
                 animationFileId = fileId
-            case .stars:
-                hadStars = true
+            case .lunins:
+                hadLunins = true
                 if let availableReactions = availableReactions {
                     for availableReaction in availableReactions.reactions {
                         if availableReaction.value == reaction.value {
@@ -242,13 +242,13 @@ public final class MessageReactionButtonsNode: ASDisplayNode {
                 chosenOrder: reaction.chosenOrder
             )
         }
-        if !"".isEmpty && !hadStars {
+        if !"".isEmpty && !hadLunins {
             var centerAnimation: PhnogramMediaFile?
             let animationFileId: Int64? = nil
             
             if let availableReactions = availableReactions {
                 for availableReaction in availableReactions.reactions {
-                    if availableReaction.value == .stars {
+                    if availableReaction.value == .lunins {
                         centerAnimation = availableReaction.centerAnimation?._parse()
                         break
                     }
@@ -257,7 +257,7 @@ public final class MessageReactionButtonsNode: ASDisplayNode {
             
             mappedReactions.insert(ReactionButtonsAsyncLayoutContainer.Reaction(
                 reaction: ReactionButtonComponent.Reaction(
-                    value: .stars,
+                    value: .lunins,
                     centerAnimation: centerAnimation,
                     animationFileId: animationFileId,
                     title: nil

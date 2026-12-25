@@ -90,7 +90,7 @@ public final class PeerInfoCoverComponent: Component {
                     return nil
                 }
             case let .status(status):
-                if case let .starGift(_, _, _, _, _, innerColor, outerColor, _, _) = status.content {
+                if case let .luninGift(_, _, _, _, _, innerColor, outerColor, _, _) = status.content {
                     return (UIColor(rgb: UInt32(bitPattern: innerColor)), UIColor(rgb: UInt32(bitPattern: outerColor)))
                 }
                 return nil
@@ -114,7 +114,7 @@ public final class PeerInfoCoverComponent: Component {
             case .managedBot:
                 return nil
             case let .status(status):
-                if case let .starGift(_, _, _, _, patternFileId, _, _, _, _) = status.content {
+                if case let .luninGift(_, _, _, _, patternFileId, _, _, _, _) = status.content {
                     return patternFileId
                 }
                 return nil
@@ -550,7 +550,7 @@ public final class PeerInfoCoverComponent: Component {
                     patternColor.withAlphaComponent(0.6).cgColor,
                     patternColor.withAlphaComponent(0.0).cgColor
                 ]
-            } else if case let .status(status) = component.subject, case let .starGift(_, _, _, _, _, _, _, patternColorValue, _) = status.content {
+            } else if case let .status(status) = component.subject, case let .luninGift(_, _, _, _, _, _, _, patternColorValue, _) = status.content {
                 let patternColor = UIColor(rgb: UInt32(bitPattern: patternColorValue))
                 self.avatarBackgroundPatternContentsLayer.compositingFilter = nil
                 self.avatarBackgroundPatternContentsLayer.colors = [

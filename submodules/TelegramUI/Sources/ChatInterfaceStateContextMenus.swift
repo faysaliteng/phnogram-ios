@@ -43,7 +43,7 @@ import WalletContext
 import WalletSendScreen
  
 private struct MessageContextMenuData {
-    let starStatus: Bool?
+    let luninStatus: Bool?
     let canReply: Bool
     let canPin: Bool
     let canEdit: Bool
@@ -947,7 +947,7 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
         }
         
         let data = MessageContextMenuData(
-            starStatus: stickerSaveStatus,
+            luninStatus: stickerSaveStatus,
             canReply: canReply,
             canPin: canPin && !isEmbeddedMode,
             canEdit: canEdit && !isEmbeddedMode,
@@ -998,7 +998,7 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
             isPinnedMessages = true
         }
         
-        if let starStatus = data.starStatus {
+        if let luninStatus = data.luninStatus {
             var isPremiumSticker = false
             for media in messages[0].media {
                 if let file = media as? PhnogramMediaFile, file.isPremiumSticker {
@@ -1007,8 +1007,8 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
                 }
             }
             if !isPremiumSticker || chatPresentationInterfaceState.isPremium {
-                actions.append(.action(ContextMenuActionItem(text: starStatus ? chatPresentationInterfaceState.strings.Stickers_RemoveFromFavorites : chatPresentationInterfaceState.strings.Stickers_AddToFavorites, icon: { theme in
-                    return generateTintedImage(image: starStatus ? UIImage(bundleImageName: "Chat/Context Menu/Unfave") : UIImage(bundleImageName: "Chat/Context Menu/Fave"), color: theme.actionSheet.primaryTextColor)
+                actions.append(.action(ContextMenuActionItem(text: luninStatus ? chatPresentationInterfaceState.strings.Stickers_RemoveFromFavorites : chatPresentationInterfaceState.strings.Stickers_AddToFavorites, icon: { theme in
+                    return generateTintedImage(image: luninStatus ? UIImage(bundleImageName: "Chat/Context Menu/Unfave") : UIImage(bundleImageName: "Chat/Context Menu/Fave"), color: theme.actionSheet.primaryTextColor)
                 }, action: { _, f in
                     interfaceInteraction.toggleMessageStickerStarred(messages[0].id)
                     f(.default)
@@ -1202,11 +1202,11 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
             })))
         }
         
-        if PhnoStorePolicy.current.starsSpend, data.messageActions.options.contains(.sendGift), !message.id.peerId.isPhnogramNotifications {
+        if PhnoStorePolicy.current.luninsSpend, data.messageActions.options.contains(.sendGift), !message.id.peerId.isPhnogramNotifications {
             let sendGiftTitle: String
             var isIncoming = message.effectivelyIncoming(context.account.peerId)
             for media in message.media {
-                if let action = media as? PhnogramMediaAction, case let .starGiftUnique(_, isUpgrade, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _) = action.action {
+                if let action = media as? PhnogramMediaAction, case let .luninGiftUnique(_, isUpgrade, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _) = action.action {
                     if isUpgrade && message.author?.id == context.account.peerId {
                         isIncoming = true
                     }
@@ -2683,7 +2683,7 @@ func chatAvailableMessageActionsImpl(engine: PhnogramEngine, accountPeerId: Engi
                         switch action.action {
                         case .phoneCall:
                             optionsMap[id]!.insert(.rateCall)
-                        case .starGift, .starGiftUnique:
+                        case .luninGift, .luninGiftUnique:
                             optionsMap[id]!.insert(.sendGift)
                         default:
                             break

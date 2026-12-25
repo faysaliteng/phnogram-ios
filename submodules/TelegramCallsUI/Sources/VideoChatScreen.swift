@@ -175,7 +175,7 @@ extension VideoChatCall {
     func setMessagesEnabled(isEnabled: Bool) {
         switch self {
         case let .group(group):
-            group.updateMessagesEnabled(isEnabled: isEnabled, sendPaidMessageStars: nil)
+            group.updateMessagesEnabled(isEnabled: isEnabled, sendPaidMessageLunins: nil)
         case .conferenceSource:
             break
         }
@@ -1208,7 +1208,7 @@ final class VideoChatScreenComponent: Component {
                     defaultParticipantMuteState: nil,
                     messagesAreEnabled: true,
                     canEnableMessages: false,
-                    sendPaidMessageStars: nil,
+                    sendPaidMessageLunins: nil,
                     recordingStartTimestamp: nil,
                     title: nil,
                     raisedHand: false,
@@ -1265,7 +1265,7 @@ final class VideoChatScreenComponent: Component {
                         volume: nil,
                         about: nil,
                         joinedVideo: false,
-                        paidStarsTotal: nil
+                        paidLuninsTotal: nil
                     ))
                 }
                 if let remotePeer {
@@ -1292,7 +1292,7 @@ final class VideoChatScreenComponent: Component {
                         volume: nil,
                         about: nil,
                         joinedVideo: false,
-                        paidStarsTotal: nil
+                        paidLuninsTotal: nil
                     ))
                 }
                 let members = PresentationGroupCallMembers(
@@ -1418,7 +1418,7 @@ final class VideoChatScreenComponent: Component {
                     return
                 }
                 let entities = generateTextEntities(text.string, enabledTypes: [.mention, .hashtag], currentEntities: generateChatInputTextEntities(text))
-                call.sendMessage(fromId: nil, isAdmin: false, randomId: randomId, text: text.string, entities: entities, paidStars: nil)
+                call.sendMessage(fromId: nil, isAdmin: false, randomId: randomId, text: text.string, entities: entities, paidLunins: nil)
             }
             
             inputPanelView.clearSendMessageInput(updateState: true)
@@ -3593,7 +3593,7 @@ final class VideoChatScreenComponent: Component {
                         strings: environment.strings,
                         style: .videoChat,
                         placeholder: .plain(environment.strings.VoiceChat_MessagePlaceholder),
-                        sendPaidMessageStars: nil,
+                        sendPaidMessageLunins: nil,
                         maxLength: characterLimit,
                         queryTypes: [],
                         alwaysDarkWhenHasText: false,
@@ -3904,14 +3904,14 @@ final class VideoChatScreenComponent: Component {
                                         }
                                     }
                                 }
-                            case .stars:
+                            case .lunins:
                                 break
                             }
  
                             guard case let .group(groupCall) = self.currentCall, let call = groupCall as? PresentationGroupCallImpl else {
                                 return
                             }
-                            call.sendMessage(fromId: nil, isAdmin: false, text: text, entities: entities, paidStars: nil)
+                            call.sendMessage(fromId: nil, isAdmin: false, text: text, entities: entities, paidLunins: nil)
                         })
                     }
                     
@@ -4383,7 +4383,7 @@ func allowedStoryReactions(engine: PhnogramEngine) -> Signal<[ReactionItem], NoE
                     largeApplicationAnimation: nil,
                     isCustom: true
                 ))
-            case .stars:
+            case .lunins:
                 break
             }
         }

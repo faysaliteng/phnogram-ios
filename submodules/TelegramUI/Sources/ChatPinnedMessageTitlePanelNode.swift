@@ -329,7 +329,7 @@ final class ChatPinnedMessageTitlePanelNode: ChatTitleAccessoryPanelNode {
             messageUpdated = true
         }
         
-        var isStarsPayment = false
+        var isLuninsPayment = false
         if let message = interfaceState.pinnedMessage, !message.message.isRestricted(platform: "ios", contentSettings: self.context.currentContentSettings.with { $0 }) {
             let isInvoiceInMoney = message.message.media.contains(where: { media in
                 if let invoice = media as? PhnogramMediaInvoice {
@@ -345,8 +345,8 @@ final class ChatPinnedMessageTitlePanelNode: ChatTitleAccessoryPanelNode {
                     }
                     let title = attribute.rows[0].buttons[0].title
                     actionTitle = title
-                    if case .payment = attribute.rows[0].buttons[0].action, title.contains("⭐️") {
-                        isStarsPayment = true
+                    if case .payment = attribute.rows[0].buttons[0].action, title.contains("🌙") {
+                        isLuninsPayment = true
                     }
                 }
             }
@@ -461,11 +461,11 @@ final class ChatPinnedMessageTitlePanelNode: ChatTitleAccessoryPanelNode {
             self.actionButtonTitleNode.isHidden = false
             
             let attributedTitle: NSAttributedString
-            if isStarsPayment {
-                let updatedTitle = actionTitle.replacingOccurrences(of: "⭐️", with: " # ")
+            if isLuninsPayment {
+                let updatedTitle = actionTitle.replacingOccurrences(of: "🌙", with: " # ")
                 let buttonAttributedString = NSMutableAttributedString(string: updatedTitle, font: Font.with(size: 15.0, design: .round, weight: .semibold, traits: [.monospacedNumbers]), textColor:  interfaceState.theme.list.itemCheckColors.foregroundColor)
-                if let range = buttonAttributedString.string.range(of: "#"), let starImage = UIImage(bundleImageName: "Item List/PremiumIcon") {
-                    buttonAttributedString.addAttribute(.attachment, value: starImage, range: NSRange(range, in: buttonAttributedString.string))
+                if let range = buttonAttributedString.string.range(of: "#"), let luninImage = UIImage(bundleImageName: "Item List/PremiumIcon") {
+                    buttonAttributedString.addAttribute(.attachment, value: luninImage, range: NSRange(range, in: buttonAttributedString.string))
                     buttonAttributedString.addAttribute(.foregroundColor, value: interfaceState.theme.list.itemCheckColors.foregroundColor, range: NSRange(range, in: buttonAttributedString.string))
                     buttonAttributedString.addAttribute(.baselineOffset, value: 1.0, range: NSRange(range, in: buttonAttributedString.string))
                 }

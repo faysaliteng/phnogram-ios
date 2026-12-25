@@ -7,7 +7,7 @@ import MtProtoKit
 public enum UpdateMessageReaction {
     case builtin(String)
     case custom(fileId: Int64, file: PhnogramMediaFile?)
-    case stars
+    case lunins
     
     public var reaction: MessageReaction.Reaction {
         switch self {
@@ -15,8 +15,8 @@ public enum UpdateMessageReaction {
             return .builtin(value)
         case let .custom(fileId, _):
             return .custom(fileId)
-        case .stars:
-            return .stars
+        case .lunins:
+            return .lunins
         }
     }
 }
@@ -86,8 +86,8 @@ public func updateMessageReactionsInteractively(account: Account, messageIds: [M
                                 mappedValue = .builtin(value)
                             case let .custom(fileId):
                                 mappedValue = .custom(fileId: fileId, file: nil)
-                            case .stars:
-                                mappedValue = .stars
+                            case .lunins:
+                                mappedValue = .lunins
                             }
                             reactions.append(mappedValue)
                         }
@@ -104,8 +104,8 @@ public func updateMessageReactionsInteractively(account: Account, messageIds: [M
                     }
                 case let .builtin(value):
                     mappedReactions.append(PendingReactionsMessageAttribute.PendingReaction(value: .builtin(value), sendAsPeerId: sendAsPeerId))
-                case .stars:
-                    mappedReactions.append(PendingReactionsMessageAttribute.PendingReaction(value: .stars, sendAsPeerId: sendAsPeerId))
+                case .lunins:
+                    mappedReactions.append(PendingReactionsMessageAttribute.PendingReaction(value: .lunins, sendAsPeerId: sendAsPeerId))
                 }
             }
             
@@ -139,8 +139,8 @@ public func updateMessageReactionsInteractively(account: Account, messageIds: [M
                                     } else {
                                         continue
                                     }
-                                case .stars:
-                                    recentReactionItem = RecentReactionItem(.stars)
+                                case .lunins:
+                                    recentReactionItem = RecentReactionItem(.lunins)
                                 }
                                 
                                 if let entry = CodableEntry(recentReactionItem) {
@@ -172,9 +172,9 @@ public func updateMessageReactionsInteractively(account: Account, messageIds: [M
     |> ignoreValues
 }
 
-func _internal_sendStarsReactionsInteractively(account: Account, messageId: MessageId, count: Int, privacy: PhnogramPaidReactionPrivacy?) -> Signal<PhnogramPaidReactionPrivacy, NoError> {
+func _internal_sendLuninsReactionsInteractively(account: Account, messageId: MessageId, count: Int, privacy: PhnogramPaidReactionPrivacy?) -> Signal<PhnogramPaidReactionPrivacy, NoError> {
     return account.postbox.transaction { transaction -> PhnogramPaidReactionPrivacy in
-        transaction.setPendingMessageAction(type: .sendStarsReaction, id: messageId, action: SendStarsReactionsAction(randomId: Int64.random(in: Int64.min ... Int64.max)))
+        transaction.setPendingMessageAction(type: .sendLuninsReaction, id: messageId, action: SendLuninsReactionsAction(randomId: Int64.random(in: Int64.min ... Int64.max)))
         var resolvedPrivacyValue: PhnogramPaidReactionPrivacy = .default
         transaction.updateMessage(messageId, update: { currentMessage in
             var storeForwardInfo: StoreMessageForwardInfo?
@@ -183,7 +183,7 @@ func _internal_sendStarsReactionsInteractively(account: Account, messageId: Mess
             }
             var mappedCount = Int32(count)
             var attributes = currentMessage.attributes
-            var resolvedPrivacy = _internal_getStarsReactionDefaultPrivacy(transaction: transaction)
+            var resolvedPrivacy = _internal_getLuninsReactionDefaultPrivacy(transaction: transaction)
             for attribute in attributes {
                 if let attribute = attribute as? ReactionsMessageAttribute {
                     if let myReaction = attribute.topPeers.first(where: { $0.isMy }) {
@@ -200,7 +200,7 @@ func _internal_sendStarsReactionsInteractively(account: Account, messageId: Mess
                 }
             }
             loop: for j in 0 ..< attributes.count {
-                if let current = attributes[j] as? PendingStarsReactionsMessageAttribute {
+                if let current = attributes[j] as? PendingLuninsReactionsMessageAttribute {
                     mappedCount += current.count
                     resolvedPrivacy = current.privacy
                     attributes.remove(at: j)
@@ -210,10 +210,10 @@ func _internal_sendStarsReactionsInteractively(account: Account, messageId: Mess
             
             if let privacy {
                 resolvedPrivacy = privacy
-                _internal_setStarsReactionDefaultPrivacy(privacy: privacy, transaction: transaction)
+                _internal_setLuninsReactionDefaultPrivacy(privacy: privacy, transaction: transaction)
             }
                 
-            attributes.append(PendingStarsReactionsMessageAttribute(accountPeerId: account.peerId, count: mappedCount, privacy: resolvedPrivacy))
+            attributes.append(PendingLuninsReactionsMessageAttribute(accountPeerId: account.peerId, count: mappedCount, privacy: resolvedPrivacy))
             
             resolvedPrivacyValue = resolvedPrivacy
             
@@ -224,9 +224,9 @@ func _internal_sendStarsReactionsInteractively(account: Account, messageId: Mess
     }
 }
 
-func cancelPendingSendStarsReactionInteractively(account: Account, messageId: MessageId) -> Signal<Never, NoError> {
+func cancelPendingSendLuninsReactionInteractively(account: Account, messageId: MessageId) -> Signal<Never, NoError> {
     return account.postbox.transaction { transaction -> Void in
-        transaction.setPendingMessageAction(type: .sendStarsReaction, id: messageId, action: nil)
+        transaction.setPendingMessageAction(type: .sendLuninsReaction, id: messageId, action: nil)
         transaction.updateMessage(messageId, update: { currentMessage in
             var storeForwardInfo: StoreMessageForwardInfo?
             if let forwardInfo = currentMessage.forwardInfo {
@@ -234,7 +234,7 @@ func cancelPendingSendStarsReactionInteractively(account: Account, messageId: Me
             }
             var attributes = currentMessage.attributes
             loop: for j in 0 ..< attributes.count {
-                if let _ = attributes[j] as? PendingStarsReactionsMessageAttribute {
+                if let _ = attributes[j] as? PendingLuninsReactionsMessageAttribute {
                     attributes.remove(at: j)
                     break loop
                 }
@@ -246,15 +246,15 @@ func cancelPendingSendStarsReactionInteractively(account: Account, messageId: Me
     |> ignoreValues
 }
 
-func _internal_forceSendPendingSendStarsReaction(account: Account, messageId: MessageId) -> Signal<Never, NoError> {
-    account.stateManager.forceSendPendingStarsReaction(messageId: messageId)
+func _internal_forceSendPendingSendLuninsReaction(account: Account, messageId: MessageId) -> Signal<Never, NoError> {
+    account.stateManager.forceSendPendingLuninsReaction(messageId: messageId)
     
     return .complete()
 }
 
-func _internal_updateStarsReactionPrivacy(account: Account, messageId: MessageId, privacy: PhnogramPaidReactionPrivacy) -> Signal<Never, NoError> {
+func _internal_updateLuninsReactionPrivacy(account: Account, messageId: MessageId, privacy: PhnogramPaidReactionPrivacy) -> Signal<Never, NoError> {
     return account.postbox.transaction { transaction -> (Api.InputPeer?, Api.InputPeer?) in
-        _internal_setStarsReactionDefaultPrivacy(privacy: privacy, transaction: transaction)
+        _internal_setLuninsReactionDefaultPrivacy(privacy: privacy, transaction: transaction)
         
         transaction.updateMessage(messageId, update: { currentMessage in
             var storeForwardInfo: StoreMessageForwardInfo?
@@ -407,7 +407,7 @@ private func requestUpdateMessageReaction(postbox: Postbox, network: Network, st
     }
 }
 
-private func requestSendStarsReaction(postbox: Postbox, network: Network, stateManager: AccountStateManager, messageId: MessageId) -> Signal<Never, RequestUpdateMessageReactionError> {
+private func requestSendLuninsReaction(postbox: Postbox, network: Network, stateManager: AccountStateManager, messageId: MessageId) -> Signal<Never, RequestUpdateMessageReactionError> {
     return postbox.transaction { transaction -> (Peer, Int32, Api.PaidReactionPrivacy)? in
         guard let peer = transaction.getPeer(messageId.peerId) else {
             return nil
@@ -418,7 +418,7 @@ private func requestSendStarsReaction(postbox: Postbox, network: Network, stateM
         var count: Int32 = 0
         var privacy: Api.PaidReactionPrivacy = .paidReactionPrivacyDefault
         for attribute in message.attributes {
-            if let attribute = attribute as? PendingStarsReactionsMessageAttribute {
+            if let attribute = attribute as? PendingLuninsReactionsMessageAttribute {
                 count += attribute.count
                 
                 let mappedPrivacy: Api.PaidReactionPrivacy
@@ -464,10 +464,10 @@ private func requestSendStarsReaction(postbox: Postbox, network: Network, stateM
                 return .generic
             }
             |> mapToSignal { result -> Signal<Never, RequestUpdateMessageReactionError> in
-                stateManager.starsContext?.add(balance: StarsAmount(value: Int64(-count), nanos: 0), addTransaction: false)
+                stateManager.luninsContext?.add(balance: LuninsAmount(value: Int64(-count), nanos: 0), addTransaction: false)
                 
                 return postbox.transaction { transaction -> Void in
-                    transaction.setPendingMessageAction(type: .sendStarsReaction, id: messageId, action: UpdateMessageReactionsAction())
+                    transaction.setPendingMessageAction(type: .sendLuninsReaction, id: messageId, action: UpdateMessageReactionsAction())
                     transaction.updateMessage(messageId, update: { currentMessage in
                         var storeForwardInfo: StoreMessageForwardInfo?
                         if let forwardInfo = currentMessage.forwardInfo {
@@ -476,7 +476,7 @@ private func requestSendStarsReaction(postbox: Postbox, network: Network, stateM
                         let reactions = mergedMessageReactions(attributes: currentMessage.attributes, isTags: currentMessage.areReactionsTags(accountPeerId: stateManager.accountPeerId))
                         var attributes = currentMessage.attributes
                         for j in (0 ..< attributes.count).reversed() {
-                            if attributes[j] is PendingStarsReactionsMessageAttribute || attributes[j] is ReactionsMessageAttribute {
+                            if attributes[j] is PendingLuninsReactionsMessageAttribute || attributes[j] is ReactionsMessageAttribute {
                                 attributes.remove(at: j)
                             }
                         }
@@ -557,11 +557,11 @@ private func withTakenReactionsAction(postbox: Postbox, type: PendingMessageActi
     |> switchToLatest
 }
 
-private func withTakenStarsAction(postbox: Postbox, type: PendingMessageActionType, id: MessageId, _ f: @escaping (Transaction, PendingMessageActionsEntry?) -> Signal<Never, NoError>) -> Signal<Never, NoError> {
+private func withTakenLuninsAction(postbox: Postbox, type: PendingMessageActionType, id: MessageId, _ f: @escaping (Transaction, PendingMessageActionsEntry?) -> Signal<Never, NoError>) -> Signal<Never, NoError> {
     return postbox.transaction { transaction -> Signal<Never, NoError> in
         var result: PendingMessageActionsEntry?
         
-        if let action = transaction.getPendingMessageAction(type: type, id: id) as? SendStarsReactionsAction {
+        if let action = transaction.getPendingMessageAction(type: type, id: id) as? SendLuninsReactionsAction {
             result = PendingMessageActionsEntry(id: id, action: action)
         }
         
@@ -623,11 +623,11 @@ func managedApplyPendingMessageReactionsActions(postbox: Postbox, network: Netwo
     }
 }
 
-func managedApplyPendingMessageStarsReactionsActions(postbox: Postbox, network: Network, stateManager: AccountStateManager) -> Signal<Void, NoError> {
+func managedApplyPendingMessageLuninsReactionsActions(postbox: Postbox, network: Network, stateManager: AccountStateManager) -> Signal<Void, NoError> {
     return Signal { _ in
         let helper = Atomic<ManagedApplyPendingMessageReactionsActionsHelper>(value: ManagedApplyPendingMessageReactionsActionsHelper())
         
-        let actionsKey = PostboxViewKey.pendingMessageActions(type: .sendStarsReaction)
+        let actionsKey = PostboxViewKey.pendingMessageActions(type: .sendLuninsReaction)
         let disposable = postbox.combinedView(keys: [actionsKey]).start(next: { view in
             var entries: [PendingMessageActionsEntry] = []
             if let v = view.views[actionsKey] as? PendingMessageActionsView {
@@ -643,10 +643,10 @@ func managedApplyPendingMessageStarsReactionsActions(postbox: Postbox, network: 
             }
             
             for (entry, disposable) in beginOperations {
-                let signal = withTakenStarsAction(postbox: postbox, type: .sendStarsReaction, id: entry.id, { transaction, entry -> Signal<Never, NoError> in
+                let signal = withTakenLuninsAction(postbox: postbox, type: .sendLuninsReaction, id: entry.id, { transaction, entry -> Signal<Never, NoError> in
                     if let entry = entry {
-                        if let _ = entry.action as? SendStarsReactionsAction {
-                            let triggerSignal: Signal<Void, NoError> = stateManager.forceSendPendingStarsReaction
+                        if let _ = entry.action as? SendLuninsReactionsAction {
+                            let triggerSignal: Signal<Void, NoError> = stateManager.forceSendPendingLuninsReaction
                             |> filter {
                                 $0 == entry.id
                             }
@@ -658,7 +658,7 @@ func managedApplyPendingMessageStarsReactionsActions(postbox: Postbox, network: 
                             
                             return triggerSignal
                             |> mapToSignal { _ -> Signal<Never, NoError> in
-                                return synchronizeMessageStarsReactions(transaction: transaction, postbox: postbox, network: network, stateManager: stateManager, id: entry.id)
+                                return synchronizeMessageLuninsReactions(transaction: transaction, postbox: postbox, network: network, stateManager: stateManager, id: entry.id)
                             }
                         } else {
                             assertionFailure()
@@ -668,7 +668,7 @@ func managedApplyPendingMessageStarsReactionsActions(postbox: Postbox, network: 
                 })
                 |> then(
                     postbox.transaction { transaction -> Void in
-                    transaction.setPendingMessageAction(type: .sendStarsReaction, id: entry.id, action: nil)
+                    transaction.setPendingMessageAction(type: .sendLuninsReaction, id: entry.id, action: nil)
                     }
                     |> ignoreValues
                 )
@@ -713,11 +713,11 @@ private func synchronizeMessageReactions(transaction: Transaction, postbox: Post
     }
 }
 
-private func synchronizeMessageStarsReactions(transaction: Transaction, postbox: Postbox, network: Network, stateManager: AccountStateManager, id: MessageId) -> Signal<Never, NoError> {
-    return requestSendStarsReaction(postbox: postbox, network: network, stateManager: stateManager, messageId: id)
+private func synchronizeMessageLuninsReactions(transaction: Transaction, postbox: Postbox, network: Network, stateManager: AccountStateManager, id: MessageId) -> Signal<Never, NoError> {
+    return requestSendLuninsReaction(postbox: postbox, network: network, stateManager: stateManager, messageId: id)
     |> `catch` { _ -> Signal<Never, NoError> in
         return postbox.transaction { transaction -> Void in
-            transaction.setPendingMessageAction(type: .sendStarsReaction, id: id, action: nil)
+            transaction.setPendingMessageAction(type: .sendLuninsReaction, id: id, action: nil)
             transaction.updateMessage(id, update: { currentMessage in
                 var storeForwardInfo: StoreMessageForwardInfo?
                 if let forwardInfo = currentMessage.forwardInfo {
@@ -725,7 +725,7 @@ private func synchronizeMessageStarsReactions(transaction: Transaction, postbox:
                 }
                 var attributes = currentMessage.attributes
                 loop: for j in 0 ..< attributes.count {
-                    if let _ = attributes[j] as? PendingStarsReactionsMessageAttribute {
+                    if let _ = attributes[j] as? PendingLuninsReactionsMessageAttribute {
                         attributes.remove(at: j)
                         break loop
                     }
@@ -1038,9 +1038,9 @@ func _internal_updatePeerReactionSettings(account: Account, peerId: PeerId, reac
         }
         
         var paidEnabled: Api.Bool?
-        if let starsAllowed = reactionSettings.starsAllowed {
+        if let luninsAllowed = reactionSettings.luninsAllowed {
             flags |= 1 << 1
-            paidEnabled = starsAllowed ? .boolTrue : .boolFalse
+            paidEnabled = luninsAllowed ? .boolTrue : .boolFalse
         }
         
         return account.network.request(Api.functions.messages.setChatAvailableReactions(flags: flags, peer: inputPeer, availableReactions: mappedReactions, reactionsLimit: reactionLimitValue, paidEnabled: paidEnabled))
@@ -1084,7 +1084,7 @@ func _internal_updateDefaultReaction(account: Account, reaction: MessageReaction
     |> ignoreValues
 }
 
-struct StarsReactionDefaultToPrivateData: Codable {
+struct LuninsReactionDefaultToPrivateData: Codable {
     private enum CodingKeys: String, CodingKey {
         case isPrivate = "isPrivate"
         case privacy = "p"
@@ -1117,16 +1117,16 @@ struct StarsReactionDefaultToPrivateData: Codable {
     }
 }
 
-func _internal_getStarsReactionDefaultPrivacy(transaction: Transaction) -> PhnogramPaidReactionPrivacy {
-    guard let value = transaction.retrieveItemCacheEntry(id: ItemCacheEntryId(collectionId: Namespaces.CachedItemCollection.starsReactionDefaultToPrivate, key: StarsReactionDefaultToPrivateData.key()))?.get(StarsReactionDefaultToPrivateData.self) else {
+func _internal_getLuninsReactionDefaultPrivacy(transaction: Transaction) -> PhnogramPaidReactionPrivacy {
+    guard let value = transaction.retrieveItemCacheEntry(id: ItemCacheEntryId(collectionId: Namespaces.CachedItemCollection.luninsReactionDefaultToPrivate, key: LuninsReactionDefaultToPrivateData.key()))?.get(LuninsReactionDefaultToPrivateData.self) else {
         return .default
     }
     return value.privacy
 }
 
-func _internal_setStarsReactionDefaultPrivacy(privacy: PhnogramPaidReactionPrivacy, transaction: Transaction) {
-    guard let entry = CodableEntry(StarsReactionDefaultToPrivateData(privacy: privacy)) else {
+func _internal_setLuninsReactionDefaultPrivacy(privacy: PhnogramPaidReactionPrivacy, transaction: Transaction) {
+    guard let entry = CodableEntry(LuninsReactionDefaultToPrivateData(privacy: privacy)) else {
         return
     }
-    transaction.putItemCacheEntry(id: ItemCacheEntryId(collectionId: Namespaces.CachedItemCollection.starsReactionDefaultToPrivate, key: StarsReactionDefaultToPrivateData.key()), entry: entry)
+    transaction.putItemCacheEntry(id: ItemCacheEntryId(collectionId: Namespaces.CachedItemCollection.luninsReactionDefaultToPrivate, key: LuninsReactionDefaultToPrivateData.key()), entry: entry)
 }

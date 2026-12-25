@@ -516,7 +516,7 @@ final class QrStudioScreenComponent: Component {
                             return .unicode(value)
                         case let .custom(fileId):
                             return .custom(fileId)
-                        case .stars:
+                        case .lunins:
                             return nil
                         }
                     }
@@ -979,7 +979,7 @@ final class QrStudioScreenComponent: Component {
             case .renew:
                 self.showToast(.success, strings.QrStudio_Toast_NewCode)
             case .restore:
-                self.showToast(.star, strings.QrStudio_Toast_FeeRestored)
+                self.showToast(.lunin, strings.QrStudio_Toast_FeeRestored)
             }
             switch action {
             case .expire:
@@ -1053,7 +1053,7 @@ final class QrStudioScreenComponent: Component {
                         icon = "Chat/Context Menu/Timer"
                     case .restore:
                         title = strings.QrStudio_Menu_Restore
-                        icon = "Chat/Context Menu/Stars"
+                        icon = "Chat/Context Menu/Lunins"
                     }
                     items.append(.action(ContextMenuActionItem(text: title, textLayout: textLayout, icon: { theme in
                         return generateTintedImage(image: UIImage(bundleImageName: icon), color: theme.contextMenu.primaryColor)
@@ -1715,7 +1715,7 @@ final class QrStudioScreenComponent: Component {
             }
             let context = component.context
             let strings = context.sharedContext.currentPresentationData.with { $0 }.strings
-            self.showToast(.star, strings.QrStudio_Toast_PremiumEmoji, action: QrStudioToast.Action(title: strings.QrStudio_Toast_Subscribe, perform: { [weak self] in
+            self.showToast(.lunin, strings.QrStudio_Toast_PremiumEmoji, action: QrStudioToast.Action(title: strings.QrStudio_Toast_Subscribe, perform: { [weak self] in
                 guard let controller = self?.environment?.controller() as? ViewController else {
                     return
                 }
@@ -2496,7 +2496,7 @@ final class QrStudioScreenComponent: Component {
     }
 }
 
-private func qrStudioGift(_ gift: StarGift.UniqueGift, reference: StarGiftReference?) -> QrStudioGift? {
+private func qrStudioGift(_ gift: LuninGift.UniqueGift, reference: LuninGiftReference?) -> QrStudioGift? {
     var model: PhnogramMediaFile?
     var pattern: PhnogramMediaFile?
     var colors: (QrStudioColor, QrStudioColor, QrStudioColor, QrStudioColor)?

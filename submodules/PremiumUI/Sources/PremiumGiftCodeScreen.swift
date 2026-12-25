@@ -135,7 +135,7 @@ private final class PremiumGiftCodeSheetContent: CombinedComponent {
     static var body: Body {
         let closeButton = Child(GlassBarButtonComponent.self)
         let title = Child(MultilineTextComponent.self)
-        let star = Child(PremiumStarComponent.self)
+        let lunin = Child(PremiumLuninComponent.self)
         let description = Child(BalancedTextComponent.self)
         let linkButton = Child(Button.self)
         let table = Child(TableComponent.self)
@@ -267,8 +267,8 @@ private final class PremiumGiftCodeSheetContent: CombinedComponent {
                 transition: .immediate
             )
             
-            let star = star.update(
-                component: PremiumStarComponent(
+            let lunin = lunin.update(
+                component: PremiumLuninComponent(
                     theme: theme,
                     isIntro: false,
                     isVisible: true,
@@ -499,12 +499,12 @@ private final class PremiumGiftCodeSheetContent: CombinedComponent {
                 .position(CGPoint(x: context.availableSize.width / 2.0, y: 38.0))
             )
             
-            context.add(star
-                .position(CGPoint(x: context.availableSize.width / 2.0, y: star.size.height / 2.0 + 6.0))
+            context.add(lunin
+                .position(CGPoint(x: context.availableSize.width / 2.0, y: lunin.size.height / 2.0 + 6.0))
             )
             
             var originY: CGFloat = 0.0
-            originY += star.size.height - 24.0
+            originY += lunin.size.height - 24.0
             
             context.add(description
                 .position(CGPoint(x: context.availableSize.width / 2.0, y: originY + description.size.height / 2.0))

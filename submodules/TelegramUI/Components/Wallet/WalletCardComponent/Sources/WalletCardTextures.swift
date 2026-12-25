@@ -4,12 +4,12 @@ private let walletCardTextureSize = CGSize(width: 361.0, height: 220.0)
 private let walletCardTextureSourceSize = CGSize(width: 370.0, height: 220.0)
 
 enum WalletCardTextures {
-    private static let cachedStars = makeStarsImage()
+    private static let cachedLunins = makeLuninsImage()
     private static let cachedNoise = makeNoiseImage()
     private static let cachedQR = makeQRImage()
 
-    static func starsImage() -> UIImage {
-        return self.cachedStars
+    static func luninsImage() -> UIImage {
+        return self.cachedLunins
     }
 
     static func noiseImage() -> UIImage {
@@ -47,7 +47,7 @@ enum WalletCardTextures {
         }
     }
 
-    private static func makeStarsImage() -> UIImage {
+    private static func makeLuninsImage() -> UIImage {
         let centers: [CGPoint] = [
             CGPoint(x: 87.12, y: 47.0),
             CGPoint(x: 312.6, y: 156.0),
@@ -88,7 +88,7 @@ enum WalletCardTextures {
                 let center = CGPoint(x: sourceCenter.x * scaleX, y: sourceCenter.y * scaleY)
                 let phase = phases[index]
                 cgContext.setFillColor(UIColor(red: 1.0, green: phase, blue: 0.0, alpha: 1.0).cgColor)
-                cgContext.addPath(self.starPath(
+                cgContext.addPath(self.luninPath(
                     center: center,
                     outerRadius: 4.05 * min(scaleX, scaleY),
                     innerRadius: 1.215 * min(scaleX, scaleY)
@@ -98,7 +98,7 @@ enum WalletCardTextures {
         }
     }
 
-    private static func starPath(center: CGPoint, outerRadius: CGFloat, innerRadius: CGFloat) -> CGPath {
+    private static func luninPath(center: CGPoint, outerRadius: CGFloat, innerRadius: CGFloat) -> CGPath {
         let path = CGMutablePath()
         for index in 0 ..< 8 {
             let radius = index.isMultiple(of: 2) ? outerRadius : innerRadius

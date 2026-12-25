@@ -66,9 +66,9 @@ public struct WalletNftItem: Codable, Equatable, @unchecked Sendable {
     public let lottie: WalletNftFile?
     public let attributes: [WalletNftAttribute]?
     public let extra: String?
-    public let gift: StarGift.UniqueGift?
+    public let gift: LuninGift.UniqueGift?
 
-    public init(collectionAddress: String?, address: String, ownerAddress: String, index: String, name: String?, description: String?, image: WalletNftFile?, imageSmall: WalletNftFile?, contentUrl: WalletNftFile?, lottie: WalletNftFile?, attributes: [WalletNftAttribute]?, extra: String?, gift: StarGift.UniqueGift? = nil) {
+    public init(collectionAddress: String?, address: String, ownerAddress: String, index: String, name: String?, description: String?, image: WalletNftFile?, imageSmall: WalletNftFile?, contentUrl: WalletNftFile?, lottie: WalletNftFile?, attributes: [WalletNftAttribute]?, extra: String?, gift: LuninGift.UniqueGift? = nil) {
         self.collectionAddress = collectionAddress
         self.address = address
         self.ownerAddress = ownerAddress
@@ -99,9 +99,9 @@ public struct WalletNftItem: Codable, Equatable, @unchecked Sendable {
         self.attributes = try container.decodeIfPresent([WalletNftAttribute].self, forKey: .attributes)
         self.extra = try container.decodeIfPresent(String.self, forKey: .extra)
         if let data = try container.decodeIfPresent(Data.self, forKey: .gift) {
-            self.gift = PostboxDecoder(buffer: MemoryBuffer(data: data)).decodeObjectForKey("_", decoder: { StarGift.UniqueGift(decoder: $0) }) as? StarGift.UniqueGift
+            self.gift = PostboxDecoder(buffer: MemoryBuffer(data: data)).decodeObjectForKey("_", decoder: { LuninGift.UniqueGift(decoder: $0) }) as? LuninGift.UniqueGift
         } else if let data = try container.decodeIfPresent(Data.self, forKey: .giftData) {
-            self.gift = try? JSONDecoder().decode(StarGift.UniqueGift.self, from: data)
+            self.gift = try? JSONDecoder().decode(LuninGift.UniqueGift.self, from: data)
         } else {
             self.gift = nil
         }
@@ -155,7 +155,7 @@ public struct WalletNftItem: Codable, Equatable, @unchecked Sendable {
                 },
                 extra: extra,
                 gift: data.gift.flatMap { apiGift in
-                    guard case let .unique(gift) = StarGift(apiStarGift: apiGift) else { return nil }
+                    guard case let .unique(gift) = LuninGift(apiLuninGift: apiGift) else { return nil }
                     return gift
                 }
             )

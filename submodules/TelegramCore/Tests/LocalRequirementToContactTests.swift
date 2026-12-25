@@ -16,8 +16,8 @@ final class LocalRequirementToContactTests: XCTestCase {
         )
     }
 
-    private func isStars(_ requirement: LocalRequirementToContact?) -> Bool {
-        if case .stars = requirement {
+    private func isLunins(_ requirement: LocalRequirementToContact?) -> Bool {
+        if case .lunins = requirement {
             return true
         }
         return false
@@ -28,13 +28,13 @@ final class LocalRequirementToContactTests: XCTestCase {
         XCTAssertNil(localRequirementToContact(peer: self.user(), cachedData: CachedUserData()))
     }
 
-    func testCachedDataReportsStarsWithTheAmount() {
-        let cached = CachedUserData().withUpdatedSendPaidMessageStars(StarsAmount(value: 5, nanos: 0))
+    func testCachedDataReportsLuninsWithTheAmount() {
+        let cached = CachedUserData().withUpdatedSendPaidMessageLunins(LuninsAmount(value: 5, nanos: 0))
 
-        guard case let .stars(amount) = localRequirementToContact(peer: self.user(), cachedData: cached) else {
-            return XCTFail("expected a stars requirement")
+        guard case let .lunins(amount) = localRequirementToContact(peer: self.user(), cachedData: cached) else {
+            return XCTFail("expected a Lunin requirement")
         }
-        XCTAssertEqual(amount, StarsAmount(value: 5, nanos: 0))
+        XCTAssertEqual(amount, LuninsAmount(value: 5, nanos: 0))
     }
 
     func testCachedDataReportsPremium() {
@@ -46,7 +46,7 @@ final class LocalRequirementToContactTests: XCTestCase {
     }
 
     func testUserFlagsReportTheGateWithoutCachedData() {
-        XCTAssertTrue(isStars(localRequirementToContact(peer: self.user(flags: [.requireStars]), cachedData: nil)))
+        XCTAssertTrue(isLunins(localRequirementToContact(peer: self.user(flags: [.requireLunins]), cachedData: nil)))
         guard case .premium = localRequirementToContact(peer: self.user(flags: [.requirePremium]), cachedData: nil) else {
             return XCTFail("expected a premium requirement")
         }
@@ -54,13 +54,13 @@ final class LocalRequirementToContactTests: XCTestCase {
 
     func testMutualContactsAreExemptFromTheFlagGate() {
         XCTAssertNil(localRequirementToContact(peer: self.user(flags: [.requirePremium, .mutualContact]), cachedData: nil))
-        XCTAssertNil(localRequirementToContact(peer: self.user(flags: [.requireStars, .mutualContact]), cachedData: nil))
+        XCTAssertNil(localRequirementToContact(peer: self.user(flags: [.requireLunins, .mutualContact]), cachedData: nil))
     }
 
     /// Cached data is refreshed only when the chat is opened; the user's flags arrive with
     /// every update. Stale cached data without a fee must not hide a fresh flag.
     func testFreshFlagsCountEvenWhenCachedDataShowsNoGate() {
-        XCTAssertTrue(isStars(localRequirementToContact(peer: self.user(flags: [.requireStars]), cachedData: CachedUserData())))
+        XCTAssertTrue(isLunins(localRequirementToContact(peer: self.user(flags: [.requireLunins]), cachedData: CachedUserData())))
     }
 
     func testOnlyUsersCanBeGated() {

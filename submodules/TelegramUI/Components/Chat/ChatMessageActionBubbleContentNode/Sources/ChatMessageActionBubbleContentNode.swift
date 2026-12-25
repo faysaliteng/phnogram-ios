@@ -42,9 +42,9 @@ public class ChatMessageActionBubbleContentNode: ChatMessageBubbleContentNode {
     public let backgroundMaskNode: ASImageNode
     public var linkHighlightingNode: LinkHighlightingNode?
     
-    private var buyStarsTitle: TextNode?
-    private var buyStarsButton: HighlightTrackingButton?
-    private var buttonStarsNode: PremiumStarsNode?
+    private var buyLuninsTitle: TextNode?
+    private var buyLuninsButton: HighlightTrackingButton?
+    private var buttonLuninsNode: PremiumLuninsNode?
     
     private let mediaBackgroundNode: ASImageNode
     fileprivate var imageNode: TransformImageNode?
@@ -183,22 +183,22 @@ public class ChatMessageActionBubbleContentNode: ChatMessageBubbleContentNode {
         return mediaHidden
     }
     
-    @objc private func buyStarsPressed() {
+    @objc private func buyLuninsPressed() {
         if let item = self.item {
-            item.controllerInteraction.openStarsPurchase(nil)
+            item.controllerInteraction.openLuninsPurchase(nil)
         }
     }
     
     override public func asyncLayoutContent() -> (_ item: ChatMessageBubbleContentItem, _ layoutConstants: ChatMessageItemLayoutConstants, _ preparePosition: ChatMessageBubblePreparePosition, _ messageSelection: Bool?, _ constrainedSize: CGSize, _ avatarInset: CGFloat) -> (ChatMessageBubbleContentProperties, unboundSize: CGSize?, maxWidth: CGFloat, layout: (CGSize, ChatMessageBubbleContentPosition) -> (CGFloat, (CGFloat) -> (CGSize, (ListViewItemUpdateAnimation, Bool, ListViewItemApply?) -> Void))) {
         let makeTitleLayout = TextNode.asyncLayout(self.titleNode)
         let makeLabelLayout = TextNodeWithEntities.asyncLayout(self.labelNode)
-        let makeBuyStarsTitleLayout = TextNode.asyncLayout(self.buyStarsTitle)
+        let makeBuyLuninsTitleLayout = TextNode.asyncLayout(self.buyLuninsTitle)
 
         let cachedMaskBackgroundImage = self.cachedMaskBackgroundImage
         
         return { [weak self] item, layoutConstants, _, _, _, _ in
             var isDetached = false
-            if let _ = item.message.paidStarsAttribute {
+            if let _ = item.message.paidLuninsAttribute {
                 isDetached = true
             }
             
@@ -297,18 +297,18 @@ public class ChatMessageActionBubbleContentNode: ChatMessageBubbleContentNode {
                         if let amount, amount.amount != .zero {
                             let amountString: String
                             switch amount.currency {
-                            case .stars:
-                                amountString = item.presentationData.strings.Chat_PostApproval_DetailStatus_StarsAmount(Int32((amount.amount.value == 1 && amount.amount.nanos == 0) ? 1 : 100)).replacingOccurrences(of: "#", with: "\(amount.amount)")
+                            case .lunins:
+                                amountString = item.presentationData.strings.Chat_PostApproval_DetailStatus_LuninsAmount(Int32((amount.amount.value == 1 && amount.amount.nanos == 0) ? 1 : 100)).replacingOccurrences(of: "#", with: "\(amount.amount)")
                             case .ton:
                                 amountString = item.presentationData.strings.Chat_PostApproval_DetailStatus_TonAmount(Int32((amount.amount.value == 1 * 1_000_000_000) ? 1 : 100)).replacingOccurrences(of: "#", with: "\(formatTonAmountText(amount.amount.value, dateTimeFormat: item.presentationData.dateTimeFormat, maxDecimalPositions: 3))")
                             }
                             
                             switch amount.currency {
-                            case .stars:
+                            case .lunins:
                                 if isUser {
-                                    pricePart = "\n\n" + item.presentationData.strings.Chat_PostApproval_Message_UserAgreementPriceStars(amountString, channelName).string
+                                    pricePart = "\n\n" + item.presentationData.strings.Chat_PostApproval_Message_UserAgreementPriceLunins(amountString, channelName).string
                                 } else {
-                                    pricePart = "\n\n" + item.presentationData.strings.Chat_PostApproval_Message_AdminAgreementPriceStars(amountString, channelName).string
+                                    pricePart = "\n\n" + item.presentationData.strings.Chat_PostApproval_Message_AdminAgreementPriceLunins(amountString, channelName).string
                                 }
                             case .ton:
                                 if isUser {
@@ -509,23 +509,23 @@ public class ChatMessageActionBubbleContentNode: ChatMessageBubbleContentNode {
                     backgroundSize.height += 4.0
                 }
                 
-                var hasBuyStarsButton = false
+                var hasBuyLuninsButton = false
                 if item.message.effectivelyIncoming(item.context.account.peerId), let suggestedPost, case let .rejected(reason, _) = suggestedPost, case .lowBalance = reason {
-                    hasBuyStarsButton = true
+                    hasBuyLuninsButton = true
                 }
                 
-                var buyStarsTitleLayoutAndApply: (TextNodeLayout, () -> TextNode)?
-                var buyStarsButtonSize: CGSize?
-                if hasBuyStarsButton {
+                var buyLuninsTitleLayoutAndApply: (TextNodeLayout, () -> TextNode)?
+                var buyLuninsButtonSize: CGSize?
+                if hasBuyLuninsButton {
                     let serviceColor = serviceMessageColorComponents(theme: item.presentationData.theme.theme, wallpaper: item.presentationData.theme.wallpaper)
-                    let buyStarsTitleLayoutAndApplyValue = makeBuyStarsTitleLayout(TextNodeLayoutArguments(attributedString:  NSAttributedString(string: item.presentationData.strings.Chat_PostApproval_Message_BuyStars, font: Font.semibold(15.0), textColor: serviceColor.primaryText), backgroundColor: nil, maximumNumberOfLines: 0, truncationType: .end, constrainedSize: CGSize(width: constrainedSize.width - 32.0, height: CGFloat.greatestFiniteMagnitude), alignment: textAlignment, cutout: nil, insets: UIEdgeInsets()))
-                    buyStarsTitleLayoutAndApply = buyStarsTitleLayoutAndApplyValue
+                    let buyLuninsTitleLayoutAndApplyValue = makeBuyLuninsTitleLayout(TextNodeLayoutArguments(attributedString:  NSAttributedString(string: item.presentationData.strings.Chat_PostApproval_Message_BuyLunins, font: Font.semibold(15.0), textColor: serviceColor.primaryText), backgroundColor: nil, maximumNumberOfLines: 0, truncationType: .end, constrainedSize: CGSize(width: constrainedSize.width - 32.0, height: CGFloat.greatestFiniteMagnitude), alignment: textAlignment, cutout: nil, insets: UIEdgeInsets()))
+                    buyLuninsTitleLayoutAndApply = buyLuninsTitleLayoutAndApplyValue
                     
-                    let buyStarsButtonSizeValue = CGSize(width: buyStarsTitleLayoutAndApplyValue.0.size.width + 20.0 * 2.0, height: buyStarsTitleLayoutAndApplyValue.0.size.height + 8.0 * 2.0)
-                    buyStarsButtonSize = buyStarsButtonSizeValue
+                    let buyLuninsButtonSizeValue = CGSize(width: buyLuninsTitleLayoutAndApplyValue.0.size.width + 20.0 * 2.0, height: buyLuninsTitleLayoutAndApplyValue.0.size.height + 8.0 * 2.0)
+                    buyLuninsButtonSize = buyLuninsButtonSizeValue
                     
-                    backgroundSize.width = max(backgroundSize.width, buyStarsButtonSizeValue.width + 8.0 * 2.0)
-                    backgroundSize.height += 15.0 + buyStarsButtonSizeValue.height
+                    backgroundSize.width = max(backgroundSize.width, buyLuninsButtonSizeValue.width + 8.0 * 2.0)
+                    backgroundSize.height += 15.0 + buyLuninsButtonSizeValue.height
                 }
                 
                 return (backgroundSize.width, { boundingWidth in
@@ -644,69 +644,69 @@ public class ChatMessageActionBubbleContentNode: ChatMessageBubbleContentNode {
                                 contentFrame = labelFrame
                             }
                             
-                            if hasBuyStarsButton, let (buyStarsTitleLayout, buyStarsTitleApply) = buyStarsTitleLayoutAndApply, let buyStarsButtonSize {
-                                let buyStarsButton: HighlightTrackingButton
-                                if let current = strongSelf.buyStarsButton {
-                                    buyStarsButton = current
+                            if hasBuyLuninsButton, let (buyLuninsTitleLayout, buyLuninsTitleApply) = buyLuninsTitleLayoutAndApply, let buyLuninsButtonSize {
+                                let buyLuninsButton: HighlightTrackingButton
+                                if let current = strongSelf.buyLuninsButton {
+                                    buyLuninsButton = current
                                 } else {
-                                    buyStarsButton = HighlightTrackingButton()
-                                    buyStarsButton.clipsToBounds = true
-                                    strongSelf.buyStarsButton = buyStarsButton
-                                    strongSelf.view.addSubview(buyStarsButton)
-                                    buyStarsButton.highligthedChanged = { [weak buyStarsButton] highlighted in
-                                        guard let buyStarsButton else {
+                                    buyLuninsButton = HighlightTrackingButton()
+                                    buyLuninsButton.clipsToBounds = true
+                                    strongSelf.buyLuninsButton = buyLuninsButton
+                                    strongSelf.view.addSubview(buyLuninsButton)
+                                    buyLuninsButton.highligthedChanged = { [weak buyLuninsButton] highlighted in
+                                        guard let buyLuninsButton else {
                                             return
                                         }
                                         if highlighted {
-                                            buyStarsButton.layer.removeAnimation(forKey: "opacity")
-                                            buyStarsButton.alpha = 0.6
+                                            buyLuninsButton.layer.removeAnimation(forKey: "opacity")
+                                            buyLuninsButton.alpha = 0.6
                                         } else {
-                                            buyStarsButton.alpha = 1.0
-                                            buyStarsButton.layer.animateAlpha(from: 0.4, to: 1.0, duration: 0.2)
+                                            buyLuninsButton.alpha = 1.0
+                                            buyLuninsButton.layer.animateAlpha(from: 0.4, to: 1.0, duration: 0.2)
                                         }
                                     }
-                                    buyStarsButton.addTarget(strongSelf, action: #selector(strongSelf.buyStarsPressed), for: .touchUpInside)
+                                    buyLuninsButton.addTarget(strongSelf, action: #selector(strongSelf.buyLuninsPressed), for: .touchUpInside)
                                 }
                                 
-                                let buttonStarsNode: PremiumStarsNode
-                                if let current = strongSelf.buttonStarsNode {
-                                    buttonStarsNode = current
+                                let buttonLuninsNode: PremiumLuninsNode
+                                if let current = strongSelf.buttonLuninsNode {
+                                    buttonLuninsNode = current
                                 } else {
-                                    buttonStarsNode = PremiumStarsNode()
-                                    buttonStarsNode.isUserInteractionEnabled = false
-                                    strongSelf.buttonStarsNode = buttonStarsNode
-                                    buyStarsButton.addSubview(buttonStarsNode.view)
+                                    buttonLuninsNode = PremiumLuninsNode()
+                                    buttonLuninsNode.isUserInteractionEnabled = false
+                                    strongSelf.buttonLuninsNode = buttonLuninsNode
+                                    buyLuninsButton.addSubview(buttonLuninsNode.view)
                                 }
                                 
-                                let buyStarsTitle = buyStarsTitleApply()
-                                if buyStarsTitle !== strongSelf.buyStarsTitle {
-                                    buyStarsTitle.isUserInteractionEnabled = false
-                                    strongSelf.buyStarsTitle?.view.removeFromSuperview()
+                                let buyLuninsTitle = buyLuninsTitleApply()
+                                if buyLuninsTitle !== strongSelf.buyLuninsTitle {
+                                    buyLuninsTitle.isUserInteractionEnabled = false
+                                    strongSelf.buyLuninsTitle?.view.removeFromSuperview()
                                 }
-                                strongSelf.buyStarsTitle = buyStarsTitle
-                                buyStarsButton.addSubview(buyStarsTitle.view)
+                                strongSelf.buyLuninsTitle = buyLuninsTitle
+                                buyLuninsButton.addSubview(buyLuninsTitle.view)
                                 
-                                let buttonTitleSize = buyStarsTitleLayout.size
+                                let buttonTitleSize = buyLuninsTitleLayout.size
                                 
-                                let buttonFrame = CGRect(origin: CGPoint(x: contentFrame.minX + floor((contentFrame.width - buyStarsButtonSize.width) * 0.5), y: labelFrame.minY - 2.0), size: buyStarsButtonSize)
-                                buyStarsButton.frame = buttonFrame
-                                buyStarsButton.layer.cornerRadius = buttonFrame.height * 0.5
-                                buyStarsTitle.frame = CGRect(origin: CGPoint(x: floor((buyStarsButtonSize.width - buttonTitleSize.width) * 0.5), y: floor((buyStarsButtonSize.height - buttonTitleSize.height) * 0.5)), size: buttonTitleSize)
+                                let buttonFrame = CGRect(origin: CGPoint(x: contentFrame.minX + floor((contentFrame.width - buyLuninsButtonSize.width) * 0.5), y: labelFrame.minY - 2.0), size: buyLuninsButtonSize)
+                                buyLuninsButton.frame = buttonFrame
+                                buyLuninsButton.layer.cornerRadius = buttonFrame.height * 0.5
+                                buyLuninsTitle.frame = CGRect(origin: CGPoint(x: floor((buyLuninsButtonSize.width - buttonTitleSize.width) * 0.5), y: floor((buyLuninsButtonSize.height - buttonTitleSize.height) * 0.5)), size: buttonTitleSize)
                                 
-                                buyStarsButton.backgroundColor = item.presentationData.theme.theme.overallDarkAppearance ? UIColor(rgb: 0xffffff, alpha: 0.12) : UIColor(rgb: 0x000000, alpha: 0.12)
-                                buttonStarsNode.frame = CGRect(origin: CGPoint(), size: buyStarsButtonSize)
+                                buyLuninsButton.backgroundColor = item.presentationData.theme.theme.overallDarkAppearance ? UIColor(rgb: 0xffffff, alpha: 0.12) : UIColor(rgb: 0x000000, alpha: 0.12)
+                                buttonLuninsNode.frame = CGRect(origin: CGPoint(), size: buyLuninsButtonSize)
                             } else {
-                                if let buyStarsTitle = strongSelf.buyStarsTitle {
-                                    strongSelf.buyStarsTitle = nil
-                                    buyStarsTitle.view.removeFromSuperview()
+                                if let buyLuninsTitle = strongSelf.buyLuninsTitle {
+                                    strongSelf.buyLuninsTitle = nil
+                                    buyLuninsTitle.view.removeFromSuperview()
                                 }
-                                if let buyStarsButton = strongSelf.buyStarsButton {
-                                    strongSelf.buyStarsButton = nil
-                                    buyStarsButton.removeFromSuperview()
+                                if let buyLuninsButton = strongSelf.buyLuninsButton {
+                                    strongSelf.buyLuninsButton = nil
+                                    buyLuninsButton.removeFromSuperview()
                                 }
-                                if let buttonStarsNode = strongSelf.buttonStarsNode {
-                                    strongSelf.buttonStarsNode = nil
-                                    buttonStarsNode.view.removeFromSuperview()
+                                if let buttonLuninsNode = strongSelf.buttonLuninsNode {
+                                    strongSelf.buttonLuninsNode = nil
+                                    buttonLuninsNode.view.removeFromSuperview()
                                 }
                             }
                             
@@ -986,7 +986,7 @@ public class ChatMessageActionBubbleContentNode: ChatMessageBubbleContentNode {
         if let imageNode = self.imageNode, imageNode.frame.contains(point) {
             return ChatMessageBubbleContentTapAction(content: .openMessage)
         }
-        if let buyStarsButton = self.buyStarsButton, buyStarsButton.frame.contains(point) {
+        if let buyLuninsButton = self.buyLuninsButton, buyLuninsButton.frame.contains(point) {
             return ChatMessageBubbleContentTapAction(content: .ignore)
         }
         

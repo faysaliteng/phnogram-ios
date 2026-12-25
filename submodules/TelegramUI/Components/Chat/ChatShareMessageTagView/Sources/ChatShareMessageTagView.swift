@@ -100,7 +100,7 @@ public final class ChatShareMessageTagView: UIView, UndoOverlayControllerAdditio
                     }
                 case let .custom(_, fileValue):
                     file = fileValue
-                case .stars:
+                case .lunins:
                     for reaction in availableReactions.reactions {
                         if reaction.value == updateReaction.reaction {
                             file = reaction.centerAnimation?._parse()

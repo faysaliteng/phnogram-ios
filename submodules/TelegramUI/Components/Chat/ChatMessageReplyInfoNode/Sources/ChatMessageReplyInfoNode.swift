@@ -144,7 +144,7 @@ public class ChatMessageReplyInfoNode: ASDisplayNode {
     }
     
     private let backgroundView: MessageInlineBlockBackgroundView
-    private var starsView: StarsView?
+    private var luninsView: LuninsView?
     private var quoteIconView: UIImageView?
     private let contentNode: ASDisplayNode
     private var titleNode: TextNode?
@@ -1051,19 +1051,19 @@ public class ChatMessageReplyInfoNode: ASDisplayNode {
                 }
                 
                 if arguments.isSummarized {
-                    let starsView: StarsView
-                    if let current = node.starsView {
-                        starsView = current
+                    let luninsView: LuninsView
+                    if let current = node.luninsView {
+                        luninsView = current
                     } else {
-                        starsView = StarsView()
-                        node.starsView = starsView
-                        node.contentNode.view.insertSubview(starsView, at: 1)
+                        luninsView = LuninsView()
+                        node.luninsView = luninsView
+                        node.contentNode.view.insertSubview(luninsView, at: 1)
                     }
-                    starsView.frame = CGRect(origin: CGPoint(), size: backgroundFrame.size)
-                    starsView.update(size: backgroundFrame.size, color: mainColor)
-                } else if let starsView = node.starsView {
-                    node.starsView = nil
-                    starsView.removeFromSuperview()
+                    luninsView.frame = CGRect(origin: CGPoint(), size: backgroundFrame.size)
+                    luninsView.update(size: backgroundFrame.size, color: mainColor)
+                } else if let luninsView = node.luninsView {
+                    node.luninsView = nil
+                    luninsView.removeFromSuperview()
                 }
                 
                 var skeletonFrames: [CGRect] = []
@@ -1262,7 +1262,7 @@ public class ChatMessageReplyInfoNode: ASDisplayNode {
     }
 }
 
-private final class StarsView: UIView {
+private final class LuninsView: UIView {
     private let staticEmitterLayer = CAEmitterLayer()
     
     private var currentColor: UIColor?
@@ -1292,7 +1292,7 @@ private final class StarsView: UIView {
         
         let staticEmitter = CAEmitterCell()
         staticEmitter.name = "emitter"
-        staticEmitter.contents = UIImage(bundleImageName: "Premium/Stars/Particle")?.cgImage
+        staticEmitter.contents = UIImage(bundleImageName: "Premium/Lunins/Particle")?.cgImage
         staticEmitter.birthRate = 20.0
         staticEmitter.lifetime = 3.2
         staticEmitter.velocity = 18.0

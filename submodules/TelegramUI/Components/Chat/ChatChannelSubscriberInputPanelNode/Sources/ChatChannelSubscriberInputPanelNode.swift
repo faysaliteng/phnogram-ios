@@ -919,7 +919,7 @@ public final class ChatChannelSubscriberInputPanelNode: ChatInputPanelNode {
         var displayHelp = false
         
         if let peer = interfaceState.renderedPeer?.peer as? PhnogramChannel {
-            if case .broadcast = peer.info, interfaceState.starGiftsAvailable {
+            if case .broadcast = peer.info, interfaceState.luninGiftsAvailable {
                 displayGift = true
             }
             if case let .broadcast(broadcastInfo) = peer.info, broadcastInfo.flags.contains(.hasMonoforum) {

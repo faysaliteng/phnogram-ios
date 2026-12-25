@@ -27,10 +27,10 @@ public final class GiftItemComponent: Component {
     
     public enum Subject: Equatable {
         case premium(months: Int32, price: String)
-        case starGift(gift: StarGift.Gift, price: String)
-        case uniqueGift(gift: StarGift.UniqueGift, price: String?)
-        case auction(gift: StarGift.Gift, endTime: Int32)
-        case preview(attributes: [StarGift.UniqueGift.Attribute], rarity: StarGift.UniqueGift.Attribute.Rarity?)
+        case luninGift(gift: LuninGift.Gift, price: String)
+        case uniqueGift(gift: LuninGift.UniqueGift, price: String?)
+        case auction(gift: LuninGift.Gift, endTime: Int32)
+        case preview(attributes: [LuninGift.UniqueGift.Attribute], rarity: LuninGift.UniqueGift.Attribute.Rarity?)
     }
     
     public enum SelectionStyle: Equatable {
@@ -667,7 +667,7 @@ public final class GiftItemComponent: Component {
                         self.premiumGiftFetchDisposable.set(freeMediaFileResourceInteractiveFetched(postbox: component.context.account.postbox, userLocation: .other, fileReference: .stickerPack(stickerPack: .premiumGifts, media: animationFile), resource: animationFile.resource).start())
                     }
                 }
-            case let .starGift(gift, _):
+            case let .luninGift(gift, _):
                 animationFile = gift.file
                 emoji = ChatTextInputTextCustomEmojiAttribute(
                     interactivelySelectedFromPackId: nil,
@@ -1114,19 +1114,19 @@ public final class GiftItemComponent: Component {
                 }
                 
                 let buttonColor: UIColor
-                var starsColor: UIColor?
+                var luninsColor: UIColor?
                 var tinted = false
                 let price: String
                 switch component.subject {
-                case let .premium(_, priceValue), let .starGift(_, priceValue):
-                    if case let .starGift(gift, priceValue) = component.subject, gift.flags.contains(.isAuction) {
+                case let .premium(_, priceValue), let .luninGift(_, priceValue):
+                    if case let .luninGift(gift, priceValue) = component.subject, gift.flags.contains(.isAuction) {
                         buttonColor = component.theme.overallDarkAppearance ? UIColor(rgb: 0xffc337) : UIColor(rgb: 0xd3720a)
                         price = priceValue
                     } else {
                         if priceValue.contains("#") {
                             buttonColor = component.theme.overallDarkAppearance ? UIColor(rgb: 0xffc337) : UIColor(rgb: 0xd3720a)
                             if !component.isSoldOut {
-                                starsColor = UIColor(rgb: 0xffbe27)
+                                luninsColor = UIColor(rgb: 0xffbe27)
                             }
                         } else {
                             buttonColor = component.theme.list.itemAccentColor
@@ -1154,12 +1154,12 @@ public final class GiftItemComponent: Component {
                 let buttonSize = self.button.update(
                     transition: transition,
                     component: AnyComponent(
-                        StarsButtonContentComponent(
+                        LuninsButtonContentComponent(
                             context: component.context,
                             text: price,
                             color: buttonColor,
                             tinted: tinted,
-                            starsColor: starsColor
+                            luninsColor: luninsColor
                         )
                     ),
                     environment: {},
@@ -1189,7 +1189,7 @@ public final class GiftItemComponent: Component {
                     )
                     let labelText = NSMutableAttributedString(attributedString: parseMarkdownIntoAttributedString(label, attributes: attributes))
                     if let range = labelText.string.range(of: "#") {
-                        labelText.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: NSRange(range, in: labelText.string))
+                        labelText.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: NSRange(range, in: labelText.string))
                     }
                     
                     let labelSize = self.label.update(
@@ -1529,7 +1529,7 @@ public final class GiftItemComponent: Component {
                 let range = (labelText.string as NSString).range(of: "#")
                 if range.location != NSNotFound {
                     labelText.addAttribute(NSAttributedString.Key.font, value: Font.semibold(10.0), range: range)
-                    labelText.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: true)), range: range)
+                    labelText.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: true)), range: range)
                     labelText.addAttribute(.kern, value: -1.5, range: NSRange(location: range.upperBound, length: 1))
                 }
                 
@@ -1773,7 +1773,7 @@ public final class GiftItemComponent: Component {
             }
             
             // VoiceOver: a tile is one element, selected while it is the chosen one. A collectible reads "Title #number"
-            // (the model picture and the ribbon number on screen); a Premium or Stars gift reads the gift (its emoji when
+            // (the model picture and the ribbon number on screen); a Premium or Lunin gift reads the gift (its emoji when
             // it has no title) and the texts on the tile, its ribbon ("-35%", "limited") last. A tappable tile is its
             // button; otherwise the tile itself is the element, which a wrapping button (PlainButtonComponent) reads.
             var accessibilityLabel: String?
@@ -1787,7 +1787,7 @@ public final class GiftItemComponent: Component {
                 accessibilityLabel = label
             } else {
                 var giftName: String?
-                if case let .starGift(gift, _) = component.subject {
+                if case let .luninGift(gift, _) = component.subject {
                     giftName = gift.title
                     if giftName == nil {
                         for case let .Sticker(displayText, _, _) in gift.file.attributes where !displayText.isEmpty {
@@ -1800,7 +1800,7 @@ public final class GiftItemComponent: Component {
                         giftName = component.strings.Gift_View_Title
                     }
                 }
-                // "#" in a price or label is where the Stars glyph is drawn.
+                // "#" in a price or label is where the Lunin glyph is drawn.
                 func shownText(_ text: String?) -> String? {
                     guard let text else {
                         return nil
@@ -1810,7 +1810,7 @@ public final class GiftItemComponent: Component {
                 }
                 var price: String?
                 switch component.subject {
-                case let .premium(_, priceValue), let .starGift(_, priceValue):
+                case let .premium(_, priceValue), let .luninGift(_, priceValue):
                     price = priceValue
                 default:
                     break
@@ -1886,12 +1886,12 @@ public final class GiftItemComponent: Component {
     }
 }
 
-public final class StarsButtonContentComponent: Component {
+public final class LuninsButtonContentComponent: Component {
     let context: AccountContext
     let text: String
     let color: UIColor
     let tinted: Bool
-    let starsColor: UIColor?
+    let luninsColor: UIColor?
     let font: UIFont
     let height: CGFloat
     
@@ -1900,7 +1900,7 @@ public final class StarsButtonContentComponent: Component {
         text: String,
         color: UIColor,
         tinted: Bool = false,
-        starsColor: UIColor? = nil,
+        luninsColor: UIColor? = nil,
         font: UIFont = Font.semibold(11.0),
         height: CGFloat = 30.0
     ) {
@@ -1908,12 +1908,12 @@ public final class StarsButtonContentComponent: Component {
         self.text = text
         self.color = color
         self.tinted = tinted
-        self.starsColor = starsColor
+        self.luninsColor = luninsColor
         self.font = font
         self.height = height
     }
 
-    public static func ==(lhs: StarsButtonContentComponent, rhs: StarsButtonContentComponent) -> Bool {
+    public static func ==(lhs: LuninsButtonContentComponent, rhs: LuninsButtonContentComponent) -> Bool {
         if lhs.context !== rhs.context {
             return false
         }
@@ -1926,7 +1926,7 @@ public final class StarsButtonContentComponent: Component {
         if lhs.tinted != rhs.tinted {
             return false
         }
-        if lhs.starsColor != rhs.starsColor {
+        if lhs.luninsColor != rhs.luninsColor {
             return false
         }
         if lhs.font != rhs.font {
@@ -1939,13 +1939,13 @@ public final class StarsButtonContentComponent: Component {
     }
 
     public final class View: UIView {
-        private var component: StarsButtonContentComponent?
+        private var component: LuninsButtonContentComponent?
         private weak var componentState: EmptyComponentState?
         
         private let backgroundLayer = SimpleLayer()
         private let title = ComponentView<Empty>()
         
-        private var starsLayer: StarsButtonEffectLayer?
+        private var luninsLayer: LuninsButtonEffectLayer?
         
         override init(frame: CGRect) {
             super.init(frame: frame)
@@ -1958,7 +1958,7 @@ public final class StarsButtonContentComponent: Component {
             fatalError("init(coder:) has not been implemented")
         }
         
-        func update(component: StarsButtonContentComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<Empty>, transition: ComponentTransition) -> CGSize {
+        func update(component: LuninsButtonContentComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<Empty>, transition: ComponentTransition) -> CGSize {
             self.component = component
             self.componentState = state
             
@@ -1970,7 +1970,7 @@ public final class StarsButtonContentComponent: Component {
             let attributedText = NSMutableAttributedString(string: component.text, font: component.font, textColor: textColor)
             let range = (attributedText.string as NSString).range(of: "#")
             if range.location != NSNotFound {
-                attributedText.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: component.tinted)), range: range)
+                attributedText.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: component.tinted)), range: range)
                 attributedText.addAttribute(.font, value: Font.semibold(component.tinted ? 14.0 : 15.0), range: range)
                 attributedText.addAttribute(.baselineOffset, value: -3.0, range: range)
                 attributedText.addAttribute(.baselineOffset, value: 1.5, range: NSRange(location: range.upperBound + 1, length: attributedText.length - range.upperBound - 1))
@@ -1995,22 +1995,22 @@ public final class StarsButtonContentComponent: Component {
             let padding: CGFloat = 9.0
             let size = CGSize(width: titleSize.width + padding * 2.0, height: component.height)
             
-            if let starsColor = component.starsColor {
-                let starsLayer: StarsButtonEffectLayer
-                if let current = self.starsLayer {
-                    starsLayer = current
+            if let luninsColor = component.luninsColor {
+                let luninsLayer: LuninsButtonEffectLayer
+                if let current = self.luninsLayer {
+                    luninsLayer = current
                 } else {
-                    starsLayer = StarsButtonEffectLayer()
-                    self.layer.addSublayer(starsLayer)
-                    self.starsLayer = starsLayer
+                    luninsLayer = LuninsButtonEffectLayer()
+                    self.layer.addSublayer(luninsLayer)
+                    self.luninsLayer = luninsLayer
                 }
-                starsLayer.masksToBounds = true
-                starsLayer.frame = CGRect(origin: .zero, size: size)
-                starsLayer.update(color: starsColor, size: size)
-                starsLayer.cornerRadius = size.height * 0.5
+                luninsLayer.masksToBounds = true
+                luninsLayer.frame = CGRect(origin: .zero, size: size)
+                luninsLayer.update(color: luninsColor, size: size)
+                luninsLayer.cornerRadius = size.height * 0.5
             } else {
-                self.starsLayer?.removeFromSuperlayer()
-                self.starsLayer = nil
+                self.luninsLayer?.removeFromSuperlayer()
+                self.luninsLayer = nil
             }
             
             let titleFrame = CGRect(origin: CGPoint(x: floorToScreenPixels((size.width - titleSize.width) / 2.0), y: floorToScreenPixels((size.height - titleSize.height) / 2.0)), size: titleSize)
@@ -2049,7 +2049,7 @@ public final class StarsButtonContentComponent: Component {
     }
 }
 
-private final class StarsButtonEffectLayer: SimpleLayer {
+private final class LuninsButtonEffectLayer: SimpleLayer {
     let emitterLayer = CAEmitterLayer()
     
     override init() {
@@ -2069,7 +2069,7 @@ private final class StarsButtonEffectLayer: SimpleLayer {
     private func setup(color: UIColor) {
         let emitter = CAEmitterCell()
         emitter.name = "emitter"
-        emitter.contents = UIImage(bundleImageName: "Premium/Stars/Particle")?.cgImage
+        emitter.contents = UIImage(bundleImageName: "Premium/Lunins/Particle")?.cgImage
         emitter.birthRate = 14.0
         emitter.lifetime = 2.0
         emitter.velocity = 12.0

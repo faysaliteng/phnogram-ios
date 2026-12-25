@@ -2673,7 +2673,7 @@ public final class MediaPickerScreenImpl: ViewController, MediaPickerScreen, Att
         paidMediaAllowed: Bool = false,
         subject: Subject,
         forCollage: Bool = false,
-        sendPaidMessageStars: Int64? = nil,
+        sendPaidMessageLunins: Int64? = nil,
         editingContext: TGMediaEditingContext? = nil,
         selectionContext: TGMediaSelectionContext? = nil,
         chatMediaEditorItemStore: ChatMediaEditorItemStore? = nil,
@@ -3016,7 +3016,7 @@ public final class MediaPickerScreenImpl: ViewController, MediaPickerScreen, Att
         
         self.interaction?.selectionState?.grouping = true
         
-        self.interaction?.editingState.sendPaidMessageStars = sendPaidMessageStars ?? 0
+        self.interaction?.editingState.sendPaidMessageLunins = sendPaidMessageLunins ?? 0
         
         if case let .media(media) = self.subject {
             for item in media {
@@ -3970,7 +3970,7 @@ public final class MediaPickerScreenImpl: ViewController, MediaPickerScreen, Att
                             let titleLayout: ContextMenuActionItemTextLayout
                             if let price {
                                 title = strings.Attachment_Paid_EditPrice
-                                titleLayout = .secondLineWithValue(strings.Attachment_Paid_EditPrice_Stars(Int32(clamping: price)))
+                                titleLayout = .secondLineWithValue(strings.Attachment_Paid_EditPrice_Lunins(Int32(clamping: price)))
                             } else {
                                 title = strings.Attachment_Paid_Create
                                 titleLayout = .twoLinesMax
@@ -3983,7 +3983,7 @@ public final class MediaPickerScreenImpl: ViewController, MediaPickerScreen, Att
                                     return
                                 }
                                 
-                                let controller = self.context.sharedContext.makeStarsAmountScreen(context: self.context, initialValue: price, completion: { [weak self] amount in
+                                let controller = self.context.sharedContext.makeLuninsAmountScreen(context: self.context, initialValue: price, completion: { [weak self] amount in
                                     guard let self else {
                                         return
                                     }

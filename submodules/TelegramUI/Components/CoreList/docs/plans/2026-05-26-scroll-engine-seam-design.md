@@ -7,7 +7,7 @@
 
 Begin migrating `CoreVirtualListView` off `UIScrollView` and onto the owned, reverse-engineered `ScrollPhysics` core (eventually `PhysicsScrollView`'s engine). This first increment introduces the **seam** that makes that swap possible and does **nothing else**: extract a `ScrollEngine` protocol, adapt today's `UIScrollView` behind it (`UIKitScrollEngine`), and refactor the list to talk to the engine — with **zero behavior change** and all 319 existing tests still green.
 
-## North star (out of scope here)
+## North Lunin (out of scope here)
 
 Drive `CoreVirtualListView`'s scroll/deceleration through `ScrollPhysics` and the keyframe path so the
 list keeps rendering smoothly even when the main thread is busy loading or laying out rows, and so

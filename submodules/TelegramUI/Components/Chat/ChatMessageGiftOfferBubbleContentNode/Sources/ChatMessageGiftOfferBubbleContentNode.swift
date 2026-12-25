@@ -108,7 +108,7 @@ public class ChatMessageGiftOfferBubbleContentNode: ChatMessageBubbleContentNode
                         
             return (contentProperties, nil, CGFloat.greatestFiniteMagnitude, { [weak self] constrainedSize, position in
                 var giftSize = CGSize(width: 260.0, height: 240.0)
-                var uniqueGift: StarGift.UniqueGift?
+                var uniqueGift: LuninGift.UniqueGift?
                 
                 let incoming: Bool
                 if item.message.id.peerId == item.context.account.peerId && item.message.forwardInfo == nil {
@@ -123,13 +123,13 @@ public class ChatMessageGiftOfferBubbleContentNode: ChatMessageBubbleContentNode
                 let additionalText: String
                 
                 var hasActionButtons = false
-                if let action = item.message.media.first(where: { $0 is PhnogramMediaAction }) as? PhnogramMediaAction, case let .starGiftPurchaseOffer(gift, amount, expireDate, isAccepted, isDeclined) = action.action {
+                if let action = item.message.media.first(where: { $0 is PhnogramMediaAction }) as? PhnogramMediaAction, case let .luninGiftPurchaseOffer(gift, amount, expireDate, isAccepted, isDeclined) = action.action {
                     let currentTimestamp = Int32(CFAbsoluteTimeGetCurrent() + NSTimeIntervalSince1970)
                     
                     let priceString: String
                     switch amount.currency {
-                    case .stars:
-                        priceString = item.presentationData.strings.Notification_StarGiftOffer_Offer_Stars(Int32(clamping: amount.amount.value))
+                    case .lunins:
+                        priceString = item.presentationData.strings.Notification_LuninGiftOffer_Offer_Lunins(Int32(clamping: amount.amount.value))
                     case .ton:
                         priceString = formatTonAmountText(amount.amount.value, dateTimeFormat: item.presentationData.dateTimeFormat, formatString: item.presentationData.strings.Currency_Grams)
                     }
@@ -144,34 +144,34 @@ public class ChatMessageGiftOfferBubbleContentNode: ChatMessageBubbleContentNode
                     }
                     
                     if incoming {
-                        text = item.presentationData.strings.Notification_StarGiftOffer_Offer(peerName, priceString, giftTitle).string
+                        text = item.presentationData.strings.Notification_LuninGiftOffer_Offer(peerName, priceString, giftTitle).string
                     } else {
-                        text = item.presentationData.strings.Notification_StarGiftOffer_OfferYou(peerName, priceString, giftTitle).string
+                        text = item.presentationData.strings.Notification_LuninGiftOffer_OfferYou(peerName, priceString, giftTitle).string
                     }
                     
                     if isAccepted {
-                        additionalText = item.presentationData.strings.Notification_StarGiftOffer_Status_Accepted
+                        additionalText = item.presentationData.strings.Notification_LuninGiftOffer_Status_Accepted
                     } else if isDeclined {
-                        additionalText = item.presentationData.strings.Notification_StarGiftOffer_Status_Rejected
+                        additionalText = item.presentationData.strings.Notification_LuninGiftOffer_Status_Rejected
                     } else if expireDate > currentTimestamp {
                         func textForTimeout(_ value: Int32) -> String {
                             if value < 3600 {
                                 let minutes = value / 60
-                                return item.presentationData.strings.Notification_StarGiftOffer_Expiration_Minutes(minutes)
+                                return item.presentationData.strings.Notification_LuninGiftOffer_Expiration_Minutes(minutes)
                             } else {
                                 let hours = value / 3600
                                 let minutes = (value % 3600) / 60
-                                return item.presentationData.strings.Notification_StarGiftOffer_Expiration_Hours(hours) + item.presentationData.strings.Notification_StarGiftOffer_Expiration_Delimiter + item.presentationData.strings.Notification_StarGiftOffer_Expiration_Minutes(minutes)
+                                return item.presentationData.strings.Notification_LuninGiftOffer_Expiration_Hours(hours) + item.presentationData.strings.Notification_LuninGiftOffer_Expiration_Delimiter + item.presentationData.strings.Notification_LuninGiftOffer_Expiration_Minutes(minutes)
                             }
                         }
                         let delta = expireDate - currentTimestamp
-                        additionalText = item.presentationData.strings.Notification_StarGiftOffer_Status_Expires(textForTimeout(delta)).string
+                        additionalText = item.presentationData.strings.Notification_LuninGiftOffer_Status_Expires(textForTimeout(delta)).string
 
                         if incoming {
                             hasActionButtons = true
                         }
                     } else {
-                        additionalText = item.presentationData.strings.Notification_StarGiftOffer_Status_Expired
+                        additionalText = item.presentationData.strings.Notification_LuninGiftOffer_Status_Expired
                     }
                 } else {
                     text = ""

@@ -25,7 +25,7 @@ import TableComponent
 
 public func giftPurchaseAlertController(
     context: AccountContext,
-    gift: StarGift.UniqueGift,
+    gift: LuninGift.UniqueGift,
     showAttributes: Bool,
     peer: EnginePeer,
     animateBalanceOverlay: Bool = false,
@@ -37,7 +37,7 @@ public func giftPurchaseAlertController(
     let presentationData = context.sharedContext.currentPresentationData.with { $0 }
     let strings = presentationData.strings
     
-    let currencyPromise = ValuePromise<CurrencyAmount.Currency>(.stars)
+    let currencyPromise = ValuePromise<CurrencyAmount.Currency>(.lunins)
     if gift.resellForTonOnly {
         currencyPromise.set(.ton)
     }
@@ -109,9 +109,9 @@ public func giftPurchaseAlertController(
         let giftTitle = "\(gift.title) #\(formatCollectibleNumber(gift.number, dateTimeFormat: presentationData.dateTimeFormat))"
         var priceString = ""
         switch currency {
-        case .stars:
-            if let resellAmount = gift.resellAmounts?.first(where: { $0.currency == .stars }) {
-                priceString = strings.Gift_Buy_Confirm_Text_Stars(Int32(clamping: resellAmount.amount.value))
+        case .lunins:
+            if let resellAmount = gift.resellAmounts?.first(where: { $0.currency == .lunins }) {
+                priceString = strings.Gift_Buy_Confirm_Text_Lunins(Int32(clamping: resellAmount.amount.value))
             }
         case .ton:
             if let resellAmount = gift.resellAmounts?.first(where: { $0.currency == .ton }) {
@@ -141,11 +141,11 @@ public func giftPurchaseAlertController(
             let symbolButtonTag = GenericComponentViewTag()
             
             var tableItems: [TableComponent.Item] = []
-            let order: [StarGift.UniqueGift.Attribute.AttributeType] = [
+            let order: [LuninGift.UniqueGift.Attribute.AttributeType] = [
                 .model, .pattern, .backdrop, .originalInfo
             ]
             
-            var attributeMap: [StarGift.UniqueGift.Attribute.AttributeType: StarGift.UniqueGift.Attribute] = [:]
+            var attributeMap: [LuninGift.UniqueGift.Attribute.AttributeType: LuninGift.UniqueGift.Attribute] = [:]
             for attribute in gift.attributes {
                 attributeMap[attribute.attributeType] = attribute
             }
@@ -155,7 +155,7 @@ public func giftPurchaseAlertController(
                     let id: String?
                     let title: String?
                     let value: NSAttributedString
-                    let rarity: StarGift.UniqueGift.Attribute.Rarity?
+                    let rarity: LuninGift.UniqueGift.Attribute.Rarity?
                     let tag: AnyObject?
                     
                     switch attribute {
@@ -237,8 +237,8 @@ public func giftPurchaseAlertController(
         var actions: [AlertScreen.Action] = []
         var buyString = ""
         switch currency {
-        case .stars:
-            if let resellAmount = gift.resellAmounts?.first(where: { $0.currency == .stars }) {
+        case .lunins:
+            if let resellAmount = gift.resellAmounts?.first(where: { $0.currency == .lunins }) {
                 buyString = strings.Gift_Buy_Confirm_BuyFor(Int32(resellAmount.amount.value))
             }
         case .ton:
@@ -372,7 +372,7 @@ private final class AlertCurrencyComponent: Component {
                     items: [
                         TabSelectorComponent.Item(
                             id: AnyHashable(0),
-                            content: .text(environment.strings.Gift_Buy_PayInStars)
+                            content: .text(environment.strings.Gift_Buy_PayInLunins)
                         ),
                         TabSelectorComponent.Item(
                             id: AnyHashable(1),
@@ -386,7 +386,7 @@ private final class AlertCurrencyComponent: Component {
                         }
                         let currency: CurrencyAmount.Currency
                         if id == AnyHashable(0) {
-                            currency = .stars
+                            currency = .lunins
                         } else {
                             currency = .ton
                         }
@@ -420,7 +420,7 @@ private final class AlertCurrencyComponent: Component {
     }
 }
 
-func giftAttributeRarityBadge(rarity: StarGift.UniqueGift.Attribute.Rarity, strings: PresentationStrings, accentColor: UIColor) -> (text: String, color: UIColor, description: String?) {
+func giftAttributeRarityBadge(rarity: LuninGift.UniqueGift.Attribute.Rarity, strings: PresentationStrings, accentColor: UIColor) -> (text: String, color: UIColor, description: String?) {
     switch rarity {
     case let .permille(value):
         let text: String

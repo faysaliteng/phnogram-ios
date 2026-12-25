@@ -108,10 +108,10 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
 
     var currentSpeechHolder: SpeechSynthesizerHolder?
 
-    var currentLiveStreamMessageStars: StarsAmount?
-    weak var currentSendStarsUndoController: UndoOverlayController?
-    var currentLiveStreamStarsIsActive: Bool = false
-    var currentLiveStreamStarsIsActiveTimer: Foundation.Timer?
+    var currentLiveStreamMessageLunins: LuninsAmount?
+    weak var currentSendLuninsUndoController: UndoOverlayController?
+    var currentLiveStreamLuninsIsActive: Bool = false
+    var currentLiveStreamLuninsIsActiveTimer: Foundation.Timer?
 
     struct SendAsData: Equatable {
         var isPremium: Bool
@@ -470,7 +470,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
         var items: [ContextMenuItem] = []
 
         if case .liveStream = component.slice.item.storyItem.media {
-            items.append(.action(ContextMenuActionItem(text: self.currentLiveStreamMessageStars != nil ? presentationData.strings.LiveStream_InputContextMenuEditStars : presentationData.strings.LiveStream_InputContextMenuAddStars, icon: { theme in return generateTintedImage(image: UIImage(bundleImageName: "Chat/Input/Text/AccessoryIconSuggestPost"), color: theme.contextMenu.primaryColor)
+            items.append(.action(ContextMenuActionItem(text: self.currentLiveStreamMessageLunins != nil ? presentationData.strings.LiveStream_InputContextMenuEditLunins : presentationData.strings.LiveStream_InputContextMenuAddLunins, icon: { theme in return generateTintedImage(image: UIImage(bundleImageName: "Chat/Input/Text/AccessoryIconSuggestPost"), color: theme.contextMenu.primaryColor)
             }, action: { [weak self, weak view] _, a in
                 a(.default)
 
@@ -480,24 +480,24 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                 self.performPaidMessageAction(view: view)
             })))
 
-            var canRemoveStars = self.currentLiveStreamMessageStars != nil
+            var canRemoveLunins = self.currentLiveStreamMessageLunins != nil
             if let visibleItemView = view.visibleItems[component.slice.item.id]?.view.view as? StoryItemContentComponent.View {
                 if let liveChatStateValue = visibleItemView.liveChatState {
                     if let minMessagePrice = liveChatStateValue.minMessagePrice, minMessagePrice > 1 {
-                        canRemoveStars = false
+                        canRemoveLunins = false
                     }
                 }
             }
 
-            if canRemoveStars {
-                items.append(.action(ContextMenuActionItem(text: presentationData.strings.LiveStream_InputContextMenuRemoveStars, icon: { theme in return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/RemovePrice"), color: theme.contextMenu.primaryColor)
+            if canRemoveLunins {
+                items.append(.action(ContextMenuActionItem(text: presentationData.strings.LiveStream_InputContextMenuRemoveLunins, icon: { theme in return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/RemovePrice"), color: theme.contextMenu.primaryColor)
                 }, action: { [weak self, weak view] _, a in
                     a(.default)
 
                     guard let self, let view else {
                         return
                     }
-                    self.currentLiveStreamMessageStars = nil
+                    self.currentLiveStreamMessageLunins = nil
                     view.state?.updated(transition: .spring(duration: 0.4))
                 })))
             }
@@ -529,7 +529,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                 })))
             }
 
-            if component.slice.additionalPeerData.sendPaidMessageStars == nil {
+            if component.slice.additionalPeerData.sendPaidMessageLunins == nil {
                 items.append(.action(ContextMenuActionItem(text: presentationData.strings.Conversation_SendMessage_ScheduleMessage, icon: { theme in return generateTintedImage(image: UIImage(bundleImageName: "Chat/Input/Menu/ScheduleIcon"), color: theme.contextMenu.primaryColor)
                 }, action: { [weak self, weak view] _, a in
                     a(.default)
@@ -596,7 +596,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
     }
 
     func presentPaidMessageAlertIfNeeded(view: StoryItemSetContainerComponent.View, completion: @escaping () -> Void) {
-        guard let component = view.component, let sendPaidMessageStars = component.slice.additionalPeerData.sendPaidMessageStars else {
+        guard let component = view.component, let sendPaidMessageLunins = component.slice.additionalPeerData.sendPaidMessageLunins else {
             completion()
             return
         }
@@ -608,26 +608,26 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
             updatedPresentationData: nil,
             peers: [EngineRenderedPeer(peer: component.slice.effectivePeer)],
             count: 1,
-            amount: sendPaidMessageStars,
+            amount: sendPaidMessageLunins,
             totalAmount: nil,
             hasCheck: false,
             navigationController: component.controller()?.navigationController as? NavigationController,
             completion: { [weak view] _ in
-                guard let view, let component = view.component, let starsContext = component.context.starsContext else {
+                guard let view, let component = view.component, let luninsContext = component.context.luninsContext else {
                     return
                 }
                 let peerId = component.slice.effectivePeer.id
-                let totalAmount = sendPaidMessageStars.value
-                if let currentState = starsContext.currentState, currentState.balance.value < totalAmount {
-                    let _ = (component.context.engine.payments.starsTopUpOptions()
+                let totalAmount = sendPaidMessageLunins.value
+                if let currentState = luninsContext.currentState, currentState.balance.value < totalAmount {
+                    let _ = (component.context.engine.payments.luninsTopUpOptions()
                     |> take(1)
                     |> deliverOnMainQueue).startStandalone(next: { [weak view] options in
                         guard let view, let component = view.component, let navigationController = component.controller()?.navigationController as? NavigationController else {
                             return
                         }
-                        let controller = component.context.sharedContext.makeStarsPurchaseScreen(context: component.context, starsContext: starsContext, options: options, purpose: .sendMessage(peerId: peerId, requiredStars: totalAmount), targetPeerId: nil, customTheme: component.theme, completion: { stars in
-                            starsContext.add(balance: StarsAmount(value: stars, nanos: 0))
-                            let _ = (starsContext.onUpdate
+                        let controller = component.context.sharedContext.makeLuninsPurchaseScreen(context: component.context, luninsContext: luninsContext, options: options, purpose: .sendMessage(peerId: peerId, requiredLunins: totalAmount), targetPeerId: nil, customTheme: component.theme, completion: { lunins in
+                            luninsContext.add(balance: LuninsAmount(value: lunins, nanos: 0))
+                            let _ = (luninsContext.onUpdate
                             |> take(1)
                             |> deliverOnMainQueue).startStandalone(next: {
                                 completion()
@@ -711,18 +711,18 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
         if case .liveStream = component.slice.item.storyItem.media {
             if let visibleItem = view.visibleItems[component.slice.item.id], let itemView = visibleItem.view.view as? StoryItemContentComponent.View {
 
-                var sendPaidMessageStars = self.currentLiveStreamMessageStars
+                var sendPaidMessageLunins = self.currentLiveStreamMessageLunins
                 var isAdmin = false
                 var sendAsPeer: SendAsPeer?
                 if let visibleItemView = view.visibleItems[component.slice.item.id]?.view.view as? StoryItemContentComponent.View {
                     if let liveChatStateValue = visibleItemView.liveChatState {
                         if let minMessagePrice = liveChatStateValue.minMessagePrice {
-                            if let current = sendPaidMessageStars {
-                                if current < StarsAmount(value: minMessagePrice, nanos: 0) {
-                                    sendPaidMessageStars = StarsAmount(value: minMessagePrice, nanos: 0)
+                            if let current = sendPaidMessageLunins {
+                                if current < LuninsAmount(value: minMessagePrice, nanos: 0) {
+                                    sendPaidMessageLunins = LuninsAmount(value: minMessagePrice, nanos: 0)
                                 }
                             } else {
-                                sendPaidMessageStars = StarsAmount(value: minMessagePrice, nanos: 0)
+                                sendPaidMessageLunins = LuninsAmount(value: minMessagePrice, nanos: 0)
                             }
                         }
 
@@ -759,13 +759,13 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                             var maxInputLength: Int?
                             var maxEmojiCount: Int?
                             let paramSets = LiveChatMessageParams(appConfig: component.context.currentAppConfiguration.with({ $0 }))
-                            let params = GroupCallMessagesContext.getStarAmountParamMapping(params: paramSets, value: isAdmin ? 1000000000 : sendPaidMessageStars?.value ?? 0)
+                            let params = GroupCallMessagesContext.getLuninAmountParamMapping(params: paramSets, value: isAdmin ? 1000000000 : sendPaidMessageLunins?.value ?? 0)
                             maxInputLength = params.maxLength
                             maxEmojiCount = params.emojiCount
 
-                            var sendDisabledMinStars: Int64?
+                            var sendDisabledMinLunins: Int64?
                             if let maxInputLength, text.string.count > maxInputLength {
-                                sendDisabledMinStars = paramSets.paramSets.sorted(by: { $0.minStars < $1.minStars }).first(where: { $0.maxMessageLength >= text.string.count })?.minStars ?? 1000000000
+                                sendDisabledMinLunins = paramSets.paramSets.sorted(by: { $0.minLunins < $1.minLunins }).first(where: { $0.maxMessageLength >= text.string.count })?.minLunins ?? 1000000000
                             }
                             if let maxEmojiCount {
                                 var emojiCount = 0
@@ -787,7 +787,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                                     }
                                 }
                                 if emojiCount > maxEmojiCount {
-                                    let absMaxEmojiCount = paramSets.paramSets.max(by: { $0.minStars < $1.minStars })?.maxEmojiCount ?? 10
+                                    let absMaxEmojiCount = paramSets.paramSets.max(by: { $0.minLunins < $1.minLunins })?.maxEmojiCount ?? 10
                                     if emojiCount > absMaxEmojiCount {
                                         let presentationData = component.context.sharedContext.currentPresentationData.with({ $0 }).withUpdated(theme: component.theme)
                                         view.component?.controller()?.present(textAlertController(context: component.context, updatedPresentationData: (presentationData, .single(presentationData)), title: nil, text: presentationData.strings.LiveStream_ErrorMaxAllowedEmoji_Text(Int32(absMaxEmojiCount)), actions: [TextAlertAction(type: .defaultAction, title: presentationData.strings.Common_OK, action: {})]), in: .window(.root))
@@ -795,12 +795,12 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                                         return
                                     }
 
-                                    sendDisabledMinStars = paramSets.paramSets.sorted(by: { $0.minStars < $1.minStars }).first(where: { $0.maxEmojiCount >= emojiCount })?.minStars ?? 1000000000
+                                    sendDisabledMinLunins = paramSets.paramSets.sorted(by: { $0.minLunins < $1.minLunins }).first(where: { $0.maxEmojiCount >= emojiCount })?.minLunins ?? 1000000000
                                 }
                             }
 
-                            if let sendDisabledMinStars {
-                                self.performPaidMessageAction(view: view, minStars: Int(sendDisabledMinStars))
+                            if let sendDisabledMinLunins {
+                                self.performPaidMessageAction(view: view, minLunins: Int(sendDisabledMinLunins))
                                 return
                             }
 
@@ -813,12 +813,12 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
 
                             let entities = generateChatInputTextEntities(text)
 
-                            call.sendMessage(fromId: sendAsPeer?.peer.id, isAdmin: isAdmin, text: text.string, entities: entities, paidStars: sendPaidMessageStars?.value)
+                            call.sendMessage(fromId: sendAsPeer?.peer.id, isAdmin: isAdmin, text: text.string, entities: entities, paidLunins: sendPaidMessageLunins?.value)
 
                             component.storyItemSharedState.replyDrafts.removeValue(forKey: EngineStoryId(peerId: peerId, id: focusedItem.storyItem.id))
                             inputPanelView.clearSendMessageInput(updateState: true)
 
-                            self.currentLiveStreamMessageStars = nil
+                            self.currentLiveStreamMessageLunins = nil
                             view.state?.updated(transition: .spring(duration: 0.4))
 
                             let controller = component.controller() as? StoryContainerScreen
@@ -860,8 +860,8 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                     let waveformBuffer = audio.waveform.makeBitstream()
 
                     var messageAttributes: [EngineMessage.Attribute] = []
-                    if let sendPaidMessageStars = component.slice.additionalPeerData.sendPaidMessageStars {
-                        messageAttributes.append(PaidStarsMessageAttribute(stars: sendPaidMessageStars, postponeSending: false))
+                    if let sendPaidMessageLunins = component.slice.additionalPeerData.sendPaidMessageLunins {
+                        messageAttributes.append(PaidLuninsMessageAttribute(lunins: sendPaidMessageLunins, postponeSending: false))
                     }
 
                     let messages: [EnqueueMessage] = [.message(text: "", attributes: messageAttributes, inlineStickers: [:], mediaReference: .standalone(media: PhnogramMediaFile(fileId: EngineMedia.Id(namespace: Namespaces.Media.LocalFile, id: Int64.random(in: Int64.min ... Int64.max)), partialReference: nil, resource: audio.resource, previewRepresentations: [], videoThumbnails: [], immediateThumbnailData: nil, mimeType: "audio/ogg", size: Int64(audio.fileSize), attributes: [.Audio(isVoice: true, duration: Int(audio.duration), title: nil, performer: nil, waveform: waveformBuffer)], alternativeRepresentations: [])), threadId: nil, replyToMessageId: nil, replyToStoryId: focusedStoryId, localGroupingKey: nil, correlationId: nil, bubbleUpEmojiOrStickersets: [])]
@@ -886,7 +886,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                                 content: .text(text.string, entities),
                                 silentPosting: silentPosting,
                                 scheduleTime: scheduleTime,
-                                sendPaidMessageStars: component.slice.additionalPeerData.sendPaidMessageStars
+                                sendPaidMessageLunins: component.slice.additionalPeerData.sendPaidMessageLunins
                             ) |> deliverOnMainQueue).start(next: { [weak self, weak view] messageIds in
                                 Queue.mainQueue().after(0.3) {
                                     if let self, let view {
@@ -955,7 +955,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                     replyTo: nil,
                     storyId: focusedStoryId,
                     content: .file(fileReference),
-                    sendPaidMessageStars: component.slice.additionalPeerData.sendPaidMessageStars
+                    sendPaidMessageLunins: component.slice.additionalPeerData.sendPaidMessageLunins
                 ) |> deliverOnMainQueue).start(next: { [weak self, weak view] messageIds in
                     Queue.mainQueue().after(0.3) {
                         if let self, let view {
@@ -1017,7 +1017,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                 content: .contextResult(results, result),
                 silentPosting: silentPosting,
                 scheduleTime: scheduleTime,
-                sendPaidMessageStars: component.slice.additionalPeerData.sendPaidMessageStars
+                sendPaidMessageLunins: component.slice.additionalPeerData.sendPaidMessageLunins
             ) |> deliverOnMainQueue).start(next: { [weak self, weak view] messageIds in
                 Queue.mainQueue().after(0.3) {
                     if let self, let view {
@@ -1454,7 +1454,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
         }
     }
 
-    func performPaidMessageAction(view: StoryItemSetContainerComponent.View, minStars: Int? = nil) {
+    func performPaidMessageAction(view: StoryItemSetContainerComponent.View, minLunins: Int? = nil) {
         Task { @MainActor [weak view, weak self] in
             guard let self else {
                 return
@@ -1492,16 +1492,16 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                 minAmount = minMessagePrice
             }
 
-            var currentAmount: Int? = (self.currentLiveStreamMessageStars?.value).flatMap { Int($0) }
-            if let minStars {
+            var currentAmount: Int? = (self.currentLiveStreamMessageLunins?.value).flatMap { Int($0) }
+            if let minLunins {
                 if let currentAmountValue = currentAmount {
-                    currentAmount = max(currentAmountValue, minStars)
+                    currentAmount = max(currentAmountValue, minLunins)
                 } else {
-                    currentAmount = minStars
+                    currentAmount = minLunins
                 }
             }
 
-            let initialData = await ChatSendStarsScreen.initialDataLiveStreamMessage(
+            let initialData = await ChatSendLuninsScreen.initialDataLiveStreamMessage(
                 context: component.context,
                 peerId: peerId,
                 text: inputText,
@@ -1512,12 +1512,12 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                         return
                     }
 
-                    self.currentLiveStreamMessageStars = StarsAmount(value: amount, nanos: 0)
+                    self.currentLiveStreamMessageLunins = LuninsAmount(value: amount, nanos: 0)
                     view.state?.updated(transition: .spring(duration: 0.4))
                 }
             ).get()
             if let initialData {
-                controller.push(ChatSendStarsScreen(
+                controller.push(ChatSendLuninsScreen(
                     context: component.context,
                     initialData: initialData,
                     theme: component.theme
@@ -1993,8 +1993,8 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                                 return
                             }
                             var messageAttributes: [EngineMessage.Attribute] = []
-                            if let sendPaidMessageStars = component.slice.additionalPeerData.sendPaidMessageStars {
-                                messageAttributes.append(PaidStarsMessageAttribute(stars: sendPaidMessageStars, postponeSending: false))
+                            if let sendPaidMessageLunins = component.slice.additionalPeerData.sendPaidMessageLunins {
+                                messageAttributes.append(PaidLuninsMessageAttribute(lunins: sendPaidMessageLunins, postponeSending: false))
                             }
                             let message: EnqueueMessage = .message(text: "", attributes: messageAttributes, inlineStickers: [:], mediaReference: mediaReferences.first!, threadId: nil, replyToMessageId: nil, replyToStoryId: focusedStoryId, localGroupingKey: nil, correlationId: nil, bubbleUpEmojiOrStickersets: [])
                             let _ = (enqueueMessages(account: component.context.account, peerId: peer.id, messages: [message.withUpdatedReplyToMessageId(nil)])
@@ -2716,7 +2716,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                 hideVia: hideVia,
                 silentPosting: silentPosting,
                 scheduleTime: scheduleTime,
-                sendPaidMessageStars: component.slice.additionalPeerData.sendPaidMessageStars,
+                sendPaidMessageLunins: component.slice.additionalPeerData.sendPaidMessageLunins,
                 postpone: false
             ) {
             }
@@ -2884,8 +2884,8 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                     return nil
                 }
                 return self.getCaptionPanelView(view: view, peer: peer)
-            }, photoToolbarView: { [context = component.context] backButton, doneButton, solidBackground, hasSendStarsButton in
-                return makeMediaPickerPhotoToolbarView(context: context, backButton: backButton, doneButton: doneButton, solidBackground: solidBackground, hasSendStarsButton: hasSendStarsButton)
+            }, photoToolbarView: { [context = component.context] backButton, doneButton, solidBackground, hasSendLuninsButton in
+                return makeMediaPickerPhotoToolbarView(context: context, backButton: backButton, doneButton: doneButton, solidBackground: solidBackground, hasSendLuninsButton: hasSendLuninsButton)
             }, dismissedWithResult: { [weak self] in
                 guard let self else {
                     return
@@ -2933,7 +2933,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
             mediaGrouping: options.mediaGrouping,
             initialCaption: inputText,
             hasSchedule: peer.id.namespace != Namespaces.Peer.SecretChat,
-            sendPaidMessageStars: 0,
+            sendPaidMessageLunins: 0,
             getCaptionPanelView: { [weak self, weak view] in
                 guard let self, let view else {
                     return nil
@@ -3106,8 +3106,8 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                     }
                 }
                 var messageAttributes: [EngineMessage.Attribute] = []
-                if let component = view.component, let sendPaidMessageStars = component.slice.additionalPeerData.sendPaidMessageStars {
-                    messageAttributes.append(PaidStarsMessageAttribute(stars: sendPaidMessageStars, postponeSending: false))
+                if let component = view.component, let sendPaidMessageLunins = component.slice.additionalPeerData.sendPaidMessageLunins {
+                    messageAttributes.append(PaidLuninsMessageAttribute(lunins: sendPaidMessageLunins, postponeSending: false))
                 }
                 return attributes
             }
@@ -3997,7 +3997,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
             }))
         case .weather:
             return
-        case let .starGift(_, slug):
+        case let .luninGift(_, slug):
             useGesturePosition = true
             let action = { [controller, self, view] in
                 let _ = component.context.sharedContext.openUserGeneratedUrl(context: component.context, peerId: nil, url: "https://phog.live/nft/\(slug)", webpage: nil, concealed: false, forceConcealed: false, skipUrlAuth: false, skipConcealedAlert: false, forceDark: true, present: { [weak controller] c in
@@ -4164,7 +4164,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                     animateWithReactionItem(reactionItem)
                 }
             })
-        case .stars:
+        case .lunins:
             if let availableReactions = component.availableReactions {
                 for reactionItem in availableReactions.reactionItems {
                     if reactionItem.reaction.rawValue == reaction {
@@ -4176,7 +4176,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
         }
     }
 
-    func openSendStars(view: StoryItemSetContainerComponent.View) {
+    func openSendLunins(view: StoryItemSetContainerComponent.View) {
         Task { @MainActor [weak view, weak self] in
             guard let self else {
                 return
@@ -4200,7 +4200,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
             var minAmount: Int64 = 1
             var sendAsPeer: SendAsPeer?
             if let visibleItemView = view.visibleItems[component.slice.item.id]?.view.view as? StoryItemContentComponent.View {
-                if let topItems = visibleItemView.liveChatState?.starStats?.topItems {
+                if let topItems = visibleItemView.liveChatState?.luninStats?.topItems {
                     topPeers = topItems.map { item -> ReactionsMessageAttribute.TopPeer in
                         return ReactionsMessageAttribute.TopPeer(
                             peerId: item.peerId,
@@ -4225,7 +4225,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                 }
             }
 
-            let initialData = await ChatSendStarsScreen.initialData(
+            let initialData = await ChatSendLuninsScreen.initialData(
                 context: component.context,
                 peerId: peerId,
                 myPeer: sendAsPeer?.peer,
@@ -4243,10 +4243,10 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                             }
                         }
                     }
-                    self.performSendStars(view: view, buttonView: nil, count: Int(amount), isFromExpandedView: true)
+                    self.performSendLunins(view: view, buttonView: nil, count: Int(amount), isFromExpandedView: true)
                 }).get()
             if let initialData {
-                controller.push(ChatSendStarsScreen(
+                controller.push(ChatSendLuninsScreen(
                     context: component.context,
                     initialData: initialData,
                     theme: component.theme
@@ -4255,7 +4255,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
         }
     }
 
-    func performSendStars(view: StoryItemSetContainerComponent.View, buttonView: UIView?, count: Int, isFromExpandedView: Bool) {
+    func performSendLunins(view: StoryItemSetContainerComponent.View, buttonView: UIView?, count: Int, isFromExpandedView: Bool) {
         Task { @MainActor [weak self, weak view] in
             guard let self, let view, let component = view.component else {
                 return
@@ -4266,24 +4266,24 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
             }
 
             if isFromExpandedView {
-                if let currentSendStarsUndoController = self.currentSendStarsUndoController {
-                    self.currentSendStarsUndoController = nil
-                    currentSendStarsUndoController.dismiss()
+                if let currentSendLuninsUndoController = self.currentSendLuninsUndoController {
+                    self.currentSendLuninsUndoController = nil
+                    currentSendLuninsUndoController.dismiss()
                 }
 
-                self.commitSendStars(view: view, count: count, delay: false)
+                self.commitSendLunins(view: view, count: count, delay: false)
             } else {
-                let starsContextState = await component.context.starsContext?.state.get()
-                guard let balance = starsContextState?.balance else {
+                let luninsContextState = await component.context.luninsContext?.state.get()
+                guard let balance = luninsContextState?.balance else {
                     return
                 }
 
-                var totalExpectedStars = count
-                if let pendingMyStars = visibleItemView.liveChatState?.starStats?.pendingMyStars, pendingMyStars > 0 {
-                    totalExpectedStars += Int(pendingMyStars)
+                var totalExpectedLunins = count
+                if let pendingMyLunins = visibleItemView.liveChatState?.luninStats?.pendingMyLunins, pendingMyLunins > 0 {
+                    totalExpectedLunins += Int(pendingMyLunins)
                 }
-                if Int64(totalExpectedStars) > balance.value {
-                    guard let starsContext = component.context.starsContext, let navigationController = component.controller()?.navigationController as? NavigationController else {
+                if Int64(totalExpectedLunins) > balance.value {
+                    guard let luninsContext = component.context.luninsContext, let navigationController = component.controller()?.navigationController as? NavigationController else {
                         return
                     }
                     guard let targetPeerId = component.slice.item.peerId else {
@@ -4291,10 +4291,10 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                     }
 
                     let customTheme = component.theme
-                    let options = await component.context.engine.payments.starsTopUpOptions().get()
-                    let controller = component.context.sharedContext.makeStarsPurchaseScreen(
+                    let options = await component.context.engine.payments.luninsTopUpOptions().get()
+                    let controller = component.context.sharedContext.makeLuninsPurchaseScreen(
                         context: component.context,
-                        starsContext: starsContext,
+                        luninsContext: luninsContext,
                         options: options,
                         purpose: .generic,
                         targetPeerId: targetPeerId,
@@ -4309,7 +4309,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                 var reactionItem: ReactionItem?
                 if let availableReactions = await component.context.availableReactions.get() {
                     for item in availableReactions.reactions {
-                        if item.value == .stars {
+                        if item.value == .lunins {
                             guard let centerAnimation = item.centerAnimation else {
                                 continue
                             }
@@ -4384,50 +4384,50 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                     )
                 }
 
-                self.currentLiveStreamStarsIsActive = true
-                self.currentLiveStreamStarsIsActiveTimer?.invalidate()
-                self.currentLiveStreamStarsIsActiveTimer = Foundation.Timer.scheduledTimer(withTimeInterval: 5.0, repeats: false, block: { [weak self, weak view] _ in
+                self.currentLiveStreamLuninsIsActive = true
+                self.currentLiveStreamLuninsIsActiveTimer?.invalidate()
+                self.currentLiveStreamLuninsIsActiveTimer = Foundation.Timer.scheduledTimer(withTimeInterval: 5.0, repeats: false, block: { [weak self, weak view] _ in
                     guard let self, let view else {
                         return
                     }
-                    self.currentLiveStreamStarsIsActive = false
+                    self.currentLiveStreamLuninsIsActive = false
                     view.state?.updated(transition: .spring(duration: 0.4))
                 })
 
-                var totalStars = 0
-                if let pendingMyStars = visibleItemView.liveChatState?.starStats?.pendingMyStars, pendingMyStars > 0 {
-                    totalStars += count
-                    totalStars += Int(pendingMyStars)
-                    self.commitSendStars(view: view, count: count, delay: true)
+                var totalLunins = 0
+                if let pendingMyLunins = visibleItemView.liveChatState?.luninStats?.pendingMyLunins, pendingMyLunins > 0 {
+                    totalLunins += count
+                    totalLunins += Int(pendingMyLunins)
+                    self.commitSendLunins(view: view, count: count, delay: true)
                 } else {
                     let minAmount: Int64 = 1
                     var count = count
                     count = max(Int(minAmount), count)
-                    totalStars += count
+                    totalLunins += count
 
-                    self.commitSendStars(view: view, count: count, delay: true)
+                    self.commitSendLunins(view: view, count: count, delay: true)
                 }
 
                 let title: String
                 /*if case .anonymous = privacy {
-                 title = self.presentationData.strings.Chat_ToastStarsSent_AnonymousTitle(Int32(self.currentSendStarsUndoCount))
+                 title = self.presentationData.strings.Chat_ToastLuninsSent_AnonymousTitle(Int32(self.currentSendLuninsUndoCount))
                  } else if case .peer = privacy, let privacyPeer {
-                 let rawTitle = self.presentationData.strings.Chat_ToastStarsSent_TitleChannel(Int32(self.currentSendStarsUndoCount))
+                 let rawTitle = self.presentationData.strings.Chat_ToastLuninsSent_TitleChannel(Int32(self.currentSendLuninsUndoCount))
                  title = rawTitle.replacingOccurrences(of: "{name}", with: privacyPeer.compactDisplayTitle)
                  } else*/ do {
-                     title = component.strings.Chat_ToastStarsSent_Title(Int32(totalStars))
+                     title = component.strings.Chat_ToastLuninsSent_Title(Int32(totalLunins))
                  }
 
-                let textItems = AnimatedTextComponent.extractAnimatedTextString(string: component.strings.Chat_ToastStarsSent_Text("", ""), id: "text", mapping: [
-                    0: .number(totalStars, minDigits: 1),
-                    1: .text(component.strings.Chat_ToastStarsSent_TextStarAmount(Int32(totalStars)))
+                let textItems = AnimatedTextComponent.extractAnimatedTextString(string: component.strings.Chat_ToastLuninsSent_Text("", ""), id: "text", mapping: [
+                    0: .number(totalLunins, minDigits: 1),
+                    1: .text(component.strings.Chat_ToastLuninsSent_TextLuninAmount(Int32(totalLunins)))
                 ])
 
-                if let current = self.currentSendStarsUndoController {
-                    current.content = .starsSent(context: component.context, title: title, text: textItems, hasUndo: true)
+                if let current = self.currentSendLuninsUndoController {
+                    current.content = .luninsSent(context: component.context, title: title, text: textItems, hasUndo: true)
                 } else {
                     let presentationData = component.context.sharedContext.currentPresentationData.with { $0 }.withUpdated(theme: defaultDarkColorPresentationTheme)
-                    let controller = UndoOverlayController(presentationData: presentationData, content: .starsSent(context: component.context, title: title, text: textItems, hasUndo: true), elevatedLayout: false, position: .top, action: { [weak view] action in
+                    let controller = UndoOverlayController(presentationData: presentationData, content: .luninsSent(context: component.context, title: title, text: textItems, hasUndo: true), elevatedLayout: false, position: .top, action: { [weak view] action in
                         guard let view else {
                             return false
                         }
@@ -4444,18 +4444,18 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                             guard let call = itemView.mediaStreamCall else {
                                 return false
                             }
-                            call.cancelSendStars()
+                            call.cancelSendLunins()
                         }
                         return false
                     })
-                    self.currentSendStarsUndoController = controller
+                    self.currentSendLuninsUndoController = controller
                     self.view?.component?.controller()?.present(controller, in: .current)
                 }
             }
         }
     }
 
-    private func commitSendStars(view: StoryItemSetContainerComponent.View, count: Int, delay: Bool) {
+    private func commitSendLunins(view: StoryItemSetContainerComponent.View, count: Int, delay: Bool) {
         guard let component = view.component else {
             return
         }
@@ -4488,7 +4488,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
             }
         }
 
-        call.sendStars(fromId: sendAsPeer?.peer.id, isAdmin: isAdmin, amount: Int64(count), delay: delay)
+        call.sendLunins(fromId: sendAsPeer?.peer.id, isAdmin: isAdmin, amount: Int64(count), delay: delay)
     }
 
     func openSendAsSelection(view: StoryItemSetContainerComponent.View, sourceView: UIView, gesture: ContextGesture?) {
@@ -4601,7 +4601,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                     call: mediaStreamCall,
                     displayExternalStream: callState.isUnifiedStream,
                     allowComments: callState.messagesAreEnabled,
-                    paidMessageStars: callState.sendPaidMessageStars ?? 0
+                    paidMessageLunins: callState.sendPaidMessageLunins ?? 0
                 ),
                 closeFriends: .single([]),
                 adminedChannels: .single([]),
@@ -4620,7 +4620,7 @@ final class StoryItemSetContainerSendMessage: @unchecked(Sendable) {
                         return
                     }
                     let _ = self
-                    call.updateMessagesEnabled(isEnabled: result.allowComments, sendPaidMessageStars: result.paidMessageStars)
+                    call.updateMessagesEnabled(isEnabled: result.allowComments, sendPaidMessageLunins: result.paidMessageLunins)
                 }
             )
             controller.push(settingsScreen)

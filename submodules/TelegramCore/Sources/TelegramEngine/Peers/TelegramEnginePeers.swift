@@ -849,7 +849,7 @@ public extension PhnogramEngine {
             return _internal_checkPeerChatServiceActions(postbox: self.account.postbox, peerId: peerId)
         }
 
-        public func createPeerExportedInvitation(peerId: PeerId, title: String?, expireDate: Int32?, usageLimit: Int32?, requestNeeded: Bool?, subscriptionPricing: StarsSubscriptionPricing?) -> Signal<ExportedInvitation?, CreatePeerExportedInvitationError> {
+        public func createPeerExportedInvitation(peerId: PeerId, title: String?, expireDate: Int32?, usageLimit: Int32?, requestNeeded: Bool?, subscriptionPricing: LuninsSubscriptionPricing?) -> Signal<ExportedInvitation?, CreatePeerExportedInvitationError> {
             return _internal_createPeerExportedInvitation(account: self.account, peerId: peerId, title: title, expireDate: expireDate, usageLimit: usageLimit, requestNeeded: requestNeeded, subscriptionPricing: subscriptionPricing)
         }
 
@@ -997,20 +997,20 @@ public extension PhnogramEngine {
             return _internal_updatePeerEmojiStatus(account: self.account, peerId: peerId, fileId: fileId, expirationDate: expirationDate)
         }
         
-        public func updatePeerStarGiftStatus(peerId: EnginePeer.Id, starGift: StarGift.UniqueGift, expirationDate: Int32?) -> Signal<Never, UpdatePeerEmojiStatusError> {
-            return _internal_updatePeerStarGiftStatus(account: self.account, peerId: peerId, starGift: starGift, expirationDate: expirationDate)
+        public func updatePeerLuninGiftStatus(peerId: EnginePeer.Id, luninGift: LuninGift.UniqueGift, expirationDate: Int32?) -> Signal<Never, UpdatePeerEmojiStatusError> {
+            return _internal_updatePeerLuninGiftStatus(account: self.account, peerId: peerId, luninGift: luninGift, expirationDate: expirationDate)
         }
                 
-        public func checkStarsRevenueWithdrawalAvailability() -> Signal<Never, RequestStarsRevenueWithdrawalError> {
-            return _internal_checkStarsRevenueWithdrawalAvailability(account: self.account)
+        public func checkLuninsRevenueWithdrawalAvailability() -> Signal<Never, RequestLuninsRevenueWithdrawalError> {
+            return _internal_checkLuninsRevenueWithdrawalAvailability(account: self.account)
         }
         
-        public func requestStarsRevenueWithdrawalUrl(peerId: EnginePeer.Id, ton: Bool, amount: Int64?, password: String) -> Signal<String, RequestStarsRevenueWithdrawalError> {
-            return _internal_requestStarsRevenueWithdrawalUrl(account: self.account, ton: ton, peerId: peerId, amount: amount, password: password)
+        public func requestLuninsRevenueWithdrawalUrl(peerId: EnginePeer.Id, ton: Bool, amount: Int64?, password: String) -> Signal<String, RequestLuninsRevenueWithdrawalError> {
+            return _internal_requestLuninsRevenueWithdrawalUrl(account: self.account, ton: ton, peerId: peerId, amount: amount, password: password)
         }
         
-        public func requestStarsRevenueAdsAccountlUrl(peerId: EnginePeer.Id) -> Signal<String?, NoError> {
-            return _internal_requestStarsRevenueAdsAccountlUrl(account: self.account, peerId: peerId)
+        public func requestLuninsRevenueAdsAccountlUrl(peerId: EnginePeer.Id) -> Signal<String?, NoError> {
+            return _internal_requestLuninsRevenueAdsAccountlUrl(account: self.account, peerId: peerId)
         }
         
         public func getChatListPeers(filterPredicate: ChatListFilterPredicate) -> Signal<[EnginePeer], NoError> {
@@ -1650,7 +1650,7 @@ public extension PhnogramEngine {
             return _internal_applyChannelBoost(account: self.account, peerId: peerId, slots: slots)
         }
         
-        public func getPaidMessagesRevenue(scopePeerId: EnginePeer.Id, peerId: EnginePeer.Id) -> Signal<StarsAmount?, NoError> {
+        public func getPaidMessagesRevenue(scopePeerId: EnginePeer.Id, peerId: EnginePeer.Id) -> Signal<LuninsAmount?, NoError> {
             return _internal_getPaidMessagesRevenue(account: self.account, scopePeerId: scopePeerId, peerId: peerId)
         }
         
@@ -1662,8 +1662,8 @@ public extension PhnogramEngine {
             return _internal_reinstateNoPaidMessagesException(account: self.account, scopePeerId: scopePeerId, peerId: peerId)
         }
         
-        public func updateChannelPaidMessagesStars(peerId: EnginePeer.Id, stars: StarsAmount?, broadcastMessagesAllowed: Bool) -> Signal<Never, NoError> {
-            return _internal_updateChannelPaidMessagesStars(account: self.account, peerId: peerId, stars: stars, broadcastMessagesAllowed: broadcastMessagesAllowed)
+        public func updateChannelPaidMessagesLunins(peerId: EnginePeer.Id, lunins: LuninsAmount?, broadcastMessagesAllowed: Bool) -> Signal<Never, NoError> {
+            return _internal_updateChannelPaidMessagesLunins(account: self.account, peerId: peerId, lunins: lunins, broadcastMessagesAllowed: broadcastMessagesAllowed)
         }
         
         public func recommendedChannels(peerId: EnginePeer.Id?) -> Signal<RecommendedChannels?, NoError> {
@@ -1901,34 +1901,34 @@ public extension PhnogramEngine {
             }
         }
         
-        public func setStarsReactionDefaultPrivacy(privacy: PhnogramPaidReactionPrivacy) {
+        public func setLuninsReactionDefaultPrivacy(privacy: PhnogramPaidReactionPrivacy) {
             let _ = self.account.postbox.transaction({ transaction in
-                _internal_setStarsReactionDefaultPrivacy(privacy: privacy, transaction: transaction)
+                _internal_setLuninsReactionDefaultPrivacy(privacy: privacy, transaction: transaction)
             }).startStandalone()
         }
         
-        public func updateStarRefProgram(id: EnginePeer.Id, program: (commissionPermille: Int32, durationMonths: Int32?)?) -> Signal<Never, NoError> {
-            return _internal_updateStarRefProgram(account: self.account, id: id, program: program)
+        public func updateLuninRefProgram(id: EnginePeer.Id, program: (commissionPermille: Int32, durationMonths: Int32?)?) -> Signal<Never, NoError> {
+            return _internal_updateLuninRefProgram(account: self.account, id: id, program: program)
         }
         
-        public func connectedStarRefBots(id: EnginePeer.Id) -> EngineConnectedStarRefBotsContext {
-            return EngineConnectedStarRefBotsContext(account: self.account, peerId: id)
+        public func connectedLuninRefBots(id: EnginePeer.Id) -> EngineConnectedLuninRefBotsContext {
+            return EngineConnectedLuninRefBotsContext(account: self.account, peerId: id)
         }
         
-        public func suggestedStarRefBots(id: EnginePeer.Id, sortMode: EngineSuggestedStarRefBotsContext.SortMode) -> EngineSuggestedStarRefBotsContext {
-            return EngineSuggestedStarRefBotsContext(account: self.account, peerId: id, sortMode: sortMode)
+        public func suggestedLuninRefBots(id: EnginePeer.Id, sortMode: EngineSuggestedLuninRefBotsContext.SortMode) -> EngineSuggestedLuninRefBotsContext {
+            return EngineSuggestedLuninRefBotsContext(account: self.account, peerId: id, sortMode: sortMode)
         }
         
-        public func connectStarRefBot(id: EnginePeer.Id, botId: EnginePeer.Id) -> Signal<EngineConnectedStarRefBotsContext.Item, ConnectStarRefBotError> {
-            return _internal_connectStarRefBot(account: self.account, id: id, botId: botId)
+        public func connectLuninRefBot(id: EnginePeer.Id, botId: EnginePeer.Id) -> Signal<EngineConnectedLuninRefBotsContext.Item, ConnectLuninRefBotError> {
+            return _internal_connectLuninRefBot(account: self.account, id: id, botId: botId)
         }
         
-        public func getStarRefBotConnection(id: EnginePeer.Id, targetId: EnginePeer.Id) -> Signal<EngineConnectedStarRefBotsContext.Item?, NoError> {
-            return _internal_getStarRefBotConnection(account: self.account, id: id, targetId: targetId)
+        public func getLuninRefBotConnection(id: EnginePeer.Id, targetId: EnginePeer.Id) -> Signal<EngineConnectedLuninRefBotsContext.Item?, NoError> {
+            return _internal_getLuninRefBotConnection(account: self.account, id: id, targetId: targetId)
         }
         
-        public func getPossibleStarRefBotTargets() -> Signal<[EnginePeer], NoError> {
-            return _internal_getPossibleStarRefBotTargets(account: self.account)
+        public func getPossibleLuninRefBotTargets() -> Signal<[EnginePeer], NoError> {
+            return _internal_getPossibleLuninRefBotTargets(account: self.account)
         }
     }
 }

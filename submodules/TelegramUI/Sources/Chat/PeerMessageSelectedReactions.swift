@@ -16,12 +16,12 @@ func peerMessageSelectedReactions(context: AccountContext, message: EngineMessag
                 if !reaction.isSelected {
                     continue
                 }
-                if case .stars = reaction.value {
+                if case .lunins = reaction.value {
                     continue
                 }
                 reactions.insert(reaction.value)
                 switch reaction.value {
-                case .builtin, .stars:
+                case .builtin, .lunins:
                     if let availableReaction = availableReactions?.reactions.first(where: { $0.value == reaction.value }) {
                         result.insert(availableReaction.selectAnimation.fileId)
                     }

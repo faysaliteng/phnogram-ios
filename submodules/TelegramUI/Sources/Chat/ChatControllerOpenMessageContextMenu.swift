@@ -55,12 +55,12 @@ extension ChatControllerImpl {
                 peerMessageSelectedReactions(context: self.context, message: EngineMessage(topMessage)),
                 topMessageReactions(context: self.context, message: topMessage, subPeerId: self.chatLocation.threadId.flatMap(EnginePeer.Id.init), ignoreDefault: canBypassReactionRestrictions),
                 ApplicationSpecificNotice.getChatTextSelectionTips(accountManager: self.context.sharedContext.accountManager)
-            ).startStandalone(next: { [weak self] peer, actions, allowedReactionsAndStars, selectedReactions, topReactions, chatTextSelectionTips in
+            ).startStandalone(next: { [weak self] peer, actions, allowedReactionsAndLunins, selectedReactions, topReactions, chatTextSelectionTips in
                 guard let self else {
                     return
                 }
                 
-                var (allowedReactions, _) = allowedReactionsAndStars
+                var (allowedReactions, _) = allowedReactionsAndLunins
                 
                 var actions = actions
                 switch actions.content {
@@ -371,7 +371,7 @@ extension ChatControllerImpl {
                     
                     controller?.view.endEditing(true)
                     
-                    if case .stars = chosenUpdatedReaction.reaction {
+                    if case .lunins = chosenUpdatedReaction.reaction {
                         if !canSendReactionsToChat(self.presentationInterfaceState) {
                             if let controller {
                                 controller.dismiss(completion: { [weak self] in
@@ -389,7 +389,7 @@ extension ChatControllerImpl {
                                     guard let self else {
                                         return
                                     }
-                                    self.openMessageSendStarsScreen(message: EngineMessage(message))
+                                    self.openMessageSendLuninsScreen(message: EngineMessage(message))
                                 })
                             }
                             return
@@ -400,7 +400,7 @@ extension ChatControllerImpl {
                         self.chatDisplayNode.historyNode.forEachItemNode { itemNode in
                             if let itemNode = itemNode as? ChatMessageItemView, let item = itemNode.item {
                                 if item.message.id == message.id {
-                                    let chosenReaction: MessageReaction.Reaction = .stars
+                                    let chosenReaction: MessageReaction.Reaction = .lunins
                                     itemNode.awaitingAppliedReaction = (chosenReaction, { [weak self, weak itemNode] in
                                         guard let self, let controller = controller else {
                                             return
@@ -440,11 +440,11 @@ extension ChatControllerImpl {
                             }
                         }
                         
-                        guard let starsContext = self.context.starsContext else {
+                        guard let luninsContext = self.context.luninsContext else {
                             return
                         }
                         let _ = (combineLatest(
-                            starsContext.state,
+                            luninsContext.state,
                             self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.ReactionSettings(id: message.id.peerId))
                         )
                         |> take(1)
@@ -453,12 +453,12 @@ extension ChatControllerImpl {
                                 return
                             }
                             
-                            if case let .known(reactionSettings) = reactionSettings, let starsAllowed = reactionSettings.starsAllowed, !starsAllowed {
+                            if case let .known(reactionSettings) = reactionSettings, let luninsAllowed = reactionSettings.luninsAllowed, !luninsAllowed {
                                 if let peer = strongSelf.presentationInterfaceState.renderedPeer?.chatMainPeer {
                                     let alertController = textAlertController(
                                         context: strongSelf.context,
                                         title: nil,
-                                        text: strongSelf.presentationData.strings.Chat_ToastStarsReactionsDisabled(peer.debugDisplayTitle).string,
+                                        text: strongSelf.presentationData.strings.Chat_ToastLuninsReactionsDisabled(peer.debugDisplayTitle).string,
                                         actions: [
                                             TextAlertAction(type: .genericAction, title: strongSelf.presentationData.strings.Common_OK, action: {})
                                         ]
@@ -468,23 +468,23 @@ extension ChatControllerImpl {
                                 return
                             }
                             
-                            if balance < StarsAmount(value: 1, nanos: 0) {
+                            if balance < LuninsAmount(value: 1, nanos: 0) {
                                 controller?.dismiss(completion: {
                                     guard let strongSelf = self else {
                                         return
                                     }
                                     
-                                    let _ = (strongSelf.context.engine.payments.starsTopUpOptions()
+                                    let _ = (strongSelf.context.engine.payments.luninsTopUpOptions()
                                     |> take(1)
                                     |> deliverOnMainQueue).startStandalone(next: { [weak strongSelf] options in
                                         guard let strongSelf else {
                                             return
                                         }
-                                        guard let starsContext = strongSelf.context.starsContext else {
+                                        guard let luninsContext = strongSelf.context.luninsContext else {
                                             return
                                         }
                                         
-                                        let purchaseScreen = strongSelf.context.sharedContext.makeStarsPurchaseScreen(context: strongSelf.context, starsContext: starsContext, options: options, purpose: .reactions(peerId: message.id.peerId, requiredStars: 1), targetPeerId: nil, customTheme: nil, completion: { result in
+                                        let purchaseScreen = strongSelf.context.sharedContext.makeLuninsPurchaseScreen(context: strongSelf.context, luninsContext: luninsContext, options: options, purpose: .reactions(peerId: message.id.peerId, requiredLunins: 1), targetPeerId: nil, customTheme: nil, completion: { result in
                                             let _ = result
                                         })
                                         strongSelf.push(purchaseScreen)
@@ -494,12 +494,12 @@ extension ChatControllerImpl {
                                 return
                             }
                             
-                            let _ = (strongSelf.context.engine.messages.sendStarsReaction(id: message.id, count: 1, privacy: nil)
+                            let _ = (strongSelf.context.engine.messages.sendLuninsReaction(id: message.id, count: 1, privacy: nil)
                             |> deliverOnMainQueue).startStandalone(next: { privacy in
                                 guard let strongSelf = self else {
                                     return
                                 }
-                                strongSelf.displayOrUpdateSendStarsUndo(messageId: message.id, count: 1, privacy: privacy)
+                                strongSelf.displayOrUpdateSendLuninsUndo(messageId: message.id, count: 1, privacy: privacy)
                             })
                         })
                     } else {
@@ -622,8 +622,8 @@ extension ChatControllerImpl {
                                     customFile = file
                                 }
                                 return .custom(fileId: fileId, file: customFile)
-                            case .stars:
-                                return .stars
+                            case .lunins:
+                                return .lunins
                             }
                         }
                         

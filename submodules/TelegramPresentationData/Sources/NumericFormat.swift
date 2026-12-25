@@ -64,11 +64,11 @@ public func presentationStringsFormattedNumber(_ count: Int64, _ groupingSeparat
     }
 }
 
-public func presentationStringsFormattedNumber(_ starsAmount: StarsAmount, _ groupingSeparator: String = "") -> String {
-    if starsAmount.nanos == 0 {
-        return presentationStringsFormattedNumber(starsAmount.value, groupingSeparator)
+public func presentationStringsFormattedNumber(_ luninsAmount: LuninsAmount, _ groupingSeparator: String = "") -> String {
+    if luninsAmount.nanos == 0 {
+        return presentationStringsFormattedNumber(luninsAmount.value, groupingSeparator)
     } else {
-        return starsAmount.stringValue
+        return luninsAmount.stringValue
     }
 }
 

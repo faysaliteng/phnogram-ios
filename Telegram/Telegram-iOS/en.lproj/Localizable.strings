@@ -109,7 +109,7 @@
 "PUSH_MESSAGE_NOTHEME" = "%1$@|disabled chat theme";
 "PUSH_MESSAGE_RECURRING_PAY" = "%1$@|You were charged %2$@";
 "CHAT_MESSAGE_RECURRING_PAY" = "%1$@|You were charged %2$@";
-"PUSH_MESSAGE_PAID_MEDIA" = "%1$@sent you a paid post for %2$@ stars";
+"PUSH_MESSAGE_PAID_MEDIA" = "%1$@sent you a paid post for %2$@ Lunin";
 
 "PUSH_CHANNEL_MESSAGE_TEXT" = "%1$@|%2$@";
 "PUSH_CHANNEL_MESSAGE_NOTEXT" = "%1$@|posted a message";
@@ -140,7 +140,7 @@
 "PUSH_CHANNEL_ALBUM" = "%1$@|posted an album";
 "PUSH_CHANNEL_MESSAGE_DOCS_TEXT_1" = "posted a file";
 "PUSH_CHANNEL_MESSAGE_DOCS_TEXT_any" = "posted %d files";
-"PUSH_CHANNEL_MESSAGE_PAID_MEDIA" = "%1$@ sent a paid post for %2$@ stars";
+"PUSH_CHANNEL_MESSAGE_PAID_MEDIA" = "%1$@ sent a paid post for %2$@ Lunin";
 
 "PUSH_CHAT_MESSAGE_TEXT" = "%2$@|%1$@:%3$@";
 "PUSH_CHAT_MESSAGE_NOTEXT" = "%2$@|%1$@ sent a message to the group";
@@ -186,7 +186,7 @@
 "PUSH_CHAT_MESSAGE_THEME" = "%1$@|set theme to %3$@ in the group %2$@";
 "PUSH_CHAT_MESSAGE_NOTHEME" = "%1$@|disabled theme in the group %2$@";
 "PUSH_CHAT_REQ_JOINED" = "%1$@ was accepted into the group %2$@";
-"PUSH_CHAT_MESSAGE_PAID_MEDIA" = "%1$@ sent a paid post to the group %2$@ for %3$@ stars";
+"PUSH_CHAT_MESSAGE_PAID_MEDIA" = "%1$@ sent a paid post to the group %2$@ for %3$@ Lunin";
 
 "PUSH_PINNED_TEXT" = "%1$@|pinned \"%2$@\" ";
 "PUSH_PINNED_NOTEXT" = "%1$@|pinned a message";
@@ -264,8 +264,8 @@
 "PUSH_MESSAGE_WALLPAPER" = "%1$@ set a new wallpaper for the chat with you";
 "PUSH_MESSAGE_SAME_WALLPAPER" = "%1$@ set the same wallpaper for the chat with you";
 
-"PUSH_MESSAGE_UNIQUE_STARGIFT" = "%1$@ sent you a Gift";
-"PUSH_MESSAGE_STARGIFT_UPGRADE" = "%1$@ upgraded your Gift";
+"PUSH_MESSAGE_UNIQUE_LUNINGIFT" = "%1$@ sent you a Gift";
+"PUSH_MESSAGE_LUNINGIFT_UPGRADE" = "%1$@ upgraded your Gift";
 
 "PUSH_REMINDER_TITLE" = "🗓 Reminder";
 "PUSH_SENDER_YOU" = "📅 You";
@@ -288,7 +288,7 @@
 "LOCAL_CHAT_MESSAGE_FWDS" = "%1$@ forwarded %2$d messages";
 
 "PUSH_STORY_HIDDEN_AUTHOR" = "New story was posted";
-"PUSH_MESSAGE_STARGIFT" = "%1$@|sent you a Gift worth of %2$@ stars";
+"PUSH_MESSAGE_LUNINGIFT" = "%1$@|sent you a Gift worth of %2$@ Lunin";
 
 // Common
 "Common.OK" = "OK";
@@ -4423,7 +4423,7 @@ Unused sets are archived when you add more.";
 "SettingsSearch.Synonyms.Premium.Stickers" = " ";
 "SettingsSearch.Synonyms.Premium.AnimatedEmoji" = " ";
 "SettingsSearch.Synonyms.Premium.ChatManagement" = " ";
-"SettingsSearch.Synonyms.Premium.Badge" = "Star";
+"SettingsSearch.Synonyms.Premium.Badge" = "Moon";
 "SettingsSearch.Synonyms.Premium.Avatar" = "Video Avatar";
 "SettingsSearch.Synonyms.Premium.AppIcon" = " ";
 
@@ -8673,7 +8673,7 @@ Sorry for the inconvenience.";
 "Paint.Rectangle" = "Rectangle";
 "Paint.Ellipse" = "Ellipse";
 "Paint.Bubble" = "Bubble";
-"Paint.Star" = "Star";
+"Paint.Lunin" = "Moon";
 "Paint.Arrow" = "Arrow";
 
 "Paint.MoveForward" = "Move Forward";
@@ -10373,9 +10373,9 @@ Sorry for the inconvenience.";
 "BoostGift.GiveawayCreated.Text" = "Check your channel's [Statistics]() to see how this giveaway boosted your channel.";
 "BoostGift.PremiumGifted.Title" = "Premium Subscriptions Gifted";
 "BoostGift.PremiumGifted.Text" = "Check your channel's [Statistics]() to see how gifts boosted your channel.";
-"BoostGift.StarsGiveawayCreated.Title" = "Stars Giveaway Created";
-"BoostGift.StarsGiveawayCreated.Text" = "Check your channel's [Statistics]() to see how this giveaway boosted your channel.";
-"BoostGift.Group.StarsGiveawayCreated.Text" = "Check your group's [Boosts]() to see how this giveaway boosted your group.";
+"BoostGift.LuninsGiveawayCreated.Title" = "Lunin Giveaway Created";
+"BoostGift.LuninsGiveawayCreated.Text" = "Check your channel's [Statistics]() to see how this giveaway boosted your channel.";
+"BoostGift.Group.LuninsGiveawayCreated.Text" = "Check your group's [Boosts]() to see how this giveaway boosted your group.";
 
 "BoostGift.Subscribers.Title" = "Gift Premium";
 "BoostGift.Subscribers.Subtitle" = "select up to %@ subscribers";
@@ -12355,106 +12355,106 @@ Sorry for the inconvenience.";
 "Conversation.ContextMenuAddFactCheck" = "Add Fact Check";
 "Conversation.ContextMenuEditFactCheck" = "Edit Fact Check";
 
-"Stars.Intro.Title" = "Phnogram Stars";
-"Stars.Intro.Description" = "Buy Stars to unlock content and services in miniapps on Phnogram.";
-"Stars.Intro.Balance" = "Balance";
-"Stars.Intro.YourBalance" = "your balance";
-"Stars.Intro.Buy" = "Buy More Stars";
-"Stars.Intro.AllTransactions" = "All Transactions";
-"Stars.Intro.Incoming" = "Incoming";
-"Stars.Intro.Outgoing" = "Outgoing";
+"Lunins.Intro.Title" = "Phnogram Lunin";
+"Lunins.Intro.Description" = "Buy Lunin to unlock content and services in miniapps on Phnogram.";
+"Lunins.Intro.Balance" = "Balance";
+"Lunins.Intro.YourBalance" = "your balance";
+"Lunins.Intro.Buy" = "Buy More Lunin";
+"Lunins.Intro.AllTransactions" = "All Transactions";
+"Lunins.Intro.Incoming" = "Incoming";
+"Lunins.Intro.Outgoing" = "Outgoing";
 
-"Stars.Intro.Transaction.GiveawayPrize" = "Giveaway Prize";
-"Stars.Intro.Transaction.MediaPurchase" = "Media Purchase";
-"Stars.Intro.Transaction.AppleTopUp.Title" = "Stars Top-Up";
-"Stars.Intro.Transaction.AppleTopUp.Subtitle" = "via App Store";
-"Stars.Intro.Transaction.GoogleTopUp.Title" = "Stars Top-Up";
-"Stars.Intro.Transaction.GoogleTopUp.Subtitle" = "via Play Market";
-"Stars.Intro.Transaction.PremiumBotTopUp.Title" = "Stars Top-Up";
-"Stars.Intro.Transaction.PremiumBotTopUp.Subtitle" = "Phnogram";
-"Stars.Intro.Transaction.FragmentTopUp.Title" = "Stars Top-Up";
-"Stars.Intro.Transaction.FragmentTopUp.Subtitle" = "Phnogram";
-"Stars.Intro.Transaction.FragmentWithdrawal.Title" = "Withdrawal";
-"Stars.Intro.Transaction.FragmentWithdrawal.Subtitle" = "Phnogram";
-"Stars.Intro.Transaction.PhnogramAds.Title" = "Withdrawal";
-"Stars.Intro.Transaction.PhnogramAds.Subtitle" = "via Phnogram Ads";
-"Stars.Intro.Transaction.Gift" = "Gift";
-"Stars.Intro.Transaction.ConvertedGift" = "Converted Gift";
-"Stars.Intro.Transaction.Unsupported.Title" = "Unsupported";
-"Stars.Intro.Transaction.Refund" = "Refund";
-"Stars.Intro.Transaction.GiftUpgrade" = "Gift Upgrade";
+"Lunins.Intro.Transaction.GiveawayPrize" = "Giveaway Prize";
+"Lunins.Intro.Transaction.MediaPurchase" = "Media Purchase";
+"Lunins.Intro.Transaction.AppleTopUp.Title" = "Lunin Top-Up";
+"Lunins.Intro.Transaction.AppleTopUp.Subtitle" = "via App Store";
+"Lunins.Intro.Transaction.GoogleTopUp.Title" = "Lunin Top-Up";
+"Lunins.Intro.Transaction.GoogleTopUp.Subtitle" = "via Play Market";
+"Lunins.Intro.Transaction.PremiumBotTopUp.Title" = "Lunin Top-Up";
+"Lunins.Intro.Transaction.PremiumBotTopUp.Subtitle" = "Phnogram";
+"Lunins.Intro.Transaction.FragmentTopUp.Title" = "Lunin Top-Up";
+"Lunins.Intro.Transaction.FragmentTopUp.Subtitle" = "Phnogram";
+"Lunins.Intro.Transaction.FragmentWithdrawal.Title" = "Withdrawal";
+"Lunins.Intro.Transaction.FragmentWithdrawal.Subtitle" = "Phnogram";
+"Lunins.Intro.Transaction.PhnogramAds.Title" = "Withdrawal";
+"Lunins.Intro.Transaction.PhnogramAds.Subtitle" = "via Phnogram Ads";
+"Lunins.Intro.Transaction.Gift" = "Gift";
+"Lunins.Intro.Transaction.ConvertedGift" = "Converted Gift";
+"Lunins.Intro.Transaction.Unsupported.Title" = "Unsupported";
+"Lunins.Intro.Transaction.Refund" = "Refund";
+"Lunins.Intro.Transaction.GiftUpgrade" = "Gift Upgrade";
 
-"Stars.Intro.PurchasedTitle" = "Stars Acquired";
-"Stars.Intro.PurchasedText" = "**%@** added to your balance.";
-"Stars.Intro.PurchasedText.Stars_1" = "%@ Star";
-"Stars.Intro.PurchasedText.Stars_any" = "%@ Stars";
+"Lunins.Intro.PurchasedTitle" = "Lunin Acquired";
+"Lunins.Intro.PurchasedText" = "**%@** added to your balance.";
+"Lunins.Intro.PurchasedText.Lunins_1" = "%@ Lunin";
+"Lunins.Intro.PurchasedText.Lunins_any" = "%@ Lunin";
 
-"Stars.Purchase.GetStars" = "Get Stars";
-"Stars.Purchase.GetStarsInfo" = "Choose how many Stars you would like to buy.";
+"Lunins.Purchase.GetLunins" = "Get Lunin";
+"Lunins.Purchase.GetLuninsInfo" = "Choose how many Lunin you would like to buy.";
 
-"Stars.Purchase.Balance" = "Balance";
+"Lunins.Purchase.Balance" = "Balance";
 
-"Stars.Purchase.StarsNeeded_1" = "%@ Star Needed";
-"Stars.Purchase.StarsNeeded_any" = "%@ Stars Needed";
-"Stars.Purchase.StarsNeededInfo" = "Buy Stars to use them on **%@** and other miniapps.";
-"Stars.Purchase.StarsNeededUnlockInfo" = "Buy Stars to unlock media and use them on miniapps.";
+"Lunins.Purchase.LuninsNeeded_1" = "%@ Lunin Needed";
+"Lunins.Purchase.LuninsNeeded_any" = "%@ Lunin Needed";
+"Lunins.Purchase.LuninsNeededInfo" = "Buy Lunin to use them on **%@** and other miniapps.";
+"Lunins.Purchase.LuninsNeededUnlockInfo" = "Buy Lunin to unlock media and use them on miniapps.";
 
-"Stars.Purchase.Stars_1" = "%@ Star";
-"Stars.Purchase.Stars_any" = "%@ Stars";
-"Stars.Purchase.ShowMore" = "Show More Options";
-"Stars.Purchase.Info" = "By proceeding and purchasing Stars, you agree with [Terms and Conditions]().";
-"Stars.Purchase.Terms_URL" = "https://phnogram.com/tos";
+"Lunins.Purchase.Lunins_1" = "%@ Lunin";
+"Lunins.Purchase.Lunins_any" = "%@ Lunin";
+"Lunins.Purchase.ShowMore" = "Show More Options";
+"Lunins.Purchase.Info" = "By proceeding and purchasing Lunin, you agree with [Terms and Conditions]().";
+"Lunins.Purchase.Terms_URL" = "https://phnogram.com/tos";
 
-"Stars.Transaction.Via" = "Via";
-"Stars.Transaction.To" = "To";
-"Stars.Transaction.From" = "From";
-"Stars.Transaction.Media" = "Media";
-"Stars.Transaction.Id" = "Transaction ID";
-"Stars.Transaction.Date" = "Date";
-"Stars.Transaction.Terms" = "Review the [Terms of Service]() for Stars.";
-"Stars.Transaction.Terms_URL" = "https://phnogram.com/tos";
-"Stars.Transaction.CopiedId" = "Transaction ID copied to clipboard.";
+"Lunins.Transaction.Via" = "Via";
+"Lunins.Transaction.To" = "To";
+"Lunins.Transaction.From" = "From";
+"Lunins.Transaction.Media" = "Media";
+"Lunins.Transaction.Id" = "Transaction ID";
+"Lunins.Transaction.Date" = "Date";
+"Lunins.Transaction.Terms" = "Review the [Terms of Service]() for Lunin.";
+"Lunins.Transaction.Terms_URL" = "https://phnogram.com/tos";
+"Lunins.Transaction.CopiedId" = "Transaction ID copied to clipboard.";
 
-"Stars.Transaction.MediaPurchase" = "Media Purchase";
-"Stars.Transaction.AppleTopUp.Title" = "Stars Top-Up";
-"Stars.Transaction.AppleTopUp.Subtitle" = "App Store";
-"Stars.Transaction.GoogleTopUp.Title" = "Stars Top-Up";
-"Stars.Transaction.GoogleTopUp.Subtitle" = "Play Market";
-"Stars.Transaction.PremiumBotTopUp.Title" = "Stars Top-Up";
-"Stars.Transaction.PremiumBotTopUp.Subtitle" = "Phnogram";
-"Stars.Transaction.FragmentTopUp.Title" = "Stars Top-Up";
-"Stars.Transaction.FragmentTopUp.Subtitle" = "Phnogram";
-"Stars.Transaction.FragmentWithdrawal.Title" = "Stars Withdrawal";
-"Stars.Transaction.FragmentWithdrawal.Subtitle" = "Phnogram";
-"Stars.Transaction.PhnogramAds.Title" = "Stars Withdrawal";
-"Stars.Transaction.PhnogramAds.Subtitle" = "Phnogram Ads";
-"Stars.Transaction.Unsupported.Title" = "Unsupported";
-"Stars.Transaction.Refund" = "Refund";
+"Lunins.Transaction.MediaPurchase" = "Media Purchase";
+"Lunins.Transaction.AppleTopUp.Title" = "Lunin Top-Up";
+"Lunins.Transaction.AppleTopUp.Subtitle" = "App Store";
+"Lunins.Transaction.GoogleTopUp.Title" = "Lunin Top-Up";
+"Lunins.Transaction.GoogleTopUp.Subtitle" = "Play Market";
+"Lunins.Transaction.PremiumBotTopUp.Title" = "Lunin Top-Up";
+"Lunins.Transaction.PremiumBotTopUp.Subtitle" = "Phnogram";
+"Lunins.Transaction.FragmentTopUp.Title" = "Lunin Top-Up";
+"Lunins.Transaction.FragmentTopUp.Subtitle" = "Phnogram";
+"Lunins.Transaction.FragmentWithdrawal.Title" = "Lunin Withdrawal";
+"Lunins.Transaction.FragmentWithdrawal.Subtitle" = "Phnogram";
+"Lunins.Transaction.PhnogramAds.Title" = "Lunin Withdrawal";
+"Lunins.Transaction.PhnogramAds.Subtitle" = "Phnogram Ads";
+"Lunins.Transaction.Unsupported.Title" = "Unsupported";
+"Lunins.Transaction.Refund" = "Refund";
 
-"Stars.Transaction.Photos_1" = "%@ Photo";
-"Stars.Transaction.Photos_any" = "%@ Photos";
-"Stars.Transaction.Videos_1" = "%@ Video";
-"Stars.Transaction.Videos_any" = "%@ Videos";
-"Stars.Transaction.SinglePhoto" = "Photo";
-"Stars.Transaction.SingleVideo" = "Video";
-"Stars.Transaction.MediaAnd" = "%1$@ and %2$@";
+"Lunins.Transaction.Photos_1" = "%@ Photo";
+"Lunins.Transaction.Photos_any" = "%@ Photos";
+"Lunins.Transaction.Videos_1" = "%@ Video";
+"Lunins.Transaction.Videos_any" = "%@ Videos";
+"Lunins.Transaction.SinglePhoto" = "Photo";
+"Lunins.Transaction.SingleVideo" = "Video";
+"Lunins.Transaction.MediaAnd" = "%1$@ and %2$@";
 
-"Stars.Transfer.Title" = "Confirm Your Purchase";
-"Stars.Transfer.Info" = "Do you want to buy **%1$@** in **%2$@** for **%3$@**?";
-"Stars.Transfer.Info.Stars_1" = "%@ Star";
-"Stars.Transfer.Info.Stars_any" = "%@ Stars";
-"Stars.Transfer.Pay" = "Confirm and Pay";
-"Stars.Transfer.PurchasedTitle" = "Purchase Completed";
-"Stars.Transfer.PurchasedText" = "You acquired **%1$@** in **%2$@** for **%3$@**.";
-"Stars.Transfer.Purchased.Stars_1" = "%@ Star";
-"Stars.Transfer.Purchased.Stars_any" = "%@ Stars";
-"Stars.Transfer.UnlockedText" = "You unlocked media for **%1$@**.";
-"Stars.Transfer.UnlockInfo" = "Do you want to unlock %1$@ in **%2$@** for **%3$@**?";
-"Stars.Transfer.UnlockBotInfo" = "Do you want to unlock %1$@ from **%2$@** for **%3$@**?";
+"Lunins.Transfer.Title" = "Confirm Your Purchase";
+"Lunins.Transfer.Info" = "Do you want to buy **%1$@** in **%2$@** for **%3$@**?";
+"Lunins.Transfer.Info.Lunins_1" = "%@ Lunin";
+"Lunins.Transfer.Info.Lunins_any" = "%@ Lunin";
+"Lunins.Transfer.Pay" = "Confirm and Pay";
+"Lunins.Transfer.PurchasedTitle" = "Purchase Completed";
+"Lunins.Transfer.PurchasedText" = "You acquired **%1$@** in **%2$@** for **%3$@**.";
+"Lunins.Transfer.Purchased.Lunins_1" = "%@ Lunin";
+"Lunins.Transfer.Purchased.Lunins_any" = "%@ Lunin";
+"Lunins.Transfer.UnlockedText" = "You unlocked media for **%1$@**.";
+"Lunins.Transfer.UnlockInfo" = "Do you want to unlock %1$@ in **%2$@** for **%3$@**?";
+"Lunins.Transfer.UnlockBotInfo" = "Do you want to unlock %1$@ from **%2$@** for **%3$@**?";
 
-"Stars.Transfer.Balance" = "Balance";
+"Lunins.Transfer.Balance" = "Balance";
 
-"Stars.Transfer.Unavailable" = "This purchase is not available in this app.";
+"Lunins.Transfer.Unavailable" = "This purchase is not available in this app.";
 
 "PhnoPurchase.NotCredited" = "Apple took the payment, but it is not credited yet. The app tries again by itself. You do not need to pay again.";
 
@@ -12462,7 +12462,7 @@ Sorry for the inconvenience.";
 "PhnoPurchase.NotReady" = "This is still loading. Please check your connection and try again in a moment.";
 "PhnoPurchase.PricesLoading" = "Waiting for prices from the App Store. They appear here by themselves. If it takes long, check your connection.";
 "PhnoPurchase.TestVersion" = "Purchases do not work in the test version.";
-"PhnoStars.ClosedInCountry" = "Paying this in Stars is not available in this country yet. Nothing was charged.";
+"PhnoLunins.ClosedInCountry" = "Paying this in Lunin is not available in this country yet. Nothing was charged.";
 "PhnoLogin.AgeRestricted" = "You must be at least 13 years old to have a Phnogram account.";
 "PhnoLogin.LegalLinks" = "Read before you sign up: [Terms of Service](https://phnogram.com/terms.html) and [Privacy Policy](https://phnogram.com/privacy.html).";
 "PhnoContacts.Title" = "Find people you know";
@@ -12521,15 +12521,15 @@ Sorry for the inconvenience.";
 
 "Conversation.MetadataNotRemoved" = "Location and camera details could not be removed from this file.";
 
-"Stars.Transfer.Photos_1" = "%@ photo";
-"Stars.Transfer.Photos_any" = "%@ photos";
-"Stars.Transfer.Videos_1" = "%@ video";
-"Stars.Transfer.Videos_any" = "%@ videos";
-"Stars.Transfer.SinglePhoto" = "photo";
-"Stars.Transfer.SingleVideo" = "video";
-"Stars.Transfer.MediaAnd" = "%1$@ and %2$@";
+"Lunins.Transfer.Photos_1" = "%@ photo";
+"Lunins.Transfer.Photos_any" = "%@ photos";
+"Lunins.Transfer.Videos_1" = "%@ video";
+"Lunins.Transfer.Videos_any" = "%@ videos";
+"Lunins.Transfer.SinglePhoto" = "photo";
+"Lunins.Transfer.SingleVideo" = "video";
+"Lunins.Transfer.MediaAnd" = "%1$@ and %2$@";
 
-"Settings.Stars" = "Your Stars";
+"Settings.Lunins" = "Your Lunin";
 
 "Chat.MessageEffectMenu.TitleAddEffect" = "Add an animated effect";
 "Chat.MessageEffectMenu.SectionMessageEffects" = "Message Effects";
@@ -12545,8 +12545,8 @@ Sorry for the inconvenience.";
 
 "PeerInfo.Bot.Username" = "Username";
 "PeerInfo.Bot.Balance" = "Balance";
-"PeerInfo.Bot.Balance.Stars_1" = "%@ Star";
-"PeerInfo.Bot.Balance.Stars_any" = "%@ Stars";
+"PeerInfo.Bot.Balance.Lunins_1" = "%@ Lunin";
+"PeerInfo.Bot.Balance.Lunins_any" = "%@ Lunin";
 
 "HashtagSearch.StoriesFound_1" = "%@ Story Found";
 "HashtagSearch.StoriesFound_any" = "%@ Stories Found";
@@ -12562,40 +12562,40 @@ Sorry for the inconvenience.";
 "HashtagSearch.FoundStories" = "stories";
 "HashtagSearch.FoundPosts" = "posts";
 
-"Stars.BotRevenue.Title" = "Stars Balance";
-"Stars.BotRevenue.Revenue.Title" = "Stars Received";
-"Stars.BotRevenue.Proceeds.Title" = "Rewards Overview";
-"Stars.BotRevenue.Proceeds.Available" = "Available Balance";
-"Stars.BotRevenue.Proceeds.Current" = "Total Balance";
-"Stars.BotRevenue.Proceeds.Total" = "Lifetime Proceeds";
-"Stars.BotRevenue.Proceeds.Info" = "Stars from your total balance can be used for ads or withdrawn as rewards 21 days after they are earned.";
+"Lunins.BotRevenue.Title" = "Lunin Balance";
+"Lunins.BotRevenue.Revenue.Title" = "Lunin Received";
+"Lunins.BotRevenue.Proceeds.Title" = "Rewards Overview";
+"Lunins.BotRevenue.Proceeds.Available" = "Available Balance";
+"Lunins.BotRevenue.Proceeds.Current" = "Total Balance";
+"Lunins.BotRevenue.Proceeds.Total" = "Lifetime Proceeds";
+"Lunins.BotRevenue.Proceeds.Info" = "Lunin from your total balance can be used for ads or withdrawn as rewards 21 days after they are earned.";
 
-"Stars.BotRevenue.Withdraw.Balance" = "Available Balance";
-"Stars.BotRevenue.Withdraw.Withdraw" = "Withdraw";
-"Stars.BotRevenue.Withdraw.WithdrawShort" = "Withdraw";
-"Stars.BotRevenue.Withdraw.BuyAds" = "Buy Ads";
-"Stars.BotRevenue.Withdraw.Info" = "Stars earned by your bot. [Learn More >]()";
-"Stars.BotRevenue.Withdraw.Info_URL" = "https://phnogram.com/tos/bot-developers#6-2-2-tpa-balance";
+"Lunins.BotRevenue.Withdraw.Balance" = "Available Balance";
+"Lunins.BotRevenue.Withdraw.Withdraw" = "Withdraw";
+"Lunins.BotRevenue.Withdraw.WithdrawShort" = "Withdraw";
+"Lunins.BotRevenue.Withdraw.BuyAds" = "Buy Ads";
+"Lunins.BotRevenue.Withdraw.Info" = "Lunin earned by your bot. [Learn More >]()";
+"Lunins.BotRevenue.Withdraw.Info_URL" = "https://phnogram.com/tos/bot-developers#6-2-2-tpa-balance";
 
-"Stars.BotRevenue.Transactions.Title" = "Transaction History";
+"Lunins.BotRevenue.Transactions.Title" = "Transaction History";
 
-"Stars.Withdraw.Title" = "Withdraw";
-"Stars.Withdraw.AmountTitle" = "ENTER AMOUNT TO WITHDRAW";
-"Stars.Withdraw.AmountPlaceholder" = "Stars Amount";
-"Stars.Withdraw.Withdraw" = "Withdraw";
+"Lunins.Withdraw.Title" = "Withdraw";
+"Lunins.Withdraw.AmountTitle" = "ENTER AMOUNT TO WITHDRAW";
+"Lunins.Withdraw.AmountPlaceholder" = "Lunin Amount";
+"Lunins.Withdraw.Withdraw" = "Withdraw";
 
-"Stars.Withdraw.Withdraw.ErrorMinimum" = "You cannot withdraw less than [%@]().";
-"Stars.Withdraw.Withdraw.ErrorMinimum.Stars_1" = "%@ Star";
-"Stars.Withdraw.Withdraw.ErrorMinimum.Stars_any" = "%@ Stars";
+"Lunins.Withdraw.Withdraw.ErrorMinimum" = "You cannot withdraw less than [%@]().";
+"Lunins.Withdraw.Withdraw.ErrorMinimum.Lunins_1" = "%@ Lunin";
+"Lunins.Withdraw.Withdraw.ErrorMinimum.Lunins_any" = "%@ Lunin";
 
-"Stars.Withdraw.Withdraw.ErrorTimeout" = "Next withdrawal will be available in **%@**.";
+"Lunins.Withdraw.Withdraw.ErrorTimeout" = "Next withdrawal will be available in **%@**.";
 
-"Stars.PaidContent.Title" = "Paid Content";
-"Stars.PaidContent.AmountTitle" = "ENTER UNLOCK COST";
-"Stars.PaidContent.AmountPlaceholder" = "Stars to Unlock";
-"Stars.PaidContent.AmountInfo" = "Users will have to transfer this amount of Stars to your channel in order to view this media.\n[More about Stars >]()";
-"Stars.PaidContent.AmountInfo_URL" = "https://phnogram.com/tos/stars";
-"Stars.PaidContent.Create" = "Make This Media Paid";
+"Lunins.PaidContent.Title" = "Paid Content";
+"Lunins.PaidContent.AmountTitle" = "ENTER UNLOCK COST";
+"Lunins.PaidContent.AmountPlaceholder" = "Lunin to Unlock";
+"Lunins.PaidContent.AmountInfo" = "Users will have to transfer this amount of Lunin to your channel in order to view this media.\n[More about Lunin >]()";
+"Lunins.PaidContent.AmountInfo_URL" = "https://phnogram.com/lunin-terms-app";
+"Lunins.PaidContent.Create" = "Make This Media Paid";
 
 "MediaEditor.AddLink" = "LINK";
 
@@ -12621,25 +12621,25 @@ Sorry for the inconvenience.";
 "Chat.MessagesDeletedToast.Text_1" = "Message Deleted";
 "Chat.MessagesDeletedToast.Text_any" = "%d Messages Deleted";
 
-"Monetization.StarsRevenueTitle" = "REVENUE";
+"Monetization.LuninsRevenueTitle" = "REVENUE";
 
 "Monetization.TonBalanceTitle" = "GRAM BALANCE";
-"Monetization.StarsBalanceTitle" = "STARS BALANCE";
+"Monetization.LuninsBalanceTitle" = "LUNIN BALANCE";
 
 "Monetization.TonTransactions" = "GRAM Transactions";
-"Monetization.StarsTransactions" = "Stars Transactions";
+"Monetization.LuninsTransactions" = "Lunin Transactions";
 
-"Monetization.BalanceStarsWithdraw" = "Withdraw";
-"Monetization.BalanceStarsWithdrawShort" = "Withdraw";
-"Monetization.BalanceStarsBuyAds" = "Buy Ads";
-"Monetization.Balance.StarsInfo" = "Stars earned by your channel. [Learn More >]()";
-"Monetization.Balance.StarsInfo_URL" = "https://phnogram.com";
+"Monetization.BalanceLuninsWithdraw" = "Withdraw";
+"Monetization.BalanceLuninsWithdrawShort" = "Withdraw";
+"Monetization.BalanceLuninsBuyAds" = "Buy Ads";
+"Monetization.Balance.LuninsInfo" = "Lunin earned by your channel. [Learn More >]()";
+"Monetization.Balance.LuninsInfo_URL" = "https://phnogram.com";
 
-"Monetization.StarsProceeds.Title" = "Rewards Overview";
-"Monetization.StarsProceeds.Available" = "Available Balance";
-"Monetization.StarsProceeds.Current" = "Total Balance";
-"Monetization.StarsProceeds.Total" = "Lifetime Proceeds";
-"Monetization.StarsProceeds.Info" = "Funds from your total balance can be used for ads or withdrawn as rewards 21 days after they are earned.";
+"Monetization.LuninsProceeds.Title" = "Rewards Overview";
+"Monetization.LuninsProceeds.Available" = "Available Balance";
+"Monetization.LuninsProceeds.Current" = "Total Balance";
+"Monetization.LuninsProceeds.Total" = "Lifetime Proceeds";
+"Monetization.LuninsProceeds.Info" = "Funds from your total balance can be used for ads or withdrawn as rewards 21 days after they are earned.";
 
 "Premium.MessageEffects" = "Message Effects";
 "Premium.MessageEffectsInfo" = "Add over 500 animated effects to private messages.";
@@ -12649,8 +12649,8 @@ Sorry for the inconvenience.";
 
 "Attachment.SendWithoutGrouping" = "Send Without Grouping";
 "Attachment.Paid.EditPrice" = "Edit Price";
-"Attachment.Paid.EditPrice.Stars_1" = "%@ Star";
-"Attachment.Paid.EditPrice.Stars_any" = "%@ Stars";
+"Attachment.Paid.EditPrice.Lunins_1" = "%@ Lunin";
+"Attachment.Paid.EditPrice.Lunins_any" = "%@ Lunin";
 "Attachment.Paid.Create" = "Make This Content Paid";
 
 "WebApp.MinimizedTitleFormat" = "%1$@ & %2$@";
@@ -12661,11 +12661,11 @@ Sorry for the inconvenience.";
 "WebApp.Minimized.CloseAll_1" = "Close All %@ Tab";
 "WebApp.Minimized.CloseAll_any" = "Close All %@ Tabs";
 
-"Stars.SendStars.Title" = "Send Stars";
-"Stars.SendStars.AmountTitle" = "ENTER AMOUNT";
-"Stars.SendStars.AmountPlaceholder" = "Stars Amount";
-"Stars.SendStars.AmountInfo" = "Send %@ or more to highlight your profile in the TOP 3 supporters of this message.";
-"Stars.SendStars.SendStars" = "Confirm and Send";
+"Lunins.SendLunins.Title" = "Send Lunin";
+"Lunins.SendLunins.AmountTitle" = "ENTER AMOUNT";
+"Lunins.SendLunins.AmountPlaceholder" = "Lunin Amount";
+"Lunins.SendLunins.AmountInfo" = "Send %@ or more to highlight your profile in the TOP 3 supporters of this message.";
+"Lunins.SendLunins.SendLunins" = "Confirm and Send";
 
 "ChatList.DeleteForMe" = "Delete for me";
 "ChatList.DeleteForAllWhenPossible" = "Delete from both sides where possible";
@@ -12674,14 +12674,14 @@ Sorry for the inconvenience.";
 "WebApp.Miniapp" = "miniapp";
 "WebApp.Share" = "Share";
 
-"Stars.Purchase.GiftStars" = "Gift Stars";
-"Stars.Purchase.GiftInfo" = "With Stars, **%1$@** will be able to unlock content and services on Phnogram. [See Examples >]()";
+"Lunins.Purchase.GiftLunins" = "Gift Lunin";
+"Lunins.Purchase.GiftInfo" = "With Lunin, **%1$@** will be able to unlock content and services on Phnogram. [See Examples >]()";
 
-"Stars.Purchase.SubscriptionInfo" = "Buy Stars to subscribe for **%@**.";
-"Stars.Purchase.SubscriptionRenewInfo" = "Buy Stars to keep your subscription for **%@**.";
+"Lunins.Purchase.SubscriptionInfo" = "Buy Lunin to subscribe for **%@**.";
+"Lunins.Purchase.SubscriptionRenewInfo" = "Buy Lunin to keep your subscription for **%@**.";
 
 "InviteLink.Create.Subscription" = "Require Monthly Fee";
-"InviteLink.Create.Subscription.Placeholder" = "Stars amount per month";
+"InviteLink.Create.Subscription.Placeholder" = "Lunin amount per month";
 "InviteLink.Create.Subscription.PerMonth" = "%@ / month";
 "InviteLink.Create.Subscription.Info" = "Charge a subscription fee from people joining your channel via this link. [Learn More >]()";
 "InviteLink.Create.Subscription.EditInfo" = "If you need to change the subscription fee, create a new invite link with a different price.";
@@ -12691,14 +12691,14 @@ Sorry for the inconvenience.";
 "InviteLink.Subscription.Fee" = "Subscription Fee";
 "InviteLink.Subscription.Info" = "You get approximately %@ monthly";
 
-"Notification.StarsGift.Sent" = "%1$@ sent you a gift for %2$@";
-"Notification.StarsGift.SentYou" = "You sent a gift for %@";
+"Notification.LuninsGift.Sent" = "%1$@ sent you a gift for %2$@";
+"Notification.LuninsGift.SentYou" = "You sent a gift for %@";
 
-"Notification.StarsGift.Title_1" = "%@ Star";
-"Notification.StarsGift.Title_any" = "%@ Stars";
-"Notification.StarsGift.Subtitle" = "Use Stars to unlock content and services on Phnogram.";
-"Notification.StarsGift.SubtitleYou" = "With Stars, %@ will be able to unlock content and services on Phnogram.";
-"Notification.StarsGift.UnknownUser" = "Unknown user";
+"Notification.LuninsGift.Title_1" = "%@ Lunin";
+"Notification.LuninsGift.Title_any" = "%@ Lunin";
+"Notification.LuninsGift.Subtitle" = "Use Lunin to unlock content and services on Phnogram.";
+"Notification.LuninsGift.SubtitleYou" = "With Lunin, %@ will be able to unlock content and services on Phnogram.";
+"Notification.LuninsGift.UnknownUser" = "Unknown user";
 
 "Bot.Settings" = "Bot Settings";
 
@@ -12713,10 +12713,10 @@ Sorry for the inconvenience.";
 "WebBrowser.Phnogram" = "Phnogram";
 
 "Monetization.Proceeds.Ton.Info" = "GRAM from your total balance can be used for ads or withdrawn as rewards 3 days after they are earned.";
-"Monetization.Proceeds.Stars.Info" = "Stars from your total balance can be used for ads or withdrawn as rewards 21 days after they are earned.";
-"Monetization.Proceeds.TonAndStars.Info" = "Stars and GRAM from your total balance can be used for ads or withdrawn as rewards 21 and 3 days respectively after they are earned.";
+"Monetization.Proceeds.Lunins.Info" = "Lunin from your total balance can be used for ads or withdrawn as rewards 21 days after they are earned.";
+"Monetization.Proceeds.TonAndLunins.Info" = "Lunin and GRAM from your total balance can be used for ads or withdrawn as rewards 21 and 3 days respectively after they are earned.";
 
-"Stars.Transaction.FragmentUnknown_URL" = "https://phnogram.com/stars";
+"Lunins.Transaction.FragmentUnknown_URL" = "https://phnogram.com/lunin-terms-app";
 "Conversation.StatusBotSubscribers_1" = "1 user";
 "Conversation.StatusBotSubscribers_any" = "%d users";
 
@@ -12732,15 +12732,15 @@ Sorry for the inconvenience.";
 "WebBrowser.FileForwardTooltip.ManyChats.One" = "Document forwarded to **%@** and %@ others";
 "WebBrowser.FileForwardTooltip.SavedMessages.One" = "Document forwarded to **Saved Messages**";
 
-"Stars.Intro.StarsSent_1" = "%@ Star sent.";
-"Stars.Intro.StarsSent_any" = "%@ Stars sent.";
-"Stars.Intro.StarsSent.ViewChat" = "View Chat";
+"Lunins.Intro.LuninsSent_1" = "%@ Lunin sent.";
+"Lunins.Intro.LuninsSent_any" = "%@ Lunin sent.";
+"Lunins.Intro.LuninsSent.ViewChat" = "View Chat";
 
-"Stars.Gift.Received.Title" = "Received Gift";
-"Stars.Gift.Received.Text" = "Use Stars to unlock content and services on Phnogram. [See Examples >]()";
+"Lunins.Gift.Received.Title" = "Received Gift";
+"Lunins.Gift.Received.Text" = "Use Lunin to unlock content and services on Phnogram. [See Examples >]()";
 
-"Stars.Gift.Sent.Title" = "Sent Gift";
-"Stars.Gift.Sent.Text" = "With Stars, %@ will be able to unlock content and services on Phnogram. [See Examples >]()";
+"Lunins.Gift.Sent.Title" = "Sent Gift";
+"Lunins.Gift.Sent.Text" = "With Lunin, %@ will be able to unlock content and services on Phnogram. [See Examples >]()";
 
 "WebBrowser.Reload" = "Reload";
 "WebBrowser.Share" = "Share";
@@ -12807,7 +12807,7 @@ Sorry for the inconvenience.";
 "VoiceChat.MicrophoneModes" = "Microphone Modes";
 
 "MiniAppList.Title" = "Examples";
-"MiniAppList.ListSectionHeader" = "APPS THAT ACCEPT STARS";
+"MiniAppList.ListSectionHeader" = "APPS THAT ACCEPT LUNIN";
 
 "PeerInfo.PaneBotPreviews" = "Preview";
 "PeerInfo.OpenAppButton" = "Open App";
@@ -12850,14 +12850,14 @@ Sorry for the inconvenience.";
 "WebBrowser.DeleteBookmark" = "Delete Bookmark";
 "WebBrowser.RemoveRecent" = "Remove from Recent";
 
-"Stars.Intro.Transaction.Gift.Title" = "Received Gift";
-"Stars.Intro.Transaction.Gift.UnknownUser" = "Unknown User";
+"Lunins.Intro.Transaction.Gift.Title" = "Received Gift";
+"Lunins.Intro.Transaction.Gift.UnknownUser" = "Unknown User";
 
 "WebApp.PrivacyPolicy" = "Privacy Policy";
 
 "Conversation.OpenProfile" = "OPEN PROFILE";
 
-"Stars.Intro.GiftStars" = "Gift Stars to Friends";
+"Lunins.Intro.GiftLunins" = "Gift Lunin to Friends";
 
 "MediaPicker.CreateSticker" = "Create a sticker from a photo";
 
@@ -12871,58 +12871,58 @@ Sorry for the inconvenience.";
 "InviteLink.CopyShort" = "Copy";
 "InviteLink.ShareShort" = "Share";
 
-"Stars.Subscription.Terms" = "By subscribing you agree to the [Terms of Service]().";
-"Stars.Subscription.Terms_URL" = "https://phnogram.com/tos/stars";
+"Lunins.Subscription.Terms" = "By subscribing you agree to the [Terms of Service]().";
+"Lunins.Subscription.Terms_URL" = "https://phnogram.com/lunin-terms-app";
 
-"Stars.Transaction.Reaction.Title" = "Star reaction";
-"Stars.Transaction.Reaction.Post" = "Post";
+"Lunins.Transaction.Reaction.Title" = "Lunin reaction";
+"Lunins.Transaction.Reaction.Post" = "Post";
 
-"Stars.Transaction.SubscriptionFee" = "Monthly Subscription Fee";
-"Stars.Transaction.Subscription.Title" = "Subscription";
-"Stars.Transaction.Subscription.Active" = "If you cancel now, you can still access your subscription until %@";
-"Stars.Transaction.Subscription.Cancelled" = "You have cancelled your subscription.";
-"Stars.Transaction.Subscription.Renew" = "Renew Subscription";
-"Stars.Transaction.Subscription.Cancel" = "Cancel Subscription";
-"Stars.Transaction.Subscription.JoinChannel" = "Join Channel";
-"Stars.Transaction.Subscription.JoinAgainChannel" = "Join Channel";
-"Stars.Transaction.Subscription.LeftChannel" = "You left channel but you can still get back until %@";
-"Stars.Transaction.Subscription.Expired" = "Your subscription expired on %@.";
-"Stars.Transaction.Subscription.PerMonth" = "%@ / month";
-"Stars.Transaction.Subscription.PerMonthUsd" = "appx. %@ per month";
-"Stars.Transaction.Subscription.Subscription" = "Subscription";
-"Stars.Transaction.Subscription.Subscriber" = "Subscriber";
+"Lunins.Transaction.SubscriptionFee" = "Monthly Subscription Fee";
+"Lunins.Transaction.Subscription.Title" = "Subscription";
+"Lunins.Transaction.Subscription.Active" = "If you cancel now, you can still access your subscription until %@";
+"Lunins.Transaction.Subscription.Cancelled" = "You have cancelled your subscription.";
+"Lunins.Transaction.Subscription.Renew" = "Renew Subscription";
+"Lunins.Transaction.Subscription.Cancel" = "Cancel Subscription";
+"Lunins.Transaction.Subscription.JoinChannel" = "Join Channel";
+"Lunins.Transaction.Subscription.JoinAgainChannel" = "Join Channel";
+"Lunins.Transaction.Subscription.LeftChannel" = "You left channel but you can still get back until %@";
+"Lunins.Transaction.Subscription.Expired" = "Your subscription expired on %@.";
+"Lunins.Transaction.Subscription.PerMonth" = "%@ / month";
+"Lunins.Transaction.Subscription.PerMonthUsd" = "appx. %@ per month";
+"Lunins.Transaction.Subscription.Subscription" = "Subscription";
+"Lunins.Transaction.Subscription.Subscriber" = "Subscriber";
 
-"Stars.Transaction.Subscription.Status.Expires" = "Expires";
-"Stars.Transaction.Subscription.Status.Expired" = "Expired";
-"Stars.Transaction.Subscription.Status.Renews" = "Renews";
-"Stars.Transaction.Subscription.Status.Subscribed" = "Subscribed";
+"Lunins.Transaction.Subscription.Status.Expires" = "Expires";
+"Lunins.Transaction.Subscription.Status.Expired" = "Expired";
+"Lunins.Transaction.Subscription.Status.Renews" = "Renews";
+"Lunins.Transaction.Subscription.Status.Subscribed" = "Subscribed";
 
-"Stars.Transaction.Subscription.Cancelled.Title" = "Subscription cancelled";
-"Stars.Transaction.Subscription.Cancelled.Text" = "You will still have access to [%1$@]() until %2$@.";
+"Lunins.Transaction.Subscription.Cancelled.Title" = "Subscription cancelled";
+"Lunins.Transaction.Subscription.Cancelled.Text" = "You will still have access to [%1$@]() until %2$@.";
 
-"Stars.Transaction.Subscription.Renewed.Title" = "Subscription renewed";
-"Stars.Transaction.Subscription.Renewed.Text" = "You renewed your subscription to [%1$@]().";
+"Lunins.Transaction.Subscription.Renewed.Title" = "Subscription renewed";
+"Lunins.Transaction.Subscription.Renewed.Text" = "You renewed your subscription to [%1$@]().";
 
-"Stars.Intro.Subscriptions.Title" = "MY SUBSCRIPTIONS";
-"Stars.Intro.Subscriptions.PerMonth" = "per month";
-"Stars.Intro.Subscriptions.Renews" = "renews on %@";
-"Stars.Intro.Subscriptions.Expires" = "expires on %@";
-"Stars.Intro.Subscriptions.Expired" = "expired on %@";
-"Stars.Intro.Subscriptions.Cancelled" = "cancelled";
-"Stars.Intro.Subscriptions.ExpiredStatus" = "expired";
-"Stars.Intro.Subscriptions.ShowMore" = "Show More";
+"Lunins.Intro.Subscriptions.Title" = "MY SUBSCRIPTIONS";
+"Lunins.Intro.Subscriptions.PerMonth" = "per month";
+"Lunins.Intro.Subscriptions.Renews" = "renews on %@";
+"Lunins.Intro.Subscriptions.Expires" = "expires on %@";
+"Lunins.Intro.Subscriptions.Expired" = "expired on %@";
+"Lunins.Intro.Subscriptions.Cancelled" = "cancelled";
+"Lunins.Intro.Subscriptions.ExpiredStatus" = "expired";
+"Lunins.Intro.Subscriptions.ShowMore" = "Show More";
 
-"Stars.Intro.Transaction.SubscriptionFee.Title" = "Monthly Subscription Fee";
-"Stars.Intro.Transaction.Reaction.Title" = "Star Reaction";
+"Lunins.Intro.Transaction.SubscriptionFee.Title" = "Monthly Subscription Fee";
+"Lunins.Intro.Transaction.Reaction.Title" = "Lunin Reaction";
 
-"Stars.Purchase.GenericPurchasePurpose" = "Buy Stars to unlock content and services on Phnogram.";
-"Stars.Purchase.PurchasePurpose.subs" = "Buy Stars to keep all your subscriptions.";
+"Lunins.Purchase.GenericPurchasePurpose" = "Buy Lunin to unlock content and services on Phnogram.";
+"Lunins.Purchase.PurchasePurpose.subs" = "Buy Lunin to keep all your subscriptions.";
 
-"Stars.Transfer.Subscribe.Channel.Title" = "Subscribe";
-"Stars.Transfer.SubscribeInfo" = "Do you want to subscribe to **%1$@** for **%2$@** per month?";
-"Stars.Transfer.Subscribe" = "Subscribe";
-"Stars.Transfer.Subscribe.Successful.Title" = "Subscription successful!";
-"Stars.Transfer.Subscribe.Successful.Text" = "%1$@ transferred to %2$@.";
+"Lunins.Transfer.Subscribe.Channel.Title" = "Subscribe";
+"Lunins.Transfer.SubscribeInfo" = "Do you want to subscribe to **%1$@** for **%2$@** per month?";
+"Lunins.Transfer.Subscribe" = "Subscribe";
+"Lunins.Transfer.Subscribe.Successful.Title" = "Subscription successful!";
+"Lunins.Transfer.Subscribe.Successful.Text" = "%1$@ transferred to %2$@.";
 
 "Gallery.Ad" = "Ad";
 
@@ -12952,15 +12952,15 @@ Sorry for the inconvenience.";
 
 "InviteLink.Create.Fee" = "Require Monthly Fee";
 "InviteLink.Create.FeePerMonth" = "%@ / month";
-"InviteLink.Create.FeePlaceholder" = "Stars amount per month";
+"InviteLink.Create.FeePlaceholder" = "Lunin amount per month";
 "InviteLink.Create.FeeInfo" = "Charge a subscription fee from people joining your channel via this link. [Learn More >]()";
 "InviteLink.Create.FeeEditInfo" = "If you need to change the subscription fee, create a new invite link with a different price.";
 "InviteLink.Create.RequestApprovalFeeUnavailable" = "You can't enable admin approval for links that require a monthly fee.";
 
 "WebApp.PrivacyPolicy_URL" = "https://phnogram.com/privacy-tpa";
 
-"ChatList.SubscriptionsLowBalance.Stars_1" = "%@ Star needed";
-"ChatList.SubscriptionsLowBalance.Stars_any" = "%@ Stars needed";
+"ChatList.SubscriptionsLowBalance.Lunins_1" = "%@ Lunin needed";
+"ChatList.SubscriptionsLowBalance.Lunins_any" = "%@ Lunin needed";
 
 "ChatList.SubscriptionsLowBalance.Single.Title" = "%1$@ for %2$@";
 "ChatList.SubscriptionsLowBalance.Single.Text" = "Insufficient funds to cover your subscription.";
@@ -12973,177 +12973,177 @@ Sorry for the inconvenience.";
 "Channel.ShowAuthors" = "Show Authors' Profiles";
 "Channel.ShowAuthorsFooter" = "Add names and photos of admins to the messages they post, linking to their profiles.";
 
-"SendStarReactions.Title" = "React with Stars";
-"SendStarReactions.Balance" = "Balance";
-"SendStarReactions.UserLabelAnonymous" = "Anonymous";
-"SendStarReactions.SliderTop" = "TOP";
-"SendStarReactions.TextSentStars_1" = "You sent **1** star to support this post.";
-"SendStarReactions.TextSentStars_any" = "You sent **%d** stars to support this post.";
-"SendStarReactions.TextGeneric" = "Choose how many stars you want to send to **%@** to support this post.";
-"SendStarReactions.SectionTop" = "Top Senders";
-"SendStarReactions.ShowMyselfInTop" = "Show me in Top Senders";
-"SendStarReactions.SendButtonTitle" = "Send  # %@";
-"SendStarReactions.TermsOfServiceFooter" = "By sending Stars you agree to the [Terms of Service](https://phnogram.com/tos/stars)";
+"SendLuninReactions.Title" = "React with Lunin";
+"SendLuninReactions.Balance" = "Balance";
+"SendLuninReactions.UserLabelAnonymous" = "Anonymous";
+"SendLuninReactions.SliderTop" = "TOP";
+"SendLuninReactions.TextSentLunins_1" = "You sent **1** Lunin to support this post.";
+"SendLuninReactions.TextSentLunins_any" = "You sent **%d** Lunin to support this post.";
+"SendLuninReactions.TextGeneric" = "Choose how many Lunin you want to send to **%@** to support this post.";
+"SendLuninReactions.SectionTop" = "Top Senders";
+"SendLuninReactions.ShowMyselfInTop" = "Show me in Top Senders";
+"SendLuninReactions.SendButtonTitle" = "Send  # %@";
+"SendLuninReactions.TermsOfServiceFooter" = "By sending Lunin you agree to the [Terms of Service](https://phnogram.com/lunin-terms-app)";
 
-"PeerInfo.AllowedReactions.StarReactions" = "Enable Paid Reactions";
-"PeerInfo.AllowedReactions.StarReactionsFooter" = "Switch this on to let your subscribers set paid reactions with Phnogram Stars. [Learn More >](https://phnogram.com/privacy)";
+"PeerInfo.AllowedReactions.LuninReactions" = "Enable Paid Reactions";
+"PeerInfo.AllowedReactions.LuninReactionsFooter" = "Switch this on to let your subscribers set paid reactions with Phnogram Lunin. [Learn More >](https://phnogram.com/privacy)";
 
-"Chat.ToastStarsSent.Title_1" = "Star sent!";
-"Chat.ToastStarsSent.Title_any" = "Stars sent!";
-"Chat.ToastStarsSent.TitleChannel_1" = "Star sent as {name}!";
-"Chat.ToastStarsSent.TitleChannel_any" = "Stars sent as {name}!";
+"Chat.ToastLuninsSent.Title_1" = "Lunin sent!";
+"Chat.ToastLuninsSent.Title_any" = "Lunin sent!";
+"Chat.ToastLuninsSent.TitleChannel_1" = "Lunin sent as {name}!";
+"Chat.ToastLuninsSent.TitleChannel_any" = "Lunin sent as {name}!";
 
-"Chat.ToastStarsSent.AnonymousTitle_1" = "Star sent anonymously!";
-"Chat.ToastStarsSent.AnonymousTitle_any" = "Stars sent anonymously!";
+"Chat.ToastLuninsSent.AnonymousTitle_1" = "Lunin sent anonymously!";
+"Chat.ToastLuninsSent.AnonymousTitle_any" = "Lunin sent anonymously!";
 
-"Chat.ToastStarsSent.Text" = "You have reacted with %1$@ %2$@.";
-"Chat.ToastStarsSent.TextStarAmount_1" = "star";
-"Chat.ToastStarsSent.TextStarAmount_any" = "stars";
+"Chat.ToastLuninsSent.Text" = "You have reacted with %1$@ %2$@.";
+"Chat.ToastLuninsSent.TextLuninAmount_1" = "Lunin";
+"Chat.ToastLuninsSent.TextLuninAmount_any" = "Lunin";
 
-"Stars.Purchase.StarsReactionsNeededInfo" = "Buy Stars to send paid reactions **%@** and other channels.";
-"Chat.ToastStarsReactionsDisabled" = "Star Reactions were disabled in %@";
+"Lunins.Purchase.LuninsReactionsNeededInfo" = "Buy Lunin to send paid reactions **%@** and other channels.";
+"Chat.ToastLuninsReactionsDisabled" = "Lunin Reactions were disabled in %@";
 
 "ChatContextMenu.SingleReactionEmojiSet" = "This reaction is from #[%@]() emoji pack.";
 
 "Channel.AdminLog.MessageParticipantSubscriptionExtended" = "%@ extended their subscription";
 
-"Notification.StarsPrize" = "You received a gift";
+"Notification.LuninsPrize" = "You received a gift";
 
-"Notification.GiveawayStartedStars" = "%1$@ just started a giveaway of %2$@ Phnogram Stars for its followers.";
-"Notification.GiveawayStartedStarsGroup" = "%1$@ just started a giveaway of %2$@ Phnogram Stars for its members.";
+"Notification.GiveawayStartedLunins" = "%1$@ just started a giveaway of %2$@ Phnogram Lunin for its followers.";
+"Notification.GiveawayStartedLuninsGroup" = "%1$@ just started a giveaway of %2$@ Phnogram Lunin for its members.";
 
-"Notification.StarsGiveawayStarted" = "%1$@ just started a giveaway of %2$@ for its followers.";
-"Notification.StarsGiveawayStartedGroup" = "%1$@ just started a giveaway of %2$@ for its members.";
-"Notification.StarsGiveawayStarted.Stars_1" = "%@ Phnogram Star";
-"Notification.StarsGiveawayStarted.Stars_any" = "%@ Phnogram Stars";
+"Notification.LuninsGiveawayStarted" = "%1$@ just started a giveaway of %2$@ for its followers.";
+"Notification.LuninsGiveawayStartedGroup" = "%1$@ just started a giveaway of %2$@ for its members.";
+"Notification.LuninsGiveawayStarted.Lunins_1" = "%@ Phnogram Lunin";
+"Notification.LuninsGiveawayStarted.Lunins_any" = "%@ Phnogram Lunin";
 
-"Chat.Giveaway.Message.Stars.PrizeText" = "%1$@ will be distributed %2$@.";
-"Chat.Giveaway.Message.Stars.Stars_1" = "**%@** Stars";
-"Chat.Giveaway.Message.Stars.Stars_any" = "**%@** Stars";
-"Chat.Giveaway.Message.Stars.Winners_1" = "to **%@** winner";
-"Chat.Giveaway.Message.Stars.Winners_any" = "among **%@** winners";
+"Chat.Giveaway.Message.Lunins.PrizeText" = "%1$@ will be distributed %2$@.";
+"Chat.Giveaway.Message.Lunins.Lunins_1" = "**%@** Lunin";
+"Chat.Giveaway.Message.Lunins.Lunins_any" = "**%@** Lunin";
+"Chat.Giveaway.Message.Lunins.Winners_1" = "to **%@** winner";
+"Chat.Giveaway.Message.Lunins.Winners_any" = "among **%@** winners";
 
-"Chat.Giveaway.Info.Stars.Stars_1" = "**%@ Star**";
-"Chat.Giveaway.Info.Stars.Stars_any" = "**%@ Stars**";
-"Chat.Giveaway.Info.Stars.OngoingIntro" = "The giveaway is sponsored by the admins of **%1$@**, who acquired %2$@ for its followers.";
-"Chat.Giveaway.Info.Stars.EndedIntro" = "The giveaway was sponsored by the admins of **%1$@**, who acquired %2$@ for its followers.";
-"Chat.Giveaway.Info.Stars.Group.OngoingIntro" = "The giveaway is sponsored by the admins of **%1$@**, who acquired %2$@ for its members.";
-"Chat.Giveaway.Info.Stars.Group.EndedIntro" = "The giveaway was sponsored by the admins of **%1$@**, who acquired %2$@ for its members.";
+"Chat.Giveaway.Info.Lunins.Lunins_1" = "**%@ Lunin**";
+"Chat.Giveaway.Info.Lunins.Lunins_any" = "**%@ Lunin**";
+"Chat.Giveaway.Info.Lunins.OngoingIntro" = "The giveaway is sponsored by the admins of **%1$@**, who acquired %2$@ for its followers.";
+"Chat.Giveaway.Info.Lunins.EndedIntro" = "The giveaway was sponsored by the admins of **%1$@**, who acquired %2$@ for its followers.";
+"Chat.Giveaway.Info.Lunins.Group.OngoingIntro" = "The giveaway is sponsored by the admins of **%1$@**, who acquired %2$@ for its members.";
+"Chat.Giveaway.Info.Lunins.Group.EndedIntro" = "The giveaway was sponsored by the admins of **%1$@**, who acquired %2$@ for its members.";
 
-"Stars.Transaction.Giveaway.Title" = "Received Prize";
-"Stars.Transaction.Giveaway.Reason" = "Reason";
-"Stars.Transaction.Giveaway.Giveaway" = "Giveaway";
-"Stars.Transaction.Giveaway.Prize" = "Prize";
-"Stars.Transaction.Giveaway.Stars_1" = "%@ Star";
-"Stars.Transaction.Giveaway.Stars_any" = "%@ Stars";
+"Lunins.Transaction.Giveaway.Title" = "Received Prize";
+"Lunins.Transaction.Giveaway.Reason" = "Reason";
+"Lunins.Transaction.Giveaway.Giveaway" = "Giveaway";
+"Lunins.Transaction.Giveaway.Prize" = "Prize";
+"Lunins.Transaction.Giveaway.Lunins_1" = "%@ Lunin";
+"Lunins.Transaction.Giveaway.Lunins_any" = "%@ Lunin";
 
 "Stats.RevenueInTon" = "Revenue in GRAM";
-"Stats.RevenueInStars" = "Revenue in Stars";
+"Stats.RevenueInLunins" = "Revenue in Lunin";
 "Stats.RevenueInUsd" = "Revenue in USD";
 
 "BoostGift.NewDescriptionGroup" = "Get more boosts and members for\nyour group by giving away prizes.";
 "BoostGift.NewDescription" = "Get more boosts and subscribers for\nyour channel by giving away prizes.";
 "BoostGift.Prize" = "PRIZE";
 "BoostGift.Prize.Premium" = "Phnogram Premium";
-"BoostGift.Prize.Stars" = "Phnogram Stars";
-"BoostGift.Stars.Title" = "STARS TO DISTRIBUTE";
-"BoostGift.Stars.Boosts_1" = "%@ BOOST";
-"BoostGift.Stars.Boosts_any" = "%@ BOOSTS";
-"BoostGift.Stars.Stars_1" = "%@ Star";
-"BoostGift.Stars.Stars_any" = "%@ Stars";
-"BoostGift.Stars.PerUser" = "%@ per user";
-"BoostGift.Stars.ShowMoreOptions" = "Show More Options";
-"BoostGift.Stars.Info" = "Choose how many stars to give away and how many boosts to receive for 1 year.";
-"BoostGift.AdditionalPrizesInfoStarsOff" = "Turn this on if you want to give the winners your own prizes in addition to Stars.";
+"BoostGift.Prize.Lunins" = "Phnogram Lunin";
+"BoostGift.Lunins.Title" = "LUNIN TO DISTRIBUTE";
+"BoostGift.Lunins.Boosts_1" = "%@ BOOST";
+"BoostGift.Lunins.Boosts_any" = "%@ BOOSTS";
+"BoostGift.Lunins.Lunins_1" = "%@ Lunin";
+"BoostGift.Lunins.Lunins_any" = "%@ Lunin";
+"BoostGift.Lunins.PerUser" = "%@ per user";
+"BoostGift.Lunins.ShowMoreOptions" = "Show More Options";
+"BoostGift.Lunins.Info" = "Choose how many Lunin to give away and how many boosts to receive for 1 year.";
+"BoostGift.AdditionalPrizesInfoLuninsOff" = "Turn this on if you want to give the winners your own prizes in addition to Lunin.";
 
-"BoostGift.AdditionalPrizesInfoStars_1" = "**%@** Star";
-"BoostGift.AdditionalPrizesInfoStars_any" = "**%@** Stars";
-"BoostGift.AdditionalPrizesInfoStarsOn" = "All prizes: %1$@%2$@.";
-"BoostGift.AdditionalPrizesInfoStarsAndOther" = " and **%1$@** %2$@";
+"BoostGift.AdditionalPrizesInfoLunins_1" = "**%@** Lunin";
+"BoostGift.AdditionalPrizesInfoLunins_any" = "**%@** Lunin";
+"BoostGift.AdditionalPrizesInfoLuninsOn" = "All prizes: %1$@%2$@.";
+"BoostGift.AdditionalPrizesInfoLuninsAndOther" = " and **%1$@** %2$@";
 
-"BoostGift.Stars.Winners" = "NUMBER OF WINNERS";
-"BoostGift.Stars.WinnersInfo" = "Choose how many winners you want to distribute stars among.";
+"BoostGift.Lunins.Winners" = "NUMBER OF WINNERS";
+"BoostGift.Lunins.WinnersInfo" = "Choose how many winners you want to distribute Lunin among.";
 
-"BoostGift.Group.StarsDateInfo" = "Choose when %@ of your group will be randomly selected to receive Stars.";
-"BoostGift.StarsDateInfo" = "Choose when %@ of your channel will be randomly selected to receive Stars.";
+"BoostGift.Group.LuninsDateInfo" = "Choose when %@ of your group will be randomly selected to receive Lunin.";
+"BoostGift.LuninsDateInfo" = "Choose when %@ of your channel will be randomly selected to receive Lunin.";
 
-"BoostGift.PrepaidGiveawayStarsCount_1" = "%@ Phnogram Premium";
-"BoostGift.PrepaidGiveawayStarsCount_any" = "%@ Phnogram Premium";
-"BoostGift.PrepaidGiveawayStarsMonths" = "%@-month subscriptions";
+"BoostGift.PrepaidGiveawayLuninsCount_1" = "%@ Phnogram Premium";
+"BoostGift.PrepaidGiveawayLuninsCount_any" = "%@ Phnogram Premium";
+"BoostGift.PrepaidGiveawayLuninsMonths" = "%@-month subscriptions";
 
 "WebBrowser.ShowInstantView" = "Show Instant View";
 "WebBrowser.HideInstantView" = "Hide Instant View";
 
-"Stats.Boosts.Stars_1" = "%@ Star";
-"Stats.Boosts.Stars_any" = "%@ Stars";
-"Stats.Boosts.StarsWinners_1" = "for %@ winner";
-"Stats.Boosts.StarsWinners_any" = "among %@ winners";
+"Stats.Boosts.Lunins_1" = "%@ Lunin";
+"Stats.Boosts.Lunins_any" = "%@ Lunin";
+"Stats.Boosts.LuninsWinners_1" = "for %@ winner";
+"Stats.Boosts.LuninsWinners_any" = "among %@ winners";
 
-"BoostGift.PrepaidGiveaway.StarsCount_1" = "%@ Star";
-"BoostGift.PrepaidGiveaway.StarsCount_any" = "%@ Stars";
-"BoostGift.PrepaidGiveaway.StarsWinners_1" = "for %@ winner";
-"BoostGift.PrepaidGiveaway.StarsWinners_any" = "among %@ winners";
+"BoostGift.PrepaidGiveaway.LuninsCount_1" = "%@ Lunin";
+"BoostGift.PrepaidGiveaway.LuninsCount_any" = "%@ Lunin";
+"BoostGift.PrepaidGiveaway.LuninsWinners_1" = "for %@ winner";
+"BoostGift.PrepaidGiveaway.LuninsWinners_any" = "among %@ winners";
 
-"Stars.Transaction.Giveaway.Boost.Stars_1" = "%@ Star";
-"Stars.Transaction.Giveaway.Boost.Stars_any" = "%@ Stars";
-"Stars.Transaction.Giveaway.Boost.Boosts_1" = "%@ Boost";
-"Stars.Transaction.Giveaway.Boost.Boosts_any" = "%@ Boosts";
-"Stars.Transaction.Giveaway.Boost.Members_1" = "%@ Member";
-"Stars.Transaction.Giveaway.Boost.Members_any" = "%@ Members";
-"Stars.Transaction.Giveaway.Boost.Subscriber_1" = "%@ Subscriber";
-"Stars.Transaction.Giveaway.Boost.Subscriber_any" = "%@ Subscribers";
+"Lunins.Transaction.Giveaway.Boost.Lunins_1" = "%@ Lunin";
+"Lunins.Transaction.Giveaway.Boost.Lunins_any" = "%@ Lunin";
+"Lunins.Transaction.Giveaway.Boost.Boosts_1" = "%@ Boost";
+"Lunins.Transaction.Giveaway.Boost.Boosts_any" = "%@ Boosts";
+"Lunins.Transaction.Giveaway.Boost.Members_1" = "%@ Member";
+"Lunins.Transaction.Giveaway.Boost.Members_any" = "%@ Members";
+"Lunins.Transaction.Giveaway.Boost.Subscriber_1" = "%@ Subscriber";
+"Lunins.Transaction.Giveaway.Boost.Subscriber_any" = "%@ Subscribers";
 
 "Conversation.ContextMenuCopyEmail" = "Copy Email";
 
-"Chat.Giveaway.Message.WinnersInfo.Stars_1" = "**%@ Star**";
-"Chat.Giveaway.Message.WinnersInfo.Stars_any" = "**%@ Stars**";
-"Chat.Giveaway.Message.WinnersInfo.Stars.One" = "The winner received %@.";
-"Chat.Giveaway.Message.WinnersInfo.Stars.Many" = "All winners received a total of %@.";
+"Chat.Giveaway.Message.WinnersInfo.Lunins_1" = "**%@ Lunin**";
+"Chat.Giveaway.Message.WinnersInfo.Lunins_any" = "**%@ Lunin**";
+"Chat.Giveaway.Message.WinnersInfo.Lunins.One" = "The winner received %@.";
+"Chat.Giveaway.Message.WinnersInfo.Lunins.Many" = "All winners received a total of %@.";
 
 "Premium.BoostByGiveawayDescription" = "Get more boosts and subscribers for your channel by giving away prizes. [Get boosts >]()";
 "Premium.Group.BoostByGiveawayDescription" = "Get more boosts and members for your group by giving away prizes. [Get boosts >]()";
 
-"Notification.StarsGiveawayResultsNoWinners" = "Due to the giveaway terms, no winners could be selected by Phnogram, all stars were credited to channel administrators.";
-"Notification.StarsGiveawayResultsNoWinners.Group" = "Due to the giveaway terms, no winners could be selected by Phnogram, all stars were credited to group administrators.";
+"Notification.LuninsGiveawayResultsNoWinners" = "Due to the giveaway terms, no winners could be selected by Phnogram, all Lunin were credited to channel administrators.";
+"Notification.LuninsGiveawayResultsNoWinners.Group" = "Due to the giveaway terms, no winners could be selected by Phnogram, all Lunin were credited to group administrators.";
 
-"Notification.StarsGiveaway.Title" = "Congratulations!";
-"Notification.StarsGiveaway.Subtitle" = "You won a prize in a giveaway organized by **%1$@**.\n\nYour prize is **%2$@**.";
-"Notification.StarsGiveaway.Subtitle.Stars_1" = "%@ Star";
-"Notification.StarsGiveaway.Subtitle.Stars_any" = "%@ Stars";
+"Notification.LuninsGiveaway.Title" = "Congratulations!";
+"Notification.LuninsGiveaway.Subtitle" = "You won a prize in a giveaway organized by **%1$@**.\n\nYour prize is **%2$@**.";
+"Notification.LuninsGiveaway.Subtitle.Lunins_1" = "%@ Lunin";
+"Notification.LuninsGiveaway.Subtitle.Lunins_any" = "%@ Lunin";
 
 "VerificationCodes.DescriptionText" = "This chat is used to receive verification codes from third-party services.";
 
 "Conversation.CodeCopied" = "Code copied to clipboard";
 
-"Stars.Purchase.StarGiftInfo" = "Buy Stars to send **%@** gifts that can be kept on the profile or converted to Stars.";
+"Lunins.Purchase.LuninGiftInfo" = "Buy Lunin to send **%@** gifts that can be kept on the profile or converted to Lunin.";
 
 "SharedMedia.GiftCount_1" = "%@ gift";
 "SharedMedia.GiftCount_any" = "%@ gifts";
 
-"Stars.Info.Title" = "What are Stars?";
-"Stars.Info.Description" = "Phnogram Stars allow users to:";
-"Stars.Info.Gift.Title" = "Send Gifts to Friends";
-"Stars.Info.Gift.Text" = "Give your friends gifts that can be kept on their profiles or converted to Stars.";
-"Stars.Info.Miniapp.Title" = "Use Stars in Miniapps";
-"Stars.Info.Miniapp.Text" = "Buy additional content and services in Phnogram miniapps. [See Examples >]()";
-"Stars.Info.Media.Title" = "Unlock Content in Channels";
-"Stars.Info.Media.Text" = "Get access to paid content and services in Phnogram channels.";
-"Stars.Info.Reaction.Title" = "Send Star Reactions";
-"Stars.Info.Reaction.Text" = "Support your favorite channels by sending Star reactions to their posts.";
-"Stars.Info.Done" = "Got It";
+"Lunins.Info.Title" = "What are Lunin?";
+"Lunins.Info.Description" = "Phnogram Lunin allow users to:";
+"Lunins.Info.Gift.Title" = "Send Gifts to Friends";
+"Lunins.Info.Gift.Text" = "Give your friends gifts that can be kept on their profiles or converted to Lunin.";
+"Lunins.Info.Miniapp.Title" = "Use Lunin in Miniapps";
+"Lunins.Info.Miniapp.Text" = "Buy additional content and services in Phnogram miniapps. [See Examples >]()";
+"Lunins.Info.Media.Title" = "Unlock Content in Channels";
+"Lunins.Info.Media.Text" = "Get access to paid content and services in Phnogram channels.";
+"Lunins.Info.Reaction.Title" = "Send Lunin Reactions";
+"Lunins.Info.Reaction.Text" = "Support your favorite channels by sending Lunin reactions to their posts.";
+"Lunins.Info.Done" = "Got It";
 
 "Gift.View.Title" = "Gift";
 "Gift.View.ReceivedTitle" = "Received Gift";
 "Gift.View.UnavailableTitle" = "Unavailable";
-"Gift.View.KeepOrConvertDescription" = "You can keep this gift in your Profile or convert it to %@. [More About Stars >]()";
-"Gift.View.KeepOrConvertDescription.Stars_1" = "%@ Star";
-"Gift.View.KeepOrConvertDescription.Stars_any" = "%@ Stars";
-"Gift.View.ConvertedDescription" = "You converted this gift to %@. [More About Stars >]()";
-"Gift.View.ConvertedDescription.Stars_1" = "%@ Star";
-"Gift.View.ConvertedDescription.Stars_any" = "%@ Stars";
-"Gift.View.OtherDescription" = "%1$@ can keep this gift in their Profile or convert it to %2$@. [More About Stars >]()";
-"Gift.View.OtherDescription.Stars_1" = "%@ Star";
-"Gift.View.OtherDescription.Stars_any" = "%@ Stars";
+"Gift.View.KeepOrConvertDescription" = "You can keep this gift in your Profile or convert it to %@. [More About Lunin >]()";
+"Gift.View.KeepOrConvertDescription.Lunins_1" = "%@ Lunin";
+"Gift.View.KeepOrConvertDescription.Lunins_any" = "%@ Lunin";
+"Gift.View.ConvertedDescription" = "You converted this gift to %@. [More About Lunin >]()";
+"Gift.View.ConvertedDescription.Lunins_1" = "%@ Lunin";
+"Gift.View.ConvertedDescription.Lunins_any" = "%@ Lunin";
+"Gift.View.OtherDescription" = "%1$@ can keep this gift in their Profile or convert it to %2$@. [More About Lunin >]()";
+"Gift.View.OtherDescription.Lunins_1" = "%@ Lunin";
+"Gift.View.OtherDescription.Lunins_any" = "%@ Lunin";
 "Gift.View.UnavailableDescription" = "This gift has sold out";
 "Gift.View.From" = "From";
 "Gift.View.HiddenName" = "Hidden Name";
@@ -13153,8 +13153,8 @@ Sorry for the inconvenience.";
 "Gift.View.LastSale" = "Last Sale";
 "Gift.View.Value" = "Value";
 "Gift.View.Sale" = "sell for %@";
-"Gift.View.Sale.Stars_1" = "%@ Star";
-"Gift.View.Sale.Stars_any" = "%@ Stars";
+"Gift.View.Sale.Lunins_1" = "%@ Lunin";
+"Gift.View.Sale.Lunins_any" = "%@ Lunin";
 "Gift.View.Availability" = "Availability";
 "Gift.View.Availability.Of" = "%1$@ of %2$@";
 "Gift.View.Availability.NewOf" = "%1$@ of %2$@ left";
@@ -13164,8 +13164,8 @@ Sorry for the inconvenience.";
 "Gift.View.Hide" = "Hide from My Page";
 "Gift.View.Display" = "Display on My Page";
 "Gift.View.Convert" = "Convert to %@";
-"Gift.View.Convert.Stars_1" = "%@ Star";
-"Gift.View.Convert.Stars_any" = "%@ Stars";
+"Gift.View.Convert.Lunins_1" = "%@ Lunin";
+"Gift.View.Convert.Lunins_any" = "%@ Lunin";
 
 "Gift.View.NameHidden" = "Only you can see the senders's name.";
 "Gift.View.NameAndMessageHidden" = "Only you can see the senders's name and message.";
@@ -13180,15 +13180,15 @@ Sorry for the inconvenience.";
 "Gift.Hidden.Title" = "Gift Removed from Profile";
 "Gift.Hidden.Text" = "The gift is no longer displayed in [your profile]().";
 "Gift.Hidden.NewText" = "The gift is removed from your Page.";
-"Gift.Convert.Title" = "Convert Gift to Stars";
+"Gift.Convert.Title" = "Convert Gift to Lunin";
 "Gift.Convert.Text" = "Do you want to convert this gift from **%1$@** to **%2$@**?\n\nThis will permanently destroy the gift.";
-"Gift.Convert.Stars_1" = "%@ Star";
-"Gift.Convert.Stars_any" = "%@ Stars";
+"Gift.Convert.Lunins_1" = "%@ Lunin";
+"Gift.Convert.Lunins_any" = "%@ Lunin";
 "Gift.Convert.Convert" = "Convert";
 "Gift.Convert.Success.Title" = "Gift Converted";
 "Gift.Convert.Success.Text" = "You received **%1$@** instead.";
-"Gift.Convert.Success.Text.Stars_1" = "%@ Star";
-"Gift.Convert.Success.Text.Stars_any" = "%@ Stars";
+"Gift.Convert.Success.Text.Lunins_1" = "%@ Lunin";
+"Gift.Convert.Success.Text.Lunins_any" = "%@ Lunin";
 
 "Gift.Options.Premium.Title" = "Gift Premium";
 "Gift.Options.Premium.Text" = "Give **%@** access to exclusive features with Phnogram Premium. [See Features >]()";
@@ -13198,7 +13198,7 @@ Sorry for the inconvenience.";
 "Gift.Options.Premium.Years_any" = "%@ years";
 "Gift.Options.Premium.Premium" = "Premium";
 "Gift.Options.Gift.Title" = "Send a Gift";
-"Gift.Options.Gift.Text" = "Give **%@** gifts that can be kept on the profile or converted to Stars. [What are Stars >]()";
+"Gift.Options.Gift.Text" = "Give **%@** gifts that can be kept on the profile or converted to Lunin. [What are Lunin >]()";
 "Gift.Options.Gift.Filter.AllGifts" = "All Gifts";
 "Gift.Options.Gift.Filter.Limited" = "Limited";
 "Gift.Options.Gift.Filter.InStock" = "In Stock";
@@ -13208,26 +13208,26 @@ Sorry for the inconvenience.";
 
 "PeerInfo.PaneGifts" = "Gifts";
 
-"PeerInfo.Gifts.Info" = "These gifts were sent to you by other users. Tap on a gift to exchange it for Stars or change its privacy settings.";
+"PeerInfo.Gifts.Info" = "These gifts were sent to you by other users. Tap on a gift to exchange it for Lunin or change its privacy settings.";
 "PeerInfo.Gifts.Send" = "Send Gifts to Friends";
 "PeerInfo.Gifts.OneOf" = "1 of %@";
 
-"Notification.StarGift.Title" = "Gift from %@";
-"Notification.StarGift.Subtitle" = "Display this gift on your page or convert it to %@.";
-"Notification.StarGift.Subtitle.Channel" = "Display this gift in channel's Gifts or convert it to %@.";
-"Notification.StarGift.Subtitle.Stars_1" = "%@ Star";
-"Notification.StarGift.Subtitle.Stars_any" = "%@ Stars";
-"Notification.StarGift.Subtitle.Other" = "%1$@ can keep this gift on their page or convert it to %2$@.";
-"Notification.StarGift.Subtitle.Other.Stars_1" = "%@ Star";
-"Notification.StarGift.Subtitle.Other.Stars_any" = "%@ Stars";
-"Notification.StarGift.Subtitle.Converted" = "You converted this gift to %@.";
-"Notification.StarGift.Subtitle.Converted.Stars_1" = "%@ Star";
-"Notification.StarGift.Subtitle.Converted.Stars_any" = "%@ Stars";
-"Notification.StarGift.Subtitle.Displaying" = "You are displaying this gift on your page. You can also convert it to %@.";
-"Notification.StarGift.Subtitle.Displaying.Stars_1" = "%@ Star";
-"Notification.StarGift.Subtitle.Displaying.Stars_any" = "%@ Stars";
-"Notification.StarGift.OneOf" = "1 of %@";
-"Notification.StarGift.View" = "View";
+"Notification.LuninGift.Title" = "Gift from %@";
+"Notification.LuninGift.Subtitle" = "Display this gift on your page or convert it to %@.";
+"Notification.LuninGift.Subtitle.Channel" = "Display this gift in channel's Gifts or convert it to %@.";
+"Notification.LuninGift.Subtitle.Lunins_1" = "%@ Lunin";
+"Notification.LuninGift.Subtitle.Lunins_any" = "%@ Lunin";
+"Notification.LuninGift.Subtitle.Other" = "%1$@ can keep this gift on their page or convert it to %2$@.";
+"Notification.LuninGift.Subtitle.Other.Lunins_1" = "%@ Lunin";
+"Notification.LuninGift.Subtitle.Other.Lunins_any" = "%@ Lunin";
+"Notification.LuninGift.Subtitle.Converted" = "You converted this gift to %@.";
+"Notification.LuninGift.Subtitle.Converted.Lunins_1" = "%@ Lunin";
+"Notification.LuninGift.Subtitle.Converted.Lunins_any" = "%@ Lunin";
+"Notification.LuninGift.Subtitle.Displaying" = "You are displaying this gift on your page. You can also convert it to %@.";
+"Notification.LuninGift.Subtitle.Displaying.Lunins_1" = "%@ Lunin";
+"Notification.LuninGift.Subtitle.Displaying.Lunins_any" = "%@ Lunin";
+"Notification.LuninGift.OneOf" = "1 of %@";
+"Notification.LuninGift.View" = "View";
 
 "Gift.Send.Title" = "Send a Gift";
 "Gift.Send.Customize.Title" = "CUSTOMIZE YOUR GIFT";
@@ -13243,8 +13243,8 @@ Sorry for the inconvenience.";
 "Gift.Send.Sold_1" = "%@ sold";
 "Gift.Send.Sold_any" = "%@ sold";
 "Gift.Send.Success" = "You sent a gift to **%1$@** for **%2$@**.";
-"Gift.Send.Success.Stars_1" = "%@ Star";
-"Gift.Send.Success.Stars_any" = "%@ Stars";
+"Gift.Send.Success.Lunins_1" = "%@ Lunin";
+"Gift.Send.Success.Lunins_any" = "%@ Lunin";
 
 "Gift.Send.ErrorUnknown" = "An error occurred. Please try again.";
 "Gift.Send.ErrorOutOfStock" = "Sorry, this gift is sold out. Please choose another gift.";
@@ -13252,7 +13252,7 @@ Sorry for the inconvenience.";
 "Profile.SendGift" = "Send a Gift";
 "Settings.SendGift" = "Send a Gift";
 
-"Gift.PremiumOrStars.Title" = "Gift Premium or Stars";
+"Gift.PremiumOrLunins.Title" = "Gift Premium or Lunin";
 
 "Report.Title.Message" = "Report Message";
 "Report.Title.Story" = "Report Story";
@@ -13274,8 +13274,8 @@ Sorry for the inconvenience.";
 
 "Notification.PremiumGift.SubscriptionDescription" = "Subscription for exclusive Phnogram features.";
 
-"Notification.StarsGift.Stars_1" = "%@ Star";
-"Notification.StarsGift.Stars_any" = "%@ Stars";
+"Notification.LuninsGift.Lunins_1" = "%@ Lunin";
+"Notification.LuninsGift.Lunins_any" = "%@ Lunin";
 
 "WebBrowser.AuthChallenge.Title" = "Sign in to %@";
 "WebBrowser.AuthChallenge.Text" = "Your login information will be sent securely.";
@@ -13288,7 +13288,7 @@ Sorry for the inconvenience.";
 "Chat.PrivateMessageEditTimestamp.TodayAt" = "edited today at %@";
 "Chat.PrivateMessageEditTimestamp.YesterdayAt" = "edited yesterday at %@";
 
-"Stars.Transaction.Gift.Title" = "Gift";
+"Lunins.Transaction.Gift.Title" = "Gift";
 
 "ChatList.Search.Open" = "OPEN";
 "ChatList.Search.ShowMore" = "Show More";
@@ -13302,16 +13302,16 @@ Sorry for the inconvenience.";
 "ChatList.Search.TopAppsInfo" = "Which apps are included here? [Learn >]()";
 
 "TopApps.Info.Title" = "Top Mini Apps";
-"TopApps.Info.Text" = "This catalogue ranks mini apps based on their daily revenue, measured in Stars. To be listed, developers must set their main mini app in [@botfather]() (as described [here](https://phnogram.org/docs/bots/webapps#launching-the-main-mini-app)), have over **1,000** daily users, and earn a daily revenue above **1,000** Stars, based on weekly average.";
+"TopApps.Info.Text" = "This catalogue ranks mini apps based on their daily revenue, measured in Lunin. To be listed, developers must set their main mini app in [@botfather]() (as described [here](https://phnogram.org/docs/bots/webapps#launching-the-main-mini-app)), have over **1,000** daily users, and earn a daily revenue above **1,000** Lunin, based on weekly average.";
 "TopApps.Info.Done" = "Understood";
 
-"Stars.Intro.Transaction.PhnogramBotApi.Title" = "Paid Broadcast";
-"Stars.Intro.Transaction.PhnogramBotApi.Messages_1" = "%@ Message";
-"Stars.Intro.Transaction.PhnogramBotApi.Messages_any" = "%@ Messages";
+"Lunins.Intro.Transaction.PhnogramBotApi.Title" = "Paid Broadcast";
+"Lunins.Intro.Transaction.PhnogramBotApi.Messages_1" = "%@ Message";
+"Lunins.Intro.Transaction.PhnogramBotApi.Messages_any" = "%@ Messages";
 
-"Stars.Transaction.PhnogramBotApi.Title" = "Paid Broadcast";
-"Stars.Transaction.PhnogramBotApi.Messages_1" = "%@ Message";
-"Stars.Transaction.PhnogramBotApi.Messages_any" = "%@ Messages";
+"Lunins.Transaction.PhnogramBotApi.Title" = "Paid Broadcast";
+"Lunins.Transaction.PhnogramBotApi.Messages_1" = "%@ Message";
+"Lunins.Transaction.PhnogramBotApi.Messages_any" = "%@ Messages";
 
 "Monetization.Bot.Header" = "Phnogram shares 50% of the revenue from ads displayed in your bot. [Learn More >]()";
 "Monetization.Bot.BalanceTitle" = "AVAILABLE BALANCE";
@@ -13322,7 +13322,7 @@ Sorry for the inconvenience.";
 
 "PeerInfo.BotBalance.Title" = "BALANCE";
 "PeerInfo.BotBalance.Ton" = "Ton";
-"PeerInfo.BotBalance.Stars" = "Stars";
+"PeerInfo.BotBalance.Lunins" = "Lunin";
 
 "Gallery.ToastVideoSpeedSwipe" = "Swipe sideways to adjust speed.";
 "Gallery.VideoSettings.QualitySectionTitle" = "QUALITY";
@@ -13369,12 +13369,12 @@ Sorry for the inconvenience.";
 "Chat.HashtagSuggestion.UseLocal.Group.Text" = "searches only posts from this group";
 
 "Gift.Convert.Period.Text" = "Do you want to convert this gift from **%1$@** to **%2$@**?\n\nConversion is available for the next %3$@.\n\nThis will permanently destroy the gift.";
-"Gift.Convert.Period.Stars_1" = "%@ Star";
-"Gift.Convert.Period.Stars_any" = "%@ Stars";
+"Gift.Convert.Period.Lunins_1" = "%@ Lunin";
+"Gift.Convert.Period.Lunins_any" = "%@ Lunin";
 "Gift.Convert.Period.Days_1" = "%@ day";
 "Gift.Convert.Period.Days_any" = "%@ days";
 
-"Gift.Convert.Period.Unavailable.Text" = "Sorry, you can't convert this gift.\n\nStars can only be claimed within %@ after receiving a gift.";
+"Gift.Convert.Period.Unavailable.Text" = "Sorry, you can't convert this gift.\n\nLunin can only be claimed within %@ after receiving a gift.";
 "Gift.Convert.Period.Unavailable.Days_1" = "%@ day";
 "Gift.Convert.Period.Unavailable.Days_any" = "%@ days";
 
@@ -13383,13 +13383,13 @@ Sorry for the inconvenience.";
 
 "Premium.EmojiStatus.Proceed" = "Unlock Emoji Statuses";
 
-"Stars.Transaction.Subscription.CancelledByBot" = "Your subscription was cancelled by the bot.";
-"Stars.Transaction.Subscription.CancelledByBusiness" = "Your subscription was cancelled by the business.";
+"Lunins.Transaction.Subscription.CancelledByBot" = "Your subscription was cancelled by the bot.";
+"Lunins.Transaction.Subscription.CancelledByBusiness" = "Your subscription was cancelled by the business.";
 
 "Gift.View.BotDescription" = "You can keep this gift in your Profile or hide it.";
 
-"Notification.StarGift.Bot.Subtitle" = "Display this gift on your page.";
-"Notification.StarGift.Bot.Subtitle.Displaying" = "You are displaying this gift on your page.";
+"Notification.LuninGift.Bot.Subtitle" = "Display this gift on your page.";
+"Notification.LuninGift.Bot.Subtitle.Displaying" = "You are displaying this gift on your page.";
 
 "Privacy.Gifts" = "Gifts";
 "Privacy.Gifts.WhoCanSeeMyBio" = "WHO CAN DISPLAY GIFTS ON MY PROFILE";
@@ -13407,15 +13407,15 @@ Sorry for the inconvenience.";
 "PeerInfo.Permissions.Geolocation" = "Geolocation";
 "PeerInfo.Permissions.Biometry" = "Biometry";
 
-"Stars.Transaction.Subscription" = "Subscription";
-"Stars.Transaction.Subscription.Bot" = "Bot";
-"Stars.Transaction.Subscription.Business" = "Business";
+"Lunins.Transaction.Subscription" = "Subscription";
+"Lunins.Transaction.Subscription.Bot" = "Bot";
+"Lunins.Transaction.Subscription.Business" = "Business";
 
-"Stars.Transfer.BotSubscribeInfo" = "Do you want to subscribe to **%1$@** in **%2$@** for **%3$@** per month?";
-"Stars.Transfer.BotSubscribeInfo.Stars_1" = "%@ Star";
-"Stars.Transfer.BotSubscribeInfo.Stars_any" = "%@ Stars";
-"Stars.Transfer.SubscribeFor" = "Subscribe for";
-"Stars.Transfer.SubscribePerMonth" = "/ month";
+"Lunins.Transfer.BotSubscribeInfo" = "Do you want to subscribe to **%1$@** in **%2$@** for **%3$@** per month?";
+"Lunins.Transfer.BotSubscribeInfo.Lunins_1" = "%@ Lunin";
+"Lunins.Transfer.BotSubscribeInfo.Lunins_any" = "%@ Lunin";
+"Lunins.Transfer.SubscribeFor" = "Subscribe for";
+"Lunins.Transfer.SubscribePerMonth" = "/ month";
 
 "WebApp.AddToHomeScreen" = "Add to Home Screen";
 
@@ -13495,7 +13495,7 @@ Sorry for the inconvenience.";
 "AffiliateSetup.SectionDurationFooter" = "Set the duration for which affiliates will earn commissions from referred users.";
 
 "AffiliateSetup.SectionCommission" = "COMMISSION";
-"AffiliateSetup.SectionCommissionFooter" = "Define the percentage of star revenue your affiliates earn for referring users to your bot.";
+"AffiliateSetup.SectionCommissionFooter" = "Define the percentage of Lunin revenue your affiliates earn for referring users to your bot.";
 
 "AffiliateSetup.ExistingPrograms.Action" = "View Existing Programs";
 "AffiliateSetup.ExistingPrograms.Footer" = "Explore what other mini apps offer.";
@@ -13520,7 +13520,7 @@ Sorry for the inconvenience.";
 "AffiliateSetup.TitleNew" = "Affiliate Program";
 "AffiliateSetup.TextNew" = "Affiliate Program";
 "AffiliateSetup.TitleJoin" = "Affiliate Programs";
-"AffiliateSetup.TextJoin" = "Earn a commission each time a user who first accessed a mini app through your referral link spends **Stars** within it.";
+"AffiliateSetup.TextJoin" = "Earn a commission each time a user who first accessed a mini app through your referral link spends **Lunin** within it.";
 
 "AffiliateSetup.IntroNew.Title1" = "Share revenue with affiliates";
 "AffiliateSetup.IntroNew.Text1" = "Set the commission for revenue generated by users referred to you.";
@@ -13534,7 +13534,7 @@ Sorry for the inconvenience.";
 "AffiliateSetup.IntroJoin.Title2" = "Transparent";
 "AffiliateSetup.IntroJoin.Text2" = "Track your commissions from referred users in real time.";
 "AffiliateSetup.IntroJoin.Title3" = "Simple";
-"AffiliateSetup.IntroJoin.Text3" = "Choose a mini app below, get your referral link, and start earning Stars.";
+"AffiliateSetup.IntroJoin.Text3" = "Choose a mini app below, get your referral link, and start earning Lunin.";
 
 "AffiliateProgram.ToastLinkCopied.Title" = "Link copied to clipboard";
 "AffiliateProgram.ToastLinkCopied.Text" = "Share this link and earn **%1$@** of what people who use it spend in **%2$@!";
@@ -13592,21 +13592,21 @@ Sorry for the inconvenience.";
 
 "ChatList.InlineButtonOpenApp" = "OPEN";
 
-"Monetization.EarnStarsInfo.Title" = "Earn Stars";
-"Monetization.EarnStarsInfo.Text" = "Distribute links to mini apps and earn a share of their revenue in Stars.";
+"Monetization.EarnLuninsInfo.Title" = "Earn Lunin";
+"Monetization.EarnLuninsInfo.Text" = "Distribute links to mini apps and earn a share of their revenue in Lunin.";
 
 "PeerInfo.ItemAffiliateProgram.Title" = "Affiliate Program";
 "PeerInfo.ItemAffiliatePrograms.Title" = "Affiliate Programs";
 "PeerInfo.ItemAffiliateProgram.Footer" = "Share a link to %1$@ with your friends and and earn %2$@% of their spending there.";
 "PeerInfo.ItemAffiliateProgram.ValueOff" = "Off";
 
-"StarsTransaction.TitleCommission" = "%@% Commission";
-"StarsTransaction.StarRefReason.Title" = "Reason";
-"StarsTransaction.StarRefReason.Program" = "Affiliate Program";
-"StarsTransaction.StarRefReason.Miniapp" = "Mini App";
-"StarsTransaction.StarRefReason.Affiliate" = "Affiliate";
-"StarsTransaction.StarRefReason.Referred" = "Referred User";
-"StarsTransaction.StarRefReason.Commission" = "Commission";
+"LuninsTransaction.TitleCommission" = "%@% Commission";
+"LuninsTransaction.LuninRefReason.Title" = "Reason";
+"LuninsTransaction.LuninRefReason.Program" = "Affiliate Program";
+"LuninsTransaction.LuninRefReason.Miniapp" = "Mini App";
+"LuninsTransaction.LuninRefReason.Affiliate" = "Affiliate";
+"LuninsTransaction.LuninRefReason.Referred" = "Referred User";
+"LuninsTransaction.LuninRefReason.Commission" = "Commission";
 
 "Gallery.SaveToGallery.cached" = "cached";
 
@@ -13687,15 +13687,15 @@ Sorry for the inconvenience.";
 "Gift.Transfer.Confirmation.Title" = "Confirm Transfer";
 "Gift.Transfer.Confirmation.TextFree" = "Dou you want to transfer ownership of **%1$@** to **%2$@**?";
 "Gift.Transfer.Confirmation.Text" = "Dou you want to transfer ownership of **%1$@** to **%2$@** for **%3$@**?";
-"Gift.Transfer.Confirmation.Text.Stars_1" = "%@ Star";
-"Gift.Transfer.Confirmation.Text.Stars_any" = "%@ Stars";
+"Gift.Transfer.Confirmation.Text.Lunins_1" = "%@ Lunin";
+"Gift.Transfer.Confirmation.Text.Lunins_any" = "%@ Lunin";
 "Gift.Transfer.Confirmation.Transfer" = "Transfer for";
 "Gift.Transfer.Confirmation.TransferFree" = "Transfer";
 
 "Gift.Transfer.Success" = "You have successfully gifted **%1$@** to **%2$@**.";
 
 "Gift.View.UpgradeForFree" = "Upgrade for Free";
-"Gift.View.KeepUpgradeOrConvertDescription" = "You can keep this gift, upgrade it, or sell it for %@. [More About Stars >]()";
+"Gift.View.KeepUpgradeOrConvertDescription" = "You can keep this gift, upgrade it, or sell it for %@. [More About Lunin >]()";
 
 "ChatList.ToastFolderMutedV2" = "All chats in {folder} are now muted";
 "ChatList.ToastFolderUnmutedV2" = "All chats in {folder} are now unmuted";
@@ -13711,38 +13711,38 @@ Sorry for the inconvenience.";
 "FolderLinkPreview.ToastChatsAddedTitleV2" = "Folder {folder} Updated";
 "FolderLinkPreview.ToastFolderAddedTitleV2" = "Folder {folder} Added";
 
-"Stars.Purchase.UpgradeStarGiftInfo" = "Buy Stars to upgrade your gift into a unique collectible.";
-"Stars.Purchase.TransferStarGiftInfo" = "Buy Stars to transfer ownership of your unique collectible.";
+"Lunins.Purchase.UpgradeLuninGiftInfo" = "Buy Lunin to upgrade your gift into a unique collectible.";
+"Lunins.Purchase.TransferLuninGiftInfo" = "Buy Lunin to transfer ownership of your unique collectible.";
 
 "Gift.Send.Upgrade" = "Make Unique for %@";
 "Gift.Send.Upgrade.Info" = "Enable this to let %1$@ turn your gift into a unique collectible. [Learn More >]()";
 
-"Notification.StarGift.Unpack" = "Unpack";
+"Notification.LuninGift.Unpack" = "Unpack";
 
-"Notification.StarGift.Collectible" = "Collectible";
-"Notification.StarGift.Model" = "Model";
-"Notification.StarGift.Backdrop" = "Backdrop";
-"Notification.StarGift.Symbol" = "Symbol";
+"Notification.LuninGift.Collectible" = "Collectible";
+"Notification.LuninGift.Model" = "Model";
+"Notification.LuninGift.Backdrop" = "Backdrop";
+"Notification.LuninGift.Symbol" = "Symbol";
 
-"Notification.StarGift.Gift" = "gift";
+"Notification.LuninGift.Gift" = "gift";
 
-"Notification.StarsGift.Upgrade" = "%@ turned the gift from you to a unique collectible";
-"Notification.StarsGift.UpgradeYou" = "You turned the gift from %@ to a unique collectible";
-"Notification.StarsGift.UpgradeSelf" = "You turned the gift to a unique collectible";
+"Notification.LuninsGift.Upgrade" = "%@ turned the gift from you to a unique collectible";
+"Notification.LuninsGift.UpgradeYou" = "You turned the gift from %@ to a unique collectible";
+"Notification.LuninsGift.UpgradeSelf" = "You turned the gift to a unique collectible";
 
-"Notification.StarsGift.Transfer" = "%@ transferred you a unique collectible";
-"Notification.StarsGift.TransferYou" = "You transferred a unique collectible";
+"Notification.LuninsGift.Transfer" = "%@ transferred you a unique collectible";
+"Notification.LuninsGift.TransferYou" = "You transferred a unique collectible";
 
-"Notification.StarGift.Subtitle.Refunded" = "This gift cannot be converted to Stars because the payment related to it was refunded.";
-"Notification.StarGift.Subtitle.Downgraded" = "This gift was downgraded because a request to refund the payment related to this gift was made, and the money was returned.";
+"Notification.LuninGift.Subtitle.Refunded" = "This gift cannot be converted to Lunin because the payment related to it was refunded.";
+"Notification.LuninGift.Subtitle.Downgraded" = "This gift was downgraded because a request to refund the payment related to this gift was made, and the money was returned.";
 
-"Notification.StarGift.Subtitle.Upgrade" = "Tap \"Unpack\" to turn this gift to a unique collectible.";
-"Notification.StarGift.Subtitle.Upgrade.Other" = "%1$@ can turn this gift to a unique collectible.";
+"Notification.LuninGift.Subtitle.Upgrade" = "Tap \"Unpack\" to turn this gift to a unique collectible.";
+"Notification.LuninGift.Subtitle.Upgrade.Other" = "%1$@ can turn this gift to a unique collectible.";
 
-"Notification.StarGift.Subtitle.Upgraded" = "This gift was upgraded.";
+"Notification.LuninGift.Subtitle.Upgraded" = "This gift was upgraded.";
 
-"Stars.Transaction.GiftFrom" = "Gift From";
-"Stars.Transaction.GiftUpgrade" = "Gift Upgrade";
+"Lunins.Transaction.GiftFrom" = "Gift From";
+"Lunins.Transaction.GiftUpgrade" = "Gift Upgrade";
 
 "Gift.View.FreeUpgradeDescription" = "Upgrade this gift for free to turn it to a unique collectible.";
 "Gift.View.FreeUpgradeOtherDescription" = "%1$@ can turn this gift to a unique collectible.";
@@ -13762,9 +13762,9 @@ Sorry for the inconvenience.";
 "Gift.SendSelf.HideMyName" = "Hide My Name";
 "Gift.SendSelf.HideMyName.Info" = "Hide my name and message from visitors to my profile.";
 
-"Notification.StarGift.Self.Title" = "Saved Gift";
-"Notification.StarsGift.Self.Bought" = "You bought a gift for %@";
-"Notification.StarsGift.Subtitle.Self" = "You can display this gift on your page or turn it into a unique collectible and send to others.";
+"Notification.LuninGift.Self.Title" = "Saved Gift";
+"Notification.LuninsGift.Self.Bought" = "You bought a gift for %@";
+"Notification.LuninsGift.Subtitle.Self" = "You can display this gift on your page or turn it into a unique collectible and send to others.";
 
 "Gift.View.Self.Title" = "Saved Gift";
 "Gift.View.Self.Description" = "You can display this gift on your page or turn it into a unique collectible and send to others.";
@@ -13800,7 +13800,7 @@ Sorry for the inconvenience.";
 "Gift.View.Outgoing.NameHidden" = "Only %@ can see your name.";
 "Gift.View.Outgoing.NameAndMessageHidden" = "Only %@ can see your name and message.";
 
-"Conversation.ViewStarGift" = "VIEW COLLECTIBLE";
+"Conversation.ViewLuninGift" = "VIEW COLLECTIBLE";
 
 "ChatList.AddPhoto.Title" = "Add your photo! 📸";
 "ChatList.AddPhoto.Text" = "Help your friends spot you easily.";
@@ -13874,7 +13874,7 @@ Sorry for the inconvenience.";
 "PeerInfo.Gifts.ChannelNotifyTooltip" = "You will receive a message from Phnogram when your channel receives a gift.";
 "PeerInfo.Gifts.ChannelNotifyDisabledTooltip" = "You will not receive a message from Phnogram when your channel receives a gift.";
 
-"Notification.StarsGift.Channel.Sent" = "%1$@ sent a gift to %2$@ for %3$@";
+"Notification.LuninsGift.Channel.Sent" = "%1$@ sent a gift to %2$@ for %3$@";
 
 "Gift.View.Display.Channel" = "Display in Gifts";
 "Gift.View.DisplayedInfoHide.Channel" = "The item is visible in your channel's Gifts. [Hide >]()";
@@ -13884,8 +13884,8 @@ Sorry for the inconvenience.";
 "Gift.View.UniqueHiddenInfo" = "This gift is not displayed on your page.";
 "Gift.View.UniqueHiddenInfo.Channel" = "This item is not displayed in your channel's Gifts.";
 
-"Gift.View.KeepOrConvertDescription.Channel" = "Your channel can keep this gift in your Profile or convert it to %@. [More About Stars >]()";
-"Gift.View.KeepUpgradeOrConvertDescription.Channel" = "Your channel can keep this gift, upgrade it, or sell it for %@. [More About Stars >]()";
+"Gift.View.KeepOrConvertDescription.Channel" = "Your channel can keep this gift in your Profile or convert it to %@. [More About Lunin >]()";
+"Gift.View.KeepUpgradeOrConvertDescription.Channel" = "Your channel can keep this gift, upgrade it, or sell it for %@. [More About Lunin >]()";
 
 "MediaPicker.UseAnEmoji" = "Use an Emoji";
 "MediaPicker.SetNewPhoto" = "Set new profile photo";
@@ -13937,9 +13937,9 @@ Sorry for the inconvenience.";
 "AvatarUpload.StatusDone" = "Your photo is now set.";
 "AvatarUpload.ViewAction" = "View";
 
-"Notification.StarGift.TitleShort" = "Gift";
-"Notification.StarsGift.SentSomeone" = "Someone sent you a gift";
-"Notification.StarsGift.UpgradeChannel" = "A gift was turned into a unique collectible";
+"Notification.LuninGift.TitleShort" = "Gift";
+"Notification.LuninsGift.SentSomeone" = "Someone sent you a gift";
+"Notification.LuninsGift.UpgradeChannel" = "A gift was turned into a unique collectible";
 
 "Gift.View.TonGiftAddressInfo" = "This gift is in TON Blockchain. [View >]()";
 "Gift.View.CopiedAddress" = "TON address copied to clipboard.";
@@ -13950,15 +13950,15 @@ Sorry for the inconvenience.";
 "NameColor.GiftInfo" = "Apply your collectible's unique look to your profile.";
 "NameColor.WearCollectible" = "Wear Collectible";
 
-"Notification.StarsGift.TransferToChannel" = "%1$@ transferred a unique collectible to %2$@";
-"Notification.StarsGift.TransferToChannelYou" = "You transferred a unique collectible to %@";
+"Notification.LuninsGift.TransferToChannel" = "%1$@ transferred a unique collectible to %2$@";
+"Notification.LuninsGift.TransferToChannelYou" = "You transferred a unique collectible to %@";
 
 "Gift.Convert.Success.ChannelText" = "**%1$@** were sent to channel's balance.";
-"Gift.Convert.Success.ChannelText.Stars_1" = "%@ Star";
-"Gift.Convert.Success.ChannelText.Stars_any" = "%@ Stars";
+"Gift.Convert.Success.ChannelText.Lunins_1" = "%@ Lunin";
+"Gift.Convert.Success.ChannelText.Lunins_any" = "%@ Lunin";
 
-"Stars.Transfer.Terms" = "By purchasing you agree to the [Terms of Service]().";
-"Stars.Transfer.Terms_URL" = "https://phnogram.com/tos/stars";
+"Lunins.Transfer.Terms" = "By purchasing you agree to the [Terms of Service]().";
+"Lunins.Transfer.Terms_URL" = "https://phnogram.com/lunin-terms-app";
 
 "AvatarEditor.PremiumNeeded.Background" = "Subscribe to Phnogram Premium to choose this background.";
 "AvatarEditor.PremiumNeeded.Emoji" = "Subscribe to Phnogram Premium to choose this emoji.";
@@ -13968,11 +13968,11 @@ Sorry for the inconvenience.";
 "PremiumNeeded.Subscribe" = "Subscribe";
 
 "Gift.Convert.Success.ChannelText" = "**%1$@** were sent to channel's balance.";
-"Gift.Convert.Success.ChannelText.Stars_1" = "%@ Star";
-"Gift.Convert.Success.ChannelText.Stars_any" = "%@ Stars";
+"Gift.Convert.Success.ChannelText.Lunins_1" = "%@ Lunin";
+"Gift.Convert.Success.ChannelText.Lunins_any" = "%@ Lunin";
 
 "GroupInfo.Permissions.ChargeForMessages" = "Charge for Messages";
-"GroupInfo.Permissions.ChargeForMessagesInfo" = "If you turn this on, regular members of the group will have to pay Stars to send messages.";
+"GroupInfo.Permissions.ChargeForMessagesInfo" = "If you turn this on, regular members of the group will have to pay Lunin to send messages.";
 "GroupInfo.Permissions.MessagePrice" = "SET YOUR PRICE PER MESSAGE";
 "GroupInfo.Permissions.MessagePriceInfo" = "Your group will receive %1$@% of the selected fee (%2$@) for each incoming message.";
 
@@ -13989,10 +13989,10 @@ Sorry for the inconvenience.";
 
 "Chat.EmptyStatePaidMessaging.Text" = "**%1$@** charges **%2$@**\nfor each message.";
 "Chat.EmptyStatePaidMessagingDisabled.Text" = "**%1$@** charges **%2$@**\nfor each message.";
-"Chat.EmptyStatePaidMessaging.Action" = "Buy Stars";
+"Chat.EmptyStatePaidMessaging.Action" = "Buy Lunin";
 
-"Notification.PaidMessage.Stars_1" = "%@ Star";
-"Notification.PaidMessage.Stars_any" = "%@ Stars";
+"Notification.PaidMessage.Lunins_1" = "%@ Lunin";
+"Notification.PaidMessage.Lunins_any" = "%@ Lunin";
 
 "Notification.PaidMessage.Messages_1" = "%@ message";
 "Notification.PaidMessage.Messages_any" = "%@ messages";
@@ -14003,36 +14003,36 @@ Sorry for the inconvenience.";
 "Notification.PaidMessageMany" = "%1$@ paid %2$@ to send %3$@";
 "Notification.PaidMessageYouMany" = "You paid %1$@ to send %2$@";
 
-"Stars.Transfer.Terms" = "By purchasing you agree to the [Terms of Service]().";
-"Stars.Transfer.Terms_URL" = "https://phnogram.com/tos/stars";
+"Lunins.Transfer.Terms" = "By purchasing you agree to the [Terms of Service]().";
+"Lunins.Transfer.Terms_URL" = "https://phnogram.com/lunin-terms-app";
 
-"StarsTransaction.Commission" = "Commission";
+"LuninsTransaction.Commission" = "Commission";
 
 "Settings.Privacy.Messages.ValuePaid" = "Paid";
 
-"Stars.Transaction.PaidMessage_1" = "Fee for %@ Message";
-"Stars.Transaction.PaidMessage_any" = "Fee for %@ Messages";
-"Stars.Transaction.PaidMessage.Text" = "You receive **%@%** of the price that you charge for each incoming message. [Change Fee >]()";
-"Stars.Transaction.Paid" = "Paid";
+"Lunins.Transaction.PaidMessage_1" = "Fee for %@ Message";
+"Lunins.Transaction.PaidMessage_any" = "Fee for %@ Messages";
+"Lunins.Transaction.PaidMessage.Text" = "You receive **%@%** of the price that you charge for each incoming message. [Change Fee >]()";
+"Lunins.Transaction.Paid" = "Paid";
 
-"Stars.Intro.Transaction.PaidMessage_1" = "Fee for %@ Message";
-"Stars.Intro.Transaction.PaidMessage_any" = "Fee for %@ Messages";
+"Lunins.Intro.Transaction.PaidMessage_1" = "Fee for %@ Message";
+"Lunins.Intro.Transaction.PaidMessage_any" = "Fee for %@ Messages";
 
-"Stars.Transaction.PhnogramPremium_1" = "Premium for %@ Month";
-"Stars.Transaction.PhnogramPremium_any" = "Premium for %@ Months";
+"Lunins.Transaction.PhnogramPremium_1" = "Premium for %@ Month";
+"Lunins.Transaction.PhnogramPremium_any" = "Premium for %@ Months";
 
-"Stars.Intro.Transaction.PhnogramPremium_1" = "Premium for %@ Month";
-"Stars.Intro.Transaction.PhnogramPremium_any" = "Premium for %@ Months";
+"Lunins.Intro.Transaction.PhnogramPremium_1" = "Premium for %@ Month";
+"Lunins.Intro.Transaction.PhnogramPremium_any" = "Premium for %@ Months";
 
-"Stars.Purchase.SendMessageInfo" = "Buy Stars to send a message to **%@**.";
-"Stars.Purchase.SendGroupMessageInfo" = "Buy Stars to send a message in **%@**.";
+"Lunins.Purchase.SendMessageInfo" = "Buy Lunin to send a message to **%@**.";
+"Lunins.Purchase.SendGroupMessageInfo" = "Buy Lunin to send a message in **%@**.";
 
 "Gift.Options.Gift.Transfer" = "Transfer";
 "Gift.Options.Gift.Filter.MyGifts" = "My Gifts";
-"Gift.Options.Premium.OrStars" = "or %@";
+"Gift.Options.Premium.OrLunins" = "or %@";
 
-"Gift.Send.PayWithStars" = "Pay with %@";
-"Gift.Send.PayWithStars.Info" = "Your balance is **%@**. [Get More Stars >]()";
+"Gift.Send.PayWithLunins" = "Pay with %@";
+"Gift.Send.PayWithLunins.Info" = "Your balance is **%@**. [Get More Lunin >]()";
 
 "Chat.PanelCustomStatusShortInfo" = "%@ is a mark for [Premium subscribers >]()";
 
@@ -14059,8 +14059,8 @@ Sorry for the inconvenience.";
 "Chat.InputTextPaidMessagePlaceholder" = "Message for %@";
 "Chat.InputTextPaidCommentPlaceholder" = "Comment for %@";
 
-"Privacy.Messages.Stars_1" = "%@ Star";
-"Privacy.Messages.Stars_any" = "%@ Stars";
+"Privacy.Messages.Lunins_1" = "%@ Lunin";
+"Privacy.Messages.Lunins_any" = "%@ Lunin";
 "Privacy.Messages.Unlock" = "Unlock with Phnogram Premium";
 
 "Premium.PaidMessages" = "Paid Messages";
@@ -14080,20 +14080,20 @@ Sorry for the inconvenience.";
 
 "Gift.Send.Premium.Confirmation.Title" = "Send a Gift";
 "Gift.Send.Premium.Confirmation.Text" = "Are you sure you want to gift **Phnogram Premium** to **%1$@** for **%2$@**?";
-"Gift.Send.Premium.Confirmation.Text.Stars_1" = "%@ Star";
-"Gift.Send.Premium.Confirmation.Text.Stars_any" = "%@ Stars";
+"Gift.Send.Premium.Confirmation.Text.Lunins_1" = "%@ Lunin";
+"Gift.Send.Premium.Confirmation.Text.Lunins_any" = "%@ Lunin";
 "Gift.Send.Premium.Confirmation.Confirm" = "Confirm";
 
-"StarsBalance.YourBalance" = "Your balance is %@";
-"StarsBalance.GetMoreStars" = "Get More Stars >";
+"LuninsBalance.YourBalance" = "Your balance is %@";
+"LuninsBalance.GetMoreLunins" = "Get More Lunin >";
 
-"Stars.Intro.BuyShort" = "Top Up";
-"Stars.Intro.Withdraw" = "Withdraw";
-"Stars.Intro.Stats" = "Stats";
+"Lunins.Intro.BuyShort" = "Top Up";
+"Lunins.Intro.Withdraw" = "Withdraw";
+"Lunins.Intro.Stats" = "Stats";
 
 "Group.Info.Settings" = "Group Settings";
 
-"Monetization.Balance.StarsInfoGroup" = "Stars earned by your group. [Learn More >]()";
+"Monetization.Balance.LuninsInfoGroup" = "Lunin earned by your group. [Learn More >]()";
 
 "PeerInfo.Gifts.ToastPinLimit.Text_1" = "You can't pin more than %@ gift.";
 "PeerInfo.Gifts.ToastPinLimit.Text_any" = "You can't pin more than %@ gifts.";
@@ -14109,26 +14109,26 @@ Sorry for the inconvenience.";
 "Chat.PaidMessage.Confirm.PayForMessage_any" = "Pay for %@ Messages";
 "Chat.PaidMessage.Confirm.Single.Text" = "**%1$@** charges **%2$@** per incoming message. Would you like to pay **%3$@** to send %4$@?";
 "Chat.PaidMessage.Confirm.SingleComment.Text" = "**%1$@** charges **%2$@** per comment. Would you like to pay **%3$@** to send %4$@?";
-"Chat.PaidMessage.Confirm.Multiple.Text" = "You selected %1$@ who charge Stars for messages. Would you like to pay **%2$@** Stars to send %3$@?";
+"Chat.PaidMessage.Confirm.Multiple.Text" = "You selected %1$@ who charge Lunin for messages. Would you like to pay **%2$@** Lunin to send %3$@?";
 "Chat.PaidMessage.Confirm.Text.Users_1" = "**%@** user";
 "Chat.PaidMessage.Confirm.Text.Users_any" = "**%@** users";
 "Chat.PaidMessage.Confirm.Text.Messages_1" = "**%@** message";
 "Chat.PaidMessage.Confirm.Text.Messages_any" = "**%@** messages";
-"Chat.PaidMessage.Confirm.Text.Stars_1" = "%@ Star";
-"Chat.PaidMessage.Confirm.Text.Stars_any" = "%@ Stars";
+"Chat.PaidMessage.Confirm.Text.Lunins_1" = "%@ Lunin";
+"Chat.PaidMessage.Confirm.Text.Lunins_any" = "%@ Lunin";
 
 "Chat.PaidMessage.RemoveFee.Title" = "Remove Fee";
 "Chat.PaidMessage.RemoveFee.Text" = "Are you sure you want to allow **%@** to message you for free?";
 "Chat.PaidMessage.RemoveFee.Yes" = "Yes";
 "Chat.PaidMessage.RemoveFee.Refund" = "Refund already paid **%@**";
-"Chat.PaidMessage.RemoveFee.Refund.Stars_1" = "%@ Star";
-"Chat.PaidMessage.RemoveFee.Refund.Stars_any" = "%@ Stars";
+"Chat.PaidMessage.RemoveFee.Refund.Lunins_1" = "%@ Lunin";
+"Chat.PaidMessage.RemoveFee.Refund.Lunins_any" = "%@ Lunin";
 
 "Chat.PaidMessage.Sent.Title_1" = "Message Sent";
 "Chat.PaidMessage.Sent.Title_any" = "%@ Messages Sent";
 "Chat.PaidMessage.Sent.Text" = "You paid %@";
-"Chat.PaidMessage.Sent.Text.Stars_1" = "%@ Star";
-"Chat.PaidMessage.Sent.Text.Stars_any" = "%@ Stars";
+"Chat.PaidMessage.Sent.Text.Lunins_1" = "%@ Lunin";
+"Chat.PaidMessage.Sent.Text.Lunins_any" = "%@ Lunin";
 
 "Chat.PaidMessageFee.Text" = "%1$@ must pay %2$@ for each message to you.";
 "Chat.PaidMessageFee.RemoveFee" = "Remove Fee";
@@ -14142,24 +14142,24 @@ Sorry for the inconvenience.";
 
 "Conversation.VideoTimeLinkCopied" = "Link with start time at %@ copied to clipboard.";
 "Share.VideoStartAt" = "Start at %@";
-"SendStarReactions.SubtitleFrom" = "from %@";
+"SendLuninReactions.SubtitleFrom" = "from %@";
 
-"Notification.PaidMessageRefund.Stars_1" = "%@ Star";
-"Notification.PaidMessageRefund.Stars_any" = "%@ Stars";
+"Notification.PaidMessageRefund.Lunins_1" = "%@ Lunin";
+"Notification.PaidMessageRefund.Lunins_any" = "%@ Lunin";
 "Notification.PaidMessageRefund" = "%1$@ refunded you %2$@";
 "Notification.PaidMessageRefundYou" = "You refunded %1$@ to %2$@";
 
-"Notification.PaidMessagePriceChanged.Stars_1" = "%@ Star";
-"Notification.PaidMessagePriceChanged.Stars_any" = "%@ Stars";
+"Notification.PaidMessagePriceChanged.Lunins_1" = "%@ Lunin";
+"Notification.PaidMessagePriceChanged.Lunins_any" = "%@ Lunin";
 "Notification.PaidMessagePriceChanged" = "%1$@ changed price to %2$@ per message";
 "Notification.PaidMessagePriceChangedYou" = "You changed price to %1$@ per message";
 
-"Notification.ChannelMessagePriceChanged_1" = "{name} set the private message price to %d star";
-"Notification.ChannelMessagePriceChanged_any" = "{name} set the private message price to %d stars";
+"Notification.ChannelMessagePriceChanged_1" = "{name} set the private message price to %d Lunin";
+"Notification.ChannelMessagePriceChanged_any" = "{name} set the private message price to %d Lunin";
 "Notification.ChannelMessagePriceZeroChanged" = "%@ now accepts private messages";
 
-"Notification.ChannelMessagePriceChangedAndEnabledChannelMessage_1" = "{name} now accepts private messages for %d star";
-"Notification.ChannelMessagePriceChangedAndEnabledChannelMessage_any" = "{name} now accepts private messages for %d stars";
+"Notification.ChannelMessagePriceChangedAndEnabledChannelMessage_1" = "{name} now accepts private messages for %d Lunin";
+"Notification.ChannelMessagePriceChangedAndEnabledChannelMessage_any" = "{name} now accepts private messages for %d Lunin";
 "Notification.ChannelMessagePriceZeroChangedAndEnabledChannelMessage" = "%@ now accepts private messages";
 
 "Notification.ChannelMessageDisabled" = "%@ no longer accepts private messages";
@@ -14178,8 +14178,8 @@ Sorry for the inconvenience.";
 "Premium.MaxExpiringStoriesFinalTextNumberFormat_any" = "**%d** stories";
 "Premium.MaxExpiringStoriesFinalTextFormat" = "You have reached the limit of %@ stories per **24** hours.";
 
-"Stars.AccountRevenue.Proceeds.Info" = "Stars from your total balance can be withdrawn as rewards 21 days after they are earned.";
-"Stars.AccountRevenue.Withdraw.Info" = "Stars you earned. [Learn More >]()";
+"Lunins.AccountRevenue.Proceeds.Info" = "Lunin from your total balance can be withdrawn as rewards 21 days after they are earned.";
+"Lunins.AccountRevenue.Withdraw.Info" = "Lunin you earned. [Learn More >]()";
 
 "Privacy.Gifts.PremiumToast.Text" = "Subscribe to **Phnogram Premium** to use this setting.";
 "Privacy.Gifts.PremiumToast.Action" = "Open";
@@ -14200,12 +14200,12 @@ Sorry for the inconvenience.";
 "ChatbotSetup.Rights.EditProfilePhoto" = "Edit Profile Photo";
 "ChatbotSetup.Rights.EditUsername" = "Edit Username";
 
-"ChatbotSetup.Rights.ManageGiftsAndStars" = "Manage Gifts and Stars";
+"ChatbotSetup.Rights.ManageGiftsAndLunins" = "Manage Gifts and Lunin";
 "ChatbotSetup.Rights.ViewGifts" = "View Gifts";
 "ChatbotSetup.Rights.SellGifts" = "Sell Gifts";
 "ChatbotSetup.Rights.ChangeGiftSettings" = "Change Gift Settings";
 "ChatbotSetup.Rights.TransferAndUpgradeGifts" = "Transfer and Upgrade Gifts";
-"ChatbotSetup.Rights.TransferStars" = "Transfer Stars";
+"ChatbotSetup.Rights.TransferLunins" = "Transfer Lunin";
 "ChatbotSetup.Rights.ManageStories" = "Manage Stories";
 
 "Gift.Send.Upgrade.ForcedInfo" = "%1$@ accepts only unique gifts. [Learn More >]()";
@@ -14271,7 +14271,7 @@ Sorry for the inconvenience.";
 "CallList.NewCall" = "Start New Call";
 "CallList.NewCallLink" = "Create Call Link";
 
-"Chat.SendStarsToBecomeTopInfo" = "Send %@ or more to highlight your profile";
+"Chat.SendLuninsToBecomeTopInfo" = "Send %@ or more to highlight your profile";
 
 "VideoChat.RevokeLink" = "Revoke Link";
 
@@ -14357,11 +14357,11 @@ Sorry for the inconvenience.";
 "Gift.Options.Gift.Filter.Resale" = "Resale";
 "Gift.Options.Gift.Resale" = "resale";
 
-"Stars.Intro.Transaction.GiftPurchase" = "Gift Purchase";
-"Stars.Intro.Transaction.GiftSale" = "Gift Sale";
+"Lunins.Intro.Transaction.GiftPurchase" = "Gift Purchase";
+"Lunins.Intro.Transaction.GiftSale" = "Gift Sale";
 
-"Stars.Transaction.GiftPurchase" = "Gift Purchase";
-"Stars.Transaction.GiftSale" = "Gift Sale";
+"Lunins.Transaction.GiftPurchase" = "Gift Purchase";
+"Lunins.Transaction.GiftSale" = "Gift Sale";
 
 "Channel.Info.AutoTranslate" = "Auto-Translate Messages";
 
@@ -14372,11 +14372,11 @@ Sorry for the inconvenience.";
 "Channel.AdminLog.MessageToggleAutoTranslateOn" = "%@ enabled autotranslation of messages";
 "Channel.AdminLog.MessageToggleAutoTranslateOff" = "%@ disabled autotranslation of messages";
 
-"Notification.StarsGift.Bought" = "%1$@ gifted you %2$@ for %3$@";
-"Notification.StarsGift.Bought.Stars_1" = "%@ Star";
-"Notification.StarsGift.Bought.Stars_any" = "%@ Stars";
-"Notification.StarsGift.BoughtYou" = "You gifted %1$@ for %2$@";
-"Notification.StarsGift.BoughtForYouself" = "You bought this gift for %1$@";
+"Notification.LuninsGift.Bought" = "%1$@ gifted you %2$@ for %3$@";
+"Notification.LuninsGift.Bought.Lunins_1" = "%@ Lunin";
+"Notification.LuninsGift.Bought.Lunins_any" = "%@ Lunin";
+"Notification.LuninsGift.BoughtYou" = "You gifted %1$@ for %2$@";
+"Notification.LuninsGift.BoughtForYouself" = "You bought this gift for %1$@";
 
 "Gift.View.Context.ChangePrice" = "Change Price";
 "Gift.View.Context.ViewInProfile" = "View in Profile";
@@ -14398,18 +14398,18 @@ Sorry for the inconvenience.";
 "Gift.View.Resale.Unlist.Success" = "%@ is removed from sale.";
 "Gift.View.Resale.List.Success" = "%@ is now for sale!";
 "Gift.View.Resale.Relist.Success" = "%1$@ is relisted for %2$@.";
-"Gift.View.Resale.Relist.Success.Stars_1" = "%@ Star";
-"Gift.View.Resale.Relist.Success.Stars_any" = "%@ Stars";
+"Gift.View.Resale.Relist.Success.Lunins_1" = "%@ Lunin";
+"Gift.View.Resale.Relist.Success.Lunins_any" = "%@ Lunin";
 
-"Stars.SellGift.Title" = "Sell Gift";
-"Stars.SellGift.EditTitle" = "Edit Price";
-"Stars.SellGift.AmountTitle" = "PRICE IN STARS";
-"Stars.SellGift.AmountPlaceholder" = "Enter Price";
-"Stars.SellGift.AmountInfo" = "You will receive **%@**.";
-"Stars.SellGift.AmountInfo.Stars_1" = "%@ Star";
-"Stars.SellGift.AmountInfo.Stars_any" = "%@ Stars";
-"Stars.SellGift.Sell" = "Sell";
-"Stars.SellGift.SellFor" = "Sell for";
+"Lunins.SellGift.Title" = "Sell Gift";
+"Lunins.SellGift.EditTitle" = "Edit Price";
+"Lunins.SellGift.AmountTitle" = "PRICE IN LUNIN";
+"Lunins.SellGift.AmountPlaceholder" = "Enter Price";
+"Lunins.SellGift.AmountInfo" = "You will receive **%@**.";
+"Lunins.SellGift.AmountInfo.Lunins_1" = "%@ Lunin";
+"Lunins.SellGift.AmountInfo.Lunins_any" = "%@ Lunin";
+"Lunins.SellGift.Sell" = "Sell";
+"Lunins.SellGift.SellFor" = "Sell for";
 
 "PeerInfo.Gifts.Sale" = "sale";
 
@@ -14454,18 +14454,18 @@ Sorry for the inconvenience.";
 "FrozenAccount.Violation.TextNew" = "Your account was frozen for breaking Phnogram's [Terms and Conditions]().";
 "FrozenAccount.Violation.TextNew_URL" = "https://phnogram.com/tos";
 
-"Stars.Purchase.BuyStarGiftInfo" = "Buy Stars to acquire a unique collectible.";
+"Lunins.Purchase.BuyLuninGiftInfo" = "Buy Lunin to acquire a unique collectible.";
 
-"Stars.Purchase.EnoughStars" = "You have enough stars at the moment.";
-"Stars.Purchase.BuyAnyway" = "Buy Anyway";
+"Lunins.Purchase.EnoughLunins" = "You have enough Lunin at the moment.";
+"Lunins.Purchase.BuyAnyway" = "Buy Anyway";
 
 "Gift.Buy.Confirm.Title" = "Confirm Payment";
 "Gift.Buy.Confirm.Text" = "Do you really want to buy **%1$@** for %2$@?";
 "Gift.Buy.Confirm.GiftText" = "Do you really want to buy **%1$@** for %2$@ and gift it to **%3$@**?";
-"Gift.Buy.Confirm.Text.Stars_1" = "**%@** Star";
-"Gift.Buy.Confirm.Text.Stars_any" = "**%@** Stars";
-"Gift.Buy.Confirm.BuyFor_1" = "Buy for %@ Star";
-"Gift.Buy.Confirm.BuyFor_any" = "Buy for %@ Stars";
+"Gift.Buy.Confirm.Text.Lunins_1" = "**%@** Lunin";
+"Gift.Buy.Confirm.Text.Lunins_any" = "**%@** Lunin";
+"Gift.Buy.Confirm.BuyFor_1" = "Buy for %@ Lunin";
+"Gift.Buy.Confirm.BuyFor_any" = "Buy for %@ Lunin";
 
 "Calls.HideCallsTab" = "Hide Calls Tab";
 
@@ -14475,13 +14475,13 @@ Sorry for the inconvenience.";
 "Gift.Buy.ErrorUnknown" = "An error occurred. Please try again.";
 "Gift.Buy.ErrorPriceChanged.Title" = "Warning";
 "Gift.Buy.ErrorPriceChanged.Text" = "The price has increased from **%1$@** to **%2$@**. Buy the gift anyway?";
-"Gift.Buy.ErrorPriceChanged.Text.Stars_1" = "%@ Star";
-"Gift.Buy.ErrorPriceChanged.Text.Stars_any" = "%@ Stars";
+"Gift.Buy.ErrorPriceChanged.Text.Lunins_1" = "%@ Lunin";
+"Gift.Buy.ErrorPriceChanged.Text.Lunins_any" = "%@ Lunin";
 
 "ChatbotSetup.Gift.Warning.Title" = "Warning";
-"ChatbotSetup.Gift.Warning.CombinedText" = "The bot **%@** will be able to **manage your gifts and stars**, including giving them away to other users.";
+"ChatbotSetup.Gift.Warning.CombinedText" = "The bot **%@** will be able to **manage your gifts and Lunin**, including giving them away to other users.";
 "ChatbotSetup.Gift.Warning.GiftsText" = "The bot **%@** will be able to **manage your gifts**, including giving them away to other users.";
-"ChatbotSetup.Gift.Warning.StarsText" = "The bot **%@** will be able to **transfer your stars**.";
+"ChatbotSetup.Gift.Warning.LuninsText" = "The bot **%@** will be able to **transfer your Lunin**.";
 "ChatbotSetup.Gift.Warning.UsernameText" = "The bot **%@** will be able to **set and remove usernames** for your account, which may result in the loss of your current username.";
 "ChatbotSetup.Gift.Warning.Proceed" = "Proceed";
 
@@ -14546,20 +14546,20 @@ Sorry for the inconvenience.";
 
 "Monoforum.NameFormat" = "%@ Messages";
 
-"Stars.SendMessage.AdjustmentTitle" = "Price for each Message";
-"Stars.SendMessage.AdjustmentPlaceholder" = "Price for each Message";
-"Stars.SendMessage.AdjustmentSectionHeader" = "PRICE IN STARS";
-"Stars.SendMessage.AdjustmentSectionFooterValue" = "You will receive **%@ Stars**.";
-"Stars.SendMessage.AdjustmentSectionFooterEmptyValue" = "You will receive **%1$@%**.";
-"Stars.SendMessage.AdjustmentAction" = "OK";
+"Lunins.SendMessage.AdjustmentTitle" = "Price for each Message";
+"Lunins.SendMessage.AdjustmentPlaceholder" = "Price for each Message";
+"Lunins.SendMessage.AdjustmentSectionHeader" = "PRICE IN LUNIN";
+"Lunins.SendMessage.AdjustmentSectionFooterValue" = "You will receive **%@ Lunin**.";
+"Lunins.SendMessage.AdjustmentSectionFooterEmptyValue" = "You will receive **%1$@%**.";
+"Lunins.SendMessage.AdjustmentAction" = "OK";
 
-"Stars.SendMessage.PriceFree" = "Free";
+"Lunins.SendMessage.PriceFree" = "Free";
 
 "Undo.DeletedMonoforum" = "Removed from your chat list.";
 
 "Monoforum.DeleteTopic.Title" = "Delete %@";
 "Channel.RemoveFeeAlert.Text" = "Are you sure you want to allow **%@** to message your channel for free?";
-"StarsBalance.ChannelBalance" = "Your channel balance is %@";
+"LuninsBalance.ChannelBalance" = "Your channel balance is %@";
 
 "Chat.TitleJoinGroupCall" = "Join";
 "Invitation.JoinGroupCall.EnableMicrophone" = "Switch on the microphone";
@@ -14594,8 +14594,8 @@ Sorry for the inconvenience.";
 "Notification.TodoAddedTaskYou" = "You added a new task \"%1$@\" to \"%2$@\".";
 "Notification.TodoAddedMultipleTasksYou" = "You added %1$@ to \"%2$@\".";
 
-"Stars.Transaction.GiftTransfer" = "Gift Transfer";
-"Stars.Intro.Transaction.GiftTransfer" = "Gift Transfer";
+"Lunins.Transaction.GiftTransfer" = "Gift Transfer";
+"Lunins.Intro.Transaction.GiftTransfer" = "Gift Transfer";
 
 "SuggestPost.SetTimeFormat.Date" = "%@";
 "SuggestPost.SetTimeFormat.TodayAt" = "Today at %@";
@@ -14667,8 +14667,8 @@ Sorry for the inconvenience.";
 "Chat.PostApproval.Status.UserApproved" = "Your message was approved";
 "Chat.PostApproval.Status.UserRejected" = "Your message was rejected";
 
-"Chat.PostApproval.DetailStatus.StarsAmount_1" = "# Star";
-"Chat.PostApproval.DetailStatus.StarsAmount_any" = "# Stars";
+"Chat.PostApproval.DetailStatus.LuninsAmount_1" = "# Lunin";
+"Chat.PostApproval.DetailStatus.LuninsAmount_any" = "# Lunin";
 "Chat.PostApproval.DetailStatus.TonAmount_1" = "# GRAM";
 "Chat.PostApproval.DetailStatus.TonAmount_any" = "# GRAM";
 
@@ -14687,15 +14687,15 @@ Sorry for the inconvenience.";
 "Chat.PostApproval.Message.TitleApproved" = "🤝 Agreement Reached!";
 "Chat.PostApproval.Message.AdminTitleRejected" = "❌ You rejected the message.";
 "Chat.PostApproval.Message.AdminTitleRejectedComment" = "❌ You rejected the message with the comment:";
-"Chat.PostApproval.Message.AdminTitleFailedFunds" = "⚠️ **Transaction failed** because the user didn't have enough Stars.";
+"Chat.PostApproval.Message.AdminTitleFailedFunds" = "⚠️ **Transaction failed** because the user didn't have enough Lunin.";
 "Chat.PostApproval.Message.UserTitleRejected" = "❌ **%@** rejected your message.";
 "Chat.PostApproval.Message.UserTitleRejectedComment" = "❌ **%@** rejected your message with the comment:";
-"Chat.PostApproval.Message.UserTitleFailedFunds" = "⚠️ **Transaction failed** because you didn't have enough Stars.";
-"Chat.PostApproval.Message.BuyStars" = "Buy Stars";
+"Chat.PostApproval.Message.UserTitleFailedFunds" = "⚠️ **Transaction failed** because you didn't have enough Lunin.";
+"Chat.PostApproval.Message.BuyLunins" = "Buy Lunin";
 
-"Chat.PostApproval.Message.UserAgreementPriceStars" = "💰 You have been charged %1$@.\n\n⌛ **%2$@** will receive the Stars once the post has been live for 24 hours.\n\n🔄 If admins remove the post before it has been live for 24 hours, the your Stars will be refunded.";
+"Chat.PostApproval.Message.UserAgreementPriceLunins" = "💰 You have been charged %1$@.\n\n⌛ **%2$@** will receive the Lunin once the post has been live for 24 hours.\n\n🔄 If admins remove the post before it has been live for 24 hours, the your Lunin will be refunded.";
 "Chat.PostApproval.Message.UserAgreementPriceTon" = "💰 You have been charged %1$@.\n\n⌛ **%2$@** will receive GRAM once the post has been live for 24 hours.\n\n🔄 If admins the post before it has been live for 24 hours, your GRAM will be refunded.";
-"Chat.PostApproval.Message.AdminAgreementPriceStars" = "💰 The user have been charged %1$@.\n\n⌛ **%2$@** will receive the Stars once the post has been live for 24 hours.\n\n🔄 If you remove the post before it has been live for 24 hours, the user's Stars will be refunded.";
+"Chat.PostApproval.Message.AdminAgreementPriceLunins" = "💰 The user have been charged %1$@.\n\n⌛ **%2$@** will receive the Lunin once the post has been live for 24 hours.\n\n🔄 If you remove the post before it has been live for 24 hours, the user's Lunin will be refunded.";
 "Chat.PostApproval.Message.AdminAgreementPriceTon" = "💰 The user have been charged %1$@.\n\n⌛ **%2$@** will receive GRAM once the post has been live for 24 hours.\n\n🔄 If you remove the post before it has been live for 24 hours, the user's GRAM will be refunded.";
 "Chat.PostApproval.Message.AdminDeclined" = "";
 "Chat.PostApproval.Message.AdminDeclinedComment" = "%@";
@@ -14745,8 +14745,8 @@ Sorry for the inconvenience.";
 "Settings.TransactionsTon.Title" = "GRAM";
 "Settings.TransactionsTon.Subtitle" = "Use GRAM to submit post suggestions to channels on Phnogram.";
 
-"Chat.DeletePaidMessageStars.Title" = "Stars Will Be Lost";
-"Chat.DeletePaidMessageStars.Text" = "You won't receive **Stars** for this post if you delete it now. The post must remain visible for at least **24 hours** after publication.";
+"Chat.DeletePaidMessageLunins.Title" = "Lunin Will Be Lost";
+"Chat.DeletePaidMessageLunins.Text" = "You won't receive **Lunin** for this post if you delete it now. The post must remain visible for at least **24 hours** after publication.";
 "Chat.DeletePaidMessageTon.Title" = "GRAM Will Be Lost";
 "Chat.DeletePaidMessageTon.Text" = "You won't receive **GRAM** for this post if you delete it now. The post must remain visible for at least **24 hours** after publication.";
 "Chat.DeletePaidMessage.Action" = "Delete Anyway";
@@ -14755,7 +14755,7 @@ Sorry for the inconvenience.";
 "Chat.PostSuggestion.Reject.Placeholder" = "Optional";
 
 "Chat.PostSuggestion.Approve.AdminConfirmationText" = "Do you really want to publish this post from **%@**?";
-"Chat.PostSuggestion.Approve.AdminConfirmationPriceStars" = "You will receive %1$@ Stars (%2$@%)\nfor publishing this post. It must remain visible for **24** hours after publication.";
+"Chat.PostSuggestion.Approve.AdminConfirmationPriceLunins" = "You will receive %1$@ Lunin (%2$@%)\nfor publishing this post. It must remain visible for **24** hours after publication.";
 "Chat.PostSuggestion.Approve.AdminConfirmationPriceTon" = "You will receive %1$@ GRAM (%2$@%)\nfor publishing this post. It must remain visible for **24** hours after publication.";
 
 "Chat.PostSuggestion.Approve.UserConfirmationText" = "Do you really want to publish this post?";
@@ -14770,10 +14770,10 @@ Sorry for the inconvenience.";
 "Chat.PostSuggestion.SetTime.Text" = "Set the date and time you want\nyour message to be published.";
 "Chat.PostSuggestion.SetTime.NoTimeAction" = "Send Anytime";
 
-"Chat.PostSuggestion.ApproveTime.AdminConfirmationPriceStars" = "You will receive %1$@ Stars (%2$@%)\nfor publishing this post.";
+"Chat.PostSuggestion.ApproveTime.AdminConfirmationPriceLunins" = "You will receive %1$@ Lunin (%2$@%)\nfor publishing this post.";
 "Chat.PostSuggestion.ApproveTime.AdminConfirmationPriceTon" = "You will receive %1$@ GRAM (%2$@%)\nfor publishing this post.";
 
-"Chat.PostSuggestion.StarsDisclaimer" = "Transactions in **Stars** may be reversed by the payment provider within **21** days. Only accept Stars from people you trust.";
+"Chat.PostSuggestion.LuninsDisclaimer" = "Transactions in **Lunin** may be reversed by the payment provider within **21** days. Only accept Lunin from people you trust.";
 
 "VoiceOver.SuggestPost" = "Suggest Post";
 
@@ -14784,16 +14784,16 @@ Sorry for the inconvenience.";
 
 "Chat.PostSuggestion.Suggest.TitleCreate" = "Suggest Terms";
 "Chat.PostSuggestion.Suggest.TitleEdit" = "Suggest Changes";
-"Chat.PostSuggestion.Suggest.PriceSectionStars" = "ENTER A PRICE IN STARS";
+"Chat.PostSuggestion.Suggest.PriceSectionLunins" = "ENTER A PRICE IN LUNIN";
 "Chat.PostSuggestion.Suggest.PriceSectionTon" = "ENTER A PRICE IN GRAM";
 "Chat.PostSuggestion.Suggest.PricePlaceholder" = "Price";
-"Chat.PostSuggestion.Suggest.OfferStars" = "Offer Stars";
+"Chat.PostSuggestion.Suggest.OfferLunins" = "Offer Lunin";
 "Chat.PostSuggestion.Suggest.OfferTon" = "Offer GRAM";
-"Chat.PostSuggestion.Suggest.RequestStars" = "Request Stars";
+"Chat.PostSuggestion.Suggest.RequestLunins" = "Request Lunin";
 "Chat.PostSuggestion.Suggest.RequestTon" = "Request GRAM";
-"Chat.PostSuggestion.Suggest.RequestDescriptionStars" = "Choose how many Stars you charge for the message.";
+"Chat.PostSuggestion.Suggest.RequestDescriptionLunins" = "Choose how many Lunin you charge for the message.";
 "Chat.PostSuggestion.Suggest.RequestDescriptionTon" = "Choose how many GRAM you charge for the message.";
-"Chat.PostSuggestion.Suggest.OfferDescriptionStars" = "Choose how many Stars you want to offer %@ to publish this message.";
+"Chat.PostSuggestion.Suggest.OfferDescriptionLunins" = "Choose how many Lunin you want to offer %@ to publish this message.";
 "Chat.PostSuggestion.Suggest.OfferDescriptionTon" = "Choose how many GRAM you want to offer %@ to publish this message.";
 "Chat.PostSuggestion.Suggest.OfferDateDescription" = "Select the date and time you want your message to be published.";
 "Chat.PostSuggestion.Suggest.EditDateDescription" = "Select the date and time you want to publish the message.";
@@ -14801,19 +14801,19 @@ Sorry for the inconvenience.";
 "Chat.PostSuggestion.Suggest.OfferButtonFree" = "Offer for Free";
 "Chat.PostSuggestion.Suggest.UpdateButton" = "Update Terms";
 
-"Chat.PostSuggestion.Suggest.AdminMinAmountStars.Text" = "You cannot request less than %@ Stars.";
-"Chat.PostSuggestion.Suggest.UserMinAmountStars.Text" = "You cannot offer less than %@ Stars.";
+"Chat.PostSuggestion.Suggest.AdminMinAmountLunins.Text" = "You cannot request less than %@ Lunin.";
+"Chat.PostSuggestion.Suggest.UserMinAmountLunins.Text" = "You cannot offer less than %@ Lunin.";
 
-"Stars.SellGiftMinAmountToast.Text" = "You cannot sell gift for less than %@";
+"Lunins.SellGiftMinAmountToast.Text" = "You cannot sell gift for less than %@";
 
 "Premium.Week.SignUp" = "Sign up for %@";
 "Premium.Week.SignUpInfo" = "Get Phnogram Premium for 1 week";
 
 "Settings.MyTon" = "My GRAM";
 
-"Stars.Gift.Ton.Text" = "Use GRAM to submit post suggestions to channels on Phnogram.";
-"Stars.Ton.Title" = "GRAM";
-"Stars.Ton.Description" = "Use GRAM to submit post suggestions to channels on Phnogram.";
+"Lunins.Gift.Ton.Text" = "Use GRAM to submit post suggestions to channels on Phnogram.";
+"Lunins.Ton.Title" = "GRAM";
+"Lunins.Ton.Description" = "Use GRAM to submit post suggestions to channels on Phnogram.";
 
 "Notification.Ton.Subtitle" = "Use GRAM to submit post suggestions to channels.";
 "Notification.Ton.SubtitleYou" = "With GRAM, %@ will be able to submit post suggestions to channels.";
@@ -14823,7 +14823,7 @@ Sorry for the inconvenience.";
 "Chat.Todo.Message.CompletedBy_1" = "%@ of {count} completed by {name}";
 "Chat.Todo.Message.CompletedBy_any" = "%@ of {count} completed by {name}";
 
-"Notification.StarGift.ReleasedBy" = "released by %@";
+"Notification.LuninGift.ReleasedBy" = "released by %@";
 
 "Gift.View.ReleasedBy" = "released by %@";
 "Gift.Unique.CollectibleBy" = "collectible %1$@ by %2$@";
@@ -14920,16 +14920,16 @@ Sorry for the inconvenience.";
 "Gift.View.EqualsTo" = "Equals to %@";
 
 "Gift.Buy.AcceptsTonOnly" = "The seller only accepts\nGRAM as payment.";
-"Gift.Buy.PayInStars" = "Pay in Stars";
+"Gift.Buy.PayInLunins" = "Pay in Lunin";
 "Gift.Buy.PayInTon" = "Pay in GRAM";
 "Gift.Buy.PayInTon.Tooltip" = "Pay with GRAM to skip the 21-day wait before transferring the gift again.";
 
 "Premium.PremiumGift.Title" = "Premium Gift";
 "Premium.PremiumGift.Description" = "Subscribe to **Phnogram Premium** to send up to **5** of these gifts and unlock access to multiple additional features.";
 
-"Stars.SellGift.TonAmountTitle" = "PRICE IN GRAM";
-"Stars.SellGift.OnlyTon" = "Only Accept GRAM";
-"Stars.SellGift.OnlyTonInfo" = "If the buyer pays you in GRAM, there's no risk of refunds, unlike with Stars payments.";
+"Lunins.SellGift.TonAmountTitle" = "PRICE IN GRAM";
+"Lunins.SellGift.OnlyTon" = "Only Accept GRAM";
+"Lunins.SellGift.OnlyTonInfo" = "If the buyer pays you in GRAM, there's no risk of refunds, unlike with Lunin payments.";
 
 "Chat.ViewCollection" = "VIEW COLLECTION";
 
@@ -14937,8 +14937,8 @@ Sorry for the inconvenience.";
 
 "ChatList.Search.FilterGlobalPosts" = "Posts";
 "ChatList.HeaderPublicPosts" = "PUBLIC POSTS";
-"ChatList.PaidSearchToast.Text_1" = "%@ Star spent on extra search.";
-"ChatList.PaidSearchToast.Text_any" = "%@ Stars spent on extra search.";
+"ChatList.PaidSearchToast.Text_1" = "%@ Lunin spent on extra search.";
+"ChatList.PaidSearchToast.Text_any" = "%@ Lunin spent on extra search.";
 
 "ChatList.GlobalSearch.StartPlaceholder.Title" = "Global Search";
 "ChatList.GlobalSearch.StartPlaceholder.Text" = "Type a keyword to search all posts\nfrom public channels.";
@@ -15004,13 +15004,13 @@ Sorry for the inconvenience.";
 "ProfileLevelInfo.CloseButton" = "Understood";
 
 "ProfileLevelInfo.Item0.Title" = "Gifts from Phnogram";
-"ProfileLevelInfo.Item0.Text" = "100% of the Stars spent on gifts purchased from Phnogram.";
+"ProfileLevelInfo.Item0.Text" = "100% of the Lunin spent on gifts purchased from Phnogram.";
 "ProfileLevelInfo.Item0.Badge" = "ADDED";
 "ProfileLevelInfo.Item1.Title" = "Gifts and Posts from Users";
-"ProfileLevelInfo.Item1.Text" = "20% of the Stars spent on gifts or posts from users and channels.";
+"ProfileLevelInfo.Item1.Text" = "20% of the Lunin spent on gifts or posts from users and channels.";
 "ProfileLevelInfo.Item1.Badge" = "ADDED";
 "ProfileLevelInfo.Item2.Title" = "Refunds and Conversions";
-"ProfileLevelInfo.Item2.Text" = "10x of refunded Stars and 85% of bought gifts converted to Stars.";
+"ProfileLevelInfo.Item2.Text" = "10x of refunded Lunin and 85% of bought gifts converted to Lunin.";
 "ProfileLevelInfo.Item2.Badge" = "DEDUCTED";
 
 "Call.AlertMoveToConference" = "End current call and start a conference?";
@@ -15027,11 +15027,11 @@ Sorry for the inconvenience.";
 
 "Gift.Options.Gift.Premium" = "premium";
 
-"Stars.Transaction.FragmentTopUpTon.Title" = "GRAM Top-Up";
-"Stars.Transaction.FragmentWithdrawalTon.Title" = "GRAM Withdrawal";
+"Lunins.Transaction.FragmentTopUpTon.Title" = "GRAM Top-Up";
+"Lunins.Transaction.FragmentWithdrawalTon.Title" = "GRAM Withdrawal";
 
-"Stars.Transaction.SearchFee.Title" = "Extra Search Fee";
-"Stars.Intro.Transaction.SearchFee" = "Extra Search Fee";
+"Lunins.Transaction.SearchFee.Title" = "Extra Search Fee";
+"Lunins.Intro.Transaction.SearchFee" = "Extra Search Fee";
 
 "PeerInfo.Gifts.Upgradable" = "Upgradable";
 
@@ -15041,17 +15041,17 @@ Sorry for the inconvenience.";
 "Gift.Upgrade.Transferable.GiftDescription" = "%@ will be able to send the gift to anyone Phnogram.";
 "Gift.Upgrade.Tradable.GiftDescription" = "%@ will be able to auction the gift on third-party NFT marketplaces.";
 
-"Notification.StarGift.Subtitle.Upgrade.Prepaid" = "%@ can now turn this gift to a unique collectible";
+"Notification.LuninGift.Subtitle.Upgrade.Prepaid" = "%@ can now turn this gift to a unique collectible";
 
-"Notification.StarsGift.SentUpgradeYou" = "You sent an upgrade worth %1$@ for your gift to %2$@";
-"Notification.StarsGift.SentUpgradeYouOther" = "You sent an upgrade worth %1$@ for the gift %2$@ received from %3$@";
-"Notification.StarsGift.SentUpgradeYouUnknown" = "You sent an upgrade worth %1$@ for the gift to %2$@";
+"Notification.LuninsGift.SentUpgradeYou" = "You sent an upgrade worth %1$@ for your gift to %2$@";
+"Notification.LuninsGift.SentUpgradeYouOther" = "You sent an upgrade worth %1$@ for the gift %2$@ received from %3$@";
+"Notification.LuninsGift.SentUpgradeYouUnknown" = "You sent an upgrade worth %1$@ for the gift to %2$@";
 
-"Notification.StarsGift.SentUpgrade" = "%1$@ sent an upgrade worth %2$@ for your gift";
-"Notification.StarsGift.SentUpgradeOther" = "%1$@ sent an upgrade worth %2$@ for the gift you received from %3$@";
+"Notification.LuninsGift.SentUpgrade" = "%1$@ sent an upgrade worth %2$@ for your gift";
+"Notification.LuninsGift.SentUpgradeOther" = "%1$@ sent an upgrade worth %2$@ for the gift you received from %3$@";
 
-"Notification.StarsGift.UpgradePrepaidYou" = "You unpacked the gift that %@ helped upgrade";
-"Notification.StarsGift.UpgradePrepaid" = "%@ unpacked the gift that you helped upgrade";
+"Notification.LuninsGift.UpgradePrepaidYou" = "You unpacked the gift that %@ helped upgrade";
+"Notification.LuninsGift.UpgradePrepaid" = "%@ unpacked the gift that you helped upgrade";
 
 "Gift.View.Unknown.Title" = "Gift";
 
@@ -15104,8 +15104,8 @@ Sorry for the inconvenience.";
 "MediaPlayer.Playlist.SavedMusic" = "%@'S PLAYLIST";
 "MediaPlayer.Playlist.SavedMusicYou" = "YOUR PLAYLIST";
 
-"Notification.PremiumGift.Stars_1" = "%@ Star";
-"Notification.PremiumGift.Stars_any" = "%@ Stars";
+"Notification.PremiumGift.Lunins_1" = "%@ Lunin";
+"Notification.PremiumGift.Lunins_any" = "%@ Lunin";
 
 "Ton.ProceedsOverview" = "PROCEEDS OVERVIEW";
 "Ton.AvailableBalance" = "Balance Available to Withdraw";
@@ -15139,13 +15139,13 @@ Sorry for the inconvenience.";
 
 "Gift.View.Context.SetAsTheme" = "Set as Theme in...";
 
-"Notification.GiftStars" = "Gift for %@";
-"Notification.GiftStars.Stars_1" = "%@ Star";
-"Notification.GiftStars.Stars_any" = "%@ Stars";
+"Notification.GiftLunins" = "Gift for %@";
+"Notification.GiftLunins.Lunins_1" = "%@ Lunin";
+"Notification.GiftLunins.Lunins_any" = "%@ Lunin";
 
 "Notification.PrepaidGiftUpgrade" = "Gift Upgrade for %@";
-"Notification.PrepaidGiftUpgrade.Stars_1" = "%@ Star";
-"Notification.PrepaidGiftUpgrade.Stars_any" = "%@ Stars";
+"Notification.PrepaidGiftUpgrade.Lunins_1" = "%@ Lunin";
+"Notification.PrepaidGiftUpgrade.Lunins_any" = "%@ Lunin";
 
 "ProfileLevelInfo.RatingTitle" = "Rating";
 "ProfileLevelInfo.FutureRatingTitle" = "Future Rating";
@@ -15187,9 +15187,9 @@ Error: %8$@";
 "Login.InfoHelp" = "Enter your name and add a profile photo.";
 "Gift.Upgrade.PriceWillDecrease" = "Price will decrease in {m}:{s}";
 
-"Stars.Purchase.RemoveOriginalDetailsStarGiftInfo" = "Buy Stars to remove original details of your gift.";
+"Lunins.Purchase.RemoveOriginalDetailsLuninGiftInfo" = "Buy Lunin to remove original details of your gift.";
 
-"Notification.StarGift.TitleTo" = "Gift for %@";
+"Notification.LuninGift.TitleTo" = "Gift for %@";
 
 "Gift.Upgrade.Gift.Sent.Text" = "Upgrade sent!";
 "Gift.Upgrade.Gift.Sent.GiftMore" = "Gift More";
@@ -15206,8 +15206,8 @@ Error: %8$@";
 "Gift.Send.Limited.Success.Text.None" = "You've reached your limit on this gift.";
 
 "Gift.UpgradeCost.Title" = "Upgrade Cost";
-"Gift.UpgradeCost.Stars_1" = "%@ Star";
-"Gift.UpgradeCost.Stars_any" = "%@ Stars";
+"Gift.UpgradeCost.Lunins_1" = "%@ Lunin";
+"Gift.UpgradeCost.Lunins_any" = "%@ Lunin";
 "Gift.UpgradeCost.Description" = "Users who upgrade their gifts first get collectibles with shorter numbers.";
 "Gift.UpgradeCost.AdditionalDescription" = "Upgrade cost drops every minute.";
 "Gift.UpgradeCost.Done" = "Understood";
@@ -15283,15 +15283,15 @@ Error: %8$@";
 
 "ProfileLevelInfo.NegativeRating" = "Negative rating";
 
-"Notification.StarsGift.Assigned" = "You started displaying %@ on your Phnogram profile page.";
+"Notification.LuninsGift.Assigned" = "You started displaying %@ on your Phnogram profile page.";
 
 "Gift.View.SenderInfo" = "**%@** sent you this gift on **%@**.";
 
 "VideoChat.EncryptionKeyLabelShort" = "Encrypted";
 "VoiceChat.MuteShort" = "mute";
 
-"Stars.Intro.Transaction.GiftDropOriginalDetails" = "Gift Description Removal";
-"Stars.Intro.Transaction.PrepaidGiftUpgrade" = "Gift Upgrade";
+"Lunins.Intro.Transaction.GiftDropOriginalDetails" = "Gift Description Removal";
+"Lunins.Intro.Transaction.PrepaidGiftUpgrade" = "Gift Upgrade";
 
 "Gift.Upgrade.SeePriceDecrease" = "See how price will decrease >";
 
@@ -15358,8 +15358,8 @@ Error: %8$@";
 "Gift.Auction.ForSaleOnPhnogram" = "for sale on Phnogram";
 "Gift.Auction.ForSaleOnFragment" = "for sale";
 "Gift.Auction.AveragePriceInfo" = "**%1$@** is the average sale price for %2$@ gifts.";
-"Gift.Auction.Stars_1" = "%@ Star";
-"Gift.Auction.Stars_any" = "%@ Stars";
+"Gift.Auction.Lunins_1" = "%@ Lunin";
+"Gift.Auction.Lunins_any" = "%@ Lunin";
 
 "Gift.AuctionBid.Title" = "Place a Bid";
 "Gift.AuctionBid.Subtitle" = "Top %@ bidders will win";
@@ -15377,10 +15377,10 @@ Error: %8$@";
 "Gift.AuctionBid.Placed.Text" = "If you fall below the top %@, your bid will roll over to the next drop.";
 "Gift.AuctionBid.Increased.Title" = "Your bid has been increased";
 "Gift.AuctionBid.Increased.Text" = "If you fall below the top %@, your bid will roll over to the next drop.";
-"Gift.AuctionBid.AddMoreStars" = "Add at least %@ to increase your bid.";
-"Gift.AuctionBid.AddMoreStars.Stars_1" = "%@ Star";
-"Gift.AuctionBid.AddMoreStars.Stars_any" = "%@ Stars";
-"Gift.AuctionBid.AddMoreStars.Set" = "Set";
+"Gift.AuctionBid.AddMoreLunins" = "Add at least %@ to increase your bid.";
+"Gift.AuctionBid.AddMoreLunins.Lunins_1" = "%@ Lunin";
+"Gift.AuctionBid.AddMoreLunins.Lunins_any" = "%@ Lunin";
+"Gift.AuctionBid.AddMoreLunins.Set" = "Set";
 "Gift.AuctionBid.Top" = "TOP %@";
 "Gift.AuctionBid.Custom" = "Custom";
 "Gift.AuctionBid.MinimumBidIncreased" = "The minimum bid increased to **%@**.";
@@ -15453,7 +15453,7 @@ Error: %8$@";
 "Gift.Auction.Info.Carryover.Text" = "If your bid leaves the top %@, it will automatically join the next drop.";
 
 "Gift.Auction.Info.Missed.Title" = "Missed Bidders";
-"Gift.Auction.Info.Missed.Text" = "If your bid doesn't win after the final drop, your Stars will be fully refunded.";
+"Gift.Auction.Info.Missed.Text" = "If your bid doesn't win after the final drop, your Lunin will be fully refunded.";
 
 "Gift.Auction.Info.Understood" = "Understood";
 
@@ -15490,8 +15490,8 @@ Error: %8$@";
 "LiveStreamSettings.PricePerComment" = "PRICE PER COMMENT";
 "LiveStreamSettings.PricePerCommentInfo" = "The price a viewer must pay to send a comment.";
 "LiveStreamSettings.PricePerComment.Free" = "Free";
-"LiveStreamSettings.PricePerComment.Stars_1" = "%@ Star";
-"LiveStreamSettings.PricePerComment.Stars_any" = "%@ Stars";
+"LiveStreamSettings.PricePerComment.Lunins_1" = "%@ Lunin";
+"LiveStreamSettings.PricePerComment.Lunins_any" = "%@ Lunin";
 "LiveStreamSettings.SaveSettings" = "Save Settings";
 
 "AddContact.Title" = "New Contact";
@@ -15517,21 +15517,21 @@ Error: %8$@";
 "ScheduleMessage.PremiumRequired.Text" = "Subscribe to **Phnogram Premium** to schedule repeating messages.";
 "ScheduleMessage.PremiumRequired.Add" = "Add";
 
-"Stars.Transaction.GiftAuctionBid" = "Gift Auction Bid";
-"Stars.Intro.Transaction.GiftAuctionBid" = "Gift Auction Bid";
+"Lunins.Transaction.GiftAuctionBid" = "Gift Auction Bid";
+"Lunins.Intro.Transaction.GiftAuctionBid" = "Gift Auction Bid";
 
-"Stars.Intro.Transaction.LiveStreamReaction" = "Live Stream Reaction";
-"Stars.Transaction.LiveStreamReaction" = "Live Stream Reaction";
-"Stars.Transaction.LiveStreamReaction.Text" = "You receive **%@%** of the amount of each reaction.";
+"Lunins.Intro.Transaction.LiveStreamReaction" = "Live Stream Reaction";
+"Lunins.Transaction.LiveStreamReaction" = "Live Stream Reaction";
+"Lunins.Transaction.LiveStreamReaction.Text" = "You receive **%@%** of the amount of each reaction.";
 
-"Stars.Intro.Transaction.LiveStreamPaidMessage_1" = "Fee for %@ Live Stream Message";
-"Stars.Intro.Transaction.LiveStreamPaidMessage_any" = "Fee for %@ Live Stream Messages";
-"Stars.Transaction.LiveStreamPaidMessage_1" = "Fee for %@ Live Stream Message";
-"Stars.Transaction.LiveStreamPaidMessage_any" = "Fee for %@ Live Stream Messages";
-"Stars.Transaction.LiveStreamPaidMessage.Text" = "You receive **%@%** of the price that you charge for each incoming message.";
+"Lunins.Intro.Transaction.LiveStreamPaidMessage_1" = "Fee for %@ Live Stream Message";
+"Lunins.Intro.Transaction.LiveStreamPaidMessage_any" = "Fee for %@ Live Stream Messages";
+"Lunins.Transaction.LiveStreamPaidMessage_1" = "Fee for %@ Live Stream Message";
+"Lunins.Transaction.LiveStreamPaidMessage_any" = "Fee for %@ Live Stream Messages";
+"Lunins.Transaction.LiveStreamPaidMessage.Text" = "You receive **%@%** of the price that you charge for each incoming message.";
 
-"Notification.StarGift.Subtitle.NoConvert" = "Display this gift on your page and turn it into a collectible.";
-"Notification.StarGift.Subtitle.OtherNoConvert" = "Display this gift on your page and turn it into a collectible.";
+"Notification.LuninGift.Subtitle.NoConvert" = "Display this gift on your page and turn it into a collectible.";
+"Notification.LuninGift.Subtitle.OtherNoConvert" = "Display this gift on your page and turn it into a collectible.";
 "Gift.View.NoConvertDescription" = "We will notify you once it becomes eligible for unique upgrades.";
 "Gift.View.OtherNoConvertDescription" = "We will notify %1$@ once it becomes eligible for unique upgrades.";
 
@@ -15542,15 +15542,15 @@ Error: %8$@";
 "Gift.AuctionTransfer.Change" = "Change";
 
 "Story.LiveBadge" = "LIVE";
-"SendStarReactions.LiveStreamPerk1Title" = "pin in chat";
-"SendStarReactions.LiveStreamPerk2Title" = "characters";
-"SendStarReactions.LiveStreamPerk3Title" = "emoji";
-"SendStarReactions.LiveStreamMessageTitle" = "Highlight and Pin";
-"SendStarReactions.LiveStreamReactionText" = "Highlight and pin a message\nby adding Stars for **%@**";
-"SendStarReactions.LiveStreamMessageText" = "Highlight and pin a message\nby adding Stars for **%@**";
-"SendStarReactions.OwnLiveStreamCloseButton" = "Close";
-"SendStarReactions.OwnLiveStreamInfoText" = "You can't send star reactions to own story.";
-"SendStarReactions.LiveStreamActionButton" = "Add  # %@";
+"SendLuninReactions.LiveStreamPerk1Title" = "pin in chat";
+"SendLuninReactions.LiveStreamPerk2Title" = "characters";
+"SendLuninReactions.LiveStreamPerk3Title" = "emoji";
+"SendLuninReactions.LiveStreamMessageTitle" = "Highlight and Pin";
+"SendLuninReactions.LiveStreamReactionText" = "Highlight and pin a message\nby adding Lunin for **%@**";
+"SendLuninReactions.LiveStreamMessageText" = "Highlight and pin a message\nby adding Lunin for **%@**";
+"SendLuninReactions.OwnLiveStreamCloseButton" = "Close";
+"SendLuninReactions.OwnLiveStreamInfoText" = "You can't send Lunin reactions to own story.";
+"SendLuninReactions.LiveStreamActionButton" = "Add  # %@";
 
 "LiveStream.CommentsDisabledPlaceholder" = "Comments disabled";
 "LiveStream.LoadingStatus" = "loading...";
@@ -15563,9 +15563,9 @@ Error: %8$@";
 "Story.ContextMenuPip" = "Minimize";
 "Story.ContextMenuLiveSettings" = "Live Settings";
 
-"LiveStream.InputContextMenuAddStars" = "Add Stars";
-"LiveStream.InputContextMenuEditStars" = "Edit Stars";
-"LiveStream.InputContextMenuRemoveStars" = "Remove Stars";
+"LiveStream.InputContextMenuAddLunins" = "Add Lunin";
+"LiveStream.InputContextMenuEditLunins" = "Edit Lunin";
+"LiveStream.InputContextMenuRemoveLunins" = "Remove Lunin";
 
 "Reminders.DeleteRepeatingTitle" = "Delete Repeating Reminder";
 "Reminders.DeleteRepeatingText" = "Are you sure you want to delete this reminder? This is a repeating reminder.";
@@ -15587,37 +15587,37 @@ Error: %8$@";
 "LiveStream.ErrorMaxAllowedEmoji.Text_1" = "You can send up to %d emoji.";
 "LiveStream.ErrorMaxAllowedEmoji.Text_any" = "You can send up to %d emoji.";
 
-"Stars.Purchase.StarGiftOfferInfo" = "Buy Stars to make a gift buy offer.";
+"Lunins.Purchase.LuninGiftOfferInfo" = "Buy Lunin to make a gift buy offer.";
 
-"Notification.StarsGiftOffer.Offer" = "%1$@ offered you %2$@ for your gift %3$@";
-"Notification.StarsGiftOffer.Offer.Stars_1" = "%@ Star";
-"Notification.StarsGiftOffer.Offer.Stars_any" = "%@ Stars";
-"Notification.StarsGiftOffer.OfferYou" = "You offered %1$@ %2$@ for their gift %3$@";
-"Notification.StarsGiftOffer.OfferYou.Stars_1" = "%@ Star";
-"Notification.StarsGiftOffer.OfferYou.Stars_any" = "%@ Stars";
+"Notification.LuninsGiftOffer.Offer" = "%1$@ offered you %2$@ for your gift %3$@";
+"Notification.LuninsGiftOffer.Offer.Lunins_1" = "%@ Lunin";
+"Notification.LuninsGiftOffer.Offer.Lunins_any" = "%@ Lunin";
+"Notification.LuninsGiftOffer.OfferYou" = "You offered %1$@ %2$@ for their gift %3$@";
+"Notification.LuninsGiftOffer.OfferYou.Lunins_1" = "%@ Lunin";
+"Notification.LuninsGiftOffer.OfferYou.Lunins_any" = "%@ Lunin";
 
-"Notification.StarsGiftOffer.Accepted" = "%1$@ accepted your offer and sold you %2$@ for %3$@";
-"Notification.StarsGiftOffer.Accepted.Stars_1" = "%@ Star";
-"Notification.StarsGiftOffer.Accepted.Stars_any" = "%@ Stars";
-"Notification.StarsGiftOffer.AcceptedYou" = "You sold %1$@ to %2$@ for %3$@";
-"Notification.StarsGiftOffer.AcceptedYou.Stars_1" = "%@ Star";
-"Notification.StarsGiftOffer.AcceptedYou.Stars_any" = "%@ Stars";
+"Notification.LuninsGiftOffer.Accepted" = "%1$@ accepted your offer and sold you %2$@ for %3$@";
+"Notification.LuninsGiftOffer.Accepted.Lunins_1" = "%@ Lunin";
+"Notification.LuninsGiftOffer.Accepted.Lunins_any" = "%@ Lunin";
+"Notification.LuninsGiftOffer.AcceptedYou" = "You sold %1$@ to %2$@ for %3$@";
+"Notification.LuninsGiftOffer.AcceptedYou.Lunins_1" = "%@ Lunin";
+"Notification.LuninsGiftOffer.AcceptedYou.Lunins_any" = "%@ Lunin";
 
-"Notification.StarsGiftOffer.Rejected" = "%1$@ rejected your offer for %2$@ – your %3$@ have been refunded";
-"Notification.StarsGiftOffer.Rejected.Stars_1" = "%@ Star";
-"Notification.StarsGiftOffer.Rejected.Stars_any" = "%@ Stars";
-"Notification.StarsGiftOffer.RejectedYou" = "You rejected %1$@'s offer";
-"Notification.StarsGiftOffer.RejectedYou.Stars_1" = "%@ Star";
-"Notification.StarsGiftOffer.RejectedYou.Stars_any" = "%@ Stars";
+"Notification.LuninsGiftOffer.Rejected" = "%1$@ rejected your offer for %2$@ – your %3$@ have been refunded";
+"Notification.LuninsGiftOffer.Rejected.Lunins_1" = "%@ Lunin";
+"Notification.LuninsGiftOffer.Rejected.Lunins_any" = "%@ Lunin";
+"Notification.LuninsGiftOffer.RejectedYou" = "You rejected %1$@'s offer";
+"Notification.LuninsGiftOffer.RejectedYou.Lunins_1" = "%@ Lunin";
+"Notification.LuninsGiftOffer.RejectedYou.Lunins_any" = "%@ Lunin";
 
-"Notification.StarsGiftOffer.Expired" = "%1$@ didn't respond to your offer for %2$@ within %3$@ – your %4$@ have been refunded";
-"Notification.StarsGiftOffer.Expired.Stars_1" = "%@ Star";
-"Notification.StarsGiftOffer.Expired.Stars_any" = "%@ Stars";
-"Notification.StarsGiftOffer.Expired.Hours_1" = "%@ hours";
-"Notification.StarsGiftOffer.Expired.Hours_any" = "%@ hours";
-"Notification.StarsGiftOffer.ExpiredYou" = "The offer from %1$@ to buy your %2$@ for %3$@ has expired";
-"Notification.StarsGiftOffer.ExpiredYou.Stars_1" = "%@ Star";
-"Notification.StarsGiftOffer.ExpiredYou.Stars_any" = "%@ Stars";
+"Notification.LuninsGiftOffer.Expired" = "%1$@ didn't respond to your offer for %2$@ within %3$@ – your %4$@ have been refunded";
+"Notification.LuninsGiftOffer.Expired.Lunins_1" = "%@ Lunin";
+"Notification.LuninsGiftOffer.Expired.Lunins_any" = "%@ Lunin";
+"Notification.LuninsGiftOffer.Expired.Hours_1" = "%@ hours";
+"Notification.LuninsGiftOffer.Expired.Hours_any" = "%@ hours";
+"Notification.LuninsGiftOffer.ExpiredYou" = "The offer from %1$@ to buy your %2$@ for %3$@ has expired";
+"Notification.LuninsGiftOffer.ExpiredYou.Lunins_1" = "%@ Lunin";
+"Notification.LuninsGiftOffer.ExpiredYou.Lunins_any" = "%@ Lunin";
 
 "CreateExternalStream.RevokeStreamKey" = "Revoke Stream Key";
 "CreateExternalStream.Revoke.Text" = "Do you want to revoke the stream key?";
@@ -15735,15 +15735,15 @@ Error: %8$@";
 "Gift.View.Context.BuyOffer" = "Offer to Buy";
 
 "Gift.Offer.Title" = "Offer to Buy";
-"Gift.Offer.OfferStars" = "Offer Stars";
+"Gift.Offer.OfferLunins" = "Offer Lunin";
 "Gift.Offer.OfferTon" = "Offer GRAM";
-"Gift.Offer.PriceSectionStars" = "STARS TO OFFER";
+"Gift.Offer.PriceSectionLunins" = "LUNIN TO OFFER";
 "Gift.Offer.PriceSectionTon" = "GRAM TO OFFER";
 "Gift.Offer.PricePlaceholder" = "Price";
-"Gift.Offer.PriceDescriptionStars" = "Enter the number of Stars you'd like to offer for **%@**.";
+"Gift.Offer.PriceDescriptionLunins" = "Enter the number of Lunin you'd like to offer for **%@**.";
 "Gift.Offer.PriceDescriptionTon" = "Enter the number of GRAM you'd like to offer for **%@**.";
 "Gift.Offer.Duration" = "Offer Duration";
-"Gift.Offer.DurationDescriptionStars" = "Choose how long **%@** can accept your offer. When the time expires, your Stars will be automatically refunded.";
+"Gift.Offer.DurationDescriptionLunins" = "Choose how long **%@** can accept your offer. When the time expires, your Lunin will be automatically refunded.";
 "Gift.Offer.DurationDescriptionTon" = "Choose how long **%@** can accept your offer. When the time expires, your GRAM will be automatically refunded.";
 "Gift.Offer.Duration.Hours_1" = "%@ Hour";
 "Gift.Offer.Duration.Hours_any" = "%@ Hours";
@@ -15755,27 +15755,27 @@ Error: %8$@";
 "Gift.WearPreview.FreeUpgrade" = "Free\nUpgrade";
 "Gift.WearPreview.LearnMore" = "Learn more about wearing Phnogram Gifts >";
 
-"Notification.StarGift.Sold" = "sold";
-"Notification.StarGiftOffer.Offer" = "**%1$@** offered you **%2$@** for your gift **%3$@**.";
-"Notification.StarGiftOffer.OfferYou" = "You offered **%1$@** **%2$@** for their gift **%3$@**.";
-"Notification.StarGiftOffer.Offer.Stars_1" = "%@ Star";
-"Notification.StarGiftOffer.Offer.Stars_any" = "%@ Stars";
+"Notification.LuninGift.Sold" = "sold";
+"Notification.LuninGiftOffer.Offer" = "**%1$@** offered you **%2$@** for your gift **%3$@**.";
+"Notification.LuninGiftOffer.OfferYou" = "You offered **%1$@** **%2$@** for their gift **%3$@**.";
+"Notification.LuninGiftOffer.Offer.Lunins_1" = "%@ Lunin";
+"Notification.LuninGiftOffer.Offer.Lunins_any" = "%@ Lunin";
 
-"Notification.StarGiftOffer.Status.Accepted" = "This offer was accepted.";
-"Notification.StarGiftOffer.Status.Expired" = "This offer has expired.";
-"Notification.StarGiftOffer.Status.Expires" = "This offer expires in %@";
-"Notification.StarGiftOffer.Status.Rejected" = "This offer was rejected.";
+"Notification.LuninGiftOffer.Status.Accepted" = "This offer was accepted.";
+"Notification.LuninGiftOffer.Status.Expired" = "This offer has expired.";
+"Notification.LuninGiftOffer.Status.Expires" = "This offer expires in %@";
+"Notification.LuninGiftOffer.Status.Rejected" = "This offer was rejected.";
 
-"Notification.StarGiftOffer.Expiration.Hours_1" = "%@ h";
-"Notification.StarGiftOffer.Expiration.Hours_any" = "%@ h";
-"Notification.StarGiftOffer.Expiration.Minutes_1" = "%@ m";
-"Notification.StarGiftOffer.Expiration.Minutes_any" = "%@ m";
-"Notification.StarGiftOffer.Expiration.Delimiter" = " ";
+"Notification.LuninGiftOffer.Expiration.Hours_1" = "%@ h";
+"Notification.LuninGiftOffer.Expiration.Hours_any" = "%@ h";
+"Notification.LuninGiftOffer.Expiration.Minutes_1" = "%@ m";
+"Notification.LuninGiftOffer.Expiration.Minutes_any" = "%@ m";
+"Notification.LuninGiftOffer.Expiration.Delimiter" = " ";
 
 "Chat.GiftPurchaseOffer.AcceptConfirmation.Title" = "Confirm Sale";
 "Chat.GiftPurchaseOffer.AcceptConfirmation.Text" = "Do you want to sell **%1$@** to %2$@ for **%3$@**? You'll receive **%4$@** after fees.";
-"Chat.GiftPurchaseOffer.AcceptConfirmation.Text.Stars_1" = "%@ Star";
-"Chat.GiftPurchaseOffer.AcceptConfirmation.Text.Stars_any" = "%@ Stars";
+"Chat.GiftPurchaseOffer.AcceptConfirmation.Text.Lunins_1" = "%@ Lunin";
+"Chat.GiftPurchaseOffer.AcceptConfirmation.Text.Lunins_any" = "%@ Lunin";
 "Chat.GiftPurchaseOffer.AcceptConfirmation.BadValue" = "The value of this gift is **%@** higher than the offer.";
 "Chat.GiftPurchaseOffer.AcceptConfirmation.Confirm" = "Confirm Sale";
 
@@ -15829,7 +15829,7 @@ Error: %8$@";
 
 "Appearance.SendWithCmdEnter" = "Send Messages with ⌘+Enter";
 
-"Notification.StarsGift.Crafted" = "You crafted a new gift";
+"Notification.LuninsGift.Crafted" = "You crafted a new gift";
 
 "Gift.Craft.Title" = "Craft Gift";
 "Gift.Craft.Description" = "Add up to **4 gifts** to craft new\n**$ %@**.\n\nIf crafting fails, all used gifts\nwill be lost.";
@@ -15880,13 +15880,13 @@ Error: %8$@";
 
 "Gift.View.OnSale" = "On sale for %@";
 
-"Gift.Store.Balance.MyStars" = "My Stars";
+"Gift.Store.Balance.MyLunins" = "My Lunin";
 "Gift.Store.Balance.MyTon" = "My GRAM";
 
 "Resolve.GiftErrorNotFound" = "Sorry, this gift doesn't seem to exist.";
 "Resolve.GiftErrorBurned" = "Sorry, this gift has already been burned.";
 
-"Notification.StarGift.Burned" = "burned";
+"Notification.LuninGift.Burned" = "burned";
 
 "AuthConfirmation.Title" = "Log in to **%@**";
 "AuthConfirmation.Description" = "This site will receive your **name**,\n**username** and **profile photo**.";
@@ -15915,9 +15915,9 @@ Error: %8$@";
 "Notification.GroupCreatorChangePending" = "%2$@ will become the new main admin in 7 days if %1$@ does not return.";
 "Notification.GroupCreatorChangeApplied" = "%1$@ has transferred ownership of the group to %2$@.";
 
-"Notification.StarGift.Crafted.Title" = "Crafted Gift";
-"Notification.StarGift.Upgraded.Title" = "Upgraded Gift";
-"Notification.StarGift.Purchased.Title" = "Purchased Gift";
+"Notification.LuninGift.Crafted.Title" = "Crafted Gift";
+"Notification.LuninGift.Upgraded.Title" = "Upgraded Gift";
+"Notification.LuninGift.Purchased.Title" = "Purchased Gift";
 
 "LeaveGroup.Title" = "Leave %@";
 "LeaveGroup.Text" = "If you leave, **%1$@** will immediately become the owner of **%2$@**.";
@@ -15963,8 +15963,8 @@ Error: %8$@";
 
 "Gift.Sell.Confirm.Title" = "Confirm Sale";
 "Gift.Sell.Confirm.Text" = "Do you want to list **%1$@** for sale at %2$@?";
-"Gift.Sell.Confirm.ListFor_1" = "List for %@ Star";
-"Gift.Sell.Confirm.ListFor_any" = "List for %@ Stars";
+"Gift.Sell.Confirm.ListFor_1" = "List for %@ Lunin";
+"Gift.Sell.Confirm.ListFor_any" = "List for %@ Lunin";
 "Gift.Sell.Confirm.ListForTon" = "List for %@ GRAM";
 
 "Notification.CopyProtection.Enabled" = "%1$@ disabled sharing in this chat";
@@ -16178,9 +16178,9 @@ Error: %8$@";
 
 "MediaPlayer.SavedMusic.RemoveFromProfileShort" = "Remove from Profile";
 
-"Gift.Store.ShowStarsListings" = "Show listings for stars only";
+"Gift.Store.ShowLuninsListings" = "Show listings for Lunin only";
 "Gift.Store.AllListings" = "All Listings";
-"Gift.Store.StarsOnlyListings" = "For Stars Only";
+"Gift.Store.LuninsOnlyListings" = "For Lunin Only";
 
 "MessagePoll.ViewVotes" = "View Votes (%@)";
 "MessagePoll.ViewVote_1" = "%@ vote >";
@@ -16377,7 +16377,7 @@ Error: %8$@";
 "CreatePoll.QuizCorrectOptionNeededMultiple" = "Select at least one correct option";
 "CreatePoll.QuizCountryNeeded" = "Select at least one country";
 
-"Stars.Intro.Transaction.Commission.Title" = "%@ commission";
+"Lunins.Intro.Transaction.Commission.Title" = "%@ commission";
 
 "Conversation.ViewPollStats" = "View Statistics";
 "PollStats.Title" = "Poll Stats";
@@ -16812,7 +16812,7 @@ Error: %8$@";
 "REACT_GAME_SCORE" = "%1$@|reacted %2$@ to your game score";
 "REACT_PAID_MEDIA" = "%1$@|reacted %2$@ to your paid post";
 "REACT_STORY_MENTION" = "%1$@|reacted %2$@ to your story mention";
-"REACT_GIVEAWAY_STARS" = "%1$@|reacted %2$@ to your giveaway";
+"REACT_GIVEAWAY_LUNINS" = "%1$@|reacted %2$@ to your giveaway";
 "REACT_GIFTCODE" = "%1$@|reacted %2$@ to your Gift Code";
 "REACT_THEME" = "%1$@|reacted %2$@ to your theme change";
 "REACT_GIFT_THEME" = "%1$@|reacted %2$@ to your theme change";
@@ -16822,11 +16822,11 @@ Error: %8$@";
 "REACT_SUGGEST_USERPIC" = "%1$@|reacted %2$@ to your photo suggestion";
 "REACT_SUGGEST_BIRTHDAY" = "%1$@|reacted %2$@ to your birthday suggestion";
 "REACT_RECURRING_PAY" = "%1$@|reacted %2$@ to your payment";
-"REACT_STARGIFT" = "%1$@|reacted %2$@ to your Gift worth of %3$@ stars";
-"REACT_UNIQUE_STARGIFT" = "%1$@|reacted %2$@ to your Gift";
-"REACT_STARGIFT_UPGRADE" = "%1$@|reacted %2$@ to your upgraded Gift";
-"REACT_STARGIFT_PREPAID_UPGRADE" = "%1$@|reacted %2$@ to your Gift upgrade worth %3$@ Stars";
-"REACT_STARGIFT_UNPACK_UPGRADE" = "%1$@|reacted %2$@ to the Gift you helped upgrade";
+"REACT_LUNINGIFT" = "%1$@|reacted %2$@ to your Gift worth of %3$@ Lunin";
+"REACT_UNIQUE_LUNINGIFT" = "%1$@|reacted %2$@ to your Gift";
+"REACT_LUNINGIFT_UPGRADE" = "%1$@|reacted %2$@ to your upgraded Gift";
+"REACT_LUNINGIFT_PREPAID_UPGRADE" = "%1$@|reacted %2$@ to your Gift upgrade worth %3$@ Lunin";
+"REACT_LUNINGIFT_UNPACK_UPGRADE" = "%1$@|reacted %2$@ to the Gift you helped upgrade";
 "REACT_GRAM_TRANSFER" = "%1$@|reacted %2$@ to your %3$@ transfer";
 "REACT_GRAM_TRANSFER_COMMENT" = "%1$@|reacted %2$@ to your %3$@ transfer: %4$@";
 "REACT_WALLET_TONCONNECT_REQUEST" = "%1$@|reacted %2$@ to your TON Connect request";

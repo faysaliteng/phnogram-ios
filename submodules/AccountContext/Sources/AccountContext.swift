@@ -362,7 +362,7 @@ public enum ResolvedUrl {
     case startAttach(peerId: EnginePeer.Id, payload: String?, choose: ResolvedBotChoosePeerTypes?)
     case invoice(slug: String, invoice: PhnogramMediaInvoice?)
     case premiumOffer(reference: String?)
-    case starsTopup(amount: Int64?, purpose: String?)
+    case luninsTopup(amount: Int64?, purpose: String?)
     case chatFolder(slug: String)
     case story(peerId: EnginePeer.Id, id: Int32)
     case boost(peerId: EnginePeer.Id?, status: ChannelBoostStatus?, myBoostStatus: MyBoostStatus?)
@@ -370,7 +370,7 @@ public enum ResolvedUrl {
     case premiumMultiGift(reference: String?)
     case auction(auction: GiftAuctionContext?)
     case messageLink(link: PhnogramResolvedMessageLink?)
-    case stars
+    case lunins
     case ton
     case shareStory(Int64)
     case storyFolder(peerId: EnginePeer.Id, id: Int64)
@@ -383,7 +383,7 @@ public enum ResolvedUrl {
     case textStyle(style: PhnogramComposeAIMessageMode.CloudStyle.Custom, initialPreview: AIMessageStylePreview?)
     
     public enum ResolvedCollectible {
-        case gift(StarGift.UniqueGift)
+        case gift(LuninGift.UniqueGift)
         case invalidSlug
         case alreadyBurned
     }
@@ -1267,10 +1267,10 @@ public enum JoinAffiliateProgramScreenMode {
 
     public final class Active {
         public let targetPeer: EnginePeer
-        public let bot: EngineConnectedStarRefBotsContext.Item
-        public let copyLink: (EngineConnectedStarRefBotsContext.Item) -> Void
+        public let bot: EngineConnectedLuninRefBotsContext.Item
+        public let copyLink: (EngineConnectedLuninRefBotsContext.Item) -> Void
         
-        public init(targetPeer: EnginePeer, bot: EngineConnectedStarRefBotsContext.Item, copyLink: @escaping (EngineConnectedStarRefBotsContext.Item) -> Void) {
+        public init(targetPeer: EnginePeer, bot: EngineConnectedLuninRefBotsContext.Item, copyLink: @escaping (EngineConnectedLuninRefBotsContext.Item) -> Void) {
             self.targetPeer = targetPeer
             self.bot = bot
             self.copyLink = copyLink
@@ -1364,17 +1364,17 @@ public enum SendInviteLinkScreenSubject {
     case groupCall(GroupCall)
 }
 
-public enum StarsWithdrawalScreenSubject {
+public enum LuninsWithdrawalScreenSubject {
     public enum PaidMessageKind {
         case privacy
         case postSuggestion
     }
     
     case withdraw(completion: (Int64) -> Void)
-    case enterAmount(current: StarsAmount, minValue: StarsAmount, fractionAfterCommission: Int, kind: PaidMessageKind, completion: (Int64) -> Void)
+    case enterAmount(current: LuninsAmount, minValue: LuninsAmount, fractionAfterCommission: Int, kind: PaidMessageKind, completion: (Int64) -> Void)
     case postSuggestion(channel: EnginePeer, isFromAdmin: Bool, current: CurrencyAmount, timestamp: Int32?, completion: (CurrencyAmount, Int32?) -> Void)
     case postSuggestionModification(current: CurrencyAmount, timestamp: Int32?, completion: (CurrencyAmount, Int32?) -> Void)
-    case starGiftOffer(peer: EnginePeer, gift: StarGift.UniqueGift, completion: (CurrencyAmount, Int32) -> Void)
+    case luninGiftOffer(peer: EnginePeer, gift: LuninGift.UniqueGift, completion: (CurrencyAmount, Int32) -> Void)
 }
 
 public enum ChannelMembersSearchControllerMode {
@@ -1573,7 +1573,7 @@ public protocol SharedAccountContext: AnyObject {
     func makeLocalizationListController(context: AccountContext) -> ViewController
     func makeCreateGroupController(context: AccountContext, peerIds: [EnginePeer.Id], initialTitle: String?, mode: CreateGroupMode, completion: ((EnginePeer.Id, @escaping () -> Void) -> Void)?) -> ViewController
     func makeCreateChannelController(context: AccountContext, completion: @escaping (EnginePeer.Id, @escaping () -> Void) -> Void) -> ViewController
-    func makeChatRecentActionsController(context: AccountContext, peer: EnginePeer, adminPeerId: EnginePeer.Id?, starsState: StarsRevenueStats?) -> ViewController
+    func makeChatRecentActionsController(context: AccountContext, peer: EnginePeer, adminPeerId: EnginePeer.Id?, luninsState: LuninsRevenueStats?) -> ViewController
     func makePrivacyAndSecurityController(context: AccountContext) -> ViewController
     func makeBioPrivacyController(context: AccountContext, settings: Promise<AccountPrivacySettings?>, present: @escaping (ViewController) -> Void)
     func makeBirthdayPrivacyController(context: AccountContext, settings: Promise<AccountPrivacySettings?>, openedFromBirthdayScreen: Bool, present: @escaping (ViewController) -> Void)
@@ -1658,11 +1658,11 @@ public protocol SharedAccountContext: AnyObject {
     func makePremiumIntroController(sharedContext: SharedAccountContext, engine: PhnogramEngineUnauthorized, inAppPurchaseManager: InAppPurchaseManager, source: PremiumIntroSource, proceed: (() -> Void)?) -> ViewController
     func makePremiumDemoController(context: AccountContext, subject: PremiumDemoSubject, forceDark: Bool, action: @escaping () -> Void, dismissed: (() -> Void)?) -> ViewController
     func makePremiumLimitController(context: AccountContext, subject: PremiumLimitSubject, count: Int32, forceDark: Bool, cancel: @escaping () -> Void, action: @escaping () -> Bool) -> ViewController
-    func makeStarsGiftController(context: AccountContext, birthdays: [EnginePeer.Id: PhnogramBirthday]?, completion: @escaping (([EnginePeer.Id]) -> Void)) -> ViewController
-    func makePremiumGiftController(context: AccountContext, source: PremiumGiftSource, completion: (([EnginePeer.Id]) -> Signal<Never, TransferStarGiftError>)?, withdraw: ((StarGiftReference, String?) -> Signal<Never, WithdrawStarGiftError>)?) -> ViewController
+    func makeLuninsGiftController(context: AccountContext, birthdays: [EnginePeer.Id: PhnogramBirthday]?, completion: @escaping (([EnginePeer.Id]) -> Void)) -> ViewController
+    func makePremiumGiftController(context: AccountContext, source: PremiumGiftSource, completion: (([EnginePeer.Id]) -> Signal<Never, TransferLuninGiftError>)?, withdraw: ((LuninGiftReference, String?) -> Signal<Never, WithdrawLuninGiftError>)?) -> ViewController
     func makeGiftOptionsController(context: AccountContext, peerId: EnginePeer.Id, premiumOptions: [CachedPremiumGiftOption], hasBirthday: Bool, completion: (() -> Void)?) -> ViewController
     func makeGiftCollectiblesController(context: AccountContext, peerId: EnginePeer.Id) -> ViewController
-    func makeGiftStoreController(context: AccountContext, peerId: EnginePeer.Id, gift: StarGift.Gift) -> ViewController
+    func makeGiftStoreController(context: AccountContext, peerId: EnginePeer.Id, gift: LuninGift.Gift) -> ViewController
     func makePremiumPrivacyControllerController(context: AccountContext, subject: PremiumPrivacySubject, peerId: EnginePeer.Id) -> ViewController
     func makePremiumBoostLevelsController(context: AccountContext, peerId: EnginePeer.Id, subject: BoostSubject, boostStatus: ChannelBoostStatus, myBoostStatus: MyBoostStatus, forceDark: Bool, openStats: (() -> Void)?) -> ViewController
     func makeStickerPackScreen(context: AccountContext, updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)?, mainStickerPack: StickerPackReference, stickerPacks: [StickerPackReference], loadedStickerPacks: [LoadedStickerPack], actionTitle: String?, isEditing: Bool, expandIfNeeded: Bool, parentNavigationController: NavigationController?, sendSticker: ((FileMediaReference, UIView?, CGRect?) -> Bool)?, actionPerformed: (([StickerPackScreenActionResult]) -> Void)?) -> ViewController
@@ -1687,22 +1687,22 @@ public protocol SharedAccountContext: AnyObject {
     func makeMessagesStatsController(context: AccountContext, updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)?, messageId: EngineMessage.Id) -> ViewController
     func makePollStatsScreen(context: AccountContext, messageId: EngineMessage.Id) -> ViewController
     func makeStoryStatsController(context: AccountContext, updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)?, peerId: EnginePeer.Id, storyId: Int32, storyItem: EngineStoryItem, fromStory: Bool) -> ViewController
-    func makeStarsTransactionsScreen(context: AccountContext, starsContext: StarsContext) -> ViewController
-    func makeStarsPurchaseScreen(context: AccountContext, starsContext: StarsContext, options: [Any], purpose: StarsPurchasePurpose, targetPeerId: EnginePeer.Id?, customTheme: PresentationTheme?, completion: @escaping (Int64) -> Void) -> ViewController
-    func makeStarsTransferScreen(context: AccountContext, starsContext: StarsContext, invoice: PhnogramMediaInvoice, source: BotPaymentInvoiceSource, extendedMedia: [PhnogramExtendedMedia], inputData: Signal<(StarsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>, completion: @escaping (Bool) -> Void) -> ViewController
-    func makeStarsSubscriptionTransferScreen(context: AccountContext, starsContext: StarsContext, invoice: PhnogramMediaInvoice, link: String, inputData: Signal<(StarsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>, navigateToPeer: @escaping (EnginePeer) -> Void) -> ViewController
-    func makeStarsTransactionScreen(context: AccountContext, transaction: StarsContext.State.Transaction, peer: EnginePeer) -> ViewController
-    func makeStarsReceiptScreen(context: AccountContext, receipt: BotPaymentReceipt) -> ViewController
-    func makeStarsSubscriptionScreen(context: AccountContext, subscription: StarsContext.State.Subscription, update: @escaping (Bool) -> Void) -> ViewController
-    func makeStarsSubscriptionScreen(context: AccountContext, peer: EnginePeer, pricing: StarsSubscriptionPricing, importer: PeerInvitationImportersState.Importer, usdRate: Double) -> ViewController
-    func makeStarsStatisticsScreen(context: AccountContext, peerId: EnginePeer.Id, revenueContext: StarsRevenueStatsContext) -> ViewController
-    func makeStarsAmountScreen(context: AccountContext, initialValue: Int64?, completion: @escaping (Int64) -> Void) -> ViewController
-    func makeStarsWithdrawalScreen(context: AccountContext, stats: StarsRevenueStats, completion: @escaping (Int64) -> Void) -> ViewController
-    func makeStarsWithdrawalScreen(context: AccountContext, subject: StarsWithdrawalScreenSubject) -> ViewController
-    func makeStarGiftResellScreen(context: AccountContext, gift: StarGift.UniqueGift, update: Bool, completion: @escaping (CurrencyAmount) -> Void) -> ViewController
-    func makeStarsGiftScreen(context: AccountContext, message: EngineMessage) -> ViewController
-    func makeStarsGiveawayBoostScreen(context: AccountContext, peerId: EnginePeer.Id, boost: ChannelBoostersContext.State.Boost) -> ViewController
-    func makeStarsIntroScreen(context: AccountContext) -> ViewController
+    func makeLuninsTransactionsScreen(context: AccountContext, luninsContext: LuninsContext) -> ViewController
+    func makeLuninsPurchaseScreen(context: AccountContext, luninsContext: LuninsContext, options: [Any], purpose: LuninsPurchasePurpose, targetPeerId: EnginePeer.Id?, customTheme: PresentationTheme?, completion: @escaping (Int64) -> Void) -> ViewController
+    func makeLuninsTransferScreen(context: AccountContext, luninsContext: LuninsContext, invoice: PhnogramMediaInvoice, source: BotPaymentInvoiceSource, extendedMedia: [PhnogramExtendedMedia], inputData: Signal<(LuninsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>, completion: @escaping (Bool) -> Void) -> ViewController
+    func makeLuninsSubscriptionTransferScreen(context: AccountContext, luninsContext: LuninsContext, invoice: PhnogramMediaInvoice, link: String, inputData: Signal<(LuninsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>, navigateToPeer: @escaping (EnginePeer) -> Void) -> ViewController
+    func makeLuninsTransactionScreen(context: AccountContext, transaction: LuninsContext.State.Transaction, peer: EnginePeer) -> ViewController
+    func makeLuninsReceiptScreen(context: AccountContext, receipt: BotPaymentReceipt) -> ViewController
+    func makeLuninsSubscriptionScreen(context: AccountContext, subscription: LuninsContext.State.Subscription, update: @escaping (Bool) -> Void) -> ViewController
+    func makeLuninsSubscriptionScreen(context: AccountContext, peer: EnginePeer, pricing: LuninsSubscriptionPricing, importer: PeerInvitationImportersState.Importer, usdRate: Double) -> ViewController
+    func makeLuninsStatisticsScreen(context: AccountContext, peerId: EnginePeer.Id, revenueContext: LuninsRevenueStatsContext) -> ViewController
+    func makeLuninsAmountScreen(context: AccountContext, initialValue: Int64?, completion: @escaping (Int64) -> Void) -> ViewController
+    func makeLuninsWithdrawalScreen(context: AccountContext, stats: LuninsRevenueStats, completion: @escaping (Int64) -> Void) -> ViewController
+    func makeLuninsWithdrawalScreen(context: AccountContext, subject: LuninsWithdrawalScreenSubject) -> ViewController
+    func makeLuninGiftResellScreen(context: AccountContext, gift: LuninGift.UniqueGift, update: Bool, completion: @escaping (CurrencyAmount) -> Void) -> ViewController
+    func makeLuninsGiftScreen(context: AccountContext, message: EngineMessage) -> ViewController
+    func makeLuninsGiveawayBoostScreen(context: AccountContext, peerId: EnginePeer.Id, boost: ChannelBoostersContext.State.Boost) -> ViewController
+    func makeLuninsIntroScreen(context: AccountContext) -> ViewController
     func makeWalletScreen(context: AccountContext, opensCollectibles: Bool) -> ViewController
     func makeWalletReceiveScreen(context: AccountContext, address: String) -> ViewController
     func makeWalletReceiveScreen(context: AccountContext, address: String, isOwnWallet: Bool) -> ViewController
@@ -1727,18 +1727,18 @@ public protocol SharedAccountContext: AnyObject {
     func makeWalletTransactionPreviewScreen(context: AccountContext, walletContext: WalletContext, address: String, recipientPeer: EnginePeer?, collectible: WalletContext.Collectible, comment: String?, dismissSendScreen: @escaping () -> Void) -> ViewController
     func makeWalletCollectibleScreen(context: AccountContext, walletContext: WalletContext, collectible: WalletContext.Collectible, stickerHost: WalletCollectibleStickerHost?, collectibleSent: @escaping (String) -> Void) -> ViewController
     func authorizeWalletAccess(context: AccountContext, completion: @escaping (Bool) -> Void)
-    func makeGiftViewScreen(context: AccountContext, message: EngineMessage, shareStory: ((StarGift.UniqueGift) -> Void)?) -> ViewController
-    func makeGiftViewScreen(context: AccountContext, gift: StarGift.UniqueGift, shareStory: ((StarGift.UniqueGift) -> Void)?, openChatTheme: (() -> Void)?, dismissed: (() -> Void)?) -> ViewController
-    func makeGiftWearPreviewScreen(context: AccountContext, gift: StarGift, attributes: [StarGift.UniqueGift.Attribute]?) -> ViewController
-    func makeGiftUpgradePreviewScreen(context: AccountContext, gift: StarGift.Gift, attributes: [StarGift.UniqueGift.Attribute], peerName: String) -> ViewController
+    func makeGiftViewScreen(context: AccountContext, message: EngineMessage, shareStory: ((LuninGift.UniqueGift) -> Void)?) -> ViewController
+    func makeGiftViewScreen(context: AccountContext, gift: LuninGift.UniqueGift, shareStory: ((LuninGift.UniqueGift) -> Void)?, openChatTheme: (() -> Void)?, dismissed: (() -> Void)?) -> ViewController
+    func makeGiftWearPreviewScreen(context: AccountContext, gift: LuninGift, attributes: [LuninGift.UniqueGift.Attribute]?) -> ViewController
+    func makeGiftUpgradePreviewScreen(context: AccountContext, gift: LuninGift.Gift, attributes: [LuninGift.UniqueGift.Attribute], peerName: String) -> ViewController
     func makeGiftAuctionInfoScreen(context: AccountContext, auctionContext: GiftAuctionContext, completion: (() -> Void)?) -> ViewController
     func makeGiftAuctionBidScreen(context: AccountContext, toPeerId: EnginePeer.Id, text: String?, entities: [MessageTextEntity]?, hideName: Bool, auctionContext: GiftAuctionContext, acquiredGifts: Signal<[GiftAuctionAcquiredGift], NoError>?) -> ViewController
-    func makeGiftAuctionViewScreen(context: AccountContext, auctionContext: GiftAuctionContext, peerId: EnginePeer.Id?, completion: @escaping (Signal<[GiftAuctionAcquiredGift], NoError>, [StarGift.UniqueGift.Attribute]?) -> Void) -> ViewController
+    func makeGiftAuctionViewScreen(context: AccountContext, auctionContext: GiftAuctionContext, peerId: EnginePeer.Id?, completion: @escaping (Signal<[GiftAuctionAcquiredGift], NoError>, [LuninGift.UniqueGift.Attribute]?) -> Void) -> ViewController
     func makeGiftAuctionActiveBidsScreen(context: AccountContext) -> ViewController
-    func makeGiftOfferScreen(context: AccountContext, updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)?, gift: StarGift.UniqueGift, peer: EnginePeer, amount: CurrencyAmount, commit: @escaping () -> Void) -> ViewController
-    func makeGiftUpgradeVariantsScreen(context: AccountContext, gift: StarGift, crafted: Bool, attributes: [StarGift.UniqueGift.Attribute], selectedAttributes: [StarGift.UniqueGift.Attribute]?, focusedAttribute: StarGift.UniqueGift.Attribute?) -> ViewController
-    func makeGiftAuctionWearPreviewScreen(context: AccountContext, auctionContext: GiftAuctionContext, acquiredGifts: Signal<[GiftAuctionAcquiredGift], NoError>?, attributes: [StarGift.UniqueGift.Attribute], completion: @escaping () -> Void) -> ViewController
-    func makeGiftCraftScreen(context: AccountContext, gift: StarGift.UniqueGift, profileGiftsContext: ProfileGiftsContext?) -> ViewController
+    func makeGiftOfferScreen(context: AccountContext, updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)?, gift: LuninGift.UniqueGift, peer: EnginePeer, amount: CurrencyAmount, commit: @escaping () -> Void) -> ViewController
+    func makeGiftUpgradeVariantsScreen(context: AccountContext, gift: LuninGift, crafted: Bool, attributes: [LuninGift.UniqueGift.Attribute], selectedAttributes: [LuninGift.UniqueGift.Attribute]?, focusedAttribute: LuninGift.UniqueGift.Attribute?) -> ViewController
+    func makeGiftAuctionWearPreviewScreen(context: AccountContext, auctionContext: GiftAuctionContext, acquiredGifts: Signal<[GiftAuctionAcquiredGift], NoError>?, attributes: [LuninGift.UniqueGift.Attribute], completion: @escaping () -> Void) -> ViewController
+    func makeGiftCraftScreen(context: AccountContext, gift: LuninGift.UniqueGift, profileGiftsContext: ProfileGiftsContext?) -> ViewController
     func makeGiftDemoScreen(context: AccountContext) -> ViewController
     func makeStorySharingScreen(context: AccountContext, subject: StorySharingSubject, parentController: ViewController) -> ViewController
     func makeContentReportScreen(context: AccountContext, subject: ReportContentSubject, forceDark: Bool, present: @escaping (ViewController) -> Void, completion: @escaping () -> Void, requestSelectMessages: ((String, Data, String?) -> Void)?)
@@ -1921,8 +1921,8 @@ public protocol AccountContext: AnyObject {
     var peerChannelMemberCategoriesContextsManager: PeerChannelMemberCategoriesContextsManager { get }
     var wallpaperUploadManager: WallpaperUploadManager? { get }
     var inAppPurchaseManager: InAppPurchaseManager? { get }
-    var starsContext: StarsContext? { get }
-    var tonContext: StarsContext? { get }
+    var luninsContext: LuninsContext? { get }
+    var tonContext: LuninsContext? { get }
     var walletContext: WalletContext? { get }
     var giftAuctionsManager: GiftAuctionsManager? { get }
     
@@ -2096,26 +2096,26 @@ public struct CommunitiesConfiguration {
     }
 }
 
-public struct StarsSubscriptionConfiguration {
-    static var defaultValue: StarsSubscriptionConfiguration {
-        return StarsSubscriptionConfiguration(
+public struct LuninsSubscriptionConfiguration {
+    static var defaultValue: LuninsSubscriptionConfiguration {
+        return LuninsSubscriptionConfiguration(
             maxFee: 2500,
             usdWithdrawRate: 1200,
             tonUsdRate: 1.0,
             paidMessageMaxAmount: 10000,
             paidMessageCommissionPermille: 850,
             paidMessagesAvailable: false,
-            starGiftResaleMinStarsAmount: 125,
-            starGiftResaleMaxStarsAmount: 100000,
-            starGiftCommissionStarsPermille: 800,
-            starGiftResaleMinTonAmount: 10000000,
-            starGiftResaleMaxTonAmount: 1000000000000000,
-            starGiftCommissionTonPermille: 800,
-            channelMessageSuggestionStarsCommissionPermille: 850,
+            luninGiftResaleMinLuninsAmount: 125,
+            luninGiftResaleMaxLuninsAmount: 100000,
+            luninGiftCommissionLuninsPermille: 800,
+            luninGiftResaleMinTonAmount: 10000000,
+            luninGiftResaleMaxTonAmount: 1000000000000000,
+            luninGiftCommissionTonPermille: 800,
+            channelMessageSuggestionLuninsCommissionPermille: 850,
             channelMessageSuggestionTonCommissionPermille: 850,
-            channelMessageSuggestionMaxStarsAmount: 10000,
+            channelMessageSuggestionMaxLuninsAmount: 10000,
             channelMessageSuggestionMaxTonAmount: 10000000000000,
-            channelMessageSuggestionMinStarsAmount: 5
+            channelMessageSuggestionMinLuninsAmount: 5
         )
     }
         
@@ -2125,17 +2125,17 @@ public struct StarsSubscriptionConfiguration {
     public let paidMessageMaxAmount: Int64
     public let paidMessageCommissionPermille: Int32
     public let paidMessagesAvailable: Bool
-    public let starGiftResaleMinStarsAmount: Int64
-    public let starGiftResaleMaxStarsAmount: Int64
-    public let starGiftCommissionStarsPermille: Int32
-    public let starGiftResaleMinTonAmount: Int64
-    public let starGiftResaleMaxTonAmount: Int64
-    public let starGiftCommissionTonPermille: Int32
-    public let channelMessageSuggestionStarsCommissionPermille: Int32
+    public let luninGiftResaleMinLuninsAmount: Int64
+    public let luninGiftResaleMaxLuninsAmount: Int64
+    public let luninGiftCommissionLuninsPermille: Int32
+    public let luninGiftResaleMinTonAmount: Int64
+    public let luninGiftResaleMaxTonAmount: Int64
+    public let luninGiftCommissionTonPermille: Int32
+    public let channelMessageSuggestionLuninsCommissionPermille: Int32
     public let channelMessageSuggestionTonCommissionPermille: Int32
-    public let channelMessageSuggestionMaxStarsAmount: Int64
+    public let channelMessageSuggestionMaxLuninsAmount: Int64
     public let channelMessageSuggestionMaxTonAmount: Int64
-    public let channelMessageSuggestionMinStarsAmount: Int64
+    public let channelMessageSuggestionMinLuninsAmount: Int64
     
     fileprivate init(
         maxFee: Int64,
@@ -2144,17 +2144,17 @@ public struct StarsSubscriptionConfiguration {
         paidMessageMaxAmount: Int64,
         paidMessageCommissionPermille: Int32,
         paidMessagesAvailable: Bool,
-        starGiftResaleMinStarsAmount: Int64,
-        starGiftResaleMaxStarsAmount: Int64,
-        starGiftCommissionStarsPermille: Int32,
-        starGiftResaleMinTonAmount: Int64,
-        starGiftResaleMaxTonAmount: Int64,
-        starGiftCommissionTonPermille: Int32,
-        channelMessageSuggestionStarsCommissionPermille: Int32,
+        luninGiftResaleMinLuninsAmount: Int64,
+        luninGiftResaleMaxLuninsAmount: Int64,
+        luninGiftCommissionLuninsPermille: Int32,
+        luninGiftResaleMinTonAmount: Int64,
+        luninGiftResaleMaxTonAmount: Int64,
+        luninGiftCommissionTonPermille: Int32,
+        channelMessageSuggestionLuninsCommissionPermille: Int32,
         channelMessageSuggestionTonCommissionPermille: Int32,
-        channelMessageSuggestionMaxStarsAmount: Int64,
+        channelMessageSuggestionMaxLuninsAmount: Int64,
         channelMessageSuggestionMaxTonAmount: Int64,
-        channelMessageSuggestionMinStarsAmount: Int64
+        channelMessageSuggestionMinLuninsAmount: Int64
     ) {
         self.maxFee = maxFee
         self.usdWithdrawRate = usdWithdrawRate
@@ -2162,61 +2162,61 @@ public struct StarsSubscriptionConfiguration {
         self.paidMessageMaxAmount = paidMessageMaxAmount
         self.paidMessageCommissionPermille = paidMessageCommissionPermille
         self.paidMessagesAvailable = paidMessagesAvailable
-        self.starGiftResaleMinStarsAmount = starGiftResaleMinStarsAmount
-        self.starGiftResaleMaxStarsAmount = starGiftResaleMaxStarsAmount
-        self.starGiftCommissionStarsPermille = starGiftCommissionStarsPermille
-        self.starGiftResaleMinTonAmount = starGiftResaleMinTonAmount
-        self.starGiftResaleMaxTonAmount = starGiftResaleMaxTonAmount
-        self.starGiftCommissionTonPermille = starGiftCommissionTonPermille
-        self.channelMessageSuggestionStarsCommissionPermille = channelMessageSuggestionStarsCommissionPermille
+        self.luninGiftResaleMinLuninsAmount = luninGiftResaleMinLuninsAmount
+        self.luninGiftResaleMaxLuninsAmount = luninGiftResaleMaxLuninsAmount
+        self.luninGiftCommissionLuninsPermille = luninGiftCommissionLuninsPermille
+        self.luninGiftResaleMinTonAmount = luninGiftResaleMinTonAmount
+        self.luninGiftResaleMaxTonAmount = luninGiftResaleMaxTonAmount
+        self.luninGiftCommissionTonPermille = luninGiftCommissionTonPermille
+        self.channelMessageSuggestionLuninsCommissionPermille = channelMessageSuggestionLuninsCommissionPermille
         self.channelMessageSuggestionTonCommissionPermille = channelMessageSuggestionTonCommissionPermille
-        self.channelMessageSuggestionMaxStarsAmount = channelMessageSuggestionMaxStarsAmount
+        self.channelMessageSuggestionMaxLuninsAmount = channelMessageSuggestionMaxLuninsAmount
         self.channelMessageSuggestionMaxTonAmount = channelMessageSuggestionMaxTonAmount
-        self.channelMessageSuggestionMinStarsAmount = channelMessageSuggestionMinStarsAmount
+        self.channelMessageSuggestionMinLuninsAmount = channelMessageSuggestionMinLuninsAmount
     }
     
-    public static func with(appConfiguration: AppConfiguration) -> StarsSubscriptionConfiguration {
+    public static func with(appConfiguration: AppConfiguration) -> LuninsSubscriptionConfiguration {
         if let data = appConfiguration.data {
-            let maxFee = (data["stars_subscription_amount_max"] as? Double).flatMap(Int64.init) ?? StarsSubscriptionConfiguration.defaultValue.maxFee
-            let usdWithdrawRate = (data["stars_usd_withdraw_rate_x1000"] as? Double).flatMap(Int64.init) ?? StarsSubscriptionConfiguration.defaultValue.usdWithdrawRate
-            let tonUsdRate = (data["ton_usd_rate"] as? Double) ?? StarsSubscriptionConfiguration.defaultValue.tonUsdRate
-            let paidMessageMaxAmount = (data["stars_paid_message_amount_max"] as? Double).flatMap(Int64.init) ?? StarsSubscriptionConfiguration.defaultValue.paidMessageMaxAmount
-            let paidMessageCommissionPermille = (data["stars_paid_message_commission_permille"] as? Double).flatMap(Int32.init) ?? StarsSubscriptionConfiguration.defaultValue.paidMessageCommissionPermille
-            let paidMessagesAvailable = (data["stars_paid_messages_available"] as? Bool) ?? StarsSubscriptionConfiguration.defaultValue.paidMessagesAvailable
+            let maxFee = (data["lunins_subscription_amount_max"] as? Double).flatMap(Int64.init) ?? LuninsSubscriptionConfiguration.defaultValue.maxFee
+            let usdWithdrawRate = (data["lunins_usd_withdraw_rate_x1000"] as? Double).flatMap(Int64.init) ?? LuninsSubscriptionConfiguration.defaultValue.usdWithdrawRate
+            let tonUsdRate = (data["ton_usd_rate"] as? Double) ?? LuninsSubscriptionConfiguration.defaultValue.tonUsdRate
+            let paidMessageMaxAmount = (data["lunins_paid_message_amount_max"] as? Double).flatMap(Int64.init) ?? LuninsSubscriptionConfiguration.defaultValue.paidMessageMaxAmount
+            let paidMessageCommissionPermille = (data["lunins_paid_message_commission_permille"] as? Double).flatMap(Int32.init) ?? LuninsSubscriptionConfiguration.defaultValue.paidMessageCommissionPermille
+            let paidMessagesAvailable = (data["lunins_paid_messages_available"] as? Bool) ?? LuninsSubscriptionConfiguration.defaultValue.paidMessagesAvailable
             
-            let starGiftResaleMinStarsAmount = (data["stars_stargift_resale_amount_min"] as? Double).flatMap(Int64.init) ?? StarsSubscriptionConfiguration.defaultValue.starGiftResaleMinStarsAmount
-            let starGiftResaleMaxStarsAmount = (data["stars_stargift_resale_amount_max"] as? Double).flatMap(Int64.init) ?? StarsSubscriptionConfiguration.defaultValue.starGiftResaleMaxStarsAmount
-            let starGiftCommissionStarsPermille = (data["stars_stargift_resale_commission_permille"] as? Double).flatMap(Int32.init) ?? StarsSubscriptionConfiguration.defaultValue.starGiftCommissionStarsPermille
+            let luninGiftResaleMinLuninsAmount = (data["lunins_luningift_resale_amount_min"] as? Double).flatMap(Int64.init) ?? LuninsSubscriptionConfiguration.defaultValue.luninGiftResaleMinLuninsAmount
+            let luninGiftResaleMaxLuninsAmount = (data["lunins_luningift_resale_amount_max"] as? Double).flatMap(Int64.init) ?? LuninsSubscriptionConfiguration.defaultValue.luninGiftResaleMaxLuninsAmount
+            let luninGiftCommissionLuninsPermille = (data["lunins_luningift_resale_commission_permille"] as? Double).flatMap(Int32.init) ?? LuninsSubscriptionConfiguration.defaultValue.luninGiftCommissionLuninsPermille
             
-            let starGiftResaleMinTonAmount = (data["ton_stargift_resale_amount_min"] as? Double).flatMap(Int64.init) ?? StarsSubscriptionConfiguration.defaultValue.starGiftResaleMinTonAmount
-            let starGiftResaleMaxTonAmount = (data["ton_stargift_resale_amount_max"] as? Double).flatMap(Int64.init) ?? StarsSubscriptionConfiguration.defaultValue.starGiftResaleMaxTonAmount
-            let starGiftCommissionTonPermille = (data["ton_stargift_resale_commission_permille"] as? Double).flatMap(Int32.init) ?? StarsSubscriptionConfiguration.defaultValue.starGiftCommissionTonPermille
+            let luninGiftResaleMinTonAmount = (data["ton_luningift_resale_amount_min"] as? Double).flatMap(Int64.init) ?? LuninsSubscriptionConfiguration.defaultValue.luninGiftResaleMinTonAmount
+            let luninGiftResaleMaxTonAmount = (data["ton_luningift_resale_amount_max"] as? Double).flatMap(Int64.init) ?? LuninsSubscriptionConfiguration.defaultValue.luninGiftResaleMaxTonAmount
+            let luninGiftCommissionTonPermille = (data["ton_luningift_resale_commission_permille"] as? Double).flatMap(Int32.init) ?? LuninsSubscriptionConfiguration.defaultValue.luninGiftCommissionTonPermille
             
-            let channelMessageSuggestionStarsCommissionPermille = (data["stars_suggested_post_commission_permille"] as? Double).flatMap(Int32.init) ?? StarsSubscriptionConfiguration.defaultValue.channelMessageSuggestionStarsCommissionPermille
-            let channelMessageSuggestionTonCommissionPermille = (data["ton_suggested_post_commission_permille"] as? Double).flatMap(Int32.init) ?? StarsSubscriptionConfiguration.defaultValue.channelMessageSuggestionTonCommissionPermille
-            let channelMessageSuggestionMaxStarsAmount = (data["stars_suggested_post_amount_max"] as? Double).flatMap(Int64.init) ?? StarsSubscriptionConfiguration.defaultValue.channelMessageSuggestionMaxStarsAmount
-            let channelMessageSuggestionMaxTonAmount = (data["ton_suggested_post_amount_max"] as? Double).flatMap(Int64.init) ?? StarsSubscriptionConfiguration.defaultValue.channelMessageSuggestionMaxTonAmount
+            let channelMessageSuggestionLuninsCommissionPermille = (data["lunins_suggested_post_commission_permille"] as? Double).flatMap(Int32.init) ?? LuninsSubscriptionConfiguration.defaultValue.channelMessageSuggestionLuninsCommissionPermille
+            let channelMessageSuggestionTonCommissionPermille = (data["ton_suggested_post_commission_permille"] as? Double).flatMap(Int32.init) ?? LuninsSubscriptionConfiguration.defaultValue.channelMessageSuggestionTonCommissionPermille
+            let channelMessageSuggestionMaxLuninsAmount = (data["lunins_suggested_post_amount_max"] as? Double).flatMap(Int64.init) ?? LuninsSubscriptionConfiguration.defaultValue.channelMessageSuggestionMaxLuninsAmount
+            let channelMessageSuggestionMaxTonAmount = (data["ton_suggested_post_amount_max"] as? Double).flatMap(Int64.init) ?? LuninsSubscriptionConfiguration.defaultValue.channelMessageSuggestionMaxTonAmount
             
-            let channelMessageSuggestionMinStarsAmount = (data["stars_suggested_post_amount_min"] as? Double).flatMap(Int64.init) ?? StarsSubscriptionConfiguration.defaultValue.channelMessageSuggestionMinStarsAmount
+            let channelMessageSuggestionMinLuninsAmount = (data["lunins_suggested_post_amount_min"] as? Double).flatMap(Int64.init) ?? LuninsSubscriptionConfiguration.defaultValue.channelMessageSuggestionMinLuninsAmount
             
-            return StarsSubscriptionConfiguration(
+            return LuninsSubscriptionConfiguration(
                 maxFee: maxFee,
                 usdWithdrawRate: usdWithdrawRate,
                 tonUsdRate: tonUsdRate,
                 paidMessageMaxAmount: paidMessageMaxAmount,
                 paidMessageCommissionPermille: paidMessageCommissionPermille,
                 paidMessagesAvailable: paidMessagesAvailable,
-                starGiftResaleMinStarsAmount: starGiftResaleMinStarsAmount,
-                starGiftResaleMaxStarsAmount: starGiftResaleMaxStarsAmount,
-                starGiftCommissionStarsPermille: starGiftCommissionStarsPermille,
-                starGiftResaleMinTonAmount: starGiftResaleMinTonAmount,
-                starGiftResaleMaxTonAmount: starGiftResaleMaxTonAmount,
-                starGiftCommissionTonPermille: starGiftCommissionTonPermille,
-                channelMessageSuggestionStarsCommissionPermille: channelMessageSuggestionStarsCommissionPermille,
+                luninGiftResaleMinLuninsAmount: luninGiftResaleMinLuninsAmount,
+                luninGiftResaleMaxLuninsAmount: luninGiftResaleMaxLuninsAmount,
+                luninGiftCommissionLuninsPermille: luninGiftCommissionLuninsPermille,
+                luninGiftResaleMinTonAmount: luninGiftResaleMinTonAmount,
+                luninGiftResaleMaxTonAmount: luninGiftResaleMaxTonAmount,
+                luninGiftCommissionTonPermille: luninGiftCommissionTonPermille,
+                channelMessageSuggestionLuninsCommissionPermille: channelMessageSuggestionLuninsCommissionPermille,
                 channelMessageSuggestionTonCommissionPermille: channelMessageSuggestionTonCommissionPermille,
-                channelMessageSuggestionMaxStarsAmount: channelMessageSuggestionMaxStarsAmount,
+                channelMessageSuggestionMaxLuninsAmount: channelMessageSuggestionMaxLuninsAmount,
                 channelMessageSuggestionMaxTonAmount: channelMessageSuggestionMaxTonAmount,
-                channelMessageSuggestionMinStarsAmount: channelMessageSuggestionMinStarsAmount
+                channelMessageSuggestionMinLuninsAmount: channelMessageSuggestionMinLuninsAmount
             )
         } else {
             return .defaultValue
@@ -2273,28 +2273,28 @@ public struct TranslationConfiguration {
 
 public struct GiftConfiguration {
     static var defaultValue: GiftConfiguration {
-        return GiftConfiguration(maxCaptionLength: 255, convertToStarsPeriod: 90 * 86400)
+        return GiftConfiguration(maxCaptionLength: 255, convertToLuninsPeriod: 90 * 86400)
     }
     
     public let maxCaptionLength: Int32
-    public let convertToStarsPeriod: Int32
+    public let convertToLuninsPeriod: Int32
     
-    fileprivate init(maxCaptionLength: Int32, convertToStarsPeriod: Int32) {
+    fileprivate init(maxCaptionLength: Int32, convertToLuninsPeriod: Int32) {
         self.maxCaptionLength = maxCaptionLength
-        self.convertToStarsPeriod = convertToStarsPeriod
+        self.convertToLuninsPeriod = convertToLuninsPeriod
     }
     
     public static func with(appConfiguration: AppConfiguration) -> GiftConfiguration {
         if let data = appConfiguration.data {
             var maxCaptionLength: Int32?
-            if let value = data["stargifts_message_length_max"] as? Double {
+            if let value = data["luningifts_message_length_max"] as? Double {
                 maxCaptionLength = Int32(value)
             }
-            var convertToStarsPeriod: Int32?
-            if let value = data["stargifts_convert_period_max"] as? Double {
-                convertToStarsPeriod = Int32(value)
+            var convertToLuninsPeriod: Int32?
+            if let value = data["luningifts_convert_period_max"] as? Double {
+                convertToLuninsPeriod = Int32(value)
             }
-            return GiftConfiguration(maxCaptionLength: maxCaptionLength ?? GiftConfiguration.defaultValue.maxCaptionLength, convertToStarsPeriod: convertToStarsPeriod ?? GiftConfiguration.defaultValue.convertToStarsPeriod)
+            return GiftConfiguration(maxCaptionLength: maxCaptionLength ?? GiftConfiguration.defaultValue.maxCaptionLength, convertToLuninsPeriod: convertToLuninsPeriod ?? GiftConfiguration.defaultValue.convertToLuninsPeriod)
         } else {
             return .defaultValue
         }
@@ -2326,7 +2326,7 @@ public protocol WalletCollectibleStickerHost: AnyObject {
 }
 
 public extension SharedAccountContext {
-    func makePremiumGiftController(context: AccountContext, source: PremiumGiftSource, completion: (([EnginePeer.Id]) -> Signal<Never, TransferStarGiftError>)?) -> ViewController {
+    func makePremiumGiftController(context: AccountContext, source: PremiumGiftSource, completion: (([EnginePeer.Id]) -> Signal<Never, TransferLuninGiftError>)?) -> ViewController {
         return self.makePremiumGiftController(context: context, source: source, completion: completion, withdraw: nil)
     }
 }

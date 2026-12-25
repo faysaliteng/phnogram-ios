@@ -32,13 +32,13 @@ final class AccountFinalStateEventsUnionTests: XCTestCase {
         return MediaId(namespace: Namespaces.Media.CloudWebpage, id: id)
     }
 
-    private func stars(_ value: Int64) -> StarsAmount {
-        return StarsAmount(value: value, nanos: 0)
+    private func lunins(_ value: Int64) -> LuninsAmount {
+        return LuninsAmount(value: value, nanos: 0)
     }
 
-    private func revenue(_ value: Int64) -> StarsRevenueStats.Balances {
-        let amount = CurrencyAmount(amount: self.stars(value), currency: .stars)
-        return StarsRevenueStats.Balances(currentBalance: amount, availableBalance: amount, overallRevenue: amount, withdrawEnabled: false, nextWithdrawalTimestamp: nil)
+    private func revenue(_ value: Int64) -> LuninsRevenueStats.Balances {
+        let amount = CurrencyAmount(amount: self.lunins(value), currency: .lunins)
+        return LuninsRevenueStats.Balances(currentBalance: amount, availableBalance: amount, overallRevenue: amount, withdrawEnabled: false, nextWithdrawalTimestamp: nil)
     }
 
     private func auctionState(averagePrice: Int64) -> GiftAuctionContext.State.AuctionState {
@@ -127,18 +127,18 @@ final class AccountFinalStateEventsUnionTests: XCTestCase {
             updatedOutgoingThreadReadStates: [self.thread(1): 7, self.thread(2): 5, self.thread(3): 4],
             updateConfig: true,
             isPremiumUpdated: false,
-            updatedStarsBalance: [self.userA: self.stars(1), self.userB: self.stars(10)],
-            updatedTonBalance: [self.userA: self.stars(1), self.userB: self.stars(10)],
+            updatedLuninsBalance: [self.userA: self.lunins(1), self.userB: self.lunins(10)],
+            updatedTonBalance: [self.userA: self.lunins(1), self.userB: self.lunins(10)],
             walletTransferUpdates: [self.gasless(left: 1)],
             walletTonConnectEvents: [.pendingDisconnect(sessionIds: [1])],
             updatedWalletState: .walletStateEmpty(.init(flags: 0)),
             updatedAgentSettings: self.agentSettings("earlier"),
-            updatedStarsRevenueStatus: [self.userA: self.revenue(1), self.userB: self.revenue(10)],
+            updatedLuninsRevenueStatus: [self.userA: self.revenue(1), self.userB: self.revenue(10)],
             sentScheduledMessageIds: [self.messageId(3)],
             reportMessageDelivery: [self.messageId(4)],
             addedConferenceInvitationMessagesIds: [self.messageId(5)],
-            updatedStarGiftAuctionState: [1: self.auctionState(averagePrice: 1), 2: self.auctionState(averagePrice: 10)],
-            updatedStarGiftAuctionMyState: [1: self.auctionMyState(bidAmount: 1), 2: self.auctionMyState(bidAmount: 10)],
+            updatedLuninGiftAuctionState: [1: self.auctionState(averagePrice: 1), 2: self.auctionState(averagePrice: 10)],
+            updatedLuninGiftAuctionMyState: [1: self.auctionMyState(bidAmount: 1), 2: self.auctionMyState(bidAmount: 10)],
             updatedEmojiGameInfo: self.emojiGame("earlier")
         )
     }
@@ -173,18 +173,18 @@ final class AccountFinalStateEventsUnionTests: XCTestCase {
             updatedOutgoingThreadReadStates: [self.thread(1): 5, self.thread(2): 7, self.thread(4): 9],
             updateConfig: false,
             isPremiumUpdated: true,
-            updatedStarsBalance: [self.userA: self.stars(2)],
-            updatedTonBalance: [self.userA: self.stars(2)],
+            updatedLuninsBalance: [self.userA: self.lunins(2)],
+            updatedTonBalance: [self.userA: self.lunins(2)],
             walletTransferUpdates: [self.gasless(left: 2)],
             walletTonConnectEvents: [.pendingDisconnect(sessionIds: [2])],
             updatedWalletState: .walletStateEmpty(.init(flags: 1 << 0)),
             updatedAgentSettings: self.agentSettings("later"),
-            updatedStarsRevenueStatus: [self.userA: self.revenue(2)],
+            updatedLuninsRevenueStatus: [self.userA: self.revenue(2)],
             sentScheduledMessageIds: [self.messageId(13)],
             reportMessageDelivery: [self.messageId(14)],
             addedConferenceInvitationMessagesIds: [self.messageId(15)],
-            updatedStarGiftAuctionState: [1: self.auctionState(averagePrice: 2)],
-            updatedStarGiftAuctionMyState: [1: self.auctionMyState(bidAmount: 2)],
+            updatedLuninGiftAuctionState: [1: self.auctionState(averagePrice: 2)],
+            updatedLuninGiftAuctionMyState: [1: self.auctionMyState(bidAmount: 2)],
             updatedEmojiGameInfo: .unavailable
         )
     }
@@ -220,17 +220,17 @@ final class AccountFinalStateEventsUnionTests: XCTestCase {
         XCTAssertEqual(merged.updatedOutgoingThreadReadStates, later.updatedOutgoingThreadReadStates)
         XCTAssertEqual(merged.updateConfig, later.updateConfig)
         XCTAssertEqual(merged.isPremiumUpdated, later.isPremiumUpdated)
-        XCTAssertEqual(merged.updatedStarsBalance, later.updatedStarsBalance)
+        XCTAssertEqual(merged.updatedLuninsBalance, later.updatedLuninsBalance)
         XCTAssertEqual(merged.updatedTonBalance, later.updatedTonBalance)
         XCTAssertEqual(merged.walletTransferUpdates, later.walletTransferUpdates)
         XCTAssertEqual(merged.walletTonConnectEvents, later.walletTonConnectEvents)
         XCTAssertEqual(self.walletStateEmptyFlags(merged.updatedWalletState), 1)
         XCTAssertEqual(self.activeProvider(merged.updatedAgentSettings), "later")
-        XCTAssertEqual(merged.updatedStarsRevenueStatus, later.updatedStarsRevenueStatus)
+        XCTAssertEqual(merged.updatedLuninsRevenueStatus, later.updatedLuninsRevenueStatus)
         XCTAssertEqual(merged.reportMessageDelivery, later.reportMessageDelivery)
         XCTAssertEqual(merged.addedConferenceInvitationMessagesIds, later.addedConferenceInvitationMessagesIds)
-        XCTAssertEqual(merged.updatedStarGiftAuctionState, later.updatedStarGiftAuctionState)
-        XCTAssertEqual(merged.updatedStarGiftAuctionMyState, later.updatedStarGiftAuctionMyState)
+        XCTAssertEqual(merged.updatedLuninGiftAuctionState, later.updatedLuninGiftAuctionState)
+        XCTAssertEqual(merged.updatedLuninGiftAuctionMyState, later.updatedLuninGiftAuctionMyState)
         XCTAssertEqual(merged.updatedEmojiGameInfo, later.updatedEmojiGameInfo)
         XCTAssertFalse(merged.isEmpty)
     }
@@ -294,11 +294,11 @@ final class AccountFinalStateEventsUnionTests: XCTestCase {
         XCTAssertEqual(merged.updatedQts, 20)
 
         // The later value per key; keys only the earlier side has are kept.
-        XCTAssertEqual(merged.updatedStarsBalance, [self.userA: self.stars(2), self.userB: self.stars(10)])
-        XCTAssertEqual(merged.updatedTonBalance, [self.userA: self.stars(2), self.userB: self.stars(10)])
-        XCTAssertEqual(merged.updatedStarsRevenueStatus, [self.userA: self.revenue(2), self.userB: self.revenue(10)])
-        XCTAssertEqual(merged.updatedStarGiftAuctionState, [1: self.auctionState(averagePrice: 2), 2: self.auctionState(averagePrice: 10)])
-        XCTAssertEqual(merged.updatedStarGiftAuctionMyState, [1: self.auctionMyState(bidAmount: 2), 2: self.auctionMyState(bidAmount: 10)])
+        XCTAssertEqual(merged.updatedLuninsBalance, [self.userA: self.lunins(2), self.userB: self.lunins(10)])
+        XCTAssertEqual(merged.updatedTonBalance, [self.userA: self.lunins(2), self.userB: self.lunins(10)])
+        XCTAssertEqual(merged.updatedLuninsRevenueStatus, [self.userA: self.revenue(2), self.userB: self.revenue(10)])
+        XCTAssertEqual(merged.updatedLuninGiftAuctionState, [1: self.auctionState(averagePrice: 2), 2: self.auctionState(averagePrice: 10)])
+        XCTAssertEqual(merged.updatedLuninGiftAuctionMyState, [1: self.auctionMyState(bidAmount: 2), 2: self.auctionMyState(bidAmount: 10)])
         XCTAssertEqual(self.walletStateEmptyFlags(merged.updatedWalletState), 1)
         XCTAssertEqual(self.activeProvider(merged.updatedAgentSettings), "later")
         XCTAssertEqual(merged.updatedEmojiGameInfo, .unavailable)

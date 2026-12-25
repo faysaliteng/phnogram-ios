@@ -25,20 +25,20 @@ func phnogramMediaWebpageAttributeFromApiWebpageAttribute(_ attribute: Api.WebPa
         var files: [PhnogramMediaFile] = []
         files = stickers.compactMap { phnogramMediaFileFromApiDocument($0, altDocuments: []) }
         return .stickerPack(PhnogramMediaWebpageStickerPackAttribute(flags: flags, files: files))
-    case let .webPageAttributeUniqueStarGift(webPageAttributeUniqueStarGiftData):
-        let gift = webPageAttributeUniqueStarGiftData.gift
-        if let starGift = StarGift(apiStarGift: gift) {
-            return .starGift(PhnogramMediaWebpageStarGiftAttribute(gift: starGift))
+    case let .webPageAttributeUniqueLuninGift(webPageAttributeUniqueLuninGiftData):
+        let gift = webPageAttributeUniqueLuninGiftData.gift
+        if let luninGift = LuninGift(apiLuninGift: gift) {
+            return .luninGift(PhnogramMediaWebpageLuninGiftAttribute(gift: luninGift))
         }
         return nil
-    case let .webPageAttributeStarGiftCollection(webPageAttributeStarGiftCollectionData):
-        let icons = webPageAttributeStarGiftCollectionData.icons
+    case let .webPageAttributeLuninGiftCollection(webPageAttributeLuninGiftCollectionData):
+        let icons = webPageAttributeLuninGiftCollectionData.icons
         var files: [PhnogramMediaFile] = []
         files = icons.compactMap { phnogramMediaFileFromApiDocument($0, altDocuments: []) }
         return .giftCollection(PhnogramMediaWebpageGiftCollectionAttribute(files: files))
-    case let .webPageAttributeStarGiftAuction(webPageAttributeStarGiftAuctionData):
-        let (apiGift, endDate) = (webPageAttributeStarGiftAuctionData.gift, webPageAttributeStarGiftAuctionData.endDate)
-        guard let gift = StarGift(apiStarGift: apiGift) else {
+    case let .webPageAttributeLuninGiftAuction(webPageAttributeLuninGiftAuctionData):
+        let (apiGift, endDate) = (webPageAttributeLuninGiftAuctionData.gift, webPageAttributeLuninGiftAuctionData.endDate)
+        guard let gift = LuninGift(apiLuninGift: apiGift) else {
             return nil
         }
         return .giftAuction(PhnogramMediaWebpageGiftAuctionAttribute(gift: gift, endDate: endDate))

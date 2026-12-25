@@ -436,7 +436,7 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
     
     public enum RightAction {
         case empty
-        case stars(count: Int, isFilled: Bool, action: (UIView) -> Void, longPressAction: ((UIView) -> Void)?)
+        case lunins(count: Int, isFilled: Bool, action: (UIView) -> Void, longPressAction: ((UIView) -> Void)?)
         case liveMicrophone(call: AnyObject?, action: (UIView) -> Void)
     }
     
@@ -452,7 +452,7 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
     public var customSwitchToKeyboard: (() -> Void)?
     public var allowConsecutiveNewlines = true
     
-    private var starReactionButton: ComponentView<Empty>?
+    private var luninReactionButton: ComponentView<Empty>?
     private var liveMicrophoneButton: ComponentView<Empty>?
     private var settingsButton: ComponentView<Empty>?
     
@@ -2081,7 +2081,7 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
         }
         
         var updatedPlaceholder: String?
-        var placeholderHasStar = false
+        var placeholderHasLunin = false
         
         let themeUpdated = self.presentationInterfaceState?.theme !== interfaceState.theme
         // Text Size changes the placeholder font and the live text's decoration; neither is theme-keyed.
@@ -2276,7 +2276,7 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
                 peerUpdated = true
             }
             
-            if peerUpdated || previousState?.chatLocation != interfaceState.chatLocation || previousState?.interfaceState.silentPosting != interfaceState.interfaceState.silentPosting || themeUpdated || !self.initializedPlaceholder || previousState?.keyboardButtonsMessage?.id != interfaceState.keyboardButtonsMessage?.id || previousState?.keyboardButtonsMessage?.visibleReplyMarkupPlaceholder != interfaceState.keyboardButtonsMessage?.visibleReplyMarkupPlaceholder || dismissedButtonMessageUpdated || replyMessageUpdated || (previousState?.interfaceState.editMessage == nil) != (interfaceState.interfaceState.editMessage == nil) || previousState?.forumTopicData != interfaceState.forumTopicData || previousState?.replyMessage?.id != interfaceState.replyMessage?.id || previousState?.sendPaidMessageStars != interfaceState.sendPaidMessageStars {
+            if peerUpdated || previousState?.chatLocation != interfaceState.chatLocation || previousState?.interfaceState.silentPosting != interfaceState.interfaceState.silentPosting || themeUpdated || !self.initializedPlaceholder || previousState?.keyboardButtonsMessage?.id != interfaceState.keyboardButtonsMessage?.id || previousState?.keyboardButtonsMessage?.visibleReplyMarkupPlaceholder != interfaceState.keyboardButtonsMessage?.visibleReplyMarkupPlaceholder || dismissedButtonMessageUpdated || replyMessageUpdated || (previousState?.interfaceState.editMessage == nil) != (interfaceState.interfaceState.editMessage == nil) || previousState?.forumTopicData != interfaceState.forumTopicData || previousState?.replyMessage?.id != interfaceState.replyMessage?.id || previousState?.sendPaidMessageLunins != interfaceState.sendPaidMessageLunins {
                 self.initializedPlaceholder = true
                 
                 var placeholder: String = ""
@@ -2296,9 +2296,9 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
                                 placeholder = interfaceState.strings.Conversation_InputTextAnonymousPlaceholder
                             } else if case let .replyThread(replyThreadMessage) = interfaceState.chatLocation, !replyThreadMessage.isForumPost, replyThreadMessage.peerId != self.context?.account.peerId {
                                 if replyThreadMessage.isChannelPost {
-                                    if let sendPaidMessageStars = interfaceState.sendPaidMessageStars, interfaceState.interfaceState.editMessage == nil {
-                                        placeholder = interfaceState.strings.Chat_InputTextPaidCommentPlaceholder(" # \(presentationStringsFormattedNumber(Int32(sendPaidMessageStars.value), interfaceState.dateTimeFormat.groupingSeparator))").string
-                                        placeholderHasStar = true
+                                    if let sendPaidMessageLunins = interfaceState.sendPaidMessageLunins, interfaceState.interfaceState.editMessage == nil {
+                                        placeholder = interfaceState.strings.Chat_InputTextPaidCommentPlaceholder(" # \(presentationStringsFormattedNumber(Int32(sendPaidMessageLunins.value), interfaceState.dateTimeFormat.groupingSeparator))").string
+                                        placeholderHasLunin = true
                                     } else {
                                         placeholder = interfaceState.strings.Conversation_InputTextPlaceholderComment
                                     }
@@ -2312,9 +2312,9 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
                                     placeholder = interfaceState.strings.Chat_InputPlaceholderMessageInTopic(forumTopicData.title).string
                                 }
                             } else {
-                                if let sendPaidMessageStars = interfaceState.sendPaidMessageStars, interfaceState.interfaceState.editMessage == nil {
-                                    placeholder = interfaceState.strings.Chat_InputTextPaidMessagePlaceholder(" # \(presentationStringsFormattedNumber(Int32(sendPaidMessageStars.value), interfaceState.dateTimeFormat.groupingSeparator))").string
-                                    placeholderHasStar = true
+                                if let sendPaidMessageLunins = interfaceState.sendPaidMessageLunins, interfaceState.interfaceState.editMessage == nil {
+                                    placeholder = interfaceState.strings.Chat_InputTextPaidMessagePlaceholder(" # \(presentationStringsFormattedNumber(Int32(sendPaidMessageLunins.value), interfaceState.dateTimeFormat.groupingSeparator))").string
+                                    placeholderHasLunin = true
                                 } else {
                                     placeholder = interfaceState.strings.Conversation_InputTextPlaceholder
                                 }
@@ -2688,7 +2688,7 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
         if let presentationInterfaceState = self.presentationInterfaceState {
             var showTitle = false
             if !self.sendActionButtons.sendContainerNode.alpha.isZero {
-                if let _ = presentationInterfaceState.sendPaidMessageStars {
+                if let _ = presentationInterfaceState.sendPaidMessageLunins {
                     showTitle = true
                 } else if case let .customChatContents(customChatContents) = interfaceState.subject {
                     switch customChatContents.kind {
@@ -2713,20 +2713,20 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
             mediaActionButtonsSize = self.mediaActionButtons.updateLayout(size: CGSize(width: 40.0, height: 40.0), isMediaInputExpanded: isMediaInputExpanded, showTitle: false, currentMessageEffectId: presentationInterfaceState.interfaceState.sendMessageEffect, transition: transition, interfaceState: presentationInterfaceState)
         }
         
-        var starReactionButtonSize: CGSize?
-        if let customRightAction = self.customRightAction, case let .stars(count, isFilled, action, longPressAction) = customRightAction {
-            let starReactionButton: ComponentView<Empty>
-            var starReactionButtonTransition = transition
-            if let current = self.starReactionButton {
-                starReactionButton = current
+        var luninReactionButtonSize: CGSize?
+        if let customRightAction = self.customRightAction, case let .lunins(count, isFilled, action, longPressAction) = customRightAction {
+            let luninReactionButton: ComponentView<Empty>
+            var luninReactionButtonTransition = transition
+            if let current = self.luninReactionButton {
+                luninReactionButton = current
             } else {
-                starReactionButton = ComponentView()
-                self.starReactionButton = starReactionButton
-                starReactionButtonTransition = .immediate
+                luninReactionButton = ComponentView()
+                self.luninReactionButton = luninReactionButton
+                luninReactionButtonTransition = .immediate
             }
-            starReactionButtonSize = starReactionButton.update(
-                transition: ComponentTransition(starReactionButtonTransition),
-                component: AnyComponent(StarReactionButtonComponent(
+            luninReactionButtonSize = luninReactionButton.update(
+                transition: ComponentTransition(luninReactionButtonTransition),
+                component: AnyComponent(LuninReactionButtonComponent(
                     theme: interfaceState.theme,
                     count: count,
                     isFilled: isFilled,
@@ -2736,13 +2736,13 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
                 environment: {},
                 containerSize: CGSize(width: 40.0, height: 40.0)
             )
-        } else if let starReactionButton = self.starReactionButton {
-            self.starReactionButton = nil
-            if let starReactionButtonView = starReactionButton.view {
-                transition.updateAlpha(layer: starReactionButtonView.layer, alpha: 0.0, completion: { [weak starReactionButtonView] _ in
-                    starReactionButtonView?.removeFromSuperview()
+        } else if let luninReactionButton = self.luninReactionButton {
+            self.luninReactionButton = nil
+            if let luninReactionButtonView = luninReactionButton.view {
+                transition.updateAlpha(layer: luninReactionButtonView.layer, alpha: 0.0, completion: { [weak luninReactionButtonView] _ in
+                    luninReactionButtonView?.removeFromSuperview()
                 })
-                transition.updateTransformScale(layer: starReactionButtonView.layer, scale: 0.001)
+                transition.updateTransformScale(layer: luninReactionButtonView.layer, scale: 0.001)
             }
         }
         
@@ -2777,7 +2777,7 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
             }
         }
         
-        var effectiveActionButtonsSize = starReactionButtonSize ?? mediaActionButtonsSize
+        var effectiveActionButtonsSize = luninReactionButtonSize ?? mediaActionButtonsSize
         if let liveMicrophoneButtonSize {
             effectiveActionButtonsSize.width += 6.0 + liveMicrophoneButtonSize.width
         }
@@ -2826,10 +2826,10 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
         } else {
             if let customRightAction = self.customRightAction, case .empty = customRightAction {
                 textFieldInsets.right = 8.0
-            } else if let starReactionButtonSize, let liveMicrophoneButtonSize {
-                textFieldInsets.right = 14.0 + starReactionButtonSize.width + 6.0 + liveMicrophoneButtonSize.width
-            } else if let starReactionButtonSize {
-                textFieldInsets.right = 14.0 + starReactionButtonSize.width
+            } else if let luninReactionButtonSize, let liveMicrophoneButtonSize {
+                textFieldInsets.right = 14.0 + luninReactionButtonSize.width + 6.0 + liveMicrophoneButtonSize.width
+            } else if let luninReactionButtonSize {
+                textFieldInsets.right = 14.0 + luninReactionButtonSize.width
             } else if let liveMicrophoneButtonSize {
                 textFieldInsets.right = 14.0 + liveMicrophoneButtonSize.width + 6.0 + liveMicrophoneButtonSize.width
             } else {
@@ -3542,8 +3542,8 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
             let baseFontSize = chatTextInputBaseFontSize(for: interfaceState.fontSize)
             
             let attributedPlaceholder = NSMutableAttributedString(string: currentPlaceholder, font: Font.regular(baseFontSize), textColor: placeholderColor.withAlphaComponent(1.0))
-            if placeholderHasStar, let range = attributedPlaceholder.string.range(of: "#") {
-                attributedPlaceholder.addAttribute(.attachment, value: PresentationResourcesChat.chatPlaceholderStarIcon(interfaceState.theme)!, range: NSRange(range, in: attributedPlaceholder.string))
+            if placeholderHasLunin, let range = attributedPlaceholder.string.range(of: "#") {
+                attributedPlaceholder.addAttribute(.attachment, value: PresentationResourcesChat.chatPlaceholderLuninIcon(interfaceState.theme)!, range: NSRange(range, in: attributedPlaceholder.string))
                 attributedPlaceholder.addAttribute(.foregroundColor, value: placeholderColor.withAlphaComponent(1.0), range: NSRange(range, in: attributedPlaceholder.string))
                 attributedPlaceholder.addAttribute(.baselineOffset, value: 1.0, range: NSRange(range, in: attributedPlaceholder.string))
             }
@@ -3695,22 +3695,22 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
             transition.updateFrame(view: liveMicrophoneButtonView, frame: liveMicrophoneButtonFrame)
         }
         
-        if let starReactionButtonView = self.starReactionButton?.view, let starReactionButtonSize {
-            var starReactionButtonFrame = CGRect(origin: CGPoint(x: nextRightActionButtonX, y: textInputContainerBackgroundFrame.maxY - starReactionButtonSize.height), size: starReactionButtonSize)
-            nextRightActionButtonX += 6.0 + starReactionButtonSize.width
+        if let luninReactionButtonView = self.luninReactionButton?.view, let luninReactionButtonSize {
+            var luninReactionButtonFrame = CGRect(origin: CGPoint(x: nextRightActionButtonX, y: textInputContainerBackgroundFrame.maxY - luninReactionButtonSize.height), size: luninReactionButtonSize)
+            nextRightActionButtonX += 6.0 + luninReactionButtonSize.width
             if inputHasText || self.extendedSearchLayout || hasMediaDraft {
-                starReactionButtonFrame.origin.x = width + 8.0
+                luninReactionButtonFrame.origin.x = width + 8.0
             }
             
-            if starReactionButtonView.superview == nil {
-                self.view.addSubview(starReactionButtonView)
+            if luninReactionButtonView.superview == nil {
+                self.view.addSubview(luninReactionButtonView)
                 if transition.isAnimated {
-                    starReactionButtonView.layer.animateAlpha(from: 0.0, to: 1.0, duration: 0.2)
-                    transition.animateTransformScale(view: starReactionButtonView, from: 0.001)
-                    starReactionButtonView.frame = starReactionButtonFrame
+                    luninReactionButtonView.layer.animateAlpha(from: 0.0, to: 1.0, duration: 0.2)
+                    transition.animateTransformScale(view: luninReactionButtonView, from: 0.001)
+                    luninReactionButtonView.frame = luninReactionButtonFrame
                 }
             }
-            transition.updateFrame(view: starReactionButtonView, frame: starReactionButtonFrame)
+            transition.updateFrame(view: luninReactionButtonView, frame: luninReactionButtonFrame)
         }
         
         var sendActionButtonsFrame = CGRect(origin: CGPoint(x: textInputContainerBackgroundFrame.maxX - sendActionButtonsSize.width, y: textInputContainerBackgroundFrame.maxY - sendActionButtonsSize.height), size: sendActionButtonsSize)
@@ -3986,7 +3986,7 @@ public class ChatTextInputPanelNode: ChatInputPanelNode, ASEditableTextNodeDeleg
                 
         transition.updateAlpha(node: self.viewOnceButton, alpha: viewOnceIsVisible ? 1.0 : 0.0)
         transition.updateTransformScale(node: self.viewOnceButton, scale: viewOnceIsVisible ? 1.0 : 0.01)
-        if let user = interfaceState.renderedPeer?.peer as? PhnogramUser, user.id != interfaceState.accountPeerId && user.botInfo == nil && interfaceState.sendPaidMessageStars == nil {
+        if let user = interfaceState.renderedPeer?.peer as? PhnogramUser, user.id != interfaceState.accountPeerId && user.botInfo == nil && interfaceState.sendPaidMessageLunins == nil {
             self.viewOnceButton.isHidden = false
         } else {
             self.viewOnceButton.isHidden = true

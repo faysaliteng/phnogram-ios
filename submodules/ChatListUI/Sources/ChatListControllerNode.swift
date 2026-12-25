@@ -373,8 +373,8 @@ public final class ChatListContainerNode: ASDisplayNode, ASGestureRecognizerDele
         itemNode.listNode.openPremiumManagement = { [weak self] in
             self?.openPremiumManagement?()
         }
-        itemNode.listNode.openStarsTopup = { [weak self] amount in
-            self?.openStarsTopup?(amount)
+        itemNode.listNode.openLuninsTopup = { [weak self] amount in
+            self?.openLuninsTopup?(amount)
         }
         itemNode.listNode.openWebApp = { [weak self] amount in
             self?.openWebApp?(amount)
@@ -454,7 +454,7 @@ public final class ChatListContainerNode: ASDisplayNode, ASGestureRecognizerDele
     var openBirthdaySetup: (() -> Void)?
     var openPremiumManagement: (() -> Void)?
     var openStories: ((ChatListNode.OpenStoriesSubject, ASDisplayNode?) -> Void)?
-    var openStarsTopup: ((Int64?) -> Void)?
+    var openLuninsTopup: ((Int64?) -> Void)?
     var openWebApp: ((PhnogramUser) -> Void)?
     var openPhotoSetup: (() -> Void)?
     var openAccountFreezeInfo: (() -> Void)?
@@ -1499,8 +1499,8 @@ final class ChatListControllerNode: ASDisplayNode, ASGestureRecognizerDelegate {
                             break
                         case .reviewBotConnection:
                             break
-                        case let .starsSubscriptionLowBalance(amount, _):
-                            self.effectiveContainerNode.currentItemNode.interaction?.openStarsTopup(amount.value)
+                        case let .luninsSubscriptionLowBalance(amount, _):
+                            self.effectiveContainerNode.currentItemNode.interaction?.openLuninsTopup(amount.value)
                         case .setupPhoto:
                             self.effectiveContainerNode.currentItemNode.interaction?.openPhotoSetup()
                         case .accountFreeze:

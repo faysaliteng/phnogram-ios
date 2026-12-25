@@ -801,7 +801,7 @@ public final class PendingMessageManager {
                 Logger.shared.log("PendingMessageManager", "beginSendingMessages messagesToUpload.count: \(messagesToUpload.count)")
                 
                 for (messageContext, message, type, contentUploadSignal) in messagesToUpload {
-                    if let paidStarsAttribute = message.paidStarsAttribute, paidStarsAttribute.postponeSending {
+                    if let paidLuninsAttribute = message.paidLuninsAttribute, paidLuninsAttribute.postponeSending {
                         strongSelf.beginWaitingForPostponedMessageCommit(messageContext: messageContext, id: message.id)
                     }
                     if strongSelf.canBeginUploadingMessage(id: message.id, type: type), !messageContext.postponeSending {
@@ -1222,7 +1222,7 @@ public final class PendingMessageManager {
                 var sendAsPeerId: PeerId?
                 var quickReply: OutgoingQuickReplyMessageAttribute?
                 var messageEffect: EffectMessageAttribute?
-                var allowPaidStars: Int64?
+                var allowPaidLunins: Int64?
                 var suggestedPost: Api.SuggestedPost?
                 
                 var flags: Int32 = 0
@@ -1272,8 +1272,8 @@ public final class PendingMessageManager {
                         flags |= Int32(1 << 16)
                     } else if let attribute = attribute as? ForwardVideoTimestampAttribute {
                         videoTimestamp = attribute.timestamp
-                    } else if let attribute = attribute as? PaidStarsMessageAttribute {
-                        allowPaidStars = attribute.stars.value * Int64(messages.count)
+                    } else if let attribute = attribute as? PaidLuninsMessageAttribute {
+                        allowPaidLunins = attribute.lunins.value * Int64(messages.count)
                     } else if let attribute = attribute as? SuggestedPostMessageAttribute {
                         suggestedPost = attribute.apiSuggestedPost(fixMinTime: Int32(Date().timeIntervalSince1970 + 10))
                     }
@@ -1346,7 +1346,7 @@ public final class PendingMessageManager {
                         flags |= 1 << 17
                     }
                     
-                    if let _ = allowPaidStars {
+                    if let _ = allowPaidLunins {
                         flags |= 1 << 21
                     }
                     
@@ -1375,7 +1375,7 @@ public final class PendingMessageManager {
                     } else if let inputSourcePeerId = forwardPeerIds.first, let inputSourcePeer = transaction.getPeer(inputSourcePeerId).flatMap(apiInputPeer) {
                         let dependencyTag = PendingMessageRequestDependencyTag(messageId: messages[0].0.id)
 
-                        sendMessageRequest = network.request(Api.functions.messages.forwardMessages(flags: flags, fromPeer: inputSourcePeer, id: forwardIds.map { $0.0.id }, randomId: forwardIds.map { $0.1 }, toPeer: inputPeer, topMsgId: topMsgId, replyTo: replyTo, scheduleDate: scheduleTime, scheduleRepeatPeriod: scheduleRepeatPeriod, sendAs: sendAsInputPeer, quickReplyShortcut: quickReplyShortcut, effect: nil, videoTimestamp: videoTimestamp, allowPaidStars: allowPaidStars, suggestedPost: suggestedPost), tag: dependencyTag)
+                        sendMessageRequest = network.request(Api.functions.messages.forwardMessages(flags: flags, fromPeer: inputSourcePeer, id: forwardIds.map { $0.0.id }, randomId: forwardIds.map { $0.1 }, toPeer: inputPeer, topMsgId: topMsgId, replyTo: replyTo, scheduleDate: scheduleTime, scheduleRepeatPeriod: scheduleRepeatPeriod, sendAs: sendAsInputPeer, quickReplyShortcut: quickReplyShortcut, effect: nil, videoTimestamp: videoTimestamp, allowPaidLunins: allowPaidLunins, suggestedPost: suggestedPost), tag: dependencyTag)
                     } else {
                         assertionFailure()
                         sendMessageRequest = .fail(MTRpcError(errorCode: 400, errorDescription: "Invalid forward source"))
@@ -1500,11 +1500,11 @@ public final class PendingMessageManager {
                         messageEffectId = messageEffect.id
                     }
                     
-                    if let _ = allowPaidStars {
+                    if let _ = allowPaidLunins {
                         flags |= 1 << 21
                     }
                     
-                    sendMessageRequest = network.request(Api.functions.messages.sendMultiMedia(flags: flags, peer: inputPeer, replyTo: replyTo, multiMedia: singleMedias, scheduleDate: scheduleTime, sendAs: sendAsInputPeer, quickReplyShortcut: quickReplyShortcut, effect: messageEffectId, allowPaidStars: allowPaidStars))
+                    sendMessageRequest = network.request(Api.functions.messages.sendMultiMedia(flags: flags, peer: inputPeer, replyTo: replyTo, multiMedia: singleMedias, scheduleDate: scheduleTime, sendAs: sendAsInputPeer, quickReplyShortcut: quickReplyShortcut, effect: messageEffectId, allowPaidLunins: allowPaidLunins))
                 }
                 
                 return sendMessageRequest
@@ -1724,7 +1724,7 @@ public final class PendingMessageManager {
                 var bubbleUpEmojiOrStickersets = false
                 var quickReply: OutgoingQuickReplyMessageAttribute?
                 var messageEffect: EffectMessageAttribute?
-                var allowPaidStars: Int64?
+                var allowPaidLunins: Int64?
                 var suggestedPost: Api.SuggestedPost?
                 
                 var flags: Int32 = 0
@@ -1790,8 +1790,8 @@ public final class PendingMessageManager {
                         messageEffect = attribute
                     } else if let attribute = attribute as? ForwardVideoTimestampAttribute {
                         videoTimestamp = attribute.timestamp
-                    } else if let attribute = attribute as? PaidStarsMessageAttribute {
-                        allowPaidStars = attribute.stars.value
+                    } else if let attribute = attribute as? PaidLuninsMessageAttribute {
+                        allowPaidLunins = attribute.lunins.value
                     } else if let attribute = attribute as? SuggestedPostMessageAttribute {
                         suggestedPost = attribute.apiSuggestedPost(fixMinTime: Int32(Date().timeIntervalSince1970 + 10))
                     } else if let attribute = attribute as? RichTextMessageAttribute {
@@ -1894,14 +1894,14 @@ public final class PendingMessageManager {
                             messageEffectId = messageEffect.id
                         }
                     
-                        if let _ = allowPaidStars {
+                        if let _ = allowPaidLunins {
                             flags |= 1 << 21
                         }
                         if let _ = suggestedPost {
                             flags |= 1 << 22
                         }
                     
-                        sendMessageRequest = network.requestWithAdditionalInfo(Api.functions.messages.sendMessage(flags: flags, peer: inputPeer, replyTo: replyTo, message: message.text, randomId: uniqueId, replyMarkup: nil, entities: messageEntities, scheduleDate: scheduleTime, scheduleRepeatPeriod: scheduleRepeatPeriod, sendAs: sendAsInputPeer, quickReplyShortcut: quickReplyShortcut, effect: messageEffectId, allowPaidStars: allowPaidStars, suggestedPost: suggestedPost, richMessage: apiRichMessage), info: .acknowledgement, tag: dependencyTag)
+                        sendMessageRequest = network.requestWithAdditionalInfo(Api.functions.messages.sendMessage(flags: flags, peer: inputPeer, replyTo: replyTo, message: message.text, randomId: uniqueId, replyMarkup: nil, entities: messageEntities, scheduleDate: scheduleTime, scheduleRepeatPeriod: scheduleRepeatPeriod, sendAs: sendAsInputPeer, quickReplyShortcut: quickReplyShortcut, effect: messageEffectId, allowPaidLunins: allowPaidLunins, suggestedPost: suggestedPost, richMessage: apiRichMessage), info: .acknowledgement, tag: dependencyTag)
                     case let .media(inputMedia, text):
                         if bubbleUpEmojiOrStickersets {
                             flags |= Int32(1 << 15)
@@ -1971,14 +1971,14 @@ public final class PendingMessageManager {
                             messageEffectId = messageEffect.id
                         }
                         
-                        if let _ = allowPaidStars {
+                        if let _ = allowPaidLunins {
                             flags |= 1 << 21
                         }
                         if let _ = suggestedPost {
                             flags |= 1 << 22
                         }
                     
-                        sendMessageRequest = network.request(Api.functions.messages.sendMedia(flags: flags, peer: inputPeer, replyTo: replyTo, media: inputMedia, message: text, randomId: uniqueId, replyMarkup: nil, entities: messageEntities, scheduleDate: scheduleTime, scheduleRepeatPeriod: scheduleRepeatPeriod, sendAs: sendAsInputPeer, quickReplyShortcut: quickReplyShortcut, effect: messageEffectId, allowPaidStars: allowPaidStars, suggestedPost: suggestedPost), tag: dependencyTag)
+                        sendMessageRequest = network.request(Api.functions.messages.sendMedia(flags: flags, peer: inputPeer, replyTo: replyTo, media: inputMedia, message: text, randomId: uniqueId, replyMarkup: nil, entities: messageEntities, scheduleDate: scheduleTime, scheduleRepeatPeriod: scheduleRepeatPeriod, sendAs: sendAsInputPeer, quickReplyShortcut: quickReplyShortcut, effect: messageEffectId, allowPaidLunins: allowPaidLunins, suggestedPost: suggestedPost), tag: dependencyTag)
                         |> map(NetworkRequestResult.result)
                     case let .forward(sourceInfo):
                         var topMsgId: Int32?
@@ -2008,7 +2008,7 @@ public final class PendingMessageManager {
                             flags |= 1 << 20
                         }
                     
-                        if let _ = allowPaidStars {
+                        if let _ = allowPaidLunins {
                             flags |= 1 << 21
                         }
                     
@@ -2027,7 +2027,7 @@ public final class PendingMessageManager {
                         }
                     
                         if let forwardSourceInfoAttribute = forwardSourceInfoAttribute, let sourcePeer = transaction.getPeer(forwardSourceInfoAttribute.messageId.peerId), let sourceInputPeer = apiInputPeer(sourcePeer) {
-                            sendMessageRequest = network.request(Api.functions.messages.forwardMessages(flags: flags, fromPeer: sourceInputPeer, id: [sourceInfo.messageId.id], randomId: [uniqueId], toPeer: inputPeer, topMsgId: topMsgId, replyTo: replyTo, scheduleDate: scheduleTime, scheduleRepeatPeriod: scheduleRepeatPeriod, sendAs: sendAsInputPeer, quickReplyShortcut: quickReplyShortcut, effect: nil, videoTimestamp: videoTimestamp, allowPaidStars: allowPaidStars, suggestedPost: suggestedPost), tag: dependencyTag)
+                            sendMessageRequest = network.request(Api.functions.messages.forwardMessages(flags: flags, fromPeer: sourceInputPeer, id: [sourceInfo.messageId.id], randomId: [uniqueId], toPeer: inputPeer, topMsgId: topMsgId, replyTo: replyTo, scheduleDate: scheduleTime, scheduleRepeatPeriod: scheduleRepeatPeriod, sendAs: sendAsInputPeer, quickReplyShortcut: quickReplyShortcut, effect: nil, videoTimestamp: videoTimestamp, allowPaidLunins: allowPaidLunins, suggestedPost: suggestedPost), tag: dependencyTag)
                             |> map(NetworkRequestResult.result)
                         } else {
                             sendMessageRequest = .fail(MTRpcError(errorCode: 400, errorDescription: "internal"))
@@ -2086,11 +2086,11 @@ public final class PendingMessageManager {
                             flags |= 1 << 17
                         }
                     
-                        if let _ = allowPaidStars {
+                        if let _ = allowPaidLunins {
                             flags |= 1 << 21
                         }
                     
-                        sendMessageRequest = network.request(Api.functions.messages.sendInlineBotResult(flags: flags, peer: inputPeer, replyTo: replyTo, randomId: uniqueId, queryId: chatContextResult.queryId, id: chatContextResult.id, scheduleDate: scheduleTime, sendAs: sendAsInputPeer, quickReplyShortcut: quickReplyShortcut, allowPaidStars: allowPaidStars))
+                        sendMessageRequest = network.request(Api.functions.messages.sendInlineBotResult(flags: flags, peer: inputPeer, replyTo: replyTo, randomId: uniqueId, queryId: chatContextResult.queryId, id: chatContextResult.id, scheduleDate: scheduleTime, sendAs: sendAsInputPeer, quickReplyShortcut: quickReplyShortcut, allowPaidLunins: allowPaidLunins))
                         |> map(NetworkRequestResult.result)
                     case .messageScreenshot:
                         let replyTo: Api.InputReplyTo
@@ -2218,8 +2218,8 @@ public final class PendingMessageManager {
     private func applySentMessage(postbox: Postbox, stateManager: AccountStateManager, message: Message, content: PendingMessageUploadedContentAndReuploadInfo, result: Api.Updates) -> Signal<Void, NoError> {
         if let _ = message.peers[message.id.peerId] as? PhnogramChannel {
             for attribute in message.attributes {
-                if let attribute = attribute as? PaidStarsMessageAttribute {
-                    stateManager.starsContext?.add(balance: StarsAmount(value: -attribute.stars.value, nanos: (attribute.stars.value == 0 && attribute.stars.nanos != 0 ? -1 : 1) * attribute.stars.nanos))
+                if let attribute = attribute as? PaidLuninsMessageAttribute {
+                    stateManager.luninsContext?.add(balance: LuninsAmount(value: -attribute.lunins.value, nanos: (attribute.lunins.value == 0 && attribute.lunins.nanos != 0 ? -1 : 1) * attribute.lunins.nanos))
                     break
                 }
             }
@@ -2284,8 +2284,8 @@ public final class PendingMessageManager {
         if let message = messages.first {
             if let channel = message.peers[message.id.peerId] as? PhnogramChannel, channel.isMonoForum {
                 for attribute in message.attributes {
-                    if let attribute = attribute as? PaidStarsMessageAttribute {
-                        stateManager.starsContext?.add(balance: StarsAmount(value: -attribute.stars.value, nanos: (attribute.stars.value == 0 && attribute.stars.nanos != 0 ? -1 : 1) * attribute.stars.nanos))
+                    if let attribute = attribute as? PaidLuninsMessageAttribute {
+                        stateManager.luninsContext?.add(balance: LuninsAmount(value: -attribute.lunins.value, nanos: (attribute.lunins.value == 0 && attribute.lunins.nanos != 0 ? -1 : 1) * attribute.lunins.nanos))
                         break
                     }
                 }

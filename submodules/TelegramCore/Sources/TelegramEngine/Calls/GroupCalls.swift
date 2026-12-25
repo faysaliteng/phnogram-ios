@@ -147,7 +147,7 @@ extension GroupCallInfo {
     init?(_ call: Api.GroupCall) {
         switch call {
         case let .groupCall(groupCallData):
-            let (flags, id, accessHash, participantsCount, title, streamDcId, recordStartDate, scheduleDate, _, unmutedVideoLimit, _, _, sendPaidMessagesStars, defaultSendAs) = (groupCallData.flags, groupCallData.id, groupCallData.accessHash, groupCallData.participantsCount, groupCallData.title, groupCallData.streamDcId, groupCallData.recordStartDate, groupCallData.scheduleDate, groupCallData.unmutedVideoCount, groupCallData.unmutedVideoLimit, groupCallData.version, groupCallData.inviteLink, groupCallData.sendPaidMessagesStars, groupCallData.defaultSendAs)
+            let (flags, id, accessHash, participantsCount, title, streamDcId, recordStartDate, scheduleDate, _, unmutedVideoLimit, _, _, sendPaidMessagesLunins, defaultSendAs) = (groupCallData.flags, groupCallData.id, groupCallData.accessHash, groupCallData.participantsCount, groupCallData.title, groupCallData.streamDcId, groupCallData.recordStartDate, groupCallData.scheduleDate, groupCallData.unmutedVideoCount, groupCallData.unmutedVideoLimit, groupCallData.version, groupCallData.inviteLink, groupCallData.sendPaidMessagesLunins, groupCallData.defaultSendAs)
             self.init(
                 id: id,
                 accessHash: accessHash,
@@ -159,7 +159,7 @@ extension GroupCallInfo {
                 recordingStartTimestamp: recordStartDate,
                 sortAscending: (flags & (1 << 6)) != 0,
                 defaultParticipantsAreMuted: GroupCallParticipantsContext.State.DefaultParticipantsAreMuted(isMuted: (flags & (1 << 1)) != 0, canChange: (flags & (1 << 2)) != 0),
-                messagesAreEnabled: GroupCallParticipantsContext.State.MessagesAreEnabled(isEnabled: (flags & (1 << 17)) != 0, canChange: (flags & (1 << 18)) != 0, sendPaidMessagesStars: sendPaidMessagesStars),
+                messagesAreEnabled: GroupCallParticipantsContext.State.MessagesAreEnabled(isEnabled: (flags & (1 << 17)) != 0, canChange: (flags & (1 << 18)) != 0, sendPaidMessagesLunins: sendPaidMessagesLunins),
                 isVideoEnabled: (flags & (1 << 9)) != 0,
                 unmutedVideoLimit: Int(unmutedVideoLimit),
                 isStream: (flags & (1 << 12)) != 0,
@@ -593,7 +593,7 @@ func _internal_getGroupCallParticipants(account: Account, reference: InternalGro
                 adminIds: Set(),
                 isCreator: isCreator,
                 defaultParticipantsAreMuted: defaultParticipantsAreMuted ?? GroupCallParticipantsContext.State.DefaultParticipantsAreMuted(isMuted: false, canChange: false),
-                messagesAreEnabled: messagesAreEnabled ?? GroupCallParticipantsContext.State.MessagesAreEnabled(isEnabled: true, canChange: false, sendPaidMessagesStars: nil),
+                messagesAreEnabled: messagesAreEnabled ?? GroupCallParticipantsContext.State.MessagesAreEnabled(isEnabled: true, canChange: false, sendPaidMessagesLunins: nil),
                 sortAscending: sortAscendingValue,
                 recordingStartTimestamp: nil,
                 title: nil,
@@ -603,7 +603,7 @@ func _internal_getGroupCallParticipants(account: Account, reference: InternalGro
                 isVideoEnabled: isVideoEnabled,
                 unmutedVideoLimit: unmutedVideoLimit,
                 isStream: isStream,
-                sendPaidMessagesStars: nil,
+                sendPaidMessagesLunins: nil,
                 defaultSendAs: nil,
                 version: version
             )
@@ -793,7 +793,7 @@ func _internal_joinGroupCall(account: Account, peerId: PeerId?, joinAs: PeerId?,
 
                             switch call {
                             case let .groupCall(groupCallData):
-                                let (flags, _, _, _, title, _, recordStartDate, scheduleDate, _, unmutedVideoLimit, _, _, sendPaidMessagesStars, defaultSendAs) = (groupCallData.flags, groupCallData.id, groupCallData.accessHash, groupCallData.participantsCount, groupCallData.title, groupCallData.streamDcId, groupCallData.recordStartDate, groupCallData.scheduleDate, groupCallData.unmutedVideoCount, groupCallData.unmutedVideoLimit, groupCallData.version, groupCallData.inviteLink, groupCallData.sendPaidMessagesStars, groupCallData.defaultSendAs)
+                                let (flags, _, _, _, title, _, recordStartDate, scheduleDate, _, unmutedVideoLimit, _, _, sendPaidMessagesLunins, defaultSendAs) = (groupCallData.flags, groupCallData.id, groupCallData.accessHash, groupCallData.participantsCount, groupCallData.title, groupCallData.streamDcId, groupCallData.recordStartDate, groupCallData.scheduleDate, groupCallData.unmutedVideoCount, groupCallData.unmutedVideoLimit, groupCallData.version, groupCallData.inviteLink, groupCallData.sendPaidMessagesLunins, groupCallData.defaultSendAs)
                                 let isMin = (flags & (1 << 19)) != 0
                                 let isMuted = (flags & (1 << 1)) != 0
                                 let canChange = (flags & (1 << 2)) != 0
@@ -802,7 +802,7 @@ func _internal_joinGroupCall(account: Account, peerId: PeerId?, joinAs: PeerId?,
                                 let canChangeMessagesEnabled = (flags & (1 << 18)) != 0
                                 let isStream = (flags & (1 << 12)) != 0
                                 state.defaultParticipantsAreMuted = GroupCallParticipantsContext.State.DefaultParticipantsAreMuted(isMuted: isMuted, canChange: isMin ? state.defaultParticipantsAreMuted.canChange : canChange)
-                                state.messagesAreEnabled = GroupCallParticipantsContext.State.MessagesAreEnabled(isEnabled: messagesEnabled, canChange: isMin ? state.messagesAreEnabled.canChange : canChangeMessagesEnabled, sendPaidMessagesStars: sendPaidMessagesStars)
+                                state.messagesAreEnabled = GroupCallParticipantsContext.State.MessagesAreEnabled(isEnabled: messagesEnabled, canChange: isMin ? state.messagesAreEnabled.canChange : canChangeMessagesEnabled, sendPaidMessagesLunins: sendPaidMessagesLunins)
                                 state.title = title
                                 state.recordingStartTimestamp = recordStartDate
                                 state.scheduleTimestamp = scheduleDate
@@ -876,7 +876,7 @@ func _internal_joinGroupCall(account: Account, peerId: PeerId?, joinAs: PeerId?,
                                 loop: for participant in participants {
                                     switch participant {
                                     case let .groupCallParticipant(groupCallParticipantData):
-                                        let (flags, apiPeerId, date, activeDate, source, volume, about, raiseHandRating, video, presentation, paidStarsTotal) = (groupCallParticipantData.flags, groupCallParticipantData.peer, groupCallParticipantData.date, groupCallParticipantData.activeDate, groupCallParticipantData.source, groupCallParticipantData.volume, groupCallParticipantData.about, groupCallParticipantData.raiseHandRating, groupCallParticipantData.video, groupCallParticipantData.presentation, groupCallParticipantData.paidStarsTotal)
+                                        let (flags, apiPeerId, date, activeDate, source, volume, about, raiseHandRating, video, presentation, paidLuninsTotal) = (groupCallParticipantData.flags, groupCallParticipantData.peer, groupCallParticipantData.date, groupCallParticipantData.activeDate, groupCallParticipantData.source, groupCallParticipantData.volume, groupCallParticipantData.about, groupCallParticipantData.raiseHandRating, groupCallParticipantData.video, groupCallParticipantData.presentation, groupCallParticipantData.paidLuninsTotal)
                                         let peerId: PeerId = apiPeerId.peerId
                                         let ssrc = UInt32(bitPattern: source)
                                         guard let peer = transaction.getPeer(peerId) else {
@@ -914,7 +914,7 @@ func _internal_joinGroupCall(account: Account, peerId: PeerId?, joinAs: PeerId?,
                                                 volume: volume,
                                                 about: about,
                                                 joinedVideo: joinedVideo,
-                                                paidStarsTotal: paidStarsTotal
+                                                paidLuninsTotal: paidLuninsTotal
                                             ))
                                         }
                                     }
@@ -1278,7 +1278,7 @@ public final class GroupCallParticipantsContext {
         public var volume: Int32?
         public var about: String?
         public var joinedVideo: Bool
-        public var paidStarsTotal: Int64?
+        public var paidLuninsTotal: Int64?
         
         public init(
             id: Id,
@@ -1295,7 +1295,7 @@ public final class GroupCallParticipantsContext {
             volume: Int32?,
             about: String?,
             joinedVideo: Bool,
-            paidStarsTotal: Int64?
+            paidLuninsTotal: Int64?
         ) {
             self.id = id
             self.peer = peer
@@ -1311,7 +1311,7 @@ public final class GroupCallParticipantsContext {
             self.volume = volume
             self.about = about
             self.joinedVideo = joinedVideo
-            self.paidStarsTotal = paidStarsTotal
+            self.paidLuninsTotal = paidLuninsTotal
         }
 
         public var description: String {
@@ -1368,7 +1368,7 @@ public final class GroupCallParticipantsContext {
             if lhs.raiseHandRating != rhs.raiseHandRating {
                 return false
             }
-            if lhs.paidStarsTotal != rhs.paidStarsTotal {
+            if lhs.paidLuninsTotal != rhs.paidLuninsTotal {
                 return false
             }
             return true
@@ -1437,12 +1437,12 @@ public final class GroupCallParticipantsContext {
         public struct MessagesAreEnabled: Equatable {
             public var isEnabled: Bool
             public var canChange: Bool
-            public var sendPaidMessagesStars: Int64?
+            public var sendPaidMessagesLunins: Int64?
             
-            public init(isEnabled: Bool, canChange: Bool, sendPaidMessagesStars: Int64?) {
+            public init(isEnabled: Bool, canChange: Bool, sendPaidMessagesLunins: Int64?) {
                 self.isEnabled = isEnabled
                 self.canChange = canChange
-                self.sendPaidMessagesStars = sendPaidMessagesStars
+                self.sendPaidMessagesLunins = sendPaidMessagesLunins
             }
         }
         
@@ -1461,7 +1461,7 @@ public final class GroupCallParticipantsContext {
         public var isVideoEnabled: Bool
         public var unmutedVideoLimit: Int
         public var isStream: Bool
-        public var sendPaidMessagesStars: Int64?
+        public var sendPaidMessagesLunins: Int64?
         public var defaultSendAs: PeerId?
         public var version: Int32
         
@@ -1501,7 +1501,7 @@ public final class GroupCallParticipantsContext {
             isVideoEnabled: Bool,
             unmutedVideoLimit: Int,
             isStream: Bool,
-            sendPaidMessagesStars: Int64?,
+            sendPaidMessagesLunins: Int64?,
             defaultSendAs: PeerId?,
             version: Int32
         ) {
@@ -1520,7 +1520,7 @@ public final class GroupCallParticipantsContext {
             self.isVideoEnabled = isVideoEnabled
             self.unmutedVideoLimit = unmutedVideoLimit
             self.isStream = isStream
-            self.sendPaidMessagesStars = sendPaidMessagesStars
+            self.sendPaidMessagesLunins = sendPaidMessagesLunins
             self.defaultSendAs = defaultSendAs
             self.version = version
         }
@@ -1606,7 +1606,7 @@ public final class GroupCallParticipantsContext {
                 public var volume: Int32?
                 public var about: String?
                 public var joinedVideo: Bool
-                public var paidStarsTotal: Int64?
+                public var paidLuninsTotal: Int64?
                 public var isMin: Bool
                 
                 init(
@@ -1622,7 +1622,7 @@ public final class GroupCallParticipantsContext {
                     volume: Int32?,
                     about: String?,
                     joinedVideo: Bool,
-                    paidStarsTotal: Int64?,
+                    paidLuninsTotal: Int64?,
                     isMin: Bool
                 ) {
                     self.peerId = peerId
@@ -1637,7 +1637,7 @@ public final class GroupCallParticipantsContext {
                     self.volume = volume
                     self.about = about
                     self.joinedVideo = joinedVideo
-                    self.paidStarsTotal = paidStarsTotal
+                    self.paidLuninsTotal = paidLuninsTotal
                     self.isMin = isMin
                 }
             }
@@ -1742,7 +1742,7 @@ public final class GroupCallParticipantsContext {
                         volume: nil,
                         about: nil,
                         joinedVideo: false,
-                        paidStarsTotal: nil
+                        paidLuninsTotal: nil
                     ))
                 }
             }
@@ -1897,7 +1897,7 @@ public final class GroupCallParticipantsContext {
                                 isVideoEnabled: strongSelf.stateValue.state.isVideoEnabled,
                                 unmutedVideoLimit: strongSelf.stateValue.state.unmutedVideoLimit,
                                 isStream: strongSelf.stateValue.state.isStream,
-                                sendPaidMessagesStars: strongSelf.stateValue.state.sendPaidMessagesStars,
+                                sendPaidMessagesLunins: strongSelf.stateValue.state.sendPaidMessagesLunins,
                                 defaultSendAs: strongSelf.stateValue.state.defaultSendAs,
                                 version: strongSelf.stateValue.state.version
                             ),
@@ -2033,7 +2033,7 @@ public final class GroupCallParticipantsContext {
             } else if case let .call(_, defaultParticipantsAreMuted, messagesAreEnabled, title, recordingStartTimestamp, scheduleTimestamp, isVideoEnabled, participantsCount, isMin) = update {
                 var state = self.stateValue.state
                 state.defaultParticipantsAreMuted = isMin ? State.DefaultParticipantsAreMuted(isMuted: defaultParticipantsAreMuted.isMuted, canChange: state.defaultParticipantsAreMuted.canChange) : defaultParticipantsAreMuted
-                state.messagesAreEnabled = isMin ? State.MessagesAreEnabled(isEnabled: messagesAreEnabled.isEnabled, canChange: state.messagesAreEnabled.canChange, sendPaidMessagesStars: state.messagesAreEnabled.sendPaidMessagesStars) : messagesAreEnabled
+                state.messagesAreEnabled = isMin ? State.MessagesAreEnabled(isEnabled: messagesAreEnabled.isEnabled, canChange: state.messagesAreEnabled.canChange, sendPaidMessagesLunins: state.messagesAreEnabled.sendPaidMessagesLunins) : messagesAreEnabled
                 state.recordingStartTimestamp = recordingStartTimestamp
                 state.title = title
                 state.scheduleTimestamp = scheduleTimestamp
@@ -2130,7 +2130,7 @@ public final class GroupCallParticipantsContext {
                     isVideoEnabled: strongSelf.stateValue.state.isVideoEnabled,
                     unmutedVideoLimit: strongSelf.stateValue.state.unmutedVideoLimit,
                     isStream: strongSelf.stateValue.state.isStream,
-                    sendPaidMessagesStars: strongSelf.stateValue.state.sendPaidMessagesStars,
+                    sendPaidMessagesLunins: strongSelf.stateValue.state.sendPaidMessagesLunins,
                     defaultSendAs: strongSelf.stateValue.state.defaultSendAs,
                     version: strongSelf.stateValue.state.version
                 ),
@@ -2334,7 +2334,7 @@ public final class GroupCallParticipantsContext {
                         volume: volume,
                         about: participantUpdate.about,
                         joinedVideo: participantUpdate.joinedVideo,
-                        paidStarsTotal: participantUpdate.paidStarsTotal
+                        paidLuninsTotal: participantUpdate.paidLuninsTotal
                     )
                     updatedParticipants.append(participant)
                 }
@@ -2358,7 +2358,7 @@ public final class GroupCallParticipantsContext {
             let isVideoEnabled = strongSelf.stateValue.state.isVideoEnabled
             let isStream = strongSelf.stateValue.state.isStream
             let unmutedVideoLimit = strongSelf.stateValue.state.unmutedVideoLimit
-            let sendPaidMessagesStars = strongSelf.stateValue.state.sendPaidMessagesStars
+            let sendPaidMessagesLunins = strongSelf.stateValue.state.sendPaidMessagesLunins
             let defaultSendAs = strongSelf.stateValue.state.defaultSendAs
             
             updatedParticipants.sort(by: { GroupCallParticipantsContext.Participant.compare(lhs: $0, rhs: $1, sortAscending: strongSelf.stateValue.state.sortAscending) })
@@ -2380,7 +2380,7 @@ public final class GroupCallParticipantsContext {
                     isVideoEnabled: isVideoEnabled,
                     unmutedVideoLimit: unmutedVideoLimit,
                     isStream: isStream,
-                    sendPaidMessagesStars: sendPaidMessagesStars,
+                    sendPaidMessagesLunins: sendPaidMessagesLunins,
                     defaultSendAs: defaultSendAs,
                     version: update.version
                 ),
@@ -2655,7 +2655,7 @@ public final class GroupCallParticipantsContext {
         }
         self.stateValue.state.defaultParticipantsAreMuted.isMuted = isMuted
         
-        self.updateDefaultMuteDisposable.set((self.account.network.request(Api.functions.phone.toggleGroupCallSettings(flags: 1 << 0, call: self.reference.apiInputGroupCall, joinMuted: isMuted ? .boolTrue : .boolFalse, messagesEnabled: nil, sendPaidMessagesStars: nil))
+        self.updateDefaultMuteDisposable.set((self.account.network.request(Api.functions.phone.toggleGroupCallSettings(flags: 1 << 0, call: self.reference.apiInputGroupCall, joinMuted: isMuted ? .boolTrue : .boolFalse, messagesEnabled: nil, sendPaidMessagesLunins: nil))
         |> deliverOnMainQueue).start(next: { [weak self] updates in
             guard let strongSelf = self else {
                 return
@@ -2664,18 +2664,18 @@ public final class GroupCallParticipantsContext {
         }))
     }
     
-    public func updateMessagesEnabled(isEnabled: Bool, sendPaidMessageStars: Int64?) {
-        if isEnabled == self.stateValue.state.messagesAreEnabled.isEnabled && self.stateValue.state.messagesAreEnabled.sendPaidMessagesStars == sendPaidMessageStars {
+    public func updateMessagesEnabled(isEnabled: Bool, sendPaidMessageLunins: Int64?) {
+        if isEnabled == self.stateValue.state.messagesAreEnabled.isEnabled && self.stateValue.state.messagesAreEnabled.sendPaidMessagesLunins == sendPaidMessageLunins {
             return
         }
         self.stateValue.state.messagesAreEnabled.isEnabled = isEnabled
-        self.stateValue.state.messagesAreEnabled.sendPaidMessagesStars = sendPaidMessageStars
+        self.stateValue.state.messagesAreEnabled.sendPaidMessagesLunins = sendPaidMessageLunins
         
         var flags: Int32 = 1 << 2
-        if sendPaidMessageStars != nil {
+        if sendPaidMessageLunins != nil {
             flags |= 1 << 3
         }
-        self.updateMessagesEnabledDisposable.set((self.account.network.request(Api.functions.phone.toggleGroupCallSettings(flags: flags, call: self.reference.apiInputGroupCall, joinMuted: nil, messagesEnabled: isEnabled ? .boolTrue : .boolFalse, sendPaidMessagesStars: sendPaidMessageStars))
+        self.updateMessagesEnabledDisposable.set((self.account.network.request(Api.functions.phone.toggleGroupCallSettings(flags: flags, call: self.reference.apiInputGroupCall, joinMuted: nil, messagesEnabled: isEnabled ? .boolTrue : .boolFalse, sendPaidMessagesLunins: sendPaidMessageLunins))
         |> deliverOnMainQueue).start(next: { [weak self] updates in
             guard let strongSelf = self else {
                 return
@@ -2685,7 +2685,7 @@ public final class GroupCallParticipantsContext {
     }
     
     public func resetInviteLinks() {
-        self.resetInviteLinksDisposable.set((self.account.network.request(Api.functions.phone.toggleGroupCallSettings(flags: 1 << 1, call: self.reference.apiInputGroupCall, joinMuted: nil, messagesEnabled: nil, sendPaidMessagesStars: nil))
+        self.resetInviteLinksDisposable.set((self.account.network.request(Api.functions.phone.toggleGroupCallSettings(flags: 1 << 1, call: self.reference.apiInputGroupCall, joinMuted: nil, messagesEnabled: nil, sendPaidMessagesLunins: nil))
         |> deliverOnMainQueue).start(next: { [weak self] updates in
             guard let strongSelf = self else {
                 return
@@ -2744,7 +2744,7 @@ extension GroupCallParticipantsContext.Update.StateUpdate.ParticipantUpdate {
     init(_ apiParticipant: Api.GroupCallParticipant) {
         switch apiParticipant {
         case let .groupCallParticipant(groupCallParticipantData):
-            let (flags, apiPeerId, date, activeDate, source, volume, about, raiseHandRating, video, presentation, paidStarsTotal) = (groupCallParticipantData.flags, groupCallParticipantData.peer, groupCallParticipantData.date, groupCallParticipantData.activeDate, groupCallParticipantData.source, groupCallParticipantData.volume, groupCallParticipantData.about, groupCallParticipantData.raiseHandRating, groupCallParticipantData.video, groupCallParticipantData.presentation, groupCallParticipantData.paidStarsTotal)
+            let (flags, apiPeerId, date, activeDate, source, volume, about, raiseHandRating, video, presentation, paidLuninsTotal) = (groupCallParticipantData.flags, groupCallParticipantData.peer, groupCallParticipantData.date, groupCallParticipantData.activeDate, groupCallParticipantData.source, groupCallParticipantData.volume, groupCallParticipantData.about, groupCallParticipantData.raiseHandRating, groupCallParticipantData.video, groupCallParticipantData.presentation, groupCallParticipantData.paidLuninsTotal)
             let peerId: PeerId = apiPeerId.peerId
             let ssrc = UInt32(bitPattern: source)
             let muted = (flags & (1 << 0)) != 0
@@ -2789,7 +2789,7 @@ extension GroupCallParticipantsContext.Update.StateUpdate.ParticipantUpdate {
                 volume: volume,
                 about: about,
                 joinedVideo: joinedVideo,
-                paidStarsTotal: paidStarsTotal,
+                paidLuninsTotal: paidLuninsTotal,
                 isMin: isMin
             )
         }
@@ -3227,7 +3227,7 @@ extension GroupCallParticipantsContext.Participant {
      init?(_ apiParticipant: Api.GroupCallParticipant, transaction: Transaction) {
         switch apiParticipant {
             case let .groupCallParticipant(groupCallParticipantData):
-                let (flags, apiPeerId, date, activeDate, source, volume, about, raiseHandRating, video, presentation, paidStarsTotal) = (groupCallParticipantData.flags, groupCallParticipantData.peer, groupCallParticipantData.date, groupCallParticipantData.activeDate, groupCallParticipantData.source, groupCallParticipantData.volume, groupCallParticipantData.about, groupCallParticipantData.raiseHandRating, groupCallParticipantData.video, groupCallParticipantData.presentation, groupCallParticipantData.paidStarsTotal)
+                let (flags, apiPeerId, date, activeDate, source, volume, about, raiseHandRating, video, presentation, paidLuninsTotal) = (groupCallParticipantData.flags, groupCallParticipantData.peer, groupCallParticipantData.date, groupCallParticipantData.activeDate, groupCallParticipantData.source, groupCallParticipantData.volume, groupCallParticipantData.about, groupCallParticipantData.raiseHandRating, groupCallParticipantData.video, groupCallParticipantData.presentation, groupCallParticipantData.paidLuninsTotal)
                 let peerId: PeerId = apiPeerId.peerId
                 let ssrc = UInt32(bitPattern: source)
                 guard let peer = transaction.getPeer(peerId) else {
@@ -3266,7 +3266,7 @@ extension GroupCallParticipantsContext.Participant {
                     volume: volume,
                     about: about,
                     joinedVideo: joinedVideo,
-                    paidStarsTotal: paidStarsTotal
+                    paidLuninsTotal: paidLuninsTotal
                 )
         }
     }
@@ -3397,7 +3397,7 @@ public enum RevokeConferenceInviteLinkError {
 }
 
 func _internal_revokeConferenceInviteLink(account: Account, reference: InternalGroupCallReference, link: String) -> Signal<GroupCallInviteLinks, RevokeConferenceInviteLinkError> {
-    return account.network.request(Api.functions.phone.toggleGroupCallSettings(flags: 1 << 1, call: reference.apiInputGroupCall, joinMuted: .boolFalse, messagesEnabled: nil, sendPaidMessagesStars: nil))
+    return account.network.request(Api.functions.phone.toggleGroupCallSettings(flags: 1 << 1, call: reference.apiInputGroupCall, joinMuted: .boolFalse, messagesEnabled: nil, sendPaidMessagesLunins: nil))
     |> mapError { _ -> RevokeConferenceInviteLinkError in
         return .generic
     }
@@ -3519,7 +3519,7 @@ func _internal_refreshInlineGroupCall(account: Account, messageId: MessageId) ->
 
 struct GroupCallMessageUpdate {
     enum Update {
-        case newPlaintextMessage(authorId: PeerId, isFromAdmin: Bool, messageId: Int32, text: String, entities: [MessageTextEntity], timestamp: Int32, paidMessageStars: Int64?)
+        case newPlaintextMessage(authorId: PeerId, isFromAdmin: Bool, messageId: Int32, text: String, entities: [MessageTextEntity], timestamp: Int32, paidMessageLunins: Int64?)
         case newOpaqueMessage(authorId: PeerId, data: Data)
     }
     
@@ -3771,9 +3771,9 @@ public final class GroupCallMessagesContext {
         public let entities: [MessageTextEntity]
         public let date: Int32
         public let lifetime: Int32
-        public let paidStars: Int64?
+        public let paidLunins: Int64?
         
-        public init(id: Id, stableId: Int, isIncoming: Bool, author: EnginePeer?, isFromAdmin: Bool, text: String, entities: [MessageTextEntity], date: Int32, lifetime: Int32, paidStars: Int64?) {
+        public init(id: Id, stableId: Int, isIncoming: Bool, author: EnginePeer?, isFromAdmin: Bool, text: String, entities: [MessageTextEntity], date: Int32, lifetime: Int32, paidLunins: Int64?) {
             self.id = id
             self.stableId = stableId
             self.isIncoming = isIncoming
@@ -3783,7 +3783,7 @@ public final class GroupCallMessagesContext {
             self.entities = entities
             self.date = date
             self.lifetime = lifetime
-            self.paidStars = paidStars
+            self.paidLunins = paidLunins
         }
         
         public func withId(_ id: Id) -> Message {
@@ -3797,7 +3797,7 @@ public final class GroupCallMessagesContext {
                 entities: self.entities,
                 date: self.date,
                 lifetime: self.lifetime,
-                paidStars: self.paidStars
+                paidLunins: self.paidLunins
             )
         }
         
@@ -3812,7 +3812,7 @@ public final class GroupCallMessagesContext {
                 entities: self.entities,
                 date: date,
                 lifetime: self.lifetime,
-                paidStars: self.paidStars
+                paidLunins: self.paidLunins
             )
         }
         
@@ -3847,14 +3847,14 @@ public final class GroupCallMessagesContext {
             if lhs.lifetime != rhs.lifetime {
                 return false
             }
-            if lhs.paidStars != rhs.paidStars {
+            if lhs.paidLunins != rhs.paidLunins {
                 return false
             }
             return true
         }
     }
     
-    public final class TopStarsItem: Equatable {
+    public final class TopLuninsItem: Equatable {
         public let peerId: EnginePeer.Id?
         public let amount: Int64
         public let isTop: Bool
@@ -3869,7 +3869,7 @@ public final class GroupCallMessagesContext {
             self.isAnonymous = isAnonymous
         }
         
-        public static func ==(lhs: TopStarsItem, rhs: TopStarsItem) -> Bool {
+        public static func ==(lhs: TopLuninsItem, rhs: TopLuninsItem) -> Bool {
             if lhs.peerId != rhs.peerId {
                 return false
             }
@@ -3892,16 +3892,16 @@ public final class GroupCallMessagesContext {
     public struct State: Equatable {
         public var messages: [Message]
         public var pinnedMessages: [Message]
-        public var topStars: [TopStarsItem]
-        public var totalStars: Int64
-        public var pendingMyStars: Int64
+        public var topLunins: [TopLuninsItem]
+        public var totalLunins: Int64
+        public var pendingMyLunins: Int64
         
-        public init(messages: [Message], pinnedMessages: [Message], topStars: [TopStarsItem], totalStars: Int64, pendingMyStars: Int64) {
+        public init(messages: [Message], pinnedMessages: [Message], topLunins: [TopLuninsItem], totalLunins: Int64, pendingMyLunins: Int64) {
             self.messages = messages
             self.pinnedMessages = pinnedMessages
-            self.topStars = topStars
-            self.totalStars = totalStars
-            self.pendingMyStars = pendingMyStars
+            self.topLunins = topLunins
+            self.totalLunins = totalLunins
+            self.pendingMyLunins = pendingMyLunins
         }
     }
     
@@ -3925,8 +3925,8 @@ public final class GroupCallMessagesContext {
         
         var updatesDisposable: Disposable?
         
-        var didInitializeTopStars: Bool = false
-        var pollTopStarsDisposable: Disposable?
+        var didInitializeTopLunins: Bool = false
+        var pollTopLuninsDisposable: Disposable?
         
         let sendMessageDisposables = DisposableSet()
         
@@ -3935,8 +3935,8 @@ public final class GroupCallMessagesContext {
         
         private var messageLifeTimer: SwiftSignalKit.Timer?
         
-        private var pendingSendStars: (fromPeer: Peer, messageId: Int64, amount: Int64)?
-        private var pendingSendStarsTimer: SwiftSignalKit.Timer?
+        private var pendingSendLunins: (fromPeer: Peer, messageId: Int64, amount: Int64)?
+        private var pendingSendLuninsTimer: SwiftSignalKit.Timer?
         
         private var minMessagePrice: Int64 = 0
         
@@ -3950,7 +3950,7 @@ public final class GroupCallMessagesContext {
             self.messageLifetime = messageLifetime
             self.isLiveStream = isLiveStream
             
-            self.state = State(messages: [], pinnedMessages: [], topStars: [], totalStars: 0, pendingMyStars: 0)
+            self.state = State(messages: [], pinnedMessages: [], topLunins: [], totalLunins: 0, pendingMyLunins: 0)
             self.stateValue.set(self.state)
             
             let accountPeerId = account.peerId
@@ -3960,15 +3960,15 @@ public final class GroupCallMessagesContext {
                     return
                 }
                 let currentTime = Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970)
-                var addedMessages: [(authorId: PeerId, isFromAdmin: Bool, messageId: Int32, text: String, entities: [MessageTextEntity], timestamp: Int32, paidMessageStars: Int64?)] = []
+                var addedMessages: [(authorId: PeerId, isFromAdmin: Bool, messageId: Int32, text: String, entities: [MessageTextEntity], timestamp: Int32, paidMessageLunins: Int64?)] = []
                 var addedOpaqueMessages: [(authorId: PeerId, data: Data)] = []
                 for update in updates {
                     if update.callId != self.callId {
                         continue
                     }
                     switch update.update {
-                    case let .newPlaintextMessage(authorId, isFromAdmin, messageId, text, entities, timestamp, paidMessageStars):
-                        addedMessages.append((authorId, isFromAdmin, messageId, text, entities, timestamp, paidMessageStars))
+                    case let .newPlaintextMessage(authorId, isFromAdmin, messageId, text, entities, timestamp, paidMessageLunins):
+                        addedMessages.append((authorId, isFromAdmin, messageId, text, entities, timestamp, paidMessageLunins))
                     case let .newOpaqueMessage(authorId, data):
                         if authorId != self.account.peerId {
                             addedOpaqueMessages.append((authorId, data))
@@ -4024,7 +4024,7 @@ public final class GroupCallMessagesContext {
                                     entities: entities,
                                     date: currentTime,
                                     lifetime: messageLifetime,
-                                    paidStars: nil
+                                    paidLunins: nil
                                 ))
                             }
                         } else {
@@ -4035,7 +4035,7 @@ public final class GroupCallMessagesContext {
                                 
                                 let lifetime: Int32
                                 if isLiveStream {
-                                    lifetime = Int32(GroupCallMessagesContext.getStarAmountParamMapping(params: self.params, value: addedMessage.paidMessageStars ?? 0).period)
+                                    lifetime = Int32(GroupCallMessagesContext.getLuninAmountParamMapping(params: self.params, value: addedMessage.paidMessageLunins ?? 0).period)
                                 } else {
                                     lifetime = self.messageLifetime
                                 }
@@ -4055,7 +4055,7 @@ public final class GroupCallMessagesContext {
                                     entities: addedMessage.entities,
                                     date: addedMessage.timestamp,
                                     lifetime: lifetime,
-                                    paidStars: addedMessage.paidMessageStars
+                                    paidLunins: addedMessage.paidMessageLunins
                                 ))
                             }
                         }
@@ -4079,13 +4079,13 @@ public final class GroupCallMessagesContext {
                             }
                             existingIds.insert(message.id)
                             state.messages.append(message)
-                            if self.isLiveStream, let paidStars = message.paidStars {
-                                if message.date + message.lifetime >= currentTime && paidStars >= self.minMessagePrice {
+                            if self.isLiveStream, let paidLunins = message.paidLunins {
+                                if message.date + message.lifetime >= currentTime && paidLunins >= self.minMessagePrice {
                                     state.pinnedMessages.append(message)
                                 }
                                 if let author = message.author {
-                                    if self.didInitializeTopStars {
-                                        Impl.addStateStars(state: &state, peerId: author.id, isMy: author.id == accountPeerId, amount: paidStars)
+                                    if self.didInitializeTopLunins {
+                                        Impl.addStateLunins(state: &state, peerId: author.id, isMy: author.id == accountPeerId, amount: paidLunins)
                                     }
                                 }
                             }
@@ -4098,7 +4098,7 @@ public final class GroupCallMessagesContext {
                         })
                         self.state = state
                         
-                        self.didInitializeTopStars = true
+                        self.didInitializeTopLunins = true
                     })
                 }
             })
@@ -4109,44 +4109,44 @@ public final class GroupCallMessagesContext {
             self.messageLifeTimer = timer
             timer.start()
             
-            self.pollTopStars()
+            self.pollTopLunins()
         }
         
         deinit {
             self.updatesDisposable?.dispose()
             self.sendMessageDisposables.dispose()
             self.messageLifeTimer?.invalidate()
-            self.pollTopStarsDisposable?.dispose()
-            self.pendingSendStarsTimer?.invalidate()
+            self.pollTopLuninsDisposable?.dispose()
+            self.pendingSendLuninsTimer?.invalidate()
         }
         
-        private func pollTopStars() {
+        private func pollTopLunins() {
             let accountPeerId = self.account.peerId
             let postbox = self.account.postbox
-            self.pollTopStarsDisposable?.dispose()
-            self.pollTopStarsDisposable = ((self.account.network.request(Api.functions.phone.getGroupCallStars(call: self.reference.apiInputGroupCall))
+            self.pollTopLuninsDisposable?.dispose()
+            self.pollTopLuninsDisposable = ((self.account.network.request(Api.functions.phone.getGroupCallLunins(call: self.reference.apiInputGroupCall))
             |> map(Optional.init)
-            |> `catch` { error -> Signal<Api.phone.GroupCallStars?, NoError> in
+            |> `catch` { error -> Signal<Api.phone.GroupCallLunins?, NoError> in
                 if error.errorDescription == "GROUPCALL_INVALID" {
                     return .never()
                 }
                 return .single(nil)
             }
-            |> then(Signal<Api.phone.GroupCallStars?, NoError>.complete() |> delay(30.0, queue: self.queue))) |> restart
-            |> mapToSignal { result -> Signal<(Api.phone.GroupCallStars, [PeerId: Peer])?, NoError> in
+            |> then(Signal<Api.phone.GroupCallLunins?, NoError>.complete() |> delay(30.0, queue: self.queue))) |> restart
+            |> mapToSignal { result -> Signal<(Api.phone.GroupCallLunins, [PeerId: Peer])?, NoError> in
                 guard let result else {
                     return .single(nil)
                 }
-                return postbox.transaction { transaction -> (Api.phone.GroupCallStars, [PeerId: Peer])? in
+                return postbox.transaction { transaction -> (Api.phone.GroupCallLunins, [PeerId: Peer])? in
                     var peers: [PeerId: Peer] = [:]
                     switch result {
-                    case let .groupCallStars(groupCallStarsData):
-                        let (topDonors, chats, users) = (groupCallStarsData.topDonors, groupCallStarsData.chats, groupCallStarsData.users)
+                    case let .groupCallLunins(groupCallLuninsData):
+                        let (topDonors, chats, users) = (groupCallLuninsData.topDonors, groupCallLuninsData.chats, groupCallLuninsData.users)
                         updatePeers(transaction: transaction, accountPeerId: accountPeerId, peers: AccumulatedPeers(chats: chats, users: users))
                         for topDonor in topDonors {
                             switch topDonor {
                             case let .groupCallDonor(groupCallDonorData):
-                                let (_, peerId, _) = (groupCallDonorData.flags, groupCallDonorData.peerId, groupCallDonorData.stars)
+                                let (_, peerId, _) = (groupCallDonorData.flags, groupCallDonorData.peerId, groupCallDonorData.lunins)
                                 if let peerId {
                                     if peers[peerId.peerId] == nil, let peer = transaction.getPeer(peerId.peerId) {
                                         peers[peer.id] = peer
@@ -4164,23 +4164,23 @@ public final class GroupCallMessagesContext {
                 }
                 if let (result, _) = result {
                     switch result {
-                    case let .groupCallStars(groupCallStarsData):
-                        let (totalStars, topDonors) = (groupCallStarsData.totalStars, groupCallStarsData.topDonors)
+                    case let .groupCallLunins(groupCallLuninsData):
+                        let (totalLunins, topDonors) = (groupCallLuninsData.totalLunins, groupCallLuninsData.topDonors)
                         var state = self.state
-                        state.topStars = topDonors.map { topDonor in
+                        state.topLunins = topDonors.map { topDonor in
                             switch topDonor {
                             case let .groupCallDonor(groupCallDonorData):
-                                let (flags, peerId, stars) = (groupCallDonorData.flags, groupCallDonorData.peerId, groupCallDonorData.stars)
-                                return TopStarsItem(
+                                let (flags, peerId, lunins) = (groupCallDonorData.flags, groupCallDonorData.peerId, groupCallDonorData.lunins)
+                                return TopLuninsItem(
                                     peerId: peerId?.peerId,
-                                    amount: stars,
+                                    amount: lunins,
                                     isTop: (flags & (1 << 0)) != 0,
                                     isMy: (flags & (1 << 1)) != 0 || peerId?.peerId == accountPeerId,
                                     isAnonymous: (flags & (1 << 2)) != 0
                                 )
                             }
                         }
-                        state.totalStars = totalStars
+                        state.totalLunins = totalLunins
                         self.state = state
                     }
                 }
@@ -4217,23 +4217,23 @@ public final class GroupCallMessagesContext {
             }
         }
         
-        static func addStateStars(state: inout State, peerId: EnginePeer.Id, isMy: Bool, amount: Int64) {
-            state.totalStars += amount
+        static func addStateLunins(state: inout State, peerId: EnginePeer.Id, isMy: Bool, amount: Int64) {
+            state.totalLunins += amount
             
             var totalMyAmount: Int64 = amount
             if isMy {
-                if let index = state.topStars.firstIndex(where: { $0.isMy }) {
-                    totalMyAmount += state.topStars[index].amount
+                if let index = state.topLunins.firstIndex(where: { $0.isMy }) {
+                    totalMyAmount += state.topLunins[index].amount
                     
-                    state.topStars[index] = TopStarsItem(
+                    state.topLunins[index] = TopLuninsItem(
                         peerId: peerId,
                         amount: totalMyAmount,
                         isTop: false,
                         isMy: true,
-                        isAnonymous: state.topStars[index].isAnonymous
+                        isAnonymous: state.topLunins[index].isAnonymous
                     )
                 } else {
-                    state.topStars.append(TopStarsItem(
+                    state.topLunins.append(TopLuninsItem(
                         peerId: peerId,
                         amount: totalMyAmount,
                         isTop: false,
@@ -4242,18 +4242,18 @@ public final class GroupCallMessagesContext {
                     ))
                 }
             } else {
-                if let index = state.topStars.firstIndex(where: { $0.peerId == peerId }) {
-                    totalMyAmount += state.topStars[index].amount
+                if let index = state.topLunins.firstIndex(where: { $0.peerId == peerId }) {
+                    totalMyAmount += state.topLunins[index].amount
                     
-                    state.topStars[index] = TopStarsItem(
+                    state.topLunins[index] = TopLuninsItem(
                         peerId: peerId,
                         amount: totalMyAmount,
                         isTop: false,
                         isMy: false,
-                        isAnonymous: state.topStars[index].isAnonymous
+                        isAnonymous: state.topLunins[index].isAnonymous
                     )
                 } else {
-                    state.topStars.append(TopStarsItem(
+                    state.topLunins.append(TopLuninsItem(
                         peerId: peerId,
                         amount: totalMyAmount,
                         isTop: false,
@@ -4262,7 +4262,7 @@ public final class GroupCallMessagesContext {
                     ))
                 }
             }
-            state.topStars.sort(by: { lhs, rhs in
+            state.topLunins.sort(by: { lhs, rhs in
                 if lhs.amount != rhs.amount {
                     return lhs.amount > rhs.amount
                 }
@@ -4275,17 +4275,17 @@ public final class GroupCallMessagesContext {
                 return !lhs.isAnonymous
             })
             
-            if let index = state.topStars.firstIndex(where: { item in
+            if let index = state.topLunins.firstIndex(where: { item in
                 if isMy {
                     return item.isMy
                 } else {
                     return item.peerId == peerId
                 }
             }) {
-                let item = state.topStars[index]
+                let item = state.topLunins[index]
                 if index > 3 {
                     if isMy {
-                        state.topStars[index] = TopStarsItem(
+                        state.topLunins[index] = TopLuninsItem(
                             peerId: item.peerId,
                             amount: item.amount,
                             isTop: false,
@@ -4293,10 +4293,10 @@ public final class GroupCallMessagesContext {
                             isAnonymous: item.isAnonymous
                         )
                     } else {
-                        state.topStars.remove(at: index)
+                        state.topLunins.remove(at: index)
                     }
                 } else {
-                    state.topStars[index] = TopStarsItem(
+                    state.topLunins[index] = TopLuninsItem(
                         peerId: item.peerId,
                         amount: item.amount,
                         isTop: true,
@@ -4307,7 +4307,7 @@ public final class GroupCallMessagesContext {
             }
         }
         
-        func send(fromId: EnginePeer.Id, isAdmin: Bool, randomId requestedRandomId: Int64?, text: String, entities: [MessageTextEntity], paidStars: Int64?) {
+        func send(fromId: EnginePeer.Id, isAdmin: Bool, randomId requestedRandomId: Int64?, text: String, entities: [MessageTextEntity], paidLunins: Int64?) {
             let _ = (self.account.postbox.transaction { transaction -> Peer? in
                 return transaction.getPeer(fromId)
             }
@@ -4327,7 +4327,7 @@ public final class GroupCallMessagesContext {
                 
                 let lifetime: Int32
                 if isLiveStream {
-                    lifetime = Int32(GroupCallMessagesContext.getStarAmountParamMapping(params: self.params, value: paidStars ?? 0).period)
+                    lifetime = Int32(GroupCallMessagesContext.getLuninAmountParamMapping(params: self.params, value: paidLunins ?? 0).period)
                 } else {
                     lifetime = self.messageLifetime
                 }
@@ -4345,14 +4345,14 @@ public final class GroupCallMessagesContext {
                     entities: entities,
                     date: currentTime,
                     lifetime: lifetime,
-                    paidStars: paidStars
+                    paidLunins: paidLunins
                 )
                 state.messages.append(message)
                 if self.isLiveStream {
-                    if let paidStars, paidStars >= self.minMessagePrice {
+                    if let paidLunins, paidLunins >= self.minMessagePrice {
                         state.pinnedMessages.append(message)
                         if let fromPeer {
-                            Impl.addStateStars(state: &state, peerId: fromPeer.id, isMy: true, amount: paidStars)
+                            Impl.addStateLunins(state: &state, peerId: fromPeer.id, isMy: true, amount: paidLunins)
                         }
                     }
                 }
@@ -4381,7 +4381,7 @@ public final class GroupCallMessagesContext {
                         arc4random_buf(&randomId, 8)
                     }
                     var flags: Int32 = 0
-                    if paidStars != nil {
+                    if paidLunins != nil {
                         flags |= 1 << 0
                     }
                     var sendAs: Api.InputPeer?
@@ -4402,7 +4402,7 @@ public final class GroupCallMessagesContext {
                             text: text,
                             entities: apiEntitiesFromMessageTextEntities(entities, associatedPeers: SimpleDictionary())
                         )),
-                        allowPaidStars: paidStars,
+                        allowPaidLunins: paidLunins,
                         sendAs: sendAs
                     )) |> deliverOn(self.queue)).startStrict(next: { [weak self] updates in
                         guard let self else {
@@ -4433,25 +4433,25 @@ public final class GroupCallMessagesContext {
             })
         }
         
-        func commitSendStars() {
-            guard let pendingSendStars = self.pendingSendStars else {
+        func commitSendLunins() {
+            guard let pendingSendLunins = self.pendingSendLunins else {
                 return
             }
-            self.pendingSendStars = nil
+            self.pendingSendLunins = nil
             
             if let _ = self.e2eContext {
                 return
             }
-            if let pendingSendStarsTimer = self.pendingSendStarsTimer {
-                self.pendingSendStarsTimer = nil
-                pendingSendStarsTimer.invalidate()
+            if let pendingSendLuninsTimer = self.pendingSendLuninsTimer {
+                self.pendingSendLuninsTimer = nil
+                pendingSendLuninsTimer.invalidate()
             }
             
             var flags: Int32 = 0
             flags |= 1 << 0
             var sendAs: Api.InputPeer?
-            if pendingSendStars.fromPeer.id != self.account.peerId || self.isLiveStream {
-                sendAs = apiInputPeer(pendingSendStars.fromPeer)
+            if pendingSendLunins.fromPeer.id != self.account.peerId || self.isLiveStream {
+                sendAs = apiInputPeer(pendingSendLunins.fromPeer)
             }
             if sendAs != nil {
                 flags |= 1 << 1
@@ -4459,12 +4459,12 @@ public final class GroupCallMessagesContext {
             self.sendMessageDisposables.add((self.account.network.request(Api.functions.phone.sendGroupCallMessage(
                 flags: flags,
                 call: self.reference.apiInputGroupCall,
-                randomId: pendingSendStars.messageId,
+                randomId: pendingSendLunins.messageId,
                 message: .textWithEntities(.init(
                     text: "",
                     entities: []
                 )),
-                allowPaidStars: pendingSendStars.amount,
+                allowPaidLunins: pendingSendLunins.amount,
                 sendAs: sendAs
             )) |> deliverOn(self.queue)).startStrict(next: { [weak self] updates in
                 guard let self else {
@@ -4474,17 +4474,17 @@ public final class GroupCallMessagesContext {
                 for update in updates.allUpdates {
                     if case let .updateMessageID(updateMessageIDData) = update {
                         let (id, randomIdValue) = (updateMessageIDData.id, updateMessageIDData.randomId)
-                        if randomIdValue == pendingSendStars.messageId {
+                        if randomIdValue == pendingSendLunins.messageId {
                             self.processedIds.insert(Int64(id))
                             var state = self.state
-                            if let index = state.messages.firstIndex(where: { $0.id == Message.Id(space: .local, id: pendingSendStars.messageId) }) {
+                            if let index = state.messages.firstIndex(where: { $0.id == Message.Id(space: .local, id: pendingSendLunins.messageId) }) {
                                 state.messages[index] = state.messages[index].withId(Message.Id(space: .remote, id: Int64(id))).withDate(Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970))
                             }
-                            if let index = state.pinnedMessages.firstIndex(where: { $0.id == Message.Id(space: .local, id: pendingSendStars.messageId) }) {
+                            if let index = state.pinnedMessages.firstIndex(where: { $0.id == Message.Id(space: .local, id: pendingSendLunins.messageId) }) {
                                 state.pinnedMessages[index] = state.pinnedMessages[index].withId(Message.Id(space: .remote, id: Int64(id))).withDate(Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970))
                             }
-                            Impl.addStateStars(state: &state, peerId: pendingSendStars.fromPeer.id, isMy: true, amount: pendingSendStars.amount)
-                            state.pendingMyStars = 0
+                            Impl.addStateLunins(state: &state, peerId: pendingSendLunins.fromPeer.id, isMy: true, amount: pendingSendLunins.amount)
+                            state.pendingMyLunins = 0
                             self.state = state
                             break
                         }
@@ -4494,28 +4494,28 @@ public final class GroupCallMessagesContext {
             }))
         }
         
-        func cancelSendStars() {
-            if let pendingSendStarsTimer = self.pendingSendStarsTimer {
-                self.pendingSendStarsTimer = nil
-                pendingSendStarsTimer.invalidate()
+        func cancelSendLunins() {
+            if let pendingSendLuninsTimer = self.pendingSendLuninsTimer {
+                self.pendingSendLuninsTimer = nil
+                pendingSendLuninsTimer.invalidate()
             }
             
-            if let pendingSendStars = self.pendingSendStars {
-                self.pendingSendStars = nil
+            if let pendingSendLunins = self.pendingSendLunins {
+                self.pendingSendLunins = nil
                 
                 var state = self.state
-                state.pendingMyStars = 0
-                if let index = state.messages.firstIndex(where: { $0.id == Message.Id(space: .local, id: pendingSendStars.messageId) }) {
+                state.pendingMyLunins = 0
+                if let index = state.messages.firstIndex(where: { $0.id == Message.Id(space: .local, id: pendingSendLunins.messageId) }) {
                     state.messages.remove(at: index)
                 }
-                if let index = state.pinnedMessages.firstIndex(where: { $0.id == Message.Id(space: .local, id: pendingSendStars.messageId) }) {
+                if let index = state.pinnedMessages.firstIndex(where: { $0.id == Message.Id(space: .local, id: pendingSendLunins.messageId) }) {
                     state.pinnedMessages.remove(at: index)
                 }
                 self.state = state
             }
         }
         
-        func sendStars(fromId: EnginePeer.Id, isAdmin: Bool, amount: Int64, delay: Bool) {
+        func sendLunins(fromId: EnginePeer.Id, isAdmin: Bool, amount: Int64, delay: Bool) {
             let _ = (self.account.postbox.transaction { transaction -> Peer? in
                 return transaction.getPeer(fromId)
             }
@@ -4527,12 +4527,12 @@ public final class GroupCallMessagesContext {
                 let currentTime = Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970)
                 
                 let totalAmount: Int64
-                if let pendingSendStarsValue = self.pendingSendStars {
-                    totalAmount = pendingSendStarsValue.amount + amount
+                if let pendingSendLuninsValue = self.pendingSendLunins {
+                    totalAmount = pendingSendLuninsValue.amount + amount
                     
-                    self.pendingSendStars = (
+                    self.pendingSendLunins = (
                         fromPeer: fromPeer,
-                        messageId: pendingSendStarsValue.messageId,
+                        messageId: pendingSendLuninsValue.messageId,
                         amount: totalAmount
                     )
                 } else {
@@ -4541,7 +4541,7 @@ public final class GroupCallMessagesContext {
                     var randomId: Int64 = 0
                     arc4random_buf(&randomId, 8)
                     
-                    self.pendingSendStars = (
+                    self.pendingSendLunins = (
                         fromPeer: fromPeer,
                         messageId: randomId,
                         amount: amount
@@ -4550,11 +4550,11 @@ public final class GroupCallMessagesContext {
                     self.processedIds.insert(randomId)
                 }
                 
-                let lifetime = Int32(GroupCallMessagesContext.getStarAmountParamMapping(params: self.params, value: totalAmount).period)
+                let lifetime = Int32(GroupCallMessagesContext.getLuninAmountParamMapping(params: self.params, value: totalAmount).period)
                 
                 var state = self.state
-                if let pendingSendStarsValue = self.pendingSendStars {
-                    if let index = state.messages.firstIndex(where: { $0.id == Message.Id(space: .local, id: pendingSendStarsValue.messageId) }) {
+                if let pendingSendLuninsValue = self.pendingSendLunins {
+                    if let index = state.messages.firstIndex(where: { $0.id == Message.Id(space: .local, id: pendingSendLuninsValue.messageId) }) {
                         let message = state.messages[index]
                         state.messages.remove(at: index)
                         state.messages.append(Message(
@@ -4567,13 +4567,13 @@ public final class GroupCallMessagesContext {
                             entities: message.entities,
                             date: currentTime,
                             lifetime: lifetime,
-                            paidStars: totalAmount
+                            paidLunins: totalAmount
                         ))
                     } else {
                         let stableId = self.nextStableId
                         self.nextStableId += 1
                         state.messages.append(Message(
-                            id: Message.Id(space: .local, id: pendingSendStarsValue.messageId),
+                            id: Message.Id(space: .local, id: pendingSendLuninsValue.messageId),
                             stableId: stableId,
                             isIncoming: false,
                             author: EnginePeer(fromPeer),
@@ -4582,11 +4582,11 @@ public final class GroupCallMessagesContext {
                             entities: [],
                             date: currentTime,
                             lifetime: lifetime,
-                            paidStars: totalAmount
+                            paidLunins: totalAmount
                         ))
                     }
                     if totalAmount >= self.minMessagePrice {
-                        if let index = state.pinnedMessages.firstIndex(where: { $0.id == Message.Id(space: .local, id: pendingSendStarsValue.messageId) }) {
+                        if let index = state.pinnedMessages.firstIndex(where: { $0.id == Message.Id(space: .local, id: pendingSendLuninsValue.messageId) }) {
                             let message = state.pinnedMessages[index]
                             state.pinnedMessages.remove(at: index)
                             state.pinnedMessages.append(Message(
@@ -4599,13 +4599,13 @@ public final class GroupCallMessagesContext {
                                 entities: message.entities,
                                 date: currentTime,
                                 lifetime: lifetime,
-                                paidStars: totalAmount
+                                paidLunins: totalAmount
                             ))
                         } else {
                             let stableId = self.nextStableId
                             self.nextStableId += 1
                             state.pinnedMessages.append(Message(
-                                id: Message.Id(space: .local, id: pendingSendStarsValue.messageId),
+                                id: Message.Id(space: .local, id: pendingSendLuninsValue.messageId),
                                 stableId: stableId,
                                 isIncoming: false,
                                 author: EnginePeer(fromPeer),
@@ -4614,31 +4614,31 @@ public final class GroupCallMessagesContext {
                                 entities: [],
                                 date: currentTime,
                                 lifetime: lifetime,
-                                paidStars: totalAmount
+                                paidLunins: totalAmount
                             ))
                         }
                     } else {
-                        if let index = state.pinnedMessages.firstIndex(where: { $0.id == Message.Id(space: .local, id: pendingSendStarsValue.messageId) }) {
+                        if let index = state.pinnedMessages.firstIndex(where: { $0.id == Message.Id(space: .local, id: pendingSendLuninsValue.messageId) }) {
                             state.pinnedMessages.remove(at: index)
                         }
                     }
                 }
                 
                 if delay {
-                    state.pendingMyStars += amount
+                    state.pendingMyLunins += amount
                     self.state = state
                     
-                    self.pendingSendStarsTimer?.invalidate()
-                    self.pendingSendStarsTimer = SwiftSignalKit.Timer(timeout: 5.0, repeat: false, completion: { [weak self] in
+                    self.pendingSendLuninsTimer?.invalidate()
+                    self.pendingSendLuninsTimer = SwiftSignalKit.Timer(timeout: 5.0, repeat: false, completion: { [weak self] in
                         guard let self else {
                             return
                         }
-                        self.commitSendStars()
+                        self.commitSendLunins()
                     }, queue: self.queue)
-                    self.pendingSendStarsTimer?.start()
+                    self.pendingSendLuninsTimer?.start()
                 } else {
                     self.state = state
-                    self.commitSendStars()
+                    self.commitSendLunins()
                 }
             })
         }
@@ -4711,7 +4711,7 @@ public final class GroupCallMessagesContext {
                 var updatedState: State?
                 for i in (0 ..< self.state.pinnedMessages.count).reversed() {
                     let message = self.state.pinnedMessages[i]
-                    if let paidStars = message.paidStars, paidStars < minMessagePrice {
+                    if let paidLunins = message.paidLunins, paidLunins < minMessagePrice {
                         if updatedState == nil {
                             updatedState = self.state
                         }
@@ -4742,27 +4742,27 @@ public final class GroupCallMessagesContext {
         })
     }
     
-    public func send(fromId: EnginePeer.Id, isAdmin: Bool, randomId: Int64?, text: String, entities: [MessageTextEntity], paidStars: Int64?) {
+    public func send(fromId: EnginePeer.Id, isAdmin: Bool, randomId: Int64?, text: String, entities: [MessageTextEntity], paidLunins: Int64?) {
         self.impl.with { impl in
-            impl.send(fromId: fromId, isAdmin: isAdmin, randomId: randomId, text: text, entities: entities, paidStars: paidStars)
+            impl.send(fromId: fromId, isAdmin: isAdmin, randomId: randomId, text: text, entities: entities, paidLunins: paidLunins)
         }
     }
     
-    public func sendStars(fromId: EnginePeer.Id, isAdmin: Bool, amount: Int64, delay: Bool) {
+    public func sendLunins(fromId: EnginePeer.Id, isAdmin: Bool, amount: Int64, delay: Bool) {
         self.impl.with { impl in
-            impl.sendStars(fromId: fromId, isAdmin: isAdmin, amount: amount, delay: delay)
+            impl.sendLunins(fromId: fromId, isAdmin: isAdmin, amount: amount, delay: delay)
         }
     }
     
-    public func cancelSendStars() {
+    public func cancelSendLunins() {
         self.impl.with { impl in
-            impl.cancelSendStars()
+            impl.cancelSendLunins()
         }
     }
     
-    public func commitSendStars() {
+    public func commitSendLunins() {
         self.impl.with { impl in
-            impl.commitSendStars()
+            impl.commitSendLunins()
         }
     }
     
@@ -4784,9 +4784,9 @@ public final class GroupCallMessagesContext {
         }
     }
     
-    public static func getStarAmountParamMapping(params: LiveChatMessageParams, value: Int64) -> (period: Int, maxLength: Int, emojiCount: Int, color: Message.Color?) {
+    public static func getLuninAmountParamMapping(params: LiveChatMessageParams, value: Int64) -> (period: Int, maxLength: Int, emojiCount: Int, color: Message.Color?) {
         for item in params.paramSets.reversed() {
-            if value >= item.minStars {
+            if value >= item.minLunins {
                 return (item.pinPeriod ?? 0, item.maxMessageLength, item.maxEmojiCount, item.color.flatMap(Message.Color.init(rawValue:)))
             }
         }
@@ -4803,14 +4803,14 @@ private func colorFromHex(_ string: String) -> UInt32? {
 
 public struct LiveChatMessageParams: Equatable {
     public struct ParamSet: Equatable {
-        public var minStars: Int64
+        public var minLunins: Int64
         public var pinPeriod: Int?
         public var maxMessageLength: Int
         public var maxEmojiCount: Int
         public var color: UInt32?
         
-        public init(minStars: Int64, pinPeriod: Int?, maxMessageLength: Int, maxEmojiCount: Int, color: UInt32?) {
-            self.minStars = minStars
+        public init(minLunins: Int64, pinPeriod: Int?, maxMessageLength: Int, maxEmojiCount: Int, color: UInt32?) {
+            self.minLunins = minLunins
             self.pinPeriod = pinPeriod
             self.maxMessageLength = maxMessageLength
             self.maxEmojiCount = maxEmojiCount
@@ -4826,9 +4826,9 @@ public struct LiveChatMessageParams: Equatable {
     
     public init(appConfig: AppConfiguration) {
         var paramSets: [ParamSet] = []
-        if let list = appConfig.data?["stars_groupcall_message_limits"] as? [[String: Any]] {
+        if let list = appConfig.data?["lunins_groupcall_message_limits"] as? [[String: Any]] {
             for item in list {
-                guard let stars = item["stars"] as? Int64 else {
+                guard let lunins = item["lunins"] as? Int64 else {
                     continue
                 }
                 let pinPeriod = item["pin_period"] as? Int
@@ -4842,7 +4842,7 @@ public struct LiveChatMessageParams: Equatable {
                     continue
                 }
                 paramSets.append(ParamSet(
-                    minStars: stars,
+                    minLunins: lunins,
                     pinPeriod: pinPeriod == 0 ? nil : 0,
                     maxMessageLength: maxMessageLength,
                     maxEmojiCount: maxEmojiCount,
@@ -4853,32 +4853,32 @@ public struct LiveChatMessageParams: Equatable {
         if paramSets.isEmpty {
             paramSets = [
                 ParamSet(
-                    minStars: 0, pinPeriod: nil, maxMessageLength: 30, maxEmojiCount: 0, color: nil
+                    minLunins: 0, pinPeriod: nil, maxMessageLength: 30, maxEmojiCount: 0, color: nil
                 ),
                 ParamSet(
-                    minStars: 1, pinPeriod: 60, maxMessageLength: 60, maxEmojiCount: 1, color: 0x985FDC
+                    minLunins: 1, pinPeriod: 60, maxMessageLength: 60, maxEmojiCount: 1, color: 0x985FDC
                 ),
                 ParamSet(
-                    minStars: 50, pinPeriod: 120, maxMessageLength: 80, maxEmojiCount: 2, color: 0x3E9CDF
+                    minLunins: 50, pinPeriod: 120, maxMessageLength: 80, maxEmojiCount: 2, color: 0x3E9CDF
                 ),
                 ParamSet(
-                    minStars: 100, pinPeriod: 300, maxMessageLength: 110, maxEmojiCount: 3, color: 0x5AB03D
+                    minLunins: 100, pinPeriod: 300, maxMessageLength: 110, maxEmojiCount: 3, color: 0x5AB03D
                 ),
                 ParamSet(
-                    minStars: 250, pinPeriod: 600, maxMessageLength: 150, maxEmojiCount: 4, color: 0xE4A20A
+                    minLunins: 250, pinPeriod: 600, maxMessageLength: 150, maxEmojiCount: 4, color: 0xE4A20A
                 ),
                 ParamSet(
-                    minStars: 500, pinPeriod: 900, maxMessageLength: 200, maxEmojiCount: 7, color: 0xEE7E20
+                    minLunins: 500, pinPeriod: 900, maxMessageLength: 200, maxEmojiCount: 7, color: 0xEE7E20
                 ),
                 ParamSet(
-                    minStars: 2000, pinPeriod: 1800, maxMessageLength: 280, maxEmojiCount: 10, color: 0xE6514E
+                    minLunins: 2000, pinPeriod: 1800, maxMessageLength: 280, maxEmojiCount: 10, color: 0xE6514E
                 ),
                 ParamSet(
-                    minStars: 10000, pinPeriod: 3600, maxMessageLength: 400, maxEmojiCount: 20, color: 0x7C8695
+                    minLunins: 10000, pinPeriod: 3600, maxMessageLength: 400, maxEmojiCount: 20, color: 0x7C8695
                 ),
             ]
         }
-        paramSets.sort(by: { lhs, rhs in return lhs.minStars < rhs.minStars })
+        paramSets.sort(by: { lhs, rhs in return lhs.minLunins < rhs.minLunins })
         self.paramSets = paramSets
     }
 }

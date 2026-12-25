@@ -565,9 +565,9 @@ extension ReplayContext {
     }
     
     /// Stores the paid-reaction default privacy when an operation changed it.
-    func applyStarsReactionsDefaultPrivacy() {
-        if let updatedStarsReactionsDefaultPrivacy {
-            _internal_setStarsReactionDefaultPrivacy(privacy: updatedStarsReactionsDefaultPrivacy, transaction: transaction)
+    func applyLuninsReactionsDefaultPrivacy() {
+        if let updatedLuninsReactionsDefaultPrivacy {
+            _internal_setLuninsReactionDefaultPrivacy(privacy: updatedLuninsReactionsDefaultPrivacy, transaction: transaction)
         }
     }
     

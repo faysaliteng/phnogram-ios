@@ -4,7 +4,7 @@
 
 @interface TGProxyWindowController : TGOverlayWindowViewController
 
-- (instancetype)initWithLight:(bool)light text:(NSString *)text shield:(bool)shield star:(bool)star;
+- (instancetype)initWithLight:(bool)light text:(NSString *)text shield:(bool)shield lunin:(bool)lunin;
 
 - (void)dismissWithSuccess:(void (^)(void))completion increasedDelay:(bool)increasedDelay;
 - (void)updateLayout;

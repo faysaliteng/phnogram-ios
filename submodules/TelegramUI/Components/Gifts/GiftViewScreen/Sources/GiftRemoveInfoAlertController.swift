@@ -15,9 +15,9 @@ import AlertComponent
 
 public func giftRemoveInfoAlertController(
     context: AccountContext,
-    gift: StarGift.UniqueGift,
+    gift: LuninGift.UniqueGift,
     peers: [EnginePeer.Id: EnginePeer],
-    removeInfoStars: Int64,
+    removeInfoLunins: Int64,
     navigationController: NavigationController?,
     commit: @escaping () -> Void
 ) -> ViewController {
@@ -95,14 +95,14 @@ public func giftRemoveInfoAlertController(
         configuration: AlertScreen.Configuration(actionAlignment: .vertical),
         content: content,
         actions: [
-            .init(title: strings.Gift_RemoveDetails_Action(" $  \(presentationStringsFormattedNumber(Int32(clamping: removeInfoStars), presentationData.dateTimeFormat.groupingSeparator))").string, type: .default, action: {
+            .init(title: strings.Gift_RemoveDetails_Action(" $  \(presentationStringsFormattedNumber(Int32(clamping: removeInfoLunins), presentationData.dateTimeFormat.groupingSeparator))").string, type: .default, action: {
                 commit()
             }),
             .init(title: strings.Common_Cancel)
         ],
         navigationController: navigationController,
         chatPeerId: context.account.peerId,
-        showBalance: removeInfoStars > 0
+        showBalance: removeInfoLunins > 0
     )
     return alertController
 }

@@ -24,14 +24,14 @@ private final class GiftAuctionInfoSheetContent: CombinedComponent {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     let context: AccountContext
-    let gift: StarGift
+    let gift: LuninGift
     let auctionContext: GiftAuctionContext
     let animateOut: ActionSlot<Action<()>>
     let getController: () -> ViewController?
     
     init(
         context: AccountContext,
-        gift: StarGift,
+        gift: LuninGift,
         auctionContext: GiftAuctionContext,
         animateOut: ActionSlot<Action<()>>,
         getController: @escaping () -> ViewController?
@@ -340,12 +340,12 @@ final class GiftAuctionInfoSheetComponent: CombinedComponent {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     let context: AccountContext
-    let gift: StarGift
+    let gift: LuninGift
     let auctionContext: GiftAuctionContext
     
     init(
         context: AccountContext,
-        gift: StarGift,
+        gift: LuninGift,
         auctionContext: GiftAuctionContext
     ) {
         self.context = context

@@ -24,7 +24,7 @@ public enum PhnogramSearchPeersScope: Equatable, Hashable {
     case groups
     case privateChats
     case bots
-    case globalPosts(allowPaidStars: Int?)
+    case globalPosts(allowPaidLunins: Int?)
 }
 
 public func _internal_searchPeers(accountPeerId: PeerId, postbox: Postbox, network: Network, query: String, scope: PhnogramSearchPeersScope) -> Signal<([FoundPeer], [FoundPeer]), NoError> {

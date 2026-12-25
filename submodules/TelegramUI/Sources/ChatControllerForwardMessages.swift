@@ -109,13 +109,13 @@ extension ChatControllerImpl {
                 
                 let _ = (context.engine.data.get(
                     EngineDataMap(
-                        peerIds.map(PhnogramEngine.EngineData.Item.Peer.SendPaidMessageStars.init(id:))
+                        peerIds.map(PhnogramEngine.EngineData.Item.Peer.SendPaidMessageLunins.init(id:))
                     ),
                     EngineDataList(
                         peerIds.map(PhnogramEngine.EngineData.Item.Peer.RenderedPeer.init(id:))
                     )
                 )
-                |> deliverOnMainQueue).start(next: { [weak self, weak controller] sendPaidMessageStars, renderedPeers in
+                |> deliverOnMainQueue).start(next: { [weak self, weak controller] sendPaidMessageLunins, renderedPeers in
                     guard let strongSelf = self else {
                         return
                     }
@@ -125,10 +125,10 @@ extension ChatControllerImpl {
                     if messageText.string.count > 0 {
                         count += 1
                     }
-                    var totalAmount: StarsAmount = .zero
+                    var totalAmount: LuninsAmount = .zero
                     var chargingPeers: [EngineRenderedPeer] = []
                     for peer in renderedPeers {
-                        if let maybeAmount = sendPaidMessageStars[peer.peerId], let amount = maybeAmount {
+                        if let maybeAmount = sendPaidMessageLunins[peer.peerId], let amount = maybeAmount {
                             totalAmount = totalAmount + amount
                             chargingPeers.append(peer)
                         }
@@ -208,11 +208,11 @@ extension ChatControllerImpl {
                                         }
                                     }
                                     
-                                    if let maybeAmount = sendPaidMessageStars[peer.id], let amount = maybeAmount {
+                                    if let maybeAmount = sendPaidMessageLunins[peer.id], let amount = maybeAmount {
                                         peerMessages = peerMessages.map { message -> EnqueueMessage in
                                             return message.withUpdatedAttributes { attributes in
                                                 var attributes = attributes
-                                                attributes.append(PaidStarsMessageAttribute(stars: amount, postponeSending: false))
+                                                attributes.append(PaidLuninsMessageAttribute(lunins: amount, postponeSending: false))
                                                 return attributes
                                             }
                                         }

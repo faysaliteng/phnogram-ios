@@ -14,13 +14,13 @@ import LottieComponent
 private let cubeSide: CGFloat = 110.0
 
 struct GiftItem: Equatable {
-    let gift: StarGift.UniqueGift
-    let reference: StarGiftReference
+    let gift: LuninGift.UniqueGift
+    let reference: LuninGiftReference
 }
 
 final class CraftTableComponent: Component {
     enum Result {
-        case gift(ProfileGiftsContext.State.StarGift)
+        case gift(ProfileGiftsContext.State.LuninGift)
         case fail
     }
     
@@ -166,7 +166,7 @@ final class CraftTableComponent: Component {
             }
         }
         
-        func setupSuccessAnimation(_ gift: StarGift.UniqueGift) {
+        func setupSuccessAnimation(_ gift: LuninGift.UniqueGift) {
             guard !self.didSetupFinishAnimation, let component = self.component else {
                 return
             }

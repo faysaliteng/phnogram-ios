@@ -356,7 +356,7 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
                     }
                 case "phnogram_nft":
                     for attribute in webpage.attributes {
-                        if case let .starGift(gift) = attribute, case let .unique(uniqueGift) = gift.gift {
+                        if case let .luninGift(gift) = attribute, case let .unique(uniqueGift) = gift.gift {
                             let media = UniqueGiftPreviewMedia(content: uniqueGift)
                             mediaAndFlags = ([media], [])
                             break
@@ -498,7 +498,7 @@ public final class ChatMessageWebpageBubbleContentNode: ChatMessageBubbleContent
                             }
                             actionTitle = isEmoji ? item.presentationData.strings.Conversation_ViewEmojis : item.presentationData.strings.Conversation_ViewStickers
                         case "phnogram_nft":
-                            actionTitle = item.presentationData.strings.Conversation_ViewStarGift
+                            actionTitle = item.presentationData.strings.Conversation_ViewLuninGift
                             text = nil
                             entities = nil
                         case "phnogram_call":

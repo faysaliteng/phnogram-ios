@@ -40,7 +40,7 @@ final class BalanceComponent: Component {
         private var component: BalanceComponent?
         private var componentState: EmptyComponentState?
         
-        private var starsBalance: Int64 = 0
+        private var luninsBalance: Int64 = 0
         private var tonBalance: Int64 = 0
         private var balanceDisposable: Disposable?
                         
@@ -75,15 +75,15 @@ final class BalanceComponent: Component {
             self.componentState = state
             
             if self.balanceDisposable == nil {
-                if let starsContext = component.context.starsContext, let tonContext = component.context.tonContext {
+                if let luninsContext = component.context.luninsContext, let tonContext = component.context.tonContext {
                     self.balanceDisposable = combineLatest(queue: Queue.mainQueue(),
-                        starsContext.state,
+                        luninsContext.state,
                         tonContext.state
-                    ).start(next: { [weak self] starsState, tonState in
+                    ).start(next: { [weak self] luninsState, tonState in
                         guard let self else {
                             return
                         }
-                        self.starsBalance = starsState?.balance.value ?? 0
+                        self.luninsBalance = luninsState?.balance.value ?? 0
                         self.tonBalance = tonState?.balance.value ?? 0
                         if !self.isUpdating {
                             self.componentState?.updated()
@@ -95,12 +95,12 @@ final class BalanceComponent: Component {
             let presentationData = component.context.sharedContext.currentPresentationData.with { $0 }
 
             var rawString: String = ""
-            let starsBalanceString = "**⭐️\(presentationStringsFormattedNumber(Int32(clamping: self.starsBalance), presentationData.dateTimeFormat.groupingSeparator))**"
+            let luninsBalanceString = "**🌙\(presentationStringsFormattedNumber(Int32(clamping: self.luninsBalance), presentationData.dateTimeFormat.groupingSeparator))**"
             if self.tonBalance > 0 {
                 let tonBalanceString = "**💎\(formatTonAmountText(self.tonBalance, dateTimeFormat: presentationData.dateTimeFormat))**"
-                rawString = starsBalanceString + "\n" + tonBalanceString
+                rawString = luninsBalanceString + "\n" + tonBalanceString
             } else {
-                rawString = presentationData.strings.Stars_Purchase_Balance + "\n" + starsBalanceString
+                rawString = presentationData.strings.Lunins_Purchase_Balance + "\n" + luninsBalanceString
             }
             
             let attributedText = parseMarkdownIntoAttributedString(
@@ -115,10 +115,10 @@ final class BalanceComponent: Component {
                 ),
                 textAlignment: .right
             ).mutableCopy() as! NSMutableAttributedString
-            let starRange = (attributedText.string as NSString).range(of: "⭐️")
-            if starRange.location != NSNotFound {
-                attributedText.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: starRange)
-                attributedText.addAttribute(.baselineOffset, value: 1.0, range: starRange)
+            let luninRange = (attributedText.string as NSString).range(of: "🌙")
+            if luninRange.location != NSNotFound {
+                attributedText.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: luninRange)
+                attributedText.addAttribute(.baselineOffset, value: 1.0, range: luninRange)
             }
             let tonRange = (attributedText.string as NSString).range(of: "💎")
             if tonRange.location != NSNotFound {

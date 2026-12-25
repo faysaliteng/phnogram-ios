@@ -140,7 +140,7 @@ private final class BadgeComponent: Component {
             }
             
             if self.component == nil {
-                self.badgeIcon.image = UIImage(bundleImageName: "Premium/SendStarsStarSliderIcon")?.withRenderingMode(.alwaysTemplate)
+                self.badgeIcon.image = UIImage(bundleImageName: "Premium/SendLuninsLuninSliderIcon")?.withRenderingMode(.alwaysTemplate)
             }
              
             let previousComponent = self.component
@@ -307,7 +307,7 @@ private final class PeerBadgeComponent: Component {
             let iconSize = self.icon.update(
                 transition: .immediate,
                 component: AnyComponent(BundleIconComponent(
-                    name: "Premium/SendStarsPeerBadgeStarIcon",
+                    name: "Premium/SendLuninsPeerBadgeLuninIcon",
                     tintColor: .white)
                 ),
                 environment: {},
@@ -509,7 +509,7 @@ private final class PeerComponent: Component {
             if let peer = component.peer {
                 peerTitle = peer.compactDisplayTitle
             } else {
-                peerTitle = component.strings.SendStarReactions_UserLabelAnonymous
+                peerTitle = component.strings.SendLuninReactions_UserLabelAnonymous
             }
             
             let titleSize = self.title.update(
@@ -615,7 +615,7 @@ private final class SliderBackgroundComponent: Component {
     final class View: UIView {
         private let sliderBackground = UIView()
         private let sliderForeground = UIView()
-        private let sliderStars = SliderStarsView()
+        private let sliderLunins = SliderLuninsView()
         
         private let topForegroundLine = SimpleLayer()
         private let topBackgroundLine = SimpleLayer()
@@ -630,7 +630,7 @@ private final class SliderBackgroundComponent: Component {
             self.sliderBackground.clipsToBounds = true
             
             self.sliderForeground.clipsToBounds = true
-            self.sliderForeground.addSubview(self.sliderStars)
+            self.sliderForeground.addSubview(self.sliderLunins)
             
             self.addSubview(self.sliderBackground)
             self.addSubview(self.sliderForeground)
@@ -659,8 +659,8 @@ private final class SliderBackgroundComponent: Component {
             self.sliderBackground.layer.cornerRadius = availableSize.height * 0.5
             self.sliderForeground.layer.cornerRadius = availableSize.height * 0.5
             
-            self.sliderStars.frame = CGRect(origin: .zero, size: availableSize)
-            self.sliderStars.update(size: availableSize, value: component.value)
+            self.sliderLunins.frame = CGRect(origin: .zero, size: availableSize)
+            self.sliderLunins.update(size: availableSize, value: component.value)
             
             self.sliderForeground.isHidden = sliderForegroundFrame.width <= sliderMinWidth
             
@@ -681,7 +681,7 @@ private final class SliderBackgroundComponent: Component {
             
             let topLineFrameTransition = transition
             let topLineAlphaTransition = transition
-            /*if transition.userData(ChatSendStarsScreenComponent.IsAdjustingAmountHint.self) != nil {
+            /*if transition.userData(ChatSendLuninsScreenComponent.IsAdjustingAmountHint.self) != nil {
                 topLineFrameTransition = .easeInOut(duration: 0.12)
                 topLineAlphaTransition = .easeInOut(duration: 0.12)
             }*/
@@ -696,7 +696,7 @@ private final class SliderBackgroundComponent: Component {
             let topTextSize = self.topForegroundText.update(
                 transition: .immediate,
                 component: AnyComponent(MultilineTextComponent(
-                    text: .plain(NSAttributedString(string: component.strings.SendStarReactions_SliderTop, font: Font.semibold(15.0), textColor: UIColor(white: 1.0, alpha: 0.4)))
+                    text: .plain(NSAttributedString(string: component.strings.SendLuninReactions_SliderTop, font: Font.semibold(15.0), textColor: UIColor(white: 1.0, alpha: 0.4)))
                 )),
                 environment: {},
                 containerSize: CGSize(width: availableSize.width, height: 100.0)
@@ -704,7 +704,7 @@ private final class SliderBackgroundComponent: Component {
             let _ = self.topBackgroundText.update(
                 transition: .immediate,
                 component: AnyComponent(MultilineTextComponent(
-                    text: .plain(NSAttributedString(string: component.strings.SendStarReactions_SliderTop, font: Font.semibold(15.0), textColor: component.theme.overallDarkAppearance ? UIColor(white: 1.0, alpha: 0.22) : UIColor(white: 0.0, alpha: 0.2)))
+                    text: .plain(NSAttributedString(string: component.strings.SendLuninReactions_SliderTop, font: Font.semibold(15.0), textColor: component.theme.overallDarkAppearance ? UIColor(white: 1.0, alpha: 0.22) : UIColor(white: 0.0, alpha: 0.2)))
                 )),
                 environment: {},
                 containerSize: CGSize(width: availableSize.width, height: 100.0)
@@ -738,7 +738,7 @@ private final class SliderBackgroundComponent: Component {
                 }
                 
                 var animateTopTextAdditionalX: CGFloat = 0.0
-                if transition.userData(ChatSendStarsScreenComponent.IsAdjustingAmountHint.self) != nil {
+                if transition.userData(ChatSendLuninsScreenComponent.IsAdjustingAmountHint.self) != nil {
                     if let previousState = self.topTextOverflowState, previousState != topTextOverflowState, topTextOverflowState.animates(from: previousState) {
                         animateTopTextAdditionalX = topForegroundTextView.center.x - topTextFrame.origin.x
                     }
@@ -775,24 +775,24 @@ private final class SliderBackgroundComponent: Component {
     }
 }
 
-private final class ChatSendStarsScreenComponent: Component {
+private final class ChatSendLuninsScreenComponent: Component {
     final class IsAdjustingAmountHint {
     }
     
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     let context: AccountContext
-    let initialData: ChatSendStarsScreen.InitialData
+    let initialData: ChatSendLuninsScreen.InitialData
     
     init(
         context: AccountContext,
-        initialData: ChatSendStarsScreen.InitialData
+        initialData: ChatSendLuninsScreen.InitialData
     ) {
         self.context = context
         self.initialData = initialData
     }
     
-    static func ==(lhs: ChatSendStarsScreenComponent, rhs: ChatSendStarsScreenComponent) -> Bool {
+    static func ==(lhs: ChatSendLuninsScreenComponent, rhs: ChatSendLuninsScreenComponent) -> Bool {
         return true
     }
     
@@ -929,7 +929,7 @@ private final class ChatSendStarsScreenComponent: Component {
         private let descriptionText = ComponentView<Empty>()
         private let timeSelectorButton = ComponentView<Empty>()
         
-        private let badgeStars = BadgeStarsView()
+        private let badgeLunins = BadgeLuninsView()
         private let sliderBackground = ComponentView<Empty>()
         private let slider = ComponentView<Empty>()
         private let badge = ComponentView<Empty>()
@@ -945,7 +945,7 @@ private final class ChatSendStarsScreenComponent: Component {
         private var anonymousSeparator = SimpleLayer()
         private var anonymousContents = ComponentView<Empty>()
         
-        private var topPeerItems: [ChatSendStarsScreen.TopPeer.Id: ComponentView<Empty>] = [:]
+        private var topPeerItems: [ChatSendLuninsScreen.TopPeer.Id: ComponentView<Empty>] = [:]
         
         private let actionButton = ComponentView<Empty>()
         private let buttonDescriptionText = ComponentView<Empty>()
@@ -954,7 +954,7 @@ private final class ChatSendStarsScreenComponent: Component {
         
         private var ignoreScrolling: Bool = false
         
-        private var component: ChatSendStarsScreenComponent?
+        private var component: ChatSendLuninsScreenComponent?
         private weak var state: EmptyComponentState?
         private var isUpdating: Bool = false
         private var environment: ViewControllerComponentContainer.Environment?
@@ -964,13 +964,13 @@ private final class ChatSendStarsScreenComponent: Component {
         
         private var topOffsetDistance: CGFloat?
         
-        private var balance: StarsAmount?
+        private var balance: LuninsAmount?
         
         private var amount: Amount = Amount(realValue: 1, minRealValue: 1, maxRealValue: 1000, maxSliderValue: 1000, isLogarithmic: true)
         private var didChangeAmount: Bool = false
         
         private var privacyPeer: PrivacyPeer = .account
-        private var cachedStarImage: (UIImage, PresentationTheme)?
+        private var cachedLuninImage: (UIImage, PresentationTheme)?
         private var cachedCloseImage: UIImage?
         
         private var isPastTopCutoff: Bool?
@@ -1376,7 +1376,7 @@ private final class ChatSendStarsScreenComponent: Component {
                                     mappedPrivacy = .peer(peer.id)
                                 }
                                 
-                                let _ = component.context.engine.messages.updateStarsReactionPrivacy(id: messageId, privacy: mappedPrivacy).startStandalone()
+                                let _ = component.context.engine.messages.updateLuninsReactionPrivacy(id: messageId, privacy: mappedPrivacy).startStandalone()
                             case .liveStream:
                                 //TODO:release
                                 break
@@ -1392,7 +1392,7 @@ private final class ChatSendStarsScreenComponent: Component {
             controller.presentInGlobalOverlay(contextController)
         }
         
-        func update(component: ChatSendStarsScreenComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<ViewControllerComponentContainer.Environment>, transition: ComponentTransition) -> CGSize {
+        func update(component: ChatSendLuninsScreenComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<ViewControllerComponentContainer.Environment>, transition: ComponentTransition) -> CGSize {
             self.isUpdating = true
             defer {
                 self.isUpdating = false
@@ -1431,13 +1431,13 @@ private final class ChatSendStarsScreenComponent: Component {
                 let balanceSize = self.balanceOverlay.update(
                     transition: .immediate,
                     component: AnyComponent(
-                        StarsBalanceOverlayComponent(
+                        LuninsBalanceOverlayComponent(
                             context: component.context,
                             peerId: component.context.account.peerId,
                             theme: environment.theme,
-                            currency: .stars,
+                            currency: .lunins,
                             action: { [weak self] in
-                                guard let self, let component = self.component, let starsContext = context.starsContext, let navigationController = self.environment?.controller()?.navigationController as? NavigationController else {
+                                guard let self, let component = self.component, let luninsContext = context.luninsContext, let navigationController = self.environment?.controller()?.navigationController as? NavigationController else {
                                     return
                                 }
                                 self.environment?.controller()?.dismiss()
@@ -1452,12 +1452,12 @@ private final class ChatSendStarsScreenComponent: Component {
                                 
                                 let customTheme = environment.theme
                                 
-                                let _ = (context.engine.payments.starsTopUpOptions()
+                                let _ = (context.engine.payments.luninsTopUpOptions()
                                          |> take(1)
                                          |> deliverOnMainQueue).startStandalone(next: { options in
-                                    let controller = context.sharedContext.makeStarsPurchaseScreen(
+                                    let controller = context.sharedContext.makeLuninsPurchaseScreen(
                                         context: context,
-                                        starsContext: starsContext,
+                                        luninsContext: luninsContext,
                                         options: options,
                                         purpose: .generic,
                                         targetPeerId: targetPeerId,
@@ -1539,8 +1539,8 @@ private final class ChatSendStarsScreenComponent: Component {
                     self.privacyPeer = .account
                 }
                 
-                if let starsContext = component.context.starsContext {
-                    self.balanceDisposable = (starsContext.state
+                if let luninsContext = component.context.luninsContext {
+                    self.balanceDisposable = (luninsContext.state
                     |> deliverOnMainQueue).startStrict(next: { [weak self] state in
                         guard let self else {
                             return
@@ -1616,7 +1616,7 @@ private final class ChatSendStarsScreenComponent: Component {
                                 
                                 if newSpeed < 0.01 && deltaValue < 0.001 {
                                 } else {
-                                    self.badgeStars.update(speed: newSpeed, delta: delta)
+                                    self.badgeLunins.update(speed: newSpeed, delta: delta)
                                 }
                             }
                             
@@ -1634,7 +1634,7 @@ private final class ChatSendStarsScreenComponent: Component {
                         }
                         if !isTracking {
                             self.previousTimestamp = nil
-                            self.badgeStars.update(speed: 0.0)
+                            self.badgeLunins.update(speed: 0.0)
                         }
                     }
                 )),
@@ -1681,11 +1681,11 @@ private final class ChatSendStarsScreenComponent: Component {
                 }
                 
                 if case let .liveStream(_, _, _, liveChatMessageParams, _, _) = reactData.reactSubject {
-                    let color = GroupCallMessagesContext.getStarAmountParamMapping(params: liveChatMessageParams, value: Int64(self.amount.realValue)).color ?? GroupCallMessagesContext.Message.Color(rawValue: 0x985FDC)
+                    let color = GroupCallMessagesContext.getLuninAmountParamMapping(params: liveChatMessageParams, value: Int64(self.amount.realValue)).color ?? GroupCallMessagesContext.Message.Color(rawValue: 0x985FDC)
                     sliderColor = StoryLiveChatMessageComponent.getMessageColor(color: color)
                 }
             case let .liveStreamMessage(liveStreamMessage):
-                let color = GroupCallMessagesContext.getStarAmountParamMapping(params: liveStreamMessage.liveChatMessageParams, value: Int64(self.amount.realValue)).color ?? GroupCallMessagesContext.Message.Color(rawValue: 0x985FDC)
+                let color = GroupCallMessagesContext.getLuninAmountParamMapping(params: liveStreamMessage.liveChatMessageParams, value: Int64(self.amount.realValue)).color ?? GroupCallMessagesContext.Message.Color(rawValue: 0x985FDC)
                 sliderColor = StoryLiveChatMessageComponent.getMessageColor(color: color)
             }
             
@@ -1704,7 +1704,7 @@ private final class ChatSendStarsScreenComponent: Component {
             
             if let sliderView = self.slider.view, let sliderBackgroundView = self.sliderBackground.view {
                 if sliderView.superview == nil {
-                    self.scrollContentView.addSubview(self.badgeStars)
+                    self.scrollContentView.addSubview(self.badgeLunins)
                     self.scrollContentView.addSubview(sliderBackgroundView)
                     self.scrollContentView.addSubview(sliderView)
                     
@@ -1737,7 +1737,7 @@ private final class ChatSendStarsScreenComponent: Component {
                         if isOnlyDisplay {
                             badgeView.isUserInteractionEnabled = false
                         }
-                        self.scrollContentView.insertSubview(badgeView, belowSubview: self.badgeStars)
+                        self.scrollContentView.insertSubview(badgeView, belowSubview: self.badgeLunins)
                     }
                     
                     let badgeSideInset = sideInset + 15.0
@@ -1758,29 +1758,29 @@ private final class ChatSendStarsScreenComponent: Component {
                     badgeView.adjustTail(size: badgeSize, overflowWidth: -badgeOverflowWidth)
                 }
                 
-                let starsRect = CGRect(origin: .zero, size: CGSize(width: availableSize.width, height: sliderForegroundFrame.midY))
-                self.badgeStars.frame = starsRect
-                self.badgeStars.update(size: starsRect.size, color: sliderColor, emitterPosition: CGPoint(x: badgeFrame.minX, y: badgeFrame.midY - 64.0))
+                let luninsRect = CGRect(origin: .zero, size: CGSize(width: availableSize.width, height: sliderForegroundFrame.midY))
+                self.badgeLunins.frame = luninsRect
+                self.badgeLunins.update(size: luninsRect.size, color: sliderColor, emitterPosition: CGPoint(x: badgeFrame.minX, y: badgeFrame.midY - 64.0))
             }
             
             switch component.initialData.subjectInitialData {
             case let .liveStreamMessage(liveStreamMessageData):
-                let params = GroupCallMessagesContext.getStarAmountParamMapping(params: liveStreamMessageData.liveChatMessageParams, value: Int64(self.amount.realValue))
+                let params = GroupCallMessagesContext.getLuninAmountParamMapping(params: liveStreamMessageData.liveChatMessageParams, value: Int64(self.amount.realValue))
                 var perks: [(String, String)] = []
                 
                 perks.append((
                     shortTimeIntervalString(strings: environment.strings, value: Int32(params.period), useLargeFormat: false),
-                    environment.strings.SendStarReactions_LiveStreamPerk1Title
+                    environment.strings.SendLuninReactions_LiveStreamPerk1Title
                 ))
                 
                 perks.append((
                     "\(params.maxLength)",
-                    environment.strings.SendStarReactions_LiveStreamPerk2Title
+                    environment.strings.SendLuninReactions_LiveStreamPerk2Title
                 ))
                 
                 perks.append((
                     "\(params.emojiCount)",
-                    environment.strings.SendStarReactions_LiveStreamPerk3Title
+                    environment.strings.SendLuninReactions_LiveStreamPerk3Title
                 ))
                 
                 contentHeight += 54.0
@@ -1931,7 +1931,7 @@ private final class ChatSendStarsScreenComponent: Component {
             case let .react(reactData):
                 if case .message = reactData.reactSubject {
                     let currentMyPeer = self.currentMyPeer ?? reactData.myPeer
-                    subtitleText = environment.strings.SendStarReactions_SubtitleFrom(currentMyPeer.compactDisplayTitle).string
+                    subtitleText = environment.strings.SendLuninReactions_SubtitleFrom(currentMyPeer.compactDisplayTitle).string
                 } else {
                     subtitleText = nil
                 }
@@ -1954,9 +1954,9 @@ private final class ChatSendStarsScreenComponent: Component {
             let titleText: String
             switch component.initialData.subjectInitialData {
             case .react:
-                titleText = environment.strings.SendStarReactions_Title
+                titleText = environment.strings.SendLuninReactions_Title
             case .liveStreamMessage:
-                titleText = environment.strings.SendStarReactions_LiveStreamMessageTitle
+                titleText = environment.strings.SendLuninReactions_LiveStreamMessageTitle
             }
             
             let titleSize = title.update(
@@ -1997,16 +1997,16 @@ private final class ChatSendStarsScreenComponent: Component {
             switch component.initialData.subjectInitialData {
             case let .react(reactData):
                 if case .liveStream = reactData.reactSubject {
-                    text = environment.strings.SendStarReactions_LiveStreamReactionText(reactData.peer.displayTitle(strings: environment.strings, displayOrder: .firstLast)).string
+                    text = environment.strings.SendLuninReactions_LiveStreamReactionText(reactData.peer.displayTitle(strings: environment.strings, displayOrder: .firstLast)).string
                 } else {
                     if let currentSentAmount = reactData.currentSentAmount {
-                        text = environment.strings.SendStarReactions_TextSentStars(Int32(clamping: currentSentAmount))
+                        text = environment.strings.SendLuninReactions_TextSentLunins(Int32(clamping: currentSentAmount))
                     } else {
-                        text = environment.strings.SendStarReactions_TextGeneric(reactData.peer.debugDisplayTitle).string
+                        text = environment.strings.SendLuninReactions_TextGeneric(reactData.peer.debugDisplayTitle).string
                     }
                 }
             case let .liveStreamMessage(liveStreamMessageData):
-                text = environment.strings.SendStarReactions_LiveStreamMessageText(liveStreamMessageData.peer.displayTitle(strings: environment.strings, displayOrder: .firstLast)).string
+                text = environment.strings.SendLuninReactions_LiveStreamMessageText(liveStreamMessageData.peer.displayTitle(strings: environment.strings, displayOrder: .firstLast)).string
             }
             
             let addDescriptionText: () -> Void = {
@@ -2065,7 +2065,7 @@ private final class ChatSendStarsScreenComponent: Component {
                     entities: entities,
                     date: 0,
                     lifetime: 0,
-                    paidStars: Int64(self.amount.realValue)
+                    paidLunins: Int64(self.amount.realValue)
                 )
             } else if case let .react(reactData) = component.initialData.subjectInitialData, case .liveStream = reactData.reactSubject {
                 liveStreamMessagePreviewData = GroupCallMessagesContext.Message(
@@ -2081,7 +2081,7 @@ private final class ChatSendStarsScreenComponent: Component {
                     entities: [],
                     date: 0,
                     lifetime: 0,
-                    paidStars: Int64(self.amount.realValue)
+                    paidLunins: Int64(self.amount.realValue)
                 )
             }
             
@@ -2139,7 +2139,7 @@ private final class ChatSendStarsScreenComponent: Component {
                 }
             }
             
-            var mappedTopPeers: [ChatSendStarsScreen.TopPeer] = []
+            var mappedTopPeers: [ChatSendLuninsScreen.TopPeer] = []
             switch component.initialData.subjectInitialData {
             case let .react(reactData):
                 if !reactData.topPeers.isEmpty {
@@ -2187,7 +2187,7 @@ private final class ChatSendStarsScreenComponent: Component {
                         let topPeersTitleSize = topPeersTitle.update(
                             transition: .immediate,
                             component: AnyComponent(MultilineTextComponent(
-                                text: .plain(NSAttributedString(string: environment.strings.SendStarReactions_SectionTop, font: Font.semibold(15.0), textColor: .white))
+                                text: .plain(NSAttributedString(string: environment.strings.SendLuninReactions_SectionTop, font: Font.semibold(15.0), textColor: .white))
                             )),
                             environment: {},
                             containerSize: CGSize(width: 300.0, height: 100.0)
@@ -2240,7 +2240,7 @@ private final class ChatSendStarsScreenComponent: Component {
                             topPeer = peer
                         }
                         
-                        mappedTopPeers.append(ChatSendStarsScreen.TopPeer(
+                        mappedTopPeers.append(ChatSendLuninsScreen.TopPeer(
                             randomIndex: -1,
                             peer: topPeer,
                             isMy: true,
@@ -2261,7 +2261,7 @@ private final class ChatSendStarsScreenComponent: Component {
                         itemAlphaTransition = .easeInOut(duration: 0.15)
                     }
                     
-                    var validIds: [ChatSendStarsScreen.TopPeer.Id] = []
+                    var validIds: [ChatSendLuninsScreen.TopPeer.Id] = []
                     var items: [(itemView: ComponentView<Empty>, size: CGSize)] = []
                     for topPeer in mappedTopPeers {
                         validIds.append(topPeer.id)
@@ -2279,7 +2279,7 @@ private final class ChatSendStarsScreenComponent: Component {
                         var peerColor: UIColor = UIColor(rgb: 0xFFB10D)
                         var topPlace: Int?
                         if case let .liveStream(_, _, _, liveChatMessageParams, _, _) = reactData.reactSubject {
-                            let color = GroupCallMessagesContext.getStarAmountParamMapping(params: liveChatMessageParams, value: Int64(topPeer.count)).color ?? GroupCallMessagesContext.Message.Color(rawValue: 0x985FDC)
+                            let color = GroupCallMessagesContext.getLuninAmountParamMapping(params: liveChatMessageParams, value: Int64(topPeer.count)).color ?? GroupCallMessagesContext.Message.Color(rawValue: 0x985FDC)
                             peerColor = StoryLiveChatMessageComponent.getMessageColor(color: color)
                             topPlace = validIds.count - 1
                         }
@@ -2341,7 +2341,7 @@ private final class ChatSendStarsScreenComponent: Component {
                         )
                         items.append((itemView, itemSize))
                     }
-                    var removedIds: [ChatSendStarsScreen.TopPeer.Id] = []
+                    var removedIds: [ChatSendLuninsScreen.TopPeer.Id] = []
                     for (id, itemView) in self.topPeerItems {
                         if !validIds.contains(id) {
                             removedIds.append(id)
@@ -2430,7 +2430,7 @@ private final class ChatSendStarsScreenComponent: Component {
                                     selected: self.privacyPeer != .anonymous
                                 ))),
                                 AnyComponentWithIdentity(id: AnyHashable(1), component: AnyComponent(MultilineTextComponent(
-                                    text: .plain(NSAttributedString(string: environment.strings.SendStarReactions_ShowMyselfInTop, font: Font.regular(17.0), textColor: environment.theme.list.itemPrimaryTextColor))
+                                    text: .plain(NSAttributedString(string: environment.strings.SendLuninReactions_ShowMyselfInTop, font: Font.regular(17.0), textColor: environment.theme.list.itemPrimaryTextColor))
                                 )))
                             ], spacing: 10.0)),
                             effectAlignment: .center,
@@ -2465,7 +2465,7 @@ private final class ChatSendStarsScreenComponent: Component {
                                             mappedPrivacy = .peer(peer.id)
                                         }
                                         
-                                        let _ = component.context.engine.messages.updateStarsReactionPrivacy(id: messageId, privacy: mappedPrivacy).startStandalone()
+                                        let _ = component.context.engine.messages.updateLuninsReactionPrivacy(id: messageId, privacy: mappedPrivacy).startStandalone()
                                     case .liveStream:
                                         //TODO:release
                                         break
@@ -2521,24 +2521,24 @@ private final class ChatSendStarsScreenComponent: Component {
             
             initialContentHeight = contentHeight
             
-            if self.cachedStarImage == nil || self.cachedStarImage?.1 !== environment.theme {
-                self.cachedStarImage = (generateTintedImage(image: UIImage(bundleImageName: "Item List/PremiumIcon"), color: .white)!, environment.theme)
+            if self.cachedLuninImage == nil || self.cachedLuninImage?.1 !== environment.theme {
+                self.cachedLuninImage = (generateTintedImage(image: UIImage(bundleImageName: "Item List/PremiumIcon"), color: .white)!, environment.theme)
             }
             
             let buttonString: String
             switch component.initialData.subjectInitialData {
             case .react:
                 if isOnlyDisplay {
-                    buttonString = environment.strings.SendStarReactions_OwnLiveStreamCloseButton
+                    buttonString = environment.strings.SendLuninReactions_OwnLiveStreamCloseButton
                 } else {
-                    buttonString = environment.strings.SendStarReactions_SendButtonTitle("\(self.amount.realValue)").string
+                    buttonString = environment.strings.SendLuninReactions_SendButtonTitle("\(self.amount.realValue)").string
                 }
             case .liveStreamMessage:
-                buttonString = environment.strings.SendStarReactions_LiveStreamActionButton("\(self.amount.realValue)").string
+                buttonString = environment.strings.SendLuninReactions_LiveStreamActionButton("\(self.amount.realValue)").string
             }
             let buttonAttributedString = NSMutableAttributedString(string: buttonString, font: Font.semibold(17.0), textColor: environment.theme.list.itemCheckColors.foregroundColor, paragraphAlignment: .center)
-            if let range = buttonAttributedString.string.range(of: "#"), let starImage = self.cachedStarImage?.0 {
-                buttonAttributedString.addAttribute(.attachment, value: starImage, range: NSRange(range, in: buttonAttributedString.string))
+            if let range = buttonAttributedString.string.range(of: "#"), let luninImage = self.cachedLuninImage?.0 {
+                buttonAttributedString.addAttribute(.attachment, value: luninImage, range: NSRange(range, in: buttonAttributedString.string))
                 buttonAttributedString.addAttribute(.foregroundColor, value: environment.theme.list.itemCheckColors.foregroundColor, range: NSRange(range, in: buttonAttributedString.string))
                 buttonAttributedString.addAttribute(.baselineOffset, value: 1.0, range: NSRange(range, in: buttonAttributedString.string))
             }
@@ -2587,26 +2587,26 @@ private final class ChatSendStarsScreenComponent: Component {
                             return
                         }
                         
-                        if balance < StarsAmount(value: Int64(self.amount.realValue), nanos: 0) {
-                            let _ = (component.context.engine.payments.starsTopUpOptions()
+                        if balance < LuninsAmount(value: Int64(self.amount.realValue), nanos: 0) {
+                            let _ = (component.context.engine.payments.luninsTopUpOptions()
                             |> take(1)
                             |> deliverOnMainQueue).startStandalone(next: { [weak self] options in
                                 guard let self, let component = self.component else {
                                     return
                                 }
-                                guard let starsContext = component.context.starsContext else {
+                                guard let luninsContext = component.context.luninsContext else {
                                     return
                                 }
                                 
-                                let purchasePurpose: StarsPurchasePurpose
+                                let purchasePurpose: LuninsPurchasePurpose
                                 switch component.initialData.subjectInitialData {
                                 case let .react(reactData):
-                                    purchasePurpose = .reactions(peerId: reactData.peer.id, requiredStars: Int64(self.amount.realValue))
+                                    purchasePurpose = .reactions(peerId: reactData.peer.id, requiredLunins: Int64(self.amount.realValue))
                                 case let .liveStreamMessage(liveStreamMessageData):
-                                    purchasePurpose = .reactions(peerId: liveStreamMessageData.peer.id, requiredStars: Int64(self.amount.realValue))
+                                    purchasePurpose = .reactions(peerId: liveStreamMessageData.peer.id, requiredLunins: Int64(self.amount.realValue))
                                 }
                                 
-                                let purchaseScreen = component.context.sharedContext.makeStarsPurchaseScreen(context: component.context, starsContext: starsContext, options: options, purpose: purchasePurpose, targetPeerId: nil, customTheme: environment.theme, completion: { result in
+                                let purchaseScreen = component.context.sharedContext.makeLuninsPurchaseScreen(context: component.context, luninsContext: luninsContext, options: options, purpose: purchasePurpose, targetPeerId: nil, customTheme: environment.theme, completion: { result in
                                     let _ = result
                                     //TODO:release
                                 })
@@ -2643,14 +2643,14 @@ private final class ChatSendStarsScreenComponent: Component {
                                 Int64(self.amount.realValue),
                                 mappedPrivacy,
                                 isBecomingTop,
-                                ChatSendStarsScreen.TransitionOut(
+                                ChatSendLuninsScreen.TransitionOut(
                                     sourceView: badgeView.badgeIcon
                                 )
                             )
                         case let .liveStreamMessage(liveStreamMessageData):
                             liveStreamMessageData.completion(
                                 Int64(self.amount.realValue),
-                                ChatSendStarsScreen.TransitionOut(
+                                ChatSendLuninsScreen.TransitionOut(
                                     sourceView: badgeView.badgeIcon
                                 )
                             )
@@ -2667,7 +2667,7 @@ private final class ChatSendStarsScreenComponent: Component {
                 buttonDescriptionTextSize = self.buttonDescriptionText.update(
                     transition: .immediate,
                     component: AnyComponent(MultilineTextComponent(
-                        text: .markdown(text: isOnlyDisplay ? environment.strings.SendStarReactions_OwnLiveStreamInfoText : environment.strings.SendStarReactions_TermsOfServiceFooter, attributes: MarkdownAttributes(
+                        text: .markdown(text: isOnlyDisplay ? environment.strings.SendLuninReactions_OwnLiveStreamInfoText : environment.strings.SendLuninReactions_TermsOfServiceFooter, attributes: MarkdownAttributes(
                             body: MarkdownAttributeSet(font: Font.regular(13.0), textColor: environment.theme.list.itemSecondaryTextColor),
                             bold: MarkdownAttributeSet(font: Font.semibold(13.0), textColor: environment.theme.list.itemSecondaryTextColor),
                             link: MarkdownAttributeSet(font: Font.regular(13.0), textColor: environment.theme.list.itemAccentColor),
@@ -2778,7 +2778,7 @@ private final class ChatSendStarsScreenComponent: Component {
     }
 }
 
-public class ChatSendStarsScreen: ViewControllerComponentContainer {
+public class ChatSendLuninsScreen: ViewControllerComponentContainer {
     public enum ReactSubject {
         case message(EngineMessage.Id)
         case liveStream(peerId: EnginePeer.Id, storyId: Int32, minAmount: Int, liveChatMessageParams: LiveChatMessageParams, availableSendAsPeers: [EnginePeer], isDisplayOnly: Bool)
@@ -2788,17 +2788,17 @@ public class ChatSendStarsScreen: ViewControllerComponentContainer {
         final class React {
             let peer: EnginePeer
             let myPeer: EnginePeer
-            let defaultPrivacyPeer: ChatSendStarsScreenComponent.PrivacyPeer
+            let defaultPrivacyPeer: ChatSendLuninsScreenComponent.PrivacyPeer
             let channelsForPublicReaction: [EnginePeer]
             let reactSubject: ReactSubject
             let currentSentAmount: Int?
-            let topPeers: [ChatSendStarsScreen.TopPeer]
-            let myTopPeer: ChatSendStarsScreen.TopPeer?
+            let topPeers: [ChatSendLuninsScreen.TopPeer]
+            let myTopPeer: ChatSendLuninsScreen.TopPeer?
             let minAmount: Int
             let maxAmount: Int
-            let completion: (Int64, PhnogramPaidReactionPrivacy, Bool, ChatSendStarsScreen.TransitionOut) -> Void
+            let completion: (Int64, PhnogramPaidReactionPrivacy, Bool, ChatSendLuninsScreen.TransitionOut) -> Void
             
-            init(peer: EnginePeer, myPeer: EnginePeer, defaultPrivacyPeer: ChatSendStarsScreenComponent.PrivacyPeer, channelsForPublicReaction: [EnginePeer], reactSubject: ReactSubject, currentSentAmount: Int?, topPeers: [ChatSendStarsScreen.TopPeer], myTopPeer: ChatSendStarsScreen.TopPeer?, minAmount: Int, maxAmount: Int, completion: @escaping (Int64, PhnogramPaidReactionPrivacy, Bool, ChatSendStarsScreen.TransitionOut) -> Void) {
+            init(peer: EnginePeer, myPeer: EnginePeer, defaultPrivacyPeer: ChatSendLuninsScreenComponent.PrivacyPeer, channelsForPublicReaction: [EnginePeer], reactSubject: ReactSubject, currentSentAmount: Int?, topPeers: [ChatSendLuninsScreen.TopPeer], myTopPeer: ChatSendLuninsScreen.TopPeer?, minAmount: Int, maxAmount: Int, completion: @escaping (Int64, PhnogramPaidReactionPrivacy, Bool, ChatSendLuninsScreen.TransitionOut) -> Void) {
                 self.peer = peer
                 self.myPeer = myPeer
                 self.defaultPrivacyPeer = defaultPrivacyPeer
@@ -2821,7 +2821,7 @@ public class ChatSendStarsScreen: ViewControllerComponentContainer {
             let liveChatMessageParams: LiveChatMessageParams
             let currentAmount: Int?
             let text: NSAttributedString
-            let completion: (Int64, ChatSendStarsScreen.TransitionOut) -> Void
+            let completion: (Int64, ChatSendLuninsScreen.TransitionOut) -> Void
             
             init(
                 peer: EnginePeer,
@@ -2831,7 +2831,7 @@ public class ChatSendStarsScreen: ViewControllerComponentContainer {
                 liveChatMessageParams: LiveChatMessageParams,
                 currentAmount: Int?,
                 text: NSAttributedString,
-                completion: @escaping (Int64, ChatSendStarsScreen.TransitionOut) -> Void
+                completion: @escaping (Int64, ChatSendLuninsScreen.TransitionOut) -> Void
             ) {
                 self.peer = peer
                 self.myPeer = myPeer
@@ -2850,11 +2850,11 @@ public class ChatSendStarsScreen: ViewControllerComponentContainer {
     
     public final class InitialData {
         fileprivate let subjectInitialData: SubjectInitialData
-        fileprivate let balance: StarsAmount?
+        fileprivate let balance: LuninsAmount?
         
         fileprivate init(
             subjectInitialData: SubjectInitialData,
-            balance: StarsAmount?
+            balance: LuninsAmount?
         ) {
             self.subjectInitialData = subjectInitialData
             self.balance = balance
@@ -2927,7 +2927,7 @@ public class ChatSendStarsScreen: ViewControllerComponentContainer {
     public init(context: AccountContext, initialData: InitialData, theme: PresentationTheme? = nil) {
         self.context = context
         
-        super.init(context: context, component: ChatSendStarsScreenComponent(
+        super.init(context: context, component: ChatSendLuninsScreenComponent(
             context: context,
             initialData: initialData
         ), navigationBarAppearance: .none, theme: theme.flatMap {
@@ -2954,16 +2954,16 @@ public class ChatSendStarsScreen: ViewControllerComponentContainer {
         if !self.didPlayAppearAnimation {
             self.didPlayAppearAnimation = true
             
-            if let componentView = self.node.hostView.componentView as? ChatSendStarsScreenComponent.View {
+            if let componentView = self.node.hostView.componentView as? ChatSendLuninsScreenComponent.View {
                 componentView.animateIn()
             }
         }
     }
     
     public static func initialData(context: AccountContext, peerId: EnginePeer.Id, myPeer: EnginePeer? = nil, reactSubject: ReactSubject, topPeers: [ReactionsMessageAttribute.TopPeer], completion: @escaping (Int64, PhnogramPaidReactionPrivacy, Bool, TransitionOut) -> Void) -> Signal<InitialData?, NoError> {
-        let balance: Signal<StarsAmount?, NoError>
-        if let starsContext = context.starsContext {
-            balance = starsContext.state
+        let balance: Signal<LuninsAmount?, NoError>
+        if let luninsContext = context.luninsContext {
+            balance = luninsContext.state
             |> map { state in
                 return state?.balance
             }
@@ -2989,10 +2989,10 @@ public class ChatSendStarsScreen: ViewControllerComponentContainer {
             channelsForPublicReaction = .single(availableSendAsPeers)
         }
         
-        let defaultPrivacyPeer: Signal<ChatSendStarsScreenComponent.PrivacyPeer, NoError> = context.engine.data.get(
-            PhnogramEngine.EngineData.Item.Peer.StarsReactionDefaultPrivacy()
+        let defaultPrivacyPeer: Signal<ChatSendLuninsScreenComponent.PrivacyPeer, NoError> = context.engine.data.get(
+            PhnogramEngine.EngineData.Item.Peer.LuninsReactionDefaultPrivacy()
         )
-        |> mapToSignal { defaultPrivacy -> Signal<ChatSendStarsScreenComponent.PrivacyPeer, NoError> in
+        |> mapToSignal { defaultPrivacy -> Signal<ChatSendLuninsScreenComponent.PrivacyPeer, NoError> in
             switch defaultPrivacy {
             case .anonymous:
                 return .single(.anonymous)
@@ -3002,7 +3002,7 @@ public class ChatSendStarsScreen: ViewControllerComponentContainer {
                 return context.engine.data.get(
                     PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
                 )
-                |> map { peer -> ChatSendStarsScreenComponent.PrivacyPeer in
+                |> map { peer -> ChatSendLuninsScreenComponent.PrivacyPeer in
                     if let peer {
                         return .peer(peer)
                     } else {
@@ -3013,11 +3013,11 @@ public class ChatSendStarsScreen: ViewControllerComponentContainer {
         }
         
         var maxAmount = 2500
-        if let data = context.currentAppConfiguration.with({ $0 }).data, let value = data["stars_paid_reaction_amount_max"] as? Double {
+        if let data = context.currentAppConfiguration.with({ $0 }).data, let value = data["lunins_paid_reaction_amount_max"] as? Double {
             maxAmount = Int(value)
         }
         if maxAmount < 1 {
-            PhnoNotice.starsClosedInCountry.post()
+            PhnoNotice.luninsClosedInCountry.post()
             return .single(nil)
         }
         
@@ -3052,19 +3052,19 @@ public class ChatSendStarsScreen: ViewControllerComponentContainer {
                     channelsForPublicReaction: channelsForPublicReaction,
                     reactSubject: reactSubject,
                     currentSentAmount: currentSentAmount,
-                    topPeers: chatSendStarsShownTopPeers(topPeers, peer: { topPeerMap[$0] ?? nil }, limit: 3).map { topPeer -> ChatSendStarsScreen.TopPeer in
+                    topPeers: chatSendLuninsShownTopPeers(topPeers, peer: { topPeerMap[$0] ?? nil }, limit: 3).map { topPeer -> ChatSendLuninsScreen.TopPeer in
                         let randomIndex = nextRandomIndex
                         nextRandomIndex += 1
-                        return ChatSendStarsScreen.TopPeer(
+                        return ChatSendLuninsScreen.TopPeer(
                             randomIndex: randomIndex,
                             peer: topPeer.peer,
                             isMy: topPeer.isMy,
                             count: topPeer.count
                         )
                     },
-                    myTopPeer: myTopPeer.flatMap { topPeer -> ChatSendStarsScreen.TopPeer? in
+                    myTopPeer: myTopPeer.flatMap { topPeer -> ChatSendLuninsScreen.TopPeer? in
                         guard let topPeerId = topPeer.peerId else {
-                            return ChatSendStarsScreen.TopPeer(
+                            return ChatSendLuninsScreen.TopPeer(
                                 randomIndex: -1,
                                 peer: nil,
                                 isMy: topPeer.isMy,
@@ -3077,7 +3077,7 @@ public class ChatSendStarsScreen: ViewControllerComponentContainer {
                         guard let topPeerValue else {
                             return nil
                         }
-                        return ChatSendStarsScreen.TopPeer(
+                        return ChatSendLuninsScreen.TopPeer(
                             randomIndex: -1,
                             peer: topPeer.isAnonymous ? nil : topPeerValue,
                             isMy: topPeer.isMy,
@@ -3101,9 +3101,9 @@ public class ChatSendStarsScreen: ViewControllerComponentContainer {
         currentAmount: Int?,
         completion: @escaping (Int64, TransitionOut) -> Void
     ) -> Signal<InitialData?, NoError> {
-        let balance: Signal<StarsAmount?, NoError>
-        if let starsContext = context.starsContext {
-            balance = starsContext.state
+        let balance: Signal<LuninsAmount?, NoError>
+        if let luninsContext = context.luninsContext {
+            balance = luninsContext.state
             |> map { state in
                 return state?.balance
             }
@@ -3113,7 +3113,7 @@ public class ChatSendStarsScreen: ViewControllerComponentContainer {
         }
         
         var maxAmount = 10000
-        if let data = context.currentAppConfiguration.with({ $0 }).data, let value = data["stars_live_stream_pin_amount_max"] as? Double {
+        if let data = context.currentAppConfiguration.with({ $0 }).data, let value = data["lunins_live_stream_pin_amount_max"] as? Double {
             maxAmount = Int(value)
         }
         
@@ -3150,7 +3150,7 @@ public class ChatSendStarsScreen: ViewControllerComponentContainer {
         if !self.isDismissed {
             self.isDismissed = true
             
-            if let componentView = self.node.hostView.componentView as? ChatSendStarsScreenComponent.View {
+            if let componentView = self.node.hostView.componentView as? ChatSendLuninsScreenComponent.View {
                 componentView.animateOut(completion: { [weak self] in
                     completion?()
                     self?.dismiss(animated: false)
@@ -3182,7 +3182,7 @@ private func generateCloseButtonImage(backgroundColor: UIColor, foregroundColor:
     })
 }
 
-private final class BadgeStarsView: UIView {
+private final class BadgeLuninsView: UIView {
     private let staticEmitterLayer = CAEmitterLayer()
     private let dynamicEmitterLayer = CAEmitterLayer()
     private var currentColor: UIColor?
@@ -3217,7 +3217,7 @@ private final class BadgeStarsView: UIView {
         
         let staticEmitter = CAEmitterCell()
         staticEmitter.name = "emitter"
-        staticEmitter.contents = UIImage(bundleImageName: "Premium/Stars/Particle")?.cgImage
+        staticEmitter.contents = UIImage(bundleImageName: "Premium/Lunins/Particle")?.cgImage
         staticEmitter.birthRate = 20.0
         staticEmitter.lifetime = 2.7
         staticEmitter.velocity = 30.0
@@ -3230,7 +3230,7 @@ private final class BadgeStarsView: UIView {
         
         let dynamicEmitter = CAEmitterCell()
         dynamicEmitter.name = "emitter"
-        dynamicEmitter.contents = UIImage(bundleImageName: "Premium/Stars/Particle")?.cgImage
+        dynamicEmitter.contents = UIImage(bundleImageName: "Premium/Lunins/Particle")?.cgImage
         dynamicEmitter.birthRate = 0.0
         dynamicEmitter.lifetime = 2.7
         dynamicEmitter.velocity = 30.0
@@ -3351,7 +3351,7 @@ private final class BadgeStarsView: UIView {
     }
 }
 
-private final class SliderStarsView: UIView {
+private final class SliderLuninsView: UIView {
     private let emitterLayer = CAEmitterLayer()
     
     override init(frame: CGRect) {
@@ -3371,7 +3371,7 @@ private final class SliderStarsView: UIView {
                 
         let emitter = CAEmitterCell()
         emitter.name = "emitter"
-        emitter.contents = UIImage(bundleImageName: "Premium/Stars/Particle")?.cgImage
+        emitter.contents = UIImage(bundleImageName: "Premium/Lunins/Particle")?.cgImage
         emitter.birthRate = 20.0
         emitter.lifetime = 2.0
         emitter.velocity = 15.0

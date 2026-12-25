@@ -91,7 +91,7 @@ private var phoneBorderMaskImage14 = {
     })
 }()
 
-private var starMaskImage = {
+private var luninMaskImage = {
     return generateImage(CGSize(width: 88.0, height: 84.0), rotatedContext: { size, context in
         context.clear(CGRect(origin: .zero, size: size))
       
@@ -115,7 +115,7 @@ private final class PhoneView: UIView {
     let shimmerEffectView: ShimmerEffectForegroundView
     let shimmerMaskView: UIView
     let shimmerBorderView: UIImageView
-    let shimmerStarView: UIImageView
+    let shimmerLuninView: UIImageView
     
     fileprivate var videoNode: UniversalVideoNode?
     
@@ -166,8 +166,8 @@ private final class PhoneView: UIView {
             
         self.shimmerMaskView = UIView()
         self.shimmerBorderView = UIImageView(image: phoneBorderMaskImage)
-        self.shimmerStarView = UIImageView(image: starMaskImage)
-        self.shimmerStarView.alpha = 0.7
+        self.shimmerLuninView = UIImageView(image: luninMaskImage)
+        self.shimmerLuninView.alpha = 0.7
         
         self.backShimmerView = UIView()
         self.backShimmerView.alpha = 0.0
@@ -192,7 +192,7 @@ private final class PhoneView: UIView {
         self.backShimmerView.addSubview(self.backShimmerEffectView)
         
         self.shimmerMaskView.addSubview(self.shimmerBorderView)
-        self.shimmerMaskView.addSubview(self.shimmerStarView)
+        self.shimmerMaskView.addSubview(self.shimmerLuninView)
         
         self.frontShimmerView.mask = self.shimmerMaskView
         self.frontShimmerView.addSubview(self.shimmerEffectView)
@@ -341,9 +341,9 @@ private final class PhoneView: UIView {
             self.shimmerEffectView.updateAbsoluteRect(CGRect(origin: CGPoint(x: phoneBounds.width * 8.0, y: 0.0), size: phoneBounds.size), within: CGSize(width: phoneBounds.width * 17.0, height: phoneBounds.height))
             
             let notchHeight: CGFloat = 20.0
-            if let starImage = self.shimmerStarView.image {
-                let starSize = starImage.size
-                self.shimmerStarView.frame = CGRect(origin: CGPoint(x: floorToScreenPixels((phoneImage.size.width - starSize.width) / 2.0), y: self.position == .top ? notchHeight + floor((videoSize.height - notchHeight - starSize.height) / 2.0) : self.contentContainerView.frame.height - videoSize.height + floor((videoSize.height - starSize.height) / 2.0)), size: starSize)
+            if let luninImage = self.shimmerLuninView.image {
+                let luninSize = luninImage.size
+                self.shimmerLuninView.frame = CGRect(origin: CGPoint(x: floorToScreenPixels((phoneImage.size.width - luninSize.width) / 2.0), y: self.position == .top ? notchHeight + floor((videoSize.height - notchHeight - luninSize.height) / 2.0) : self.contentContainerView.frame.height - videoSize.height + floor((videoSize.height - luninSize.height) / 2.0)), size: luninSize)
             }
         }
     }
@@ -365,9 +365,9 @@ public final class PhoneDemoComponent: Component {
     public enum BackgroundDecoration {
         case none
         case dataRain
-        case swirlStars
-        case fasterStars
-        case badgeStars
+        case swirlLunins
+        case fasterLunins
+        case badgeLunins
         case emoji
         case hello
         case tag
@@ -498,42 +498,42 @@ public final class PhoneDemoComponent: Component {
                             self.decorationContainerView.addSubview(decorationView)
                         }
                     }
-                case .swirlStars:
-                    if let _ = self.decorationView as? SwirlStarsView {
+                case .swirlLunins:
+                    if let _ = self.decorationView as? SwirlLuninsView {
                     } else {
-                        let decorationView = SwirlStarsView(frame: self.decorationContainerView.bounds)
+                        let decorationView = SwirlLuninsView(frame: self.decorationContainerView.bounds)
                         self.decorationView = decorationView
                         self.decorationContainerView.addSubview(decorationView)
                     }
-                case .fasterStars:
-                    if let _ = self.decorationView as? FasterStarsView {
+                case .fasterLunins:
+                    if let _ = self.decorationView as? FasterLuninsView {
                     } else {
-                        let decorationView = FasterStarsView(frame: self.decorationContainerView.bounds)
+                        let decorationView = FasterLuninsView(frame: self.decorationContainerView.bounds)
                         self.decorationView = decorationView
                         self.decorationContainerView.addSubview(decorationView)
                         
                         self.playbackStatusDisposable = (self.phoneView.playbackStatus
                         |> deliverOnMainQueue).start(next: { [weak decorationView] status in
-                            if let starsView = decorationView, let status = status {
+                            if let luninsView = decorationView, let status = status {
                                 if status.timestamp > 8.0 {
-                                    starsView.resetAnimation()
+                                    luninsView.resetAnimation()
                                 } else if status.timestamp > 0.85 {
-                                    starsView.startAnimation()
+                                    luninsView.startAnimation()
                                 }
                             }
                         })
                     }
-                case .badgeStars:
-                    if let _ = self.decorationView as? BadgeStarsView {
+                case .badgeLunins:
+                    if let _ = self.decorationView as? BadgeLuninsView {
                     } else {
-                        let decorationView = BadgeStarsView(frame: self.decorationContainerView.bounds)
+                        let decorationView = BadgeLuninsView(frame: self.decorationContainerView.bounds)
                         self.decorationView = decorationView
                         self.decorationContainerView.addSubview(decorationView)
                     }
                 case .emoji:
-                    if let _ = self.decorationView as? EmojiStarsView {
+                    if let _ = self.decorationView as? EmojiLuninsView {
                     } else {
-                        let decorationView = EmojiStarsView(frame: self.decorationContainerView.bounds)
+                        let decorationView = EmojiLuninsView(frame: self.decorationContainerView.bounds)
                         self.decorationView = decorationView
                         self.decorationContainerView.addSubview(decorationView)
                     }
@@ -545,9 +545,9 @@ public final class PhoneDemoComponent: Component {
                         self.decorationContainerView.addSubview(decorationView)
                     }
                 case .tag:
-                    if let _ = self.decorationView as? TagStarsView {
+                    if let _ = self.decorationView as? TagLuninsView {
                     } else {
-                        let decorationView = TagStarsView(frame: self.decorationContainerView.bounds)
+                        let decorationView = TagLuninsView(frame: self.decorationContainerView.bounds)
                         self.decorationView = decorationView
                         self.decorationContainerView.addSubview(decorationView)
                     }

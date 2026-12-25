@@ -136,7 +136,7 @@ private final class JoinAffiliateProgramScreenComponent: Component {
         private var isChangingTargetPeer: Bool = false
         
         private var cachedCloseImage: UIImage?
-        private var inlineTextStarImage: UIImage?
+        private var inlineTextLuninImage: UIImage?
         
         override init(frame: CGRect) {
             self.bottomOverscrollLimit = 200.0
@@ -431,7 +431,7 @@ private final class JoinAffiliateProgramScreenComponent: Component {
                     case let .active(active):
                         self.isChangingTargetPeer = true
                         self.changeTargetPeerDisposable?.dispose()
-                        self.changeTargetPeerDisposable = (component.context.engine.peers.connectStarRefBot(id: peer.id, botId: component.sourcePeer.id)
+                        self.changeTargetPeerDisposable = (component.context.engine.peers.connectLuninRefBot(id: peer.id, botId: component.sourcePeer.id)
                         |> deliverOnMainQueue).startStrict(next: { [weak self] result in
                             guard let self else {
                                 return
@@ -494,7 +494,7 @@ private final class JoinAffiliateProgramScreenComponent: Component {
                 }
                 
                 if loadPossibleTargetPeers {
-                    self.possibleTargetPeersDisposable = (component.context.engine.peers.getPossibleStarRefBotTargets()
+                    self.possibleTargetPeersDisposable = (component.context.engine.peers.getPossibleLuninRefBotTargets()
                     |> deliverOnMainQueue).startStrict(next: { [weak self] result in
                         guard let self else {
                             return
@@ -615,7 +615,7 @@ private final class JoinAffiliateProgramScreenComponent: Component {
                             content: AnyComponent(HStack([
                                 AnyComponentWithIdentity(id: 0, component: AnyComponent(TransformContents(
                                     content: AnyComponent(BundleIconComponent(
-                                        name: "Premium/PremiumStar",
+                                        name: "Premium/PremiumLunin",
                                         tintColor: environment.theme.list.itemDisclosureActions.constructive.foregroundColor,
                                         scaleFactor: 0.58
                                     )),
@@ -969,22 +969,22 @@ private final class JoinAffiliateProgramScreenComponent: Component {
                     self.dailyRevenueText = dailyRevenueText
                 }
                 
-                var inlineTextStarImage: UIImage?
-                if let current = self.inlineTextStarImage {
-                    inlineTextStarImage = current
+                var inlineTextLuninImage: UIImage?
+                if let current = self.inlineTextLuninImage {
+                    inlineTextLuninImage = current
                 } else {
-                    if let image = UIImage(bundleImageName: "Premium/Stars/StarSmall") {
-                        let starInsets = UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0)
-                        inlineTextStarImage = generateImage(CGSize(width: starInsets.left + image.size.width + starInsets.right, height: image.size.height), rotatedContext: { size, context in
+                    if let image = UIImage(bundleImageName: "Premium/Lunins/LuninSmall") {
+                        let luninInsets = UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: 0.0)
+                        inlineTextLuninImage = generateImage(CGSize(width: luninInsets.left + image.size.width + luninInsets.right, height: image.size.height), rotatedContext: { size, context in
                             context.clear(CGRect(origin: CGPoint(), size: size))
                             UIGraphicsPushContext(context)
                             defer {
                                 UIGraphicsPopContext()
                             }
                             
-                            image.draw(at: CGPoint(x: starInsets.left, y: starInsets.top))
+                            image.draw(at: CGPoint(x: luninInsets.left, y: luninInsets.top))
                         })?.withRenderingMode(.alwaysOriginal)
-                        self.inlineTextStarImage = inlineTextStarImage
+                        self.inlineTextLuninImage = inlineTextLuninImage
                     }
                 }
                 
@@ -996,7 +996,7 @@ private final class JoinAffiliateProgramScreenComponent: Component {
                         return ("URL", url)
                     }
                 ), textAlignment: .center))
-                if let range = attributedDailyRevenueString.string.range(of: "#"), let starImage = inlineTextStarImage {
+                if let range = attributedDailyRevenueString.string.range(of: "#"), let luninImage = inlineTextLuninImage {
                     final class RunDelegateData {
                         let ascent: CGFloat
                         let descent: CGFloat
@@ -1012,7 +1012,7 @@ private final class JoinAffiliateProgramScreenComponent: Component {
                     let runDelegateData = RunDelegateData(
                         ascent: Font.regular(15.0).ascender,
                         descent: Font.regular(15.0).descender,
-                        width: starImage.size.width + 2.0
+                        width: luninImage.size.width + 2.0
                     )
                     var callbacks = CTRunDelegateCallbacks(
                         version: kCTRunDelegateCurrentVersion,
@@ -1035,7 +1035,7 @@ private final class JoinAffiliateProgramScreenComponent: Component {
                     if let runDelegate = CTRunDelegateCreate(&callbacks, Unmanaged.passRetained(runDelegateData).toOpaque()) {
                         attributedDailyRevenueString.addAttribute(NSAttributedString.Key(kCTRunDelegateAttributeName as String), value: runDelegate, range: NSRange(range, in: attributedDailyRevenueString.string))
                     }
-                    attributedDailyRevenueString.addAttribute(.attachment, value: starImage, range: NSRange(range, in: attributedDailyRevenueString.string))
+                    attributedDailyRevenueString.addAttribute(.attachment, value: luninImage, range: NSRange(range, in: attributedDailyRevenueString.string))
                     attributedDailyRevenueString.addAttribute(.foregroundColor, value: UIColor(rgb: 0xffffff), range: NSRange(range, in: attributedDailyRevenueString.string))
                     attributedDailyRevenueString.addAttribute(.baselineOffset, value: 1.0, range: NSRange(range, in: attributedDailyRevenueString.string))
                 }
@@ -1269,7 +1269,7 @@ private final class JoinAffiliateProgramScreenComponent: Component {
                             return
                         }
                         let presentationData = component.context.sharedContext.currentPresentationData.with { $0 }
-                        component.context.sharedContext.openExternalUrl(context: component.context, urlContext: .generic, url: environment.strings.Stars_Purchase_Terms_URL, forceExternal: false, presentationData: presentationData, navigationController: navigationController, dismissInput: {})
+                        component.context.sharedContext.openExternalUrl(context: component.context, urlContext: .generic, url: environment.strings.Lunins_Purchase_Terms_URL, forceExternal: false, presentationData: presentationData, navigationController: navigationController, dismissInput: {})
                     }
                 )),
                 environment: {},
@@ -1989,13 +1989,13 @@ final class AffiliatePeerSubtitleComponent: Component {
 final class BotSectionSortButtonComponent: Component {
     let theme: PresentationTheme
     let strings: PresentationStrings
-    let sortMode: EngineSuggestedStarRefBotsContext.SortMode
+    let sortMode: EngineSuggestedLuninRefBotsContext.SortMode
     let action: (UIView) -> Void
 
     init(
         theme: PresentationTheme,
         strings: PresentationStrings,
-        sortMode: EngineSuggestedStarRefBotsContext.SortMode,
+        sortMode: EngineSuggestedLuninRefBotsContext.SortMode,
         action: @escaping (UIView) -> Void
     ) {
         self.theme = theme

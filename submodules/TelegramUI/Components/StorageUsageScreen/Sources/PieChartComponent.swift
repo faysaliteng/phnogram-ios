@@ -956,7 +956,7 @@ final class PieChartComponent: Component {
             
             super.init()
             
-            self.particleImage = UIImage(bundleImageName: "Settings/Storage/ParticleStar")?.precomposed()
+            self.particleImage = UIImage(bundleImageName: "Settings/Storage/ParticleLunin")?.precomposed()
             
             let path = CGMutablePath()
             

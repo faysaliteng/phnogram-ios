@@ -25,7 +25,7 @@ import StarsAvatarComponent
 
 public func giftSaleAlertController(
     context: AccountContext,
-    gift: StarGift.UniqueGift,
+    gift: LuninGift.UniqueGift,
     resellAmount: CurrencyAmount,
     commit: @escaping () -> Void,
     dismissed: @escaping () -> Void
@@ -59,7 +59,7 @@ public func giftSaleAlertController(
                             ], cornerRadius: 30.0, gradientDirection: .vertical, size: CGSize(width: 60.0, height: 60.0))
                         )),
                         AnyComponentWithIdentity(id: "icon", component: AnyComponent(
-                            BundleIconComponent(name: "Premium/Stars/GiftStore", tintColor: .white)
+                            BundleIconComponent(name: "Premium/Lunins/GiftStore", tintColor: .white)
                         ))
                     ])
                 )),
@@ -78,8 +78,8 @@ public func giftSaleAlertController(
     let giftTitle = "\(gift.title) #\(formatCollectibleNumber(gift.number, dateTimeFormat: presentationData.dateTimeFormat))"
     var priceString = ""
     switch resellAmount.currency {
-    case .stars:
-        priceString = strings.Gift_Buy_Confirm_Text_Stars(Int32(clamping: resellAmount.amount.value))
+    case .lunins:
+        priceString = strings.Gift_Buy_Confirm_Text_Lunins(Int32(clamping: resellAmount.amount.value))
     case .ton:
         priceString = "**\(formatTonAmountText(resellAmount.amount.value, dateTimeFormat: presentationData.dateTimeFormat, formatString: presentationData.strings.Currency_Grams))**"
     }
@@ -100,11 +100,11 @@ public func giftSaleAlertController(
     let symbolButtonTag = GenericComponentViewTag()
     
     var tableItems: [TableComponent.Item] = []
-    let order: [StarGift.UniqueGift.Attribute.AttributeType] = [
+    let order: [LuninGift.UniqueGift.Attribute.AttributeType] = [
         .model, .pattern, .backdrop, .originalInfo
     ]
     
-    var attributeMap: [StarGift.UniqueGift.Attribute.AttributeType: StarGift.UniqueGift.Attribute] = [:]
+    var attributeMap: [LuninGift.UniqueGift.Attribute.AttributeType: LuninGift.UniqueGift.Attribute] = [:]
     for attribute in gift.attributes {
         attributeMap[attribute.attributeType] = attribute
     }
@@ -114,7 +114,7 @@ public func giftSaleAlertController(
             let id: String?
             let title: String?
             let value: NSAttributedString
-            let rarity: StarGift.UniqueGift.Attribute.Rarity?
+            let rarity: LuninGift.UniqueGift.Attribute.Rarity?
             let tag: AnyObject?
             
             switch attribute {
@@ -189,7 +189,7 @@ public func giftSaleAlertController(
     var actions: [AlertScreen.Action] = []
     var listString = ""
     switch resellAmount.currency {
-    case .stars:
+    case .lunins:
         listString = strings.Gift_Sell_Confirm_ListFor(Int32(resellAmount.amount.value))
     case .ton:
         listString = formatTonAmountText(resellAmount.amount.value, dateTimeFormat: presentationData.dateTimeFormat, formatString: strings.Gift_Sell_Confirm_ListForGrams)

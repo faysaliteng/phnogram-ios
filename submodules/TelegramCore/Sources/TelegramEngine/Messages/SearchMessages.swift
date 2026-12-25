@@ -480,7 +480,7 @@ func _internal_searchMessages(account: Account, location: SearchMessagesLocation
                 folderId = nil
             }
         
-            if case let .globalPosts(allowPaidStars) = scope {
+            if case let .globalPosts(allowPaidLunins) = scope {
                 remoteSearchResult = account.postbox.transaction { transaction -> (Int32, MessageIndex?, Api.InputPeer) in
                     var lowerBound: MessageIndex?
                     if let state = state, let message = state.main.messages.last {
@@ -495,10 +495,10 @@ func _internal_searchMessages(account: Account, location: SearchMessagesLocation
                 |> mapToSignal { (nextRate, lowerBound, inputPeer) in
                     var flags: Int32 = 0
                     flags |= 1 << 1
-                    if allowPaidStars != nil {
+                    if allowPaidLunins != nil {
                         flags |= 1 << 2
                     }
-                    return account.network.request(Api.functions.channels.searchPosts(flags: flags, hashtag: nil, query: query, offsetRate: nextRate, offsetPeer: inputPeer, offsetId: lowerBound?.id.id ?? 0, limit: limit, allowPaidStars: allowPaidStars.flatMap(Int64.init)), automaticFloodWait: false)
+                    return account.network.request(Api.functions.channels.searchPosts(flags: flags, hashtag: nil, query: query, offsetRate: nextRate, offsetPeer: inputPeer, offsetId: lowerBound?.id.id ?? 0, limit: limit, allowPaidLunins: allowPaidLunins.flatMap(Int64.init)), automaticFloodWait: false)
                     |> map { result -> (Api.messages.Messages?, Api.messages.Messages?) in
                         return (result, nil)
                     }
@@ -628,11 +628,11 @@ func _internal_searchMessages(account: Account, location: SearchMessagesLocation
                         transaction.updatePreferencesEntry(key: PreferencesKeys.globalPostSearchState(), { _ in
                             switch searchFlood {
                             case let .searchPostsFlood(searchPostsFloodData):
-                                let (_, totalDaily, remains, waitTill, starsAmount) = (searchPostsFloodData.flags, searchPostsFloodData.totalDaily, searchPostsFloodData.remains, searchPostsFloodData.waitTill, searchPostsFloodData.starsAmount)
+                                let (_, totalDaily, remains, waitTill, luninsAmount) = (searchPostsFloodData.flags, searchPostsFloodData.totalDaily, searchPostsFloodData.remains, searchPostsFloodData.waitTill, searchPostsFloodData.luninsAmount)
                                 return PreferencesEntry(PhnogramGlobalPostSearchState(
                                     totalFreeSearches: totalDaily,
                                     remainingFreeSearches: remains,
-                                    price: StarsAmount(value: starsAmount, nanos: 0),
+                                    price: LuninsAmount(value: luninsAmount, nanos: 0),
                                     unlockTimestamp: waitTill
                                 ))
                             }
@@ -664,7 +664,7 @@ func _internal_searchHashtagPosts(account: Account, hashtag: String, state: Sear
         }
     }
     |> mapToSignal { (nextRate, lowerBound, inputPeer) in
-        return account.network.request(Api.functions.channels.searchPosts(flags: 1 << 0, hashtag: hashtag, query: nil, offsetRate: nextRate, offsetPeer: inputPeer, offsetId: lowerBound?.id.id ?? 0, limit: limit, allowPaidStars: nil), automaticFloodWait: false)
+        return account.network.request(Api.functions.channels.searchPosts(flags: 1 << 0, hashtag: hashtag, query: nil, offsetRate: nextRate, offsetPeer: inputPeer, offsetId: lowerBound?.id.id ?? 0, limit: limit, allowPaidLunins: nil), automaticFloodWait: false)
         |> map { result -> (Api.messages.Messages?, Api.messages.Messages?) in
             return (result, nil)
         }
@@ -1151,11 +1151,11 @@ func _internal_refreshGlobalPostSearchState(account: Account) -> Signal<Never, N
             transaction.updatePreferencesEntry(key: PreferencesKeys.globalPostSearchState(), { _ in
                 switch result {
                 case let .searchPostsFlood(searchPostsFloodData):
-                    let (_, totalDaily, remains, waitTill, starsAmount) = (searchPostsFloodData.flags, searchPostsFloodData.totalDaily, searchPostsFloodData.remains, searchPostsFloodData.waitTill, searchPostsFloodData.starsAmount)
+                    let (_, totalDaily, remains, waitTill, luninsAmount) = (searchPostsFloodData.flags, searchPostsFloodData.totalDaily, searchPostsFloodData.remains, searchPostsFloodData.waitTill, searchPostsFloodData.luninsAmount)
                     return PreferencesEntry(PhnogramGlobalPostSearchState(
                         totalFreeSearches: totalDaily,
                         remainingFreeSearches: remains,
-                        price: StarsAmount(value: starsAmount, nanos: 0),
+                        price: LuninsAmount(value: luninsAmount, nanos: 0),
                         unlockTimestamp: waitTill
                     ))
                 }

@@ -20,7 +20,7 @@ private final class IncomingMessagePrivacyScreenArguments {
     let infoLinkAction: () -> Void
     let openExceptions: () -> Void
     let openPremiumInfo: () -> Void
-    let openSetCustomStarsAmount: () -> Void
+    let openSetCustomLuninsAmount: () -> Void
     
     init(
         context: AccountContext,
@@ -29,7 +29,7 @@ private final class IncomingMessagePrivacyScreenArguments {
         infoLinkAction: @escaping () -> Void,
         openExceptions: @escaping () -> Void,
         openPremiumInfo: @escaping () -> Void,
-        openSetCustomStarsAmount: @escaping () -> Void
+        openSetCustomLuninsAmount: @escaping () -> Void
     ) {
         self.context = context
         self.updateValue = updateValue
@@ -37,7 +37,7 @@ private final class IncomingMessagePrivacyScreenArguments {
         self.infoLinkAction = infoLinkAction
         self.openExceptions = openExceptions
         self.openPremiumInfo = openPremiumInfo
-        self.openSetCustomStarsAmount = openSetCustomStarsAmount
+        self.openSetCustomLuninsAmount = openSetCustomLuninsAmount
     }
 }
 
@@ -148,7 +148,7 @@ private enum GlobalAutoremoveEntry: ItemListNodeEntry {
                 isChecked = true
             }
             return ItemListCheckboxItem(presentationData: presentationData, systemStyle: .glass, icon: isEnabled || isChecked ? nil : generateTintedImage(image: UIImage(bundleImageName: "Chat/Stickers/Lock"), color: presentationData.theme.list.itemSecondaryTextColor), iconPlacement: .check, title: presentationData.strings.Privacy_Messages_ChargeForMessages, style: .left, checked: isChecked, zeroSeparatorInsets: false, sectionId: self.section, action: {
-                arguments.updateValue(.paidMessages(StarsAmount(value: 400, nanos: 0)))
+                arguments.updateValue(.paidMessages(LuninsAmount(value: 400, nanos: 0)))
             })
         case let .footer(value):
             let text: String
@@ -166,9 +166,9 @@ private enum GlobalAutoremoveEntry: ItemListNodeEntry {
             return ItemListSectionHeaderItem(presentationData: presentationData, text: presentationData.strings.Privacy_Messages_MessagePrice, sectionId: self.section)
         case let .price(value, maxValue, price, isEnabled):
             return MessagePriceItem(theme: presentationData.theme, strings: presentationData.strings, systemStyle: .glass, isEnabled: isEnabled, minValue: 1, maxValue: maxValue, value: value, price: price, sectionId: self.section, updated: { value, _ in
-                arguments.updateValue(.paidMessages(StarsAmount(value: value, nanos: 0)))
+                arguments.updateValue(.paidMessages(LuninsAmount(value: value, nanos: 0)))
             }, openSetCustom: {
-                arguments.openSetCustomStarsAmount()
+                arguments.openSetCustomLuninsAmount()
             }, openPremiumInfo: {
                 arguments.openPremiumInfo()
             })
@@ -191,7 +191,7 @@ private struct IncomingMessagePrivacyScreenState: Equatable {
     var disableFor: [EnginePeer.Id: SelectivePrivacyPeer]
 }
 
-private func incomingMessagePrivacyScreenEntries(presentationData: PresentationData, state: IncomingMessagePrivacyScreenState, enableSetting: Bool, isPremium: Bool, configuration: StarsSubscriptionConfiguration) -> [GlobalAutoremoveEntry] {
+private func incomingMessagePrivacyScreenEntries(presentationData: PresentationData, state: IncomingMessagePrivacyScreenState, enableSetting: Bool, isPremium: Bool, configuration: LuninsSubscriptionConfiguration) -> [GlobalAutoremoveEntry] {
     var entries: [GlobalAutoremoveEntry] = []
     
     entries.append(.header)
@@ -230,9 +230,9 @@ public func incomingMessagePrivacyScreen(context: AccountContext, value: GlobalP
     if case let .enableContacts(value, _, _, _) = exceptions {
         disableFor = value
     }
-    let configuration = StarsSubscriptionConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 })
+    let configuration = LuninsSubscriptionConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 })
     
-    // Where Stars to people are closed a price asks nothing: strangers can write.
+    // Where Lunin to people are closed a price asks nothing: strangers can write.
     var shownValue = value
     if !configuration.paidMessagesAvailable, case .paidMessages = value {
         shownValue = .everybody
@@ -389,25 +389,25 @@ public func incomingMessagePrivacyScreen(context: AccountContext, value: GlobalP
             }
             pushControllerImpl?(controller)
         },
-        openSetCustomStarsAmount: {
-            var currentAmount: StarsAmount = StarsAmount(value: 1, nanos: 0)
+        openSetCustomLuninsAmount: {
+            var currentAmount: LuninsAmount = LuninsAmount(value: 1, nanos: 0)
             if case let .paidMessages(value) = stateValue.with({ $0 }).updatedValue {
                 currentAmount = value
             }
             let fractionAfterCommission = configuration.paidMessageCommissionPermille / 10
-            let starsScreen = context.sharedContext.makeStarsWithdrawalScreen(context: context, subject: .enterAmount(
+            let luninsScreen = context.sharedContext.makeLuninsWithdrawalScreen(context: context, subject: .enterAmount(
                 current: currentAmount,
-                minValue: StarsAmount(value: 1, nanos: 0),
+                minValue: LuninsAmount(value: 1, nanos: 0),
                 fractionAfterCommission: Int(fractionAfterCommission), kind: .privacy,
                 completion: { amount in
                     updateState { state in
                         var state = state
-                        state.updatedValue = .paidMessages(StarsAmount(value: amount, nanos: 0))
+                        state.updatedValue = .paidMessages(LuninsAmount(value: amount, nanos: 0))
                         return state
                     }
                 }
             ))
-            pushControllerImpl?(starsScreen)
+            pushControllerImpl?(luninsScreen)
         }
     )
     

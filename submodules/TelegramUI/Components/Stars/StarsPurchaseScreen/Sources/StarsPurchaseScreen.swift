@@ -26,10 +26,10 @@ import BundleIconComponent
 import ConfettiEffect
 import ItemShimmeringLoadingComponent
 
-private struct StarsProduct: Equatable {
+private struct LuninsProduct: Equatable {
     enum Option: Equatable {
-        case topUp(StarsTopUpOption)
-        case gift(StarsGiftOption)
+        case topUp(LuninsTopUpOption)
+        case gift(LuninsGiftOption)
     }
     
     let option: Option
@@ -62,7 +62,7 @@ private struct StarsProduct: Equatable {
     }
 }
 
-private final class StarsPurchaseScreenContentComponent: CombinedComponent {
+private final class LuninsPurchaseScreenContentComponent: CombinedComponent {
     typealias EnvironmentType = (ViewControllerComponentContainer.Environment, ScrollChildEnvironment)
     
     public class ExternalState {
@@ -76,32 +76,32 @@ private final class StarsPurchaseScreenContentComponent: CombinedComponent {
     let context: AccountContext
     let externalState: ExternalState
     let containerSize: CGSize
-    let balance: StarsAmount?
+    let balance: LuninsAmount?
     let options: [Any]
-    let purpose: StarsPurchasePurpose
+    let purpose: LuninsPurchasePurpose
     let selectedProductId: String?
     let forceDark: Bool
-    let products: [StarsProduct]?
+    let products: [LuninsProduct]?
     let expanded: Bool
     let peers: [EnginePeer.Id: EnginePeer]
     let stateUpdated: (ComponentTransition) -> Void
-    let buy: (StarsProduct) -> Void
+    let buy: (LuninsProduct) -> Void
     let openAppExamples: () -> Void
     
     init(
         context: AccountContext,
         externalState: ExternalState,
         containerSize: CGSize,
-        balance: StarsAmount?,
+        balance: LuninsAmount?,
         options: [Any],
-        purpose: StarsPurchasePurpose,
+        purpose: LuninsPurchasePurpose,
         selectedProductId: String?,
         forceDark: Bool,
-        products: [StarsProduct]?,
+        products: [LuninsProduct]?,
         expanded: Bool,
         peers: [EnginePeer.Id: EnginePeer],
         stateUpdated: @escaping (ComponentTransition) -> Void,
-        buy: @escaping (StarsProduct) -> Void,
+        buy: @escaping (LuninsProduct) -> Void,
         openAppExamples: @escaping () -> Void
     ) {
         self.context = context
@@ -120,7 +120,7 @@ private final class StarsPurchaseScreenContentComponent: CombinedComponent {
         self.openAppExamples = openAppExamples
     }
     
-    static func ==(lhs: StarsPurchaseScreenContentComponent, rhs: StarsPurchaseScreenContentComponent) -> Bool {
+    static func ==(lhs: LuninsPurchaseScreenContentComponent, rhs: LuninsPurchaseScreenContentComponent) -> Bool {
         if lhs.context !== rhs.context {
             return false
         }
@@ -151,7 +151,7 @@ private final class StarsPurchaseScreenContentComponent: CombinedComponent {
     final class State: ComponentState {
         private let context: AccountContext
         
-        var products: [StarsProduct]?
+        var products: [LuninsProduct]?
         
         private var disposable: Disposable?
 
@@ -159,7 +159,7 @@ private final class StarsPurchaseScreenContentComponent: CombinedComponent {
         
         init(
             context: AccountContext,
-            purpose: StarsPurchasePurpose
+            purpose: LuninsPurchasePurpose
         ) {
             self.context = context
             
@@ -212,15 +212,15 @@ private final class StarsPurchaseScreenContentComponent: CombinedComponent {
             let textString: String
             switch context.component.purpose {
             case .generic:
-                textString = strings.Stars_Purchase_GetStarsInfo
+                textString = strings.Lunins_Purchase_GetLuninsInfo
             case let .topUp(_, purpose):
-                var text = strings.Stars_Purchase_GenericPurchasePurpose
+                var text = strings.Lunins_Purchase_GenericPurchasePurpose
                 if let purpose, !purpose.isEmpty {
                     switch purpose {
                     case "subs":
-                        text = strings.Stars_Purchase_PurchasePurpose_subs
+                        text = strings.Lunins_Purchase_PurchasePurpose_subs
                     default:
-                        let key = "Stars.Purchase.PurchasePurpose.\(purpose)"
+                        let key = "Lunins.Purchase.PurchasePurpose.\(purpose)"
                         if let string = strings.primaryComponent.dict[key] {
                             text = string
                         } else if let string = strings.secondaryComponent?.dict[key] {
@@ -230,33 +230,33 @@ private final class StarsPurchaseScreenContentComponent: CombinedComponent {
                 }
                 textString = text
             case .gift:
-                textString = strings.Stars_Purchase_GiftInfo(component.peers.first?.value.compactDisplayTitle ?? "").string
+                textString = strings.Lunins_Purchase_GiftInfo(component.peers.first?.value.compactDisplayTitle ?? "").string
             case .transfer:
-                textString = strings.Stars_Purchase_StarsNeededInfo(component.peers.first?.value.compactDisplayTitle ?? "").string
+                textString = strings.Lunins_Purchase_LuninsNeededInfo(component.peers.first?.value.compactDisplayTitle ?? "").string
             case .reactions:
-                textString = strings.Stars_Purchase_StarsReactionsNeededInfo(component.peers.first?.value.compactDisplayTitle ?? "").string
+                textString = strings.Lunins_Purchase_LuninsReactionsNeededInfo(component.peers.first?.value.compactDisplayTitle ?? "").string
             case let .subscription(_, _, renew):
-                textString = renew ? strings.Stars_Purchase_SubscriptionRenewInfo(component.peers.first?.value.compactDisplayTitle ?? "").string : strings.Stars_Purchase_SubscriptionInfo(component.peers.first?.value.compactDisplayTitle ?? "").string
+                textString = renew ? strings.Lunins_Purchase_SubscriptionRenewInfo(component.peers.first?.value.compactDisplayTitle ?? "").string : strings.Lunins_Purchase_SubscriptionInfo(component.peers.first?.value.compactDisplayTitle ?? "").string
             case .unlockMedia:
-                textString = strings.Stars_Purchase_StarsNeededUnlockInfo
-            case .starGift:
-                textString = strings.Stars_Purchase_StarGiftInfo(component.peers.first?.value.compactDisplayTitle ?? "").string
-            case .upgradeStarGift:
-                textString = strings.Stars_Purchase_UpgradeStarGiftInfo
-            case .transferStarGift:
-                textString = strings.Stars_Purchase_TransferStarGiftInfo
+                textString = strings.Lunins_Purchase_LuninsNeededUnlockInfo
+            case .luninGift:
+                textString = strings.Lunins_Purchase_LuninGiftInfo(component.peers.first?.value.compactDisplayTitle ?? "").string
+            case .upgradeLuninGift:
+                textString = strings.Lunins_Purchase_UpgradeLuninGiftInfo
+            case .transferLuninGift:
+                textString = strings.Lunins_Purchase_TransferLuninGiftInfo
             case let .sendMessage(peerId, _):
                 if peerId.namespace == Namespaces.Peer.CloudUser {
-                    textString = strings.Stars_Purchase_SendMessageInfo(component.peers.first?.value.compactDisplayTitle ?? "").string
+                    textString = strings.Lunins_Purchase_SendMessageInfo(component.peers.first?.value.compactDisplayTitle ?? "").string
                 } else {
-                    textString = strings.Stars_Purchase_SendGroupMessageInfo(component.peers.first?.value.compactDisplayTitle ?? "").string
+                    textString = strings.Lunins_Purchase_SendGroupMessageInfo(component.peers.first?.value.compactDisplayTitle ?? "").string
                 }
-            case .buyStarGift:
-                textString = strings.Stars_Purchase_BuyStarGiftInfo
-            case .removeOriginalDetailsStarGift:
-                textString = strings.Stars_Purchase_RemoveOriginalDetailsStarGiftInfo
-            case .starGiftOffer:
-                textString = strings.Stars_Purchase_StarGiftOfferInfo
+            case .buyLuninGift:
+                textString = strings.Lunins_Purchase_BuyLuninGiftInfo
+            case .removeOriginalDetailsLuninGift:
+                textString = strings.Lunins_Purchase_RemoveOriginalDetailsLuninGiftInfo
+            case .luninGiftOffer:
+                textString = strings.Lunins_Purchase_LuninGiftOfferInfo
             }
             
             let markdownAttributes = MarkdownAttributes(body: MarkdownAttributeSet(font: textFont, textColor: textColor), bold: MarkdownAttributeSet(font: boldTextFont, textColor: textColor), link: MarkdownAttributeSet(font: textFont, textColor: accentColor), linkAttribute: { contents in
@@ -316,17 +316,17 @@ private final class StarsPurchaseScreenContentComponent: CombinedComponent {
                            
             var collapsedItems = 0
             if let products = state.products, let balance = context.component.balance {
-                var minimumCount: StarsAmount?
-                if let requiredStars = context.component.purpose.requiredStars {
+                var minimumCount: LuninsAmount?
+                if let requiredLunins = context.component.purpose.requiredLunins {
                     if case .generic = context.component.purpose {
-                        minimumCount = StarsAmount(value: requiredStars, nanos: 0)
+                        minimumCount = LuninsAmount(value: requiredLunins, nanos: 0)
                     } else {
-                        minimumCount = StarsAmount(value: requiredStars, nanos: 0) - balance
+                        minimumCount = LuninsAmount(value: requiredLunins, nanos: 0) - balance
                     }
                 }
                 
                 for product in products {
-                    if let minimumCount, minimumCount > StarsAmount(value: product.count, nanos: 0) && !(items.isEmpty && product.id == products.last?.id) {
+                    if let minimumCount, minimumCount > LuninsAmount(value: product.count, nanos: 0) && !(items.isEmpty && product.id == products.last?.id) {
                         continue
                     }
                     
@@ -337,7 +337,7 @@ private final class StarsPurchaseScreenContentComponent: CombinedComponent {
                         continue
                     }
                     
-                    let title = strings.Stars_Purchase_Stars(Int32(clamping: product.count))
+                    let title = strings.Lunins_Purchase_Lunins(Int32(clamping: product.count))
                     let price = product.price
                     
                     let titleComponent = AnyComponent(MultilineTextComponent(
@@ -375,7 +375,7 @@ private final class StarsPurchaseScreenContentComponent: CombinedComponent {
                                 background: backgroundComponent,
                                 title: titleComponent,
                                 contentInsets: UIEdgeInsets(top: 12.0, left: -6.0, bottom: 12.0, right: 0.0),
-                                leftIcon: .custom(AnyComponentWithIdentity(id: 0, component: AnyComponent(StarsIconComponent(
+                                leftIcon: .custom(AnyComponentWithIdentity(id: 0, component: AnyComponent(LuninsIconComponent(
                                     amount: product.count
                                 ))), true),
                                 accessory: .custom(ListActionItemComponent.CustomAccessory(component: AnyComponentWithIdentity(id: 0, component: AnyComponent(MultilineTextComponent(
@@ -396,7 +396,7 @@ private final class StarsPurchaseScreenContentComponent: CombinedComponent {
                                         transition.setScale(view: superview, scale: isHighlighted ? 1.05 : 1.0)
                                     }
                                 },
-                                // One element per option (the stars icon takes touches, which would leave the row unread).
+                                // One element per option (the lunin icon takes touches, which would leave the row unread).
                                 accessibility: ComponentAccessibility(label: title, value: price)
                             )))]
                         ))
@@ -424,7 +424,7 @@ private final class StarsPurchaseScreenContentComponent: CombinedComponent {
             if !context.component.expanded && collapsedItems > 0 {
                 let titleComponent = AnyComponent(MultilineTextComponent(
                     text: .plain(NSAttributedString(
-                        string: strings.Stars_Purchase_ShowMore,
+                        string: strings.Lunins_Purchase_ShowMore,
                         font: Font.regular(presentationData.listsFontSize.baseDisplaySize),
                         textColor: environment.theme.list.itemAccentColor
                     )),
@@ -483,7 +483,7 @@ private final class StarsPurchaseScreenContentComponent: CombinedComponent {
             
             let termsText = termsText.update(
                 component: BalancedTextComponent(
-                    text: .markdown(text: strings.Stars_Purchase_Info, attributes: termsMarkdownAttributes),
+                    text: .markdown(text: strings.Lunins_Purchase_Info, attributes: termsMarkdownAttributes),
                     horizontalAlignment: .center,
                     maximumNumberOfLines: 0,
                     lineSpacing: 0.2,
@@ -499,7 +499,7 @@ private final class StarsPurchaseScreenContentComponent: CombinedComponent {
                         guard let controller = controller(), let navigationController = controller.navigationController as? NavigationController else {
                             return
                         }
-                        component.context.sharedContext.openExternalUrl(context: component.context, urlContext: .generic, url: strings.Stars_Purchase_Terms_URL, forceExternal: false, presentationData: presentationData, navigationController: navigationController, dismissInput: {})
+                        component.context.sharedContext.openExternalUrl(context: component.context, urlContext: .generic, url: strings.Lunins_Purchase_Terms_URL, forceExternal: false, presentationData: presentationData, navigationController: navigationController, dismissInput: {})
                     }
                 ),
                 environment: {},
@@ -523,14 +523,14 @@ private final class StarsPurchaseScreenContentComponent: CombinedComponent {
     }
 }
 
-private final class StarsPurchaseScreenComponent: CombinedComponent {
+private final class LuninsPurchaseScreenComponent: CombinedComponent {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     let context: AccountContext
     let overNavigationContainer: UIView
-    let starsContext: StarsContext
+    let luninsContext: LuninsContext
     let options: [Any]
-    let purpose: StarsPurchasePurpose
+    let purpose: LuninsPurchasePurpose
     let forceDark: Bool
     let openAppExamples: () -> Void
     let updateInProgress: (Bool) -> Void
@@ -540,9 +540,9 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
     init(
         context: AccountContext,
         overNavigationContainer: UIView,
-        starsContext: StarsContext,
+        luninsContext: LuninsContext,
         options: [Any],
-        purpose: StarsPurchasePurpose,
+        purpose: LuninsPurchasePurpose,
         forceDark: Bool,
         openAppExamples: @escaping () -> Void,
         updateInProgress: @escaping (Bool) -> Void,
@@ -551,7 +551,7 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
     ) {
         self.context = context
         self.overNavigationContainer = overNavigationContainer
-        self.starsContext = starsContext
+        self.luninsContext = luninsContext
         self.options = options
         self.purpose = purpose
         self.forceDark = forceDark
@@ -561,11 +561,11 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
         self.completion = completion
     }
         
-    static func ==(lhs: StarsPurchaseScreenComponent, rhs: StarsPurchaseScreenComponent) -> Bool {
+    static func ==(lhs: LuninsPurchaseScreenComponent, rhs: LuninsPurchaseScreenComponent) -> Bool {
         if lhs.context !== rhs.context {
             return false
         }
-        if lhs.starsContext !== rhs.starsContext {
+        if lhs.luninsContext !== rhs.luninsContext {
             return false
         }
         if lhs.purpose != rhs.purpose {
@@ -579,7 +579,7 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
     
     final class State: ComponentState {
         private let context: AccountContext
-        private let purpose: StarsPurchasePurpose
+        private let purpose: LuninsPurchasePurpose
         
         private let updateInProgress: (Bool) -> Void
         private let present: (ViewController) -> Void
@@ -590,10 +590,10 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
         
         var hasIdleAnimations = true
         
-        var progressProduct: StarsProduct?
+        var progressProduct: LuninsProduct?
                 
-        private(set) var products: [StarsProduct]?
-        private(set) var starsState: StarsContext.State?
+        private(set) var products: [LuninsProduct]?
+        private(set) var luninsState: LuninsContext.State?
         
         var peers: [EnginePeer.Id: EnginePeer] = [:]
                 
@@ -605,8 +605,8 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
         
         init(
             context: AccountContext,
-            starsContext: StarsContext,
-            purpose: StarsPurchasePurpose,
+            luninsContext: LuninsContext,
+            purpose: LuninsPurchasePurpose,
             initialOptions: [Any],
             updateInProgress: @escaping (Bool) -> Void,
             present: @escaping (ViewController) -> Void,
@@ -630,42 +630,42 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
                 availableProducts = .single([])
             }
                         
-            let products: Signal<[StarsProduct], NoError>
+            let products: Signal<[LuninsProduct], NoError>
             switch purpose {
             case .gift:
-                let options: Signal<[StarsGiftOption], NoError>
-                if !initialOptions.isEmpty, let initialGiftOptions = initialOptions as? [StarsGiftOption] {
+                let options: Signal<[LuninsGiftOption], NoError>
+                if !initialOptions.isEmpty, let initialGiftOptions = initialOptions as? [LuninsGiftOption] {
                     options = .single(initialGiftOptions)
                 } else {
-                    options = .single([]) |> then(context.engine.payments.starsGiftOptions(peerId: nil))
+                    options = .single([]) |> then(context.engine.payments.luninsGiftOptions(peerId: nil))
                 }
                 products = combineLatest(availableProducts, options |> beforeNext { options in
                     context.inAppPurchaseManager?.offer(productIds: options.compactMap { $0.storeProductId })
                 })
                 |> map { availableProducts, options in
-                    var products: [StarsProduct] = []
+                    var products: [LuninsProduct] = []
                     for option in options {
                         if let product = availableProducts.first(where: { $0.id == option.storeProductId }) {
-                            products.append(StarsProduct(option: .gift(option), storeProduct: product))
+                            products.append(LuninsProduct(option: .gift(option), storeProduct: product))
                         }
                     }
                     return products
                 }
             default:
-                let options: Signal<[StarsTopUpOption], NoError>
-                if !initialOptions.isEmpty, let initialTopUpOptions = initialOptions as? [StarsTopUpOption] {
+                let options: Signal<[LuninsTopUpOption], NoError>
+                if !initialOptions.isEmpty, let initialTopUpOptions = initialOptions as? [LuninsTopUpOption] {
                     options = .single(initialTopUpOptions)
                 } else {
-                    options = .single([]) |> then(context.engine.payments.starsTopUpOptions())
+                    options = .single([]) |> then(context.engine.payments.luninsTopUpOptions())
                 }
                 products = combineLatest(availableProducts, options |> beforeNext { options in
                     context.inAppPurchaseManager?.offer(productIds: options.compactMap { $0.storeProductId })
                 })
                 |> map { availableProducts, options in
-                    var products: [StarsProduct] = []
+                    var products: [LuninsProduct] = []
                     for option in options {
                         if let product = availableProducts.first(where: { $0.id == option.storeProductId }) {
-                            products.append(StarsProduct(option: .topUp(option), storeProduct: product))
+                            products.append(LuninsProduct(option: .topUp(option), storeProduct: product))
                         }
                     }
                     return products
@@ -676,14 +676,14 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
             self.disposable = combineLatest(
                 queue: Queue.mainQueue(),
                 products,
-                starsContext.state,
+                luninsContext.state,
                 context.engine.data.get(EngineDataMap(peerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init(id:))))
-            ).start(next: { [weak self] products, starsState, result in
+            ).start(next: { [weak self] products, luninsState, result in
                 guard let self else {
                     return
                 }
                 self.products = products.sorted(by: { $0.count < $1.count })
-                self.starsState = starsState
+                self.luninsState = luninsState
                 
                 var peers: [EnginePeer.Id: EnginePeer] = [:]
                 for peerId in peerIds {
@@ -702,7 +702,7 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
             self.paymentDisposable.dispose()
         }
         
-        func buy(product: StarsProduct) {
+        func buy(product: LuninsProduct) {
             guard let inAppPurchaseManager = self.context.inAppPurchaseManager, self.progressProduct == nil else {
                 return
             }
@@ -715,9 +715,9 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
             let purpose: AppStoreTransactionPurpose
             switch self.purpose {
             case let .gift(peerId):
-                purpose = .starsGift(peerId: peerId, count: product.count, currency: currency, amount: amount)
+                purpose = .luninsGift(peerId: peerId, count: product.count, currency: currency, amount: amount)
             default:
-                purpose = .stars(count: product.count, currency: currency, amount: amount, peerId: self.purpose.commercialPeerId)
+                purpose = .lunins(count: product.count, currency: currency, amount: amount, peerId: self.purpose.commercialPeerId)
             }
             
             let _ = (self.context.engine.payments.canPurchasePremium(purpose: purpose)
@@ -781,13 +781,13 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
     }
     
     func makeState() -> State {
-        return State(context: self.context, starsContext: self.starsContext, purpose: self.purpose, initialOptions: self.options, updateInProgress: self.updateInProgress, present: self.present, completion: self.completion)
+        return State(context: self.context, luninsContext: self.luninsContext, purpose: self.purpose, initialOptions: self.options, updateInProgress: self.updateInProgress, present: self.present, completion: self.completion)
     }
     
     static var body: Body {
         let background = Child(Rectangle.self)
         let scrollContent = Child(ScrollComponent<EnvironmentType>.self)
-        let star = Child(PremiumStarComponent.self)
+        let lunin = Child(PremiumLuninComponent.self)
         let avatar = Child(GiftAvatarComponent.self)
         let title = Child(MultilineTextComponent.self)
         let balanceTitle = Child(MultilineTextComponent.self)
@@ -796,7 +796,7 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
         
         let scrollAction = ActionSlot<CGPoint?>()
         
-        let contentExternalState = StarsPurchaseScreenContentComponent.ExternalState()
+        let contentExternalState = LuninsPurchaseScreenContentComponent.ExternalState()
                 
         return { context in
             let environment = context.environment[EnvironmentType.self].value
@@ -806,9 +806,9 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
                         
             let background = background.update(component: Rectangle(color: environment.theme.list.blocksBackgroundColor), environment: {}, availableSize: context.availableSize, transition: context.transition)
             
-            var starIsVisible = true
+            var luninIsVisible = true
             if let topContentOffset = state.topContentOffset, topContentOffset >= 123.0 {
-                starIsVisible = false
+                luninIsVisible = false
             }
 
             let header: _UpdatedChildComponent
@@ -822,7 +822,7 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
                         context: context.component.context,
                         theme: environment.theme,
                         peers: peers,
-                        isVisible: starIsVisible,
+                        isVisible: luninIsVisible,
                         hasIdleAnimations: state.hasIdleAnimations,
                         color: UIColor(rgb: 0xf9b004),
                         hasLargeParticles: true
@@ -831,11 +831,11 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
                     transition: context.transition
                 )
             } else {
-                header = star.update(
-                    component: PremiumStarComponent(
+                header = lunin.update(
+                    component: PremiumLuninComponent(
                         theme: environment.theme,
                         isIntro: true,
-                        isVisible: starIsVisible,
+                        isVisible: luninIsVisible,
                         hasIdleAnimations: state.hasIdleAnimations,
                         colors: [
                             UIColor(rgb: 0xe57d02),
@@ -854,11 +854,11 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
             let titleText: String
             switch context.component.purpose {
             case .generic:
-                titleText = strings.Stars_Purchase_GetStars
+                titleText = strings.Lunins_Purchase_GetLunins
             case .gift:
-                titleText = strings.Stars_Purchase_GiftStars
-            case let .topUp(requiredStars, _), let .transfer(_, requiredStars), let .reactions(_, requiredStars), let .subscription(_, requiredStars, _), let .unlockMedia(requiredStars), let .starGift(_, requiredStars), let .upgradeStarGift(requiredStars), let .transferStarGift(requiredStars), let .sendMessage(_, requiredStars), let .buyStarGift(requiredStars), let .removeOriginalDetailsStarGift(requiredStars), let .starGiftOffer(requiredStars):
-                titleText = strings.Stars_Purchase_StarsNeeded(Int32(requiredStars))
+                titleText = strings.Lunins_Purchase_GiftLunins
+            case let .topUp(requiredLunins, _), let .transfer(_, requiredLunins), let .reactions(_, requiredLunins), let .subscription(_, requiredLunins, _), let .unlockMedia(requiredLunins), let .luninGift(_, requiredLunins), let .upgradeLuninGift(requiredLunins), let .transferLuninGift(requiredLunins), let .sendMessage(_, requiredLunins), let .buyLuninGift(requiredLunins), let .removeOriginalDetailsLuninGift(requiredLunins), let .luninGiftOffer(requiredLunins):
+                titleText = strings.Lunins_Purchase_LuninsNeeded(Int32(requiredLunins))
             }
             
             let title = title.update(
@@ -875,7 +875,7 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
             let balanceTitle = balanceTitle.update(
                 component: MultilineTextComponent(
                     text: .plain(NSAttributedString(
-                        string: environment.strings.Stars_Purchase_Balance,
+                        string: environment.strings.Lunins_Purchase_Balance,
                         font: Font.regular(14.0),
                         textColor: environment.theme.actionSheet.primaryTextColor
                     )),
@@ -885,7 +885,7 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
                 transition: .immediate
             )
             
-            let formattedBalance = formatStarsAmountText(state.starsState?.balance ?? StarsAmount.zero, dateTimeFormat: environment.dateTimeFormat)
+            let formattedBalance = formatLuninsAmountText(state.luninsState?.balance ?? LuninsAmount.zero, dateTimeFormat: environment.dateTimeFormat)
             let smallLabelFont = Font.regular(11.0)
             let labelFont = Font.semibold(14.0)
             let balanceText = tonAmountAttributedString(formattedBalance, integralFont: labelFont, fractionalFont: smallLabelFont, color: environment.theme.actionSheet.primaryTextColor, decimalSeparator: environment.dateTimeFormat.decimalSeparator)
@@ -898,18 +898,18 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
                 transition: .immediate
             )
             let balanceIcon = balanceIcon.update(
-                component: BundleIconComponent(name: "Premium/Stars/StarSmall", tintColor: nil),
+                component: BundleIconComponent(name: "Premium/Lunins/LuninSmall", tintColor: nil),
                 availableSize: context.availableSize,
                 transition: .immediate
             )
               
             let scrollContent = scrollContent.update(
                 component: ScrollComponent<EnvironmentType>(
-                    content: AnyComponent(StarsPurchaseScreenContentComponent(
+                    content: AnyComponent(LuninsPurchaseScreenContentComponent(
                         context: context.component.context,
                         externalState: contentExternalState,
                         containerSize: context.availableSize,
-                        balance: state.starsState?.balance,
+                        balance: state.luninsState?.balance,
                         options: context.component.options,
                         purpose: context.component.purpose,
                         selectedProductId: state.progressProduct?.storeProduct.id,
@@ -1013,9 +1013,9 @@ private final class StarsPurchaseScreenComponent: CombinedComponent {
     }
 }
 
-public final class StarsPurchaseScreen: ViewControllerComponentContainer {
+public final class LuninsPurchaseScreen: ViewControllerComponentContainer {
     fileprivate let context: AccountContext
-    fileprivate let starsContext: StarsContext
+    fileprivate let luninsContext: LuninsContext
     
     private let overNavigationContainer: UIView
     
@@ -1027,15 +1027,15 @@ public final class StarsPurchaseScreen: ViewControllerComponentContainer {
         
     public init(
         context: AccountContext,
-        starsContext: StarsContext,
+        luninsContext: LuninsContext,
         options: [Any] = [],
-        purpose: StarsPurchasePurpose,
+        purpose: LuninsPurchasePurpose,
         targetPeerId: EnginePeer.Id?,
         customTheme: PresentationTheme? = nil,
         completion: @escaping (Int64) -> Void = { _ in }
     ) {
         self.context = context
-        self.starsContext = starsContext
+        self.luninsContext = luninsContext
         
         self.overNavigationContainer = SparseContainerView()
             
@@ -1043,10 +1043,10 @@ public final class StarsPurchaseScreen: ViewControllerComponentContainer {
         var updateInProgressImpl: ((Bool) -> Void)?
         var presentImpl: ((ViewController) -> Void)?
         var completionImpl: ((Int64) -> Void)?
-        super.init(context: context, component: StarsPurchaseScreenComponent(
+        super.init(context: context, component: LuninsPurchaseScreenComponent(
             context: context,
             overNavigationContainer: self.overNavigationContainer,
-            starsContext: starsContext,
+            luninsContext: luninsContext,
             options: options,
             purpose: purpose,
             forceDark: false,
@@ -1059,8 +1059,8 @@ public final class StarsPurchaseScreen: ViewControllerComponentContainer {
             present: { c in
                 presentImpl?(c)
             },
-            completion: { stars in
-                completionImpl?(stars)
+            completion: { lunins in
+                completionImpl?(lunins)
             }
         ), navigationBarAppearance: .default, presentationMode: .modal, theme: customTheme.flatMap { .custom($0) } ?? .default)
                 
@@ -1093,11 +1093,11 @@ public final class StarsPurchaseScreen: ViewControllerComponentContainer {
                 self.present(c, in: .window(.root))
             }
         }
-        completionImpl = { [weak self] stars in
+        completionImpl = { [weak self] lunins in
             if let self {
                 self.animateSuccess()
                 
-                completion(stars)
+                completion(lunins)
             }
         }
         
@@ -1143,7 +1143,7 @@ public final class StarsPurchaseScreen: ViewControllerComponentContainer {
         super.containerLayoutUpdated(layout, transition: transition)
         
         if !self.didSetReady {
-            if let view = findTaggedComponentViewImpl(view: self.node.view, tag: PremiumStarComponent.View.Tag()) as? PremiumStarComponent.View {
+            if let view = findTaggedComponentViewImpl(view: self.node.view, tag: PremiumLuninComponent.View.Tag()) as? PremiumLuninComponent.View {
                 self.didSetReady = true
                 self._ready.set(view.ready)
             } else if let view = findTaggedComponentViewImpl(view: self.node.view, tag: GiftAvatarComponent.View.Tag()) as? GiftAvatarComponent.View {
@@ -1154,8 +1154,8 @@ public final class StarsPurchaseScreen: ViewControllerComponentContainer {
     }
 }
 
-func generateStarsIcon(amount: Int64) -> UIImage {
-    let stars: [Int64: Int] = [
+func generateLuninsIcon(amount: Int64) -> UIImage {
+    let lunins: [Int64: Int] = [
         15: 1,
         75: 2,
         250: 3,
@@ -1176,7 +1176,7 @@ func generateStarsIcon(amount: Int64) -> UIImage {
         25000: 7,
         35000: 7
     ]
-    let count = stars[amount] ?? 1
+    let count = lunins[amount] ?? 1
     
     let image = generateGradientTintedImage(
         image: UIImage(bundleImageName: "Peer Info/PremiumIcon"),
@@ -1215,7 +1215,7 @@ func generateStarsIcon(amount: Int64) -> UIImage {
         
         var originX = floorToScreenPixels((size.width - totalWidth) / 2.0)
         
-        let mainImage = UIImage(bundleImageName: "Premium/Stars/StarLarge")
+        let mainImage = UIImage(bundleImageName: "Premium/Lunins/LuninLarge")
         if let cgImage = mainImage?.cgImage, let partCGImage = partImage.cgImage {
             context.draw(cgImage, in: CGRect(origin: CGPoint(x: originX, y: 0.0), size: imageSize).insetBy(dx: -1.5, dy: -1.5), byTiling: false)
             originX += spacing + UIScreenPixel
@@ -1228,7 +1228,7 @@ func generateStarsIcon(amount: Int64) -> UIImage {
     })!
 }
 
-final class StarsIconComponent: CombinedComponent {
+final class LuninsIconComponent: CombinedComponent {
     let amount: Int64
     
     init(
@@ -1237,7 +1237,7 @@ final class StarsIconComponent: CombinedComponent {
         self.amount = amount
     }
     
-    static func ==(lhs: StarsIconComponent, rhs: StarsIconComponent) -> Bool {
+    static func ==(lhs: LuninsIconComponent, rhs: LuninsIconComponent) -> Bool {
         if lhs.amount != rhs.amount {
             return false
         }
@@ -1251,7 +1251,7 @@ final class StarsIconComponent: CombinedComponent {
         
         return { context in
             if image == nil || image?.1 != context.component.amount {
-                image = (generateStarsIcon(amount: context.component.amount), context.component.amount)
+                image = (generateLuninsIcon(amount: context.component.amount), context.component.amount)
             }
             
             let iconSize = CGSize(width: image!.0.size.width, height: 20.0)
@@ -1271,7 +1271,7 @@ final class StarsIconComponent: CombinedComponent {
     }
 }
 
-private extension StarsPurchasePurpose {
+private extension LuninsPurchasePurpose {
     var peerIds: [EnginePeer.Id] {
         switch self {
         case let .gift(peerId):
@@ -1282,7 +1282,7 @@ private extension StarsPurchasePurpose {
             return [peerId]
         case let .subscription(peerId, _, _):
             return [peerId]
-        case let .starGift(peerId, _):
+        case let .luninGift(peerId, _):
             return [peerId]
         case let .sendMessage(peerId, _):
             return [peerId]
@@ -1306,32 +1306,32 @@ private extension StarsPurchasePurpose {
         }
     }
     
-    var requiredStars: Int64? {
+    var requiredLunins: Int64? {
         switch self {
-        case let .topUp(requiredStars, _):
-            return requiredStars
-        case let .transfer(_, requiredStars):
-            return requiredStars
-        case let .reactions(_, requiredStars):
-            return requiredStars
-        case let .subscription(_, requiredStars, _):
-            return requiredStars
-        case let .unlockMedia(requiredStars):
-            return requiredStars
-        case let .starGift(_, requiredStars):
-            return requiredStars
-        case let .upgradeStarGift(requiredStars):
-            return requiredStars
-        case let .transferStarGift(requiredStars):
-            return requiredStars
-        case let .sendMessage(_, requiredStars):
-            return requiredStars
-        case let .buyStarGift(requiredStars):
-            return requiredStars
-        case let .removeOriginalDetailsStarGift(requiredStars):
-            return requiredStars
-        case let .starGiftOffer(requiredStars):
-            return requiredStars
+        case let .topUp(requiredLunins, _):
+            return requiredLunins
+        case let .transfer(_, requiredLunins):
+            return requiredLunins
+        case let .reactions(_, requiredLunins):
+            return requiredLunins
+        case let .subscription(_, requiredLunins, _):
+            return requiredLunins
+        case let .unlockMedia(requiredLunins):
+            return requiredLunins
+        case let .luninGift(_, requiredLunins):
+            return requiredLunins
+        case let .upgradeLuninGift(requiredLunins):
+            return requiredLunins
+        case let .transferLuninGift(requiredLunins):
+            return requiredLunins
+        case let .sendMessage(_, requiredLunins):
+            return requiredLunins
+        case let .buyLuninGift(requiredLunins):
+            return requiredLunins
+        case let .removeOriginalDetailsLuninGift(requiredLunins):
+            return requiredLunins
+        case let .luninGiftOffer(requiredLunins):
+            return requiredLunins
         default:
             return nil
         }

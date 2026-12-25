@@ -46,7 +46,7 @@ enum StateSyncApi {
         if isSelf {
             flags |= 1 << 10
         }
-        return .user(.init(flags: flags, flags2: 0, id: id, accessHash: accessHash, firstName: firstName, lastName: nil, username: nil, phone: nil, photo: nil, status: nil, botInfoVersion: nil, restrictionReason: nil, botInlinePlaceholder: nil, langCode: nil, emojiStatus: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, botActiveUsers: nil, botVerificationIcon: nil, sendPaidMessagesStars: nil, linkedCommunityId: nil))
+        return .user(.init(flags: flags, flags2: 0, id: id, accessHash: accessHash, firstName: firstName, lastName: nil, username: nil, phone: nil, photo: nil, status: nil, botInfoVersion: nil, restrictionReason: nil, botInlinePlaceholder: nil, langCode: nil, emojiStatus: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, botActiveUsers: nil, botVerificationIcon: nil, sendPaidMessagesLunins: nil, linkedCommunityId: nil))
     }
 
     /// `channel#d49f34c6`: `broadcast` flags.5, `access_hash` flags.13; `left` flags.2 only when asked.
@@ -57,7 +57,7 @@ enum StateSyncApi {
         if left {
             flags |= 1 << 2
         }
-        return .channel(.init(flags: flags, flags2: 0, id: id, accessHash: accessHash, title: title, username: nil, photo: .chatPhotoEmpty, date: date, restrictionReason: nil, adminRights: nil, bannedRights: nil, defaultBannedRights: nil, participantsCount: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, emojiStatus: nil, level: nil, subscriptionUntilDate: nil, botVerificationIcon: nil, sendPaidMessagesStars: nil, linkedMonoforumId: nil, linkedCommunityId: nil, pinnedMsgId: nil))
+        return .channel(.init(flags: flags, flags2: 0, id: id, accessHash: accessHash, title: title, username: nil, photo: .chatPhotoEmpty, date: date, restrictionReason: nil, adminRights: nil, bannedRights: nil, defaultBannedRights: nil, participantsCount: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, emojiStatus: nil, level: nil, subscriptionUntilDate: nil, botVerificationIcon: nil, sendPaidMessagesLunins: nil, linkedMonoforumId: nil, linkedCommunityId: nil, pinnedMsgId: nil))
     }
 
     // MARK: - Messages
@@ -84,7 +84,7 @@ enum StateSyncApi {
         if replyToMessageId != nil {
             flags |= 1 << 3
         }
-        return .message(.init(flags: flags, flags2: 0, id: id, fromId: fromUserId.flatMap { self.peerUser($0) }, fromBoostsApplied: nil, fromRank: nil, peerId: self.peerUser(peerUserId), savedPeerId: nil, fwdFrom: nil, viaBotId: nil, viaBusinessBotId: nil, guestchatViaFrom: nil, replyTo: replyToMessageId.flatMap { self.replyHeader(toMessageId: $0) }, date: date, message: text, media: media, replyMarkup: nil, entities: nil, views: nil, forwards: nil, replies: nil, editDate: nil, postAuthor: nil, groupedId: nil, reactions: nil, restrictionReason: nil, ttlPeriod: nil, quickReplyShortcutId: nil, effect: nil, factcheck: nil, reportDeliveryUntilDate: nil, paidMessageStars: nil, suggestedPost: nil, scheduleRepeatPeriod: nil, summaryFromLanguage: nil, richMessage: nil))
+        return .message(.init(flags: flags, flags2: 0, id: id, fromId: fromUserId.flatMap { self.peerUser($0) }, fromBoostsApplied: nil, fromRank: nil, peerId: self.peerUser(peerUserId), savedPeerId: nil, fwdFrom: nil, viaBotId: nil, viaBusinessBotId: nil, guestchatViaFrom: nil, replyTo: replyToMessageId.flatMap { self.replyHeader(toMessageId: $0) }, date: date, message: text, media: media, replyMarkup: nil, entities: nil, views: nil, forwards: nil, replies: nil, editDate: nil, postAuthor: nil, groupedId: nil, reactions: nil, restrictionReason: nil, ttlPeriod: nil, quickReplyShortcutId: nil, effect: nil, factcheck: nil, reportDeliveryUntilDate: nil, paidMessageLunins: nil, suggestedPost: nil, scheduleRepeatPeriod: nil, summaryFromLanguage: nil, richMessage: nil))
     }
 
     /// widget-sandbox v0.2: a message widget with the bot's state (`messageMediaWidget`: the shared state flags.3, the
@@ -122,7 +122,7 @@ enum StateSyncApi {
         if replyToMessageId != nil {
             flags |= 1 << 3
         }
-        return .message(.init(flags: flags, flags2: 0, id: id, fromId: nil, fromBoostsApplied: nil, fromRank: nil, peerId: self.peerChannel(channelId), savedPeerId: nil, fwdFrom: nil, viaBotId: nil, viaBusinessBotId: nil, guestchatViaFrom: nil, replyTo: replyToMessageId.flatMap { self.replyHeader(toMessageId: $0) }, date: date, message: text, media: nil, replyMarkup: nil, entities: nil, views: nil, forwards: nil, replies: nil, editDate: nil, postAuthor: nil, groupedId: nil, reactions: nil, restrictionReason: nil, ttlPeriod: nil, quickReplyShortcutId: nil, effect: nil, factcheck: nil, reportDeliveryUntilDate: nil, paidMessageStars: nil, suggestedPost: nil, scheduleRepeatPeriod: nil, summaryFromLanguage: nil, richMessage: nil))
+        return .message(.init(flags: flags, flags2: 0, id: id, fromId: nil, fromBoostsApplied: nil, fromRank: nil, peerId: self.peerChannel(channelId), savedPeerId: nil, fwdFrom: nil, viaBotId: nil, viaBusinessBotId: nil, guestchatViaFrom: nil, replyTo: replyToMessageId.flatMap { self.replyHeader(toMessageId: $0) }, date: date, message: text, media: nil, replyMarkup: nil, entities: nil, views: nil, forwards: nil, replies: nil, editDate: nil, postAuthor: nil, groupedId: nil, reactions: nil, restrictionReason: nil, ttlPeriod: nil, quickReplyShortcutId: nil, effect: nil, factcheck: nil, reportDeliveryUntilDate: nil, paidMessageLunins: nil, suggestedPost: nil, scheduleRepeatPeriod: nil, summaryFromLanguage: nil, richMessage: nil))
     }
 
     /// `encryptedMessageService#23734b06`. `bytes` must be non-empty (MemoryBuffer(Buffer) mallocs

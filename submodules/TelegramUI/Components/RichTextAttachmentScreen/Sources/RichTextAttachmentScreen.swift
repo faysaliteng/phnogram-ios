@@ -511,7 +511,7 @@ public class RichTextAttachmentScreen: ViewControllerComponentContainer, Attachm
                     canMakePaidContent: false,
                     currentPrice: nil,
                     hasTimers: false,
-                    sendPaidMessageStars: nil,
+                    sendPaidMessageLunins: nil,
                     isMonoforum: peer.isMonoForum
                 )),
                 hasEntityKeyboard: false,
@@ -1099,7 +1099,7 @@ final class RichTextAttachmentScreenComponent: Component {
                 items.append(.action(ContextMenuActionItem(text: environment.strings.RichText_MenuFormula, icon: { theme in
                     return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/FormatFormula"), color: theme.contextMenu.primaryColor)
                 }, additionalLeftIcon: component.context.isPremium ? nil : { _ in
-                    return UIImage(bundleImageName: "Premium/ContextStar")
+                    return UIImage(bundleImageName: "Premium/ContextLunin")
                 }, action: self.formulaEditorAction(inline: true, hasCursor: hasCursor))))
                 items.append(.action(ContextMenuActionItem(text: environment.strings.RichText_MenuInlineButton, icon: { theme in
                     return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Link"), color: theme.contextMenu.primaryColor)
@@ -1112,7 +1112,7 @@ final class RichTextAttachmentScreenComponent: Component {
                 items.append(.action(ContextMenuActionItem(text: environment.strings.RichText_MenuHeading, icon: { theme in
                     return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/FormatHeading"), color: theme.contextMenu.primaryColor)
                 }, additionalLeftIcon: component.context.isPremium ? nil : { _ in
-                    return UIImage(bundleImageName: "Premium/ContextStar")
+                    return UIImage(bundleImageName: "Premium/ContextLunin")
                 }, action: { [weak self] c, _ in
                     guard let self, let environment = self.environment else {
                         c?.dismiss(completion: nil)
@@ -1236,7 +1236,7 @@ final class RichTextAttachmentScreenComponent: Component {
             items.append(.action(ContextMenuActionItem(text: environment.strings.RichText_MenuPullquote, icon: { theme in
                 return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/FormatPullquote"), color: theme.contextMenu.primaryColor)
             }, additionalLeftIcon: component.context.isPremium ? nil : { _ in
-                return UIImage(bundleImageName: "Premium/ContextStar")
+                return UIImage(bundleImageName: "Premium/ContextLunin")
             }, action: { [weak self] c, _ in
                 guard let self else {
                     c?.dismiss(completion: nil)
@@ -1258,7 +1258,7 @@ final class RichTextAttachmentScreenComponent: Component {
             items.append(.action(ContextMenuActionItem(text: environment.strings.RichText_MenuCode, icon: { theme in
                 return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/FormatCode"), color: theme.contextMenu.primaryColor)
             }, additionalLeftIcon: component.context.isPremium ? nil : { _ in
-                return UIImage(bundleImageName: "Premium/ContextStar")
+                return UIImage(bundleImageName: "Premium/ContextLunin")
             }, action: { [weak self] c, _ in
                 guard let self else {
                     c?.dismiss(completion: nil)
@@ -1286,7 +1286,7 @@ final class RichTextAttachmentScreenComponent: Component {
             items.append(.action(ContextMenuActionItem(text: environment.strings.RichText_MenuFormula, icon: { theme in
                 return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/FormatFormula"), color: theme.contextMenu.primaryColor)
             }, additionalLeftIcon: component.context.isPremium ? nil : { _ in
-                return UIImage(bundleImageName: "Premium/ContextStar")
+                return UIImage(bundleImageName: "Premium/ContextLunin")
             }, action: { [weak self] c, _ in
                 guard let self, let environment = self.environment else {
                     c?.dismiss(completion: nil)

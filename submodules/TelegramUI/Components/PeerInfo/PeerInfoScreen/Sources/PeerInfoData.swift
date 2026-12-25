@@ -444,13 +444,13 @@ final class PeerInfoScreenData {
     let hasBotPreviewItems: Bool
     let isPremiumRequiredForStoryPosting: Bool
     let personalChannel: PeerInfoPersonalChannelData?
-    let starsState: StarsContext.State?
-    let tonState: StarsContext.State?
+    let luninsState: LuninsContext.State?
+    let tonState: LuninsContext.State?
     let walletBalance: Int64?
-    let starsRevenueStatsState: StarsRevenueStats?
-    let starsRevenueStatsContext: StarsRevenueStatsContext?
-    let revenueStatsState: StarsRevenueStats?
-    let revenueStatsContext: StarsRevenueStatsContext?
+    let luninsRevenueStatsState: LuninsRevenueStats?
+    let luninsRevenueStatsContext: LuninsRevenueStatsContext?
+    let revenueStatsState: LuninsRevenueStats?
+    let revenueStatsContext: LuninsRevenueStatsContext?
     let profileGiftsContext: ProfileGiftsContext?
     let profileGiftsCollectionsContext: ProfileGiftsCollectionsContext?
     let premiumGiftOptions: [PremiumGiftCodeOption]
@@ -510,12 +510,12 @@ final class PeerInfoScreenData {
         hasBotPreviewItems: Bool,
         isPremiumRequiredForStoryPosting: Bool,
         personalChannel: PeerInfoPersonalChannelData?,
-        starsState: StarsContext.State?,
-        tonState: StarsContext.State?,
-        starsRevenueStatsState: StarsRevenueStats?,
-        starsRevenueStatsContext: StarsRevenueStatsContext?,
-        revenueStatsState: StarsRevenueStats?,
-        revenueStatsContext: StarsRevenueStatsContext?,
+        luninsState: LuninsContext.State?,
+        tonState: LuninsContext.State?,
+        luninsRevenueStatsState: LuninsRevenueStats?,
+        luninsRevenueStatsContext: LuninsRevenueStatsContext?,
+        revenueStatsState: LuninsRevenueStats?,
+        revenueStatsContext: LuninsRevenueStatsContext?,
         profileGiftsContext: ProfileGiftsContext?,
         profileGiftsCollectionsContext: ProfileGiftsCollectionsContext?,
         premiumGiftOptions: [PremiumGiftCodeOption],
@@ -561,11 +561,11 @@ final class PeerInfoScreenData {
         self.hasBotPreviewItems = hasBotPreviewItems
         self.isPremiumRequiredForStoryPosting = isPremiumRequiredForStoryPosting
         self.personalChannel = personalChannel
-        self.starsState = starsState
+        self.luninsState = luninsState
         self.tonState = tonState
         self.walletBalance = walletBalance
-        self.starsRevenueStatsState = starsRevenueStatsState
-        self.starsRevenueStatsContext = starsRevenueStatsContext
+        self.luninsRevenueStatsState = luninsRevenueStatsState
+        self.luninsRevenueStatsContext = luninsRevenueStatsContext
         self.revenueStatsState = revenueStatsState
         self.revenueStatsContext = revenueStatsContext
         self.profileGiftsContext = profileGiftsContext
@@ -884,7 +884,7 @@ private func contactsPermissionWarning(context: AccountContext) -> Signal<Bool, 
     |> distinctUntilChanged
 }
 
-func peerInfoScreenSettingsData(context: AccountContext, peerId: EnginePeer.Id, accountsAndPeers: Signal<[(AccountContext, EnginePeer, Int32)], NoError>, activeSessionsContextAndCount: Signal<(ActiveSessionsContext, Int, WebSessionsContext)?, NoError>, notificationExceptions: Signal<NotificationExceptionsList?, NoError>, privacySettings: Signal<AccountPrivacySettings?, NoError>, archivedStickerPacks: Signal<[ArchivedStickerPackItem]?, NoError>, hasPassport: Signal<Bool, NoError>, starsContext: StarsContext?, tonContext: StarsContext?) -> Signal<PeerInfoScreenData, NoError> {
+func peerInfoScreenSettingsData(context: AccountContext, peerId: EnginePeer.Id, accountsAndPeers: Signal<[(AccountContext, EnginePeer, Int32)], NoError>, activeSessionsContextAndCount: Signal<(ActiveSessionsContext, Int, WebSessionsContext)?, NoError>, notificationExceptions: Signal<NotificationExceptionsList?, NoError>, privacySettings: Signal<AccountPrivacySettings?, NoError>, archivedStickerPacks: Signal<[ArchivedStickerPackItem]?, NoError>, hasPassport: Signal<Bool, NoError>, luninsContext: LuninsContext?, tonContext: LuninsContext?) -> Signal<PeerInfoScreenData, NoError> {
     let preferences = context.sharedContext.accountManager.sharedData(keys: [
         SharedDataKeys.proxySettings,
         ApplicationSpecificSharedDataKeys.inAppNotificationSettings,
@@ -977,13 +977,13 @@ func peerInfoScreenSettingsData(context: AccountContext, peerId: EnginePeer.Id, 
         }
     }
 
-    let starsState: Signal<StarsContext.State?, NoError>
-    if let starsContext {
-        starsState = starsContext.state
+    let luninsState: Signal<LuninsContext.State?, NoError>
+    if let luninsContext {
+        luninsState = luninsContext.state
     } else {
-        starsState = .single(nil)
+        luninsState = .single(nil)
     }
-    let tonState: Signal<StarsContext.State?, NoError>
+    let tonState: Signal<LuninsContext.State?, NoError>
     if let tonContext {
         tonState = tonContext.state
     } else {
@@ -1044,12 +1044,12 @@ func peerInfoScreenSettingsData(context: AccountContext, peerId: EnginePeer.Id, 
         hasStories,
         bots,
         peerInfoPersonalOrLinkedChannel(context: context, peerId: peerId, isSettings: true),
-        starsState,
+        luninsState,
         tonState,
         businessConnectedBot,
         walletBalance
     )
-    |> map { peerView, accountsAndPeers, accountSessions, privacySettings, sharedPreferences, notifications, stickerPacks, hasPassport, accountPreferences, suggestions, limits, hasPassword, isPowerSavingEnabled, hasStories, bots, personalChannel, starsState, tonState, businessConnectedBot, walletBalance -> PeerInfoScreenData in
+    |> map { peerView, accountsAndPeers, accountSessions, privacySettings, sharedPreferences, notifications, stickerPacks, hasPassport, accountPreferences, suggestions, limits, hasPassword, isPowerSavingEnabled, hasStories, bots, personalChannel, luninsState, tonState, businessConnectedBot, walletBalance -> PeerInfoScreenData in
         let (notificationExceptions, notificationsAuthorizationStatus, notificationsWarningSuppressed, contactsWarning) = notifications
         let (featuredStickerPacks, archivedStickerPacks) = stickerPacks
         
@@ -1131,10 +1131,10 @@ func peerInfoScreenSettingsData(context: AccountContext, peerId: EnginePeer.Id, 
             hasBotPreviewItems: false,
             isPremiumRequiredForStoryPosting: true,
             personalChannel: personalChannel,
-            starsState: starsState,
+            luninsState: luninsState,
             tonState: tonState,
-            starsRevenueStatsState: nil,
-            starsRevenueStatsContext: nil,
+            luninsRevenueStatsState: nil,
+            luninsRevenueStatsContext: nil,
             revenueStatsState: nil,
             revenueStatsContext: nil,
             profileGiftsContext: profileGiftsContext,
@@ -1215,10 +1215,10 @@ func peerInfoScreenData(
                 hasBotPreviewItems: false,
                 isPremiumRequiredForStoryPosting: true,
                 personalChannel: nil,
-                starsState: nil,
+                luninsState: nil,
                 tonState: nil,
-                starsRevenueStatsState: nil,
-                starsRevenueStatsContext: nil,
+                luninsRevenueStatsState: nil,
+                luninsRevenueStatsContext: nil,
                 revenueStatsState: nil,
                 revenueStatsContext: nil,
                 profileGiftsContext: nil,
@@ -1477,8 +1477,8 @@ func peerInfoScreenData(
             let recommendedBots: Signal<RecommendedBots?, NoError>
             var botPreviewStoryListContext: StoryListContext?
             let hasBotPreviewItems: Signal<Bool, NoError>
-            let starsRevenueContextAndState: Signal<(StarsRevenueStatsContext?, StarsRevenueStats?), NoError>
-            let revenueContextAndState: Signal<(StarsRevenueStatsContext?, StarsRevenueStats?), NoError>
+            let luninsRevenueContextAndState: Signal<(LuninsRevenueStatsContext?, LuninsRevenueStats?), NoError>
+            let revenueContextAndState: Signal<(LuninsRevenueStatsContext?, LuninsRevenueStats?), NoError>
             let webAppPermissions: Signal<WebAppPermissionsState?, NoError>
             var agentSettingsContext: AgentSettingsContext?
             let agentState: Signal<AgentSettingsContext.State?, NoError>
@@ -1503,28 +1503,28 @@ func peerInfoScreenData(
                 }
                 |> distinctUntilChanged
                 
-                starsRevenueContextAndState = combineLatest(
+                luninsRevenueContextAndState = combineLatest(
                     context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId))
                     |> distinctUntilChanged,
                     context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.CanViewRevenue(id: peerId))
                     |> distinctUntilChanged
                 )
-                |> mapToSignal { peer, canViewRevenue -> Signal<(StarsRevenueStatsContext?, StarsRevenueStats?), NoError> in
-                    var canViewStarsRevenue = canViewRevenue
+                |> mapToSignal { peer, canViewRevenue -> Signal<(LuninsRevenueStatsContext?, LuninsRevenueStats?), NoError> in
+                    var canViewLuninsRevenue = canViewRevenue
                     if let peer, case let .user(user) = peer, let botInfo = user.botInfo, botInfo.flags.contains(.canEdit) || context.sharedContext.applicationBindings.appBuildType == .internal || context.sharedContext.immediateExperimentalUISettings.devRequests {
-                        canViewStarsRevenue = true
+                        canViewLuninsRevenue = true
                     }
                     #if DEBUG
-                    canViewStarsRevenue = peerId != context.account.peerId
+                    canViewLuninsRevenue = peerId != context.account.peerId
                     #endif
                     
-                    guard canViewStarsRevenue else {
+                    guard canViewLuninsRevenue else {
                         return .single((nil, nil))
                     }
-                    let starsRevenueStatsContext = StarsRevenueStatsContext(account: context.account, peerId: peerId, ton: false)
-                    return starsRevenueStatsContext.state
-                    |> map { state -> (StarsRevenueStatsContext?, StarsRevenueStats?) in
-                        return (starsRevenueStatsContext, state.stats)
+                    let luninsRevenueStatsContext = LuninsRevenueStatsContext(account: context.account, peerId: peerId, ton: false)
+                    return luninsRevenueStatsContext.state
+                    |> map { state -> (LuninsRevenueStatsContext?, LuninsRevenueStats?) in
+                        return (luninsRevenueStatsContext, state.stats)
                     }
                 }
                 
@@ -1534,7 +1534,7 @@ func peerInfoScreenData(
                     context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.CanViewRevenue(id: peerId))
                     |> distinctUntilChanged
                 )
-                |> mapToSignal { peer, canViewRevenue -> Signal<(StarsRevenueStatsContext?, StarsRevenueStats?), NoError> in
+                |> mapToSignal { peer, canViewRevenue -> Signal<(LuninsRevenueStatsContext?, LuninsRevenueStats?), NoError> in
                     var canViewRevenue = canViewRevenue
                     if let peer, case let .user(user) = peer, let _ = user.botInfo, context.sharedContext.applicationBindings.appBuildType == .internal || context.sharedContext.immediateExperimentalUISettings.devRequests {
                         canViewRevenue = true
@@ -1545,9 +1545,9 @@ func peerInfoScreenData(
                     guard canViewRevenue else {
                         return .single((nil, nil))
                     }
-                    let revenueStatsContext = StarsRevenueStatsContext(account: context.account, peerId: peerId, ton: true)
+                    let revenueStatsContext = LuninsRevenueStatsContext(account: context.account, peerId: peerId, ton: true)
                     return revenueStatsContext.state
-                    |> map { state -> (StarsRevenueStatsContext?, StarsRevenueStats?) in
+                    |> map { state -> (LuninsRevenueStatsContext?, LuninsRevenueStats?) in
                         return (revenueStatsContext, state.stats)
                     }
                 }
@@ -1563,7 +1563,7 @@ func peerInfoScreenData(
             } else {
                 recommendedBots = .single(nil)
                 hasBotPreviewItems = .single(false)
-                starsRevenueContextAndState = .single((nil, nil))
+                luninsRevenueContextAndState = .single((nil, nil))
                 revenueContextAndState = .single((nil, nil))
                 webAppPermissions = .single(nil)
             }
@@ -1630,20 +1630,20 @@ func peerInfoScreenData(
                 hasBotPreviewItems,
                 peerInfoPersonalOrLinkedChannel(context: context, peerId: peerId, isSettings: false),
                 privacySettings,
-                starsRevenueContextAndState,
+                luninsRevenueContextAndState,
                 revenueContextAndState,
                 premiumGiftOptions,
                 webAppPermissions,
                 savedMusicContext.state,
                 combineLatest(businessConnectedBot, walletBalance, agentState)
             )
-            |> mapToSignal { peerView, availablePanes, globalNotificationSettings, encryptionKeyFingerprint, status, hasStories, hasStoryArchive, recommendedBots, accountIsPremium, savedMessagesPeer, hasSavedMessagesChats, hasSavedMessages, hasSavedMessageTags, hasBotPreviewItems, personalChannel, privacySettings, starsRevenueContextAndState, revenueContextAndState, premiumGiftOptions, webAppPermissions, savedMusicState, businessConnectedBotAndWalletBalanceAndAgentState -> Signal<PeerInfoScreenData, NoError> in
+            |> mapToSignal { peerView, availablePanes, globalNotificationSettings, encryptionKeyFingerprint, status, hasStories, hasStoryArchive, recommendedBots, accountIsPremium, savedMessagesPeer, hasSavedMessagesChats, hasSavedMessages, hasSavedMessageTags, hasBotPreviewItems, personalChannel, privacySettings, luninsRevenueContextAndState, revenueContextAndState, premiumGiftOptions, webAppPermissions, savedMusicState, businessConnectedBotAndWalletBalanceAndAgentState -> Signal<PeerInfoScreenData, NoError> in
                 let (businessConnectedBot, walletBalance, agentState) = businessConnectedBotAndWalletBalanceAndAgentState
                 var availablePanes = availablePanes
                 if isMyProfile {
                     availablePanes?.insert(.stories, at: 0)
                     if availablePanes != nil, profileGiftsContext != nil, let cachedData = peerView.cachedData as? CachedUserData {
-                        if let starGiftsCount = cachedData.starGiftsCount, starGiftsCount > 0 {
+                        if let luninGiftsCount = cachedData.luninGiftsCount, luninGiftsCount > 0 {
                             availablePanes?.insert(.gifts, at: 1)
                         }
                     }
@@ -1656,7 +1656,7 @@ func peerInfoScreenData(
                     }
                     
                     if availablePanes != nil, profileGiftsContext != nil, let cachedData = peerView.cachedData as? CachedUserData, peerView.peerId != context.account.peerId {
-                        if let starGiftsCount = cachedData.starGiftsCount, starGiftsCount > 0 {
+                        if let luninGiftsCount = cachedData.luninGiftsCount, luninGiftsCount > 0 {
                             availablePanes?.insert(.gifts, at: hasStories ? 1 : 0)
                         }
                     }
@@ -1809,10 +1809,10 @@ func peerInfoScreenData(
                         hasBotPreviewItems: hasBotPreviewItems,
                         isPremiumRequiredForStoryPosting: false,
                         personalChannel: personalChannel,
-                        starsState: nil,
+                        luninsState: nil,
                         tonState: nil,
-                        starsRevenueStatsState: starsRevenueContextAndState.1,
-                        starsRevenueStatsContext: starsRevenueContextAndState.0,
+                        luninsRevenueStatsState: luninsRevenueContextAndState.1,
+                        luninsRevenueStatsContext: luninsRevenueContextAndState.0,
                         revenueStatsState: revenueContextAndState.1,
                         revenueStatsContext: revenueContextAndState.0,
                         profileGiftsContext: profileGiftsContext,
@@ -1903,18 +1903,18 @@ func peerInfoScreenData(
             
             let isPremiumRequiredForStoryPosting: Signal<Bool, NoError> = isPremiumRequiredForStoryPosting(context: context)
             
-            let starsRevenueContextAndState = context.engine.data.subscribe(
-                PhnogramEngine.EngineData.Item.Peer.CanViewStarsRevenue(id: peerId)
+            let luninsRevenueContextAndState = context.engine.data.subscribe(
+                PhnogramEngine.EngineData.Item.Peer.CanViewLuninsRevenue(id: peerId)
             )
             |> distinctUntilChanged
-            |> mapToSignal { canViewStarsRevenue -> Signal<(StarsRevenueStatsContext?, StarsRevenueStats?), NoError> in
-                guard canViewStarsRevenue else {
+            |> mapToSignal { canViewLuninsRevenue -> Signal<(LuninsRevenueStatsContext?, LuninsRevenueStats?), NoError> in
+                guard canViewLuninsRevenue else {
                     return .single((nil, nil))
                 }
-                let starsRevenueStatsContext = StarsRevenueStatsContext(account: context.account, peerId: peerId, ton: false)
-                return starsRevenueStatsContext.state
-                |> map { state -> (StarsRevenueStatsContext?, StarsRevenueStats?) in
-                    return (starsRevenueStatsContext, state.stats)
+                let luninsRevenueStatsContext = LuninsRevenueStatsContext(account: context.account, peerId: peerId, ton: false)
+                return luninsRevenueStatsContext.state
+                |> map { state -> (LuninsRevenueStatsContext?, LuninsRevenueStats?) in
+                    return (luninsRevenueStatsContext, state.stats)
                 }
             }
             
@@ -1922,13 +1922,13 @@ func peerInfoScreenData(
                 PhnogramEngine.EngineData.Item.Peer.CanViewRevenue(id: peerId)
             )
             |> distinctUntilChanged
-            |> mapToSignal { canViewRevenue -> Signal<(StarsRevenueStatsContext?, StarsRevenueStats?), NoError> in
+            |> mapToSignal { canViewRevenue -> Signal<(LuninsRevenueStatsContext?, LuninsRevenueStats?), NoError> in
                 guard canViewRevenue else {
                     return .single((nil, nil))
                 }
-                let revenueStatsContext = StarsRevenueStatsContext(account: context.account, peerId: peerId, ton: true)
+                let revenueStatsContext = LuninsRevenueStatsContext(account: context.account, peerId: peerId, ton: true)
                 return revenueStatsContext.state
-                |> map { state -> (StarsRevenueStatsContext?, StarsRevenueStats?) in
+                |> map { state -> (LuninsRevenueStatsContext?, LuninsRevenueStats?) in
                     return (revenueStatsContext, state.stats)
                 }
             }
@@ -1961,12 +1961,12 @@ func peerInfoScreenData(
                 hasSavedMessagesChats,
                 hasSavedMessageTags,
                 isPremiumRequiredForStoryPosting,
-                starsRevenueContextAndState,
+                luninsRevenueContextAndState,
                 revenueContextAndState,
                 profileGiftsContext.state,
                 personalChannelAndFirstWelcomeMessageText
             )
-            |> mapToSignal { peerView, availablePanes, globalNotificationSettings, status, currentInvitationsContext, invitations, currentRequestsContext, requests, hasStories, accountIsPremium, recommendedChannels, hasSavedMessages, hasSavedMessagesChats, hasSavedMessageTags, isPremiumRequiredForStoryPosting, starsRevenueContextAndState, revenueContextAndState, profileGiftsState, personalChannelAndFirstWelcomeMessageText -> Signal<PeerInfoScreenData, NoError> in
+            |> mapToSignal { peerView, availablePanes, globalNotificationSettings, status, currentInvitationsContext, invitations, currentRequestsContext, requests, hasStories, accountIsPremium, recommendedChannels, hasSavedMessages, hasSavedMessagesChats, hasSavedMessageTags, isPremiumRequiredForStoryPosting, luninsRevenueContextAndState, revenueContextAndState, profileGiftsState, personalChannelAndFirstWelcomeMessageText -> Signal<PeerInfoScreenData, NoError> in
                 let (personalChannel, firstWelcomeMessageText) = personalChannelAndFirstWelcomeMessageText
 
                 if let channel = peerViewMainPeer(peerView) as? PhnogramChannel, channel.hasPermission(.manageWelcomeMessages) {
@@ -1999,7 +1999,7 @@ func peerInfoScreenData(
                     }
                     
                     if availablePanes != nil, let cachedData = peerView.cachedData as? CachedChannelData {
-                        if (cachedData.starGiftsCount ?? 0) > 0 || (profileGiftsState.count ?? 0) > 0 || forceHasGifts {
+                        if (cachedData.luninGiftsCount ?? 0) > 0 || (profileGiftsState.count ?? 0) > 0 || forceHasGifts {
                             availablePanes?.insert(.gifts, at: hasStories ? 1 : 0)
                         }
                     }
@@ -2112,10 +2112,10 @@ func peerInfoScreenData(
                         hasBotPreviewItems: false,
                         isPremiumRequiredForStoryPosting: isPremiumRequiredForStoryPosting,
                         personalChannel: personalChannel,
-                        starsState: nil,
+                        luninsState: nil,
                         tonState: nil,
-                        starsRevenueStatsState: starsRevenueContextAndState.1,
-                        starsRevenueStatsContext: starsRevenueContextAndState.0,
+                        luninsRevenueStatsState: luninsRevenueContextAndState.1,
+                        luninsRevenueStatsContext: luninsRevenueContextAndState.0,
                         revenueStatsState: revenueContextAndState.1,
                         revenueStatsContext: revenueContextAndState.0,
                         profileGiftsContext: profileGiftsContext,
@@ -2302,22 +2302,22 @@ func peerInfoScreenData(
                 hasSavedMessageTags = .single(false)
             }
             
-            let starsRevenueContextAndState = context.engine.data.subscribe(
-                PhnogramEngine.EngineData.Item.Peer.CanViewStarsRevenue(id: peerId)
+            let luninsRevenueContextAndState = context.engine.data.subscribe(
+                PhnogramEngine.EngineData.Item.Peer.CanViewLuninsRevenue(id: peerId)
             )
             |> distinctUntilChanged
-            |> mapToSignal { canViewStarsRevenue -> Signal<(StarsRevenueStatsContext?, StarsRevenueStats?), NoError> in
-                guard canViewStarsRevenue else {
+            |> mapToSignal { canViewLuninsRevenue -> Signal<(LuninsRevenueStatsContext?, LuninsRevenueStats?), NoError> in
+                guard canViewLuninsRevenue else {
                     return .single((nil, nil))
                 }
-                let starsRevenueStatsContext = StarsRevenueStatsContext(account: context.account, peerId: peerId, ton: false)
-                return starsRevenueStatsContext.state
-                |> map { state -> (StarsRevenueStatsContext?, StarsRevenueStats?) in
-                    return (starsRevenueStatsContext, state.stats)
+                let luninsRevenueStatsContext = LuninsRevenueStatsContext(account: context.account, peerId: peerId, ton: false)
+                return luninsRevenueStatsContext.state
+                |> map { state -> (LuninsRevenueStatsContext?, LuninsRevenueStats?) in
+                    return (luninsRevenueStatsContext, state.stats)
                 }
             }
-            let starsRevenueContextAndStateAndFirstWelcomeMessageText = combineLatest(
-                starsRevenueContextAndState,
+            let luninsRevenueContextAndStateAndFirstWelcomeMessageText = combineLatest(
+                luninsRevenueContextAndState,
                 peerInfoFirstWelcomeMessageText(context: context, peerId: groupId)
             )
             
@@ -2343,10 +2343,10 @@ func peerInfoScreenData(
                 hasSavedMessagesChats,
                 hasSavedMessageTags,
                 isPremiumRequiredForStoryPosting,
-                starsRevenueContextAndStateAndFirstWelcomeMessageText
+                luninsRevenueContextAndStateAndFirstWelcomeMessageText
             )
-            |> mapToSignal { peerView, availablePanes, globalNotificationSettings, status, membersData, currentInvitationsContext, invitations, currentRequestsContext, requests, hasStories, threadData, preferencesView, accountIsPremium, hasSavedMessages, hasSavedMessagesChats, hasSavedMessageTags, isPremiumRequiredForStoryPosting, starsRevenueContextAndStateAndFirstWelcomeMessageText -> Signal<PeerInfoScreenData, NoError> in
-                let (starsRevenueContextAndState, firstWelcomeMessageText) = starsRevenueContextAndStateAndFirstWelcomeMessageText
+            |> mapToSignal { peerView, availablePanes, globalNotificationSettings, status, membersData, currentInvitationsContext, invitations, currentRequestsContext, requests, hasStories, threadData, preferencesView, accountIsPremium, hasSavedMessages, hasSavedMessagesChats, hasSavedMessageTags, isPremiumRequiredForStoryPosting, luninsRevenueContextAndStateAndFirstWelcomeMessageText -> Signal<PeerInfoScreenData, NoError> in
+                let (luninsRevenueContextAndState, firstWelcomeMessageText) = luninsRevenueContextAndStateAndFirstWelcomeMessageText
 
                 if let group = peerViewMainPeer(peerView) as? PhnogramGroup {
                     if group.hasPermission(.manageWelcomeMessages) {
@@ -2496,10 +2496,10 @@ func peerInfoScreenData(
                         hasBotPreviewItems: false,
                         isPremiumRequiredForStoryPosting: isPremiumRequiredForStoryPosting,
                         personalChannel: nil,
-                        starsState: nil,
+                        luninsState: nil,
                         tonState: nil,
-                        starsRevenueStatsState: starsRevenueContextAndState.1,
-                        starsRevenueStatsContext: starsRevenueContextAndState.0,
+                        luninsRevenueStatsState: luninsRevenueContextAndState.1,
+                        luninsRevenueStatsContext: luninsRevenueContextAndState.0,
                         revenueStatsState: nil,
                         revenueStatsContext: nil,
                         profileGiftsContext: nil,

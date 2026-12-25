@@ -3,7 +3,7 @@ import UIKit
 import ComponentFlow
 import Display
 
-public final class StarsParticleEffectLayer: SimpleLayer {
+public final class LuninsParticleEffectLayer: SimpleLayer {
     private let emitterLayer = CAEmitterLayer()
     private var currentColor: UIColor?
     
@@ -31,7 +31,7 @@ public final class StarsParticleEffectLayer: SimpleLayer {
         
         let emitter = CAEmitterCell()
         emitter.name = "emitter"
-        emitter.contents = UIImage(bundleImageName: "Premium/Stars/Particle")?.cgImage
+        emitter.contents = UIImage(bundleImageName: "Premium/Lunins/Particle")?.cgImage
         emitter.birthRate = Float(rate)
         emitter.lifetime = 2.0
         emitter.velocity = 12.0

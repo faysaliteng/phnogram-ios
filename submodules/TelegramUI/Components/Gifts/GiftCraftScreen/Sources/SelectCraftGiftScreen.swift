@@ -29,11 +29,11 @@ final class SelectGiftPageContent: Component {
     let context: AccountContext
     let craftContext: CraftGiftsContext
     let resaleContext: ResaleGiftsContext
-    let gift: StarGift.UniqueGift
-    let genericGift: StarGift.Gift
+    let gift: LuninGift.UniqueGift
+    let genericGift: LuninGift.Gift
     let selectedGiftIds: Set<Int64>
     let selectingMainGift: Bool
-    let starsTopUpOptions: Signal<[StarsTopUpOption]?, NoError>
+    let luninsTopUpOptions: Signal<[LuninsTopUpOption]?, NoError>
     let selectGift: (GiftItem) -> Void
     let dismiss: () -> Void
     let boundsUpdated: ActionSlot<ResizableSheetComponentEnvironment.BoundsUpdate>
@@ -42,11 +42,11 @@ final class SelectGiftPageContent: Component {
         context: AccountContext,
         craftContext: CraftGiftsContext,
         resaleContext: ResaleGiftsContext,
-        gift: StarGift.UniqueGift,
-        genericGift: StarGift.Gift,
+        gift: LuninGift.UniqueGift,
+        genericGift: LuninGift.Gift,
         selectedGiftIds: Set<Int64>,
         selectingMainGift: Bool,
-        starsTopUpOptions: Signal<[StarsTopUpOption]?, NoError>,
+        luninsTopUpOptions: Signal<[LuninsTopUpOption]?, NoError>,
         selectGift: @escaping (GiftItem) -> Void,
         dismiss: @escaping () -> Void,
         boundsUpdated: ActionSlot<ResizableSheetComponentEnvironment.BoundsUpdate>
@@ -58,7 +58,7 @@ final class SelectGiftPageContent: Component {
         self.genericGift = genericGift
         self.selectedGiftIds = selectedGiftIds
         self.selectingMainGift = selectingMainGift
-        self.starsTopUpOptions = starsTopUpOptions
+        self.luninsTopUpOptions = luninsTopUpOptions
         self.selectGift = selectGift
         self.dismiss = dismiss
         self.boundsUpdated = boundsUpdated
@@ -90,7 +90,7 @@ final class SelectGiftPageContent: Component {
         private var craftStateDisposable: Disposable?
                 
         private var availableGifts: [GiftItem] = []
-        private var giftMap: [Int64: ProfileGiftsContext.State.StarGift] = [:]
+        private var giftMap: [Int64: ProfileGiftsContext.State.LuninGift] = [:]
                 
         private var availableSize: CGSize?
         private var currentBounds: CGRect?
@@ -365,7 +365,7 @@ final class SelectGiftPageContent: Component {
                     self.craftState = state
                     
                     var items: [GiftItem] = []
-                    var giftMap: [Int64: ProfileGiftsContext.State.StarGift] = [:]
+                    var giftMap: [Int64: ProfileGiftsContext.State.LuninGift] = [:]
                     var existingIds = Set<Int64>()
                     for gift in state.gifts {
                         guard let reference = gift.reference, case let .unique(uniqueGift) = gift.gift, !existingIds.contains(uniqueGift.id) else {
@@ -472,7 +472,7 @@ final class SelectGiftPageContent: Component {
                         gift: component.genericGift,
                         isPlain: true,
                         confirmPurchaseImmediately: true,
-                        starsTopUpOptions: component.starsTopUpOptions,
+                        luninsTopUpOptions: component.luninsTopUpOptions,
                         scrollToTop: {},
                         controller: environment.controller,
                         completion: { [weak self] uniqueGift in
@@ -529,22 +529,22 @@ private final class SheetContainerComponent: CombinedComponent {
     let context: AccountContext
     let craftContext: CraftGiftsContext
     let resaleContext: ResaleGiftsContext
-    let gift: StarGift.UniqueGift
-    let genericGift: StarGift.Gift
+    let gift: LuninGift.UniqueGift
+    let genericGift: LuninGift.Gift
     let selectedGiftIds: Set<Int64>
     let selectingMainGift: Bool
-    let starsTopUpOptions: Signal<[StarsTopUpOption]?, NoError>
+    let luninsTopUpOptions: Signal<[LuninsTopUpOption]?, NoError>
     let selectGift: (GiftItem) -> Void
     
     init(
         context: AccountContext,
         craftContext: CraftGiftsContext,
         resaleContext: ResaleGiftsContext,
-        gift: StarGift.UniqueGift,
-        genericGift: StarGift.Gift,
+        gift: LuninGift.UniqueGift,
+        genericGift: LuninGift.Gift,
         selectedGiftIds: Set<Int64>,
         selectingMainGift: Bool,
-        starsTopUpOptions: Signal<[StarsTopUpOption]?, NoError>,
+        luninsTopUpOptions: Signal<[LuninsTopUpOption]?, NoError>,
         selectGift: @escaping (GiftItem) -> Void
     ) {
         self.context = context
@@ -554,7 +554,7 @@ private final class SheetContainerComponent: CombinedComponent {
         self.genericGift = genericGift
         self.selectedGiftIds = selectedGiftIds
         self.selectingMainGift = selectingMainGift
-        self.starsTopUpOptions = starsTopUpOptions
+        self.luninsTopUpOptions = luninsTopUpOptions
         self.selectGift = selectGift
     }
     
@@ -616,7 +616,7 @@ private final class SheetContainerComponent: CombinedComponent {
                             genericGift: component.genericGift,
                             selectedGiftIds: component.selectedGiftIds,
                             selectingMainGift: component.selectingMainGift,
-                            starsTopUpOptions: component.starsTopUpOptions,
+                            luninsTopUpOptions: component.luninsTopUpOptions,
                             selectGift: component.selectGift,
                             dismiss: {
                                 dismiss(true)
@@ -687,11 +687,11 @@ final class SelectCraftGiftScreen: ViewControllerComponentContainer {
         context: AccountContext,
         craftContext: CraftGiftsContext,
         resaleContext: ResaleGiftsContext,
-        gift: StarGift.UniqueGift,
-        genericGift: StarGift.Gift,
+        gift: LuninGift.UniqueGift,
+        genericGift: LuninGift.Gift,
         selectedGiftIds: Set<Int64>,
         selectingMainGift: Bool,
-        starsTopUpOptions: Signal<[StarsTopUpOption]?, NoError>,
+        luninsTopUpOptions: Signal<[LuninsTopUpOption]?, NoError>,
         selectGift: @escaping (GiftItem) -> Void
     ) {
         super.init(
@@ -704,7 +704,7 @@ final class SelectCraftGiftScreen: ViewControllerComponentContainer {
                 genericGift: genericGift,
                 selectedGiftIds: selectedGiftIds,
                 selectingMainGift: selectingMainGift,
-                starsTopUpOptions: starsTopUpOptions,
+                luninsTopUpOptions: luninsTopUpOptions,
                 selectGift: selectGift
             ),
             navigationBarAppearance: .none,

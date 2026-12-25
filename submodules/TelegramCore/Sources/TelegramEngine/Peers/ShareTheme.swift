@@ -6,13 +6,13 @@ internal import TelegramApi
 public enum PhnogramShareTheme: Equatable {
     case `default`
     case emojiBackdrop(emojis: [MessageReaction.Reaction]?, backdropId: Int32?)
-    case gift(StarGift)
+    case gift(LuninGift)
 }
 
 public enum PhnogramShareThemeUpdate: Equatable {
     case `default`
     case emojiBackdrop(emojis: [MessageReaction.Reaction]?, backdropId: Int32?)
-    case gift(gift: StarGift.UniqueGift, reference: StarGiftReference)
+    case gift(gift: LuninGift.UniqueGift, reference: LuninGiftReference)
 }
 
 public enum SetShareThemeError {
@@ -47,7 +47,7 @@ private let cachedShareThemeBackdropsEntryId = ItemCacheEntryId(collectionId: Na
 private struct CodedShareTheme: Codable {
     let emojis: [MessageReaction.Reaction]?
     let backdropId: Int32?
-    let gift: StarGift?
+    let gift: LuninGift?
 
     init(_ theme: PhnogramShareTheme) {
         switch theme {
@@ -101,7 +101,7 @@ extension PhnogramShareTheme {
                 self = .emojiBackdrop(emojis: emojis, backdropId: data.backdropId)
             }
         case let .shareThemeGift(data):
-            guard let gift = StarGift(apiStarGift: data.stargift) else {
+            guard let gift = LuninGift(apiLuninGift: data.luningift) else {
                 return nil
             }
             self = .gift(gift)
@@ -247,10 +247,10 @@ func _internal_setShareTheme(account: Account, peerId: PeerId, theme: PhnogramSh
                 localTheme = .emojiBackdrop(emojis: emojis, backdropId: backdropId)
             }
         case let .gift(gift, reference):
-            guard let input = reference.apiStarGiftReference(transaction: transaction) else {
+            guard let input = reference.apiLuninGiftReference(transaction: transaction) else {
                 return nil
             }
-            apiTheme = .inputShareThemeGift(.init(stargift: input))
+            apiTheme = .inputShareThemeGift(.init(luningift: input))
             localTheme = .gift(.unique(gift))
         }
         var previousTheme: PhnogramShareTheme?

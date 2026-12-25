@@ -9,7 +9,7 @@ import WalletSendScreen
 import WalletTransactionItemComponent
 
 final class WalletPendingTransferAnimation {
-    private struct Star {
+    private struct Lunin {
         let angle: Double
         let speed: Double
         let size: Double
@@ -19,7 +19,7 @@ final class WalletPendingTransferAnimation {
         let tone: Int
     }
 
-    private static let stars: [Star] = {
+    private static let lunins: [Lunin] = {
         var seed: UInt64 = 31 &* 0x9E37_79B9_7F4A_7C15 | 1
         func random(_ lower: Double, _ upper: Double) -> Double {
             seed ^= seed << 13
@@ -28,13 +28,13 @@ final class WalletPendingTransferAnimation {
             return lower + (upper - lower) * Double(seed % 1_000_000) / 1_000_000.0
         }
         return (0 ..< 34).map { i in
-            Star(angle: i % 2 == 0 ? .pi + random(-0.75, 0.75) : random(0.0, 2.0 * .pi),
+            Lunin(angle: i % 2 == 0 ? .pi + random(-0.75, 0.75) : random(0.0, 2.0 * .pi),
                 speed: random(160.0, 760.0), size: random(2.6, 6.2), life: random(0.6, 1.15),
                 delay: random(0.0, 0.09), phase: random(0.0, 2.0 * .pi), tone: Int(random(0.0, 2.99)))
         }
     }()
 
-    private static let starImages: [CGImage] = [UIColor(rgb: 0x30a1f5), UIColor(rgb: 0x5cccff), UIColor(rgb: 0x2178f7)].compactMap { color in
+    private static let luninImages: [CGImage] = [UIColor(rgb: 0x30a1f5), UIColor(rgb: 0x5cccff), UIColor(rgb: 0x2178f7)].compactMap { color in
         return generateImage(CGSize(width: 48.0, height: 48.0), rotatedContext: { size, context in
             context.clear(CGRect(origin: .zero, size: size))
             let center = CGPoint(x: size.width * 0.5, y: size.height * 0.5)
@@ -69,7 +69,7 @@ final class WalletPendingTransferAnimation {
     private let sheen = CALayer()
     private let particles = CALayer()
     private var bands: [CAGradientLayer] = []
-    private var starLayers: [CALayer] = []
+    private var luninLayers: [CALayer] = []
     private var diamond: InteractiveDiamondComponent.View?
     private var giftIcon: UIImageView?
     private let diamondComponent = ComponentView<Empty>()
@@ -355,7 +355,7 @@ final class WalletPendingTransferAnimation {
             giftIcon.transform = CGAffineTransform(scaleX: max(0.001, scale), y: max(0.001, scale))
             giftIcon.alpha = reduced ? 0.0 : finish.map { CGFloat(max(0.0, min(1.0, 1.0 - ($0 - 0.35) / 0.1))) } ?? 1.0
         }
-        self.updateStars(time: reduced ? nil : finish, origin: pending)
+        self.updateLunins(time: reduced ? nil : finish, origin: pending)
         if let finish, finish >= (reduced ? 0.15 : 1.3) { self.finished = true }
     }
 
@@ -370,27 +370,27 @@ final class WalletPendingTransferAnimation {
         }
     }
 
-    private func updateStars(time: Double?, origin: CGPoint) {
+    private func updateLunins(time: Double?, origin: CGPoint) {
         guard let time, time < 1.25 else { self.particles.isHidden = true; return }
         self.particles.isHidden = false
-        if self.starLayers.isEmpty {
-            for star in Self.stars {
+        if self.luninLayers.isEmpty {
+            for lunin in Self.lunins {
                 let layer = CALayer()
-                layer.contents = Self.starImages.indices.contains(star.tone) ? Self.starImages[star.tone] : nil
-                layer.bounds = CGRect(x: 0.0, y: 0.0, width: star.size * 4.8, height: star.size * 4.8)
+                layer.contents = Self.luninImages.indices.contains(lunin.tone) ? Self.luninImages[lunin.tone] : nil
+                layer.bounds = CGRect(x: 0.0, y: 0.0, width: lunin.size * 4.8, height: lunin.size * 4.8)
                 self.particles.addSublayer(layer)
-                self.starLayers.append(layer)
+                self.luninLayers.append(layer)
             }
         }
-        for (star, layer) in zip(Self.stars, self.starLayers) {
-            let age = time - star.delay
-            guard age > 0.0 && age < star.life else { layer.opacity = 0.0; continue }
-            let u = age / star.life
-            let distance = star.speed * (1.0 - exp(-2.6 * age)) / 2.6
-            layer.position = CGPoint(x: origin.x + cos(star.angle) * distance, y: origin.y + sin(star.angle) * distance * 0.45)
+        for (lunin, layer) in zip(Self.lunins, self.luninLayers) {
+            let age = time - lunin.delay
+            guard age > 0.0 && age < lunin.life else { layer.opacity = 0.0; continue }
+            let u = age / lunin.life
+            let distance = lunin.speed * (1.0 - exp(-2.6 * age)) / 2.6
+            layer.position = CGPoint(x: origin.x + cos(lunin.angle) * distance, y: origin.y + sin(lunin.angle) * distance * 0.45)
             layer.opacity = Float(min(1.0, u / 0.12) * (1.0 - u * u))
-            let scale = (0.55 + 0.45 * (1.0 - u)) * (0.72 + 0.28 * sin(age * 19.0 + star.phase))
-            layer.setAffineTransform(CGAffineTransform(rotationAngle: star.phase + age * 2.4).scaledBy(x: scale, y: scale))
+            let scale = (0.55 + 0.45 * (1.0 - u)) * (0.72 + 0.28 * sin(age * 19.0 + lunin.phase))
+            layer.setAffineTransform(CGAffineTransform(rotationAngle: lunin.phase + age * 2.4).scaledBy(x: scale, y: scale))
         }
     }
 }

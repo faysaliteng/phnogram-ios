@@ -60,9 +60,9 @@ static TexturedShape phnogram_sphere, phnogram_plane;
 static Shape cloud_bg;
 
 
-#define starsCount 80
-static TexturedShape star;
-static Params stars[starsCount];
+#define luninsCount 80
+static TexturedShape lunin;
+static Params lunins[luninsCount];
 
 static TexturedShape test[6];
 
@@ -72,7 +72,7 @@ static Shape ribbon3;
 static Shape ribbon4;
 
 
-static mat4x4 stars_matrix;
+static mat4x4 lunins_matrix;
 static mat4x4 main_matrix;
 static mat4x4 ribbons_layer;
 
@@ -87,7 +87,7 @@ static int fast_spiral_texture, fast_body_texture, fast_arrow_texture, fast_arro
 
 static int free_knot_up_texture, free_knot_down_texture;
 
-static int powerful_mask_texture, powerful_star_texture, powerful_infinity_texture, powerful_infinity_white_texture;
+static int powerful_mask_texture, powerful_lunin_texture, powerful_infinity_texture, powerful_infinity_white_texture;
 static Shape infinity;
 
 static int private_door_texture, private_screw_texture, private_keyhole_body_texture;
@@ -227,10 +227,10 @@ void set_free_textures(int a_knot_up, int a_knot_down)
     free_knot_down_texture = a_knot_down;
 }
 
-void set_powerful_textures(int a_powerful_mask, int a_powerful_star, int a_powerful_infinity, int a_powerful_infinity_white)
+void set_powerful_textures(int a_powerful_mask, int a_powerful_lunin, int a_powerful_infinity, int a_powerful_infinity_white)
 {
     powerful_mask_texture = a_powerful_mask;
-    powerful_star_texture = a_powerful_star;
+    powerful_lunin_texture = a_powerful_lunin;
     powerful_infinity_texture = a_powerful_infinity;
     powerful_infinity_white_texture = a_powerful_infinity_white;
 }
@@ -287,7 +287,7 @@ float t_local(float start_value, float end_value, float start_time, float durati
 
 
 static int ribbonLength = 86;
-static int starsFar=500;
+static int luninsFar=500;
 
 static float scroll_offset;
 
@@ -296,25 +296,25 @@ void set_scroll_offset(float a_offset)
     scroll_offset = a_offset;
 }
 
-static int star_order=0;
+static int lunin_order=0;
 
-xyz star_create_position(float far)
+xyz lunin_create_position(float far)
 {
-    starsFar = 1500;
+    luninsFar = 1500;
 
     int minR = 100;
     int maxR = 1000;
 
-    star_order++;
-    if (star_order == 4) star_order = 0;
+    lunin_order++;
+    if (lunin_order == 4) lunin_order = 0;
 
     return xyzMake(signrand()*frand(minR, maxR), signrand()*frand(minR, maxR), far);
 }
 
 
-xyz star_initial_position(int randZ, int forward)
+xyz lunin_initial_position(int randZ, int forward)
 {
-    starsFar=1500;
+    luninsFar=1500;
 
     int minR=100;
     int maxR=1000;
@@ -322,9 +322,9 @@ xyz star_initial_position(int randZ, int forward)
     float z = 0;
     if (forward == 1) {
         if (randZ == 0) {
-            z = -starsFar;
+            z = -luninsFar;
         } else {
-            z = frand(0, -starsFar);
+            z = frand(0, -luninsFar);
         }
     }
 
@@ -332,26 +332,26 @@ xyz star_initial_position(int randZ, int forward)
 }
 
 
-static int stars_rendered;
-void inc_stars_rendered()
+static int lunins_rendered;
+void inc_lunins_rendered()
 {
-    stars_rendered++;
+    lunins_rendered++;
 }
 
 
 static int tt;
-void draw_stars()
+void draw_lunins()
 {
 /*
 set_y_offset_objects(0);
 
-        star.params.scale = xyzMake(1000, 2, 1);
-        star.params.alpha = 1;
-        star.params.position = xyzMake(0,0,-1000);
-        draw_textured_shape(&star, stars_matrix, NORMAL);
+        lunin.params.scale = xyzMake(1000, 2, 1);
+        lunin.params.alpha = 1;
+        lunin.params.position = xyzMake(0,0,-1000);
+        draw_textured_shape(&lunin, lunins_matrix, NORMAL);
 
-        star.params.scale = xyzMake(2, 1000, 1);
-        draw_textured_shape(&star, stars_matrix, NORMAL);
+        lunin.params.scale = xyzMake(2, 1000, 1);
+        draw_textured_shape(&lunin, lunins_matrix, NORMAL);
 */
     //set_y_offset_objects(offset_y - 4*0);
     //set_y_offset_objects(0);
@@ -360,10 +360,10 @@ set_y_offset_objects(0);
 float k = (float)width/(float)height;
 
 set_y_offset_objects(-100*k*0);
-    stars_rendered = 0;
-    for (i = 0; i < starsCount; i++)
+    lunins_rendered = 0;
+    for (i = 0; i < luninsCount; i++)
     {
-        float stars_scroll_offset = MAXf(0,scroll_offset)*2;
+        float lunins_scroll_offset = MAXf(0,scroll_offset)*2;
 
         float transition_speed;
         if (direct == 1) {
@@ -373,42 +373,42 @@ set_y_offset_objects(-100*k*0);
             transition_speed = t(-4, 0, 0, duration_const+1, EaseOut);
         }
 
-        float speed = stars_scroll_offset + transition_speed;
-        stars[i].position.z += speed;
+        float speed = lunins_scroll_offset + transition_speed;
+        lunins[i].position.z += speed;
 
-        if (stars[i].position.z>0 && speed>0) {
-            stars[i].position = star_initial_position(0, 1);
+        if (lunins[i].position.z>0 && speed>0) {
+            lunins[i].position = lunin_initial_position(0, 1);
         }
-        if (stars[i].position.z<-1500 && speed<0) {
-            stars[i].position = star_initial_position(0, 0);
+        if (lunins[i].position.z<-1500 && speed<0) {
+            lunins[i].position = lunin_initial_position(0, 0);
         }
 
         float inc = scroll_offset*100;
-        stars[i].position.z = stars[i].position.z + inc;
+        lunins[i].position.z = lunins[i].position.z + inc;
 
-        star.params.position = stars[i].position;
-        float s = 1 + (-stars[i].position.z)/starsFar*5;
+        lunin.params.position = lunins[i].position;
+        float s = 1 + (-lunins[i].position.z)/luninsFar*5;
 
-        star.params.scale = xyzMake(s, s, 1);
-        float far = starsFar;
+        lunin.params.scale = xyzMake(s, s, 1);
+        float far = luninsFar;
         float k = 10.;
-        star.params.alpha = (1-(-stars[i].position.z)/far)*k;
-        star.params.alpha = star.params.alpha*star.params.alpha/k;
+        lunin.params.alpha = (1-(-lunins[i].position.z)/far)*k;
+        lunin.params.alpha = lunin.params.alpha*lunin.params.alpha/k;
 
 
-        draw_textured_shape(&star, stars_matrix, NORMAL);
+        draw_textured_shape(&lunin, lunins_matrix, NORMAL);
 
 /*
-        star.params.scale = xyzMake(1000, 2, 1);
-        star.params.alpha = 1;
-        star.params.position = xyzMake(0,0,-1000);
-        draw_textured_shape(&star, stars_matrix, NORMAL);
+        lunin.params.scale = xyzMake(1000, 2, 1);
+        lunin.params.alpha = 1;
+        lunin.params.position = xyzMake(0,0,-1000);
+        draw_textured_shape(&lunin, lunins_matrix, NORMAL);
 
-        star.params.scale = xyzMake(2, 1000, 1);
-        draw_textured_shape(&star, stars_matrix, NORMAL);
+        lunin.params.scale = xyzMake(2, 1000, 1);
+        draw_textured_shape(&lunin, lunins_matrix, NORMAL);
 */
 
-        stars[i].position.z = stars[i].position.z - inc;
+        lunins[i].position.z = lunins[i].position.z - inc;
     }
 
     set_y_offset_objects(offset_y);
@@ -512,13 +512,13 @@ void on_surface_created() {
     powerful_infinity = create_textured_rectangle(CSizeMake(366/3, 180/3), powerful_infinity_texture);
     powerful_infinity_white = create_textured_rectangle(CSizeMake(366/3, 180/3), powerful_infinity_white_texture);
 
-    float star_radius = 5.25;//4.5;
-    star = create_textured_rectangle(CSizeMake(star_radius, star_radius), powerful_star_texture);
-    star.params.const_params.is_star=1;
-    for (i=0; i<starsCount; i++) {
-        stars[i]=default_params();
-        stars[i].position = star_create_position(-(i*1500.)/starsCount);
-        //stars[i].const_params.is_star = 1;
+    float lunin_radius = 5.25;//4.5;
+    lunin = create_textured_rectangle(CSizeMake(lunin_radius, lunin_radius), powerful_lunin_texture);
+    lunin.params.const_params.is_lunin=1;
+    for (i=0; i<luninsCount; i++) {
+        lunins[i]=default_params();
+        lunins[i].position = lunin_create_position(-(i*1500.)/luninsCount);
+        //lunins[i].const_params.is_lunin = 1;
     }
 
 
@@ -574,7 +574,7 @@ static inline void mat4x4_plain(mat4x4 M, int width, int height)
 
 
 
-static inline void mat4x4_stars(mat4x4 m, float y_fov_in_degrees, float aspect, float n, float f, int width, int height)
+static inline void mat4x4_lunins(mat4x4 m, float y_fov_in_degrees, float aspect, float n, float f, int width, int height)
 {
     int is_iOS = 1;
     if (height >= width) {
@@ -661,7 +661,7 @@ void on_surface_changed(int a_width_px, int a_height_px, float a_scale_factor, i
 
     y_offset_absolute = a1;
 
-    mat4x4_stars(stars_matrix, 45, 1, -1000, 0, (int)((float)a_width_px/a_scale_factor), (int)((float)a_height_px/a_scale_factor));
+    mat4x4_lunins(lunins_matrix, 45, 1, -1000, 0, (int)((float)a_width_px/a_scale_factor), (int)((float)a_height_px/a_scale_factor));
 }
 
 void rglNormalDraw()
@@ -1517,7 +1517,7 @@ void on_draw_frame() {
     //phnogram_sphere.params.position.y = -offset_y;
     draw_textured_shape(&phnogram_sphere, main_matrix, NORMAL);
 
-    draw_stars();
+    draw_lunins();
     */
     //return;
 
@@ -1926,7 +1926,7 @@ void on_draw_frame() {
             powerful_bg.params.alpha = t(0, 1, 0, duration_const, Linear);
             draw_shape(&powerful_bg, main_matrix);
 
-            draw_stars();
+            draw_lunins();
 
         } else {
             glDisable(GL_BLEND);
@@ -1941,7 +1941,7 @@ void on_draw_frame() {
             powerful_bg.params.alpha = a;
             draw_shape(&powerful_bg, main_matrix);
 
-            draw_stars();
+            draw_lunins();
         }
     }
     else if (current_page == 4)

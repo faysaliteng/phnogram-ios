@@ -44,7 +44,7 @@ extension ChatControllerImpl {
             
             let reactionFile: Signal<PhnogramMediaFile?, NoError>
             switch value {
-            case .builtin, .stars:
+            case .builtin, .lunins:
                 reactionFile = self.context.engine.stickers.availableReactions()
                 |> take(1)
                 |> map { availableReactions -> PhnogramMediaFile? in
@@ -164,10 +164,10 @@ extension ChatControllerImpl {
                 self.window?.presentInGlobalOverlay(controller)
             })
         } else {
-            if case .stars = value {
+            if case .lunins = value {
                 gesture?.cancel()
                 cancelParentGestures(view: sourceView)
-                self.openMessageSendStarsScreen(message: message)
+                self.openMessageSendLuninsScreen(message: message)
                 
                 return
             }
@@ -361,7 +361,7 @@ extension ChatControllerImpl {
                 
                 let reactionFile: PhnogramMediaFile?
                 switch value {
-                case .builtin, .stars:
+                case .builtin, .lunins:
                     reactionFile = availableReactions?.reactions.first(where: { $0.value == value })?.selectAnimation._parse()
                 case let .custom(fileId):
                     reactionFile = customEmoji[fileId]
@@ -392,16 +392,16 @@ extension ChatControllerImpl {
         }
     }
     
-    func openMessageSendStarsScreen(message: EngineMessage) {
+    func openMessageSendLuninsScreen(message: EngineMessage) {
         guard canSendReactionsToChat(self.presentationInterfaceState) else {
             return
         }
 
-        if let current = self.currentSendStarsUndoController {
-            self.currentSendStarsUndoController = nil
+        if let current = self.currentSendLuninsUndoController {
+            self.currentSendLuninsUndoController = nil
             current.dismiss()
         }
-        self.context.engine.messages.forceSendPendingSendStarsReaction(id: message.id)
+        self.context.engine.messages.forceSendPendingSendLuninsReaction(id: message.id)
         
         guard let peerId = self.chatLocation.peerId else {
             return
@@ -413,14 +413,14 @@ extension ChatControllerImpl {
             }
         
             let reactionsAttribute = mergedMessageReactions(attributes: message.attributes, isTags: false)
-            let _ = (ChatSendStarsScreen.initialData(context: self.context, peerId: message.id.peerId, reactSubject: .message(message.id), topPeers: reactionsAttribute?.topPeers ?? [], completion: { [weak self] amount, privacy, isBecomingTop, transitionOut in
+            let _ = (ChatSendLuninsScreen.initialData(context: self.context, peerId: message.id.peerId, reactSubject: .message(message.id), topPeers: reactionsAttribute?.topPeers ?? [], completion: { [weak self] amount, privacy, isBecomingTop, transitionOut in
                 guard let self, amount > 0 else {
                     return
                 }
                 
-                if case let .known(reactionSettings) = reactionSettings, let starsAllowed = reactionSettings.starsAllowed, !starsAllowed {
+                if case let .known(reactionSettings) = reactionSettings, let luninsAllowed = reactionSettings.luninsAllowed, !luninsAllowed {
                     if let peer = self.presentationInterfaceState.renderedPeer?.chatMainPeer {
-                        self.present(textAlertController(context: self.context, updatedPresentationData: self.updatedPresentationData, title: nil, text: self.presentationData.strings.Chat_ToastStarsReactionsDisabled(peer.debugDisplayTitle).string, actions: [
+                        self.present(textAlertController(context: self.context, updatedPresentationData: self.updatedPresentationData, title: nil, text: self.presentationData.strings.Chat_ToastLuninsReactionsDisabled(peer.debugDisplayTitle).string, actions: [
                             TextAlertAction(type: .genericAction, title: self.presentationData.strings.Common_OK, action: {})
                         ]), in: .window(.root))
                     }
@@ -437,7 +437,7 @@ extension ChatControllerImpl {
                     }
                 }
                 
-                if let itemNode = sourceItemNode, let item = itemNode.item, let availableReactions = item.associatedData.availableReactions, let targetView = itemNode.targetReactionView(value: .stars) {
+                if let itemNode = sourceItemNode, let item = itemNode.item, let availableReactions = item.associatedData.availableReactions, let targetView = itemNode.targetReactionView(value: .lunins) {
                     var reactionItem: ReactionItem?
                     
                     for reaction in availableReactions.reactions {
@@ -447,7 +447,7 @@ extension ChatControllerImpl {
                         guard let aroundAnimation = reaction.aroundAnimation else {
                             continue
                         }
-                        if reaction.value == .stars {
+                        if reaction.value == .lunins {
                             reactionItem = ReactionItem(
                                 reaction: ReactionItem.Reaction(rawValue: reaction.value),
                                 appearAnimation: reaction.appearAnimation,
@@ -473,7 +473,7 @@ extension ChatControllerImpl {
                             context: self.context,
                             theme: self.presentationData.theme,
                             item: reactionItem,
-                            value: .stars,
+                            value: .lunins,
                             sourceView: transitionOut.sourceView,
                             targetView: targetView,
                             hideNode: false,
@@ -496,7 +496,7 @@ extension ChatControllerImpl {
                                     self.chatDisplayNode.playConfettiAnimation()
                                 }
                                 
-                                if let itemNode, let targetView = itemNode.targetReactionView(value: .stars), self.context.sharedContext.energyUsageSettings.fullTranslucency {
+                                if let itemNode, let targetView = itemNode.targetReactionView(value: .lunins), self.context.sharedContext.energyUsageSettings.fullTranslucency {
                                     self.chatDisplayNode.wrappingNode.triggerRipple(at: targetView.convert(targetView.bounds.center, to: self.chatDisplayNode.view))
                                 }
                             },
@@ -507,20 +507,20 @@ extension ChatControllerImpl {
                     }
                 }
                 
-                let _ = self.context.engine.messages.sendStarsReaction(id: message.id, count: Int(amount), privacy: privacy).startStandalone()
-                self.displayOrUpdateSendStarsUndo(messageId: message.id, count: Int(amount), privacy: privacy)
+                let _ = self.context.engine.messages.sendLuninsReaction(id: message.id, count: Int(amount), privacy: privacy).startStandalone()
+                self.displayOrUpdateSendLuninsUndo(messageId: message.id, count: Int(amount), privacy: privacy)
             })
             |> deliverOnMainQueue).start(next: { [weak self] initialData in
                 guard let self, let initialData else {
                     return
                 }
                 HapticFeedback().tap()
-                self.push(ChatSendStarsScreen(context: self.context, initialData: initialData))
+                self.push(ChatSendLuninsScreen(context: self.context, initialData: initialData))
             })
         })
     }
     
-    func displayOrUpdateSendStarsUndo(messageId: EngineMessage.Id, count: Int, privacy: PhnogramPaidReactionPrivacy) {
+    func displayOrUpdateSendLuninsUndo(messageId: EngineMessage.Id, count: Int, privacy: PhnogramPaidReactionPrivacy) {
         var privacyPeer: Signal<EnginePeer?, NoError> = .single(nil)
         if case let .peer(id) = privacy {
             privacyPeer = self.context.engine.data.get(
@@ -533,48 +533,48 @@ extension ChatControllerImpl {
                 return
             }
             
-            if self.currentSendStarsUndoMessageId != messageId {
-                if let current = self.currentSendStarsUndoController {
-                    self.currentSendStarsUndoController = nil
+            if self.currentSendLuninsUndoMessageId != messageId {
+                if let current = self.currentSendLuninsUndoController {
+                    self.currentSendLuninsUndoController = nil
                     current.dismiss()
                 }
             }
             
-            if let _ = self.currentSendStarsUndoController {
-                self.currentSendStarsUndoCount += count
+            if let _ = self.currentSendLuninsUndoController {
+                self.currentSendLuninsUndoCount += count
             } else {
-                self.currentSendStarsUndoCount = count
+                self.currentSendLuninsUndoCount = count
             }
             
             let title: String
             if case .anonymous = privacy {
-                title = self.presentationData.strings.Chat_ToastStarsSent_AnonymousTitle(Int32(self.currentSendStarsUndoCount))
+                title = self.presentationData.strings.Chat_ToastLuninsSent_AnonymousTitle(Int32(self.currentSendLuninsUndoCount))
             } else if case .peer = privacy, let privacyPeer {
-                let rawTitle = self.presentationData.strings.Chat_ToastStarsSent_TitleChannel(Int32(self.currentSendStarsUndoCount))
+                let rawTitle = self.presentationData.strings.Chat_ToastLuninsSent_TitleChannel(Int32(self.currentSendLuninsUndoCount))
                 title = rawTitle.replacingOccurrences(of: "{name}", with: privacyPeer.compactDisplayTitle)
             } else {
-                title = self.presentationData.strings.Chat_ToastStarsSent_Title(Int32(self.currentSendStarsUndoCount))
+                title = self.presentationData.strings.Chat_ToastLuninsSent_Title(Int32(self.currentSendLuninsUndoCount))
             }
             
-            let textItems = AnimatedTextComponent.extractAnimatedTextString(string: self.presentationData.strings.Chat_ToastStarsSent_Text("", ""), id: "text", mapping: [
-                0: .number(self.currentSendStarsUndoCount, minDigits: 1),
-                1: .text(self.presentationData.strings.Chat_ToastStarsSent_TextStarAmount(Int32(self.currentSendStarsUndoCount)))
+            let textItems = AnimatedTextComponent.extractAnimatedTextString(string: self.presentationData.strings.Chat_ToastLuninsSent_Text("", ""), id: "text", mapping: [
+                0: .number(self.currentSendLuninsUndoCount, minDigits: 1),
+                1: .text(self.presentationData.strings.Chat_ToastLuninsSent_TextLuninAmount(Int32(self.currentSendLuninsUndoCount)))
             ])
             
-            self.currentSendStarsUndoMessageId = messageId
-            if let current = self.currentSendStarsUndoController {
-                current.content = .starsSent(context: self.context, title: title, text: textItems, hasUndo: true)
+            self.currentSendLuninsUndoMessageId = messageId
+            if let current = self.currentSendLuninsUndoController {
+                current.content = .luninsSent(context: self.context, title: title, text: textItems, hasUndo: true)
             } else {
-                let controller = UndoOverlayController(presentationData: self.presentationData, content: .starsSent(context: self.context, title: title, text: textItems, hasUndo: true), elevatedLayout: false, position: .top, action: { [weak self] action in
+                let controller = UndoOverlayController(presentationData: self.presentationData, content: .luninsSent(context: self.context, title: title, text: textItems, hasUndo: true), elevatedLayout: false, position: .top, action: { [weak self] action in
                     guard let self else {
                         return false
                     }
                     if case .undo = action {
-                        self.context.engine.messages.cancelPendingSendStarsReaction(id: messageId)
+                        self.context.engine.messages.cancelPendingSendLuninsReaction(id: messageId)
                     }
                     return false
                 })
-                self.currentSendStarsUndoController = controller
+                self.currentSendLuninsUndoController = controller
                 self.present(controller, in: .current)
             }
         })

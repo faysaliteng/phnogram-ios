@@ -22,7 +22,7 @@ public final class ChatRecentActionsController: TelegramBaseController {
     private let context: AccountContext
     private let peer: EnginePeer
     private let initialAdminPeerId: EnginePeer.Id?
-    let starsState: StarsRevenueStats?
+    let luninsState: LuninsRevenueStats?
     
     private var presentationData: PresentationData
     private var presentationDataPromise = Promise<PresentationData>()
@@ -40,11 +40,11 @@ public final class ChatRecentActionsController: TelegramBaseController {
     
     private var adminsDisposable: Disposable?
     
-    public init(context: AccountContext, peer: EnginePeer, adminPeerId: EnginePeer.Id?, starsState: StarsRevenueStats?) {
+    public init(context: AccountContext, peer: EnginePeer, adminPeerId: EnginePeer.Id?, luninsState: LuninsRevenueStats?) {
         self.context = context
         self.peer = peer
         self.initialAdminPeerId = adminPeerId
-        self.starsState = starsState
+        self.luninsState = luninsState
         
         self.presentationData = context.sharedContext.currentPresentationData.with { $0 }
         
@@ -172,7 +172,7 @@ public final class ChatRecentActionsController: TelegramBaseController {
         }, openPremiumGift: {
         }, openSuggestPost: { _, _ in
         }, openPremiumRequiredForMessaging: {
-        }, openStarsPurchase: { _ in
+        }, openLuninsPurchase: { _ in
         }, openMessagePayment: {
         }, openBoostToUnrestrict: {
         }, updateRecordingTrimRange: { _, _, _, _ in

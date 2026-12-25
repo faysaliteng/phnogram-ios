@@ -33,7 +33,7 @@ public final class ChatAvatarNavigationNode: ASDisplayNode {
     public var storyData: (hasUnseen: Bool, hasUnseenCloseFriends: Bool, hasLiveItems: Bool)?
     
     public var statusView: ComponentView<Empty>
-    private var starView: StarView?
+    private var luninView: LuninView?
     private weak var communityAvatarBadgeReferenceContainerView: UIView?
     private weak var communityAvatarBadgeReferenceView: UIView?
     private var communityAvatarBadgeBackgroundView: GlassBackgroundView?
@@ -203,22 +203,22 @@ public final class ChatAvatarNavigationNode: ASDisplayNode {
         }
 
         if let peer, peer.isSubscription {
-            let starView: StarView
-            if let current = self.starView {
-                starView = current
+            let luninView: LuninView
+            if let current = self.luninView {
+                luninView = current
             } else {
-                starView = StarView()
-                self.starView = starView
-                self.containerNode.view.addSubview(starView)
+                luninView = LuninView()
+                self.luninView = luninView
+                self.containerNode.view.addSubview(luninView)
             }
-            starView.outlineColor = theme.rootController.navigationBar.opaqueBackgroundColor
+            luninView.outlineColor = theme.rootController.navigationBar.opaqueBackgroundColor
             
-            let starSize = CGSize(width: 15.0, height: 15.0)
-            let starFrame = CGRect(origin: CGPoint(x: self.containerNode.bounds.width - starSize.width + 1.0, y: self.containerNode.bounds.height - starSize.height + 1.0), size: starSize)
-            starView.frame = starFrame
-        } else if let starView = self.starView {
-            self.starView = nil
-            starView.removeFromSuperview()
+            let luninSize = CGSize(width: 15.0, height: 15.0)
+            let luninFrame = CGRect(origin: CGPoint(x: self.containerNode.bounds.width - luninSize.width + 1.0, y: self.containerNode.bounds.height - luninSize.height + 1.0), size: luninSize)
+            luninView.frame = luninFrame
+        } else if let luninView = self.luninView {
+            self.luninView = nil
+            luninView.removeFromSuperview()
         }
         if let communityAvatarBadgeBackgroundView = self.communityAvatarBadgeBackgroundView, !communityAvatarBadgeBackgroundView.isHidden {
             self.containerNode.view.bringSubviewToFront(communityAvatarBadgeBackgroundView)
@@ -409,7 +409,7 @@ public final class ChatAvatarNavigationNode: ASDisplayNode {
     }
 }
 
-private class StarView: UIView {
+private class LuninView: UIView {
     let outline = SimpleLayer()
     let foreground = SimpleLayer()
     
@@ -420,8 +420,8 @@ private class StarView: UIView {
     }
     
     override init(frame: CGRect) {
-        self.outline.contents = UIImage(bundleImageName: "Premium/Stars/StarMediumOutline")?.cgImage
-        self.foreground.contents = UIImage(bundleImageName: "Premium/Stars/StarMedium")?.cgImage
+        self.outline.contents = UIImage(bundleImageName: "Premium/Lunins/LuninMediumOutline")?.cgImage
+        self.foreground.contents = UIImage(bundleImageName: "Premium/Lunins/LuninMedium")?.cgImage
         
         super.init(frame: frame)
         

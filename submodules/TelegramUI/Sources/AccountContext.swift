@@ -135,8 +135,8 @@ public final class AccountContextImpl: AccountContext {
     public let wallpaperUploadManager: WallpaperUploadManager?
     private let themeUpdateManager: ThemeUpdateManager?
     public let inAppPurchaseManager: InAppPurchaseManager?
-    public let starsContext: StarsContext?
-    public let tonContext: StarsContext?
+    public let luninsContext: LuninsContext?
+    public let tonContext: LuninsContext?
     public let walletContext: WalletContext?
     private let walletTonConnectDisposable = MetaDisposable()
     private let widgetWalletDisposable = MetaDisposable()
@@ -335,7 +335,7 @@ public final class AccountContextImpl: AccountContext {
             self.themeUpdateManager = ThemeUpdateManagerImpl(sharedContext: sharedContext, account: account)
             
             self.inAppPurchaseManager = InAppPurchaseManager(engine: .authorized(self.engine))
-            self.starsContext = self.engine.payments.peerStarsContext()
+            self.luninsContext = self.engine.payments.peerLuninsContext()
             self.tonContext = self.engine.payments.peerTonContext()
             self.walletContext = nil // Phnogram has no wallet: no keys are made and nothing asks a server about one.
             self.giftAuctionsManager = GiftAuctionsManager(account: account)
@@ -344,14 +344,14 @@ public final class AccountContextImpl: AccountContext {
             self.wallpaperUploadManager = nil
             self.themeUpdateManager = nil
             self.inAppPurchaseManager = nil
-            self.starsContext = nil
+            self.luninsContext = nil
             self.tonContext = nil
             self.walletContext = nil
             self.giftAuctionsManager = nil
         }
         
-        self.account.stateManager.starsContext = self.starsContext
-        self.account.stateManager.tonContext = self.starsContext
+        self.account.stateManager.luninsContext = self.luninsContext
+        self.account.stateManager.tonContext = self.luninsContext
                 
         self.cachedGroupCallContexts = AccountGroupCallContextCacheImpl()
         

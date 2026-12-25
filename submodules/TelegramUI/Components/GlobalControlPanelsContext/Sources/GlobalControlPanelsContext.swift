@@ -79,7 +79,7 @@ public final class GlobalControlPanelsContext {
         case reviewLogin(newSessionReview: NewSessionReview, totalCount: Int)
         case reviewBotConnection(newBotConnectionReview: NewBotConnectionReview, botUsername: String, totalCount: Int)
         case premiumGrace
-        case starsSubscriptionLowBalance(amount: StarsAmount, peers: [EnginePeer])
+        case luninsSubscriptionLowBalance(amount: LuninsAmount, peers: [EnginePeer])
         case setupPhoto(EnginePeer)
         case accountFreeze
         case link(id: String, url: String, title: ServerSuggestionInfo.Item.Text, subtitle: ServerSuggestionInfo.Item.Text)
@@ -335,7 +335,7 @@ public final class GlobalControlPanelsContext {
                     return AccountFreezeConfiguration.with(appConfiguration: appConfiguration)
                 })
                 
-                let starsSubscriptionsContextPromise = Promise<StarsSubscriptionsContext?>(nil)
+                let luninsSubscriptionsContextPromise = Promise<LuninsSubscriptionsContext?>(nil)
                 
                 let suggestedChatListNoticeSignal: Signal<ChatListNotice?, NoError> = combineLatest(
                     context.engine.notices.getServerProvidedSuggestions(),
@@ -348,10 +348,10 @@ public final class GlobalControlPanelsContext {
                         PhnogramEngine.EngineData.Item.Peer.Birthday(id: context.account.peerId)
                     ),
                     context.account.stateManager.contactBirthdays,
-                    starsSubscriptionsContextPromise.get(),
+                    luninsSubscriptionsContextPromise.get(),
                     accountFreezeConfiguration
                 )
-                |> mapToSignal { suggestions, dismissedSuggestions, needsPasswordSetup, newSessionReviews, newBotConnectionReviews, data, birthdays, starsSubscriptionsContext, accountFreezeConfiguration -> Signal<ChatListNotice?, NoError> in
+                |> mapToSignal { suggestions, dismissedSuggestions, needsPasswordSetup, newSessionReviews, newBotConnectionReviews, data, birthdays, luninsSubscriptionsContext, accountFreezeConfiguration -> Signal<ChatListNotice?, NoError> in
                     let (accountPeer, birthday) = data
                     
                     if let newSessionReview = newSessionReviews.first {
@@ -391,12 +391,12 @@ public final class GlobalControlPanelsContext {
                     
                     if let _ = accountFreezeConfiguration.freezeUntilDate {
                         return .single(.accountFreeze)
-                    } else if suggestions.contains(.starsSubscriptionLowBalance) {
-                        if let starsSubscriptionsContext {
-                            return starsSubscriptionsContext.state
+                    } else if suggestions.contains(.luninsSubscriptionLowBalance) {
+                        if let luninsSubscriptionsContext {
+                            return luninsSubscriptionsContext.state
                             |> map { state in
-                                if state.balance > StarsAmount.zero && !state.subscriptions.isEmpty {
-                                    return .starsSubscriptionLowBalance(
+                                if state.balance > LuninsAmount.zero && !state.subscriptions.isEmpty {
+                                    return .luninsSubscriptionLowBalance(
                                         amount: state.balance,
                                         peers: state.subscriptions.map { $0.peer }
                                     )
@@ -405,7 +405,7 @@ public final class GlobalControlPanelsContext {
                                 }
                             }
                         } else {
-                            starsSubscriptionsContextPromise.set(.single(context.engine.payments.peerStarsSubscriptionsContext(starsContext: nil, missingBalance: true)))
+                            luninsSubscriptionsContextPromise.set(.single(context.engine.payments.peerLuninsSubscriptionsContext(luninsContext: nil, missingBalance: true)))
                             return .single(nil)
                         }
                     } else if suggestions.contains(.setupPhoto), let accountPeer, accountPeer.smallProfileImage == nil {
@@ -654,8 +654,8 @@ public final class GlobalControlPanelsContext {
                 let _ = self.context.engine.notices.dismissServerProvidedSuggestion(suggestion: ServerProvidedSuggestion.gracePremium.id).startStandalone()
             case .setupPhoto:
                 let _ = self.context.engine.notices.dismissServerProvidedSuggestion(suggestion: ServerProvidedSuggestion.setupPhoto.id).startStandalone()
-            case .starsSubscriptionLowBalance:
-                let _ = self.context.engine.notices.dismissServerProvidedSuggestion(suggestion: ServerProvidedSuggestion.starsSubscriptionLowBalance.id).startStandalone()
+            case .luninsSubscriptionLowBalance:
+                let _ = self.context.engine.notices.dismissServerProvidedSuggestion(suggestion: ServerProvidedSuggestion.luninsSubscriptionLowBalance.id).startStandalone()
             case let .link(id, _, _, _):
                 let _ = self.context.engine.notices.dismissServerProvidedSuggestion(suggestion: id).startStandalone()
             default:

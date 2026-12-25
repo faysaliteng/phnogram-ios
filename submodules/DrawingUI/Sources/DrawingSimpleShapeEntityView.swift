@@ -43,8 +43,8 @@ final class DrawingSimpleShapeEntityView: DrawingEntityView {
                 self.shapeLayer.path = CGPath(rect: rect, transform: nil)
             case .ellipse:
                 self.shapeLayer.path = CGPath(ellipseIn: rect, transform: nil)
-            case .star:
-                self.shapeLayer.path = CGPath.star(in: rect, extrusion: size.width * 0.2, points: 5)
+            case .lunin:
+                self.shapeLayer.path = CGPath.lunin(in: rect, extrusion: size.width * 0.2, points: 5)
             }
         }
         
@@ -203,7 +203,7 @@ final class DrawingSimpleShapeEntitySelectionView: DrawingEntitySelectionView {
         guard let entityView = self.entityView as? DrawingSimpleShapeEntityView, let entity = entityView.entity as? DrawingSimpleShapeEntity else {
             return
         }
-        let isAspectLocked = [.star].contains(entity.shapeType)
+        let isAspectLocked = [.lunin].contains(entity.shapeType)
         let location = gestureRecognizer.location(in: self)
         
         switch gestureRecognizer.state {

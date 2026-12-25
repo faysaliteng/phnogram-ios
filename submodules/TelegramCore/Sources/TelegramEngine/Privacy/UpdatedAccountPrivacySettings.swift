@@ -17,7 +17,7 @@ func _internal_updateGlobalPrivacySettings(account: Account) -> Signal<Never, No
             let globalSettings: GlobalPrivacySettings
             switch result {
             case let .globalPrivacySettings(globalPrivacySettingsData):
-                let (flags, nonContactPeersPaidStars, disallowedStarGifts) = (globalPrivacySettingsData.flags, globalPrivacySettingsData.noncontactPeersPaidStars, globalPrivacySettingsData.disallowedGifts)
+                let (flags, nonContactPeersPaidLunins, disallowedLuninGifts) = (globalPrivacySettingsData.flags, globalPrivacySettingsData.noncontactPeersPaidLunins, globalPrivacySettingsData.disallowedGifts)
                 let automaticallyArchiveAndMuteNonContacts = (flags & (1 << 0)) != 0
                 let keepArchivedUnmuted = (flags & (1 << 1)) != 0
                 let keepArchivedFolders = (flags & (1 << 2)) != 0
@@ -26,15 +26,15 @@ func _internal_updateGlobalPrivacySettings(account: Account) -> Signal<Never, No
                 let displayGiftButton = (flags & (1 << 7)) != 0
                 
                 let nonContactChatsPrivacy: GlobalPrivacySettings.NonContactChatsPrivacy
-                if let nonContactPeersPaidStars, nonContactPeersPaidStars > 0 {
-                    nonContactChatsPrivacy = .paidMessages(StarsAmount(value: nonContactPeersPaidStars, nanos: 0))
+                if let nonContactPeersPaidLunins, nonContactPeersPaidLunins > 0 {
+                    nonContactChatsPrivacy = .paidMessages(LuninsAmount(value: nonContactPeersPaidLunins, nanos: 0))
                 } else if nonContactChatsRequirePremium {
                     nonContactChatsPrivacy = .requirePremium
                 } else {
                     nonContactChatsPrivacy = .everybody
                 }
                 
-                let disallowedGifts = PhnogramDisallowedGifts(apiDisallowedGifts: disallowedStarGifts)
+                let disallowedGifts = PhnogramDisallowedGifts(apiDisallowedGifts: disallowedLuninGifts)
                 
                 globalSettings = GlobalPrivacySettings(
                     automaticallyArchiveAndMuteNonContacts: automaticallyArchiveAndMuteNonContacts,
@@ -66,7 +66,7 @@ func _internal_requestAccountPrivacySettings(account: Account) -> Signal<Account
     let voiceMessagesPrivacy = account.network.request(Api.functions.account.getPrivacy(key: .inputPrivacyKeyVoiceMessages))
     let bioPrivacy = account.network.request(Api.functions.account.getPrivacy(key: .inputPrivacyKeyAbout))
     let birthdayPrivacy = account.network.request(Api.functions.account.getPrivacy(key: .inputPrivacyKeyBirthday))
-    let giftsAutoSavePrivacy = account.network.request(Api.functions.account.getPrivacy(key: .inputPrivacyKeyStarGiftsAutoSave))
+    let giftsAutoSavePrivacy = account.network.request(Api.functions.account.getPrivacy(key: .inputPrivacyKeyLuninGiftsAutoSave))
     let noPaidMessagesPrivacy = account.network.request(Api.functions.account.getPrivacy(key: .inputPrivacyKeyNoPaidMessages))
     let savedMusicPrivacy = account.network.request(Api.functions.account.getPrivacy(key: .inputPrivacyKeySavedMusic))
     
@@ -253,7 +253,7 @@ func _internal_requestAccountPrivacySettings(account: Account) -> Signal<Account
         let globalSettings: GlobalPrivacySettings
         switch globalPrivacySettings {
         case let .globalPrivacySettings(globalPrivacySettingsData):
-            let (flags, nonContactPeersPaidStars, disallowedStarGifts) = (globalPrivacySettingsData.flags, globalPrivacySettingsData.noncontactPeersPaidStars, globalPrivacySettingsData.disallowedGifts)
+            let (flags, nonContactPeersPaidLunins, disallowedLuninGifts) = (globalPrivacySettingsData.flags, globalPrivacySettingsData.noncontactPeersPaidLunins, globalPrivacySettingsData.disallowedGifts)
             let automaticallyArchiveAndMuteNonContacts = (flags & (1 << 0)) != 0
             let keepArchivedUnmuted = (flags & (1 << 1)) != 0
             let keepArchivedFolders = (flags & (1 << 2)) != 0
@@ -262,15 +262,15 @@ func _internal_requestAccountPrivacySettings(account: Account) -> Signal<Account
             let displayGiftButton = (flags & (1 << 7)) != 0
             
             let nonContactChatsPrivacy: GlobalPrivacySettings.NonContactChatsPrivacy
-            if let nonContactPeersPaidStars, nonContactPeersPaidStars > 0 {
-                nonContactChatsPrivacy = .paidMessages(StarsAmount(value: nonContactPeersPaidStars, nanos: 0))
+            if let nonContactPeersPaidLunins, nonContactPeersPaidLunins > 0 {
+                nonContactChatsPrivacy = .paidMessages(LuninsAmount(value: nonContactPeersPaidLunins, nanos: 0))
             } else if nonContactChatsRequirePremium {
                 nonContactChatsPrivacy = .requirePremium
             } else {
                 nonContactChatsPrivacy = .everybody
             }
             
-            let disallowedGifts = PhnogramDisallowedGifts(apiDisallowedGifts: disallowedStarGifts)
+            let disallowedGifts = PhnogramDisallowedGifts(apiDisallowedGifts: disallowedLuninGifts)
             
             globalSettings = GlobalPrivacySettings(
                 automaticallyArchiveAndMuteNonContacts: automaticallyArchiveAndMuteNonContacts,
@@ -389,16 +389,16 @@ func _internal_updateGlobalPrivacySettings(account: Account, settings: GlobalPri
         flags |= 1 << 7
     }
     
-    var noncontactPeersPaidStars: Int64?
+    var noncontactPeersPaidLunins: Int64?
     switch settings.nonContactChatsPrivacy {
     case .everybody:
         flags |= 1 << 5
-        noncontactPeersPaidStars = 0
+        noncontactPeersPaidLunins = 0
     case .requirePremium:
         flags |= 1 << 4
-    case let .paidMessages(starsAmount):
+    case let .paidMessages(luninsAmount):
         flags |= 1 << 5
-        noncontactPeersPaidStars = starsAmount.value
+        noncontactPeersPaidLunins = luninsAmount.value
     }
     
     var giftFlags: Int32 = 0
@@ -421,9 +421,9 @@ func _internal_updateGlobalPrivacySettings(account: Account, settings: GlobalPri
     }
     flags |= 1 << 6
     
-    let disallowedStargifts: Api.DisallowedGiftsSettings = .disallowedGiftsSettings(.init(flags: giftFlags))
+    let disallowedLuningifts: Api.DisallowedGiftsSettings = .disallowedGiftsSettings(.init(flags: giftFlags))
     return account.network.request(Api.functions.account.setGlobalPrivacySettings(
-        settings: .globalPrivacySettings(.init(flags: flags, noncontactPeersPaidStars: noncontactPeersPaidStars, disallowedGifts: disallowedStargifts))
+        settings: .globalPrivacySettings(.init(flags: flags, noncontactPeersPaidLunins: noncontactPeersPaidLunins, disallowedGifts: disallowedLuningifts))
     ))
     |> retryRequest
     |> ignoreValues
@@ -507,7 +507,7 @@ public enum UpdateSelectiveAccountPrivacySettingsType {
             case .birthday:
                 return .inputPrivacyKeyBirthday
             case .giftsAutoSave:
-                return .inputPrivacyKeyStarGiftsAutoSave
+                return .inputPrivacyKeyLuninGiftsAutoSave
             case .noPaidMessages:
                 return .inputPrivacyKeyNoPaidMessages
             case .savedMusic:

@@ -92,7 +92,7 @@ final class ContactSelectionControllerNode: ASDisplayNode {
         var excludeSelf = true
         
         let displayTopPeers: ContactListPresentation.TopPeers
-        if case let .starsGifting(birthdays, hasActions, showSelf, selfSubtitle) = mode {
+        if case let .luninsGifting(birthdays, hasActions, showSelf, selfSubtitle) = mode {
             if showSelf {
                 excludeSelf = false
             }
@@ -142,7 +142,7 @@ final class ContactSelectionControllerNode: ASDisplayNode {
         if requirePhoneNumbers {
             filters.append(.excludeWithoutPhoneNumbers)
         }
-        if case .starsGifting = mode {
+        if case .luninsGifting = mode {
             filters.append(.excludeBots)
         }
         self.filters = filters

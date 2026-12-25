@@ -59,7 +59,7 @@ public struct ChatMessageMergeFingerprint: Equatable {
     let forwardAuthorSignature: String?
     let importedForwardDate: Int32?
     let timestamp: Int32
-    let hasPaidStars: Bool
+    let hasPaidLunins: Bool
     let mediaMergeStyle: Int32
     let hasInlineReplyMarkup: Bool
     /// Bubble mode off only (nil with bubbles, so nothing is scanned there): what the message's media makes it, which
@@ -127,7 +127,7 @@ public struct ChatMessageMergeFingerprint: Equatable {
             self.importedForwardDate = nil
         }
 
-        self.hasPaidStars = message.paidStarsAttribute != nil
+        self.hasPaidLunins = message.paidLuninsAttribute != nil
 
         var mediaMergeStyle = ChatMessageMerge.fullyMerged.rawValue
         for media in message.media {
@@ -184,7 +184,7 @@ public func chatMessageMerge(upper: ChatMessageMergeFingerprint,
     }
 
     var isPaid = false
-    if upper.hasPaidStars && lower.hasPaidStars {
+    if upper.hasPaidLunins && lower.hasPaidLunins {
         isPaid = true
     }
 
@@ -294,7 +294,7 @@ public func chatMessageBubblelessMerge(upper: ChatMessageMergeFingerprint,
     guard upper.isEffectivelyIncoming, lower.isEffectivelyIncoming, upper.peerId == lower.peerId else {
         return .none
     }
-    if upper.isEphemeral || lower.isEphemeral || upperIsService || lowerIsService || upper.hasPaidStars || lower.hasPaidStars {
+    if upper.isEphemeral || lower.isEphemeral || upperIsService || lowerIsService || upper.hasPaidLunins || lower.hasPaidLunins {
         return .none
     }
     guard let upperAuthorId = upper.overriddenAuthorId, upperAuthorId == lower.overriddenAuthorId else {

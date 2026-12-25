@@ -250,7 +250,7 @@ func chatMessageDisplaySendMessageOptions(selfController: ChatControllerImpl, no
                     canMakePaidContent: false,
                     currentPrice: nil,
                     hasTimers: false,
-                    sendPaidMessageStars: selfController.presentationInterfaceState.sendPaidMessageStars,
+                    sendPaidMessageLunins: selfController.presentationInterfaceState.sendPaidMessageLunins,
                     isMonoforum: selfController.presentationInterfaceState.renderedPeer?.peer?.isMonoForum ?? false
                 )),
                 hasEntityKeyboard: hasEntityKeyboard,

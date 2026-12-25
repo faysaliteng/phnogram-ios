@@ -20,7 +20,7 @@ public final class DrawingSimpleShapeEntity: DrawingEntity, Codable {
     public enum ShapeType: Codable {
         case rectangle
         case ellipse
-        case star
+        case lunin
     }
     
     public enum DrawType: Codable {

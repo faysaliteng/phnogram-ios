@@ -12,11 +12,11 @@ import BundleIconComponent
 import TelegramStringFormatting
 import TelegramCore
 
-final class StarsBalanceComponent: Component {
+final class LuninsBalanceComponent: Component {
     let theme: PresentationTheme
     let strings: PresentationStrings
     let dateTimeFormat: PresentationDateTimeFormat
-    let count: StarsAmount
+    let count: LuninsAmount
     let currency: CurrencyAmount.Currency
     let rate: Double?
     let actionTitle: String
@@ -35,7 +35,7 @@ final class StarsBalanceComponent: Component {
         theme: PresentationTheme,
         strings: PresentationStrings,
         dateTimeFormat: PresentationDateTimeFormat,
-        count: StarsAmount,
+        count: LuninsAmount,
         currency: CurrencyAmount.Currency,
         rate: Double?,
         actionTitle: String,
@@ -69,7 +69,7 @@ final class StarsBalanceComponent: Component {
         self.additionalAction = additionalAction
     }
     
-    static func ==(lhs: StarsBalanceComponent, rhs: StarsBalanceComponent) -> Bool {
+    static func ==(lhs: LuninsBalanceComponent, rhs: LuninsBalanceComponent) -> Bool {
         if lhs.theme !== rhs.theme {
             return false
         }
@@ -118,7 +118,7 @@ final class StarsBalanceComponent: Component {
         
         private var additionalButton = ComponentView<Empty>()
         
-        private var component: StarsBalanceComponent?
+        private var component: LuninsBalanceComponent?
         private weak var state: EmptyComponentState?
         
         private var timer: Timer?
@@ -135,13 +135,13 @@ final class StarsBalanceComponent: Component {
             fatalError("init(coder:) has not been implemented")
         }
         
-        func update(component: StarsBalanceComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<Empty>, transition: ComponentTransition) -> CGSize {
+        func update(component: LuninsBalanceComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<Empty>, transition: ComponentTransition) -> CGSize {
             if self.component == nil {
                 switch component.currency {
                 case .ton:
                     self.icon.image = UIImage(bundleImageName: "Ads/GramBig")
-                case .stars:
-                    self.icon.image = UIImage(bundleImageName: "Premium/Stars/BalanceStar")
+                case .lunins:
+                    self.icon.image = UIImage(bundleImageName: "Premium/Lunins/BalanceLunin")
                 }
             }
             
@@ -183,8 +183,8 @@ final class StarsBalanceComponent: Component {
             switch component.currency {
             case .ton:
                 formattedLabel = formatTonAmountText(component.count.value, dateTimeFormat: component.dateTimeFormat, maxDecimalPositions: 3)
-            case .stars:
-                formattedLabel = formatStarsAmountText(component.count, dateTimeFormat: component.dateTimeFormat)
+            case .lunins:
+                formattedLabel = formatLuninsAmountText(component.count, dateTimeFormat: component.dateTimeFormat)
             }
             let labelFont: UIFont
             if formattedLabel.contains(component.dateTimeFormat.decimalSeparator) {
@@ -224,7 +224,7 @@ final class StarsBalanceComponent: Component {
             if let rate = component.rate {
                 subtitleText = "~\(formatTonUsdValue(component.count.value, divide: false, rate: rate, dateTimeFormat: component.dateTimeFormat))"
             } else {
-                subtitleText = component.strings.Stars_Intro_YourBalance
+                subtitleText = component.strings.Lunins_Intro_YourBalance
             }
             
             let subtitleSize = self.subtitle.update(

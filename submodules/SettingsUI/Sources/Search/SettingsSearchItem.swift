@@ -59,8 +59,8 @@ extension SettingsSearchableItemIcon {
                 return PresentationResourcesSettings.premium
             case .business:
                 return PresentationResourcesSettings.business
-            case .stars:
-                return PresentationResourcesSettings.stars
+            case .lunins:
+                return PresentationResourcesSettings.lunins
             case .ton:
                 return PresentationResourcesSettings.gramEarnings
             case .stories:

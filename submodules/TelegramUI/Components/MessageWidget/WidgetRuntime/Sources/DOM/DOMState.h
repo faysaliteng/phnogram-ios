@@ -42,7 +42,7 @@ public:
 enum class Name : uint8_t {
     id, class_, slot, name, style, src, href, type, value, checked, selected, disabled, lang, dir, title, hidden,
     html, head, body, template_, script, svg, math, input, option, select, textarea, a, area, link, frameset,
-    placeholder, required, readonly, button, optgroup, fieldset, xmlns, star, touchstart, touchmove, wheel, mousewheel,
+    placeholder, required, readonly, button, optgroup, fieldset, xmlns, lunin, touchstart, touchmove, wheel, mousewheel,
     load, animationend, animationiteration, animationstart, transitionend, webkitAnimationEnd, webkitAnimationIteration,
     webkitAnimationStart, webkitTransitionEnd,
     async, defer, nomodule, language, event, for_, canvas, width, height, img, Count

@@ -659,7 +659,7 @@ private final class ActiveAuctionComponent: Component {
                         context: component.context,
                         theme: component.theme,
                         strings: component.strings,
-                        subject: .starGift(gift: gift, price: ""),
+                        subject: .luninGift(gift: gift, price: ""),
                         mode: .preview
                     )),
                     environment: {},
@@ -722,7 +722,7 @@ private final class ActiveAuctionComponent: Component {
             })
             let attributedString = parseMarkdownIntoAttributedString(subtitleText, attributes: markdownAttributes, textAlignment: .center).mutableCopy() as! NSMutableAttributedString
             if let range = attributedString.string.range(of: "#") {
-                attributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: NSRange(range, in: attributedString.string))
+                attributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: NSRange(range, in: attributedString.string))
                 attributedString.addAttribute(.baselineOffset, value: 2.0, range: NSRange(range, in: attributedString.string))
             }
             

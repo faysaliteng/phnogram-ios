@@ -129,7 +129,7 @@ public extension EmojiPagerContentComponent {
         if case .status = subject {
             orderedItemListCollectionIds.append(Namespaces.OrderedItemList.CloudFeaturedStatusEmoji)
             orderedItemListCollectionIds.append(Namespaces.OrderedItemList.CloudRecentStatusEmoji)
-            orderedItemListCollectionIds.append(Namespaces.OrderedItemList.CloudUniqueStarGifts)
+            orderedItemListCollectionIds.append(Namespaces.OrderedItemList.CloudUniqueLuninGifts)
             
             iconStatusEmoji = context.engine.stickers.loadedStickerPack(reference: .iconStatusEmoji, forceActualized: false)
             |> map { result -> [PhnogramMediaFile] in
@@ -351,7 +351,7 @@ public extension EmojiPagerContentComponent {
             var defaultTagReactions: OrderedItemListView?
             var uniqueGifts: OrderedItemListView?
             for orderedView in view.orderedItemListsViews {
-                if orderedView.collectionId == Namespaces.OrderedItemList.CloudUniqueStarGifts {
+                if orderedView.collectionId == Namespaces.OrderedItemList.CloudUniqueLuninGifts {
                     uniqueGifts = orderedView
                 } else if orderedView.collectionId == Namespaces.OrderedItemList.LocalRecentEmoji {
                     recentEmoji = orderedView
@@ -460,7 +460,7 @@ public extension EmojiPagerContentComponent {
             } else if case .status = subject {
                 let resultItem = EmojiPagerContentComponent.Item(
                     animationData: nil,
-                    content: .icon(.premiumStar),
+                    content: .icon(.premiumLunin),
                     itemFile: nil,
                     subgroupId: nil,
                     icon: .none,
@@ -612,17 +612,17 @@ public extension EmojiPagerContentComponent {
                     }
                     
                     for item in uniqueGifts.items {
-                        guard let item = item.contents.get(RecentStarGiftItem.self) else {
+                        guard let item = item.contents.get(RecentLuninGiftItem.self) else {
                             continue
                         }
-                        guard let animationData = EntityKeyboardAnimationData(gift: item.starGift) else {
+                        guard let animationData = EntityKeyboardAnimationData(gift: item.luninGift) else {
                             continue
                         }
                         let resultItem = EmojiPagerContentComponent.Item(
                             animationData: animationData,
                             content: .animation(animationData),
                             itemFile: nil,
-                            itemGift: item.starGift,
+                            itemGift: item.luninGift,
                             subgroupId: nil,
                             icon: .none,
                             tintMode: .none
@@ -802,9 +802,9 @@ public extension EmojiPagerContentComponent {
                                 }
                             case let .custom(file):
                                 topReactionItems.append(EmojiComponentReactionItem(reaction: .custom(file.fileId.id), file: file))
-                            case .stars:
-                                if let reaction = availableReactions?.reactions.first(where: { $0.value == .stars }) {
-                                    topReactionItems.append(EmojiComponentReactionItem(reaction: .stars, file: reaction.selectAnimation))
+                            case .lunins:
+                                if let reaction = availableReactions?.reactions.first(where: { $0.value == .lunins }) {
+                                    topReactionItems.append(EmojiComponentReactionItem(reaction: .lunins, file: reaction.selectAnimation))
                                 }
                             }
                         }
@@ -975,12 +975,12 @@ public extension EmojiPagerContentComponent {
                                 } else {
                                     icon = .none
                                 }
-                            case .stars:
-                                if existingIds.contains(.stars) {
+                            case .lunins:
+                                if existingIds.contains(.lunins) {
                                     continue
                                 }
-                                existingIds.insert(.stars)
-                                if let availableReactions = availableReactions, let availableReaction = availableReactions.reactions.first(where: { $0.value == .stars }) {
+                                existingIds.insert(.lunins)
+                                if let availableReactions = availableReactions, let availableReaction = availableReactions.reactions.first(where: { $0.value == .lunins }) {
                                     if let centerAnimation = availableReaction.centerAnimation {
                                         animationFile = centerAnimation
                                     } else {
@@ -1043,9 +1043,9 @@ public extension EmojiPagerContentComponent {
                                 }
                             case let .custom(file):
                                 topReactionItems.append(EmojiComponentReactionItem(reaction: .custom(file.fileId.id), file: file))
-                            case .stars:
-                                if let reaction = availableReactions?.reactions.first(where: { $0.value == .stars }) {
-                                    topReactionItems.append(EmojiComponentReactionItem(reaction: .stars, file: reaction.selectAnimation))
+                            case .lunins:
+                                if let reaction = availableReactions?.reactions.first(where: { $0.value == .lunins }) {
+                                    topReactionItems.append(EmojiComponentReactionItem(reaction: .lunins, file: reaction.selectAnimation))
                                 } else {
                                     continue
                                 }

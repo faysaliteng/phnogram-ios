@@ -46,20 +46,20 @@ public func presentGiveawayInfoController(
         }
         
         var months: Int32 = 0
-        var stars: Int64 = 0
+        var lunins: Int64 = 0
         if let giveaway {
             switch giveaway.prize {
             case let .premium(monthsValue):
                 months = monthsValue
-            case let .stars(amount):
-                stars = amount
+            case let .lunins(amount):
+                lunins = amount
             }
         } else if let giveawayResults {
             switch giveawayResults.prize {
             case let .premium(monthsValue):
                 months = monthsValue
-            case let .stars(amount):
-                stars = amount
+            case let .lunins(amount):
+                lunins = amount
             }
         }
         
@@ -150,19 +150,19 @@ public func presentGiveawayInfoController(
             title = presentationData.strings.Chat_Giveaway_Info_Title
             
             let intro: String
-            if stars > 0 {
-                let starsString = presentationData.strings.Chat_Giveaway_Info_Stars_Stars(Int32(clamping: stars))
+            if lunins > 0 {
+                let luninsString = presentationData.strings.Chat_Giveaway_Info_Lunins_Lunins(Int32(clamping: lunins))
                 if case .almostOver = status {
                     if isGroup {
-                        intro = presentationData.strings.Chat_Giveaway_Info_Stars_Group_EndedIntro(peerName, starsString).string
+                        intro = presentationData.strings.Chat_Giveaway_Info_Lunins_Group_EndedIntro(peerName, luninsString).string
                     } else {
-                        intro = presentationData.strings.Chat_Giveaway_Info_Stars_EndedIntro(peerName, starsString).string
+                        intro = presentationData.strings.Chat_Giveaway_Info_Lunins_EndedIntro(peerName, luninsString).string
                     }
                 } else {
                     if isGroup {
-                        intro = presentationData.strings.Chat_Giveaway_Info_Stars_Group_OngoingIntro(peerName, starsString).string
+                        intro = presentationData.strings.Chat_Giveaway_Info_Lunins_Group_OngoingIntro(peerName, luninsString).string
                     } else {
-                        intro = presentationData.strings.Chat_Giveaway_Info_Stars_OngoingIntro(peerName, starsString).string
+                        intro = presentationData.strings.Chat_Giveaway_Info_Lunins_OngoingIntro(peerName, luninsString).string
                     }
                 }
             } else {
@@ -276,12 +276,12 @@ public func presentGiveawayInfoController(
             title = presentationData.strings.Chat_Giveaway_Info_EndedTitle
             
             let intro: String
-            if stars > 0 {
-                let starsString = presentationData.strings.Chat_Giveaway_Info_Stars_Stars(Int32(clamping: stars))
+            if lunins > 0 {
+                let luninsString = presentationData.strings.Chat_Giveaway_Info_Lunins_Lunins(Int32(clamping: lunins))
                 if isGroup {
-                    intro = presentationData.strings.Chat_Giveaway_Info_Stars_Group_EndedIntro(peerName, starsString).string
+                    intro = presentationData.strings.Chat_Giveaway_Info_Lunins_Group_EndedIntro(peerName, luninsString).string
                 } else {
-                    intro = presentationData.strings.Chat_Giveaway_Info_Stars_EndedIntro(peerName, starsString).string
+                    intro = presentationData.strings.Chat_Giveaway_Info_Lunins_EndedIntro(peerName, luninsString).string
                 }
             } else {
                 let subscriptionsString = presentationData.strings.Chat_Giveaway_Info_Subscriptions(quantity)
@@ -329,8 +329,8 @@ public func presentGiveawayInfoController(
                     }),
                     .init(title: presentationData.strings.Common_Cancel)
                 ]
-            case let .wonStars(stars):
-                let _ = stars
+            case let .wonLunins(lunins):
+                let _ = lunins
                 result = "**\(presentationData.strings.Chat_Giveaway_Info_Won("").string)**\n\n"
                 actions = [
                     .init(title: presentationData.strings.Chat_Giveaway_Info_ViewPrize, type: .default, action: {

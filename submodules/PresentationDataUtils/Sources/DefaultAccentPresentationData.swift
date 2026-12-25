@@ -23,7 +23,7 @@ private func themeWithDefaultAccent(_ theme: PresentationTheme) -> PresentationT
         wallpaper: theme.chat.defaultWallpaper
     )
     updatedTheme.forceSync = theme.forceSync
-    updatedTheme.starGift = theme.starGift
+    updatedTheme.luninGift = theme.luninGift
     return updatedTheme
 }
 

@@ -382,7 +382,7 @@ class ActionItemComponent: Component {
             guard let baseImage = UIImage(bundleImageName: name) else {
                 return nil
             }
-            guard showsPremiumBadge, let starMaskImage = UIImage(bundleImageName: "RichText/PremiumStarMask") else {
+            guard showsPremiumBadge, let luninMaskImage = UIImage(bundleImageName: "RichText/PremiumLuninMask") else {
                 return baseImage.withRenderingMode(.alwaysTemplate)
             }
 
@@ -396,8 +396,8 @@ class ActionItemComponent: Component {
 
             let badgeOffset = CGPoint(x: 1.0 + UIScreenPixel, y: -5.0)
             let maskOffset = CGPoint(x: badgeOffset.x + 2.0 - UIScreenPixel, y: badgeOffset.y + 2.0 - UIScreenPixel)
-            let maskFrame = CGRect(origin: CGPoint(x: imagePadding + baseImageSize.width - starMaskImage.size.width + maskOffset.x, y: imagePadding + baseImageSize.height - starMaskImage.size.height + maskOffset.y), size: starMaskImage.size)
-            starMaskImage.draw(in: maskFrame, blendMode: .destinationOut, alpha: 1.0)
+            let maskFrame = CGRect(origin: CGPoint(x: imagePadding + baseImageSize.width - luninMaskImage.size.width + maskOffset.x, y: imagePadding + baseImageSize.height - luninMaskImage.size.height + maskOffset.y), size: luninMaskImage.size)
+            luninMaskImage.draw(in: maskFrame, blendMode: .destinationOut, alpha: 1.0)
 
             let resultImage = UIGraphicsGetImageFromCurrentImageContext()
             UIGraphicsEndImageContext()
@@ -441,7 +441,7 @@ class ActionItemComponent: Component {
                 let badgeSize = self.badge.update(
                     transition: transition,
                     component: AnyComponent(BundleIconComponent(
-                        name: "RichText/PremiumStar",
+                        name: "RichText/PremiumLunin",
                         tintColor: nil
                     )),
                     environment: {},

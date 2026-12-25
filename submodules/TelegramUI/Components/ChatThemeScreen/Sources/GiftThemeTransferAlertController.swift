@@ -13,7 +13,7 @@ import AvatarComponent
 
 public func giftThemeTransferAlertController(
     context: AccountContext,
-    gift: StarGift.UniqueGift,
+    gift: LuninGift.UniqueGift,
     previousPeer: EnginePeer,
     commit: @escaping () -> Void
 ) -> ViewController {

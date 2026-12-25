@@ -148,7 +148,7 @@ public final class ChatTextInputActionButtonsNode: ASDisplayNode, ChatSendMessag
     public let sendButtonBackgroundView: UIImageView
     // Bubble mode off: the send button is a blue glass circle, in a glass container of its own (the panel's would fuse
     // it into the input field's glass, smearing the blue over the field's gray). Made lazily; the flat
-    // `sendButtonBackgroundView` stays for the paid (stars) button.
+    // `sendButtonBackgroundView` stays for the paid (lunin) button.
     private var sendButtonGlassContainer: GlassBackgroundContainerView?
     private var sendButtonGlassView: GlassBackgroundView?
     private var sendButtonGlassIsVisible = false
@@ -162,7 +162,7 @@ public final class ChatTextInputActionButtonsNode: ASDisplayNode, ChatSendMessag
     }
     private var sendButtonGlassIconCache: (source: UIImage, image: UIImage)?
     private var sendButtonBackgroundImageDiameter: CGFloat?
-    private var sendButtonBackgroundEffectLayer: StarsParticleEffectLayer?
+    private var sendButtonBackgroundEffectLayer: LuninsParticleEffectLayer?
     public let sendButton: HighlightTrackingButtonNode
     public var sendButtonRadialStatusNode: ChatSendButtonRadialStatusNode?
     public var sendButtonHasApplyIcon = false
@@ -381,33 +381,33 @@ public final class ChatTextInputActionButtonsNode: ASDisplayNode, ChatSendMessag
             defaultGlassTintColor = .init(kind: .panel)
         }
         
-        var starsAmount: Int64?
-        if let sendPaidMessageStars = interfaceState.sendPaidMessageStars, interfaceState.interfaceState.editMessage == nil {
+        var luninsAmount: Int64?
+        if let sendPaidMessageLunins = interfaceState.sendPaidMessageLunins, interfaceState.interfaceState.editMessage == nil {
             var amount: Int64
             if let forwardedCount = interfaceState.interfaceState.forwardMessageIds?.count, forwardedCount > 0 {
-                amount = sendPaidMessageStars.value * Int64(forwardedCount)
+                amount = sendPaidMessageLunins.value * Int64(forwardedCount)
                 if !interfaceState.interfaceState.effectiveInputState.isEmpty {
-                    amount += sendPaidMessageStars.value
+                    amount += sendPaidMessageLunins.value
                 }
             } else {
                 if interfaceState.interfaceState.effectiveInputState.inputText.length > 4096 {
                     let messageCount = Int32(ceil(CGFloat(interfaceState.interfaceState.effectiveInputState.inputText.length) / 4096.0))
-                    amount = sendPaidMessageStars.value * Int64(messageCount)
+                    amount = sendPaidMessageLunins.value * Int64(messageCount)
                 } else {
-                    amount = sendPaidMessageStars.value
+                    amount = sendPaidMessageLunins.value
                 }
             }
-            starsAmount = amount
+            luninsAmount = amount
         }
         
-        if let amount = starsAmount {
+        if let amount = luninsAmount {
             self.sendButton.imageNode.alpha = 0.0
             self.textNode.isHidden = false
             let text = "\(amount)"
             let font = Font.with(size: 17.0, design: .round, weight: .semibold, traits: .monospacedNumbers)
-            let badgeString = NSMutableAttributedString(string: "⭐️ ", font: font, textColor: interfaceState.theme.chat.inputPanel.actionControlForegroundColor)
-            if let range = badgeString.string.range(of: "⭐️") {
-                badgeString.addAttribute(.attachment, value: PresentationResourcesChat.chatPlaceholderStarIcon(interfaceState.theme)!, range: NSRange(range, in: badgeString.string))
+            let badgeString = NSMutableAttributedString(string: "🌙 ", font: font, textColor: interfaceState.theme.chat.inputPanel.actionControlForegroundColor)
+            if let range = badgeString.string.range(of: "🌙") {
+                badgeString.addAttribute(.attachment, value: PresentationResourcesChat.chatPlaceholderLuninIcon(interfaceState.theme)!, range: NSRange(range, in: badgeString.string))
                 badgeString.addAttribute(.baselineOffset, value: 1.0, range: NSRange(range, in: badgeString.string))
             }
             var segments: [AnimatedCountLabelNode.Segment] = []
@@ -603,7 +603,7 @@ public final class ChatTextInputActionButtonsNode: ASDisplayNode, ChatSendMessag
             transition.updateAlpha(layer: self.sendButtonBackgroundView.layer, alpha: 1.0)
         }
         
-        if starsAmount == nil {
+        if luninsAmount == nil {
             if self.isSendDisabled {
                 transition.updateAlpha(layer: self.sendButton.imageNode.layer, alpha: 0.4)
             } else {
@@ -612,13 +612,13 @@ public final class ChatTextInputActionButtonsNode: ASDisplayNode, ChatSendMessag
         }
         
         if let _ = self.customSendColor {
-            let sendButtonBackgroundEffectLayer: StarsParticleEffectLayer
+            let sendButtonBackgroundEffectLayer: LuninsParticleEffectLayer
             var sendButtonBackgroundEffectLayerTransition = transition
             if let current = self.sendButtonBackgroundEffectLayer {
                 sendButtonBackgroundEffectLayer = current
             } else {
                 sendButtonBackgroundEffectLayerTransition = .immediate
-                sendButtonBackgroundEffectLayer = StarsParticleEffectLayer()
+                sendButtonBackgroundEffectLayer = LuninsParticleEffectLayer()
                 self.sendButtonBackgroundEffectLayer = sendButtonBackgroundEffectLayer
                 self.sendButtonBackgroundView.layer.addSublayer(sendButtonBackgroundEffectLayer)
                 if transition.isAnimated {

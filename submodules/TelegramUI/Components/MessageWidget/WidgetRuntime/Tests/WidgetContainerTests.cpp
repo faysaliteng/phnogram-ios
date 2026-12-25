@@ -128,7 +128,7 @@ WR_TEST(testLoadsAreRefused) {
         "blob:http://x/y",
         "javascript:alert(1)",
         "icon:send",
-        "sf:star",
+        "sf:lunin",
         "data:text/html,<b>",
         "data:image/png",
     };

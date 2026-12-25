@@ -1586,22 +1586,22 @@ public final class AccountViewTracker {
                                             let peerId = slice[i].0
                                             let value = result[i]
                                             transaction.updatePeerCachedData(peerIds: Set([peerId]), update: { _, cachedData in
-                                                var cachedData = cachedData as? CachedUserData ?? CachedUserData(about: nil, botInfo: nil, editableBotInfo: nil, peerStatusSettings: nil, pinnedMessageId: nil, isBlocked: false, commonGroupCount: 0, voiceCallsAvailable: true, videoCallsAvailable: true, callsPrivate: true, canPinMessages: true, hasScheduledMessages: true, autoremoveTimeout: .unknown, chatTheme: nil, photo: .unknown, personalPhoto: .unknown, fallbackPhoto: .unknown, voiceMessagesAvailable: true, wallpaper: nil, flags: [], businessHours: nil, businessLocation: nil, greetingMessage: nil, awayMessage: nil, connectedBot: nil, businessIntro: .unknown, birthday: nil, personalChannel: .unknown, botPreview: nil, starGiftsCount: nil, starRefProgram: nil, verification: nil, sendPaidMessageStars: nil, disallowedGifts: [], botGroupAdminRights: nil, botChannelAdminRights: nil, starRating: nil, pendingStarRating: nil, mainProfileTab: nil, savedMusic: nil, note: nil, myCopyProtectionEnableDate: nil, botManagerId: nil)
+                                                var cachedData = cachedData as? CachedUserData ?? CachedUserData(about: nil, botInfo: nil, editableBotInfo: nil, peerStatusSettings: nil, pinnedMessageId: nil, isBlocked: false, commonGroupCount: 0, voiceCallsAvailable: true, videoCallsAvailable: true, callsPrivate: true, canPinMessages: true, hasScheduledMessages: true, autoremoveTimeout: .unknown, chatTheme: nil, photo: .unknown, personalPhoto: .unknown, fallbackPhoto: .unknown, voiceMessagesAvailable: true, wallpaper: nil, flags: [], businessHours: nil, businessLocation: nil, greetingMessage: nil, awayMessage: nil, connectedBot: nil, businessIntro: .unknown, birthday: nil, personalChannel: .unknown, botPreview: nil, luninGiftsCount: nil, luninRefProgram: nil, verification: nil, sendPaidMessageLunins: nil, disallowedGifts: [], botGroupAdminRights: nil, botChannelAdminRights: nil, luninRating: nil, pendingLuninRating: nil, mainProfileTab: nil, savedMusic: nil, note: nil, myCopyProtectionEnableDate: nil, botManagerId: nil)
                                                 var flags = cachedData.flags
-                                                var sendPaidMessageStars = cachedData.sendPaidMessageStars
+                                                var sendPaidMessageLunins = cachedData.sendPaidMessageLunins
                                                 switch value {
                                                 case .requirementToContactEmpty:
                                                     flags.remove(.premiumRequired)
-                                                    sendPaidMessageStars = nil
+                                                    sendPaidMessageLunins = nil
                                                 case .requirementToContactPremium:
                                                     flags.insert(.premiumRequired)
-                                                    sendPaidMessageStars = nil
+                                                    sendPaidMessageLunins = nil
                                                 case let .requirementToContactPaidMessages(requirementToContactPaidMessagesData):
-                                                    let starsAmount = requirementToContactPaidMessagesData.starsAmount
+                                                    let luninsAmount = requirementToContactPaidMessagesData.luninsAmount
                                                     flags.remove(.premiumRequired)
-                                                    sendPaidMessageStars = StarsAmount(value: starsAmount, nanos: 0)
+                                                    sendPaidMessageLunins = LuninsAmount(value: luninsAmount, nanos: 0)
                                                 }
-                                                cachedData = cachedData.withUpdatedFlags(flags).withUpdatedSendPaidMessageStars(sendPaidMessageStars)
+                                                cachedData = cachedData.withUpdatedFlags(flags).withUpdatedSendPaidMessageLunins(sendPaidMessageLunins)
                                                 return cachedData
                                             })
                                         }

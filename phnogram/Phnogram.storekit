@@ -8,13 +8,13 @@
       "internalID": "504E0001",
       "localizations": [
         {
-          "description": "Stars for gifts and mini apps",
-          "displayName": "100 Stars",
+          "description": "Lunin for gifts and mini apps",
+          "displayName": "100 Lunin",
           "locale": "en_US"
         }
       ],
-      "productID": "phnogram.stars.100",
-      "referenceName": "100 Stars",
+      "productID": "phnogram.lunins.100",
+      "referenceName": "100 Lunin",
       "type": "Consumable"
     },
     {
@@ -23,13 +23,13 @@
       "internalID": "504E0002",
       "localizations": [
         {
-          "description": "Stars for gifts and mini apps",
-          "displayName": "500 Stars",
+          "description": "Lunin for gifts and mini apps",
+          "displayName": "500 Lunin",
           "locale": "en_US"
         }
       ],
-      "productID": "phnogram.stars.500",
-      "referenceName": "500 Stars",
+      "productID": "phnogram.lunins.500",
+      "referenceName": "500 Lunin",
       "type": "Consumable"
     },
     {
@@ -38,13 +38,13 @@
       "internalID": "504E0003",
       "localizations": [
         {
-          "description": "Stars for gifts and mini apps",
-          "displayName": "1000 Stars",
+          "description": "Lunin for gifts and mini apps",
+          "displayName": "1000 Lunin",
           "locale": "en_US"
         }
       ],
-      "productID": "phnogram.stars.1000",
-      "referenceName": "1000 Stars",
+      "productID": "phnogram.lunins.1000",
+      "referenceName": "1000 Lunin",
       "type": "Consumable"
     },
     {

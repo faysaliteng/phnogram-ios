@@ -47,9 +47,9 @@ final class ChatMessageBubblelessMergeTests: XCTestCase {
         XCTAssertEqual(self.merge(justInTime, first), .semanticallyMerged)
     }
 
-    func testPaidStarsAndServiceBreakARun() {
+    func testPaidLuninsAndServiceBreakARun() {
         let first = makeMessage(stableId: 1, peer: self.group, author: self.userA, timestamp: 1000, media: [makeRoundVideoFile()])
-        let paid = makeMessage(stableId: 2, peer: self.group, author: self.userA, timestamp: 1010, attributes: [PaidStarsMessageAttribute(stars: StarsAmount(value: 5, nanos: 0), postponeSending: false)], media: [makeRoundVideoFile()])
+        let paid = makeMessage(stableId: 2, peer: self.group, author: self.userA, timestamp: 1010, attributes: [PaidLuninsMessageAttribute(lunins: LuninsAmount(value: 5, nanos: 0), postponeSending: false)], media: [makeRoundVideoFile()])
         let service = makeMessage(stableId: 3, peer: self.group, author: self.userA, timestamp: 1020, media: [PhnogramMediaAction(action: .groupCreated(title: "G"))])
         XCTAssertEqual(self.merge(paid, first), .none)
         XCTAssertEqual(self.merge(service, first), .none)

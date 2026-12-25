@@ -283,7 +283,7 @@ private final class WalletCardMetalLayer: MetalEngineSubjectLayer, MetalEngineSu
 
     var internalData: MetalEngineSubjectInternalData?
 
-    private var starsTexture: MTLTexture?
+    private var luninsTexture: MTLTexture?
     private var noiseTexture: MTLTexture?
     private var qrTexture: MTLTexture?
     private var vertexUniforms = VertexUniforms()
@@ -309,8 +309,8 @@ private final class WalletCardMetalLayer: MetalEngineSubjectLayer, MetalEngineSu
             .SRGB: false,
             .origin: MTKTextureLoader.Origin.topLeft,
         ]
-        if let starsImage = WalletCardTextures.starsImage().cgImage {
-            self.starsTexture = try? textureLoader.newTexture(cgImage: starsImage, options: textureOptions)
+        if let luninsImage = WalletCardTextures.luninsImage().cgImage {
+            self.luninsTexture = try? textureLoader.newTexture(cgImage: luninsImage, options: textureOptions)
         }
         if let noiseImage = WalletCardTextures.noiseImage().cgImage {
             self.noiseTexture = try? textureLoader.newTexture(cgImage: noiseImage, options: textureOptions)
@@ -329,7 +329,7 @@ private final class WalletCardMetalLayer: MetalEngineSubjectLayer, MetalEngineSu
         super.init(layer: layer)
 
         if let layer = layer as? WalletCardMetalLayer {
-            self.starsTexture = layer.starsTexture
+            self.luninsTexture = layer.luninsTexture
             self.noiseTexture = layer.noiseTexture
             self.qrTexture = layer.qrTexture
             self.vertexUniforms = layer.vertexUniforms
@@ -400,7 +400,7 @@ private final class WalletCardMetalLayer: MetalEngineSubjectLayer, MetalEngineSu
     func update(context: MetalEngineSubjectContext) {
         guard
             !self.bounds.isEmpty,
-            let starsTexture = self.starsTexture,
+            let luninsTexture = self.luninsTexture,
             let noiseTexture = self.noiseTexture
         else {
             return
@@ -545,7 +545,7 @@ private final class WalletCardMetalLayer: MetalEngineSubjectLayer, MetalEngineSu
                 hull.withUnsafeBytes { bytes in
                     encoder.setFragmentBytes(bytes.baseAddress!, length: bytes.count, index: 2)
                 }
-                encoder.setFragmentTexture(starsTexture, index: 0)
+                encoder.setFragmentTexture(luninsTexture, index: 0)
                 encoder.setFragmentTexture(noiseTexture, index: 1)
                 encoder.setFragmentTexture(qrTexture, index: 2)
                 encoder.setFragmentTexture(chipFrame?.texture ?? qrTexture, index: 3)

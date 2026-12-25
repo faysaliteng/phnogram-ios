@@ -215,7 +215,7 @@ final class LiveStreamSettingsScreenComponent: Component {
                     allowComments: component.stateContext.allowComments,
                     isForwardingDisabled: component.stateContext.isForwardingDisabled,
                     pin: component.stateContext.pin,
-                    paidMessageStars: component.stateContext.paidMessageStars,
+                    paidMessageLunins: component.stateContext.paidMessageLunins,
                     startRtmpStream: rtmp
                 )
             )
@@ -540,7 +540,7 @@ final class LiveStreamSettingsScreenComponent: Component {
                                             screenState.allowComments,
                                             screenState.isForwardingDisabled,
                                             screenState.pin,
-                                            screenState.paidMessageStars
+                                            screenState.paidMessageLunins
                                         )
                                         controller.dismissAllTooltips()
                                         controller.dismiss()
@@ -550,7 +550,7 @@ final class LiveStreamSettingsScreenComponent: Component {
                                             screenState.allowComments,
                                             screenState.isForwardingDisabled,
                                             screenState.pin,
-                                            screenState.paidMessageStars
+                                            screenState.paidMessageLunins
                                         )
                                         controller.dismissAllTooltips()
                                         controller.dismiss()
@@ -580,7 +580,7 @@ final class LiveStreamSettingsScreenComponent: Component {
                                     screenState.allowComments,
                                     screenState.isForwardingDisabled,
                                     screenState.pin,
-                                    screenState.paidMessageStars
+                                    screenState.paidMessageLunins
                                 )
                                 controller.dismissAllTooltips()
                                 controller.dismiss()
@@ -628,7 +628,7 @@ final class LiveStreamSettingsScreenComponent: Component {
                             screenState.allowComments,
                             screenState.isForwardingDisabled,
                             screenState.pin,
-                            screenState.paidMessageStars
+                            screenState.paidMessageLunins
                         )
                         controller.dismissAllTooltips()
                         controller.dismiss()
@@ -785,16 +785,16 @@ final class LiveStreamSettingsScreenComponent: Component {
                 ListItemSliderSelectorComponent(
                     theme: theme,
                     content: .continuous(ListItemSliderSelectorComponent.Continuous(
-                        value: Double(screenState.paidMessageStars) / Double(screenState.maxPaidMessageStars),
+                        value: Double(screenState.paidMessageLunins) / Double(screenState.maxPaidMessageLunins),
                         minValue: 0,
                         lowerBoundTitle: "0",
-                        upperBoundTitle: "\(presentationStringsFormattedNumber(Int32(clamping: screenState.maxPaidMessageStars), environment.dateTimeFormat.groupingSeparator))",
-                        title: screenState.paidMessageStars == 0 ? strings.LiveStreamSettings_PricePerComment_Free : strings.LiveStreamSettings_PricePerComment_Stars(Int32(clamping: screenState.paidMessageStars)),
+                        upperBoundTitle: "\(presentationStringsFormattedNumber(Int32(clamping: screenState.maxPaidMessageLunins), environment.dateTimeFormat.groupingSeparator))",
+                        title: screenState.paidMessageLunins == 0 ? strings.LiveStreamSettings_PricePerComment_Free : strings.LiveStreamSettings_PricePerComment_Lunins(Int32(clamping: screenState.paidMessageLunins)),
                         valueUpdated: { [weak self] value in
                             guard let self, let component = self.component else {
                                 return
                             }
-                            component.stateContext.paidMessageStars = Int64(Double(screenState.maxPaidMessageStars) * value)
+                            component.stateContext.paidMessageLunins = Int64(Double(screenState.maxPaidMessageLunins) * value)
                             self.state?.updated(transition: .immediate)
                         }
                     )),
@@ -1049,8 +1049,8 @@ final class LiveStreamSettingsScreenComponent: Component {
 
 public class LiveStreamSettingsScreen: ViewControllerComponentContainer {
     public enum Mode {
-        case create(sendAsPeerId: EnginePeer.Id?, isCustomTarget: Bool, privacy: EngineStoryPrivacy, allowComments: Bool, isForwardingDisabled: Bool, pin: Bool, paidMessageStars: Int64)
-        case edit(call: PresentationGroupCall, displayExternalStream: Bool, allowComments: Bool, paidMessageStars: Int64)
+        case create(sendAsPeerId: EnginePeer.Id?, isCustomTarget: Bool, privacy: EngineStoryPrivacy, allowComments: Bool, isForwardingDisabled: Bool, pin: Bool, paidMessageLunins: Int64)
+        case edit(call: PresentationGroupCall, displayExternalStream: Bool, allowComments: Bool, paidMessageLunins: Int64)
     }
     
     public struct Result {
@@ -1059,7 +1059,7 @@ public class LiveStreamSettingsScreen: ViewControllerComponentContainer {
         public var allowComments: Bool
         public var isForwardingDisabled: Bool
         public var pin: Bool
-        public var paidMessageStars: Int64
+        public var paidMessageLunins: Int64
         public var startRtmpStream: Bool
     }
     
@@ -1116,14 +1116,14 @@ public class LiveStreamSettingsScreen: ViewControllerComponentContainer {
         var call: PresentationGroupCall?
         var isEdit: Bool
         var callIsStream: Bool
-        var maxPaidMessageStars: Int64
+        var maxPaidMessageLunins: Int64
         var sendAsPeerId: EnginePeer.Id?
         var isCustomTarget: Bool
         var privacy: EngineStoryPrivacy
         var allowComments: Bool
         var isForwardingDisabled: Bool
         var pin: Bool
-        var paidMessageStars: Int64
+        var paidMessageLunins: Int64
         var sendAsPeers: [EnginePeer]
         var peersMap: [EnginePeer.Id: EnginePeer]
         var savedSelectedPeers: [Stories.Item.Privacy.Base: [EnginePeer.Id]]
@@ -1135,14 +1135,14 @@ public class LiveStreamSettingsScreen: ViewControllerComponentContainer {
             call: PresentationGroupCall?,
             isEdit: Bool,
             callIsStream: Bool,
-            maxPaidMessageStars: Int64,
+            maxPaidMessageLunins: Int64,
             sendAsPeerId: EnginePeer.Id?,
             isCustomTarget: Bool,
             privacy: EngineStoryPrivacy,
             allowComments: Bool,
             isForwardingDisabled: Bool,
             pin: Bool,
-            paidMessageStars: Int64,
+            paidMessageLunins: Int64,
             sendAsPeers: [EnginePeer],
             peersMap: [EnginePeer.Id: EnginePeer],
             savedSelectedPeers: [Stories.Item.Privacy.Base: [EnginePeer.Id]],
@@ -1153,14 +1153,14 @@ public class LiveStreamSettingsScreen: ViewControllerComponentContainer {
             self.call = call
             self.isEdit = isEdit
             self.callIsStream = callIsStream
-            self.maxPaidMessageStars = maxPaidMessageStars
+            self.maxPaidMessageLunins = maxPaidMessageLunins
             self.sendAsPeerId = sendAsPeerId
             self.isCustomTarget = isCustomTarget
             self.privacy = privacy
             self.allowComments = allowComments
             self.isForwardingDisabled = isForwardingDisabled
             self.pin = pin
-            self.paidMessageStars = paidMessageStars
+            self.paidMessageLunins = paidMessageLunins
             self.sendAsPeers = sendAsPeers
             self.peersMap = peersMap
             self.savedSelectedPeers = savedSelectedPeers
@@ -1226,12 +1226,12 @@ public class LiveStreamSettingsScreen: ViewControllerComponentContainer {
                 self.stateValue?.pin = value
             }
         }
-        var paidMessageStars: Int64 {
+        var paidMessageLunins: Int64 {
             get {
-                return self.stateValue?.paidMessageStars ?? 0
+                return self.stateValue?.paidMessageLunins ?? 0
             }
             set(value) {
-                self.stateValue?.paidMessageStars = value
+                self.stateValue?.paidMessageLunins = value
             }
         }
         
@@ -1372,14 +1372,14 @@ public class LiveStreamSettingsScreen: ViewControllerComponentContainer {
                 
                 let call: PresentationGroupCall?
                 let isEdit: Bool
-                let maxPaidMessageStars: Int64 = 10000
+                let maxPaidMessageLunins: Int64 = 10000
                 let sendAsPeerId: EnginePeer.Id?
                 let isCustomTarget: Bool
                 let privacy: EngineStoryPrivacy
                 let allowComments: Bool
                 let isForwardingDisabled: Bool
                 let pin: Bool
-                let paidMessageStars: Int64
+                let paidMessageLunins: Int64
                 var callIsStream = false
                 
                 if let current = self.stateValue {
@@ -1391,10 +1391,10 @@ public class LiveStreamSettingsScreen: ViewControllerComponentContainer {
                     allowComments = current.allowComments
                     isForwardingDisabled = current.isForwardingDisabled
                     pin = current.pin
-                    paidMessageStars = current.paidMessageStars
+                    paidMessageLunins = current.paidMessageLunins
                 } else {
                     switch mode {
-                    case let .create(sendAsPeerIdValue, isCustomTargetValue, privacyValue, allowCommentsValue, isForwardingDisabledValue, pinValue, paidMessageStarsValue):
+                    case let .create(sendAsPeerIdValue, isCustomTargetValue, privacyValue, allowCommentsValue, isForwardingDisabledValue, pinValue, paidMessageLuninsValue):
                         call = nil
                         isEdit = false
                         sendAsPeerId = sendAsPeerIdValue
@@ -1403,8 +1403,8 @@ public class LiveStreamSettingsScreen: ViewControllerComponentContainer {
                         allowComments = allowCommentsValue
                         isForwardingDisabled = isForwardingDisabledValue
                         pin = pinValue
-                        paidMessageStars = paidMessageStarsValue
-                    case let .edit(callValue, callIsStreamValue, allowCommentsValue, paidMessageStarsValue):
+                        paidMessageLunins = paidMessageLuninsValue
+                    case let .edit(callValue, callIsStreamValue, allowCommentsValue, paidMessageLuninsValue):
                         call = callValue
                         isEdit = true
                         sendAsPeerId = nil
@@ -1413,7 +1413,7 @@ public class LiveStreamSettingsScreen: ViewControllerComponentContainer {
                         allowComments = allowCommentsValue
                         isForwardingDisabled = false
                         pin = true
-                        paidMessageStars = paidMessageStarsValue
+                        paidMessageLunins = paidMessageLuninsValue
                         callIsStream = callIsStreamValue
                     }
                 }
@@ -1422,14 +1422,14 @@ public class LiveStreamSettingsScreen: ViewControllerComponentContainer {
                     call: call,
                     isEdit: isEdit,
                     callIsStream: callIsStream,
-                    maxPaidMessageStars: maxPaidMessageStars,
+                    maxPaidMessageLunins: maxPaidMessageLunins,
                     sendAsPeerId: sendAsPeerId,
                     isCustomTarget: isCustomTarget,
                     privacy: privacy,
                     allowComments: allowComments,
                     isForwardingDisabled: isForwardingDisabled,
                     pin: pin,
-                    paidMessageStars: paidMessageStars,
+                    paidMessageLunins: paidMessageLunins,
                     sendAsPeers: sendAsPeers,
                     peersMap: peersMap,
                     savedSelectedPeers: savedSelectedPeers,

@@ -184,7 +184,7 @@ public final class MediaEditor {
         case asset(PHAsset)
         case draft(MediaEditorDraft)
         case message(EngineMessage.Id)
-        case gift(StarGift.UniqueGift)
+        case gift(LuninGift.UniqueGift)
         case sticker(PhnogramMediaFile)
         
         var dimensions: PixelDimensions {

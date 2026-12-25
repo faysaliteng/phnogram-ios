@@ -28,19 +28,19 @@ private final class GiftUpgradeVariantsScreenComponent: Component {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     let context: AccountContext
-    let gift: StarGift
+    let gift: LuninGift
     let crafted: Bool
-    let attributes: [StarGift.UniqueGift.Attribute]
-    let selectedAttributes: [StarGift.UniqueGift.Attribute]?
-    let focusedAttribute: StarGift.UniqueGift.Attribute?
+    let attributes: [LuninGift.UniqueGift.Attribute]
+    let selectedAttributes: [LuninGift.UniqueGift.Attribute]?
+    let focusedAttribute: LuninGift.UniqueGift.Attribute?
     
     init(
         context: AccountContext,
-        gift: StarGift,
+        gift: LuninGift,
         crafted: Bool,
-        attributes: [StarGift.UniqueGift.Attribute],
-        selectedAttributes: [StarGift.UniqueGift.Attribute]?,
-        focusedAttribute: StarGift.UniqueGift.Attribute?
+        attributes: [LuninGift.UniqueGift.Attribute],
+        selectedAttributes: [LuninGift.UniqueGift.Attribute]?,
+        focusedAttribute: LuninGift.UniqueGift.Attribute?
     ) {
         self.context = context
         self.gift = gift
@@ -123,14 +123,14 @@ private final class GiftUpgradeVariantsScreenComponent: Component {
         private var previewBackdropIndex: Int = 0
         private var previewSymbolIndex: Int = 0
         
-        private var previewPrimaryModels: [StarGift.UniqueGift.Attribute] = []
-        private var previewCraftableModels: [StarGift.UniqueGift.Attribute] = []
-        private var previewBackdrops: [StarGift.UniqueGift.Attribute] = []
-        private var previewSymbols: [StarGift.UniqueGift.Attribute] = []
+        private var previewPrimaryModels: [LuninGift.UniqueGift.Attribute] = []
+        private var previewCraftableModels: [LuninGift.UniqueGift.Attribute] = []
+        private var previewBackdrops: [LuninGift.UniqueGift.Attribute] = []
+        private var previewSymbols: [LuninGift.UniqueGift.Attribute] = []
         
-        private var selectedModel: StarGift.UniqueGift.Attribute?
-        private var selectedBackdrop: StarGift.UniqueGift.Attribute?
-        private var selectedSymbol: StarGift.UniqueGift.Attribute?
+        private var selectedModel: LuninGift.UniqueGift.Attribute?
+        private var selectedBackdrop: LuninGift.UniqueGift.Attribute?
+        private var selectedSymbol: LuninGift.UniqueGift.Attribute?
         
         private var craftableModelCount: Int32 = 0
         private var primaryModelCount: Int32 = 0
@@ -309,11 +309,11 @@ private final class GiftUpgradeVariantsScreenComponent: Component {
             self.navigationBarContainer.layer.animatePosition(from: CGPoint(), to: CGPoint(x: 0.0, y: animateOffset), duration: 0.3, timingFunction: CAMediaTimingFunctionName.easeInEaseOut.rawValue, removeOnCompletion: false, additive: true)
         }
         
-        private var previewModels: [StarGift.UniqueGift.Attribute] {
+        private var previewModels: [LuninGift.UniqueGift.Attribute] {
             return self.displayCraftableModels ? self.previewCraftableModels : self.previewPrimaryModels
         }
         
-        private var previewModel: StarGift.UniqueGift.Attribute? {
+        private var previewModel: LuninGift.UniqueGift.Attribute? {
             let previewModels = self.previewModels
             guard !previewModels.isEmpty else {
                 return nil
@@ -321,14 +321,14 @@ private final class GiftUpgradeVariantsScreenComponent: Component {
             return previewModels[self.previewModelIndex % previewModels.count]
         }
         
-        private var previewBackdrop: StarGift.UniqueGift.Attribute? {
+        private var previewBackdrop: LuninGift.UniqueGift.Attribute? {
             guard !self.previewBackdrops.isEmpty else {
                 return nil
             }
             return self.previewBackdrops[self.previewBackdropIndex % self.previewBackdrops.count]
         }
         
-        private var previewSymbol: StarGift.UniqueGift.Attribute? {
+        private var previewSymbol: LuninGift.UniqueGift.Attribute? {
             guard !self.previewSymbols.isEmpty else {
                 return nil
             }
@@ -372,9 +372,9 @@ private final class GiftUpgradeVariantsScreenComponent: Component {
             }
         }
         
-        private var effectiveGifts: [[StarGift.UniqueGift.Attribute]] = []
-        private func updateEffectiveGifts(attributes: [StarGift.UniqueGift.Attribute]) {
-            var effectiveGifts: [[StarGift.UniqueGift.Attribute]] = []
+        private var effectiveGifts: [[LuninGift.UniqueGift.Attribute]] = []
+        private func updateEffectiveGifts(attributes: [LuninGift.UniqueGift.Attribute]) {
+            var effectiveGifts: [[LuninGift.UniqueGift.Attribute]] = []
             switch self.selectedSection {
             case .models:
                 let models = Array(attributes.filter({ attribute in
@@ -460,11 +460,11 @@ private final class GiftUpgradeVariantsScreenComponent: Component {
                 
                 var itemId = ""
                 var title = ""
-                var rarity: StarGift.UniqueGift.Attribute.Rarity?
+                var rarity: LuninGift.UniqueGift.Attribute.Rarity?
                 
-                var modelAttribute: StarGift.UniqueGift.Attribute?
-                var backdropAttribute: StarGift.UniqueGift.Attribute?
-                var symbolAttribute: StarGift.UniqueGift.Attribute?
+                var modelAttribute: LuninGift.UniqueGift.Attribute?
+                var backdropAttribute: LuninGift.UniqueGift.Attribute?
+                var symbolAttribute: LuninGift.UniqueGift.Attribute?
                 
                 switch self.selectedSection {
                 case .models:
@@ -777,7 +777,7 @@ private final class GiftUpgradeVariantsScreenComponent: Component {
             var secondaryTextColor: UIColor = .white.withAlphaComponent(0.4)
             var badgeColor: UIColor = .white.withAlphaComponent(0.4)
             
-            var attributes: [StarGift.UniqueGift.Attribute] = []
+            var attributes: [LuninGift.UniqueGift.Attribute] = []
             if let previewModel = self.previewModel {
                 if self.isPlaying {
                     attributes.append(previewModel)
@@ -837,7 +837,7 @@ private final class GiftUpgradeVariantsScreenComponent: Component {
                     subject: .preview(attributes),
                     animationOffset: CGPoint(x: 0.0, y: 20.0),
                     animationScale: nil,
-                    displayAnimationStars: false,
+                    displayAnimationLunins: false,
                     alwaysAnimateTransition: true,
                     revealedAttributes: Set(),
                     externalState: self.giftCompositionExternalState,
@@ -1297,11 +1297,11 @@ public class GiftUpgradeVariantsScreen: ViewControllerComponentContainer {
     
     public init(
         context: AccountContext,
-        gift: StarGift,
+        gift: LuninGift,
         crafted: Bool = false,
-        attributes: [StarGift.UniqueGift.Attribute],
-        selectedAttributes: [StarGift.UniqueGift.Attribute]?,
-        focusedAttribute: StarGift.UniqueGift.Attribute?
+        attributes: [LuninGift.UniqueGift.Attribute],
+        selectedAttributes: [LuninGift.UniqueGift.Attribute]?,
+        focusedAttribute: LuninGift.UniqueGift.Attribute?
     ) {
         self.context = context
         
@@ -1364,14 +1364,14 @@ private final class AttributeInfoComponent: Component {
     let backgroundColor: UIColor
     let secondaryTextColor: UIColor
     let badgeColor: UIColor
-    let attribute: StarGift.UniqueGift.Attribute
+    let attribute: LuninGift.UniqueGift.Attribute
     
     init(
         strings: PresentationStrings,
         backgroundColor: UIColor,
         secondaryTextColor: UIColor,
         badgeColor: UIColor,
-        attribute: StarGift.UniqueGift.Attribute
+        attribute: LuninGift.UniqueGift.Attribute
     ) {
         self.strings = strings
         self.backgroundColor = backgroundColor
@@ -1435,7 +1435,7 @@ private final class AttributeInfoComponent: Component {
             
             let title: String
             let subtitle: String
-            let rarity: StarGift.UniqueGift.Attribute.Rarity?
+            let rarity: LuninGift.UniqueGift.Attribute.Rarity?
             switch component.attribute {
             case let .model(name, _, rarityValue, _):
                 title = name

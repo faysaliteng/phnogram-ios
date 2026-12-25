@@ -421,10 +421,10 @@ public final class SharedAccountContextImpl: SharedAccountContext {
             switch notice {
             case .testVersion:
                 text = strings.PhnoPurchase_TestVersion
-            case .starsClosedInCountry:
-                text = strings.PhnoStars_ClosedInCountry
+            case .luninsClosedInCountry:
+                text = strings.PhnoLunins_ClosedInCountry
             case .purchaseUnavailable:
-                text = strings.Stars_Transfer_Unavailable
+                text = strings.Lunins_Transfer_Unavailable
             case .ageRestricted:
                 text = strings.PhnoMiniApp_AgeRestricted
             case .sessionTooFresh:
@@ -455,7 +455,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
                 return
             }
             let strings = self.currentPresentationData.with { $0 }.strings
-            let alertController = textAlertController(sharedContext: self, title: nil, text: PhnoStorePolicy.current.isKnown ? strings.Stars_Transfer_Unavailable : strings.PhnoPurchase_NotReady, actions: [TextAlertAction(type: .defaultAction, title: strings.Common_OK, action: {})])
+            let alertController = textAlertController(sharedContext: self, title: nil, text: PhnoStorePolicy.current.isKnown ? strings.Lunins_Transfer_Unavailable : strings.PhnoPurchase_NotReady, actions: [TextAlertAction(type: .defaultAction, title: strings.Common_OK, action: {})])
             self.mainWindow?.present(alertController, on: .root)
         }
         DeviceAccess.explainContacts = { [weak self] proceed in
@@ -2575,8 +2575,8 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         return nil
     }
     
-    public func makeChatRecentActionsController(context: AccountContext, peer: EnginePeer, adminPeerId: EnginePeer.Id?, starsState: StarsRevenueStats?) -> ViewController {
-        return ChatRecentActionsController(context: context, peer: peer, adminPeerId: adminPeerId, starsState: starsState)
+    public func makeChatRecentActionsController(context: AccountContext, peer: EnginePeer, adminPeerId: EnginePeer.Id?, luninsState: LuninsRevenueStats?) -> ViewController {
+        return ChatRecentActionsController(context: context, peer: peer, adminPeerId: adminPeerId, luninsState: luninsState)
     }
     
     public func presentContactsWarningSuppression(context: AccountContext, present: (ViewController, Any?) -> Void) {
@@ -2901,7 +2901,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
             },
             displayTodoToggleUnavailable: { _ in
             },
-            openStarsPurchase: { _ in
+            openLuninsPurchase: { _ in
             },
             openRankInfo: { _, _, _ in
             },
@@ -2970,7 +2970,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
                 availableMessageEffects: nil,
                 savedMessageTags: nil,
                 defaultReaction: nil,
-                areStarReactionsEnabled: false,
+                areLuninReactionsEnabled: false,
                 isPremium: false,
                 accountPeer: accountPeer,
                 forceInlineReactions: true,
@@ -3574,11 +3574,11 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         return PremiumLimitScreen(context: context, subject: mappedSubject, count: count, forceDark: forceDark, cancel: cancel, action: action)
     }
     
-    public func makeStarsGiftController(context: AccountContext, birthdays: [EnginePeer.Id: PhnogramBirthday]?, completion: @escaping (([EnginePeer.Id]) -> Void)) -> ViewController {
+    public func makeLuninsGiftController(context: AccountContext, birthdays: [EnginePeer.Id: PhnogramBirthday]?, completion: @escaping (([EnginePeer.Id]) -> Void)) -> ViewController {
         let presentationData = context.sharedContext.currentPresentationData.with { $0 }
 
         var presentBirthdayPickerImpl: (() -> Void)?
-        let starsMode: ContactSelectionControllerMode = .starsGifting(birthdays: birthdays, hasActions: false, showSelf: false, selfSubtitle: nil)
+        let luninsMode: ContactSelectionControllerMode = .luninsGifting(birthdays: birthdays, hasActions: false, showSelf: false, selfSubtitle: nil)
     
         let contactOptions: Signal<[ContactListAdditionalOption], NoError> = context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Birthday(id: context.account.peerId))
         |> map { birthday in
@@ -3597,13 +3597,13 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         }
         |> deliverOnMainQueue
         
-        let options = Promise<[StarsGiftOption]>()
-        options.set(context.engine.payments.starsGiftOptions(peerId: nil))
+        let options = Promise<[LuninsGiftOption]>()
+        options.set(context.engine.payments.luninsGiftOptions(peerId: nil))
         let controller = context.sharedContext.makeContactSelectionController(ContactSelectionControllerParams(
             context: context,
-            mode: starsMode,
+            mode: luninsMode,
             autoDismiss: false,
-            title: { strings in return strings.Stars_Purchase_GiftStars },
+            title: { strings in return strings.Lunins_Purchase_GiftLunins },
             options: contactOptions
         ))
         let _ = (controller.result
@@ -3643,7 +3643,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         return controller
     }
     
-    public func makePremiumGiftController(context: AccountContext, source: PremiumGiftSource, completion: (([EnginePeer.Id]) -> Signal<Never, TransferStarGiftError>)?, withdraw: ((StarGiftReference, String?) -> Signal<Never, WithdrawStarGiftError>)?) -> ViewController {
+    public func makePremiumGiftController(context: AccountContext, source: PremiumGiftSource, completion: (([EnginePeer.Id]) -> Signal<Never, TransferLuninGiftError>)?, withdraw: ((LuninGiftReference, String?) -> Signal<Never, WithdrawLuninGiftError>)?) -> ViewController {
         let presentationData = context.sharedContext.currentPresentationData.with { $0 }
 
         var presentExportAlertImpl: (() -> Void)?
@@ -3654,26 +3654,26 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         var mode: ContactSelectionControllerMode = .generic
         var currentBirthdays: [EnginePeer.Id: PhnogramBirthday]?
         
-        if case let .starGiftTransfer(birthdays, _, _, _, _, showSelf) = source {
-            mode = .starsGifting(birthdays: birthdays, hasActions: false, showSelf: showSelf, selfSubtitle: presentationData.strings.Premium_Gift_ContactSelection_TransferSelf)
+        if case let .luninGiftTransfer(birthdays, _, _, _, _, showSelf) = source {
+            mode = .luninsGifting(birthdays: birthdays, hasActions: false, showSelf: showSelf, selfSubtitle: presentationData.strings.Premium_Gift_ContactSelection_TransferSelf)
             currentBirthdays = birthdays
-        } else if case let .starGiftDeposit(birthdays, _) = source {
-            mode = .starsGifting(birthdays: birthdays, hasActions: false, showSelf: false, selfSubtitle: nil)
+        } else if case let .luninGiftDeposit(birthdays, _) = source {
+            mode = .luninsGifting(birthdays: birthdays, hasActions: false, showSelf: false, selfSubtitle: nil)
             currentBirthdays = birthdays
         } else if case let .chatList(birthdays) = source {
-            mode = .starsGifting(birthdays: birthdays, hasActions: true, showSelf: true, selfSubtitle: presentationData.strings.Premium_Gift_ContactSelection_BuySelf)
+            mode = .luninsGifting(birthdays: birthdays, hasActions: true, showSelf: true, selfSubtitle: presentationData.strings.Premium_Gift_ContactSelection_BuySelf)
             currentBirthdays = birthdays
         } else if case let .settings(birthdays) = source {
-            mode = .starsGifting(birthdays: birthdays, hasActions: true, showSelf: true, selfSubtitle: presentationData.strings.Premium_Gift_ContactSelection_BuySelf)
+            mode = .luninsGifting(birthdays: birthdays, hasActions: true, showSelf: true, selfSubtitle: presentationData.strings.Premium_Gift_ContactSelection_BuySelf)
             currentBirthdays = birthdays
         } else {
-            mode = .starsGifting(birthdays: nil, hasActions: true, showSelf: false, selfSubtitle: nil)
+            mode = .luninsGifting(birthdays: nil, hasActions: true, showSelf: false, selfSubtitle: nil)
         }
         
         var allowChannelsInSearch = false
         var isChannelGift = false
         let contactOptions: Signal<[ContactListAdditionalOption], NoError>
-        if case let .starGiftTransfer(_, reference, _, _, canExportDate, _) = source {
+        if case let .luninGiftTransfer(_, reference, _, _, canExportDate, _) = source {
             allowChannelsInSearch = true
             if case let .peer(peerId, _) = reference, peerId.namespace == Namespaces.Peer.CloudChannel {
                 isChannelGift = true
@@ -3704,7 +3704,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
             } else {
                 contactOptions = .single([])
             }
-        } else if case .starGiftDeposit = source {
+        } else if case .luninGiftDeposit = source {
             allowChannelsInSearch = true
             contactOptions = .single([
                 ContactListAdditionalOption(
@@ -3742,12 +3742,12 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         var sendMessageImpl: ((EnginePeer) -> Void)?
         
         let title: String
-        if case .starGiftTransfer = source {
+        if case .luninGiftTransfer = source {
             title = presentationData.strings.Gift_Transfer_Title
-        } else if case .starGiftDeposit = source {
+        } else if case .luninGiftDeposit = source {
             title = presentationData.strings.Gift_Transfer_Title
         } else {
-            title = presentationData.strings.Gift_PremiumOrStars_Title
+            title = presentationData.strings.Gift_PremiumOrLunins_Title
         }
         
         let options = Promise<[PremiumGiftCodeOption]>()
@@ -3773,10 +3773,10 @@ public final class SharedAccountContextImpl: SharedAccountContext {
             controller.result,
             options.get() |> distinctUntilChanged
         )).startStandalone(next: { [weak controller] result, options in
-            if let (peers, _, _, _, _, _) = result, let contactPeer = peers.first, case let .peer(peer, _, _) = contactPeer, let starsContext = context.starsContext {
-                if case .starGiftTransfer = source {
+            if let (peers, _, _, _, _, _) = result, let contactPeer = peers.first, case let .peer(peer, _, _) = contactPeer, let luninsContext = context.luninsContext {
+                if case .luninGiftTransfer = source {
                     presentTransferAlertImpl?(peer)
-                } else if case .starGiftDeposit = source {
+                } else if case .luninGiftDeposit = source {
                     presentTransferAlertImpl?(peer)
                 } else {
                     let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.DisallowedGifts(id: peer.id))
@@ -3787,7 +3787,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
                             return
                         }
                         let premiumOptions = options.filter { $0.users == 1 }.map { CachedPremiumGiftOption(months: $0.months, currency: $0.currency, amount: $0.amount, botUrl: "", storeProductId: $0.storeProductId) }
-                        let giftController = GiftOptionsScreen(context: context, starsContext: starsContext, peerId: peer.id, premiumOptions: premiumOptions, hasBirthday: currentBirthdays?[peer.id] != nil)
+                        let giftController = GiftOptionsScreen(context: context, luninsContext: luninsContext, peerId: peer.id, premiumOptions: premiumOptions, hasBirthday: currentBirthdays?[peer.id] != nil)
                         giftController.navigationPresentation = .modal
                         controller?.push(giftController)
                     })
@@ -3853,7 +3853,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         }
         
         presentExportAlertImpl = { [weak controller] in
-            guard let controller, case let .starGiftTransfer(_, reference, gift, _, canExportDate, _) = source, let canExportDate else {
+            guard let controller, case let .luninGiftTransfer(_, reference, gift, _, canExportDate, _) = source, let canExportDate else {
                 return
             }
             let currentTime = Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970)
@@ -3912,14 +3912,14 @@ public final class SharedAccountContextImpl: SharedAccountContext {
             }
         }
         
-        let optionsPromise = Promise<[StarsTopUpOption]?>(nil)
-        if let state = context.starsContext?.currentState, state.balance < StarsAmount(value: 100, nanos: 0) {
-            optionsPromise.set(context.engine.payments.starsTopUpOptions()
+        let optionsPromise = Promise<[LuninsTopUpOption]?>(nil)
+        if let state = context.luninsContext?.currentState, state.balance < LuninsAmount(value: 100, nanos: 0) {
+            optionsPromise.set(context.engine.payments.luninsTopUpOptions()
             |> map(Optional.init))
         }
         
         presentDepositAlertImpl = { [weak controller] in
-            guard let controller, case let .starGiftDeposit(_, gift) = source else {
+            guard let controller, case let .luninGiftDeposit(_, gift) = source else {
                 return
             }
             let _ = (context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
@@ -3957,14 +3957,14 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         }
         
         presentTransferAlertImpl = { [weak controller] peer in
-            let gift: StarGift.UniqueGift
-            let transferStars: Int64
-            if case let .starGiftTransfer(_, _, transferGift, transferGiftStars, _, _) = source {
+            let gift: LuninGift.UniqueGift
+            let transferLunins: Int64
+            if case let .luninGiftTransfer(_, _, transferGift, transferGiftLunins, _, _) = source {
                 gift = transferGift
-                transferStars = transferGiftStars
-            } else if case let .starGiftDeposit(_, depositGift) = source {
+                transferLunins = transferGiftLunins
+            } else if case let .luninGiftDeposit(_, depositGift) = source {
                 gift = depositGift
-                transferStars = 0
+                transferLunins = 0
             } else {
                 return
             }
@@ -3978,7 +3978,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
                 context: context,
                 gift: gift,
                 peer: peer,
-                transferStars: transferStars,
+                transferLunins: transferLunins,
                 navigationController: controller.navigationController as? NavigationController,
                 commit: { [weak controller] in
                     let proceed: (Bool) -> Void = { waitForTopUp in
@@ -3996,7 +3996,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
                                 
                                 var errorText: String?
                                 switch error {
-                                case .disallowedStarGift:
+                                case .disallowedLuninGift:
                                     errorText = presentationData.strings.Gift_Send_ErrorDisallowed(peer.compactDisplayTitle).string
                                 default:
                                     errorText = presentationData.strings.Gift_Send_ErrorUnknown
@@ -4068,21 +4068,21 @@ public final class SharedAccountContextImpl: SharedAccountContext {
                         }
                     }
                     
-                    if transferStars > 0, let starsContext = context.starsContext, let starsState = starsContext.currentState {
-                        if starsState.balance < StarsAmount(value: transferStars, nanos: 0) {
+                    if transferLunins > 0, let luninsContext = context.luninsContext, let luninsState = luninsContext.currentState {
+                        if luninsState.balance < LuninsAmount(value: transferLunins, nanos: 0) {
                             let _ = (optionsPromise.get()
                             |> filter { $0 != nil }
                             |> take(1)
                             |> deliverOnMainQueue).startStandalone(next: { [weak controller] options in
-                                let purchaseController = context.sharedContext.makeStarsPurchaseScreen(
+                                let purchaseController = context.sharedContext.makeLuninsPurchaseScreen(
                                     context: context,
-                                    starsContext: starsContext,
+                                    luninsContext: luninsContext,
                                     options: options ?? [],
-                                    purpose: .transferStarGift(requiredStars: transferStars),
+                                    purpose: .transferLuninGift(requiredLunins: transferLunins),
                                     targetPeerId: nil,
                                     customTheme: nil,
-                                    completion: { stars in
-                                        starsContext.add(balance: StarsAmount(value: stars, nanos: 0))
+                                    completion: { lunins in
+                                        luninsContext.add(balance: LuninsAmount(value: lunins, nanos: 0))
                                         proceed(true)
                                     }
                                 )
@@ -4107,24 +4107,24 @@ public final class SharedAccountContextImpl: SharedAccountContext {
     }
     
     public func makeGiftOptionsController(context: AccountContext, peerId: EnginePeer.Id, premiumOptions: [CachedPremiumGiftOption], hasBirthday: Bool, completion: (() -> Void)?) -> ViewController {
-        guard let starsContext = context.starsContext else {
+        guard let luninsContext = context.luninsContext else {
             fatalError()
         }
-        let controller = GiftOptionsScreen(context: context, starsContext: starsContext, peerId: peerId, premiumOptions: premiumOptions, hasBirthday: hasBirthday, completion: completion)
+        let controller = GiftOptionsScreen(context: context, luninsContext: luninsContext, peerId: peerId, premiumOptions: premiumOptions, hasBirthday: hasBirthday, completion: completion)
         controller.navigationPresentation = .modal
         return controller
     }
     
     public func makeGiftCollectiblesController(context: AccountContext, peerId: EnginePeer.Id) -> ViewController {
-        guard let starsContext = context.starsContext else {
+        guard let luninsContext = context.luninsContext else {
             fatalError()
         }
-        let controller = GiftOptionsScreen(context: context, starsContext: starsContext, peerId: peerId, premiumOptions: [], hasBirthday: false, opensCollectibles: true)
+        let controller = GiftOptionsScreen(context: context, luninsContext: luninsContext, peerId: peerId, premiumOptions: [], hasBirthday: false, opensCollectibles: true)
         controller.navigationPresentation = .modal
         return controller
     }
     
-    public func makeGiftStoreController(context: AccountContext, peerId: EnginePeer.Id, gift: StarGift.Gift) -> ViewController {
+    public func makeGiftStoreController(context: AccountContext, peerId: EnginePeer.Id, gift: LuninGift.Gift) -> ViewController {
         let controller = GiftStoreScreen(context: context, peerId: peerId, gift: gift)
         return controller
     }
@@ -4468,7 +4468,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
             mediaGrouping: parameters.mediaGrouping,
             initialCaption: parameters.initialCaption,
             hasSchedule: parameters.hasSchedule,
-            sendPaidMessageStars: parameters.sendPaidMessageStars,
+            sendPaidMessageLunins: parameters.sendPaidMessageLunins,
             getCaptionPanelView: {
                 return getCaptionPanelView() as? TGCaptionPanelView
             },
@@ -4626,16 +4626,16 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         return messageStatsController(context: context, updatedPresentationData: updatedPresentationData, subject: .story(peerId: peerId, id: storyId, item: storyItem, fromStory: fromStory))
     }
     
-    public func makeStarsTransactionsScreen(context: AccountContext, starsContext: StarsContext) -> ViewController {
-        return StarsTransactionsScreen(context: context, starsContext: starsContext)
+    public func makeLuninsTransactionsScreen(context: AccountContext, luninsContext: LuninsContext) -> ViewController {
+        return LuninsTransactionsScreen(context: context, luninsContext: luninsContext)
     }
         
-    public func makeStarsPurchaseScreen(context: AccountContext, starsContext: StarsContext, options: [Any], purpose: StarsPurchasePurpose, targetPeerId: EnginePeer.Id?, customTheme: PresentationTheme?, completion: @escaping (Int64) -> Void) -> ViewController {
-        return StarsPurchaseScreen(context: context, starsContext: starsContext, options: options, purpose: purpose, targetPeerId: targetPeerId, customTheme: customTheme, completion: completion)
+    public func makeLuninsPurchaseScreen(context: AccountContext, luninsContext: LuninsContext, options: [Any], purpose: LuninsPurchasePurpose, targetPeerId: EnginePeer.Id?, customTheme: PresentationTheme?, completion: @escaping (Int64) -> Void) -> ViewController {
+        return LuninsPurchaseScreen(context: context, luninsContext: luninsContext, options: options, purpose: purpose, targetPeerId: targetPeerId, customTheme: customTheme, completion: completion)
     }
         
-    public func makeStarsTransferScreen(context: AccountContext, starsContext: StarsContext, invoice: PhnogramMediaInvoice, source: BotPaymentInvoiceSource, extendedMedia: [PhnogramExtendedMedia], inputData: Signal<(StarsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>, completion: @escaping (Bool) -> Void) -> ViewController {
-        return StarsTransferScreen(context: context, starsContext: starsContext, invoice: invoice, source: source, extendedMedia: extendedMedia, inputData: inputData, navigateToPeer: { [weak self] peer in
+    public func makeLuninsTransferScreen(context: AccountContext, luninsContext: LuninsContext, invoice: PhnogramMediaInvoice, source: BotPaymentInvoiceSource, extendedMedia: [PhnogramExtendedMedia], inputData: Signal<(LuninsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>, completion: @escaping (Bool) -> Void) -> ViewController {
+        return LuninsTransferScreen(context: context, luninsContext: luninsContext, invoice: invoice, source: source, extendedMedia: extendedMedia, inputData: inputData, navigateToPeer: { [weak self] peer in
             guard let self else {
                 return
             }
@@ -4655,40 +4655,40 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         }, completion: completion)
     }
     
-    public func makeStarsSubscriptionTransferScreen(context: AccountContext, starsContext: StarsContext, invoice: PhnogramMediaInvoice, link: String, inputData: Signal<(StarsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>, navigateToPeer: @escaping (EnginePeer) -> Void) -> ViewController {
-        return StarsTransferScreen(context: context, starsContext: starsContext, invoice: invoice, source: .starsChatSubscription(hash: link), extendedMedia: [], inputData: inputData, navigateToPeer: navigateToPeer, completion: { _ in })
+    public func makeLuninsSubscriptionTransferScreen(context: AccountContext, luninsContext: LuninsContext, invoice: PhnogramMediaInvoice, link: String, inputData: Signal<(LuninsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>, navigateToPeer: @escaping (EnginePeer) -> Void) -> ViewController {
+        return LuninsTransferScreen(context: context, luninsContext: luninsContext, invoice: invoice, source: .luninsChatSubscription(hash: link), extendedMedia: [], inputData: inputData, navigateToPeer: navigateToPeer, completion: { _ in })
     }
     
-    public func makeStarsTransactionScreen(context: AccountContext, transaction: StarsContext.State.Transaction, peer: EnginePeer) -> ViewController {
-        return StarsTransactionScreen(context: context, subject: .transaction(transaction, peer))
+    public func makeLuninsTransactionScreen(context: AccountContext, transaction: LuninsContext.State.Transaction, peer: EnginePeer) -> ViewController {
+        return LuninsTransactionScreen(context: context, subject: .transaction(transaction, peer))
     }
     
-    public func makeStarsReceiptScreen(context: AccountContext, receipt: BotPaymentReceipt) -> ViewController {
-        return StarsTransactionScreen(context: context, subject: .receipt(receipt))
+    public func makeLuninsReceiptScreen(context: AccountContext, receipt: BotPaymentReceipt) -> ViewController {
+        return LuninsTransactionScreen(context: context, subject: .receipt(receipt))
     }
     
-    public func makeStarsSubscriptionScreen(context: AccountContext, subscription: StarsContext.State.Subscription, update: @escaping (Bool) -> Void) -> ViewController {
-        return StarsTransactionScreen(context: context, subject: .subscription(subscription), updateSubscription: update)
+    public func makeLuninsSubscriptionScreen(context: AccountContext, subscription: LuninsContext.State.Subscription, update: @escaping (Bool) -> Void) -> ViewController {
+        return LuninsTransactionScreen(context: context, subject: .subscription(subscription), updateSubscription: update)
     }
     
-    public func makeStarsSubscriptionScreen(context: AccountContext, peer: EnginePeer, pricing: StarsSubscriptionPricing, importer: PeerInvitationImportersState.Importer, usdRate: Double) -> ViewController {
-        return StarsTransactionScreen(context: context, subject: .importer(peer, pricing, importer, usdRate))
+    public func makeLuninsSubscriptionScreen(context: AccountContext, peer: EnginePeer, pricing: LuninsSubscriptionPricing, importer: PeerInvitationImportersState.Importer, usdRate: Double) -> ViewController {
+        return LuninsTransactionScreen(context: context, subject: .importer(peer, pricing, importer, usdRate))
     }
     
-    public func makeStarsStatisticsScreen(context: AccountContext, peerId: EnginePeer.Id, revenueContext: StarsRevenueStatsContext) -> ViewController {
-        return StarsStatisticsScreen(context: context, peerId: peerId, revenueContext: revenueContext)
+    public func makeLuninsStatisticsScreen(context: AccountContext, peerId: EnginePeer.Id, revenueContext: LuninsRevenueStatsContext) -> ViewController {
+        return LuninsStatisticsScreen(context: context, peerId: peerId, revenueContext: revenueContext)
     }
     
-    public func makeStarsAmountScreen(context: AccountContext, initialValue: Int64?, completion: @escaping (Int64) -> Void) -> ViewController {
-        return StarsWithdrawScreen(context: context, mode: .paidMedia(initialValue, completion: completion))
+    public func makeLuninsAmountScreen(context: AccountContext, initialValue: Int64?, completion: @escaping (Int64) -> Void) -> ViewController {
+        return LuninsWithdrawScreen(context: context, mode: .paidMedia(initialValue, completion: completion))
     }
     
-    public func makeStarsWithdrawalScreen(context: AccountContext, stats: StarsRevenueStats, completion: @escaping (Int64) -> Void) -> ViewController {
-        return StarsWithdrawScreen(context: context, mode: .withdraw(stats, completion: completion))
+    public func makeLuninsWithdrawalScreen(context: AccountContext, stats: LuninsRevenueStats, completion: @escaping (Int64) -> Void) -> ViewController {
+        return LuninsWithdrawScreen(context: context, mode: .withdraw(stats, completion: completion))
     }
     
-    public func makeStarsWithdrawalScreen(context: AccountContext, subject: StarsWithdrawalScreenSubject) -> ViewController {
-        let mode: StarsWithdrawScreen.Mode
+    public func makeLuninsWithdrawalScreen(context: AccountContext, subject: LuninsWithdrawalScreenSubject) -> ViewController {
+        let mode: LuninsWithdrawScreen.Mode
         switch subject {
         case let .withdraw(completion):
             mode = .accountWithdraw(completion: completion)
@@ -4698,26 +4698,26 @@ public final class SharedAccountContextImpl: SharedAccountContext {
             mode = .suggestedPost(mode: .sender(channel: channel, isFromAdmin: isFromAdmin), price: current, timestamp: timestamp, completion: completion)
         case let .postSuggestionModification(current, timestamp, completion):
             mode = .suggestedPost(mode: .admin, price: current, timestamp: timestamp, completion: completion)
-        case let .starGiftOffer(peer, gift, completion):
-            mode = .starGiftOffer(peer: peer, gift: gift, completion: completion)
+        case let .luninGiftOffer(peer, gift, completion):
+            mode = .luninGiftOffer(peer: peer, gift: gift, completion: completion)
         }
-        return StarsWithdrawScreen(context: context, mode: mode)
+        return LuninsWithdrawScreen(context: context, mode: mode)
     }
     
-    public func makeStarGiftResellScreen(context: AccountContext, gift: StarGift.UniqueGift, update: Bool, completion: @escaping (CurrencyAmount) -> Void) -> ViewController {
-        return StarsWithdrawScreen(context: context, mode: .starGiftResell(gift, update, completion: completion))
+    public func makeLuninGiftResellScreen(context: AccountContext, gift: LuninGift.UniqueGift, update: Bool, completion: @escaping (CurrencyAmount) -> Void) -> ViewController {
+        return LuninsWithdrawScreen(context: context, mode: .luninGiftResell(gift, update, completion: completion))
     }
     
-    public func makeStarsGiftScreen(context: AccountContext, message: EngineMessage) -> ViewController {
-        return StarsTransactionScreen(context: context, subject: .gift(message))
+    public func makeLuninsGiftScreen(context: AccountContext, message: EngineMessage) -> ViewController {
+        return LuninsTransactionScreen(context: context, subject: .gift(message))
     }
     
-    public func makeStarsGiveawayBoostScreen(context: AccountContext, peerId: EnginePeer.Id, boost: ChannelBoostersContext.State.Boost) -> ViewController {
-        return StarsTransactionScreen(context: context, subject: .boost(peerId, boost))
+    public func makeLuninsGiveawayBoostScreen(context: AccountContext, peerId: EnginePeer.Id, boost: ChannelBoostersContext.State.Boost) -> ViewController {
+        return LuninsTransactionScreen(context: context, subject: .boost(peerId, boost))
     }
     
-    public func makeStarsIntroScreen(context: AccountContext) -> ViewController {
-        return StarsIntroScreen(context: context)
+    public func makeLuninsIntroScreen(context: AccountContext) -> ViewController {
+        return LuninsIntroScreen(context: context)
     }
 
     public func makeWalletScreen(context: AccountContext, opensCollectibles: Bool) -> ViewController {
@@ -4863,9 +4863,9 @@ public final class SharedAccountContextImpl: SharedAccountContext {
                     return
                 }
                 let _ = (combineLatest(
-                    context.engine.payments.getUniqueStarGift(slug: slug)
+                    context.engine.payments.getUniqueLuninGift(slug: slug)
                     |> map(Optional.init)
-                    |> `catch` { _ -> Signal<StarGift.UniqueGift?, NoError> in
+                    |> `catch` { _ -> Signal<LuninGift.UniqueGift?, NoError> in
                         return .single(nil)
                     },
                     context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId))
@@ -4877,7 +4877,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
                     let alertController = giftMoveToProfileAlertController(context: context, peer: peer, networkFee: giftDepositNetworkFee(context: context, gift: gift), commitWithProgress: { [weak controller] done in
                         let navigationController = controller?.navigationController as? NavigationController
                         var didFinish = false
-                        let _ = (depositStarGiftFromWallet(context: context, gift: gift, peerId: context.account.peerId, submitted: {
+                        let _ = (depositLuninGiftFromWallet(context: context, gift: gift, peerId: context.account.peerId, submitted: {
                             guard !didFinish else {
                                 return
                             }
@@ -4913,11 +4913,11 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         })
     }
 
-    public func makeGiftViewScreen(context: AccountContext, message: EngineMessage, shareStory: ((StarGift.UniqueGift) -> Void)?) -> ViewController {
+    public func makeGiftViewScreen(context: AccountContext, message: EngineMessage, shareStory: ((LuninGift.UniqueGift) -> Void)?) -> ViewController {
         return GiftViewScreen(context: context, subject: .message(message), shareStory: shareStory)
     }
     
-    public func makeGiftViewScreen(context: AccountContext, gift: StarGift.UniqueGift, shareStory: ((StarGift.UniqueGift) -> Void)?, openChatTheme: (() -> Void)?, dismissed: (() -> Void)?) -> ViewController {
+    public func makeGiftViewScreen(context: AccountContext, gift: LuninGift.UniqueGift, shareStory: ((LuninGift.UniqueGift) -> Void)?, openChatTheme: (() -> Void)?, dismissed: (() -> Void)?) -> ViewController {
         let controller = GiftViewScreen(context: context, subject: .uniqueGift(gift, nil), shareStory: shareStory, openChatTheme: openChatTheme)
         controller.disposed = {
             dismissed?()
@@ -4925,11 +4925,11 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         return controller
     }
     
-    public func makeGiftWearPreviewScreen(context: AccountContext, gift: StarGift, attributes: [StarGift.UniqueGift.Attribute]?) -> ViewController {
+    public func makeGiftWearPreviewScreen(context: AccountContext, gift: LuninGift, attributes: [LuninGift.UniqueGift.Attribute]?) -> ViewController {
         return GiftViewScreen(context: context, subject: .wearPreview(gift, attributes))
     }
     
-    public func makeGiftUpgradePreviewScreen(context: AccountContext, gift: StarGift.Gift, attributes: [StarGift.UniqueGift.Attribute], peerName: String) -> ViewController {
+    public func makeGiftUpgradePreviewScreen(context: AccountContext, gift: LuninGift.Gift, attributes: [LuninGift.UniqueGift.Attribute], peerName: String) -> ViewController {
         return GiftViewScreen(context: context, subject: .upgradePreview(gift, attributes, peerName))
     }
     
@@ -4941,7 +4941,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         return GiftAuctionBidScreen(context: context, toPeerId: toPeerId, text: text, entities: entities, hideName: hideName, auctionContext: auctionContext, acquiredGifts: acquiredGifts)
     }
     
-    public func makeGiftAuctionViewScreen(context: AccountContext, auctionContext: GiftAuctionContext, peerId: EnginePeer.Id?, completion: @escaping (Signal<[GiftAuctionAcquiredGift], NoError>, [StarGift.UniqueGift.Attribute]?) -> Void) -> ViewController {
+    public func makeGiftAuctionViewScreen(context: AccountContext, auctionContext: GiftAuctionContext, peerId: EnginePeer.Id?, completion: @escaping (Signal<[GiftAuctionAcquiredGift], NoError>, [LuninGift.UniqueGift.Attribute]?) -> Void) -> ViewController {
         return GiftAuctionViewScreen(context: context, auctionContext: auctionContext, peerId: peerId, completion: completion)
     }
     
@@ -4949,19 +4949,19 @@ public final class SharedAccountContextImpl: SharedAccountContext {
         return GiftAuctionActiveBidsScreen(context: context)
     }
     
-    public func makeGiftOfferScreen(context: AccountContext, updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)?, gift: StarGift.UniqueGift, peer: EnginePeer, amount: CurrencyAmount, commit: @escaping () -> Void) -> ViewController {
+    public func makeGiftOfferScreen(context: AccountContext, updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)?, gift: LuninGift.UniqueGift, peer: EnginePeer, amount: CurrencyAmount, commit: @escaping () -> Void) -> ViewController {
         return giftOfferAlertController(context: context, updatedPresentationData: updatedPresentationData, gift: gift, peer: peer, amount: amount, commit: commit)
     }
     
-    public func makeGiftUpgradeVariantsScreen(context: AccountContext, gift: StarGift, crafted: Bool, attributes: [StarGift.UniqueGift.Attribute], selectedAttributes: [StarGift.UniqueGift.Attribute]?, focusedAttribute: StarGift.UniqueGift.Attribute?) -> ViewController {
+    public func makeGiftUpgradeVariantsScreen(context: AccountContext, gift: LuninGift, crafted: Bool, attributes: [LuninGift.UniqueGift.Attribute], selectedAttributes: [LuninGift.UniqueGift.Attribute]?, focusedAttribute: LuninGift.UniqueGift.Attribute?) -> ViewController {
         return GiftUpgradeVariantsScreen(context: context, gift: gift, crafted: crafted, attributes: attributes, selectedAttributes: selectedAttributes, focusedAttribute: focusedAttribute)
     }
     
-    public func makeGiftAuctionWearPreviewScreen(context: AccountContext, auctionContext: GiftAuctionContext, acquiredGifts: Signal<[GiftAuctionAcquiredGift], NoError>?, attributes: [StarGift.UniqueGift.Attribute], completion: @escaping () -> Void) -> ViewController {
+    public func makeGiftAuctionWearPreviewScreen(context: AccountContext, auctionContext: GiftAuctionContext, acquiredGifts: Signal<[GiftAuctionAcquiredGift], NoError>?, attributes: [LuninGift.UniqueGift.Attribute], completion: @escaping () -> Void) -> ViewController {
         return GiftAuctionWearPreviewScreen(context: context, auctionContext: auctionContext, attributes: attributes, completion: completion)
     }
     
-    public func makeGiftCraftScreen(context: AccountContext, gift: StarGift.UniqueGift, profileGiftsContext: ProfileGiftsContext?) -> ViewController {
+    public func makeGiftCraftScreen(context: AccountContext, gift: LuninGift.UniqueGift, profileGiftsContext: ProfileGiftsContext?) -> ViewController {
         return GiftCraftScreen(context: context, gift: gift, profileGiftsContext: profileGiftsContext)
     }
     

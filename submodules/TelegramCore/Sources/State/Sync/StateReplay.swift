@@ -261,9 +261,9 @@ final class ReplayContext {
     /// Event.
     var updateConfig = false
     /// Event.
-    var updatedStarsBalance: [PeerId: StarsAmount] = [:]
+    var updatedLuninsBalance: [PeerId: LuninsAmount] = [:]
     /// Event.
-    var updatedTonBalance: [PeerId: StarsAmount] = [:]
+    var updatedTonBalance: [PeerId: LuninsAmount] = [:]
     /// Event, mapped to `WalletTransferUpdate`s by `buildResult`.
     var walletTransferApiUpdates: [Api.Update] = []
     /// Event: what `walletTonConnectEvents(operation:)` finds in every operation.
@@ -273,15 +273,15 @@ final class ReplayContext {
     /// Event.
     var updatedAgentSettings: EngineAgentSettings?
     /// Event.
-    var updatedStarsRevenueStatus: [PeerId: StarsRevenueStats.Balances] = [:]
+    var updatedLuninsRevenueStatus: [PeerId: LuninsRevenueStats.Balances] = [:]
     /// Persisted by `finalize`.
-    var updatedStarsReactionsDefaultPrivacy: PhnogramPaidReactionPrivacy?
+    var updatedLuninsReactionsDefaultPrivacy: PhnogramPaidReactionPrivacy?
     /// Event.
     var reportMessageDelivery = Set<MessageId>()
     /// Event.
-    var updatedStarGiftAuctionState: [Int64: GiftAuctionContext.State.AuctionState] = [:]
+    var updatedLuninGiftAuctionState: [Int64: GiftAuctionContext.State.AuctionState] = [:]
     /// Event.
-    var updatedStarGiftAuctionMyState: [Int64: GiftAuctionContext.State.MyState] = [:]
+    var updatedLuninGiftAuctionMyState: [Int64: GiftAuctionContext.State.MyState] = [:]
     /// Event.
     var updatedEmojiGameInfo: EmojiGameInfo?
     /// Persisted by `finalize` as recently used inline bots.
@@ -499,8 +499,8 @@ final class ReplayContext {
                     self.applyAddCallSignalingData(callId, data)
                 case let .UpdateGroupCallParticipants(callId, _, participants, version):
                     self.applyUpdateGroupCallParticipants(callId, participants, version)
-                case let .UpdateGroupCallMessage(callId, authorId, isFromAdmin, messageId, text, date, paidMessageStars):
-                    self.applyUpdateGroupCallMessage(callId, authorId, isFromAdmin, messageId, text, date, paidMessageStars)
+                case let .UpdateGroupCallMessage(callId, authorId, isFromAdmin, messageId, text, date, paidMessageLunins):
+                    self.applyUpdateGroupCallMessage(callId, authorId, isFromAdmin, messageId, text, date, paidMessageLunins)
                 case let .UpdateGroupCallOpaqueMessage(callId, authorId, data):
                     self.applyUpdateGroupCallOpaqueMessage(callId, authorId, data)
                 case let .UpdateGroupCall(peerId, call):
@@ -553,8 +553,8 @@ final class ReplayContext {
                     self.applyUpdateWebBrowserSettings(openExternalBrowser)
                 case let .UpdateWebBrowserException(openExternalBrowser, delete, exception):
                     self.applyUpdateWebBrowserException(openExternalBrowser, delete, exception)
-                case let .UpdateStarsBalance(peerId, currency, balance):
-                    self.applyUpdateStarsBalance(peerId, currency, balance)
+                case let .UpdateLuninsBalance(peerId, currency, balance):
+                    self.applyUpdateLuninsBalance(peerId, currency, balance)
                 case let .UpdateWalletTransfer(update):
                     self.applyUpdateWalletTransfer(update)
                 case .UpdateWalletTonConnectEvent:
@@ -564,20 +564,20 @@ final class ReplayContext {
                     self.applyUpdateWalletState(state)
                 case let .UpdateAgentSettings(settings):
                     self.applyUpdateAgentSettings(settings)
-                case let .UpdateStarsRevenueStatus(peerId, status):
-                    self.applyUpdateStarsRevenueStatus(peerId, status)
-                case let .UpdateStarsReactionsDefaultPrivacy(value):
-                    self.applyUpdateStarsReactionsDefaultPrivacy(value)
+                case let .UpdateLuninsRevenueStatus(peerId, status):
+                    self.applyUpdateLuninsRevenueStatus(peerId, status)
+                case let .UpdateLuninsReactionsDefaultPrivacy(value):
+                    self.applyUpdateLuninsReactionsDefaultPrivacy(value)
                 case let .ReportMessageDelivery(messageIds):
                     self.applyReportMessageDelivery(messageIds)
                 case let .UpdateMonoForumNoPaidException(peerId, threadId, isFree):
                     self.applyUpdateMonoForumNoPaidException(peerId, threadId, isFree)
                 case let .UpdateReadFeed(filterId, maxPosition):
                     self.applyUpdateReadFeed(filterId, maxPosition)
-                case let .UpdateStarGiftAuctionState(giftId, state):
-                    self.applyUpdateStarGiftAuctionState(giftId, state)
-                case let .UpdateStarGiftAuctionMyState(giftId, state):
-                    self.applyUpdateStarGiftAuctionMyState(giftId, state)
+                case let .UpdateLuninGiftAuctionState(giftId, state):
+                    self.applyUpdateLuninGiftAuctionState(giftId, state)
+                case let .UpdateLuninGiftAuctionMyState(giftId, state):
+                    self.applyUpdateLuninGiftAuctionMyState(giftId, state)
                 case let .UpdateEmojiGameInfo(info):
                     self.applyUpdateEmojiGameInfo(info)
             }
@@ -621,7 +621,7 @@ final class ReplayContext {
         self.deletePossiblyDeliveredMessages()
         self.requestChatListFiltersSyncIfNeeded()
         self.synchronizeStoriesOfFeedPeers()
-        self.applyStarsReactionsDefaultPrivacy()
+        self.applyLuninsReactionsDefaultPrivacy()
         self.applyLiveTypingDraftUpdates()
     }
 
@@ -646,7 +646,7 @@ final class ReplayContext {
             updatedOutgoingThreadReadStates: updatedOutgoingThreadReadStates,
             updateConfig: updateConfig,
             isPremiumUpdated: isPremiumUpdated,
-            updatedStarsBalance: updatedStarsBalance,
+            updatedLuninsBalance: updatedLuninsBalance,
             updatedTonBalance: updatedTonBalance,
             walletTransferUpdates: walletTransferApiUpdates.compactMap { update in
                 switch update {
@@ -664,12 +664,12 @@ final class ReplayContext {
             walletTonConnectEvents: walletTonConnectEventBatch,
             updatedWalletState: updatedWalletState,
             updatedAgentSettings: updatedAgentSettings,
-            updatedStarsRevenueStatus: updatedStarsRevenueStatus,
+            updatedLuninsRevenueStatus: updatedLuninsRevenueStatus,
             sentScheduledMessageIds: finalState.state.sentScheduledMessageIds,
             reportMessageDelivery: reportMessageDelivery,
             addedConferenceInvitationMessagesIds: addedConferenceInvitationMessagesIds,
-            updatedStarGiftAuctionState: updatedStarGiftAuctionState,
-            updatedStarGiftAuctionMyState: updatedStarGiftAuctionMyState,
+            updatedLuninGiftAuctionState: updatedLuninGiftAuctionState,
+            updatedLuninGiftAuctionMyState: updatedLuninGiftAuctionMyState,
             updatedEmojiGameInfo: updatedEmojiGameInfo
         )
     }

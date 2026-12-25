@@ -417,8 +417,8 @@ public final class ChatMessageSelectionInputPanelNode: ChatInputPanelNode {
                             return .builtin(value)
                         case let .custom(fileId):
                             return .custom(fileId: fileId, file: nil)
-                        case .stars:
-                            return .stars
+                        case .lunins:
+                            return .lunins
                         }
                     }
                     if let selectionState = presentationInterfaceState.interfaceState.selectionState {

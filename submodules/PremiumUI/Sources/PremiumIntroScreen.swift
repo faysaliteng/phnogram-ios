@@ -3467,7 +3467,7 @@ private final class PremiumIntroScreenComponent: CombinedComponent {
     static var body: Body {
         let background = Child(Rectangle.self)
         let scrollContent = Child(ScrollComponent<EnvironmentType>.self)
-        let star = Child(PremiumStarComponent.self)
+        let lunin = Child(PremiumLuninComponent.self)
         let emoji = Child(EmojiHeaderComponent.self)
         let coin = Child(PremiumCoinComponent.self)
         let title = Child(MultilineTextComponent.self)
@@ -3496,7 +3496,7 @@ private final class PremiumIntroScreenComponent: CombinedComponent {
             let bandCenterX = environment.safeInsets.left + (context.availableSize.width - environment.safeInsets.left - environment.safeInsets.right) / 2.0
             let bandWidthReduction = abs(environment.safeInsets.left - environment.safeInsets.right)
             let headerVisibleOriginY = headerOriginY - (state.topContentOffset ?? 0.0)
-            let starIsVisible = headerVisibleOriginY + headerSize.height > 0.0 && headerVisibleOriginY < context.availableSize.height
+            let luninIsVisible = headerVisibleOriginY + headerSize.height > 0.0 && headerVisibleOriginY < context.availableSize.height
 
             var isIntro = true
             if case .profile = context.component.source {
@@ -3509,7 +3509,7 @@ private final class PremiumIntroScreenComponent: CombinedComponent {
                     component: PremiumCoinComponent(
                         mode: .business,
                         isIntro: isIntro,
-                        isVisible: starIsVisible,
+                        isVisible: luninIsVisible,
                         hasIdleAnimations: state.hasIdleAnimations
                     ),
                     availableSize: headerSize,
@@ -3524,7 +3524,7 @@ private final class PremiumIntroScreenComponent: CombinedComponent {
                         placeholderColor: environment.theme.list.mediaPlaceholderColor,
                         accentColor: environment.theme.list.itemAccentColor,
                         fileId: fileId,
-                        isVisible: starIsVisible,
+                        isVisible: luninIsVisible,
                         hasIdleAnimations: state.hasIdleAnimations
                     ),
                     availableSize: headerSize,
@@ -3540,18 +3540,18 @@ private final class PremiumIntroScreenComponent: CombinedComponent {
                         accentColor: environment.theme.list.itemAccentColor,
                         fileId: file.fileId.id,
                         file: file,
-                        isVisible: starIsVisible,
+                        isVisible: luninIsVisible,
                         hasIdleAnimations: state.hasIdleAnimations
                     ),
                     availableSize: headerSize,
                     transition: context.transition
                 )
             } else {
-                header = star.update(
-                    component: PremiumStarComponent(
+                header = lunin.update(
+                    component: PremiumLuninComponent(
                         theme: environment.theme,
                         isIntro: isIntro,
-                        isVisible: starIsVisible,
+                        isVisible: luninIsVisible,
                         hasIdleAnimations: state.hasIdleAnimations,
                         colors: [
                             UIColor(rgb: 0x6a94ff),
@@ -4313,7 +4313,7 @@ public final class PremiumIntroScreen: ViewControllerComponentContainer {
             if let view = findTaggedComponentViewImpl(view: self.view, tag: PremiumCoinComponent.View.Tag()) as? PremiumCoinComponent.View {
                 self.didSetReady = true
                 self._ready.set(view.ready)
-            } else if let view = findTaggedComponentViewImpl(view: self.view, tag: PremiumStarComponent.View.Tag()) as? PremiumStarComponent.View {
+            } else if let view = findTaggedComponentViewImpl(view: self.view, tag: PremiumLuninComponent.View.Tag()) as? PremiumLuninComponent.View {
                 self.didSetReady = true
                 self._ready.set(view.ready)
                 

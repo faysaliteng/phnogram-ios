@@ -3,9 +3,9 @@
 <!--
 Privacy manifest of the iPhone app. What is collected matches what the server stores; the reason codes were compared with
 the calls in the source (2026-12-22): file sizes and dates, uptime, free disk space, UserDefaults, languages of the keyboards.
-Re-read 2026-12-24 against what is new (age range from the system, place and device removed from media, Stars, seller ban): the new files
+Re-read 2026-12-24 against what is new (age range from the system, place and device removed from media, Lunins, seller ban): the new files
 (PhnoMediaScrub, PhnoVideoScrub, PhnoUploadData, PhnoDeclaredAgeRange) call none of the required-reason APIs; no new data type left the phone
-except the physical address typed into a shop order and the Stars balance, added below.
+except the physical address typed into a shop order and the Lunins balance, added below.
 Before the first upload run Xcode's privacy report and compare again. Bundled frameworks need their own file.
 -->
 <plist version="1.0">

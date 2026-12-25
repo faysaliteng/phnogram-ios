@@ -34,7 +34,7 @@ public final class PeerInfoGiftsCoverComponent: Component {
     /// Keeps the icons off the navigation buttons and out of a side strip (iPhone Duo).
     public let sideInsets: PeerInfoSideInsets
     public let bottomHeight: CGFloat
-    public let action: (ProfileGiftsContext.State.StarGift) -> Void
+    public let action: (ProfileGiftsContext.State.LuninGift) -> Void
     
     public init(
         context: AccountContext,
@@ -52,7 +52,7 @@ public final class PeerInfoGiftsCoverComponent: Component {
         titleCenterX: CGFloat?,
         sideInsets: PeerInfoSideInsets,
         bottomHeight: CGFloat,
-        action: @escaping (ProfileGiftsContext.State.StarGift) -> Void
+        action: @escaping (ProfileGiftsContext.State.LuninGift) -> Void
     ) {
         self.context = context
         self.peerId = peerId
@@ -124,7 +124,7 @@ public final class PeerInfoGiftsCoverComponent: Component {
         private var state: EmptyComponentState?
                 
         private var giftsDisposable: Disposable?
-        private var gifts: [ProfileGiftsContext.State.StarGift] = []
+        private var gifts: [ProfileGiftsContext.State.LuninGift] = []
         private var appliedGiftIds: [Int64] = []
         
         private var iconLayers: [AnyHashable: GiftIconLayer] = [:]
@@ -209,12 +209,12 @@ public final class PeerInfoGiftsCoverComponent: Component {
                     element.accessibilityLabel = "\(gift.title) #\(formatCollectibleNumber(gift.number, dateTimeFormat: dateTimeFormat))"
                     element.accessibilityTraits = .button
                     element.accessibilityFrameInContainerSpace = iconLayer.frame
-                    let starGift = iconLayer.gift
+                    let luninGift = iconLayer.gift
                     element.activate = { [weak self] in
                         guard let self, let component = self.component else {
                             return false
                         }
-                        component.action(starGift)
+                        component.action(luninGift)
                         return true
                     }
                     elements.append((iconLayer.frame, element))
@@ -335,7 +335,7 @@ public final class PeerInfoGiftsCoverComponent: Component {
                     component.giftsContext.state,
                     component.context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: component.peerId))
                     |> map { peer -> Int64? in
-                        if case let .user(user) = peer, case let .starGift(id, _, _, _, _, _, _, _, _) = user.emojiStatus?.content {
+                        if case let .user(user) = peer, case let .luninGift(id, _, _, _, _, _, _, _, _) = user.emojiStatus?.content {
                             return id
                         }
                         return nil
@@ -467,7 +467,7 @@ private var shadowImage: UIImage? = {
     })
 }()
 
-private final class StarsEffectLayer: SimpleLayer {
+private final class LuninsEffectLayer: SimpleLayer {
     private let emitterLayer = CAEmitterLayer()
     
     override init() {
@@ -489,7 +489,7 @@ private final class StarsEffectLayer: SimpleLayer {
         
         let emitter = CAEmitterCell()
         emitter.name = "emitter"
-        emitter.contents = UIImage(bundleImageName: "Premium/Stars/Particle")?.cgImage
+        emitter.contents = UIImage(bundleImageName: "Premium/Lunins/Particle")?.cgImage
         emitter.birthRate = 8.0
         emitter.lifetime = 2.0
         emitter.velocity = 0.1
@@ -527,7 +527,7 @@ private final class StarsEffectLayer: SimpleLayer {
 
 private class GiftIconLayer: SimpleLayer {
     private let context: AccountContext
-    let gift: ProfileGiftsContext.State.StarGift
+    let gift: ProfileGiftsContext.State.LuninGift
     private let size: CGSize
     var glowing: Bool {
         didSet {
@@ -543,14 +543,14 @@ private class GiftIconLayer: SimpleLayer {
             }
             
             let side = floor(self.size.width * 1.25)
-            let starsFrame = CGSize(width: side, height: side).centered(in: CGRect(origin: .zero, size: self.size))
-            self.starsLayer.frame = starsFrame
-            self.starsLayer.update(color: color, size: starsFrame.size)
+            let luninsFrame = CGSize(width: side, height: side).centered(in: CGRect(origin: .zero, size: self.size))
+            self.luninsLayer.frame = luninsFrame
+            self.luninsLayer.update(color: color, size: luninsFrame.size)
         }
     }
     
     let shadowLayer = SimpleLayer()
-    let starsLayer = StarsEffectLayer()
+    let luninsLayer = LuninsEffectLayer()
     let animationLayer: InlineStickerItemLayer
     
     override init(layer: Any) {
@@ -609,18 +609,18 @@ private class GiftIconLayer: SimpleLayer {
         super.init()
         
         let side = floor(size.width * 1.25)
-        let starsFrame = CGSize(width: side, height: side).centered(in: CGRect(origin: .zero, size: size))
-        self.starsLayer.frame = starsFrame
-        self.starsLayer.update(color: glowing ? .white : color, size: starsFrame.size)
+        let luninsFrame = CGSize(width: side, height: side).centered(in: CGRect(origin: .zero, size: size))
+        self.luninsLayer.frame = luninsFrame
+        self.luninsLayer.update(color: glowing ? .white : color, size: luninsFrame.size)
         
         self.addSublayer(self.shadowLayer)
-        self.addSublayer(self.starsLayer)
+        self.addSublayer(self.luninsLayer)
         self.addSublayer(self.animationLayer)
     }
     
     init(
         context: AccountContext,
-        gift: ProfileGiftsContext.State.StarGift,
+        gift: ProfileGiftsContext.State.LuninGift,
         size: CGSize,
         glowing: Bool
     ) {
@@ -670,12 +670,12 @@ private class GiftIconLayer: SimpleLayer {
         super.init()
         
         let side = floor(size.width * 1.25)
-        let starsFrame = CGSize(width: side, height: side).centered(in: CGRect(origin: .zero, size: size))
-        self.starsLayer.frame = starsFrame
-        self.starsLayer.update(color: glowing ? .white : color, size: starsFrame.size)
+        let luninsFrame = CGSize(width: side, height: side).centered(in: CGRect(origin: .zero, size: size))
+        self.luninsLayer.frame = luninsFrame
+        self.luninsLayer.update(color: glowing ? .white : color, size: luninsFrame.size)
         
         self.addSublayer(self.shadowLayer)
-        self.addSublayer(self.starsLayer)
+        self.addSublayer(self.luninsLayer)
         self.addSublayer(self.animationLayer)
     }
     

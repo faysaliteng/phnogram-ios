@@ -56,9 +56,9 @@ public enum PremiumGiftSource: Equatable {
     case attachMenu
     case settings([EnginePeer.Id: PhnogramBirthday]?)
     case chatList([EnginePeer.Id: PhnogramBirthday]?)
-    case stars([EnginePeer.Id: PhnogramBirthday]?)
-    case starGiftTransfer([EnginePeer.Id: PhnogramBirthday]?, StarGiftReference, StarGift.UniqueGift, Int64, Int32?, Bool)
-    case starGiftDeposit([EnginePeer.Id: PhnogramBirthday]?, StarGift.UniqueGift)
+    case lunins([EnginePeer.Id: PhnogramBirthday]?)
+    case luninGiftTransfer([EnginePeer.Id: PhnogramBirthday]?, LuninGiftReference, LuninGift.UniqueGift, Int64, Int32?, Bool)
+    case luninGiftDeposit([EnginePeer.Id: PhnogramBirthday]?, LuninGift.UniqueGift)
     case channelBoost
     case deeplink(String?)
 }
@@ -138,35 +138,35 @@ public enum BoostSubject: Equatable {
     case autoTranslate
 }
 
-public enum StarsPurchasePurpose: Equatable {
+public enum LuninsPurchasePurpose: Equatable {
     case generic
-    case topUp(requiredStars: Int64, purpose: String?)
-    case transfer(peerId: EnginePeer.Id, requiredStars: Int64)
-    case reactions(peerId: EnginePeer.Id, requiredStars: Int64)
-    case subscription(peerId: EnginePeer.Id, requiredStars: Int64, renew: Bool)
+    case topUp(requiredLunins: Int64, purpose: String?)
+    case transfer(peerId: EnginePeer.Id, requiredLunins: Int64)
+    case reactions(peerId: EnginePeer.Id, requiredLunins: Int64)
+    case subscription(peerId: EnginePeer.Id, requiredLunins: Int64, renew: Bool)
     case gift(peerId: EnginePeer.Id)
-    case unlockMedia(requiredStars: Int64)
-    case starGift(peerId: EnginePeer.Id, requiredStars: Int64)
-    case upgradeStarGift(requiredStars: Int64)
-    case transferStarGift(requiredStars: Int64)
-    case sendMessage(peerId: EnginePeer.Id, requiredStars: Int64)
-    case buyStarGift(requiredStars: Int64)
-    case removeOriginalDetailsStarGift(requiredStars: Int64)
-    case starGiftOffer(requiredStars: Int64)
+    case unlockMedia(requiredLunins: Int64)
+    case luninGift(peerId: EnginePeer.Id, requiredLunins: Int64)
+    case upgradeLuninGift(requiredLunins: Int64)
+    case transferLuninGift(requiredLunins: Int64)
+    case sendMessage(peerId: EnginePeer.Id, requiredLunins: Int64)
+    case buyLuninGift(requiredLunins: Int64)
+    case removeOriginalDetailsLuninGift(requiredLunins: Int64)
+    case luninGiftOffer(requiredLunins: Int64)
 }
 
 public struct PremiumConfiguration {
     public static var defaultValue: PremiumConfiguration {
         return PremiumConfiguration(
             isPremiumDisabled: true,
-            areStarsDisabled: true,
+            areLuninsDisabled: true,
             areGiftsDisabled: true,
             subscriptionManagementUrl: "",
             showPremiumGiftInAttachMenu: false,
             showPremiumGiftInTextField: false,
             giveawayGiftsPurchaseAvailable: false,
-            starsGiftsPurchaseAvailable: false,
-            starGiftsPurchaseBlocked: true,
+            luninsGiftsPurchaseAvailable: false,
+            luninGiftsPurchaseBlocked: true,
             boostsPerGiftCount: 3,
             audioTransciptionTrialMaxDuration: 300,
             audioTransciptionTrialCount: 2,
@@ -190,14 +190,14 @@ public struct PremiumConfiguration {
     }
     
     public let isPremiumDisabled: Bool
-    public let areStarsDisabled: Bool
+    public let areLuninsDisabled: Bool
     public let areGiftsDisabled: Bool
     public let subscriptionManagementUrl: String
     public let showPremiumGiftInAttachMenu: Bool
     public let showPremiumGiftInTextField: Bool
     public let giveawayGiftsPurchaseAvailable: Bool
-    public let starsGiftsPurchaseAvailable: Bool
-    public let starGiftsPurchaseBlocked: Bool
+    public let luninsGiftsPurchaseAvailable: Bool
+    public let luninGiftsPurchaseBlocked: Bool
     public let boostsPerGiftCount: Int32
     public let audioTransciptionTrialMaxDuration: Int32
     public let audioTransciptionTrialCount: Int32
@@ -220,14 +220,14 @@ public struct PremiumConfiguration {
     
     fileprivate init(
         isPremiumDisabled: Bool,
-        areStarsDisabled: Bool,
+        areLuninsDisabled: Bool,
         areGiftsDisabled: Bool,
         subscriptionManagementUrl: String,
         showPremiumGiftInAttachMenu: Bool,
         showPremiumGiftInTextField: Bool,
         giveawayGiftsPurchaseAvailable: Bool,
-        starsGiftsPurchaseAvailable: Bool,
-        starGiftsPurchaseBlocked: Bool,
+        luninsGiftsPurchaseAvailable: Bool,
+        luninGiftsPurchaseBlocked: Bool,
         boostsPerGiftCount: Int32,
         audioTransciptionTrialMaxDuration: Int32,
         audioTransciptionTrialCount: Int32,
@@ -249,14 +249,14 @@ public struct PremiumConfiguration {
         minGroupAudioTranscriptionLevel: Int32
     ) {
         self.isPremiumDisabled = isPremiumDisabled
-        self.areStarsDisabled = areStarsDisabled
+        self.areLuninsDisabled = areLuninsDisabled
         self.areGiftsDisabled = areGiftsDisabled
         self.subscriptionManagementUrl = subscriptionManagementUrl
         self.showPremiumGiftInAttachMenu = showPremiumGiftInAttachMenu
         self.showPremiumGiftInTextField = showPremiumGiftInTextField
         self.giveawayGiftsPurchaseAvailable = giveawayGiftsPurchaseAvailable
-        self.starsGiftsPurchaseAvailable = starsGiftsPurchaseAvailable
-        self.starGiftsPurchaseBlocked = starGiftsPurchaseBlocked
+        self.luninsGiftsPurchaseAvailable = luninsGiftsPurchaseAvailable
+        self.luninGiftsPurchaseBlocked = luninGiftsPurchaseBlocked
         self.boostsPerGiftCount = boostsPerGiftCount
         self.audioTransciptionTrialMaxDuration = audioTransciptionTrialMaxDuration
         self.audioTransciptionTrialCount = audioTransciptionTrialCount
@@ -281,21 +281,21 @@ public struct PremiumConfiguration {
     public static func with(appConfiguration: AppConfiguration) -> PremiumConfiguration {
         let defaultValue = self.defaultValue
         if let data = appConfiguration.data {
-            // Premium is never sold; Stars and gifts follow the shop's rules, not upstream's own keys.
+            // Premium is never sold; Lunin and gifts follow the shop's rules, not upstream's own keys.
             let policy = PhnoStorePolicy(settings: data["store_policy"])
             func get(_ value: Any?) -> Int32? {
                 return (value as? Double).flatMap(Int32.init)
             }
             return PremiumConfiguration(
                 isPremiumDisabled: true,
-                areStarsDisabled: !policy.starsBuy,
-                areGiftsDisabled: !policy.starsSpend,
+                areLuninsDisabled: !policy.luninsBuy,
+                areGiftsDisabled: !policy.luninsSpend,
                 subscriptionManagementUrl: "",
-                showPremiumGiftInAttachMenu: policy.starsSpend,
-                showPremiumGiftInTextField: policy.starsSpend,
+                showPremiumGiftInAttachMenu: policy.luninsSpend,
+                showPremiumGiftInTextField: policy.luninsSpend,
                 giveawayGiftsPurchaseAvailable: false,
-                starsGiftsPurchaseAvailable: policy.starsBuy,
-                starGiftsPurchaseBlocked: !policy.starsSpend,
+                luninsGiftsPurchaseAvailable: policy.luninsBuy,
+                luninGiftsPurchaseBlocked: !policy.luninsSpend,
                 boostsPerGiftCount: get(data["boosts_per_sent_gift"]) ?? defaultValue.boostsPerGiftCount,
                 audioTransciptionTrialMaxDuration: get(data["transcribe_audio_trial_duration_max"]) ?? defaultValue.audioTransciptionTrialMaxDuration,
                 audioTransciptionTrialCount: get(data["transcribe_audio_trial_weekly_number"]) ?? defaultValue.audioTransciptionTrialCount,

@@ -261,7 +261,7 @@ public protocol WallpaperBackgroundNode: ASDisplayNode {
     var contentStatsUpdated: (() -> Void)? { get set }
 
     func update(wallpaper: PhnogramWallpaper, animated: Bool)
-    func update(wallpaper: PhnogramWallpaper, starGift: StarGift?, animated: Bool)
+    func update(wallpaper: PhnogramWallpaper, luninGift: LuninGift?, animated: Bool)
     func _internalUpdateIsSettingUpWallpaper()
     func updateLayout(size: CGSize, displayMode: WallpaperDisplayMode, transition: ContainedViewLayoutTransition)
     func updateIsLooping(_ isLooping: Bool)
@@ -1062,7 +1062,7 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
 
     private var validLayout: (CGSize, WallpaperDisplayMode)?
     private var wallpaper: PhnogramWallpaper?
-    private var starGift: StarGift?
+    private var luninGift: LuninGift?
     private var modelRectIndex: Int32?
     
     private var modelStickerNode: DefaultAnimatedStickerNodeImpl?
@@ -1073,7 +1073,7 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
         let generate: (TransformImageArguments) -> DrawingContext?
         let generated: ValidPatternGeneratedImage
         let rects: [WallpaperGiftPatternRect]
-        let starGift: StarGift?
+        let luninGift: LuninGift?
         let symbolImage: UIImage?
         let modelRectIndex: Int32?
         let image: UIImage
@@ -1085,7 +1085,7 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
         let wallpaper: PhnogramWallpaper
         let invertPattern: Bool
         let rects: [WallpaperGiftPatternRect]
-        let starGift: StarGift?
+        let luninGift: LuninGift?
         let symbolImage: UIImage?
         let modelRectIndex: Int32?
         let generate: (TransformImageArguments) -> DrawingContext?
@@ -1099,7 +1099,7 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
         let patternColor: UInt32
         let backgroundColor: UInt32
         let invertPattern: Bool
-        let starGift: StarGift?
+        let luninGift: LuninGift?
         let modelRectIndex: Int32?
         
         public static func ==(lhs: ValidPatternGeneratedImage, rhs: ValidPatternGeneratedImage) -> Bool {
@@ -1121,7 +1121,7 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
             if lhs.invertPattern != rhs.invertPattern {
                 return false
             }
-            if lhs.starGift?.slug != rhs.starGift?.slug {
+            if lhs.luninGift?.slug != rhs.luninGift?.slug {
                 return false
             }
             if lhs.modelRectIndex != rhs.modelRectIndex {
@@ -1289,22 +1289,22 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
     }
 
     public func update(wallpaper: PhnogramWallpaper, animated: Bool) {
-        self.update(wallpaper: wallpaper, starGift: nil, animated: animated)
+        self.update(wallpaper: wallpaper, luninGift: nil, animated: animated)
     }
     
-    public func update(wallpaper: PhnogramWallpaper, starGift: StarGift?, animated: Bool) {
-        if self.wallpaper == wallpaper && self.starGift == starGift {
+    public func update(wallpaper: PhnogramWallpaper, luninGift: LuninGift?, animated: Bool) {
+        if self.wallpaper == wallpaper && self.luninGift == luninGift {
             return
         }
         self.invalidatePatternImageGeneration()
         let previousWallpaper = self.wallpaper
-        let previousStarGift = self.starGift
+        let previousLuninGift = self.luninGift
         
         self.wallpaper = wallpaper
-        self.starGift = starGift
+        self.luninGift = luninGift
                 
-        if previousWallpaper != wallpaper || previousStarGift?.slug != starGift?.slug {
-            if let _ = starGift {
+        if previousWallpaper != wallpaper || previousLuninGift?.slug != luninGift?.slug {
+            if let _ = luninGift {
                 self.modelRectIndex = Int32.random(in: 0 ..< 10)
             } else {
                 self.modelRectIndex = nil
@@ -1569,7 +1569,7 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
             return
         }
         
-        let starGift = self.starGift
+        let luninGift = self.luninGift
         let modelRectIndex = self.modelRectIndex
 
         var invertPattern: Bool = false
@@ -1595,9 +1595,9 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
                 }
             }
             
-            if let previousStarGift = self.validPatternImage?.starGift, !updated {
+            if let previousLuninGift = self.validPatternImage?.luninGift, !updated {
                 updated = true
-                if previousStarGift.slug == starGift?.slug {
+                if previousLuninGift.slug == luninGift?.slug {
                     updated = false
                 }
             }
@@ -1606,8 +1606,8 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
                 self.invalidatePatternImageGeneration()
                 self.validPatternImage = nil
 
-                if let cachedValidPatternImage = WallpaperBackgroundNodeImpl.cachedValidPatternImage, cachedValidPatternImage.generated.wallpaper == wallpaper && cachedValidPatternImage.generated.invertPattern == invertPattern && cachedValidPatternImage.starGift == starGift && cachedValidPatternImage.modelRectIndex == modelRectIndex {
-                    self.validPatternImage = ValidPatternImage(wallpaper: cachedValidPatternImage.generated.wallpaper, invertPattern: invertPattern, rects: cachedValidPatternImage.rects, starGift: cachedValidPatternImage.starGift, symbolImage: cachedValidPatternImage.symbolImage, modelRectIndex: cachedValidPatternImage.modelRectIndex, generate: cachedValidPatternImage.generate)
+                if let cachedValidPatternImage = WallpaperBackgroundNodeImpl.cachedValidPatternImage, cachedValidPatternImage.generated.wallpaper == wallpaper && cachedValidPatternImage.generated.invertPattern == invertPattern && cachedValidPatternImage.luninGift == luninGift && cachedValidPatternImage.modelRectIndex == modelRectIndex {
+                    self.validPatternImage = ValidPatternImage(wallpaper: cachedValidPatternImage.generated.wallpaper, invertPattern: invertPattern, rects: cachedValidPatternImage.rects, luninGift: cachedValidPatternImage.luninGift, symbolImage: cachedValidPatternImage.symbolImage, modelRectIndex: cachedValidPatternImage.modelRectIndex, generate: cachedValidPatternImage.generate)
                 } else {
                     func reference(for resource: EngineMediaResource, media: EngineMedia) -> MediaResourceReference {
                         return .wallpaper(wallpaper: .slug(file.slug), resource: resource._asResource())
@@ -1622,7 +1622,7 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
 
                     let signal = patternWallpaperImage(account: self.context.account, accountManager: self.context.sharedContext.accountManager, representations: convertedRepresentations, mode: .screen, autoFetchFullSize: true)
                     var symbolImage: Signal<UIImage?, NoError> = .single(nil)
-                    if let starGift = self.starGift, case let .unique(uniqueGift) = starGift {
+                    if let luninGift = self.luninGift, case let .unique(uniqueGift) = luninGift {
                         for attribute in uniqueGift.attributes {
                             if case let .pattern(_, file, _) = attribute, let dimensions = file.dimensions {
                                 let size = dimensions.cgSize.aspectFitted(CGSize(width: 160.0, height: 160.0))
@@ -1640,7 +1640,7 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
                         }
                         if let (generator, rects) = generator {
                             self.invalidatePatternImageGeneration()
-                            self.validPatternImage = ValidPatternImage(wallpaper: wallpaper, invertPattern: invertPattern, rects: rects, starGift: starGift, symbolImage: symbolImage, modelRectIndex: modelRectIndex, generate: generator)
+                            self.validPatternImage = ValidPatternImage(wallpaper: wallpaper, invertPattern: invertPattern, rects: rects, luninGift: luninGift, symbolImage: symbolImage, modelRectIndex: modelRectIndex, generate: generator)
                             if let (size, displayMode) = self.validLayout {
                                 self.loadPatternForSizeIfNeeded(size: size, displayMode: displayMode, transition: .immediate)
                             } else {
@@ -1672,7 +1672,7 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
                 self.patternImageLayer.backgroundColor = nil
             }
 
-            let updatedGeneratedImage = ValidPatternGeneratedImage(wallpaper: validPatternImage.wallpaper, size: size, displayMode: displayMode, patternColor: patternColor.rgb, backgroundColor: patternBackgroundColor.rgb, invertPattern: invertPattern, starGift: starGift, modelRectIndex: modelRectIndex)
+            let updatedGeneratedImage = ValidPatternGeneratedImage(wallpaper: validPatternImage.wallpaper, size: size, displayMode: displayMode, patternColor: patternColor.rgb, backgroundColor: patternBackgroundColor.rgb, invertPattern: invertPattern, luninGift: luninGift, modelRectIndex: modelRectIndex)
             
             if self.validPatternGeneratedImage != updatedGeneratedImage {
                 // Cached and synchronous replacements must also reject pending renders for an older layout.
@@ -1696,7 +1696,7 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
                                 self.patternImageLayer.updateCompositionIfNeeded()
 
                                 if self.useSharedAnimationPhase {
-                                    WallpaperBackgroundNodeImpl.cachedValidPatternImage = CachedValidPatternImage(generate: validPatternImage.generate, generated: updatedGeneratedImage, rects: validPatternImage.rects, starGift: validPatternImage.starGift, symbolImage: validPatternImage.symbolImage, modelRectIndex: validPatternImage.modelRectIndex, image: image)
+                                    WallpaperBackgroundNodeImpl.cachedValidPatternImage = CachedValidPatternImage(generate: validPatternImage.generate, generated: updatedGeneratedImage, rects: validPatternImage.rects, luninGift: validPatternImage.luninGift, symbolImage: validPatternImage.symbolImage, modelRectIndex: validPatternImage.modelRectIndex, image: image)
                                 }
                             } else {
                                 self.updatePatternPresentation()
@@ -1718,7 +1718,7 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
                                 strongSelf.updatePatternPresentation()
 
                                 if let image = image, strongSelf.useSharedAnimationPhase {
-                                    WallpaperBackgroundNodeImpl.cachedValidPatternImage = CachedValidPatternImage(generate: validPatternImage.generate, generated: updatedGeneratedImage, rects: validPatternImage.rects, starGift: validPatternImage.starGift, symbolImage: validPatternImage.symbolImage, modelRectIndex: validPatternImage.modelRectIndex, image: image)
+                                    WallpaperBackgroundNodeImpl.cachedValidPatternImage = CachedValidPatternImage(generate: validPatternImage.generate, generated: updatedGeneratedImage, rects: validPatternImage.rects, luninGift: validPatternImage.luninGift, symbolImage: validPatternImage.symbolImage, modelRectIndex: validPatternImage.modelRectIndex, image: image)
                                 }
                             }
                         }
@@ -1738,8 +1738,8 @@ public final class WallpaperBackgroundNodeImpl: ASDisplayNode, WallpaperBackgrou
         }
         
         var modelFile: PhnogramMediaFile?
-        if let validPatternImage = self.validPatternImage, !validPatternImage.rects.isEmpty, let starGift = validPatternImage.starGift {
-            if case let .unique(uniqueGift) = starGift {
+        if let validPatternImage = self.validPatternImage, !validPatternImage.rects.isEmpty, let luninGift = validPatternImage.luninGift {
+            if case let .unique(uniqueGift) = luninGift {
                 for attribute in uniqueGift.attributes {
                     if case let .model(_, file, _, _) = attribute {
                         modelFile = file
@@ -2072,7 +2072,7 @@ public func createWallpaperBackgroundNode(context: AccountContext, forChatDispla
     return WallpaperBackgroundNodeImpl(context: context, useSharedAnimationPhase: useSharedAnimationPhase)
 }
 
-private extension StarGift {
+private extension LuninGift {
     var slug: String? {
         switch self {
         case let .unique(uniqueGift):

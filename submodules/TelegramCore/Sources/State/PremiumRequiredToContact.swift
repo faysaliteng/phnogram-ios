@@ -4,14 +4,14 @@ internal import TelegramApi
 
 public enum RequirementToContact {
     case premium
-    case stars(StarsAmount)
+    case lunins(LuninsAmount)
 }
 
 /// What the store alone says about messaging a user. The amount is known only from the
 /// user's cached data; the user's own flags say that a fee applies, not how much.
 public enum LocalRequirementToContact {
     case premium
-    case stars(StarsAmount?)
+    case lunins(LuninsAmount?)
 }
 
 /// The gate the store knows about for messaging `peer`, or nil when it knows of none.
@@ -27,8 +27,8 @@ public func localRequirementToContact(peer: Peer, cachedData: CachedPeerData?) -
         return nil
     }
     if let cachedData = cachedData as? CachedUserData {
-        if let stars = cachedData.sendPaidMessageStars {
-            return .stars(stars)
+        if let lunins = cachedData.sendPaidMessageLunins {
+            return .lunins(lunins)
         }
         if cachedData.flags.contains(.premiumRequired) {
             return .premium
@@ -37,8 +37,8 @@ public func localRequirementToContact(peer: Peer, cachedData: CachedPeerData?) -
     if user.flags.contains(.mutualContact) {
         return nil
     }
-    if user.flags.contains(.requireStars) {
-        return .stars(nil)
+    if user.flags.contains(.requireLunins) {
+        return .lunins(nil)
     }
     if user.flags.contains(.requirePremium) {
         return .premium
@@ -75,22 +75,22 @@ internal func _internal_updateIsPremiumRequiredToContact(account: Account, peerI
                         transaction.updatePeerCachedData(peerIds: Set([peerId]), update: { _, cachedData in
                             let data = cachedData as? CachedUserData ?? CachedUserData()
                             var flags = data.flags
-                            var sendPaidMessageStars = data.sendPaidMessageStars
+                            var sendPaidMessageLunins = data.sendPaidMessageLunins
                             switch req {
                             case .requirementToContactEmpty:
                                 flags.remove(.premiumRequired)
-                                sendPaidMessageStars = nil
+                                sendPaidMessageLunins = nil
                             case .requirementToContactPremium:
                                 flags.insert(.premiumRequired)
-                                sendPaidMessageStars = nil
+                                sendPaidMessageLunins = nil
                                 requirements[peerId] = .premium
                             case let .requirementToContactPaidMessages(requirementToContactPaidMessagesData):
-                                let starsAmount = requirementToContactPaidMessagesData.starsAmount
+                                let luninsAmount = requirementToContactPaidMessagesData.luninsAmount
                                 flags.remove(.premiumRequired)
-                                sendPaidMessageStars = StarsAmount(value: starsAmount, nanos: 0)
-                                requirements[peerId] = .stars(StarsAmount(value: starsAmount, nanos: 0))
+                                sendPaidMessageLunins = LuninsAmount(value: luninsAmount, nanos: 0)
+                                requirements[peerId] = .lunins(LuninsAmount(value: luninsAmount, nanos: 0))
                             }
-                            return data.withUpdatedFlags(flags).withUpdatedSendPaidMessageStars(sendPaidMessageStars)
+                            return data.withUpdatedFlags(flags).withUpdatedSendPaidMessageLunins(sendPaidMessageLunins)
                         })
                     }
                     return requirements

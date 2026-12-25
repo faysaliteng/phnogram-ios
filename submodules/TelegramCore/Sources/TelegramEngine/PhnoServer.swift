@@ -3,9 +3,9 @@
 public enum PhnoServer {
     /// `channels.setBoostsToUnblockRestrictions`
     public static let liftsRestrictionsForBoosts = false
-    /// `payments.createStarGiftCollection` and the other requests for collections of gifts
+    /// `payments.createLuninGiftCollection` and the other requests for collections of gifts
     public static let hasGiftCollections = false
-    /// `payments.toggleChatStarGiftNotifications`
+    /// `payments.toggleChatLuninGiftNotifications`
     public static let notifiesChannelsAboutGifts = false
     /// `account.setMainProfileTab`, `channels.setMainProfileTab`
     public static let hasMainProfileTab = false

@@ -298,15 +298,15 @@ extension PeerInfoScreenNode {
                 return
             }
             self.context.sharedContext.openExternalUrl(context: self.context, urlContext: .generic, url: url, forceExternal: !url.hasPrefix("tg://") && !url.contains("?start="), presentationData: self.context.sharedContext.currentPresentationData.with({$0}), navigationController: controller.navigationController as? NavigationController, dismissInput: {})
-        case .stars:
-            if let starsContext = self.controller?.starsContext {
-                push(self.context.sharedContext.makeStarsTransactionsScreen(context: self.context, starsContext: starsContext))
+        case .lunins:
+            if let luninsContext = self.controller?.luninsContext {
+                push(self.context.sharedContext.makeLuninsTransactionsScreen(context: self.context, luninsContext: luninsContext))
             }
         case .phnoVerified:
             push(phnoVerifiedController(context: self.context))
         case .ton:
             if let tonContext = self.controller?.tonContext {
-                push(self.context.sharedContext.makeStarsTransactionsScreen(context: self.context, starsContext: tonContext))
+                push(self.context.sharedContext.makeLuninsTransactionsScreen(context: self.context, luninsContext: tonContext))
             }
         case .wallet:
             guard WalletConfiguration.with(appConfiguration: self.context.currentAppConfiguration.with { $0 }).isAvailable else {

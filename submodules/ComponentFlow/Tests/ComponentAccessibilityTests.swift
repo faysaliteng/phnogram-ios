@@ -205,12 +205,12 @@ final class ComponentAccessibilityTests: XCTestCase {
         let view = self.makeView(Button(
             content: AnyComponent(HStack([
                 AnyComponentWithIdentity(id: 0, component: AnyComponent(Rectangle(color: .red, width: 10.0, height: 10.0))),
-                AnyComponentWithIdentity(id: 1, component: AnyComponent(MultilineTextComponent(text: .plain(NSAttributedString(string: "Gift Stars to Friends")))))
+                AnyComponentWithIdentity(id: 1, component: AnyComponent(MultilineTextComponent(text: .plain(NSAttributedString(string: "Gift Lunin to Friends")))))
             ], spacing: 4.0)),
             action: {}
         )).view!
         XCTAssertTrue(view.isAccessibilityElement)
-        XCTAssertEqual(view.accessibilityLabel, "Gift Stars to Friends")
+        XCTAssertEqual(view.accessibilityLabel, "Gift Lunin to Friends")
         
         let labelled = self.makeView(Button(
             content: AnyComponent(MultilineTextComponent(text: .plain(NSAttributedString(string: "Inner")))),

@@ -189,13 +189,13 @@ public final class MessageInputPanelComponent: Component {
         }
     }
     
-    public struct StarStats: Equatable {
-        public var hasOutgoingStars: Bool
-        public var totalStars: Int64
+    public struct LuninStats: Equatable {
+        public var hasOutgoingLunins: Bool
+        public var totalLunins: Int64
         
-        public init(hasOutgoingStars: Bool, totalStars: Int64) {
-            self.hasOutgoingStars = hasOutgoingStars
-            self.totalStars = totalStars
+        public init(hasOutgoingLunins: Bool, totalLunins: Int64) {
+            self.hasOutgoingLunins = hasOutgoingLunins
+            self.totalLunins = totalLunins
         }
     }
     
@@ -237,7 +237,7 @@ public final class MessageInputPanelComponent: Component {
     public let strings: PresentationStrings
     public let style: Style
     public let placeholder: Placeholder
-    public let sendPaidMessageStars: StarsAmount?
+    public let sendPaidMessageLunins: LuninsAmount?
     public let maxLength: Int?
     public let maxEmojiCount: Int?
     public let queryTypes: ContextQueryTypes
@@ -296,8 +296,8 @@ public final class MessageInputPanelComponent: Component {
     public let liveChatState: LiveChatState?
     public let isEmbeddedInCamera: Bool
     public let toggleLiveChatExpanded: (() -> Void)?
-    public let sendStarsAction: ((UIView, Bool) -> Void)?
-    public let starStars: StarStats?
+    public let sendLuninsAction: ((UIView, Bool) -> Void)?
+    public let luninLunins: LuninStats?
     public let sendAsConfiguration: SendAsConfiguration?
     public let openSettings: (() -> Void)?
     public let call: AnyObject?
@@ -310,7 +310,7 @@ public final class MessageInputPanelComponent: Component {
         strings: PresentationStrings,
         style: Style,
         placeholder: Placeholder,
-        sendPaidMessageStars: StarsAmount?,
+        sendPaidMessageLunins: LuninsAmount?,
         maxLength: Int?,
         maxEmojiCount: Int? = nil,
         queryTypes: ContextQueryTypes,
@@ -369,8 +369,8 @@ public final class MessageInputPanelComponent: Component {
         liveChatState: LiveChatState? = nil,
         isEmbeddedInCamera: Bool = false,
         toggleLiveChatExpanded: (() -> Void)? = nil,
-        sendStarsAction: ((UIView, Bool) -> Void)? = nil,
-        starStars: StarStats? = nil,
+        sendLuninsAction: ((UIView, Bool) -> Void)? = nil,
+        luninLunins: LuninStats? = nil,
         sendAsConfiguration: SendAsConfiguration? = nil,
         openSettings: (() -> Void)? = nil,
         call: AnyObject? = nil,
@@ -383,7 +383,7 @@ public final class MessageInputPanelComponent: Component {
         self.style = style
         self.nextInputMode = nextInputMode
         self.placeholder = placeholder
-        self.sendPaidMessageStars = sendPaidMessageStars
+        self.sendPaidMessageLunins = sendPaidMessageLunins
         self.maxLength = maxLength
         self.maxEmojiCount = maxEmojiCount
         self.queryTypes = queryTypes
@@ -441,8 +441,8 @@ public final class MessageInputPanelComponent: Component {
         self.liveChatState = liveChatState
         self.isEmbeddedInCamera = isEmbeddedInCamera
         self.toggleLiveChatExpanded = toggleLiveChatExpanded
-        self.sendStarsAction = sendStarsAction
-        self.starStars = starStars
+        self.sendLuninsAction = sendLuninsAction
+        self.luninLunins = luninLunins
         self.sendAsConfiguration = sendAsConfiguration
         self.openSettings = openSettings
         self.call = call
@@ -468,7 +468,7 @@ public final class MessageInputPanelComponent: Component {
         if lhs.placeholder != rhs.placeholder {
             return false
         }
-        if lhs.sendPaidMessageStars != rhs.sendPaidMessageStars {
+        if lhs.sendPaidMessageLunins != rhs.sendPaidMessageLunins {
             return false
         }
         if lhs.maxLength != rhs.maxLength {
@@ -591,7 +591,7 @@ public final class MessageInputPanelComponent: Component {
         if lhs.isEmbeddedInCamera != rhs.isEmbeddedInCamera {
             return false
         }
-        if lhs.starStars != rhs.starStars {
+        if lhs.luninLunins != rhs.luninLunins {
             return false
         }
         if lhs.sendAsConfiguration != rhs.sendAsConfiguration {
@@ -1080,17 +1080,17 @@ public final class MessageInputPanelComponent: Component {
                 }
                 
                 let rightAction: ChatTextInputPanelComponent.RightAction?
-                if component.sendStarsAction != nil {
-                    rightAction = ChatTextInputPanelComponent.RightAction(kind: .stars(count: Int(component.starStars?.totalStars ?? 0), isFilled: component.starStars?.hasOutgoingStars ?? false), action: { [weak self] sourceView in
+                if component.sendLuninsAction != nil {
+                    rightAction = ChatTextInputPanelComponent.RightAction(kind: .lunins(count: Int(component.luninLunins?.totalLunins ?? 0), isFilled: component.luninLunins?.hasOutgoingLunins ?? false), action: { [weak self] sourceView in
                         guard let self, let component = self.component else {
                             return
                         }
-                        component.sendStarsAction?(sourceView, false)
+                        component.sendLuninsAction?(sourceView, false)
                     }, longPressAction: { [weak self] sourceView in
                         guard let self, let component = self.component else {
                             return
                         }
-                        component.sendStarsAction?(sourceView, true)
+                        component.sendLuninsAction?(sourceView, true)
                     })
                 } else {
                     rightAction = ChatTextInputPanelComponent.RightAction(kind: .empty, action: { _ in })
@@ -1143,10 +1143,10 @@ public final class MessageInputPanelComponent: Component {
                         sendAsConfiguration: component.liveChatState?.isEnabled == true ? sendAsConfiguration : nil,
                         placeholder: (component.liveChatState == nil || component.liveChatState?.isEnabled == true) ? placeholder : component.strings.LiveStream_CommentsDisabledPlaceholder,
                         isEnabled: (component.liveChatState == nil || component.liveChatState?.isEnabled == true),
-                        paidMessagePrice: component.sendPaidMessageStars,
-                        sendColor: component.sendPaidMessageStars.flatMap { value in
+                        paidMessagePrice: component.sendPaidMessageLunins,
+                        sendColor: component.sendPaidMessageLunins.flatMap { value in
                             let params = LiveChatMessageParams(appConfig: component.context.currentAppConfiguration.with({ $0 }))
-                            let color = GroupCallMessagesContext.getStarAmountParamMapping(params: params, value: value.value).color ?? GroupCallMessagesContext.Message.Color(rawValue: 0x985FDC)
+                            let color = GroupCallMessagesContext.getLuninAmountParamMapping(params: params, value: value.value).color ?? GroupCallMessagesContext.Message.Color(rawValue: 0x985FDC)
                             return StoryLiveChatMessageComponent.getMessageColor(color: color)
                         },
                         isSendDisabled: isSendDisabled,
@@ -1385,7 +1385,7 @@ public final class MessageInputPanelComponent: Component {
                                 
                 let attributedPlaceholder = NSMutableAttributedString(string: string, font:Font.regular(17.0), textColor: placeholderColor)
                 if let range = attributedPlaceholder.string.range(of: "#") {
-                    attributedPlaceholder.addAttribute(.attachment, value: PresentationResourcesChat.chatPlaceholderStarIcon(component.theme)!, range: NSRange(range, in: attributedPlaceholder.string))
+                    attributedPlaceholder.addAttribute(.attachment, value: PresentationResourcesChat.chatPlaceholderLuninIcon(component.theme)!, range: NSRange(range, in: attributedPlaceholder.string))
                     attributedPlaceholder.addAttribute(.foregroundColor, value: placeholderColor, range: NSRange(range, in: attributedPlaceholder.string))
                     attributedPlaceholder.addAttribute(.baselineOffset, value: 1.0, range: NSRange(range, in: attributedPlaceholder.string))
                 }
@@ -1399,7 +1399,7 @@ public final class MessageInputPanelComponent: Component {
                 
                 let vibrancyAttributedPlaceholder = NSMutableAttributedString(string: string, font:Font.regular(17.0), textColor: UIColor.black)
                 if let range = vibrancyAttributedPlaceholder.string.range(of: "#") {
-                    vibrancyAttributedPlaceholder.addAttribute(.attachment, value: PresentationResourcesChat.chatPlaceholderStarIcon(component.theme)!, range: NSRange(range, in: vibrancyAttributedPlaceholder.string))
+                    vibrancyAttributedPlaceholder.addAttribute(.attachment, value: PresentationResourcesChat.chatPlaceholderLuninIcon(component.theme)!, range: NSRange(range, in: vibrancyAttributedPlaceholder.string))
                     vibrancyAttributedPlaceholder.addAttribute(.foregroundColor, value: UIColor.black, range: NSRange(range, in: vibrancyAttributedPlaceholder.string))
                     vibrancyAttributedPlaceholder.addAttribute(.baselineOffset, value: 1.0, range: NSRange(range, in: vibrancyAttributedPlaceholder.string))
                 }
@@ -2116,8 +2116,8 @@ public final class MessageInputPanelComponent: Component {
                     inputActionButtonMode = .send
                 } else {
                     if self.textFieldExternalState.hasText {
-                        if let sendPaidMessageStars = component.sendPaidMessageStars, !"".isEmpty {
-                            inputActionButtonMode = .stars(sendPaidMessageStars.value)
+                        if let sendPaidMessageLunins = component.sendPaidMessageLunins, !"".isEmpty {
+                            inputActionButtonMode = .lunins(sendPaidMessageLunins.value)
                         } else {
                             inputActionButtonMode = .send
                         }
@@ -2158,7 +2158,7 @@ public final class MessageInputPanelComponent: Component {
                             break
                         case .close:
                             component.sendMessageAction(nil)
-                        case .send, .stars:
+                        case .send, .lunins:
                             if case .up = action {
                                 if component.recordedAudioPreview != nil {
                                     component.sendMessageAction(nil)

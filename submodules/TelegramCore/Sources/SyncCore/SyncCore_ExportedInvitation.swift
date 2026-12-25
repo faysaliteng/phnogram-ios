@@ -1,7 +1,7 @@
 import Postbox
 
 public enum ExportedInvitation: Codable, Equatable {
-    case link(link: String, title: String?, isPermanent: Bool, requestApproval: Bool, isRevoked: Bool, adminId: PeerId, date: Int32, startDate: Int32?, expireDate: Int32?, usageLimit: Int32?, count: Int32?, requestedCount: Int32?, pricing: StarsSubscriptionPricing?)
+    case link(link: String, title: String?, isPermanent: Bool, requestApproval: Bool, isRevoked: Bool, adminId: PeerId, date: Int32, startDate: Int32?, expireDate: Int32?, usageLimit: Int32?, count: Int32?, requestedCount: Int32?, pricing: LuninsSubscriptionPricing?)
     case publicJoinRequest
     
     public init(from decoder: Decoder) throws {
@@ -21,7 +21,7 @@ public enum ExportedInvitation: Codable, Equatable {
             let usageLimit = try container.decodeIfPresent(Int32.self, forKey: "usageLimit")
             let count = try container.decodeIfPresent(Int32.self, forKey: "count")
             let requestedCount = try? container.decodeIfPresent(Int32.self, forKey: "requestedCount")
-            let pricing = try? container.decodeIfPresent(StarsSubscriptionPricing.self, forKey: "pricing")
+            let pricing = try? container.decodeIfPresent(LuninsSubscriptionPricing.self, forKey: "pricing")
             
             self = .link(link: link, title: title, isPermanent: isPermanent, requestApproval: requestApproval, isRevoked: isRevoked, adminId: adminId, date: date, startDate: startDate, expireDate: expireDate, usageLimit: usageLimit, count: count, requestedCount: requestedCount, pricing: pricing)
         } else {

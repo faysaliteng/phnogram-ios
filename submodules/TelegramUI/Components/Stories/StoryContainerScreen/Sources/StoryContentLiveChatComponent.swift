@@ -36,7 +36,7 @@ final class StoryContentLiveChatComponent: Component {
     let canManageMessagesFromPeers: Set<EnginePeer.Id>
     let insets: UIEdgeInsets
     let isEmbeddedInCamera: Bool
-    let minPaidStars: Int?
+    let minPaidLunins: Int?
     let controller: () -> ViewController?
     
     init(
@@ -49,7 +49,7 @@ final class StoryContentLiveChatComponent: Component {
         canManageMessagesFromPeers: Set<EnginePeer.Id>,
         insets: UIEdgeInsets,
         isEmbeddedInCamera: Bool,
-        minPaidStars: Int?,
+        minPaidLunins: Int?,
         controller: @escaping () -> ViewController?
     ) {
         self.external = external
@@ -61,7 +61,7 @@ final class StoryContentLiveChatComponent: Component {
         self.canManageMessagesFromPeers = canManageMessagesFromPeers
         self.insets = insets
         self.isEmbeddedInCamera = isEmbeddedInCamera
-        self.minPaidStars = minPaidStars
+        self.minPaidLunins = minPaidLunins
         self.controller = controller
     }
 
@@ -93,33 +93,33 @@ final class StoryContentLiveChatComponent: Component {
         if lhs.isEmbeddedInCamera != rhs.isEmbeddedInCamera {
             return false
         }
-        if lhs.minPaidStars != rhs.minPaidStars {
+        if lhs.minPaidLunins != rhs.minPaidLunins {
             return false
         }
         return true
     }
     
-    struct StarStats {
-        var myStars: Int64
-        var pendingMyStars: Int64
-        var totalStars: Int64
-        var topItems: [GroupCallMessagesContext.TopStarsItem]
+    struct LuninStats {
+        var myLunins: Int64
+        var pendingMyLunins: Int64
+        var totalLunins: Int64
+        var topItems: [GroupCallMessagesContext.TopLuninsItem]
         
-        init(myStars: Int64, pendingMyStars: Int64, totalStars: Int64, topItems: [GroupCallMessagesContext.TopStarsItem]) {
-            self.myStars = myStars
-            self.pendingMyStars = pendingMyStars
-            self.totalStars = totalStars
+        init(myLunins: Int64, pendingMyLunins: Int64, totalLunins: Int64, topItems: [GroupCallMessagesContext.TopLuninsItem]) {
+            self.myLunins = myLunins
+            self.pendingMyLunins = pendingMyLunins
+            self.totalLunins = totalLunins
             self.topItems = topItems
         }
     }
     
     struct Info {
-        var starStats: StarStats?
+        var luninStats: LuninStats?
         var isChatEmpty: Bool
         var isChatExpanded: Bool
         
-        init(starStats: StarStats?, isChatEmpty: Bool, isChatExpanded: Bool) {
-            self.starStats = starStats
+        init(luninStats: LuninStats?, isChatEmpty: Bool, isChatExpanded: Bool) {
+            self.luninStats = luninStats
             self.isChatEmpty = isChatEmpty
             self.isChatExpanded = isChatExpanded
         }
@@ -152,20 +152,20 @@ final class StoryContentLiveChatComponent: Component {
         private var isChatExpanded: Bool = false
         
         public var currentInfo: Info {
-            var starStats: StoryContentLiveChatComponent.StarStats?
+            var luninStats: StoryContentLiveChatComponent.LuninStats?
             var isChatEmpty = true
             if let messagesState = self.messagesState {
                 isChatEmpty = messagesState.messages.isEmpty
                 
-                var myStars: Int64 = 0
-                if let item = messagesState.topStars.first(where: { $0.isMy }) {
-                    myStars = item.amount
+                var myLunins: Int64 = 0
+                if let item = messagesState.topLunins.first(where: { $0.isMy }) {
+                    myLunins = item.amount
                 }
-                starStats = StoryContentLiveChatComponent.StarStats(myStars: myStars + messagesState.pendingMyStars, pendingMyStars: messagesState.pendingMyStars, totalStars: messagesState.totalStars + messagesState.pendingMyStars, topItems: messagesState.topStars)
+                luninStats = StoryContentLiveChatComponent.LuninStats(myLunins: myLunins + messagesState.pendingMyLunins, pendingMyLunins: messagesState.pendingMyLunins, totalLunins: messagesState.totalLunins + messagesState.pendingMyLunins, topItems: messagesState.topLunins)
             }
             
             return Info(
-                starStats: starStats,
+                luninStats: luninStats,
                 isChatEmpty: isChatEmpty,
                 isChatExpanded: self.isChatExpanded
             )
@@ -580,8 +580,8 @@ final class StoryContentLiveChatComponent: Component {
                                             hasNewMessages = true
                                         }
                                         
-                                        if let paidStars = message.paidStars, let author = message.author {
-                                            self.reactionStreamView?.add(peer: author, count: Int(paidStars))
+                                        if let paidLunins = message.paidLunins, let author = message.author {
+                                            self.reactionStreamView?.add(peer: author, count: Int(paidLunins))
                                         }
                                     }
                                 }
@@ -593,15 +593,15 @@ final class StoryContentLiveChatComponent: Component {
                             for message in state.messages {
                                 if message.isIncoming {
                                     if !previousMessagesState.messages.contains(where: { $0.id == message.id }) {
-                                        if let paidStars = message.paidStars, let author = message.author {
-                                            self.reactionStreamView?.add(peer: author, count: Int(paidStars))
+                                        if let paidLunins = message.paidLunins, let author = message.author {
+                                            self.reactionStreamView?.add(peer: author, count: Int(paidLunins))
                                         }
                                     }
                                 }
                             }
                             
-                            if state.pendingMyStars > previousMessagesState.pendingMyStars, let message = state.messages.first(where: { $0.paidStars != nil && !$0.isIncoming }), let peer = message.author {
-                                self.reactionStreamView?.add(peer: peer, count: Int(state.pendingMyStars - previousMessagesState.pendingMyStars))
+                            if state.pendingMyLunins > previousMessagesState.pendingMyLunins, let message = state.messages.first(where: { $0.paidLunins != nil && !$0.isIncoming }), let peer = message.author {
+                                self.reactionStreamView?.add(peer: peer, count: Int(state.pendingMyLunins - previousMessagesState.pendingMyLunins))
                             }
                         }
                         component.external.isEmpty = state.messages.isEmpty
@@ -628,7 +628,7 @@ final class StoryContentLiveChatComponent: Component {
             if let messagesState = self.messagesState {
                 for message in messagesState.messages.reversed() {
                     let messageId = message.id
-                    var topPlace = self.messagesState?.topStars.firstIndex(where: { $0.peerId != nil && $0.peerId == message.author?.id })
+                    var topPlace = self.messagesState?.topLunins.firstIndex(where: { $0.peerId != nil && $0.peerId == message.author?.id })
                     if let topPlaceValue = topPlace, topPlaceValue >= 3 {
                         topPlace = nil
                     }
@@ -654,15 +654,15 @@ final class StoryContentLiveChatComponent: Component {
                 }
                 
                 for message in messagesState.pinnedMessages.reversed() {
-                    if let author = message.author, let paidStars = message.paidStars {
-                        if let minPaidStars = component.minPaidStars {
-                            if Int(paidStars) < minPaidStars {
+                    if let author = message.author, let paidLunins = message.paidLunins {
+                        if let minPaidLunins = component.minPaidLunins {
+                            if Int(paidLunins) < minPaidLunins {
                                 continue
                             }
                         }
                         
                         if let current = topMessageByPeerId[author.id] {
-                            if let currentPaidStars = current.paidStars, currentPaidStars < paidStars {
+                            if let currentPaidLunins = current.paidLunins, currentPaidLunins < paidLunins {
                                 topMessageByPeerId[author.id] = message
                             }
                         } else {
@@ -672,8 +672,8 @@ final class StoryContentLiveChatComponent: Component {
                 }
             }
             let topMessages: [GroupCallMessagesContext.Message] = topMessageByPeerId.values.sorted(by: { lhs, rhs in
-                let lhsValue = lhs.paidStars ?? 0
-                let rhsValue = rhs.paidStars ?? 0
+                let lhsValue = lhs.paidLunins ?? 0
+                let rhsValue = rhs.paidLunins ?? 0
                 if lhsValue != rhsValue {
                     return lhsValue > rhsValue
                 }
@@ -684,7 +684,7 @@ final class StoryContentLiveChatComponent: Component {
             if let messagesState = self.messagesState {
                 for topMessage in topMessages {
                     if let author = topMessage.author, topIndices[author.id] == nil {
-                        if let index = messagesState.topStars.firstIndex(where: { $0.peerId != nil && $0.peerId == author.id }), index < 3 {
+                        if let index = messagesState.topLunins.firstIndex(where: { $0.peerId != nil && $0.peerId == author.id }), index < 3 {
                             topIndices[author.id] = index
                         }
                     }

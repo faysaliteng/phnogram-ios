@@ -8,10 +8,10 @@ import tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "submodules"
 POLICY = ROOT / "Display" / "Source" / "PhnoStorePolicy.swift"
 CLASS = re.compile(r"^(?:public |open )?(?:final )?class (\w+): *(?:ViewController|ViewControllerComponentContainer)\b", re.M)
-PAID = re.compile(r"Star(?!t)|Gift|Wallet|Premium|Payment|Checkout|^Ads|Cocoon|Giveaway")
+PAID = re.compile(r"Lunin|Gift|Wallet|Premium|Payment|Checkout|^Ads|Cocoon|Giveaway")
 TEXTS = ROOT.parent / "Telegram" / "Telegram-iOS"
 SELLERS = re.compile(r"voucher|vendor|resellers?\b|gift cards?\b|cheaper|promo codes?\b", re.I)
-SHOP = re.compile(r"topup_url|/topup\b|phnogram\.com/(?:buy|pay|shop|store|stars/buy|vendors?|vouchers?|redeem|verified)\b", re.I)
+SHOP = re.compile(r"topup_url|/topup\b|phnogram\.com/(?:buy|pay|shop|store|lunins?(?!-terms)|vendors?|vouchers?|redeem|verified)\b", re.I)
 TEXT = re.compile(r'^"([^"]+)" *= *"((?:[^"\\]|\\.)*)";', re.M)
 # Free screens whose name only sounds paid.
 FREE = {"PremiumLimitScreen"}

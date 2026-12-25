@@ -16,7 +16,7 @@ private func user(phone: String?) -> Api.User {
         username: nil, phone: phone, photo: nil, status: nil, botInfoVersion: nil,
         restrictionReason: nil, botInlinePlaceholder: nil, langCode: nil, emojiStatus: nil,
         usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, botActiveUsers: nil,
-        botVerificationIcon: nil, sendPaidMessagesStars: nil, linkedCommunityId: nil
+        botVerificationIcon: nil, sendPaidMessagesLunins: nil, linkedCommunityId: nil
     ))
 }
 

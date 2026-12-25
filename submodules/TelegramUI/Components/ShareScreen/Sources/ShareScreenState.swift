@@ -97,7 +97,7 @@ final class ShareScreenState {
 
     func messagingRequirement(for peer: EnginePeer) -> ShareScreenMessagingRequirement {
         if let requirement = self.messagingRequirements[peer.id] { return requirement }
-        if case let .channel(channel) = peer { return ShareScreenMessagingRequirement(stars: channel.sendPaidMessageStars) }
+        if case let .channel(channel) = peer { return ShareScreenMessagingRequirement(lunins: channel.sendPaidMessageLunins) }
         return ShareScreenMessagingRequirement()
     }
 
@@ -124,7 +124,7 @@ final class ShareScreenState {
         }))
         let refreshIds = Set(peers.compactMap { peer -> EnginePeer.Id? in
             guard newIds.contains(peer.id), case let .user(user) = peer,
-                  user.flags.contains(.requirePremium) || user.flags.contains(.requireStars) else { return nil }
+                  user.flags.contains(.requirePremium) || user.flags.contains(.requireLunins) else { return nil }
             return peer.id
         })
         if !refreshIds.isEmpty {
@@ -132,12 +132,12 @@ final class ShareScreenState {
         }
         self.requirementsDisposable.set((self.context.engine.data.subscribe(
             EngineDataMap(ids.map(PhnogramEngine.EngineData.Item.Peer.IsPremiumRequiredForMessaging.init(id:))),
-            EngineDataMap(ids.map(PhnogramEngine.EngineData.Item.Peer.SendPaidMessageStars.init(id:)))
-        ) |> deliverOnMainQueue).start(next: { [weak self] premium, stars in
+            EngineDataMap(ids.map(PhnogramEngine.EngineData.Item.Peer.SendPaidMessageLunins.init(id:)))
+        ) |> deliverOnMainQueue).start(next: { [weak self] premium, lunins in
             guard let self else { return }
             var changed = false
             for id in ids {
-                let value = ShareScreenMessagingRequirement(requiresPremium: premium[id] ?? false, stars: stars[id] ?? nil)
+                let value = ShareScreenMessagingRequirement(requiresPremium: premium[id] ?? false, lunins: lunins[id] ?? nil)
                 if self.messagingRequirements[id] != value {
                     self.messagingRequirements[id] = value
                     changed = true

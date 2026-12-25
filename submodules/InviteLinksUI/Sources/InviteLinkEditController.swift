@@ -92,7 +92,7 @@ private enum InviteLinksEditEntry: ItemListNodeEntry {
     
     
     case subscriptionFeeToggle(PresentationTheme, String, Bool, Bool)
-    case subscriptionFee(PresentationTheme, String, Bool, StarsAmount?, String, StarsAmount?)
+    case subscriptionFee(PresentationTheme, String, Bool, LuninsAmount?, String, LuninsAmount?)
     case subscriptionFeeInfo(PresentationTheme, String)
     
     case requestApproval(PresentationTheme, String, Bool, Bool)
@@ -320,15 +320,15 @@ private enum InviteLinksEditEntry: ItemListNodeEntry {
                     }
                 })
             case let .subscriptionFee(_, placeholder, enabled, value, label, maxValue):
-                let title = NSMutableAttributedString(string: "⭐️", font: Font.semibold(18.0), textColor: .white)
-                if let range = title.string.range(of: "⭐️") {
-                    title.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: NSRange(range, in: title.string))
+                let title = NSMutableAttributedString(string: "🌙", font: Font.semibold(18.0), textColor: .white)
+                if let range = title.string.range(of: "🌙") {
+                    title.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: NSRange(range, in: title.string))
                     title.addAttribute(.baselineOffset, value: -1.0, range: NSRange(range, in: title.string))
                 }
                 return ItemListSingleLineInputItem(context: arguments.context, presentationData: presentationData, systemStyle: .glass, title: title, text: value.flatMap { "\($0)" } ?? "", placeholder: placeholder, label: label, type: .number, spacing: 3.0, enabled: enabled, tag: InviteLinksEditEntryTag.subscriptionFee, sectionId: self.section, textUpdated: { text in
                     arguments.updateState { state in
                         var updatedState = state
-                        if var value = Int64(text).flatMap({ StarsAmount(value: $0, nanos: 0) }) {
+                        if var value = Int64(text).flatMap({ LuninsAmount(value: $0, nanos: 0) }) {
                             if let maxValue, value > maxValue {
                                 value = maxValue
                                 arguments.errorWithItem(.subscriptionFee)
@@ -479,7 +479,7 @@ private enum InviteLinksEditEntry: ItemListNodeEntry {
     }
 }
 
-private func inviteLinkEditControllerEntries(invite: ExportedInvitation?, state: InviteLinkEditControllerState, isGroup: Bool, isPublic: Bool, globalRequestApproval: Bool, presentationData: PresentationData, configuration: StarsSubscriptionConfiguration) -> [InviteLinksEditEntry] {
+private func inviteLinkEditControllerEntries(invite: ExportedInvitation?, state: InviteLinkEditControllerState, isGroup: Bool, isPublic: Bool, globalRequestApproval: Bool, presentationData: PresentationData, configuration: LuninsSubscriptionConfiguration) -> [InviteLinksEditEntry] {
     var entries: [InviteLinksEditEntry] = []
     
     entries.append(.titleHeader(presentationData.theme, presentationData.strings.InviteLink_Create_LinkNameTitle.uppercased()))
@@ -488,16 +488,16 @@ private func inviteLinkEditControllerEntries(invite: ExportedInvitation?, state:
     
     let isEditingEnabled = invite?.pricing == nil
     let isSubscription = state.subscriptionEnabled
-    // No fee can be set where Stars to channels are closed; a link that has one still shows it.
+    // No fee can be set where Lunin to channels are closed; a link that has one still shows it.
     if !isGroup && (configuration.maxFee > 0 || !isEditingEnabled) {
         entries.append(.subscriptionFeeToggle(presentationData.theme, presentationData.strings.InviteLink_Create_Fee, state.subscriptionEnabled, isEditingEnabled))
         if state.subscriptionEnabled {
             var label: String = ""
-            if let subscriptionFee = state.subscriptionFee, subscriptionFee > StarsAmount.zero {
+            if let subscriptionFee = state.subscriptionFee, subscriptionFee > LuninsAmount.zero {
                 let usdRate = Double(configuration.usdWithdrawRate) / 1000.0 / 100.0
                 label = presentationData.strings.InviteLink_Create_FeePerMonth("~\(formatTonUsdValue(subscriptionFee.value, divide: false, rate: usdRate, dateTimeFormat: presentationData.dateTimeFormat))").string
             }
-            entries.append(.subscriptionFee(presentationData.theme, presentationData.strings.InviteLink_Create_FeePlaceholder, isEditingEnabled, state.subscriptionFee, label, StarsAmount(value: configuration.maxFee, nanos: 0)))
+            entries.append(.subscriptionFee(presentationData.theme, presentationData.strings.InviteLink_Create_FeePlaceholder, isEditingEnabled, state.subscriptionFee, label, LuninsAmount(value: configuration.maxFee, nanos: 0)))
         }
         let infoText: String
         if let _ = invite, state.subscriptionEnabled {
@@ -561,7 +561,7 @@ private struct InviteLinkEditControllerState: Equatable {
     var time: InviteLinkTimeLimit
     var requestApproval = false
     var subscriptionEnabled = false
-    var subscriptionFee: StarsAmount?
+    var subscriptionFee: LuninsAmount?
     var pickingExpiryDate = false
     var pickingExpiryTime = false
     var pickingUsageLimit = false
@@ -681,7 +681,7 @@ public func inviteLinkEditController(context: AccountContext, updatedPresentatio
     
     let presentationData = updatedPresentationData?.signal ?? context.sharedContext.presentationData
     
-    let configuration = StarsSubscriptionConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 })
+    let configuration = LuninsSubscriptionConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 })
     
     let previousState = Atomic<InviteLinkEditControllerState?>(value: nil)
     let signal = combineLatest(
@@ -700,7 +700,7 @@ public func inviteLinkEditController(context: AccountContext, updatedPresentatio
         
         var doneIsEnabled = true
         if state.subscriptionEnabled {
-            if (state.subscriptionFee ?? StarsAmount.zero) == StarsAmount.zero {
+            if (state.subscriptionFee ?? LuninsAmount.zero) == LuninsAmount.zero {
                 doneIsEnabled = false
             }
         }
@@ -728,10 +728,10 @@ public func inviteLinkEditController(context: AccountContext, updatedPresentatio
             var requestNeeded: Bool? = state.requestApproval
             
             if invite == nil {
-                let subscriptionPricing: StarsSubscriptionPricing?
+                let subscriptionPricing: LuninsSubscriptionPricing?
                 if let subscriptionFee = state.subscriptionFee {
-                    subscriptionPricing = StarsSubscriptionPricing(
-                        period: context.account.testingEnvironment ? StarsSubscriptionPricing.testPeriod : StarsSubscriptionPricing.monthPeriod,
+                    subscriptionPricing = LuninsSubscriptionPricing(
+                        period: context.account.testingEnvironment ? LuninsSubscriptionPricing.testPeriod : LuninsSubscriptionPricing.monthPeriod,
                         amount: subscriptionFee
                     )
                 } else {

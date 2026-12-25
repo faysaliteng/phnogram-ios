@@ -244,7 +244,7 @@ private final class SheetContent: CombinedComponent {
                             currency: .ton,
                             dateTimeFormat: presentationData.dateTimeFormat,
                             amountUpdated: { [weak state] amount in
-                                state?.amount = amount.flatMap { StarsAmount(value: $0, nanos: 0) }
+                                state?.amount = amount.flatMap { LuninsAmount(value: $0, nanos: 0) }
                                 state?.updated()
                             },
                             tag: amountTag
@@ -260,7 +260,7 @@ private final class SheetContent: CombinedComponent {
                             guard let state else {
                                 return
                             }
-                            state.amount = StarsAmount(value: value, nanos: 0)
+                            state.amount = LuninsAmount(value: value, nanos: 0)
                             if let controller = controller() as? EmojiGameStakeScreen {
                                 controller.dismissInput()
                                 state.updated()
@@ -349,7 +349,7 @@ private final class SheetContent: CombinedComponent {
         fileprivate var component: SheetContent
         
         fileprivate var forceUpdateAmount = false
-        fileprivate var amount: StarsAmount?
+        fileprivate var amount: LuninsAmount?
         fileprivate var currency: CurrencyAmount.Currency = .ton
         
         var cachedChevronImage: (UIImage, PresentationTheme)?
@@ -361,7 +361,7 @@ private final class SheetContent: CombinedComponent {
             self.context = component.context
             self.component = component
             
-            let amount: StarsAmount? = StarsAmount(value: component.gameInfo.previousStake, nanos: 0)
+            let amount: LuninsAmount? = LuninsAmount(value: component.gameInfo.previousStake, nanos: 0)
             let currency: CurrencyAmount.Currency = .ton
             
             self.currency = currency
@@ -535,7 +535,7 @@ private final class EmojiGameStakeSheetComponent: CombinedComponent {
 
 public final class EmojiGameStakeScreen: ViewControllerComponentContainer {
     private let context: AccountContext
-    fileprivate let completion: (StarsAmount) -> Void
+    fileprivate let completion: (LuninsAmount) -> Void
     
     fileprivate let balanceOverlay = ComponentView<Empty>()
     private var showBalance = true
@@ -543,7 +543,7 @@ public final class EmojiGameStakeScreen: ViewControllerComponentContainer {
     public init(
         context: AccountContext,
         gameInfo: EmojiGameInfo.Info,
-        completion: @escaping (StarsAmount) -> Void
+        completion: @escaping (LuninsAmount) -> Void
     ) {
         self.context = context
         self.completion = completion
@@ -586,7 +586,7 @@ public final class EmojiGameStakeScreen: ViewControllerComponentContainer {
         }
     }
     
-    func complete(amount: StarsAmount) {
+    func complete(amount: LuninsAmount) {
         if let tonState = self.context.tonContext?.currentState, tonState.balance < amount {
             let needed = amount - tonState.balance
             self.push(BalanceNeededScreen(
@@ -620,7 +620,7 @@ public final class EmojiGameStakeScreen: ViewControllerComponentContainer {
             let balanceSize = self.balanceOverlay.update(
                 transition: .immediate,
                 component: AnyComponent(
-                    StarsBalanceOverlayComponent(
+                    LuninsBalanceOverlayComponent(
                         context: context,
                         peerId: context.account.peerId,
                         theme: context.sharedContext.currentPresentationData.with { $0 }.theme,
@@ -659,7 +659,7 @@ public final class EmojiGameStakeScreen: ViewControllerComponentContainer {
     }
 }
 
-private final class AmountFieldStarsFormatter: NSObject, UITextFieldDelegate {
+private final class AmountFieldLuninsFormatter: NSObject, UITextFieldDelegate {
     private let currency: CurrencyAmount.Currency
     private let dateTimeFormat: PresentationDateTimeFormat
     
@@ -693,7 +693,7 @@ private final class AmountFieldStarsFormatter: NSObject, UITextFieldDelegate {
         var amount: Int64?
         if !text.isEmpty {
             switch self.currency {
-            case .stars:
+            case .lunins:
                 if let value = Int64(text) {
                     amount = value
                 }
@@ -766,7 +766,7 @@ private final class AmountFieldStarsFormatter: NSObject, UITextFieldDelegate {
         }
         
         switch self.currency {
-        case .stars:
+        case .lunins:
             if (newText == "0" && !acceptZero) || (newText.count > 1 && newText.hasPrefix("0")) {
                 newText.removeFirst()
                 textField.text = newText
@@ -807,7 +807,7 @@ private final class AmountFieldStarsFormatter: NSObject, UITextFieldDelegate {
         let amount: Int64 = self.amountFrom(text: newText)
         if self.forceMinValue && amount < self.minValue {
             switch self.currency {
-            case .stars:
+            case .lunins:
                 textField.text = "\(self.minValue)"
             case .ton:
                 textField.text = "\(formatTonAmountText(self.minValue, dateTimeFormat: PresentationDateTimeFormat(timeFormat: self.dateTimeFormat.timeFormat, dateFormat: self.dateTimeFormat.dateFormat, dateSeparator: "", dateSuffix: "", requiresFullYear: false, decimalSeparator: self.dateTimeFormat.decimalSeparator, groupingSeparator: ""), maxDecimalPositions: nil))"
@@ -817,7 +817,7 @@ private final class AmountFieldStarsFormatter: NSObject, UITextFieldDelegate {
             return false
         } else if amount > self.maxValue {
             switch self.currency {
-            case .stars:
+            case .lunins:
                 textField.text = "\(self.maxValue)"
             case .ton:
                 textField.text = "\(formatTonAmountText(self.maxValue, dateTimeFormat: PresentationDateTimeFormat(timeFormat: self.dateTimeFormat.timeFormat, dateFormat: self.dateTimeFormat.dateFormat, dateSeparator: "", dateSuffix: "", requiresFullYear: false, decimalSeparator: self.dateTimeFormat.decimalSeparator, groupingSeparator: ""), maxDecimalPositions: nil))"
@@ -940,8 +940,8 @@ public final class AmountFieldComponent: Component {
         private let placeholderView: ComponentView<Empty>
         private let icon = ComponentView<Empty>()
         private let textField: TextFieldNodeView
-        private var starsFormatter: AmountFieldStarsFormatter?
-        private var tonFormatter: AmountFieldStarsFormatter?
+        private var luninsFormatter: AmountFieldLuninsFormatter?
+        private var tonFormatter: AmountFieldLuninsFormatter?
         private let labelView: ComponentView<Empty>
         
         private var component: AmountFieldComponent?
@@ -995,7 +995,7 @@ public final class AmountFieldComponent: Component {
             }
             var text = ""
             switch component.currency {
-            case .stars:
+            case .lunins:
                 text = "\(value)"
             case .ton:
                 text = "\(formatTonAmountText(value, dateTimeFormat: PresentationDateTimeFormat(timeFormat: component.dateTimeFormat.timeFormat, dateFormat: component.dateTimeFormat.dateFormat, dateSeparator: "", dateSuffix: "", requiresFullYear: false, decimalSeparator: component.dateTimeFormat.decimalSeparator, groupingSeparator: component.dateTimeFormat.groupingSeparator), maxDecimalPositions: nil))"
@@ -1015,7 +1015,7 @@ public final class AmountFieldComponent: Component {
                 if let value = component.value, value != .zero {
                     var text = ""
                     switch component.currency {
-                    case .stars:
+                    case .lunins:
                         text = "\(value)"
                     case .ton:
                         text = "\(formatTonAmountText(value, dateTimeFormat: PresentationDateTimeFormat(timeFormat: component.dateTimeFormat.timeFormat, dateFormat: component.dateTimeFormat.dateFormat, dateSeparator: "", dateSuffix: "", requiresFullYear: false, decimalSeparator: component.dateTimeFormat.decimalSeparator, groupingSeparator: component.dateTimeFormat.groupingSeparator), maxDecimalPositions: nil))"
@@ -1035,11 +1035,11 @@ public final class AmountFieldComponent: Component {
             
             if self.component?.currency != component.currency {
                 switch component.currency {
-                case .stars:
+                case .lunins:
                     self.textField.delegate = self
                     self.textField.keyboardType = .numberPad
-                    if self.starsFormatter == nil {
-                        self.starsFormatter = AmountFieldStarsFormatter(
+                    if self.luninsFormatter == nil {
+                        self.luninsFormatter = AmountFieldLuninsFormatter(
                             textField: self.textField,
                             currency: component.currency,
                             dateTimeFormat: component.dateTimeFormat,
@@ -1072,11 +1072,11 @@ public final class AmountFieldComponent: Component {
                         )
                     }
                     self.tonFormatter = nil
-                    self.textField.delegate = self.starsFormatter
+                    self.textField.delegate = self.luninsFormatter
                 case .ton:
                     self.textField.keyboardType = .decimalPad
                     if self.tonFormatter == nil {
-                        self.tonFormatter = AmountFieldStarsFormatter(
+                        self.tonFormatter = AmountFieldLuninsFormatter(
                             textField: self.textField,
                             currency: component.currency,
                             dateTimeFormat: component.dateTimeFormat,
@@ -1108,7 +1108,7 @@ public final class AmountFieldComponent: Component {
                             }
                         )
                     }
-                    self.starsFormatter = nil
+                    self.luninsFormatter = nil
                     self.textField.delegate = self.tonFormatter
                 }
                 self.textField.reloadInputViews()
@@ -1126,8 +1126,8 @@ public final class AmountFieldComponent: Component {
             let iconMaxSize: CGSize?
             var iconOffset = CGPoint()
             switch component.currency {
-            case .stars:
-                iconName = "Premium/Stars/StarLarge"
+            case .lunins:
+                iconName = "Premium/Lunins/LuninLarge"
                 iconMaxSize = CGSize(width: 22.0, height: 22.0)
             case .ton:
                 iconName = "Ads/GramBig"

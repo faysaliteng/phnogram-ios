@@ -281,8 +281,8 @@ final class PeerInfoHeaderNode: ASDisplayNode {
     
     private var validLayout: (width: CGFloat, statusBarHeight: CGFloat, deviceMetrics: DeviceMetrics)?
     
-    private var currentStarRating: PhnogramStarRating?
-    private var currentPendingStarRating: PhnogramStarPendingRating?
+    private var currentLuninRating: PhnogramLuninRating?
+    private var currentPendingLuninRating: PhnogramLuninPendingRating?
     
     init(context: AccountContext, controller: PeerInfoScreenImpl, avatarInitiallyExpanded: Bool, isOpenedFromChat: Bool, isMediaOnly: Bool, isSettings: Bool, isMyProfile: Bool, forumTopicThreadId: Int64?, chatLocation: ChatLocation) {
         self.context = context
@@ -509,7 +509,7 @@ final class PeerInfoHeaderNode: ASDisplayNode {
     }
     
     func invokeDisplayGiftInfo() {
-        guard case let .emojiStatus(status) = self.currentStatusIcon, case let .starGift(_, _, title, _, _, _, _, _, _) = status.content else {
+        guard case let .emojiStatus(status) = self.currentStatusIcon, case let .luninGift(_, _, title, _, _, _, _, _, _) = status.content else {
             return
         }
         self.displayUniqueGiftInfo?(self.isAvatarExpanded ? self.titleExpandedStatusIconView : self.titleStatusIconView, title)
@@ -664,7 +664,7 @@ final class PeerInfoHeaderNode: ASDisplayNode {
         var backgroundCoverAnimateIn = false
         var backgroundDefaultHeight: CGFloat = 254.0
         var hasBackground = false
-        if let status = peer?.emojiStatus, case .starGift = status.content {
+        if let status = peer?.emojiStatus, case .luninGift = status.content {
             backgroundCoverSubject = .status(status)
             if !self.didSetupBackgroundCover {
                 if !self.isSettings {
@@ -770,7 +770,7 @@ final class PeerInfoHeaderNode: ASDisplayNode {
         
         var hasCoverColor = false
         let regularNavigationContentsSecondaryColor: UIColor
-        if let emojiStatus = peer?.emojiStatus, case let .starGift(_, _, _, _, _, innerColor, outerColor, _, _) = emojiStatus.content {
+        if let emojiStatus = peer?.emojiStatus, case let .luninGift(_, _, _, _, _, innerColor, outerColor, _, _) = emojiStatus.content {
             let mainColor = UIColor(rgb: UInt32(bitPattern: innerColor))
             let secondaryColor = UIColor(rgb: UInt32(bitPattern: outerColor))
             regularNavigationContentsSecondaryColor = UIColor(white: 1.0, alpha: 0.6).blitOver(mainColor.withMultiplied(hue: 1.0, saturation: 2.2, brightness: 1.5), alpha: 1.0)
@@ -911,7 +911,7 @@ final class PeerInfoHeaderNode: ASDisplayNode {
         }
         
         let accentRatingBackgroundColor: UIColor
-        if let currentStarRating = self.currentStarRating, currentStarRating.level < 0 {
+        if let currentLuninRating = self.currentLuninRating, currentLuninRating.level < 0 {
             accentRatingBackgroundColor = UIColor(rgb: 0xFF3B30)
         } else {
             accentRatingBackgroundColor = presentationData.theme.list.itemCheckColors.fillColor
@@ -967,7 +967,7 @@ final class PeerInfoHeaderNode: ASDisplayNode {
             
             headerButtonBackgroundColor = regularHeaderButtonBackgroundColor.mixedWith(collapsedHeaderButtonBackgroundColor, alpha: effectiveTransitionFraction)
             
-            if let status = peer?.emojiStatus, case let .starGift(_, _, _, _, _, innerColor, outerColor, patternColorValue, _) = status.content {
+            if let status = peer?.emojiStatus, case let .luninGift(_, _, _, _, _, innerColor, outerColor, patternColorValue, _) = status.content {
                 let _ = innerColor
                 ratingBackgroundColor = UIColor(white: 1.0, alpha: 1.0).mixedWith(accentRatingBackgroundColor, alpha: effectiveTransitionFraction)
                 
@@ -1090,7 +1090,7 @@ final class PeerInfoHeaderNode: ASDisplayNode {
                 currentEmojiStatus = emojiStatus
                 emojiRegularStatusContent = .animation(content: .customEmoji(fileId: emojiStatus.fileId), size: CGSize(width: 80.0, height: 80.0), placeholderColor: presentationData.theme.list.mediaPlaceholderColor, themeColor: navigationContentsAccentColor, loopMode: .forever)
                 emojiExpandedStatusContent = .animation(content: .customEmoji(fileId: emojiStatus.fileId), size: CGSize(width: 80.0, height: 80.0), placeholderColor: navigationContentsAccentColor, themeColor: navigationContentsAccentColor, loopMode: .forever)
-                if case let .starGift(_, _, _, slug, _, _, _, _, _) = emojiStatus.content {
+                if case let .luninGift(_, _, _, slug, _, _, _, _, _) = emojiStatus.content {
                     particleColor = UIColor.white
                     uniqueGiftSlug = slug
                 }
@@ -1448,35 +1448,35 @@ final class PeerInfoHeaderNode: ASDisplayNode {
         
         var subtitleRatingSize: CGSize?
 
-        if let cachedData = cachedData as? CachedUserData, let starRating = cachedData.starRating {
-            self.currentStarRating = starRating
-            self.currentPendingStarRating = cachedData.pendingStarRating
+        if let cachedData = cachedData as? CachedUserData, let luninRating = cachedData.luninRating {
+            self.currentLuninRating = luninRating
+            self.currentPendingLuninRating = cachedData.pendingLuninRating
         } else {
-            self.currentStarRating = nil
-            self.currentPendingStarRating = nil
+            self.currentLuninRating = nil
+            self.currentPendingLuninRating = nil
         }
 
         #if DEBUG && false
         if "".isEmpty {
-            let starRating: PhnogramStarRating
+            let luninRating: PhnogramLuninRating
 
             if self.context.account.peerId.id._internalGetInt64Value() == 654152421 {
-                starRating = PhnogramStarRating(level: -1, currentLevelStars: -1, stars: -100, nextLevelStars: 0)
+                luninRating = PhnogramLuninRating(level: -1, currentLevelLunins: -1, lunins: -100, nextLevelLunins: 0)
             } else {
-                starRating = PhnogramStarRating(level: 2, currentLevelStars: 1000, stars: 2000, nextLevelStars: 3000)
+                luninRating = PhnogramLuninRating(level: 2, currentLevelLunins: 1000, lunins: 2000, nextLevelLunins: 3000)
             }
-            self.currentStarRating = starRating
+            self.currentLuninRating = luninRating
 
-            if let _ = starRating.nextLevelStars {
-                //self.currentPendingStarRating = PhnogramStarPendingRating(rating: PhnogramStarRating(level: starRating.level, currentLevelStars: starRating.currentLevelStars, stars: starRating.stars + 234, nextLevelStars: starRating.nextLevelStars), timestamp: Int32(Date().timeIntervalSince1970) + 60 * 60 * 24 * 3)
-                self.currentPendingStarRating = PhnogramStarPendingRating(rating: PhnogramStarRating(level: starRating.level + 2, currentLevelStars: starRating.nextLevelStars!, stars: max(500, starRating.nextLevelStars! + starRating.nextLevelStars! / 2 - starRating.nextLevelStars! / 4), nextLevelStars: max(1000, starRating.nextLevelStars! * 2)), timestamp: Int32(Date().timeIntervalSince1970) + 60 * 60 * 24 * 3)
+            if let _ = luninRating.nextLevelLunins {
+                //self.currentPendingLuninRating = PhnogramLuninPendingRating(rating: PhnogramLuninRating(level: luninRating.level, currentLevelLunins: luninRating.currentLevelLunins, lunin: luninRating.lunins + 234, nextLevelLunins: luninRating.nextLevelLunins), timestamp: Int32(Date().timeIntervalSince1970) + 60 * 60 * 24 * 3)
+                self.currentPendingLuninRating = PhnogramLuninPendingRating(rating: PhnogramLuninRating(level: luninRating.level + 2, currentLevelLunins: luninRating.nextLevelLunins!, lunins: max(500, luninRating.nextLevelLunins! + luninRating.nextLevelLunins! / 2 - luninRating.nextLevelLunins! / 4), nextLevelLunins: max(1000, luninRating.nextLevelLunins! * 2)), timestamp: Int32(Date().timeIntervalSince1970) + 60 * 60 * 24 * 3)
             }
         }
         #endif
 
         self.avatarListNode.avatarContainerNode.updateAccessibility(label: presentationData.strings.Privacy_ProfilePhoto, moreLabel: presentationData.strings.Common_More)
         
-        if let starRating = self.currentStarRating {
+        if let luninRating = self.currentLuninRating {
             let subtitleRating: ComponentView<Empty>
             var subtitleRatingTransition = ComponentTransition(transition)
             if let current = self.subtitleRating {
@@ -1493,16 +1493,16 @@ final class PeerInfoHeaderNode: ASDisplayNode {
                     backgroundColor: ratingBackgroundColor,
                     borderColor: ratingBorderColor,
                     foregroundColor: ratingForegroundColor,
-                    level: Int(starRating.level),
+                    level: Int(luninRating.level),
                     action: { [weak self] in
-                        guard let self, let peer = self.peer, let currentStarRating = self.currentStarRating else {
+                        guard let self, let peer = self.peer, let currentLuninRating = self.currentLuninRating else {
                             return
                         }
                         self.controller?.push(ProfileLevelInfoScreen(
                             context: self.context,
                             peer: peer,
-                            starRating: currentStarRating,
-                            pendingStarRating: self.currentPendingStarRating,
+                            luninRating: currentLuninRating,
+                            pendingLuninRating: self.currentPendingLuninRating,
                             customTheme: self.presentationData?.theme
                         ))
                     },
@@ -2623,14 +2623,14 @@ final class PeerInfoHeaderNode: ASDisplayNode {
                             component: AnyComponent(MultilineTextComponent(text: .plain(NSAttributedString(string: balanceTitle, font: Font.regular(12.0 * textScale), textColor: primaryColor))))
                         ),
                         AnyComponentWithIdentity(
-                            id: self.isAvatarExpanded ? "iconCutout" : "iconWithStar",
+                            id: self.isAvatarExpanded ? "iconCutout" : "iconWithLunin",
                             component: self.isAvatarExpanded ? AnyComponent(Image(image: self.walletBalanceCutoutIcon(color: iconColor), size: CGSize(width: 14.0, height: 14.0), contentMode: .center)) : AnyComponent(ZStack([
                                 AnyComponentWithIdentity(
                                     id: "base",
                                     component: AnyComponent(BundleIconComponent(name: "Wallet/TopGram", tintColor: iconColor, maxSize: CGSize(width: 14.0, height: 14.0)))
                                 ),
                                 AnyComponentWithIdentity(
-                                    id: "star",
+                                    id: "lunin",
                                     component: AnyComponent(BundleIconComponent(name: "Wallet/TransactionGramHighlight", tintColor: .white, maxSize: CGSize(width: 14.0, height: 14.0)))
                                 )
                             ]))

@@ -169,7 +169,7 @@ public final class SelectablePeerNode: ASDisplayNode {
         }
     }
     
-    public func setup(context: AccountContext, theme: PresentationTheme, strings: PresentationStrings, peer: EngineRenderedPeer, requiresPremiumForMessaging: Bool, requiresStars: Int64? = nil, customTitle: String? = nil, iconId: Int64? = nil, iconColor: Int32? = nil, online: Bool = false, numberOfLines: Int = 2, synchronousLoad: Bool) {
+    public func setup(context: AccountContext, theme: PresentationTheme, strings: PresentationStrings, peer: EngineRenderedPeer, requiresPremiumForMessaging: Bool, requiresLunins: Int64? = nil, customTitle: String? = nil, iconId: Int64? = nil, iconColor: Int32? = nil, online: Bool = false, numberOfLines: Int = 2, synchronousLoad: Bool) {
         self.setup(
             accountPeerId: context.account.peerId,
             stateManager: context.account.stateManager,
@@ -184,7 +184,7 @@ public final class SelectablePeerNode: ASDisplayNode {
             strings: strings,
             peer: peer,
             requiresPremiumForMessaging: requiresPremiumForMessaging,
-            requiresStars: requiresStars,
+            requiresLunins: requiresLunins,
             customTitle: customTitle,
             iconId: iconId,
             iconColor: iconColor,
@@ -221,7 +221,7 @@ public final class SelectablePeerNode: ASDisplayNode {
         }
     }
     
-    public func setup(accountPeerId: EnginePeer.Id, stateManager: AccountStateManager, energyUsageSettings: EnergyUsageSettings, contentSettings: ContentSettings, animationCache: AnimationCache, animationRenderer: MultiAnimationRenderer, resolveInlineStickers: @escaping ([Int64]) -> Signal<[Int64: PhnogramMediaFile], NoError>, theme: PresentationTheme, strings: PresentationStrings, peer: EngineRenderedPeer, requiresPremiumForMessaging: Bool, requiresStars: Int64? = nil, customTitle: String? = nil, iconId: Int64? = nil, iconColor: Int32? = nil, online: Bool = false, numberOfLines: Int = 2, synchronousLoad: Bool) {
+    public func setup(accountPeerId: EnginePeer.Id, stateManager: AccountStateManager, energyUsageSettings: EnergyUsageSettings, contentSettings: ContentSettings, animationCache: AnimationCache, animationRenderer: MultiAnimationRenderer, resolveInlineStickers: @escaping ([Int64]) -> Signal<[Int64: PhnogramMediaFile], NoError>, theme: PresentationTheme, strings: PresentationStrings, peer: EngineRenderedPeer, requiresPremiumForMessaging: Bool, requiresLunins: Int64? = nil, customTitle: String? = nil, iconId: Int64? = nil, iconColor: Int32? = nil, online: Bool = false, numberOfLines: Int = 2, synchronousLoad: Bool) {
         let isFirstTime = self.peer == nil
         self.peer = peer
         guard let mainPeer = peer.chatOrMonoforumMainPeer else {
@@ -270,14 +270,14 @@ public final class SelectablePeerNode: ASDisplayNode {
         }
         self.avatarNode.setPeer(accountPeerId: accountPeerId, postbox: stateManager.postbox, network: stateManager.network, contentSettings: contentSettings, theme: theme, peer: mainPeer, overrideImage: overrideImage, emptyColor: self.theme.avatarPlaceholderColor, clipStyle: clipStyle, synchronousLoad: synchronousLoad)
         
-        if let requiresStars {
+        if let requiresLunins {
             let avatarBadgeOutline: UIImageView
             if let current = self.avatarBadgeOutline {
                 avatarBadgeOutline = current
             } else {
                 avatarBadgeOutline = UIImageView()
                 avatarBadgeOutline.contentMode = .scaleToFill
-                avatarBadgeOutline.image = PresentationResourcesChatList.shareAvatarStarsLockBadgeBackground(theme)
+                avatarBadgeOutline.image = PresentationResourcesChatList.shareAvatarLuninsLockBadgeBackground(theme)
                 avatarBadgeOutline.tintColor = theme.actionSheet.opaqueItemBackgroundColor
                 self.avatarBadgeOutline = avatarBadgeOutline
                 self.avatarNodeContainer.view.addSubview(avatarBadgeOutline)
@@ -289,7 +289,7 @@ public final class SelectablePeerNode: ASDisplayNode {
             } else {
                 avatarBadge = UIImageView()
                 avatarBadge.contentMode = .scaleToFill
-                avatarBadge.image = PresentationResourcesChatList.shareAvatarStarsLockBadgeInnerBackground(theme)
+                avatarBadge.image = PresentationResourcesChatList.shareAvatarLuninsLockBadgeInnerBackground(theme)
                 avatarBadge.tintColor = theme.actionSheet.controlAccentColor
                 self.avatarBadge = avatarBadge
                 self.avatarNodeContainer.view.addSubview(avatarBadge)
@@ -304,9 +304,9 @@ public final class SelectablePeerNode: ASDisplayNode {
                 self.avatarNodeContainer.view.addSubview(avatarBadgeLabel)
             }
             
-            let badgeString = NSMutableAttributedString(string: "⭐️\(presentationStringsFormattedNumber(Int32(requiresStars), " "))", font: Font.with(size: 9.0, design: .round , weight: .bold), textColor: theme.list.itemCheckColors.foregroundColor)
-            if let range = badgeString.string.range(of: "⭐️") {
-                badgeString.addAttribute(.attachment, value: UIImage(bundleImageName: "Premium/SendStarsPeerBadgeStarIcon")!, range: NSRange(range, in: badgeString.string))
+            let badgeString = NSMutableAttributedString(string: "🌙\(presentationStringsFormattedNumber(Int32(requiresLunins), " "))", font: Font.with(size: 9.0, design: .round , weight: .bold), textColor: theme.list.itemCheckColors.foregroundColor)
+            if let range = badgeString.string.range(of: "🌙") {
+                badgeString.addAttribute(.attachment, value: UIImage(bundleImageName: "Premium/SendLuninsPeerBadgeLuninIcon")!, range: NSRange(range, in: badgeString.string))
                 badgeString.addAttribute(.baselineOffset, value: 1.5, range: NSRange(range, in: badgeString.string))
                 badgeString.addAttribute(.kern, value: -0.8, range: NSRange(badgeString.string.startIndex ..< badgeString.string.endIndex, in: badgeString.string))
             }

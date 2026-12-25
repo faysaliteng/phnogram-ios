@@ -1689,11 +1689,11 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController 
             self.openBirthdaySetup()
         }
         
-        self.chatListDisplayNode.mainContainerNode.openStarsTopup = { [weak self] amount in
+        self.chatListDisplayNode.mainContainerNode.openLuninsTopup = { [weak self] amount in
             guard let self else {
                 return
             }
-            self.openStarsTopup(amount: amount)
+            self.openLuninsTopup(amount: amount)
         }
         
         self.chatListDisplayNode.mainContainerNode.openWebApp = { [weak self] user in
@@ -6534,11 +6534,11 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController 
         self.push(controller)
     }
     
-    func openStarsTopup(amount: Int64?) {
-        guard let starsContext = self.context.starsContext else {
+    func openLuninsTopup(amount: Int64?) {
+        guard let luninsContext = self.context.luninsContext else {
             return
         }
-        let controller = self.context.sharedContext.makeStarsPurchaseScreen(context: self.context, starsContext: starsContext, options: [], purpose: amount.flatMap({ .topUp(requiredStars: $0, purpose: "subs") }) ?? .generic, targetPeerId: nil, customTheme: nil, completion: { _ in })
+        let controller = self.context.sharedContext.makeLuninsPurchaseScreen(context: self.context, luninsContext: luninsContext, options: [], purpose: amount.flatMap({ .topUp(requiredLunins: $0, purpose: "subs") }) ?? .generic, targetPeerId: nil, customTheme: nil, completion: { _ in })
         self.push(controller)
     }
     

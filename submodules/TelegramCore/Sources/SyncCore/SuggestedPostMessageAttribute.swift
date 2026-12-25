@@ -60,14 +60,14 @@ extension SuggestedPostMessageAttribute {
     convenience init(apiSuggestedPost: Api.SuggestedPost) {
         switch apiSuggestedPost {
         case let .suggestedPost(suggestedPostData):
-            let (flags, starsAmount, scheduleDate) = (suggestedPostData.flags, suggestedPostData.price, suggestedPostData.scheduleDate)
+            let (flags, luninsAmount, scheduleDate) = (suggestedPostData.flags, suggestedPostData.price, suggestedPostData.scheduleDate)
             var state: State?
             if (flags & (1 << 1)) != 0 {
                 state = .accepted
             } else if (flags & (1 << 2)) != 0 {
                 state = .rejected
             }
-            self.init(amount: starsAmount.flatMap(CurrencyAmount.init(apiAmount:)), timestamp: scheduleDate, state: state)
+            self.init(amount: luninsAmount.flatMap(CurrencyAmount.init(apiAmount:)), timestamp: scheduleDate, state: state)
         }
     }
     
@@ -91,7 +91,7 @@ extension SuggestedPostMessageAttribute {
         if timestamp != nil {
             flags |= 1 << 0
         }
-        var price: Api.StarsAmount?
+        var price: Api.LuninsAmount?
         if let amount = self.amount {
             flags |= 1 << 3
             price = amount.apiAmount
@@ -108,7 +108,7 @@ public final class PublishedSuggestedPostMessageAttribute: Equatable, MessageAtt
     }
     
     public init(decoder: PostboxDecoder) {
-        self.currency = CurrencyAmount.Currency(rawValue: decoder.decodeInt32ForKey("c", orElse: 0)) ?? .stars
+        self.currency = CurrencyAmount.Currency(rawValue: decoder.decodeInt32ForKey("c", orElse: 0)) ?? .lunins
     }
     
     public func encode(_ encoder: PostboxEncoder) {

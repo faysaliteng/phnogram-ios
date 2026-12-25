@@ -794,12 +794,12 @@ public func formatPermille(_ value: Int) -> String {
     }
 }
 
-public enum StarRefBotConnectionEvent {
-    case add(peerId: EnginePeer.Id, item: EngineConnectedStarRefBotsContext.Item)
+public enum LuninRefBotConnectionEvent {
+    case add(peerId: EnginePeer.Id, item: EngineConnectedLuninRefBotsContext.Item)
     case remove(peerId: EnginePeer.Id, url: String)
 }
 
-public final class EngineConnectedStarRefBotsContext {
+public final class EngineConnectedLuninRefBotsContext {
     public final class Item: Equatable {
         public let peer: EnginePeer
         public let url: String
@@ -895,7 +895,7 @@ public final class EngineConnectedStarRefBotsContext {
             
             self.loadMore()
             
-            self.eventsDisposable = (account.stateManager.starRefBotConnectionEvents()
+            self.eventsDisposable = (account.stateManager.luninRefBotConnectionEvents()
             |> deliverOn(self.queue)).startStrict(next: { [weak self] event in
                 guard let self else {
                     return
@@ -935,7 +935,7 @@ public final class EngineConnectedStarRefBotsContext {
                 effectiveOffset = (timestamp: offset.timestamp, link: offset.link)
             }
             self.loadMoreDisposable?.dispose()
-            self.loadMoreDisposable = (_internal_requestConnectedStarRefBots(account: self.account, id: self.peerId, offset: effectiveOffset, limit: 100)
+            self.loadMoreDisposable = (_internal_requestConnectedLuninRefBots(account: self.account, id: self.peerId, offset: effectiveOffset, limit: 100)
             |> deliverOn(self.queue)).startStrict(next: { [weak self] result in
                 guard let self else {
                     return
@@ -979,7 +979,7 @@ public final class EngineConnectedStarRefBotsContext {
         
         func remove(url: String) {
             self.pendingRemoveItems.insert(url)
-            let _ = _internal_removeConnectedStarRefBot(account: self.account, id: self.peerId, link: url).startStandalone()
+            let _ = _internal_removeConnectedLuninRefBot(account: self.account, id: self.peerId, link: url).startStandalone()
             self.updateState()
         }
     }
@@ -1014,12 +1014,12 @@ public final class EngineConnectedStarRefBotsContext {
     }
 }
 
-public final class EngineSuggestedStarRefBotsContext {
+public final class EngineSuggestedLuninRefBotsContext {
     public final class Item: Equatable {
         public let peer: EnginePeer
-        public let program: PhnogramStarRefProgram
+        public let program: PhnogramLuninRefProgram
         
-        public init(peer: EnginePeer, program: PhnogramStarRefProgram) {
+        public init(peer: EnginePeer, program: PhnogramLuninRefProgram) {
             self.peer = peer
             self.program = program
         }
@@ -1094,7 +1094,7 @@ public final class EngineSuggestedStarRefBotsContext {
             self.isLoadingMore = true
             
             self.loadMoreDisposable?.dispose()
-            self.loadMoreDisposable = (_internal_requestSuggestedStarRefBots(account: self.account, id: self.peerId, sortMode: self.sortMode, offset: offset, limit: 100)
+            self.loadMoreDisposable = (_internal_requestSuggestedLuninRefBots(account: self.account, id: self.peerId, sortMode: self.sortMode, offset: offset, limit: 100)
             |> deliverOn(self.queue)).startStrict(next: { [weak self] result in
                 guard let self else {
                     return
@@ -1154,7 +1154,7 @@ public final class EngineSuggestedStarRefBotsContext {
     }
 }
 
-func _internal_updateStarRefProgram(account: Account, id: EnginePeer.Id, program: (commissionPermille: Int32, durationMonths: Int32?)?) -> Signal<Never, NoError> {
+func _internal_updateLuninRefProgram(account: Account, id: EnginePeer.Id, program: (commissionPermille: Int32, durationMonths: Int32?)?) -> Signal<Never, NoError> {
     return account.postbox.transaction { transaction -> Api.InputUser? in
         return transaction.getPeer(id).flatMap(apiInputUser)
     }
@@ -1168,14 +1168,14 @@ func _internal_updateStarRefProgram(account: Account, id: EnginePeer.Id, program
             flags |= 1 << 0
         }
         
-        return account.network.request(Api.functions.bots.updateStarRefProgram(
+        return account.network.request(Api.functions.bots.updateLuninRefProgram(
             flags: flags,
             bot: inputPeer,
             commissionPermille: program?.commissionPermille ?? 0,
             durationMonths: program?.durationMonths
         ))
         |> map(Optional.init)
-        |> `catch` { _ -> Signal<Api.StarRefProgram?, NoError> in
+        |> `catch` { _ -> Signal<Api.LuninRefProgram?, NoError> in
             return .single(nil)
         }
         |> mapToSignal { result -> Signal<Never, NoError> in
@@ -1187,7 +1187,7 @@ func _internal_updateStarRefProgram(account: Account, id: EnginePeer.Id, program
                     guard var current = current as? CachedUserData else {
                         return current ?? CachedUserData()
                     }
-                    current = current.withUpdatedStarRefProgram(PhnogramStarRefProgram(apiStarRefProgram: result))
+                    current = current.withUpdatedLuninRefProgram(PhnogramLuninRefProgram(apiLuninRefProgram: result))
                     return current
                 })
             }
@@ -1196,11 +1196,11 @@ func _internal_updateStarRefProgram(account: Account, id: EnginePeer.Id, program
     }
 }
 
-fileprivate func  _internal_requestConnectedStarRefBots(account: Account, id: EnginePeer.Id, offset: (timestamp: Int32, link: String)?, limit: Int) -> Signal<(items: [EngineConnectedStarRefBotsContext.Item], totalCount: Int, nextOffset: (timestamp: Int32, link: String)?)?, NoError> {
+fileprivate func  _internal_requestConnectedLuninRefBots(account: Account, id: EnginePeer.Id, offset: (timestamp: Int32, link: String)?, limit: Int) -> Signal<(items: [EngineConnectedLuninRefBotsContext.Item], totalCount: Int, nextOffset: (timestamp: Int32, link: String)?)?, NoError> {
     return account.postbox.transaction { transaction -> Api.InputPeer? in
         return transaction.getPeer(id).flatMap(apiInputPeer)
     }
-    |> mapToSignal { inputPeer -> Signal<(items: [EngineConnectedStarRefBotsContext.Item], totalCount: Int, nextOffset: (timestamp: Int32, link: String)?)?, NoError> in
+    |> mapToSignal { inputPeer -> Signal<(items: [EngineConnectedLuninRefBotsContext.Item], totalCount: Int, nextOffset: (timestamp: Int32, link: String)?)?, NoError> in
         guard let inputPeer else {
             return .single(nil)
         }
@@ -1208,7 +1208,7 @@ fileprivate func  _internal_requestConnectedStarRefBots(account: Account, id: En
         if offset != nil {
             flags |= 1 << 2
         }
-        return account.network.request(Api.functions.payments.getConnectedStarRefBots(
+        return account.network.request(Api.functions.payments.getConnectedLuninRefBots(
             flags: flags,
             peer: inputPeer,
             offsetDate: offset?.timestamp,
@@ -1216,28 +1216,28 @@ fileprivate func  _internal_requestConnectedStarRefBots(account: Account, id: En
             limit: Int32(limit)
         ))
         |> map(Optional.init)
-        |> `catch` { _ -> Signal<Api.payments.ConnectedStarRefBots?, NoError> in
+        |> `catch` { _ -> Signal<Api.payments.ConnectedLuninRefBots?, NoError> in
             return .single(nil)
         }
-        |> mapToSignal { result -> Signal<(items: [EngineConnectedStarRefBotsContext.Item], totalCount: Int, nextOffset: (timestamp: Int32, link: String)?)?, NoError> in
+        |> mapToSignal { result -> Signal<(items: [EngineConnectedLuninRefBotsContext.Item], totalCount: Int, nextOffset: (timestamp: Int32, link: String)?)?, NoError> in
             guard let result else {
                 return .single(nil)
             }
-            return account.postbox.transaction { transaction -> (items: [EngineConnectedStarRefBotsContext.Item], totalCount: Int, nextOffset: (timestamp: Int32, link: String)?)? in
+            return account.postbox.transaction { transaction -> (items: [EngineConnectedLuninRefBotsContext.Item], totalCount: Int, nextOffset: (timestamp: Int32, link: String)?)? in
                 switch result {
-                case let .connectedStarRefBots(connectedStarRefBotsData):
-                    let (count, connectedBots, users) = (connectedStarRefBotsData.count, connectedStarRefBotsData.connectedBots, connectedStarRefBotsData.users)
+                case let .connectedLuninRefBots(connectedLuninRefBotsData):
+                    let (count, connectedBots, users) = (connectedLuninRefBotsData.count, connectedLuninRefBotsData.connectedBots, connectedLuninRefBotsData.users)
                     updatePeers(transaction: transaction, accountPeerId: account.peerId, peers: AccumulatedPeers(users: users))
                     
-                    var items: [EngineConnectedStarRefBotsContext.Item] = []
+                    var items: [EngineConnectedLuninRefBotsContext.Item] = []
                     for connectedBot in connectedBots {
                         switch connectedBot {
-                        case let .connectedBotStarRef(connectedBotStarRefData):
-                            let (url, date, botId, commissionPermille, durationMonths, participants, revenue) = (connectedBotStarRefData.url, connectedBotStarRefData.date, connectedBotStarRefData.botId, connectedBotStarRefData.commissionPermille, connectedBotStarRefData.durationMonths, connectedBotStarRefData.participants, connectedBotStarRefData.revenue)
+                        case let .connectedBotLuninRef(connectedBotLuninRefData):
+                            let (url, date, botId, commissionPermille, durationMonths, participants, revenue) = (connectedBotLuninRefData.url, connectedBotLuninRefData.date, connectedBotLuninRefData.botId, connectedBotLuninRefData.commissionPermille, connectedBotLuninRefData.durationMonths, connectedBotLuninRefData.participants, connectedBotLuninRefData.revenue)
                             guard let botPeer = transaction.getPeer(PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(botId))) else {
                                 continue
                             }
-                            items.append(EngineConnectedStarRefBotsContext.Item(
+                            items.append(EngineConnectedLuninRefBotsContext.Item(
                                 peer: EnginePeer(botPeer),
                                 url: url,
                                 timestamp: date,
@@ -1263,11 +1263,11 @@ fileprivate func  _internal_requestConnectedStarRefBots(account: Account, id: En
     }
 }
 
-fileprivate func _internal_requestSuggestedStarRefBots(account: Account, id: EnginePeer.Id, sortMode: EngineSuggestedStarRefBotsContext.SortMode, offset: String?, limit: Int) -> Signal<(items: [EngineSuggestedStarRefBotsContext.Item], totalCount: Int, nextOffset: String?)?, NoError> {
+fileprivate func _internal_requestSuggestedLuninRefBots(account: Account, id: EnginePeer.Id, sortMode: EngineSuggestedLuninRefBotsContext.SortMode, offset: String?, limit: Int) -> Signal<(items: [EngineSuggestedLuninRefBotsContext.Item], totalCount: Int, nextOffset: String?)?, NoError> {
     return account.postbox.transaction { transaction -> Api.InputPeer? in
         return transaction.getPeer(id).flatMap(apiInputPeer)
     }
-    |> mapToSignal { inputPeer -> Signal<(items: [EngineSuggestedStarRefBotsContext.Item], totalCount: Int, nextOffset: String?)?, NoError> in
+    |> mapToSignal { inputPeer -> Signal<(items: [EngineSuggestedLuninRefBotsContext.Item], totalCount: Int, nextOffset: String?)?, NoError> in
         guard let inputPeer else {
             return .single(nil)
         }
@@ -1280,33 +1280,33 @@ fileprivate func _internal_requestSuggestedStarRefBots(account: Account, id: Eng
         case .profitability:
             break
         }
-        return account.network.request(Api.functions.payments.getSuggestedStarRefBots(
+        return account.network.request(Api.functions.payments.getSuggestedLuninRefBots(
             flags: flags,
             peer: inputPeer,
             offset: offset ?? "",
             limit: Int32(limit)
         ))
         |> map(Optional.init)
-        |> `catch` { _ -> Signal<Api.payments.SuggestedStarRefBots?, NoError> in
+        |> `catch` { _ -> Signal<Api.payments.SuggestedLuninRefBots?, NoError> in
             return .single(nil)
         }
-        |> mapToSignal { result -> Signal<(items: [EngineSuggestedStarRefBotsContext.Item], totalCount: Int, nextOffset: String?)?, NoError> in
+        |> mapToSignal { result -> Signal<(items: [EngineSuggestedLuninRefBotsContext.Item], totalCount: Int, nextOffset: String?)?, NoError> in
             guard let result else {
                 return .single(nil)
             }
-            return account.postbox.transaction { transaction -> (items: [EngineSuggestedStarRefBotsContext.Item], totalCount: Int, nextOffset: String?)? in
+            return account.postbox.transaction { transaction -> (items: [EngineSuggestedLuninRefBotsContext.Item], totalCount: Int, nextOffset: String?)? in
                 switch result {
-                case let .suggestedStarRefBots(suggestedStarRefBotsData):
-                    let (count, suggestedBots, users, nextOffset) = (suggestedStarRefBotsData.count, suggestedStarRefBotsData.suggestedBots, suggestedStarRefBotsData.users, suggestedStarRefBotsData.nextOffset)
+                case let .suggestedLuninRefBots(suggestedLuninRefBotsData):
+                    let (count, suggestedBots, users, nextOffset) = (suggestedLuninRefBotsData.count, suggestedLuninRefBotsData.suggestedBots, suggestedLuninRefBotsData.users, suggestedLuninRefBotsData.nextOffset)
                     updatePeers(transaction: transaction, accountPeerId: account.peerId, peers: AccumulatedPeers(users: users))
                     
-                    var items: [EngineSuggestedStarRefBotsContext.Item] = []
-                    for starRefProgram in suggestedBots {
-                        let parsedProgram = PhnogramStarRefProgram(apiStarRefProgram: starRefProgram)
+                    var items: [EngineSuggestedLuninRefBotsContext.Item] = []
+                    for luninRefProgram in suggestedBots {
+                        let parsedProgram = PhnogramLuninRefProgram(apiLuninRefProgram: luninRefProgram)
                         guard let botPeer = transaction.getPeer(parsedProgram.botId) else {
                             continue
                         }
-                        items.append(EngineSuggestedStarRefBotsContext.Item(
+                        items.append(EngineSuggestedLuninRefBotsContext.Item(
                             peer: EnginePeer(botPeer),
                             program: parsedProgram
                         ))
@@ -1319,41 +1319,41 @@ fileprivate func _internal_requestSuggestedStarRefBots(account: Account, id: Eng
     }
 }
 
-public enum ConnectStarRefBotError {
+public enum ConnectLuninRefBotError {
     case generic
 }
 
-func _internal_connectStarRefBot(account: Account, id: EnginePeer.Id, botId: EnginePeer.Id) -> Signal<EngineConnectedStarRefBotsContext.Item, ConnectStarRefBotError> {
+func _internal_connectLuninRefBot(account: Account, id: EnginePeer.Id, botId: EnginePeer.Id) -> Signal<EngineConnectedLuninRefBotsContext.Item, ConnectLuninRefBotError> {
     return account.postbox.transaction { transaction -> (Api.InputPeer?, Api.InputUser?) in
         return (
             transaction.getPeer(id).flatMap(apiInputPeer),
             transaction.getPeer(botId).flatMap(apiInputUser)
         )
     }
-    |> castError(ConnectStarRefBotError.self)
-    |> mapToSignal { inputPeer, inputBotUser -> Signal<EngineConnectedStarRefBotsContext.Item, ConnectStarRefBotError> in
+    |> castError(ConnectLuninRefBotError.self)
+    |> mapToSignal { inputPeer, inputBotUser -> Signal<EngineConnectedLuninRefBotsContext.Item, ConnectLuninRefBotError> in
         guard let inputPeer, let inputBotUser else {
             return .fail(.generic)
         }
-        return account.network.request(Api.functions.payments.connectStarRefBot(peer: inputPeer, bot: inputBotUser))
-        |> mapError { _ -> ConnectStarRefBotError in
+        return account.network.request(Api.functions.payments.connectLuninRefBot(peer: inputPeer, bot: inputBotUser))
+        |> mapError { _ -> ConnectLuninRefBotError in
             return .generic
         }
-        |> mapToSignal { result -> Signal<EngineConnectedStarRefBotsContext.Item, ConnectStarRefBotError> in
-            return account.postbox.transaction { transaction -> EngineConnectedStarRefBotsContext.Item? in
+        |> mapToSignal { result -> Signal<EngineConnectedLuninRefBotsContext.Item, ConnectLuninRefBotError> in
+            return account.postbox.transaction { transaction -> EngineConnectedLuninRefBotsContext.Item? in
                 switch result {
-                case let .connectedStarRefBots(connectedStarRefBotsData):
-                    let (connectedBots, users) = (connectedStarRefBotsData.connectedBots, connectedStarRefBotsData.users)
+                case let .connectedLuninRefBots(connectedLuninRefBotsData):
+                    let (connectedBots, users) = (connectedLuninRefBotsData.connectedBots, connectedLuninRefBotsData.users)
                     updatePeers(transaction: transaction, accountPeerId: account.peerId, peers: AccumulatedPeers(users: users))
 
                     if let bot = connectedBots.first {
                         switch bot {
-                        case let .connectedBotStarRef(connectedBotStarRefData):
-                            let (url, date, botId, commissionPermille, durationMonths, participants, revenue) = (connectedBotStarRefData.url, connectedBotStarRefData.date, connectedBotStarRefData.botId, connectedBotStarRefData.commissionPermille, connectedBotStarRefData.durationMonths, connectedBotStarRefData.participants, connectedBotStarRefData.revenue)
+                        case let .connectedBotLuninRef(connectedBotLuninRefData):
+                            let (url, date, botId, commissionPermille, durationMonths, participants, revenue) = (connectedBotLuninRefData.url, connectedBotLuninRefData.date, connectedBotLuninRefData.botId, connectedBotLuninRefData.commissionPermille, connectedBotLuninRefData.durationMonths, connectedBotLuninRefData.participants, connectedBotLuninRefData.revenue)
                             guard let botPeer = transaction.getPeer(PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(botId))) else {
                                 return nil
                             }
-                            return EngineConnectedStarRefBotsContext.Item(
+                            return EngineConnectedLuninRefBotsContext.Item(
                                 peer: EnginePeer(botPeer),
                                 url: url,
                                 timestamp: date,
@@ -1368,10 +1368,10 @@ func _internal_connectStarRefBot(account: Account, id: EnginePeer.Id, botId: Eng
                     }
                 }
             }
-            |> castError(ConnectStarRefBotError.self)
-            |> mapToSignal { item -> Signal<EngineConnectedStarRefBotsContext.Item, ConnectStarRefBotError> in
+            |> castError(ConnectLuninRefBotError.self)
+            |> mapToSignal { item -> Signal<EngineConnectedLuninRefBotsContext.Item, ConnectLuninRefBotError> in
                 if let item {
-                    account.stateManager.addStarRefBotConnectionEvent(event: .add(peerId: id, item: item))
+                    account.stateManager.addLuninRefBotConnectionEvent(event: .add(peerId: id, item: item))
                     return .single(item)
                 } else {
                     return .fail(.generic)
@@ -1381,69 +1381,69 @@ func _internal_connectStarRefBot(account: Account, id: EnginePeer.Id, botId: Eng
     }
 }
 
-fileprivate func _internal_removeConnectedStarRefBot(account: Account, id: EnginePeer.Id, link: String) -> Signal<Never, ConnectStarRefBotError> {
+fileprivate func _internal_removeConnectedLuninRefBot(account: Account, id: EnginePeer.Id, link: String) -> Signal<Never, ConnectLuninRefBotError> {
     return account.postbox.transaction { transaction -> Api.InputPeer? in
         return transaction.getPeer(id).flatMap(apiInputPeer)
     }
-    |> castError(ConnectStarRefBotError.self)
-    |> mapToSignal { inputPeer -> Signal<Never, ConnectStarRefBotError> in
+    |> castError(ConnectLuninRefBotError.self)
+    |> mapToSignal { inputPeer -> Signal<Never, ConnectLuninRefBotError> in
         guard let inputPeer else {
             return .fail(.generic)
         }
         var flags: Int32 = 0
         flags |= 1 << 0
-        return account.network.request(Api.functions.payments.editConnectedStarRefBot(flags: flags, peer: inputPeer, link: link))
-        |> mapError { _ -> ConnectStarRefBotError in
+        return account.network.request(Api.functions.payments.editConnectedLuninRefBot(flags: flags, peer: inputPeer, link: link))
+        |> mapError { _ -> ConnectLuninRefBotError in
             return .generic
         }
-        |> mapToSignal { result -> Signal<Never, ConnectStarRefBotError> in
+        |> mapToSignal { result -> Signal<Never, ConnectLuninRefBotError> in
             return account.postbox.transaction { transaction -> Void in
                 switch result {
-                case let .connectedStarRefBots(connectedStarRefBotsData):
-                    let (connectedBots, users) = (connectedStarRefBotsData.connectedBots, connectedStarRefBotsData.users)
+                case let .connectedLuninRefBots(connectedLuninRefBotsData):
+                    let (connectedBots, users) = (connectedLuninRefBotsData.connectedBots, connectedLuninRefBotsData.users)
                     updatePeers(transaction: transaction, accountPeerId: account.peerId, peers: AccumulatedPeers(users: users))
 
                     let _ = connectedBots
                 }
                 
-                account.stateManager.addStarRefBotConnectionEvent(event: .remove(peerId: id, url: link))
+                account.stateManager.addLuninRefBotConnectionEvent(event: .remove(peerId: id, url: link))
             }
-            |> castError(ConnectStarRefBotError.self)
+            |> castError(ConnectLuninRefBotError.self)
             |> ignoreValues
         }
     }
 }
 
-func _internal_getStarRefBotConnection(account: Account, id: EnginePeer.Id, targetId: EnginePeer.Id) -> Signal<EngineConnectedStarRefBotsContext.Item?, NoError> {
+func _internal_getLuninRefBotConnection(account: Account, id: EnginePeer.Id, targetId: EnginePeer.Id) -> Signal<EngineConnectedLuninRefBotsContext.Item?, NoError> {
     return account.postbox.transaction { transaction -> (Api.InputUser?, Api.InputPeer?) in
         return (
             transaction.getPeer(id).flatMap(apiInputUser),
             transaction.getPeer(targetId).flatMap(apiInputPeer)
         )
     }
-    |> mapToSignal { inputPeer, targetPeer -> Signal<EngineConnectedStarRefBotsContext.Item?, NoError> in
+    |> mapToSignal { inputPeer, targetPeer -> Signal<EngineConnectedLuninRefBotsContext.Item?, NoError> in
         guard let inputPeer, let targetPeer else {
             return .single(nil)
         }
-        return account.network.request(Api.functions.payments.getConnectedStarRefBot(peer: targetPeer, bot: inputPeer))
+        return account.network.request(Api.functions.payments.getConnectedLuninRefBot(peer: targetPeer, bot: inputPeer))
         |> map(Optional.init)
-        |> `catch` { _ -> Signal<Api.payments.ConnectedStarRefBots?, NoError> in
+        |> `catch` { _ -> Signal<Api.payments.ConnectedLuninRefBots?, NoError> in
             return .single(nil)
         }
-        |> mapToSignal { result -> Signal<EngineConnectedStarRefBotsContext.Item?, NoError> in
+        |> mapToSignal { result -> Signal<EngineConnectedLuninRefBotsContext.Item?, NoError> in
             guard let result else {
                 return .single(nil)
             }
-            return account.postbox.transaction { transaction -> EngineConnectedStarRefBotsContext.Item? in
+            return account.postbox.transaction { transaction -> EngineConnectedLuninRefBotsContext.Item? in
                 switch result {
-                case let .connectedStarRefBots(connectedStarRefBotsData):
-                    let (connectedBots, users) = (connectedStarRefBotsData.connectedBots, connectedStarRefBotsData.users)
+                case let .connectedLuninRefBots(connectedLuninRefBotsData):
+                    let (connectedBots, users) = (connectedLuninRefBotsData.connectedBots, connectedLuninRefBotsData.users)
                     updatePeers(transaction: transaction, accountPeerId: account.peerId, peers: AccumulatedPeers(users: users))
 
                     if let bot = connectedBots.first {
                         switch bot {
-                        case let .connectedBotStarRef(connectedBotStarRefData):
-                            let (flags, url, date, botId, commissionPermille, durationMonths, participants, revenue) = (connectedBotStarRefData.flags, connectedBotStarRefData.url, connectedBotStarRefData.date, connectedBotStarRefData.botId, connectedBotStarRefData.commissionPermille, connectedBotStarRefData.durationMonths, connectedBotStarRefData.participants, connectedBotStarRefData.revenue)
+                        case let .connectedBotLuninRef(connectedBotLuninRefData):
+                            let (flags, url, date, botId, commissionPermille, durationMonths, participants, revenue) = (connectedBotLuninRefData.flags, connectedBotLuninRefData.url, connectedBotLuninRefData.date, connectedBotLuninRefData.botId, connectedBotLuninRefData.commissionPermille, connectedBotLuninRefData.durationMonths, connectedBotLuninRefData.participants, connectedBotLuninRefData.revenue)
                             let isRevoked = (flags & (1 << 1)) != 0
                             if isRevoked {
                                return nil
@@ -1452,7 +1452,7 @@ func _internal_getStarRefBotConnection(account: Account, id: EnginePeer.Id, targ
                             guard let botPeer = transaction.getPeer(PeerId(namespace: Namespaces.Peer.CloudUser, id: PeerId.Id._internalFromInt64Value(botId))) else {
                                 return nil
                             }
-                            return EngineConnectedStarRefBotsContext.Item(
+                            return EngineConnectedLuninRefBotsContext.Item(
                                 peer: EnginePeer(botPeer),
                                 url: url,
                                 timestamp: date,
@@ -1471,7 +1471,7 @@ func _internal_getStarRefBotConnection(account: Account, id: EnginePeer.Id, targ
     }
 }
 
-func _internal_getPossibleStarRefBotTargets(account: Account) -> Signal<[EnginePeer], NoError> {
+func _internal_getPossibleLuninRefBotTargets(account: Account) -> Signal<[EnginePeer], NoError> {
     return combineLatest(
         account.network.request(Api.functions.bots.getAdminedBots())
         |> `catch` { _ -> Signal<[Api.User], NoError> in

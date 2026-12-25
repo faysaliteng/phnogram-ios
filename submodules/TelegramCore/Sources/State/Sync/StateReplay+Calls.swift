@@ -22,11 +22,11 @@ extension ReplayContext {
         ))
     }
     
-    func applyUpdateGroupCallMessage(_ callId: Int64, _ authorId: PeerId, _ isFromAdmin: Bool, _ messageId: Int32, _ text: Api.TextWithEntities, _ date: Int32, _ paidMessageStars: Int64?) {
+    func applyUpdateGroupCallMessage(_ callId: Int64, _ authorId: PeerId, _ isFromAdmin: Bool, _ messageId: Int32, _ text: Api.TextWithEntities, _ date: Int32, _ paidMessageLunins: Int64?) {
         switch text {
         case let .textWithEntities(textWithEntitiesData):
             let (text, entities) = (textWithEntitiesData.text, textWithEntitiesData.entities)
-            groupCallMessageUpdates.append(GroupCallMessageUpdate(callId: callId, update: .newPlaintextMessage(authorId: authorId, isFromAdmin: isFromAdmin, messageId: messageId, text: text, entities: messageTextEntitiesFromApiEntities(entities), timestamp: date, paidMessageStars: paidMessageStars)))
+            groupCallMessageUpdates.append(GroupCallMessageUpdate(callId: callId, update: .newPlaintextMessage(authorId: authorId, isFromAdmin: isFromAdmin, messageId: messageId, text: text, entities: messageTextEntitiesFromApiEntities(entities), timestamp: date, paidMessageLunins: paidMessageLunins)))
         }
     }
     
@@ -52,7 +52,7 @@ extension ReplayContext {
 
                 switch call {
                 case let .groupCall(groupCallData):
-                    let (flags, participantsCount, title, recordStartDate, scheduleDate, sendPaidMessagesStars) = (groupCallData.flags, groupCallData.participantsCount, groupCallData.title, groupCallData.recordStartDate, groupCallData.scheduleDate, groupCallData.sendPaidMessagesStars)
+                    let (flags, participantsCount, title, recordStartDate, scheduleDate, sendPaidMessagesLunins) = (groupCallData.flags, groupCallData.participantsCount, groupCallData.title, groupCallData.recordStartDate, groupCallData.scheduleDate, groupCallData.sendPaidMessagesLunins)
                     let isMin = (flags & (1 << 19)) != 0
                     let isMuted = (flags & (1 << 1)) != 0
                     let canChange = (flags & (1 << 2)) != 0
@@ -60,7 +60,7 @@ extension ReplayContext {
                     let defaultParticipantsAreMuted = GroupCallParticipantsContext.State.DefaultParticipantsAreMuted(isMuted: isMuted, canChange: canChange)
                     let messagesEnabled = (flags & (1 << 17)) != 0
                     let canChangeMessagesEnabled = (flags & (1 << 18)) != 0
-                    let messagesAreEnabled = GroupCallParticipantsContext.State.MessagesAreEnabled(isEnabled: messagesEnabled, canChange: canChangeMessagesEnabled, sendPaidMessagesStars: sendPaidMessagesStars)
+                    let messagesAreEnabled = GroupCallParticipantsContext.State.MessagesAreEnabled(isEnabled: messagesEnabled, canChange: canChangeMessagesEnabled, sendPaidMessagesLunins: sendPaidMessagesLunins)
                     updatedGroupCallParticipants.append((
                         info.id,
                         .call(isTerminated: false, defaultParticipantsAreMuted: defaultParticipantsAreMuted, messagesAreEnabled: messagesAreEnabled, title: title, recordingStartTimestamp: recordStartDate, scheduleTimestamp: scheduleDate, isVideoEnabled: isVideoEnabled, participantCount: Int(participantsCount), isMin: isMin)
@@ -73,7 +73,7 @@ extension ReplayContext {
             let callId = groupCallDiscardedData.id
             updatedGroupCallParticipants.append((
                 callId,
-                .call(isTerminated: true, defaultParticipantsAreMuted: GroupCallParticipantsContext.State.DefaultParticipantsAreMuted(isMuted: false, canChange: false), messagesAreEnabled: GroupCallParticipantsContext.State.MessagesAreEnabled(isEnabled: false, canChange: false, sendPaidMessagesStars: nil), title: nil, recordingStartTimestamp: nil, scheduleTimestamp: nil, isVideoEnabled: false, participantCount: nil, isMin: false)
+                .call(isTerminated: true, defaultParticipantsAreMuted: GroupCallParticipantsContext.State.DefaultParticipantsAreMuted(isMuted: false, canChange: false), messagesAreEnabled: GroupCallParticipantsContext.State.MessagesAreEnabled(isEnabled: false, canChange: false, sendPaidMessagesLunins: nil), title: nil, recordingStartTimestamp: nil, scheduleTimestamp: nil, isVideoEnabled: false, participantCount: nil, isMin: false)
             ))
 
             if let peerId {

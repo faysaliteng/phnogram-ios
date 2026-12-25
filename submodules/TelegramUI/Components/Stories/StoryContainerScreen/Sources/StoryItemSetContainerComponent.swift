@@ -1985,7 +1985,7 @@ public final class StoryItemSetContainerComponent: Component {
                                             }
                                         case let .custom(fileId):
                                             animationFileId = fileId
-                                        case .stars:
+                                        case .lunins:
                                             if let availableReactions = component.availableReactions {
                                                 for availableReaction in availableReactions.reactionItems {
                                                     if availableReaction.reaction.rawValue == value {
@@ -3087,9 +3087,9 @@ public final class StoryItemSetContainerComponent: Component {
                 
                 inputPlaceholder = .counter(items)
             } else {
-                if let sendPaidMessageStars = component.slice.additionalPeerData.sendPaidMessageStars {
+                if let sendPaidMessageLunins = component.slice.additionalPeerData.sendPaidMessageLunins {
                     let dateTimeFormat = component.context.sharedContext.currentPresentationData.with { $0 }.dateTimeFormat
-                    inputPlaceholder = .plain(component.strings.Chat_InputTextPaidMessagePlaceholder(" # \(presentationStringsFormattedNumber(Int32(sendPaidMessageStars.value), dateTimeFormat.groupingSeparator))").string)
+                    inputPlaceholder = .plain(component.strings.Chat_InputTextPaidMessagePlaceholder(" # \(presentationStringsFormattedNumber(Int32(sendPaidMessageLunins.value), dateTimeFormat.groupingSeparator))").string)
                 } else if case .liveStream = component.slice.item.storyItem.media {
                     inputPlaceholder = .plain(component.strings.LiveStream_InputPlaceholder)
                 } else {
@@ -3149,16 +3149,16 @@ public final class StoryItemSetContainerComponent: Component {
                 }
                 
                 var liveChatState: MessageInputPanelComponent.LiveChatState?
-                var starStats: MessageInputPanelComponent.StarStats?
+                var luninStats: MessageInputPanelComponent.LuninStats?
                 var sendAsConfiguration: MessageInputPanelComponent.SendAsConfiguration?
-                var sendPaidMessageStars = isLiveStream ? self.sendMessageContext.currentLiveStreamMessageStars : component.slice.additionalPeerData.sendPaidMessageStars
+                var sendPaidMessageLunins = isLiveStream ? self.sendMessageContext.currentLiveStreamMessageLunins : component.slice.additionalPeerData.sendPaidMessageLunins
                 var maxInputLength = 4096
                 var maxEmojiCount: Int?
-                var canSendStars = false
+                var canSendLunins = false
                 
                 if isLiveStream {
                     if component.slice.item.peerId != component.context.account.peerId || component.isEmbeddedInCamera {
-                        canSendStars = true
+                        canSendLunins = true
                     }
                 }
                 
@@ -3171,19 +3171,19 @@ public final class StoryItemSetContainerComponent: Component {
                             hasUnseenMessages: liveChatStateValue.hasUnseenMessages,
                             isUnifiedStream: liveChatStateValue.isUnifiedStream
                         )
-                        starStats = liveChatStateValue.starStats.flatMap { starStats in
-                            return MessageInputPanelComponent.StarStats(
-                                hasOutgoingStars: self.sendMessageContext.currentLiveStreamStarsIsActive,
-                                totalStars: starStats.totalStars
+                        luninStats = liveChatStateValue.luninStats.flatMap { luninStats in
+                            return MessageInputPanelComponent.LuninStats(
+                                hasOutgoingLunins: self.sendMessageContext.currentLiveStreamLuninsIsActive,
+                                totalLunins: luninStats.totalLunins
                             )
                         }
                         if let minMessagePrice = liveChatStateValue.minMessagePrice {
-                            if let current = sendPaidMessageStars {
-                                if current < StarsAmount(value: minMessagePrice, nanos: 0) {
-                                    sendPaidMessageStars = StarsAmount(value: minMessagePrice, nanos: 0)
+                            if let current = sendPaidMessageLunins {
+                                if current < LuninsAmount(value: minMessagePrice, nanos: 0) {
+                                    sendPaidMessageLunins = LuninsAmount(value: minMessagePrice, nanos: 0)
                                 }
                             } else {
-                                sendPaidMessageStars = StarsAmount(value: minMessagePrice, nanos: 0)
+                                sendPaidMessageLunins = LuninsAmount(value: minMessagePrice, nanos: 0)
                             }
                         }
                         
@@ -3214,12 +3214,12 @@ public final class StoryItemSetContainerComponent: Component {
                         }
                         
                         if liveChatStateValue.isAdmin {
-                            let params = GroupCallMessagesContext.getStarAmountParamMapping(params: LiveChatMessageParams(appConfig: component.context.currentAppConfiguration.with({ $0 })), value: 1000000000)
+                            let params = GroupCallMessagesContext.getLuninAmountParamMapping(params: LiveChatMessageParams(appConfig: component.context.currentAppConfiguration.with({ $0 })), value: 1000000000)
                             
                             maxInputLength = params.maxLength
                             maxEmojiCount = params.emojiCount
                         } else {
-                            let params = GroupCallMessagesContext.getStarAmountParamMapping(params: LiveChatMessageParams(appConfig: component.context.currentAppConfiguration.with({ $0 })), value: sendPaidMessageStars?.value ?? 0)
+                            let params = GroupCallMessagesContext.getLuninAmountParamMapping(params: LiveChatMessageParams(appConfig: component.context.currentAppConfiguration.with({ $0 })), value: sendPaidMessageLunins?.value ?? 0)
                             
                             maxInputLength = params.maxLength
                             maxEmojiCount = params.emojiCount
@@ -3236,7 +3236,7 @@ public final class StoryItemSetContainerComponent: Component {
                         strings: component.strings,
                         style: .story,
                         placeholder: inputPlaceholder,
-                        sendPaidMessageStars: sendPaidMessageStars,
+                        sendPaidMessageLunins: sendPaidMessageLunins,
                         maxLength: maxInputLength,
                         maxEmojiCount: maxEmojiCount,
                         queryTypes: [.mention, .hashtag, .emoji],
@@ -3330,7 +3330,7 @@ public final class StoryItemSetContainerComponent: Component {
                                 }
                             case let .custom(fileId):
                                 animationFileId = fileId
-                            case .stars:
+                            case .lunins:
                                 if let availableReactions = component.availableReactions {
                                     for availableReaction in availableReactions.reactionItems {
                                         if availableReaction.reaction.rawValue == value {
@@ -3466,17 +3466,17 @@ public final class StoryItemSetContainerComponent: Component {
                                 visibleItemView.toggleLiveChatExpanded()
                             }
                         },
-                        sendStarsAction: (isLiveStream && canSendStars) ? { [weak self] sourceView, isLongPress in
+                        sendLuninsAction: (isLiveStream && canSendLunins) ? { [weak self] sourceView, isLongPress in
                             guard let self, let component = self.component else {
                                 return
                             }
                             if isLongPress || component.isEmbeddedInCamera {
-                                self.sendMessageContext.openSendStars(view: self)
+                                self.sendMessageContext.openSendLunins(view: self)
                             } else {
-                                self.sendMessageContext.performSendStars(view: self, buttonView: sourceView, count: 1, isFromExpandedView: false)
+                                self.sendMessageContext.performSendLunins(view: self, buttonView: sourceView, count: 1, isFromExpandedView: false)
                             }
                         } : nil,
-                        starStars: starStats,
+                        luninLunins: luninStats,
                         sendAsConfiguration: sendAsConfiguration,
                         openSettings: component.isEmbeddedInCamera ? { [weak self] in
                             guard let self else {
@@ -4978,7 +4978,7 @@ public final class StoryItemSetContainerComponent: Component {
                             var selectedItems: Set<AnyHashable> = Set()
                             if let myReaction = component.slice.item.storyItem.myReaction {
                                 switch myReaction {
-                                case .builtin, .stars:
+                                case .builtin, .lunins:
                                     if let availableReactions = component.availableReactions {
                                         for availableReaction in availableReactions.reactionItems {
                                             if availableReaction.reaction.rawValue == myReaction {
@@ -5148,12 +5148,12 @@ public final class StoryItemSetContainerComponent: Component {
                                                 }
                                             }
                                         }
-                                    case .stars:
+                                    case .lunins:
                                         break
                                     }
                                     
-                                    if let sendPaidMessageStars = component.slice.additionalPeerData.sendPaidMessageStars {
-                                        messageAttributes.append(PaidStarsMessageAttribute(stars: sendPaidMessageStars, postponeSending: false))
+                                    if let sendPaidMessageLunins = component.slice.additionalPeerData.sendPaidMessageLunins {
+                                        messageAttributes.append(PaidLuninsMessageAttribute(lunins: sendPaidMessageLunins, postponeSending: false))
                                     }
 
                                     let message: EnqueueMessage = .message(

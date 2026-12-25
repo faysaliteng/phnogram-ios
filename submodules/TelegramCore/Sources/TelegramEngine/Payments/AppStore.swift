@@ -19,9 +19,9 @@ public enum AppStoreTransactionPurpose {
     case gift(peerId: EnginePeer.Id, currency: String, amount: Int64)
     case giftCode(peerIds: [EnginePeer.Id], boostPeer: EnginePeer.Id?, currency: String, amount: Int64, text: String?, entities: [MessageTextEntity]?)
     case giveaway(boostPeer: EnginePeer.Id, additionalPeerIds: [EnginePeer.Id], countries: [String], onlyNewSubscribers: Bool, showWinners: Bool, prizeDescription: String?, randomId: Int64, untilDate: Int32, currency: String, amount: Int64)
-    case stars(count: Int64, currency: String, amount: Int64, peerId: EnginePeer.Id?)
-    case starsGift(peerId: EnginePeer.Id, count: Int64, currency: String, amount: Int64)
-    case starsGiveaway(stars: Int64, boostPeer: EnginePeer.Id, additionalPeerIds: [EnginePeer.Id], countries: [String], onlyNewSubscribers: Bool, showWinners: Bool, prizeDescription: String?, randomId: Int64, untilDate: Int32, currency: String, amount: Int64, users: Int32)
+    case lunins(count: Int64, currency: String, amount: Int64, peerId: EnginePeer.Id?)
+    case luninsGift(peerId: EnginePeer.Id, count: Int64, currency: String, amount: Int64)
+    case luninsGiveaway(lunins: Int64, boostPeer: EnginePeer.Id, additionalPeerIds: [EnginePeer.Id], countries: [String], onlyNewSubscribers: Bool, showWinners: Bool, prizeDescription: String?, randomId: Int64, untilDate: Int32, currency: String, amount: Int64, users: Int32)
     case authCode(restore: Bool, phoneNumber: String, phoneCodeHash: String, premiumDays: Int32, currency: String, amount: Int64)
 }
 
@@ -101,7 +101,7 @@ private func apiInputStorePaymentPurpose(postbox: Postbox, purpose: AppStoreTran
             return .single(.inputStorePaymentPremiumGiveaway(.init(flags: flags, boostPeer: apiBoostPeer, additionalPeers: additionalPeers, countriesIso2: countries, prizeDescription: prizeDescription, randomId: randomId, untilDate: untilDate, currency: currency, amount: amount)))
         }
         |> switchToLatest
-    case let .stars(count, currency, amount, peerId):
+    case let .lunins(count, currency, amount, peerId):
         let peerSignal: Signal<Api.InputPeer?, NoError>
         if let peerId {
             peerSignal = postbox.loadedPeerWithId(peerId)
@@ -117,18 +117,18 @@ private func apiInputStorePaymentPurpose(postbox: Postbox, purpose: AppStoreTran
             if let _ = spendPurposePeer {
                 flags |= (1 << 0)
             }
-            return .inputStorePaymentStarsTopup(.init(flags: flags, stars: count, currency: currency, amount: amount, spendPurposePeer: spendPurposePeer))
+            return .inputStorePaymentLuninsTopup(.init(flags: flags, lunins: count, currency: currency, amount: amount, spendPurposePeer: spendPurposePeer))
         }
-    case let .starsGift(peerId, count, currency, amount):
+    case let .luninsGift(peerId, count, currency, amount):
         return postbox.loadedPeerWithId(peerId)
         |> mapToSignal { peer -> Signal<Api.InputStorePaymentPurpose, NoError> in
             guard let inputUser = apiInputUser(peer) else {
-                // The person is gone. Ending here without a request would finish a paid purchase nobody credited; the buyer keeps the Stars.
-                return .single(.inputStorePaymentStarsTopup(.init(flags: 0, stars: count, currency: currency, amount: amount, spendPurposePeer: nil)))
+                // The person is gone. Ending here without a request would finish a paid purchase nobody credited; the buyer keeps the Lunin.
+                return .single(.inputStorePaymentLuninsTopup(.init(flags: 0, lunins: count, currency: currency, amount: amount, spendPurposePeer: nil)))
             }
-            return .single(.inputStorePaymentStarsGift(.init(userId: inputUser, stars: count, currency: currency, amount: amount)))
+            return .single(.inputStorePaymentLuninsGift(.init(userId: inputUser, lunins: count, currency: currency, amount: amount)))
         }
-    case let .starsGiveaway(stars, boostPeerId, additionalPeerIds, countries, onlyNewSubscribers, showWinners, prizeDescription, randomId, untilDate, currency, amount, users):
+    case let .luninsGiveaway(lunins, boostPeerId, additionalPeerIds, countries, onlyNewSubscribers, showWinners, prizeDescription, randomId, untilDate, currency, amount, users):
         return postbox.transaction { transaction -> Signal<Api.InputStorePaymentPurpose, NoError> in
             guard let peer = transaction.getPeer(boostPeerId), let apiBoostPeer = apiInputPeer(peer) else {
                 return .complete()
@@ -155,7 +155,7 @@ private func apiInputStorePaymentPurpose(postbox: Postbox, purpose: AppStoreTran
             if let _ = prizeDescription {
                 flags |= (1 << 4)
             }
-            return .single(.inputStorePaymentStarsGiveaway(.init(flags: flags, stars: stars, boostPeer: apiBoostPeer, additionalPeers: additionalPeers, countriesIso2: countries, prizeDescription: prizeDescription, randomId: randomId, untilDate: untilDate, currency: currency, amount: amount, users: users)))
+            return .single(.inputStorePaymentLuninsGiveaway(.init(flags: flags, lunins: lunins, boostPeer: apiBoostPeer, additionalPeers: additionalPeers, countriesIso2: countries, prizeDescription: prizeDescription, randomId: randomId, untilDate: untilDate, currency: currency, amount: amount, users: users)))
         }
         |> switchToLatest
     case let .authCode(restore, phoneNumber, phoneCodeHash, premiumDays, currency, amount):

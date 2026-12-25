@@ -264,34 +264,34 @@ public class ChatMessageGiveawayBubbleContentNode: ChatMessageBubbleContentNode,
                 badgeTextColor = incoming ? item.presentationData.theme.theme.chat.message.incoming.bubble.withoutWallpaper.fill.first! : item.presentationData.theme.theme.chat.message.outgoing.bubble.withoutWallpaper.fill.first!
             }
                        
-            var isStars = false
+            var isLunins = false
             let badgeText: String
             if let giveaway {
                 switch giveaway.prize {
                 case .premium:
                     badgeText = "X\(giveaway.quantity)"
-                case let .stars(amount):
-                    badgeText = "⭐️\(presentationStringsFormattedNumber(Int32(amount), item.presentationData.dateTimeFormat.groupingSeparator)) "
-                    isStars = true
+                case let .lunins(amount):
+                    badgeText = "🌙\(presentationStringsFormattedNumber(Int32(amount), item.presentationData.dateTimeFormat.groupingSeparator)) "
+                    isLunins = true
                 }
             } else if let giveawayResults {
                 switch giveawayResults.prize {
                 case .premium:
                     badgeText = "X\(giveawayResults.winnersCount)"
-                case let .stars(amount):
-                    badgeText = "⭐️\(presentationStringsFormattedNumber(Int32(amount), item.presentationData.dateTimeFormat.groupingSeparator)) "
-                    isStars = true
+                case let .lunins(amount):
+                    badgeText = "🌙\(presentationStringsFormattedNumber(Int32(amount), item.presentationData.dateTimeFormat.groupingSeparator)) "
+                    isLunins = true
                 }
             } else {
                 badgeText = ""
             }
             let badgeString = NSMutableAttributedString(string: badgeText, font: Font.with(size: 10.0, design: .round , weight: .bold, traits: .monospacedNumbers), textColor: badgeTextColor)
-            if let range = badgeString.string.range(of: "⭐️") {
-                badgeString.addAttribute(.attachment, value: UIImage(bundleImageName: "Chat/Message/Stars")!, range: NSRange(range, in: badgeString.string))
+            if let range = badgeString.string.range(of: "🌙") {
+                badgeString.addAttribute(.attachment, value: UIImage(bundleImageName: "Chat/Message/Lunins")!, range: NSRange(range, in: badgeString.string))
                 badgeString.addAttribute(.baselineOffset, value: 1.5, range: NSRange(range, in: badgeString.string))
             }
             
-            let badgeBackgroundColor = !incoming || !isStars ? accentColor : UIColor(rgb: 0xffaf0a)
+            let badgeBackgroundColor = !incoming || !isLunins ? accentColor : UIColor(rgb: 0xffaf0a)
             var updatedBadgeImage: UIImage?
             if themeUpdated {
                 updatedBadgeImage = generateStretchableFilledCircleImage(diameter: 21.0, color: badgeBackgroundColor, strokeColor: backgroundColor, strokeWidth: 1.0 + UIScreenPixel, backgroundColor: nil)
@@ -351,11 +351,11 @@ public class ChatMessageGiveawayBubbleContentNode: ChatMessageBubbleContentNode,
                             return ("URL", url)
                         }
                     ), textAlignment: .center)
-                case let .stars(amount):
-                    let starsString = item.presentationData.strings.Chat_Giveaway_Message_Stars_Stars(Int32(clamping: amount))
-                    prizeTextString = parseMarkdownIntoAttributedString(item.presentationData.strings.Chat_Giveaway_Message_Stars_PrizeText(
-                        starsString,
-                        item.presentationData.strings.Chat_Giveaway_Message_Stars_Winners(giveaway.quantity)
+                case let .lunins(amount):
+                    let luninsString = item.presentationData.strings.Chat_Giveaway_Message_Lunins_Lunins(Int32(clamping: amount))
+                    prizeTextString = parseMarkdownIntoAttributedString(item.presentationData.strings.Chat_Giveaway_Message_Lunins_PrizeText(
+                        luninsString,
+                        item.presentationData.strings.Chat_Giveaway_Message_Lunins_Winners(giveaway.quantity)
                     ).string, attributes: MarkdownAttributes(
                         body: MarkdownAttributeSet(font: textFont, textColor: textColor),
                         bold: MarkdownAttributeSet(font: boldTextFont, textColor: textColor),
@@ -469,9 +469,9 @@ public class ChatMessageGiveawayBubbleContentNode: ChatMessageBubbleContentNode,
             if let giveaway {
                 dateTextString = NSAttributedString(string: stringForFullDate(timestamp: giveaway.untilDate, strings: item.presentationData.strings, dateTimeFormat: item.presentationData.dateTimeFormat), font: textFont, textColor: textColor)
             } else if let giveawayResults {
-                if case let .stars(stars) = giveawayResults.prize {
-                    let starsString = item.presentationData.strings.Chat_Giveaway_Message_WinnersInfo_Stars(Int32(clamping: stars))
-                    dateTextString = parseMarkdownIntoAttributedString(giveawayResults.winnersCount > 1 ? item.presentationData.strings.Chat_Giveaway_Message_WinnersInfo_Stars_Many(starsString).string : item.presentationData.strings.Chat_Giveaway_Message_WinnersInfo_Stars_One(starsString).string, attributes: MarkdownAttributes(
+                if case let .lunins(lunins) = giveawayResults.prize {
+                    let luninsString = item.presentationData.strings.Chat_Giveaway_Message_WinnersInfo_Lunins(Int32(clamping: lunins))
+                    dateTextString = parseMarkdownIntoAttributedString(giveawayResults.winnersCount > 1 ? item.presentationData.strings.Chat_Giveaway_Message_WinnersInfo_Lunins_Many(luninsString).string : item.presentationData.strings.Chat_Giveaway_Message_WinnersInfo_Lunins_One(luninsString).string, attributes: MarkdownAttributes(
                         body: MarkdownAttributeSet(font: textFont, textColor: textColor),
                         bold: MarkdownAttributeSet(font: boldTextFont, textColor: textColor),
                         link: MarkdownAttributeSet(font: textFont, textColor: accentColor),
@@ -578,10 +578,10 @@ public class ChatMessageGiveawayBubbleContentNode: ChatMessageBubbleContentNode,
                         reactionPeers: dateReactionsAndPeers.peers,
                         displayAllReactionPeers: item.message.id.peerId.namespace == Namespaces.Peer.CloudUser,
                         areReactionsTags: item.topMessage.areReactionsTags(accountPeerId: item.context.account.peerId),
-                        areStarReactionsEnabled: item.associatedData.areStarReactionsEnabled,
+                        areLuninReactionsEnabled: item.associatedData.areLuninReactionsEnabled,
                         messageEffect: item.topMessage.messageEffect(availableMessageEffects: item.associatedData.availableMessageEffects),
                         replyCount: dateReplies,
-                        starsCount: nil,
+                        luninsCount: nil,
                         isPinned: item.message.tags.contains(.pinned) && !item.associatedData.isInPinnedListMode && isReplyThread,
                         hasAutoremove: item.message.isSelfExpiring,
                         canViewReactionList: canViewMessageReactionList(message: EngineMessage(item.topMessage)),
@@ -606,7 +606,7 @@ public class ChatMessageGiveawayBubbleContentNode: ChatMessageBubbleContentNode,
                     switch giveaway.prize {
                     case let .premium(monthsValue):
                         months = monthsValue
-                    case let .stars(amount):
+                    case let .lunins(amount):
                         if amount <= 1000 {
                             months = 3
                         } else if amount < 2500 {

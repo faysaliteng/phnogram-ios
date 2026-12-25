@@ -21,7 +21,7 @@
     UIView *_buttonsWrapperView;
     TGModernButton *_cancelButton;
     TGModernButton *_doneButton;
-    UIView<TGPhotoSendStarsButtonView> *_starsDoneButton;
+    UIView<TGPhotoSendLuninsButtonView> *_luninsDoneButton;
     
     UILabel *_infoLabel;
     
@@ -65,14 +65,14 @@
         
         if (stickersContext != nil) {
             __weak TGPhotoToolbarView *weakSelf = self;
-            _starsDoneButton = [stickersContext sendStarsButtonAction:^{
+            _luninsDoneButton = [stickersContext sendLuninsButtonAction:^{
                 __strong TGPhotoToolbarView *strongSelf = weakSelf;
                 if (strongSelf == nil)
                     return;
                 [strongSelf doneButtonPressed];
             }];
-            _starsDoneButton.exclusiveTouch = true;
-            [_backgroundView addSubview:_starsDoneButton];
+            _luninsDoneButton.exclusiveTouch = true;
+            [_backgroundView addSubview:_luninsDoneButton];
         } else {
             _doneButton = [[TGModernButton alloc] initWithFrame:CGRectMake(0, 0, buttonSize.width, buttonSize.height)];
             _doneButton.exclusiveTouch = true;
@@ -713,10 +713,10 @@
         CGFloat leftEdge = _cancelButton.frame.size.width;
         CGFloat rightEdge = 0.0f;
 
-        if (_starsDoneButton != nil) {
-            CGSize buttonSize = [_starsDoneButton updateCount:_sendPaidMessageStars];
+        if (_luninsDoneButton != nil) {
+            CGSize buttonSize = [_luninsDoneButton updateCount:_sendPaidMessageLunins];
             rightEdge = buttonSize.width + 2.0f;
-            [_starsDoneButton updateFrame:CGRectMake(self.frame.size.width - rightEdge, 2.0f, buttonSize.width, buttonSize.height)];
+            [_luninsDoneButton updateFrame:CGRectMake(self.frame.size.width - rightEdge, 2.0f, buttonSize.width, buttonSize.height)];
         } else {
             rightEdge = _cancelButton.frame.size.width;
         }

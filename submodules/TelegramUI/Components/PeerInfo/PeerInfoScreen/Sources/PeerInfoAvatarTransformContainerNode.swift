@@ -128,7 +128,7 @@ final class PeerInfoAvatarTransformContainerNode: ASDisplayNode {
         var colors = AvatarNode.Colors(theme: theme)
         
         let regularNavigationContentsSecondaryColor: UIColor
-        if case let .starGift(_, _, _, _, _, innerColorValue, outerColorValue, _, _) = peer?.emojiStatus?.content {
+        if case let .luninGift(_, _, _, _, _, innerColorValue, outerColorValue, _, _) = peer?.emojiStatus?.content {
             let innerColor = UIColor(rgb: UInt32(bitPattern: innerColorValue))
             let outerColor = UIColor(rgb: UInt32(bitPattern: outerColorValue))
             regularNavigationContentsSecondaryColor = UIColor(white: 1.0, alpha: 0.6).blitOver(innerColor.withMultiplied(hue: 1.0, saturation: 2.2, brightness: 1.5), alpha: 1.0)

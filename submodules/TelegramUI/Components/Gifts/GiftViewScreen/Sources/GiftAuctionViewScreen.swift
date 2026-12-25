@@ -76,7 +76,7 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
         private var didLoadGiftAuctionAcquiredGifts = false
         private var giftAuctionAcquiredGiftsDisposable = MetaDisposable()
         
-        private(set) var giftUpgradeAttributes: [StarGift.UniqueGift.Attribute]?
+        private(set) var giftUpgradeAttributes: [LuninGift.UniqueGift.Attribute]?
         private var previewTimer: SwiftSignalKit.Timer?
         private(set) var previewModelIndex: Int = -1
         private(set) var previewBackdropIndex: Int = -1
@@ -84,11 +84,11 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
         
         private var disposables = DisposableSet()
         private var fetchedFiles = Set<Int64>()
-        private(set) var previewModels: [StarGift.UniqueGift.Attribute] = []
-        private(set) var previewBackdrops: [StarGift.UniqueGift.Attribute] = []
-        private(set) var previewSymbols: [StarGift.UniqueGift.Attribute] = []
+        private(set) var previewModels: [LuninGift.UniqueGift.Attribute] = []
+        private(set) var previewBackdrops: [LuninGift.UniqueGift.Attribute] = []
+        private(set) var previewSymbols: [LuninGift.UniqueGift.Attribute] = []
         
-        var cachedStarImage: (UIImage, PresentationTheme)?
+        var cachedLuninImage: (UIImage, PresentationTheme)?
         
         var cachedChevronImage: (UIImage, PresentationTheme)?
         var cachedSmallChevronImage: (UIImage, PresentationTheme)?
@@ -128,7 +128,7 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
             self.giftAuctionTimer?.start()
             
             if case let .generic(gift) = auctionContext.gift, let upgradeVariantsCount = gift.upgradeVariantsCount, upgradeVariantsCount > 0 {
-                let _ = (context.engine.payments.getStarGiftUpgradeAttributes(giftId: gift.id)
+                let _ = (context.engine.payments.getLuninGiftUpgradeAttributes(giftId: gift.id)
                 |> deliverOnMainQueue).start(next: { [weak self] attributes in
                     guard let self, let attributes else {
                         return
@@ -245,7 +245,7 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
             controller.present(tooltipController, in: .current)
         }
         
-        func openGiftResale(gift: StarGift.Gift) {
+        func openGiftResale(gift: LuninGift.Gift) {
             guard let controller = self.getController() as? GiftAuctionViewScreen else {
                 return
             }
@@ -271,7 +271,7 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
             }
             self.dismiss(animated: true)
             
-            var compactUpgradeAttributes: [StarGift.UniqueGift.Attribute] = []
+            var compactUpgradeAttributes: [LuninGift.UniqueGift.Attribute] = []
             if !self.previewModels.isEmpty {
                 compactUpgradeAttributes.append(contentsOf: self.previewModels)
                 compactUpgradeAttributes.append(contentsOf: self.previewBackdrops)
@@ -494,7 +494,7 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
         let moreButton = Child(GlassBarButtonComponent.self)
         
         let title = Child(MultilineTextComponent.self)
-        let description = Child(StarsButtonContentComponent.self)
+        let description = Child(LuninsButtonContentComponent.self)
         let learnMore = Child(PlainButtonComponent.self)
 
         let table = Child(TableComponent.self)
@@ -523,7 +523,7 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
             let sideInset: CGFloat = 16.0 + environment.safeInsets.left
             
             var titleString: String = ""
-            var genericGift: StarGift.Gift?
+            var genericGift: LuninGift.Gift?
             
             switch component.auctionContext.gift {
             case let .generic(gift):
@@ -583,15 +583,15 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
                     if case let .finished(_, _, averagePrice, _, _, _) = auctionState.auctionState {
                         var items: [AnyComponentWithIdentity<Empty>] = []
                         
-                        let valueString = "\(presentationStringsFormattedNumber(abs(Int32(clamping: averagePrice)), dateTimeFormat.groupingSeparator))⭐️"
+                        let valueString = "\(presentationStringsFormattedNumber(abs(Int32(clamping: averagePrice)), dateTimeFormat.groupingSeparator))🌙"
                         let valueAttributedString = NSMutableAttributedString(string: valueString, font: tableFont, textColor: tableTextColor)
-                        let range = (valueAttributedString.string as NSString).range(of: "⭐️")
+                        let range = (valueAttributedString.string as NSString).range(of: "🌙")
                         if range.location != NSNotFound {
-                            valueAttributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: range)
+                            valueAttributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: range)
                             valueAttributedString.addAttribute(.baselineOffset, value: 1.0, range: range)
                         }
                         
-                        let averagePriceString = strings.Gift_Auction_Stars(Int32(clamping: averagePrice))
+                        let averagePriceString = strings.Gift_Auction_Lunins(Int32(clamping: averagePrice))
                         items.append(AnyComponentWithIdentity(id: "value", component: AnyComponent(
                             MultilineTextWithEntitiesComponent(
                                 context: component.context,
@@ -730,7 +730,7 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
             }
             
             if let genericGift {
-                var attributes: [StarGift.UniqueGift.Attribute] = []
+                var attributes: [LuninGift.UniqueGift.Attribute] = []
                 if state.previewModelIndex == -1 {
                     attributes.append(.model(name: "", file: genericGift.file, rarity: .rare, crafted: false))
                     if let background = genericGift.background {
@@ -766,7 +766,7 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
                         subject: .preview(attributes),
                         animationOffset: CGPoint(x: 0.0, y: -4.0),
                         animationScale: nil,
-                        displayAnimationStars: false,
+                        displayAnimationLunins: false,
                         revealedAttributes: Set(),
                         externalState: giftCompositionExternalState,
                         requestUpdate: { [weak state] transition in
@@ -802,12 +802,12 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
             )
              
             let description = description.update(
-                component: StarsButtonContentComponent(
+                component: LuninsButtonContentComponent(
                     context: component.context,
                     text: descriptionText,
                     color: buttonColor,
                     tinted: true,
-                    starsColor: isEnded ? .clear : UIColor(white: 1.0, alpha: 0.5),
+                    luninsColor: isEnded ? .clear : UIColor(white: 1.0, alpha: 0.5),
                     font: Font.medium(13.0),
                     height: 24.0
                 ),
@@ -893,7 +893,7 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
                                     theme: theme,
                                     strings: strings,
                                     peer: nil,
-                                    subject: .starGift(gift: gift, price: ""),
+                                    subject: .luninGift(gift: gift, price: ""),
                                     mode: .buttonIcon
                                 )
                             )),
@@ -941,7 +941,7 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
                                         theme: theme,
                                         strings: strings,
                                         peer: nil,
-                                        subject: .starGift(gift: gift, price: ""),
+                                        subject: .luninGift(gift: gift, price: ""),
                                         mode: .buttonIcon
                                     )
                                 )),
@@ -985,7 +985,7 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
                                         theme: theme,
                                         strings: strings,
                                         peer: nil,
-                                        subject: .starGift(gift: gift, price: ""),
+                                        subject: .luninGift(gift: gift, price: ""),
                                         mode: .buttonIcon
                                     )
                                 )),
@@ -1021,9 +1021,9 @@ private final class GiftAuctionViewSheetContent: CombinedComponent {
                     originY -= 13.0
                 }
                 
-                var variant1: GiftItemComponent.Subject = .starGift(gift: gift, price: "")
-                var variant2: GiftItemComponent.Subject = .starGift(gift: gift, price: "")
-                var variant3: GiftItemComponent.Subject = .starGift(gift: gift, price: "")
+                var variant1: GiftItemComponent.Subject = .luninGift(gift: gift, price: "")
+                var variant2: GiftItemComponent.Subject = .luninGift(gift: gift, price: "")
+                var variant3: GiftItemComponent.Subject = .luninGift(gift: gift, price: "")
                 if !state.previewModels.isEmpty {
                     if state.previewModels.count > 0 {
                         variant1 = .preview(attributes: [state.previewModels[0]], rarity: nil)
@@ -1409,13 +1409,13 @@ final class GiftAuctionViewSheetComponent: CombinedComponent {
 }
 
 public final class GiftAuctionViewScreen: ViewControllerComponentContainer {
-    fileprivate let completion: (Signal<[GiftAuctionAcquiredGift], NoError>, [StarGift.UniqueGift.Attribute]?) -> Void
+    fileprivate let completion: (Signal<[GiftAuctionAcquiredGift], NoError>, [LuninGift.UniqueGift.Attribute]?) -> Void
     
     public init(
         context: AccountContext,
         auctionContext: GiftAuctionContext,
         peerId: EnginePeer.Id?,
-        completion: @escaping (Signal<[GiftAuctionAcquiredGift], NoError>, [StarGift.UniqueGift.Attribute]?) -> Void
+        completion: @escaping (Signal<[GiftAuctionAcquiredGift], NoError>, [LuninGift.UniqueGift.Attribute]?) -> Void
     ) {
         self.completion = completion
         

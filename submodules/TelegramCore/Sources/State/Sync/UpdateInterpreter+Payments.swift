@@ -5,11 +5,11 @@ internal import TelegramApi
 import MtProtoKit
 import EncryptionProvider
 
-/// Stars, the wallet, paid reactions and paid messages, gift auctions and the emoji game.
+/// Lunin, the wallet, paid reactions and paid messages, gift auctions and the emoji game.
 extension UpdateInterpreter {
-    mutating func applyStarsBalance(_ updateStarsBalanceData: Api.Update.Cons_updateStarsBalance) {
-        let amount = CurrencyAmount(apiAmount: updateStarsBalanceData.balance)
-        updatedState.updateStarsBalance(peerId: accountPeerId, currency: amount.currency, balance: amount.amount)
+    mutating func applyLuninsBalance(_ updateLuninsBalanceData: Api.Update.Cons_updateLuninsBalance) {
+        let amount = CurrencyAmount(apiAmount: updateLuninsBalanceData.balance)
+        updatedState.updateLuninsBalance(peerId: accountPeerId, currency: amount.currency, balance: amount.amount)
     }
     
     /// Only `updateSentWalletTransaction` and `updateWalletGaslessInfo` come here (`apply` has one case for
@@ -38,8 +38,8 @@ extension UpdateInterpreter {
     }
 #endif
     
-    mutating func applyStarsRevenueStatus(_ updateStarsRevenueStatusData: Api.Update.Cons_updateStarsRevenueStatus) {
-        updatedState.updateStarsRevenueStatus(peerId: updateStarsRevenueStatusData.peer.peerId, status: StarsRevenueStats.Balances(apiStarsRevenueStatus: updateStarsRevenueStatusData.status))
+    mutating func applyLuninsRevenueStatus(_ updateLuninsRevenueStatusData: Api.Update.Cons_updateLuninsRevenueStatus) {
+        updatedState.updateLuninsRevenueStatus(peerId: updateLuninsRevenueStatusData.peer.peerId, status: LuninsRevenueStats.Balances(apiLuninsRevenueStatus: updateLuninsRevenueStatusData.status))
     }
     
     mutating func applyPaidReactionPrivacy(_ updatePaidReactionPrivacyData: Api.Update.Cons_updatePaidReactionPrivacy) {
@@ -75,7 +75,7 @@ extension UpdateInterpreter {
             }
             mappedPrivacy = .peer(peerId)
         }
-        updatedState.updateStarsReactionsDefaultPrivacy(privacy: mappedPrivacy)
+        updatedState.updateLuninsReactionsDefaultPrivacy(privacy: mappedPrivacy)
     }
     
     mutating func applyMonoForumNoPaidException(_ updateMonoForumNoPaidExceptionData: Api.Update.Cons_updateMonoForumNoPaidException) {
@@ -83,16 +83,16 @@ extension UpdateInterpreter {
         updatedState.updateMonoForumNoPaidException(peerId: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(channelId)), threadId: savedPeerId.peerId.toInt64(), isFree: (flags & (1 << 0)) != 0)
     }
     
-    mutating func applyStarGiftAuctionState(_ updateStarGiftAuctionStateData: Api.Update.Cons_updateStarGiftAuctionState) {
-        let (giftId, state) = (updateStarGiftAuctionStateData.giftId, updateStarGiftAuctionStateData.state)
+    mutating func applyLuninGiftAuctionState(_ updateLuninGiftAuctionStateData: Api.Update.Cons_updateLuninGiftAuctionState) {
+        let (giftId, state) = (updateLuninGiftAuctionStateData.giftId, updateLuninGiftAuctionStateData.state)
         if let state = GiftAuctionContext.State.AuctionState(apiAuctionState: state, peers: updatedState.peers) {
-            updatedState.updateStarGiftAuctionState(giftId: giftId, state: state)
+            updatedState.updateLuninGiftAuctionState(giftId: giftId, state: state)
         }
     }
     
-    mutating func applyStarGiftAuctionUserState(_ updateStarGiftAuctionUserStateData: Api.Update.Cons_updateStarGiftAuctionUserState) {
-        let (giftId, userState) = (updateStarGiftAuctionUserStateData.giftId, updateStarGiftAuctionUserStateData.userState)
-        updatedState.updateStarGiftAuctionMyState(giftId: giftId, state: GiftAuctionContext.State.MyState(apiAuctionUserState: userState))
+    mutating func applyLuninGiftAuctionUserState(_ updateLuninGiftAuctionUserStateData: Api.Update.Cons_updateLuninGiftAuctionUserState) {
+        let (giftId, userState) = (updateLuninGiftAuctionUserStateData.giftId, updateLuninGiftAuctionUserStateData.userState)
+        updatedState.updateLuninGiftAuctionMyState(giftId: giftId, state: GiftAuctionContext.State.MyState(apiAuctionUserState: userState))
     }
     
     mutating func applyEmojiGameInfo(_ updateEmojiGameInfoData: Api.Update.Cons_updateEmojiGameInfo) {

@@ -13,8 +13,8 @@ import AppBundle
 import TextFormat
 import PeerNameTextComponent
 
-private func generateStarsAmountImage() -> UIImage {
-    return UIImage(bundleImageName: "Chat/Message/StarsCount")!.precomposed().withRenderingMode(.alwaysTemplate)
+private func generateLuninsAmountImage() -> UIImage {
+    return UIImage(bundleImageName: "Chat/Message/LuninsCount")!.precomposed().withRenderingMode(.alwaysTemplate)
 }
 
 public final class StoryLiveChatMessageComponent: Component {
@@ -95,16 +95,16 @@ public final class StoryLiveChatMessageComponent: Component {
         private let text = ComponentView<Empty>()
         private var crownIcon: UIImageView?
         private var backgroundView: UIImageView?
-        private var effectLayer: StarsParticleEffectLayer?
-        private var starsAmountBackgroundView: UIImageView?
-        private var starsAmountIcon: UIImageView?
-        private var starsAmountText: ComponentView<Empty>?
+        private var effectLayer: LuninsParticleEffectLayer?
+        private var luninsAmountBackgroundView: UIImageView?
+        private var luninsAmountIcon: UIImageView?
+        private var luninsAmountText: ComponentView<Empty>?
 
         private var component: StoryLiveChatMessageComponent?
         private weak var state: EmptyComponentState?
         private var isUpdating: Bool = false
         
-        static let starsAmountImage: UIImage = generateStarsAmountImage()
+        static let luninsAmountImage: UIImage = generateLuninsAmountImage()
         
         override public init(frame: CGRect) {
             self.contentContainer = UIView()
@@ -181,69 +181,69 @@ public final class StoryLiveChatMessageComponent: Component {
             let primaryTextColor = UIColor(white: 1.0, alpha: 1.0)
             let secondaryTextColor = UIColor(white: 1.0, alpha: 0.8)
             
-            var displayStarsAmountBackground = false
-            var starsAmountTextSize: CGSize?
-            if let paidStars = component.message.paidStars {
-                displayStarsAmountBackground = component.message.text.isEmpty
+            var displayLuninsAmountBackground = false
+            var luninsAmountTextSize: CGSize?
+            if let paidLunins = component.message.paidLunins {
+                displayLuninsAmountBackground = component.message.text.isEmpty
                 
-                let starsAmountIcon: UIImageView
-                if let current = self.starsAmountIcon {
-                    starsAmountIcon = current
+                let luninsAmountIcon: UIImageView
+                if let current = self.luninsAmountIcon {
+                    luninsAmountIcon = current
                 } else {
-                    starsAmountIcon = UIImageView()
-                    self.starsAmountIcon = starsAmountIcon
-                    self.extractedContainerNode.contentNode.view.addSubview(starsAmountIcon)
-                    starsAmountIcon.image = View.starsAmountImage
+                    luninsAmountIcon = UIImageView()
+                    self.luninsAmountIcon = luninsAmountIcon
+                    self.extractedContainerNode.contentNode.view.addSubview(luninsAmountIcon)
+                    luninsAmountIcon.image = View.luninsAmountImage
                 }
-                starsAmountIcon.tintColor = secondaryTextColor
+                luninsAmountIcon.tintColor = secondaryTextColor
                 
-                let starsAmountText: ComponentView<Empty>
-                if let current = self.starsAmountText {
-                    starsAmountText = current
+                let luninsAmountText: ComponentView<Empty>
+                if let current = self.luninsAmountText {
+                    luninsAmountText = current
                 } else {
-                    starsAmountText = ComponentView()
-                    self.starsAmountText = starsAmountText
+                    luninsAmountText = ComponentView()
+                    self.luninsAmountText = luninsAmountText
                 }
                 
-                starsAmountTextSize = starsAmountText.update(
+                luninsAmountTextSize = luninsAmountText.update(
                     transition: .immediate,
                     component: AnyComponent(MultilineTextComponent(
-                        text: .plain(NSAttributedString(string: "\(paidStars)", font: Font.semibold(11.0), textColor: displayStarsAmountBackground ? primaryTextColor : secondaryTextColor))
+                        text: .plain(NSAttributedString(string: "\(paidLunins)", font: Font.semibold(11.0), textColor: displayLuninsAmountBackground ? primaryTextColor : secondaryTextColor))
                     )),
                     environment: {},
                     containerSize: CGSize(width: 100.0, height: 100.0)
                 )
             } else {
-                if let starsAmountIcon = self.starsAmountIcon {
-                    self.starsAmountIcon = nil
-                    starsAmountIcon.removeFromSuperview()
+                if let luninsAmountIcon = self.luninsAmountIcon {
+                    self.luninsAmountIcon = nil
+                    luninsAmountIcon.removeFromSuperview()
                 }
-                if let starsAmountText = self.starsAmountText {
-                    self.starsAmountText = nil
-                    starsAmountText.view?.removeFromSuperview()
+                if let luninsAmountText = self.luninsAmountText {
+                    self.luninsAmountText = nil
+                    luninsAmountText.view?.removeFromSuperview()
                 }
             }
             
-            if displayStarsAmountBackground, let paidStars = component.message.paidStars, let baseColor = GroupCallMessagesContext.getStarAmountParamMapping(params: LiveChatMessageParams(appConfig: component.context.currentAppConfiguration.with({ $0 })), value: paidStars).color {
-                let starsAmountBackgroundView: UIImageView
-                if let current = self.starsAmountBackgroundView {
-                    starsAmountBackgroundView = current
+            if displayLuninsAmountBackground, let paidLunins = component.message.paidLunins, let baseColor = GroupCallMessagesContext.getLuninAmountParamMapping(params: LiveChatMessageParams(appConfig: component.context.currentAppConfiguration.with({ $0 })), value: paidLunins).color {
+                let luninsAmountBackgroundView: UIImageView
+                if let current = self.luninsAmountBackgroundView {
+                    luninsAmountBackgroundView = current
                 } else {
-                    starsAmountBackgroundView = UIImageView()
-                    starsAmountBackgroundView.image = generateStretchableFilledCircleImage(diameter: 20.0, color: .white)?.withRenderingMode(.alwaysTemplate)
-                    self.starsAmountBackgroundView = starsAmountBackgroundView
+                    luninsAmountBackgroundView = UIImageView()
+                    luninsAmountBackgroundView.image = generateStretchableFilledCircleImage(diameter: 20.0, color: .white)?.withRenderingMode(.alwaysTemplate)
+                    self.luninsAmountBackgroundView = luninsAmountBackgroundView
                     
-                    if let starsAmountIconView = self.starsAmountIcon {
-                        self.extractedContainerNode.contentNode.view.insertSubview(starsAmountBackgroundView, belowSubview: starsAmountIconView)
+                    if let luninsAmountIconView = self.luninsAmountIcon {
+                        self.extractedContainerNode.contentNode.view.insertSubview(luninsAmountBackgroundView, belowSubview: luninsAmountIconView)
                     } else {
-                        self.extractedContainerNode.contentNode.view.addSubview(starsAmountBackgroundView)
+                        self.extractedContainerNode.contentNode.view.addSubview(luninsAmountBackgroundView)
                     }
                 }
-                starsAmountBackgroundView.tintColor = StoryLiveChatMessageComponent.getMessageColor(color: baseColor).withMultipliedBrightnessBy(0.7).withMultipliedAlpha(0.5)
+                luninsAmountBackgroundView.tintColor = StoryLiveChatMessageComponent.getMessageColor(color: baseColor).withMultipliedBrightnessBy(0.7).withMultipliedAlpha(0.5)
             } else {
-                if let starsAmountBackgroundView = self.starsAmountBackgroundView {
-                    self.starsAmountBackgroundView = nil
-                    starsAmountBackgroundView.removeFromSuperview()
+                if let luninsAmountBackgroundView = self.luninsAmountBackgroundView {
+                    self.luninsAmountBackgroundView = nil
+                    luninsAmountBackgroundView.removeFromSuperview()
                 }
             }
             
@@ -307,19 +307,19 @@ public final class StoryLiveChatMessageComponent: Component {
             }
             
             var textBottomRightCutout: CGFloat?
-            if let starsAmountTextSize, !displayStarsAmountBackground {
-                textBottomRightCutout = starsAmountTextSize.width + 20.0
+            if let luninsAmountTextSize, !displayLuninsAmountBackground {
+                textBottomRightCutout = luninsAmountTextSize.width + 20.0
             }
             
             var maxTextWidth: CGFloat = availableSize.width - insets.left - insets.right - avatarSize - avatarSpacing
-            if let starsAmountTextSize, displayStarsAmountBackground {
-                var cutoutWidth: CGFloat = starsAmountTextSize.width + 20.0
+            if let luninsAmountTextSize, displayLuninsAmountBackground {
+                var cutoutWidth: CGFloat = luninsAmountTextSize.width + 20.0
                 cutoutWidth += 30.0
                 maxTextWidth -= cutoutWidth
             }
             
             let textIconsForegroundColor: UIColor
-            if let paidStars = component.message.paidStars, let baseColor = GroupCallMessagesContext.getStarAmountParamMapping(params: LiveChatMessageParams(appConfig: component.context.currentAppConfiguration.with({ $0 })), value: paidStars).color {
+            if let paidLunins = component.message.paidLunins, let baseColor = GroupCallMessagesContext.getLuninAmountParamMapping(params: LiveChatMessageParams(appConfig: component.context.currentAppConfiguration.with({ $0 })), value: paidLunins).color {
                 textIconsForegroundColor = StoryLiveChatMessageComponent.getMessageColor(color: baseColor).withAlphaComponent(component.layout.transparentBackground ? 0.7 : 1.0)
             } else {
                 textIconsForegroundColor = .black
@@ -346,7 +346,7 @@ public final class StoryLiveChatMessageComponent: Component {
             }
             
             var adminBadgeTextSize: CGSize?
-            if component.message.isFromAdmin && !displayStarsAmountBackground {
+            if component.message.isFromAdmin && !displayLuninsAmountBackground {
                 let adminBadgeText: ComponentView<Empty>
                 if let current = self.adminBadgeText {
                     adminBadgeText = current
@@ -391,7 +391,7 @@ public final class StoryLiveChatMessageComponent: Component {
             )
             
             var avatarFrame = CGRect(origin: CGPoint(x: insets.left, y: insets.top), size: CGSize(width: avatarSize, height: avatarSize))
-            if component.message.paidStars != nil {
+            if component.message.paidLunins != nil {
                 avatarFrame.origin.y += avatarBackgroundInset
                 if component.layout.fitToWidth {
                     avatarFrame.origin.x += avatarBackgroundInset
@@ -468,45 +468,45 @@ public final class StoryLiveChatMessageComponent: Component {
             
             let backgroundOrigin = CGPoint(x: avatarFrame.minX - avatarBackgroundInset, y: avatarFrame.minY - avatarBackgroundInset)
             var backgroundFrame = CGRect(origin: backgroundOrigin, size: CGSize(width: textFrame.maxX + 8.0 - backgroundOrigin.x, height: avatarFrame.maxY + avatarBackgroundInset - backgroundOrigin.y))
-            if let starsAmountTextSize, displayStarsAmountBackground {
-                backgroundFrame.size.width += starsAmountTextSize.width + 30.0
+            if let luninsAmountTextSize, displayLuninsAmountBackground {
+                backgroundFrame.size.width += luninsAmountTextSize.width + 30.0
             }
             if let adminBadgeTextSize {
                 backgroundFrame.size.width = max(backgroundFrame.width, authorTitleFrame.maxX + 4.0 + adminBadgeTextSize.width + 10.0)
             }
             if let textLayout = self.textExternal.layout {
-                if textLayout.numberOfLines > 1 || (component.message.isFromAdmin && !displayStarsAmountBackground) {
+                if textLayout.numberOfLines > 1 || (component.message.isFromAdmin && !displayLuninsAmountBackground) {
                     backgroundFrame.size.height = max(backgroundFrame.size.height, textFrame.maxY + 8.0 - backgroundOrigin.y)
                 }
                 
-                if let starsAmountTextSize, !displayStarsAmountBackground, let lastLineRect = textLayout.linesRects().last, textFrame.minX + lastLineRect.maxX > backgroundFrame.width - 8.0 - starsAmountTextSize.width {
-                    backgroundFrame.size.height += starsAmountTextSize.height + 2.0
+                if let luninsAmountTextSize, !displayLuninsAmountBackground, let lastLineRect = textLayout.linesRects().last, textFrame.minX + lastLineRect.maxX > backgroundFrame.width - 8.0 - luninsAmountTextSize.width {
+                    backgroundFrame.size.height += luninsAmountTextSize.height + 2.0
                 }
             }
             
-            if let starsAmountTextSize, let starsAmountTextView = self.starsAmountText?.view, let starsAmountIcon = self.starsAmountIcon {
-                let starsAmountTextFrame: CGRect
+            if let luninsAmountTextSize, let luninsAmountTextView = self.luninsAmountText?.view, let luninsAmountIcon = self.luninsAmountIcon {
+                let luninsAmountTextFrame: CGRect
                 
-                if displayStarsAmountBackground, let starsAmountBackgroundView = self.starsAmountBackgroundView {
-                    let starsAmountBackgroundSize = CGSize(width: starsAmountTextSize.width + 5.0 + 20.0, height: 20.0)
-                    let starsAmountBackgroundFrame = CGRect(origin: CGPoint(x: backgroundFrame.maxX - 6.0 - starsAmountBackgroundSize.width, y: backgroundFrame.minY + floor((backgroundFrame.height - starsAmountBackgroundSize.height) * 0.5)), size: starsAmountBackgroundSize)
-                    transition.setFrame(view: starsAmountBackgroundView, frame: starsAmountBackgroundFrame)
+                if displayLuninsAmountBackground, let luninsAmountBackgroundView = self.luninsAmountBackgroundView {
+                    let luninsAmountBackgroundSize = CGSize(width: luninsAmountTextSize.width + 5.0 + 20.0, height: 20.0)
+                    let luninsAmountBackgroundFrame = CGRect(origin: CGPoint(x: backgroundFrame.maxX - 6.0 - luninsAmountBackgroundSize.width, y: backgroundFrame.minY + floor((backgroundFrame.height - luninsAmountBackgroundSize.height) * 0.5)), size: luninsAmountBackgroundSize)
+                    transition.setFrame(view: luninsAmountBackgroundView, frame: luninsAmountBackgroundFrame)
                     
-                    starsAmountTextFrame = CGRect(origin: CGPoint(x: starsAmountBackgroundFrame.maxX - starsAmountTextSize.width - 5.0, y: starsAmountBackgroundFrame.minY + UIScreenPixel + floor((starsAmountBackgroundFrame.height - starsAmountTextSize.height) * 0.5)), size: starsAmountTextSize)
+                    luninsAmountTextFrame = CGRect(origin: CGPoint(x: luninsAmountBackgroundFrame.maxX - luninsAmountTextSize.width - 5.0, y: luninsAmountBackgroundFrame.minY + UIScreenPixel + floor((luninsAmountBackgroundFrame.height - luninsAmountTextSize.height) * 0.5)), size: luninsAmountTextSize)
                 } else {
-                    starsAmountTextFrame = CGRect(origin: CGPoint(x: backgroundFrame.maxX - 8.0 - starsAmountTextSize.width, y: backgroundFrame.maxY - starsAmountTextSize.height - 8.0), size: starsAmountTextSize)
+                    luninsAmountTextFrame = CGRect(origin: CGPoint(x: backgroundFrame.maxX - 8.0 - luninsAmountTextSize.width, y: backgroundFrame.maxY - luninsAmountTextSize.height - 8.0), size: luninsAmountTextSize)
                 }
                 
-                if starsAmountTextView.superview == nil {
-                    starsAmountTextView.layer.anchorPoint = CGPoint(x: 1.0, y: 1.0)
-                    self.extractedContainerNode.contentNode.view.addSubview(starsAmountTextView)
+                if luninsAmountTextView.superview == nil {
+                    luninsAmountTextView.layer.anchorPoint = CGPoint(x: 1.0, y: 1.0)
+                    self.extractedContainerNode.contentNode.view.addSubview(luninsAmountTextView)
                 }
-                transition.setPosition(view: starsAmountTextView, position: CGPoint(x: starsAmountTextFrame.maxX, y: starsAmountTextFrame.maxY))
-                starsAmountTextView.bounds = CGRect(origin: CGPoint(), size: starsAmountTextFrame.size)
+                transition.setPosition(view: luninsAmountTextView, position: CGPoint(x: luninsAmountTextFrame.maxX, y: luninsAmountTextFrame.maxY))
+                luninsAmountTextView.bounds = CGRect(origin: CGPoint(), size: luninsAmountTextFrame.size)
                 
-                if let image = starsAmountIcon.image {
-                    let starsAmountIconFrame = CGRect(origin: CGPoint(x: starsAmountTextFrame.minX - 2.0 - image.size.width, y: starsAmountTextFrame.minY + UIScreenPixel), size: image.size)
-                    transition.setFrame(view: starsAmountIcon, frame: starsAmountIconFrame)
+                if let image = luninsAmountIcon.image {
+                    let luninsAmountIconFrame = CGRect(origin: CGPoint(x: luninsAmountTextFrame.minX - 2.0 - image.size.width, y: luninsAmountTextFrame.minY + UIScreenPixel), size: image.size)
+                    transition.setFrame(view: luninsAmountIcon, frame: luninsAmountIconFrame)
                 }
             }
             
@@ -515,7 +515,7 @@ public final class StoryLiveChatMessageComponent: Component {
             let backgroundCornerRadius = (avatarSize + avatarBackgroundInset * 2.0) * 0.5
             
             var displayBackground = false
-            if component.message.paidStars != nil {
+            if component.message.paidLunins != nil {
                 displayBackground = true
             } else if component.message.isFromAdmin {
                 displayBackground = true
@@ -533,7 +533,7 @@ public final class StoryLiveChatMessageComponent: Component {
                 }
                 transition.setFrame(view: backgroundView, frame: backgroundFrame)
                 
-                if let paidStars = component.message.paidStars, let baseColor = GroupCallMessagesContext.getStarAmountParamMapping(params: LiveChatMessageParams(appConfig: component.context.currentAppConfiguration.with({ $0 })), value: paidStars).color {
+                if let paidLunins = component.message.paidLunins, let baseColor = GroupCallMessagesContext.getLuninAmountParamMapping(params: LiveChatMessageParams(appConfig: component.context.currentAppConfiguration.with({ $0 })), value: paidLunins).color {
                     backgroundView.tintColor = StoryLiveChatMessageComponent.getMessageColor(color: baseColor)
                     backgroundView.alpha = component.layout.transparentBackground ? 0.5 : 1.0
                 } else {
@@ -541,12 +541,12 @@ public final class StoryLiveChatMessageComponent: Component {
                     backgroundView.alpha = 1.0
                 }
                 
-                if component.message.paidStars != nil {
-                    let effectLayer: StarsParticleEffectLayer
+                if component.message.paidLunins != nil {
+                    let effectLayer: LuninsParticleEffectLayer
                     if let current = self.effectLayer {
                         effectLayer = current
                     } else {
-                        effectLayer = StarsParticleEffectLayer()
+                        effectLayer = LuninsParticleEffectLayer()
                         self.effectLayer = effectLayer
                         backgroundView.layer.addSublayer(effectLayer)
                     }

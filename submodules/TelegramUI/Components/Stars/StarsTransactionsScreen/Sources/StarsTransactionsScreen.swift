@@ -29,15 +29,15 @@ import EdgeEffect
 
 private let initialSubscriptionsDisplayedLimit: Int32 = 3
 
-final class StarsTransactionsScreenComponent: Component {
+final class LuninsTransactionsScreenComponent: Component {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     let context: AccountContext
-    let starsContext: StarsContext
-    let starsRevenueStatsContext: StarsRevenueStatsContext
-    let subscriptionsContext: StarsSubscriptionsContext?
-    let openTransaction: (StarsContext.State.Transaction) -> Void
-    let openSubscription: (StarsContext.State.Subscription) -> Void
+    let luninsContext: LuninsContext
+    let luninsRevenueStatsContext: LuninsRevenueStatsContext
+    let subscriptionsContext: LuninsSubscriptionsContext?
+    let openTransaction: (LuninsContext.State.Transaction) -> Void
+    let openSubscription: (LuninsContext.State.Subscription) -> Void
     let buy: () -> Void
     let withdraw: () -> Void
     let showTimeoutTooltip: (Int32) -> Void
@@ -45,19 +45,19 @@ final class StarsTransactionsScreenComponent: Component {
     
     init(
         context: AccountContext,
-        starsContext: StarsContext,
-        starsRevenueStatsContext: StarsRevenueStatsContext,
-        subscriptionsContext: StarsSubscriptionsContext?,
-        openTransaction: @escaping (StarsContext.State.Transaction) -> Void,
-        openSubscription: @escaping (StarsContext.State.Subscription) -> Void,
+        luninsContext: LuninsContext,
+        luninsRevenueStatsContext: LuninsRevenueStatsContext,
+        subscriptionsContext: LuninsSubscriptionsContext?,
+        openTransaction: @escaping (LuninsContext.State.Transaction) -> Void,
+        openSubscription: @escaping (LuninsContext.State.Subscription) -> Void,
         buy: @escaping () -> Void,
         withdraw: @escaping () -> Void,
         showTimeoutTooltip: @escaping (Int32) -> Void,
         gift: @escaping () -> Void
     ) {
         self.context = context
-        self.starsContext = starsContext
-        self.starsRevenueStatsContext = starsRevenueStatsContext
+        self.luninsContext = luninsContext
+        self.luninsRevenueStatsContext = luninsRevenueStatsContext
         self.subscriptionsContext = subscriptionsContext
         self.openTransaction = openTransaction
         self.openSubscription = openSubscription
@@ -67,11 +67,11 @@ final class StarsTransactionsScreenComponent: Component {
         self.gift = gift
     }
     
-    static func ==(lhs: StarsTransactionsScreenComponent, rhs: StarsTransactionsScreenComponent) -> Bool {
+    static func ==(lhs: LuninsTransactionsScreenComponent, rhs: LuninsTransactionsScreenComponent) -> Bool {
         if lhs.context !== rhs.context {
             return false
         }
-        if lhs.starsContext !== rhs.starsContext {
+        if lhs.luninsContext !== rhs.luninsContext {
             return false
         }
         return true
@@ -122,13 +122,13 @@ final class StarsTransactionsScreenComponent: Component {
         
         private let overscroll = ComponentView<Empty>()
         private let fade = ComponentView<Empty>()
-        private let starView = ComponentView<Empty>()
+        private let luninView = ComponentView<Empty>()
         private let titleView = ComponentView<Empty>()
         private let descriptionView = ComponentView<Empty>()
         
         private let proceedsView = ComponentView<Empty>()
         private let balanceView = ComponentView<Empty>()
-        private let earnStarsSection = ComponentView<Empty>()
+        private let earnLuninsSection = ComponentView<Empty>()
         
         private let subscriptionsView = ComponentView<Empty>()
         
@@ -136,9 +136,9 @@ final class StarsTransactionsScreenComponent: Component {
         private let topBalanceValueView = ComponentView<Empty>()
         private let topBalanceIconView = ComponentView<Empty>()
                 
-        private let panelContainer = ComponentView<StarsTransactionsPanelContainerEnvironment>()
+        private let panelContainer = ComponentView<LuninsTransactionsPanelContainerEnvironment>()
                                 
-        private var component: StarsTransactionsScreenComponent?
+        private var component: LuninsTransactionsScreenComponent?
         private weak var state: EmptyComponentState?
         private var navigationMetrics: (navigationHeight: CGFloat, titleCenterY: CGFloat)?
         /// iPhone Duo: the center of the band between the side safe insets (one of them is the side strip), which
@@ -153,21 +153,21 @@ final class StarsTransactionsScreenComponent: Component {
         private var ignoreScrolling: Bool = false
         
         private var stateDisposable: Disposable?
-        private var starsState: StarsContext.State?
+        private var luninsState: LuninsContext.State?
         
         private var revenueStateDisposable: Disposable?
-        private var revenueState: StarsRevenueStats?
+        private var revenueState: LuninsRevenueStats?
         
-        private var previousBalance: StarsAmount?
+        private var previousBalance: LuninsAmount?
         
         private var subscriptionsStateDisposable: Disposable?
-        private var subscriptionsState: StarsSubscriptionsContext.State?
+        private var subscriptionsState: LuninsSubscriptionsContext.State?
         private var subscriptionsExpanded = false
         private var subscriptionsMoreDisplayed: Int32 = 0
         
-        private var allTransactionsContext: StarsTransactionsContext?
-        private var incomingTransactionsContext: StarsTransactionsContext?
-        private var outgoingTransactionsContext: StarsTransactionsContext?
+        private var allTransactionsContext: LuninsTransactionsContext?
+        private var incomingTransactionsContext: LuninsTransactionsContext?
+        private var outgoingTransactionsContext: LuninsTransactionsContext?
         
         private var cachedChevronImage: (UIImage, PresentationTheme)?
                 
@@ -201,11 +201,11 @@ final class StarsTransactionsScreenComponent: Component {
                     return []
                 }
                 return [
-                    self.starView.view,
+                    self.luninView.view,
                     self.descriptionView.view,
                     self.proceedsView.view,
                     self.balanceView.view,
-                    self.earnStarsSection.view,
+                    self.earnLuninsSection.view,
                     self.subscriptionsView.view,
                     self.scrollContainerView
                 ].compactMap { $0 }
@@ -267,7 +267,7 @@ final class StarsTransactionsScreenComponent: Component {
         }
         
         func scrollViewDidEndDecelerating(_ scrollView: UIScrollView) {
-            if !"".isEmpty, self.isLockedAtPanels(scrollBounds: scrollView.bounds), let panelContainerView = self.panelContainer.view as? StarsTransactionsPanelContainerComponent.View {
+            if !"".isEmpty, self.isLockedAtPanels(scrollBounds: scrollView.bounds), let panelContainerView = self.panelContainer.view as? LuninsTransactionsPanelContainerComponent.View {
                 panelContainerView.transferVelocity(self.previousVelocityM1)
             }
         }
@@ -288,7 +288,7 @@ final class StarsTransactionsScreenComponent: Component {
         }
         
         func scrollToTop() {
-            if let panelContainerView = self.panelContainer.view as? StarsTransactionsPanelContainerComponent.View, !panelContainerView.scrollToTop() {
+            if let panelContainerView = self.panelContainer.view as? LuninsTransactionsPanelContainerComponent.View, !panelContainerView.scrollToTop() {
                 self.scrollView.setContentOffset(.zero, animated: true)
             }
         }
@@ -341,7 +341,7 @@ final class StarsTransactionsScreenComponent: Component {
                     topContentAlpha = expansionDistanceFactor
                 }
                 
-                if let panelContainerView = self.panelContainer.view as? StarsTransactionsPanelContainerComponent.View {
+                if let panelContainerView = self.panelContainer.view as? LuninsTransactionsPanelContainerComponent.View {
                     panelContainerView.updateNavigationMergeFactor(value: 1.0 - expansionDistanceFactor, transition: transition)
                 }
                 
@@ -357,7 +357,7 @@ final class StarsTransactionsScreenComponent: Component {
                 }
             }
 
-            for view in [self.descriptionView.view, self.proceedsView.view, self.balanceView.view, self.earnStarsSection.view, self.subscriptionsView.view] {
+            for view in [self.descriptionView.view, self.proceedsView.view, self.balanceView.view, self.earnLuninsSection.view, self.subscriptionsView.view] {
                 if let view {
                     transition.setAlpha(view: view, alpha: topContentAlpha)
                 }
@@ -366,13 +366,13 @@ final class StarsTransactionsScreenComponent: Component {
             let _ = self.panelContainer.updateEnvironment(
                 transition: transition,
                 environment: {
-                    StarsTransactionsPanelContainerEnvironment(isScrollable: isLockedAtPanels)
+                    LuninsTransactionsPanelContainerEnvironment(isScrollable: isLockedAtPanels)
                 }
             )
         }
                 
         private var isUpdating = false
-        func update(component: StarsTransactionsScreenComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<ViewControllerComponentContainer.Environment>, transition: ComponentTransition) -> CGSize {
+        func update(component: LuninsTransactionsScreenComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<ViewControllerComponentContainer.Environment>, transition: ComponentTransition) -> CGSize {
             self.isUpdating = true
             defer {
                 self.isUpdating = false
@@ -382,30 +382,30 @@ final class StarsTransactionsScreenComponent: Component {
             self.state = state
             
             var balanceUpdated = false
-            if let starsState = self.starsState {
-                if let previousBalance = self.previousBalance, starsState.balance != previousBalance {
+            if let luninsState = self.luninsState {
+                if let previousBalance = self.previousBalance, luninsState.balance != previousBalance {
                     balanceUpdated = true
                 }
-                self.previousBalance = starsState.balance
+                self.previousBalance = luninsState.balance
             }
             
             let environment = environment[ViewControllerComponentContainer.Environment.self].value
             let presentationData = component.context.sharedContext.currentPresentationData.with { $0 }
             
             if self.stateDisposable == nil {
-                self.stateDisposable = (component.starsContext.state
+                self.stateDisposable = (component.luninsContext.state
                 |> deliverOnMainQueue).start(next: { [weak self] state in
                     guard let self else {
                         return
                     }
-                    self.starsState = state
+                    self.luninsState = state
                     
                     if !self.isUpdating {
                         self.state?.updated()
                     }
                 })
                 
-                self.revenueStateDisposable = (component.starsRevenueStatsContext.state
+                self.revenueStateDisposable = (component.luninsRevenueStatsContext.state
                 |> deliverOnMainQueue).start(next: { [weak self] state in
                     guard let self else {
                         return
@@ -478,7 +478,7 @@ final class StarsTransactionsScreenComponent: Component {
                 contentHeight += 12.0
             }
             
-            let starTransition: ComponentTransition = .immediate
+            let luninTransition: ComponentTransition = .immediate
             
             var topBackgroundColor = environment.theme.list.plainBackgroundColor
             let bottomBackgroundColor = environment.theme.list.blocksBackgroundColor
@@ -497,7 +497,7 @@ final class StarsTransactionsScreenComponent: Component {
                 if overscrollView.superview == nil {
                     self.scrollView.addSubview(overscrollView)
                 }
-                starTransition.setFrame(view: overscrollView, frame: overscrollFrame)
+                luninTransition.setFrame(view: overscrollView, frame: overscrollFrame)
             }
             
             let fadeSize = self.fade.update(
@@ -518,14 +518,14 @@ final class StarsTransactionsScreenComponent: Component {
                 if fadeView.superview == nil {
                     self.scrollView.addSubview(fadeView)
                 }
-                starTransition.setFrame(view: fadeView, frame: fadeFrame)
+                luninTransition.setFrame(view: fadeView, frame: fadeFrame)
             }
             
             let headerComponent: AnyComponent<Empty>
-            if component.starsContext.ton {
+            if component.luninsContext.ton {
                 headerComponent = AnyComponent(PremiumDiamondComponent(theme: environment.theme))
             } else {
-                headerComponent = AnyComponent(PremiumStarComponent(
+                headerComponent = AnyComponent(PremiumLuninComponent(
                     theme: environment.theme,
                     isIntro: true,
                     isVisible: true,
@@ -541,31 +541,31 @@ final class StarsTransactionsScreenComponent: Component {
                 ))
             }
                     
-            let starSize = self.starView.update(
+            let luninSize = self.luninView.update(
                 transition: .immediate,
                 component: headerComponent,
                 environment: {},
                 containerSize: CGSize(width: min(414.0, availableSize.width), height: 220.0)
             )
-            let starFrame = CGRect(
-                origin: CGPoint(x: bandCenterX - starSize.width / 2.0, y: environment.navigationHeight - 56.0 - 30.0),
-                size: starSize
+            let luninFrame = CGRect(
+                origin: CGPoint(x: bandCenterX - luninSize.width / 2.0, y: environment.navigationHeight - 56.0 - 30.0),
+                size: luninSize
             )
-            if let starView = self.starView.view {
-                if starView.superview == nil {
-                    self.scrollView.addSubview(starView)
+            if let luninView = self.luninView.view {
+                if luninView.superview == nil {
+                    self.scrollView.addSubview(luninView)
                 }
-                starTransition.setFrame(view: starView, frame: starFrame)
+                luninTransition.setFrame(view: luninView, frame: luninFrame)
             }
             
             let titleString: String
             let descriptionString: String
-            if component.starsContext.ton {
-                titleString = environment.strings.Stars_Ton_Title
-                descriptionString = environment.strings.Stars_Ton_Description
+            if component.luninsContext.ton {
+                titleString = environment.strings.Lunins_Ton_Title
+                descriptionString = environment.strings.Lunins_Ton_Description
             } else {
-                titleString = environment.strings.Stars_Intro_Title
-                descriptionString = environment.strings.Stars_Intro_Description
+                titleString = environment.strings.Lunins_Intro_Title
+                descriptionString = environment.strings.Lunins_Intro_Description
             }
                        
             let titleSize = self.titleView.update(
@@ -584,19 +584,19 @@ final class StarsTransactionsScreenComponent: Component {
             if let titleView = self.titleView.view {
                 if titleView.superview == nil {
                     if let navigationBar = environment.controller()?.navigationBar {
-                        // The page title ("Phnogram Stars", "Gram Balance").
+                        // The page title ("Phnogram Lunin", "Gram Balance").
                         titleView.accessibilityTraits = .header
                         navigationBar.customOverBackgroundContentView.insertSubview(titleView, at: 0)
                     }
                 }
-                starTransition.setBounds(view: titleView, bounds: CGRect(origin: .zero, size: titleSize))
+                luninTransition.setBounds(view: titleView, bounds: CGRect(origin: .zero, size: titleSize))
             }
             
             let topBalanceTitleSize = self.topBalanceTitleView.update(
                 transition: .immediate,
                 component: AnyComponent(MultilineTextComponent(
                     text: .plain(NSAttributedString(
-                        string: environment.strings.Stars_Intro_Balance,
+                        string: environment.strings.Lunins_Intro_Balance,
                         font: Font.regular(14.0),
                         textColor: environment.theme.actionSheet.primaryTextColor
                     )),
@@ -607,10 +607,10 @@ final class StarsTransactionsScreenComponent: Component {
             )
             
             let formattedBalance: String
-            if component.starsContext.ton {
-                formattedBalance = formatTonAmountText(self.starsState?.balance.value ?? 0, dateTimeFormat: environment.dateTimeFormat)
+            if component.luninsContext.ton {
+                formattedBalance = formatTonAmountText(self.luninsState?.balance.value ?? 0, dateTimeFormat: environment.dateTimeFormat)
             } else {
-                formattedBalance = formatStarsAmountText(self.starsState?.balance ?? StarsAmount.zero, dateTimeFormat: environment.dateTimeFormat)
+                formattedBalance = formatLuninsAmountText(self.luninsState?.balance ?? LuninsAmount.zero, dateTimeFormat: environment.dateTimeFormat)
             }
             let smallLabelFont = Font.regular(11.0)
             let labelFont = Font.semibold(14.0)
@@ -628,9 +628,9 @@ final class StarsTransactionsScreenComponent: Component {
             let topBalanceIconSize = self.topBalanceIconView.update(
                 transition: .immediate,
                 component: AnyComponent(BundleIconComponent(
-                    name: component.starsContext.ton ? "Ads/GramBig" : "Premium/Stars/StarSmall",
+                    name: component.luninsContext.ton ? "Ads/GramBig" : "Premium/Lunins/LuninSmall",
                     tintColor:  nil,
-                    maxSize: component.starsContext.ton ? CGSize(width: 12.0, height: 12.0) : nil
+                    maxSize: component.luninsContext.ton ? CGSize(width: 12.0, height: 12.0) : nil
                 )),
                 environment: {},
                 containerSize: availableSize
@@ -651,7 +651,7 @@ final class StarsTransactionsScreenComponent: Component {
                         }
                     }
                 }
-                starTransition.setFrame(view: topBalanceTitleView, frame: topBalanceTitleFrame)
+                luninTransition.setFrame(view: topBalanceTitleView, frame: topBalanceTitleFrame)
             }
     
             let topBalanceValueFrame = CGRect(origin: CGPoint(x: availableSize.width - topBalanceValueSize.width - 16.0 - environment.safeInsets.right - environment.navigationBarTrailingButtonsInset, y: topBalanceTitleFrame.maxY), size: topBalanceValueSize)
@@ -666,11 +666,11 @@ final class StarsTransactionsScreenComponent: Component {
                         }
                     }
                 }
-                starTransition.setFrame(view: topBalanceValueView, frame: topBalanceValueFrame)
+                luninTransition.setFrame(view: topBalanceValueView, frame: topBalanceValueFrame)
             }
             
             var topBalanceIconFrame = CGRect(origin: CGPoint(x: topBalanceValueFrame.minX - topBalanceIconSize.width - 2.0, y: floorToScreenPixels(topBalanceValueFrame.midY - topBalanceIconSize.height / 2.0) - UIScreenPixel), size: topBalanceIconSize)
-            if component.starsContext.ton {
+            if component.luninsContext.ton {
                 topBalanceIconFrame.origin.y += 1.0 - UIScreenPixel
             }
             if let topBalanceIconView = self.topBalanceIconView.view {
@@ -684,7 +684,7 @@ final class StarsTransactionsScreenComponent: Component {
                         }
                     }
                 }
-                starTransition.setFrame(view: topBalanceIconView, frame: topBalanceIconFrame)
+                luninTransition.setFrame(view: topBalanceIconView, frame: topBalanceIconFrame)
             }
 
             contentHeight += 197.0
@@ -708,16 +708,16 @@ final class StarsTransactionsScreenComponent: Component {
                     self.scrollView.addSubview(descriptionView)
                 }
                 
-                starTransition.setFrame(view: descriptionView, frame: descriptionFrame)
+                luninTransition.setFrame(view: descriptionView, frame: descriptionFrame)
             }
     
             contentHeight += descriptionSize.height
             contentHeight += 29.0
             
             let withdrawAvailable = (self.revenueState?.balances.overallRevenue.amount.value ?? 0) > 0
-            let tonWithdrawAvailable = (self.revenueState?.balances.availableBalance.amount ?? StarsAmount.zero) > StarsAmount.zero
+            let tonWithdrawAvailable = (self.revenueState?.balances.availableBalance.amount ?? LuninsAmount.zero) > LuninsAmount.zero
              
-            if component.starsContext.ton {
+            if component.luninsContext.ton {
                 let proceedsSize = self.proceedsView.update(
                     transition: .immediate,
                     component: AnyComponent(ListSectionComponent(
@@ -733,14 +733,14 @@ final class StarsTransactionsScreenComponent: Component {
                         )),
                         footer: nil,
                         items: [
-                            AnyComponentWithIdentity(id: 0, component: AnyComponent(StarsOverviewItemComponent(
+                            AnyComponentWithIdentity(id: 0, component: AnyComponent(LuninsOverviewItemComponent(
                                 theme: environment.theme,
                                 dateTimeFormat: environment.dateTimeFormat,
                                 title: environment.strings.Ton_AvailableBalance,
                                 value: self.revenueState?.balances.availableBalance ?? CurrencyAmount(amount: .zero, currency: .ton),
                                 rate: self.revenueState?.usdRate ?? 0.0
                             ))),
-                            AnyComponentWithIdentity(id: 1, component: AnyComponent(StarsOverviewItemComponent(
+                            AnyComponentWithIdentity(id: 1, component: AnyComponent(LuninsOverviewItemComponent(
                                 theme: environment.theme,
                                 dateTimeFormat: environment.dateTimeFormat,
                                 title: environment.strings.Ton_LifetimeProceeds,
@@ -786,7 +786,7 @@ final class StarsTransactionsScreenComponent: Component {
                     theme: environment.theme,
                     style: .glass,
                     header: nil,
-                    footer: component.starsContext.ton ? AnyComponent(MultilineTextComponent(
+                    footer: component.luninsContext.ton ? AnyComponent(MultilineTextComponent(
                         text: .plain(balanceInfoString),
                         maximumNumberOfLines: 0,
                         highlightColor: environment.theme.list.itemAccentColor.withAlphaComponent(0.1),
@@ -799,52 +799,52 @@ final class StarsTransactionsScreenComponent: Component {
                             }
                         },
                         tapAction: { [weak self] attributes, _ in
-                            if let controller = self?.controller?() as? StarsTransactionsScreen, let navigationController = controller.navigationController as? NavigationController {
-                                component.context.sharedContext.openExternalUrl(context: component.context, urlContext: .generic, url: component.starsContext.ton ? environment.strings.Ton_WithdrawViaFragment_Info_URL : environment.strings.Stars_BotRevenue_Withdraw_Info_URL, forceExternal: false, presentationData: presentationData, navigationController: navigationController, dismissInput: {})
+                            if let controller = self?.controller?() as? LuninsTransactionsScreen, let navigationController = controller.navigationController as? NavigationController {
+                                component.context.sharedContext.openExternalUrl(context: component.context, urlContext: .generic, url: component.luninsContext.ton ? environment.strings.Ton_WithdrawViaFragment_Info_URL : environment.strings.Lunins_BotRevenue_Withdraw_Info_URL, forceExternal: false, presentationData: presentationData, navigationController: navigationController, dismissInput: {})
                             }
                         }
                     )) : nil,
                     items: [AnyComponentWithIdentity(id: 0, component: AnyComponent(
-                        StarsBalanceComponent(
+                        LuninsBalanceComponent(
                             theme: environment.theme,
                             strings: environment.strings,
                             dateTimeFormat: environment.dateTimeFormat,
-                            count: self.starsState?.balance ?? StarsAmount.zero,
-                            currency: component.starsContext.ton ? .ton : .stars,
+                            count: self.luninsState?.balance ?? LuninsAmount.zero,
+                            currency: component.luninsContext.ton ? .ton : .lunins,
                             rate: nil,
-                            actionTitle: component.starsContext.ton ? environment.strings.Ton_WithdrawViaFragment : (withdrawAvailable ? environment.strings.Stars_Intro_BuyShort : environment.strings.Stars_Intro_Buy),
-                            actionAvailable: !premiumConfiguration.areStarsDisabled && (!component.starsContext.ton || tonWithdrawAvailable),
+                            actionTitle: component.luninsContext.ton ? environment.strings.Ton_WithdrawViaFragment : (withdrawAvailable ? environment.strings.Lunins_Intro_BuyShort : environment.strings.Lunins_Intro_Buy),
+                            actionAvailable: !premiumConfiguration.areLuninsDisabled && (!component.luninsContext.ton || tonWithdrawAvailable),
                             actionIsEnabled: true,
-                            actionIcon: component.starsContext.ton ? nil : PresentationResourcesItemList.itemListRoundTopupIcon(environment.theme),
+                            actionIcon: component.luninsContext.ton ? nil : PresentationResourcesItemList.itemListRoundTopupIcon(environment.theme),
                             action: { [weak self] in
                                 guard let self, let component = self.component else {
                                     return
                                 }
-                                if component.starsContext.ton {
+                                if component.luninsContext.ton {
                                     component.withdraw()
                                 } else {
                                     component.buy()
                                 }
                             },
-                            secondaryActionTitle: withdrawAvailable && !component.starsContext.ton ? environment.strings.Stars_Intro_Stats : nil,
-                            secondaryActionIcon: withdrawAvailable && !component.starsContext.ton ? PresentationResourcesItemList.itemListStatsIcon(environment.theme) : nil,
-                            secondaryAction: withdrawAvailable && !component.starsContext.ton ? { [weak self] in
+                            secondaryActionTitle: withdrawAvailable && !component.luninsContext.ton ? environment.strings.Lunins_Intro_Stats : nil,
+                            secondaryActionIcon: withdrawAvailable && !component.luninsContext.ton ? PresentationResourcesItemList.itemListStatsIcon(environment.theme) : nil,
+                            secondaryAction: withdrawAvailable && !component.luninsContext.ton ? { [weak self] in
                                 guard let self, let component = self.component else {
                                     return
                                 }
                                 component.withdraw()
                             } : nil,
-                            additionalAction: (premiumConfiguration.starsGiftsPurchaseAvailable && !component.starsContext.ton) ? AnyComponent(
+                            additionalAction: (premiumConfiguration.luninsGiftsPurchaseAvailable && !component.luninsContext.ton) ? AnyComponent(
                                 Button(
                                     content: AnyComponent(
                                         HStack([
                                             AnyComponentWithIdentity(
                                                 id: "icon",
-                                                component: AnyComponent(BundleIconComponent(name: "Premium/Stars/Gift", tintColor: environment.theme.list.itemAccentColor))
+                                                component: AnyComponent(BundleIconComponent(name: "Premium/Lunins/Gift", tintColor: environment.theme.list.itemAccentColor))
                                             ),
                                             AnyComponentWithIdentity(
                                                 id: "label",
-                                                component: AnyComponent(MultilineTextComponent(text: .plain(NSAttributedString(string: environment.strings.Stars_Intro_GiftStars, font: Font.regular(17.0), textColor: environment.theme.list.itemAccentColor))))
+                                                component: AnyComponent(MultilineTextComponent(text: .plain(NSAttributedString(string: environment.strings.Lunins_Intro_GiftLunins, font: Font.regular(17.0), textColor: environment.theme.list.itemAccentColor))))
                                             )
                                         ],
                                         spacing: 6.0)
@@ -865,14 +865,14 @@ final class StarsTransactionsScreenComponent: Component {
                 if balanceView.superview == nil {
                     self.scrollView.addSubview(balanceView)
                 }
-                starTransition.setFrame(view: balanceView, frame: balanceFrame)
+                luninTransition.setFrame(view: balanceView, frame: balanceFrame)
             }
             contentHeight += balanceSize.height
             contentHeight += 34.0
             var lastSectionMaxY = balanceFrame.maxY
             
             var canJoinRefProgram = false
-            if !component.starsContext.ton, let data = component.context.currentAppConfiguration.with({ $0 }).data, let value = data["starref_connect_allowed"] {
+            if !component.luninsContext.ton, let data = component.context.currentAppConfiguration.with({ $0 }).data, let value = data["luninref_connect_allowed"] {
                 if let value = value as? Double {
                     canJoinRefProgram = value != 0.0
                 } else if let value = value as? Bool {
@@ -881,7 +881,7 @@ final class StarsTransactionsScreenComponent: Component {
             }
             
             if canJoinRefProgram {
-                let earnStarsSectionSize = self.earnStarsSection.update(
+                let earnLuninsSectionSize = self.earnLuninsSection.update(
                     transition: .immediate,
                     component: AnyComponent(ListSectionComponent(
                         theme: environment.theme,
@@ -890,7 +890,7 @@ final class StarsTransactionsScreenComponent: Component {
                         footer: nil,
                         items: [
                             AnyComponentWithIdentity(id: 0, component: AnyComponent(ListItemComponentAdaptor(
-                                itemGenerator: ItemListDisclosureItem(presentationData: ItemListPresentationData(presentationData), icon: PresentationResourcesSettings.earnStars, title: environment.strings.Monetization_EarnStarsInfo_Title, titleBadge: nil, label: environment.strings.Monetization_EarnStarsInfo_Text, labelStyle: .multilineDetailText, sectionId: 0, style: .blocks, action: {
+                                itemGenerator: ItemListDisclosureItem(presentationData: ItemListPresentationData(presentationData), icon: PresentationResourcesSettings.earnLunins, title: environment.strings.Monetization_EarnLuninsInfo_Title, titleBadge: nil, label: environment.strings.Monetization_EarnLuninsInfo_Text, labelStyle: .multilineDetailText, sectionId: 0, style: .blocks, action: {
                                 }),
                                 params: ListViewItemLayoutParams(width: availableSize.width - sideInsets, leftInset: 0.0, rightInset: 0.0, availableHeight: 10000.0, isStandalone: true),
                                 action: { [weak self] in
@@ -912,16 +912,16 @@ final class StarsTransactionsScreenComponent: Component {
                     environment: {},
                     containerSize: CGSize(width: availableSize.width - sideInsets, height: availableSize.height)
                 )
-                let earnStarsSectionFrame = CGRect(origin: CGPoint(x: bandCenterX - earnStarsSectionSize.width / 2.0, y: contentHeight), size: earnStarsSectionSize)
-                if let earnStarsSectionView = self.earnStarsSection.view {
-                    if earnStarsSectionView.superview == nil {
-                        self.scrollView.addSubview(earnStarsSectionView)
+                let earnLuninsSectionFrame = CGRect(origin: CGPoint(x: bandCenterX - earnLuninsSectionSize.width / 2.0, y: contentHeight), size: earnLuninsSectionSize)
+                if let earnLuninsSectionView = self.earnLuninsSection.view {
+                    if earnLuninsSectionView.superview == nil {
+                        self.scrollView.addSubview(earnLuninsSectionView)
                     }
-                    starTransition.setFrame(view: earnStarsSectionView, frame: earnStarsSectionFrame)
+                    luninTransition.setFrame(view: earnLuninsSectionView, frame: earnLuninsSectionFrame)
                 }
-                contentHeight += earnStarsSectionSize.height
+                contentHeight += earnLuninsSectionSize.height
                 contentHeight += 44.0
-                lastSectionMaxY = earnStarsSectionFrame.maxY
+                lastSectionMaxY = earnLuninsSectionFrame.maxY
             }
             
             let fontBaseDisplaySize = 17.0
@@ -953,12 +953,12 @@ final class StarsTransactionsScreenComponent: Component {
                     var isExpired = false
                     if subscription.untilDate > Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970) {
                         if subscription.flags.contains(.isCancelled) {
-                            dateText = environment.strings.Stars_Intro_Subscriptions_Expires(dateValue).string
+                            dateText = environment.strings.Lunins_Intro_Subscriptions_Expires(dateValue).string
                         } else {
-                            dateText = environment.strings.Stars_Intro_Subscriptions_Renews(dateValue).string
+                            dateText = environment.strings.Lunins_Intro_Subscriptions_Renews(dateValue).string
                         }
                     } else {
-                        dateText = environment.strings.Stars_Intro_Subscriptions_Expired(dateValue).string
+                        dateText = environment.strings.Lunins_Intro_Subscriptions_Expired(dateValue).string
                         if !subscription.flags.contains(.isCancelled) {
                             isExpired = true
                         }
@@ -976,7 +976,7 @@ final class StarsTransactionsScreenComponent: Component {
                         if let photo = subscription.photo {
                             nameGroupComponent = AnyComponent(
                                 HStack([
-                                    AnyComponentWithIdentity(id: AnyHashable(0), component: AnyComponent(StarsAvatarComponent(context: component.context, theme: environment.theme, peer: nil, photo: photo, media: [], gift: nil, backgroundColor: .clear, size: CGSize(width: 19.0, height: 19.0)))),
+                                    AnyComponentWithIdentity(id: AnyHashable(0), component: AnyComponent(LuninsAvatarComponent(context: component.context, theme: environment.theme, peer: nil, photo: photo, media: [], gift: nil, backgroundColor: .clear, size: CGSize(width: 19.0, height: 19.0)))),
                                     AnyComponentWithIdentity(id: AnyHashable(1), component: nameComponent)
                                 ], spacing: 6.0)
                             )
@@ -1001,14 +1001,14 @@ final class StarsTransactionsScreenComponent: Component {
                     let labelComponent: AnyComponentWithIdentity<Empty>
                     if subscription.flags.contains(.isCancelled) || isExpired {
                         labelComponent = AnyComponentWithIdentity(id: "cancelledLabel", component: AnyComponent(
-                            MultilineTextComponent(text: .plain(NSAttributedString(string: isExpired ? environment.strings.Stars_Intro_Subscriptions_ExpiredStatus : environment.strings.Stars_Intro_Subscriptions_Cancelled, font: Font.regular(floor(fontBaseDisplaySize * 13.0 / 17.0)), textColor: environment.theme.list.itemDestructiveColor)))
+                            MultilineTextComponent(text: .plain(NSAttributedString(string: isExpired ? environment.strings.Lunins_Intro_Subscriptions_ExpiredStatus : environment.strings.Lunins_Intro_Subscriptions_Cancelled, font: Font.regular(floor(fontBaseDisplaySize * 13.0 / 17.0)), textColor: environment.theme.list.itemDestructiveColor)))
                         ))
                     } else {
                         let itemLabelColor = environment.theme.list.itemPrimaryTextColor
                         let itemLabel = NSAttributedString(string: "\(subscription.pricing.amount)", font: Font.medium(fontBaseDisplaySize), textColor: itemLabelColor)
-                        let itemSublabel = NSAttributedString(string: environment.strings.Stars_Intro_Subscriptions_PerMonth, font: Font.regular(floor(fontBaseDisplaySize * 13.0 / 17.0)), textColor: environment.theme.list.itemSecondaryTextColor)
+                        let itemSublabel = NSAttributedString(string: environment.strings.Lunins_Intro_Subscriptions_PerMonth, font: Font.regular(floor(fontBaseDisplaySize * 13.0 / 17.0)), textColor: environment.theme.list.itemSecondaryTextColor)
                         
-                        labelComponent = AnyComponentWithIdentity(id: "label", component: AnyComponent(StarsLabelComponent(text: itemLabel, subtext: itemSublabel)))
+                        labelComponent = AnyComponentWithIdentity(id: "label", component: AnyComponent(LuninsLabelComponent(text: itemLabel, subtext: itemSublabel)))
                     }
                     
                     subscriptionsItems.append(AnyComponentWithIdentity(
@@ -1019,7 +1019,7 @@ final class StarsTransactionsScreenComponent: Component {
                                 style: .glass,
                                 title: AnyComponent(VStack(titleComponents, alignment: .left, spacing: 2.0)),
                                 contentInsets: UIEdgeInsets(top: 9.0, left: 0.0, bottom: 8.0, right: 0.0),
-                                leftIcon: .custom(AnyComponentWithIdentity(id: "avatar", component: AnyComponent(StarsAvatarComponent(context: component.context, theme: environment.theme, peer: .transactionPeer(.peer(subscription.peer)), photo: nil, media: [], gift: nil, backgroundColor: environment.theme.list.plainBackgroundColor))), false),
+                                leftIcon: .custom(AnyComponentWithIdentity(id: "avatar", component: AnyComponent(LuninsAvatarComponent(context: component.context, theme: environment.theme, peer: .transactionPeer(.peer(subscription.peer)), photo: nil, media: [], gift: nil, backgroundColor: environment.theme.list.plainBackgroundColor))), false),
                                 icon: nil,
                                 accessory: .custom(ListActionItemComponent.CustomAccessory(component: labelComponent, insets: UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 16.0))),
                                 action: { [weak self] _ in
@@ -1040,7 +1040,7 @@ final class StarsTransactionsScreenComponent: Component {
                                 theme: environment.theme,
                                 style: .glass,
                                 title: AnyComponent(Text(
-                                    text: environment.strings.Stars_Intro_Subscriptions_ShowMore,
+                                    text: environment.strings.Lunins_Intro_Subscriptions_ShowMore,
                                     font: Font.regular(17.0),
                                     color: environment.theme.list.itemAccentColor
                                 )),
@@ -1084,7 +1084,7 @@ final class StarsTransactionsScreenComponent: Component {
                         style: .glass,
                         header: AnyComponent(MultilineTextComponent(
                             text: .plain(NSAttributedString(
-                                string: environment.strings.Stars_Intro_Subscriptions_Title.uppercased(),
+                                string: environment.strings.Lunins_Intro_Subscriptions_Title.uppercased(),
                                 font: Font.regular(presentationData.listsFontSize.itemListBaseHeaderFontSize),
                                 textColor: environment.theme.list.freeTextColor
                             )),
@@ -1101,44 +1101,44 @@ final class StarsTransactionsScreenComponent: Component {
                     if subscriptionsView.superview == nil {
                         self.scrollView.addSubview(subscriptionsView)
                     }
-                    starTransition.setFrame(view: subscriptionsView, frame: subscriptionsFrame)
+                    luninTransition.setFrame(view: subscriptionsView, frame: subscriptionsFrame)
                 }
                 contentHeight += subscriptionsSize.height
                 contentHeight += 44.0
                 lastSectionMaxY = subscriptionsFrame.maxY
             }
             
-            let initialTransactions = self.starsState?.transactions ?? []
-            var panelItems: [StarsTransactionsPanelContainerComponent.Item] = []
+            let initialTransactions = self.luninsState?.transactions ?? []
+            var panelItems: [LuninsTransactionsPanelContainerComponent.Item] = []
             if !initialTransactions.isEmpty {
-                let allTransactionsContext: StarsTransactionsContext
+                let allTransactionsContext: LuninsTransactionsContext
                 if let current = self.allTransactionsContext {
                     allTransactionsContext = current
                 } else {
-                    allTransactionsContext = component.context.engine.payments.peerStarsTransactionsContext(subject: .starsContext(component.starsContext), mode: .all)
+                    allTransactionsContext = component.context.engine.payments.peerLuninsTransactionsContext(subject: .luninsContext(component.luninsContext), mode: .all)
                     self.allTransactionsContext = allTransactionsContext
                 }
                 
-                let incomingTransactionsContext: StarsTransactionsContext
+                let incomingTransactionsContext: LuninsTransactionsContext
                 if let current = self.incomingTransactionsContext {
                     incomingTransactionsContext = current
                 } else {
-                    incomingTransactionsContext = component.context.engine.payments.peerStarsTransactionsContext(subject: .starsContext(component.starsContext), mode: .incoming)
+                    incomingTransactionsContext = component.context.engine.payments.peerLuninsTransactionsContext(subject: .luninsContext(component.luninsContext), mode: .incoming)
                     self.incomingTransactionsContext = incomingTransactionsContext
                 }
                 
-                let outgoingTransactionsContext: StarsTransactionsContext
+                let outgoingTransactionsContext: LuninsTransactionsContext
                 if let current = self.outgoingTransactionsContext {
                     outgoingTransactionsContext = current
                 } else {
-                    outgoingTransactionsContext = component.context.engine.payments.peerStarsTransactionsContext(subject: .starsContext(component.starsContext), mode: .outgoing)
+                    outgoingTransactionsContext = component.context.engine.payments.peerLuninsTransactionsContext(subject: .luninsContext(component.luninsContext), mode: .outgoing)
                     self.outgoingTransactionsContext = outgoingTransactionsContext
                 }
                 
-                panelItems.append(StarsTransactionsPanelContainerComponent.Item(
+                panelItems.append(LuninsTransactionsPanelContainerComponent.Item(
                     id: "all",
-                    title: environment.strings.Stars_Intro_AllTransactions,
-                    panel: AnyComponent(StarsTransactionsListPanelComponent(
+                    title: environment.strings.Lunins_Intro_AllTransactions,
+                    panel: AnyComponent(LuninsTransactionsListPanelComponent(
                         context: component.context,
                         transactionsContext: allTransactionsContext,
                         isAccount: true,
@@ -1148,10 +1148,10 @@ final class StarsTransactionsScreenComponent: Component {
                     ))
                 ))
                 
-                panelItems.append(StarsTransactionsPanelContainerComponent.Item(
+                panelItems.append(LuninsTransactionsPanelContainerComponent.Item(
                     id: "incoming",
-                    title: environment.strings.Stars_Intro_Incoming,
-                    panel: AnyComponent(StarsTransactionsListPanelComponent(
+                    title: environment.strings.Lunins_Intro_Incoming,
+                    panel: AnyComponent(LuninsTransactionsListPanelComponent(
                         context: component.context,
                         transactionsContext: incomingTransactionsContext,
                         isAccount: true,
@@ -1161,10 +1161,10 @@ final class StarsTransactionsScreenComponent: Component {
                     ))
                 ))
                 
-                panelItems.append(StarsTransactionsPanelContainerComponent.Item(
+                panelItems.append(LuninsTransactionsPanelContainerComponent.Item(
                     id: "outgoing",
-                    title: environment.strings.Stars_Intro_Outgoing,
-                    panel: AnyComponent(StarsTransactionsListPanelComponent(
+                    title: environment.strings.Lunins_Intro_Outgoing,
+                    panel: AnyComponent(LuninsTransactionsListPanelComponent(
                         context: component.context,
                         transactionsContext: outgoingTransactionsContext,
                         isAccount: true,
@@ -1187,7 +1187,7 @@ final class StarsTransactionsScreenComponent: Component {
                 
                 let panelContainerSize = self.panelContainer.update(
                     transition: panelTransition,
-                    component: AnyComponent(StarsTransactionsPanelContainerComponent(
+                    component: AnyComponent(LuninsTransactionsPanelContainerComponent(
                         theme: environment.theme,
                         strings: environment.strings,
                         dateTimeFormat: environment.dateTimeFormat,
@@ -1202,7 +1202,7 @@ final class StarsTransactionsScreenComponent: Component {
                         }
                     )),
                     environment: {
-                        StarsTransactionsPanelContainerEnvironment(isScrollable: wasLockedAtPanels)
+                        LuninsTransactionsPanelContainerEnvironment(isScrollable: wasLockedAtPanels)
                     },
                     containerSize: CGSize(width: availableSize.width, height: availableSize.height - environment.navigationHeight)
                 )
@@ -1257,26 +1257,26 @@ final class StarsTransactionsScreenComponent: Component {
     }
 }
 
-public final class StarsTransactionsScreen: ViewControllerComponentContainer {
+public final class LuninsTransactionsScreen: ViewControllerComponentContainer {
     private let context: AccountContext
-    private let starsContext: StarsContext
-    private let starsRevenueStatsContext: StarsRevenueStatsContext
-    private let subscriptionsContext: StarsSubscriptionsContext?
+    private let luninsContext: LuninsContext
+    private let luninsRevenueStatsContext: LuninsRevenueStatsContext
+    private let subscriptionsContext: LuninsSubscriptionsContext?
     
-    private let options = Promise<[StarsTopUpOption]>()
+    private let options = Promise<[LuninsTopUpOption]>()
     
     private let navigateDisposable = MetaDisposable()
     
     private weak var tooltipScreen: UndoOverlayController?
     private var timer: Foundation.Timer?
     
-    public init(context: AccountContext, starsContext: StarsContext, forceDark: Bool = false) {
+    public init(context: AccountContext, luninsContext: LuninsContext, forceDark: Bool = false) {
         self.context = context
-        self.starsContext = starsContext
+        self.luninsContext = luninsContext
         
-        self.starsRevenueStatsContext = context.engine.payments.peerStarsRevenueContext(peerId: context.account.peerId, ton: starsContext.ton)
-        if !starsContext.ton {
-            self.subscriptionsContext = context.engine.payments.peerStarsSubscriptionsContext(starsContext: starsContext)
+        self.luninsRevenueStatsContext = context.engine.payments.peerLuninsRevenueContext(peerId: context.account.peerId, ton: luninsContext.ton)
+        if !luninsContext.ton {
+            self.subscriptionsContext = context.engine.payments.peerLuninsSubscriptionsContext(luninsContext: luninsContext)
         } else {
             self.subscriptionsContext = nil
         }
@@ -1285,12 +1285,12 @@ public final class StarsTransactionsScreen: ViewControllerComponentContainer {
         var withdrawImpl: (() -> Void)?
         var showTimeoutTooltipImpl: ((Int32) -> Void)?
         var giftImpl: (() -> Void)?
-        var openTransactionImpl: ((StarsContext.State.Transaction) -> Void)?
-        var openSubscriptionImpl: ((StarsContext.State.Subscription) -> Void)?
-        super.init(context: context, component: StarsTransactionsScreenComponent(
+        var openTransactionImpl: ((LuninsContext.State.Transaction) -> Void)?
+        var openSubscriptionImpl: ((LuninsContext.State.Subscription) -> Void)?
+        super.init(context: context, component: LuninsTransactionsScreenComponent(
             context: self.context,
-            starsContext: self.starsContext,
-            starsRevenueStatsContext: self.starsRevenueStatsContext,
+            luninsContext: self.luninsContext,
+            luninsRevenueStatsContext: self.luninsRevenueStatsContext,
             subscriptionsContext: self.subscriptionsContext,
             openTransaction: { transaction in
                 openTransactionImpl?(transaction)
@@ -1314,7 +1314,7 @@ public final class StarsTransactionsScreen: ViewControllerComponentContainer {
         
         self.navigationPresentation = .modalInLargeLayout
         
-        self.options.set(.single([]) |> then(context.engine.payments.starsTopUpOptions()))
+        self.options.set(.single([]) |> then(context.engine.payments.luninsTopUpOptions()))
         
         openTransactionImpl = { [weak self] transaction in
             guard let self else {
@@ -1325,7 +1325,7 @@ public final class StarsTransactionsScreen: ViewControllerComponentContainer {
                 guard let self, let peer else {
                     return
                 }
-                let controller = context.sharedContext.makeStarsTransactionScreen(context: context, transaction: transaction, peer: peer)
+                let controller = context.sharedContext.makeLuninsTransactionScreen(context: context, transaction: transaction, peer: peer)
                 self.push(controller)
             })
         }
@@ -1334,7 +1334,7 @@ public final class StarsTransactionsScreen: ViewControllerComponentContainer {
             guard let self else {
                 return
             }
-            let controller = context.sharedContext.makeStarsSubscriptionScreen(context: context, subscription: subscription, update: { [weak self] cancel in
+            let controller = context.sharedContext.makeLuninsSubscriptionScreen(context: context, subscription: subscription, update: { [weak self] cancel in
                 guard let self else {
                     return
                 }
@@ -1355,10 +1355,10 @@ public final class StarsTransactionsScreen: ViewControllerComponentContainer {
                     }
                     
                     if hasLeft && !subscription.flags.contains(.isCancelled) {
-                        let _ = self.context.engine.payments.fulfillStarsSubscription(peerId: context.account.peerId, subscriptionId: subscription.id).startStandalone()
+                        let _ = self.context.engine.payments.fulfillLuninsSubscription(peerId: context.account.peerId, subscriptionId: subscription.id).startStandalone()
                         updated = true
                     } else if let _ = subscription.inviteHash, hasLeft && !isKicked && !subscription.flags.contains(.isCancelledByBot) {
-                        let _ = self.context.engine.payments.fulfillStarsSubscription(peerId: context.account.peerId, subscriptionId: subscription.id).startStandalone()
+                        let _ = self.context.engine.payments.fulfillLuninsSubscription(peerId: context.account.peerId, subscriptionId: subscription.id).startStandalone()
                         updated = true
                     }
                     if !updated {
@@ -1389,11 +1389,11 @@ public final class StarsTransactionsScreen: ViewControllerComponentContainer {
                 guard let self else {
                     return
                 }
-                let controller = context.sharedContext.makeStarsPurchaseScreen(context: context, starsContext: starsContext, options: options, purpose: .generic, targetPeerId: nil, customTheme: nil, completion: { [weak self] stars in
+                let controller = context.sharedContext.makeLuninsPurchaseScreen(context: context, luninsContext: luninsContext, options: options, purpose: .generic, targetPeerId: nil, customTheme: nil, completion: { [weak self] lunins in
                     guard let self else {
                         return
                     }
-                    self.starsContext.add(balance: StarsAmount(value: stars, nanos: 0))
+                    self.luninsContext.add(balance: LuninsAmount(value: lunins, nanos: 0))
                     
                     let presentationData = context.sharedContext.currentPresentationData.with { $0 }
                     let resultController = UndoOverlayController(
@@ -1402,8 +1402,8 @@ public final class StarsTransactionsScreen: ViewControllerComponentContainer {
                             animation: "StarsBuy",
                             scale: 0.066,
                             colors: [:],
-                            title: presentationData.strings.Stars_Intro_PurchasedTitle, 
-                            text: presentationData.strings.Stars_Intro_PurchasedText(presentationData.strings.Stars_Intro_PurchasedText_Stars(Int32(clamping: stars))).string,
+                            title: presentationData.strings.Lunins_Intro_PurchasedTitle, 
+                            text: presentationData.strings.Lunins_Intro_PurchasedText(presentationData.strings.Lunins_Intro_PurchasedText_Lunins(Int32(clamping: lunins))).string,
                             customUndoText: nil,
                             timeout: nil
                         ),
@@ -1420,8 +1420,8 @@ public final class StarsTransactionsScreen: ViewControllerComponentContainer {
                 return
             }
             
-            if self.starsContext.ton {
-                let _ = (context.engine.peers.checkStarsRevenueWithdrawalAvailability()
+            if self.luninsContext.ton {
+                let _ = (context.engine.peers.checkLuninsRevenueWithdrawalAvailability()
                 |> deliverOnMainQueue).start(error: { [weak self] error in
                     guard let self else {
                         return
@@ -1435,7 +1435,7 @@ public final class StarsTransactionsScreen: ViewControllerComponentContainer {
                     self.present(controller, in: .window(.root))
                 })
             } else {
-                let controller = self.context.sharedContext.makeStarsStatisticsScreen(context: context, peerId: context.account.peerId, revenueContext: self.starsRevenueStatsContext)
+                let controller = self.context.sharedContext.makeLuninsStatisticsScreen(context: context, peerId: context.account.peerId, revenueContext: self.luninsRevenueStatsContext)
                 self.push(controller)
             }
         }
@@ -1453,7 +1453,7 @@ public final class StarsTransactionsScreen: ViewControllerComponentContainer {
                 scale: 0.058,
                 colors: [:],
                 title: nil,
-                text: presentationData.strings.Stars_Withdraw_Withdraw_ErrorTimeout(stringForRemainingTime(remainingCooldownSeconds)).string,
+                text: presentationData.strings.Lunins_Withdraw_Withdraw_ErrorTimeout(stringForRemainingTime(remainingCooldownSeconds)).string,
                 customUndoText: nil,
                 timeout: nil
             )
@@ -1477,7 +1477,7 @@ public final class StarsTransactionsScreen: ViewControllerComponentContainer {
                                 scale: 0.058,
                                 colors: [:],
                                 title: nil,
-                                text: presentationData.strings.Stars_Withdraw_Withdraw_ErrorTimeout(stringForRemainingTime(remainingCooldownSeconds)).string,
+                                text: presentationData.strings.Lunins_Withdraw_Withdraw_ErrorTimeout(stringForRemainingTime(remainingCooldownSeconds)).string,
                                 customUndoText: nil,
                                 timeout: nil
                             )
@@ -1504,18 +1504,18 @@ public final class StarsTransactionsScreen: ViewControllerComponentContainer {
                 guard let self else {
                     return
                 }
-                let controller = self.context.sharedContext.makeStarsGiftController(context: self.context, birthdays: birthdays, completion: { [weak self] peerIds in
+                let controller = self.context.sharedContext.makeLuninsGiftController(context: self.context, birthdays: birthdays, completion: { [weak self] peerIds in
                     guard let self, let peerId = peerIds.first else {
                         return
                     }
-                    let purchaseController = self.context.sharedContext.makeStarsPurchaseScreen(
+                    let purchaseController = self.context.sharedContext.makeLuninsPurchaseScreen(
                         context: self.context,
-                        starsContext: starsContext,
+                        luninsContext: luninsContext,
                         options: options,
                         purpose: .gift(peerId: peerId),
                         targetPeerId: nil,
                         customTheme: nil,
-                        completion: { [weak self] stars in
+                        completion: { [weak self] lunins in
                             guard let self else {
                                 return
                             }
@@ -1535,8 +1535,8 @@ public final class StarsTransactionsScreen: ViewControllerComponentContainer {
                                         scale: 0.066,
                                         colors: [:],
                                         title: nil,
-                                        text: presentationData.strings.Stars_Intro_StarsSent(Int32(stars)),
-                                        customUndoText: presentationData.strings.Stars_Intro_StarsSent_ViewChat,
+                                        text: presentationData.strings.Lunins_Intro_LuninsSent(Int32(lunins)),
+                                        customUndoText: presentationData.strings.Lunins_Intro_LuninsSent_ViewChat,
                                         timeout: nil
                                     ),
                                     elevatedLayout: false,
@@ -1568,14 +1568,14 @@ public final class StarsTransactionsScreen: ViewControllerComponentContainer {
             })
         }
         
-        self.starsContext.load(force: false)
+        self.luninsContext.load(force: false)
         self.subscriptionsContext?.loadMore()
         
         self.scrollToTop = { [weak self] in
             guard let self else {
                 return
             }
-            if let componentView = self.node.hostView.componentView as? StarsTransactionsScreenComponent.View {
+            if let componentView = self.node.hostView.componentView as? LuninsTransactionsScreenComponent.View {
                 componentView.scrollToTop()
             }
         }

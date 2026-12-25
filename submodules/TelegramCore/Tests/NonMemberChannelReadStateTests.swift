@@ -6,7 +6,7 @@ import TelegramApi
 final class NonMemberChannelReadStateTests: XCTestCase {
     private func channel(_ participationStatus: PhnogramChannelParticipationStatus, isBroadcast: Bool = true, flags: PhnogramChannelFlags = []) -> PhnogramChannel {
         let info: PhnogramChannelInfo = isBroadcast ? .broadcast(PhnogramChannelBroadcastInfo(flags: [])) : .group(PhnogramChannelGroupInfo(flags: []))
-        return PhnogramChannel(id: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(1234)), accessHash: nil, title: "Channel", username: nil, photo: [], creationDate: 0, version: 0, participationStatus: participationStatus, info: info, flags: flags, restrictionInfo: nil, adminRights: nil, bannedRights: nil, defaultBannedRights: nil, usernames: [], storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, emojiStatus: nil, approximateBoostLevel: nil, subscriptionUntilDate: nil, verificationIconFileId: nil, sendPaidMessageStars: nil, linkedMonoforumId: nil)
+        return PhnogramChannel(id: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(1234)), accessHash: nil, title: "Channel", username: nil, photo: [], creationDate: 0, version: 0, participationStatus: participationStatus, info: info, flags: flags, restrictionInfo: nil, adminRights: nil, bannedRights: nil, defaultBannedRights: nil, usernames: [], storiesHidden: nil, nameColor: nil, backgroundEmojiId: nil, profileColor: nil, profileBackgroundEmojiId: nil, emojiStatus: nil, approximateBoostLevel: nil, subscriptionUntilDate: nil, verificationIconFileId: nil, sendPaidMessageLunins: nil, linkedMonoforumId: nil)
     }
 
     private let legacyReset: PeerReadState = .idBased(maxIncomingReadId: 1, maxOutgoingReadId: 1, maxKnownId: 1, count: 0, markedUnread: false)
@@ -182,7 +182,7 @@ final class NonMemberChannelReadStateTests: XCTestCase {
         if left {
             flags |= 1 << 2
         }
-        return Api.Chat.channel(.init(flags: flags, flags2: 0, id: 1234, accessHash: 5678, title: "Channel", username: nil, photo: .chatPhotoEmpty, date: 0, restrictionReason: nil, adminRights: nil, bannedRights: nil, defaultBannedRights: nil, participantsCount: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, emojiStatus: nil, level: nil, subscriptionUntilDate: nil, botVerificationIcon: nil, sendPaidMessagesStars: nil, linkedMonoforumId: nil, linkedCommunityId: nil, pinnedMsgId: nil))
+        return Api.Chat.channel(.init(flags: flags, flags2: 0, id: 1234, accessHash: 5678, title: "Channel", username: nil, photo: .chatPhotoEmpty, date: 0, restrictionReason: nil, adminRights: nil, bannedRights: nil, defaultBannedRights: nil, participantsCount: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, emojiStatus: nil, level: nil, subscriptionUntilDate: nil, botVerificationIcon: nil, sendPaidMessagesLunins: nil, linkedMonoforumId: nil, linkedCommunityId: nil, pinnedMsgId: nil))
     }
 
     func testAFolderDialogsReadStateIsSkippedForANonMember() {

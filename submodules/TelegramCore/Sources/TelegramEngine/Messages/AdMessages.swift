@@ -275,7 +275,7 @@ private class AdMessagesHistoryContextImpl {
                 approximateBoostLevel: nil,
                 subscriptionUntilDate: nil,
                 verificationIconFileId: nil,
-                sendPaidMessageStars: nil,
+                sendPaidMessageLunins: nil,
                 linkedMonoforumId: nil
             )
             messagePeers[author.id] = author

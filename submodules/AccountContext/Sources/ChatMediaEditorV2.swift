@@ -160,7 +160,7 @@ public final class ChatCameraScreenParameters {
     public let mediaGrouping: Bool
     public let initialCaption: NSAttributedString
     public let hasSchedule: Bool
-    public let sendPaidMessageStars: Int64
+    public let sendPaidMessageLunins: Int64
     public let getCaptionPanelView: () -> Any?
     public let presentSchedulePicker: (@escaping (Int32, Bool) -> Void) -> Void
     public let presentTimerPicker: (@escaping (Int32) -> Void) -> Void
@@ -173,7 +173,7 @@ public final class ChatCameraScreenParameters {
         mediaGrouping: Bool,
         initialCaption: NSAttributedString,
         hasSchedule: Bool,
-        sendPaidMessageStars: Int64,
+        sendPaidMessageLunins: Int64,
         getCaptionPanelView: @escaping () -> Any?,
         presentSchedulePicker: @escaping (@escaping (Int32, Bool) -> Void) -> Void,
         presentTimerPicker: @escaping (@escaping (Int32) -> Void) -> Void,
@@ -185,7 +185,7 @@ public final class ChatCameraScreenParameters {
         self.mediaGrouping = mediaGrouping
         self.initialCaption = initialCaption
         self.hasSchedule = hasSchedule
-        self.sendPaidMessageStars = sendPaidMessageStars
+        self.sendPaidMessageLunins = sendPaidMessageLunins
         self.getCaptionPanelView = getCaptionPanelView
         self.presentSchedulePicker = presentSchedulePicker
         self.presentTimerPicker = presentTimerPicker

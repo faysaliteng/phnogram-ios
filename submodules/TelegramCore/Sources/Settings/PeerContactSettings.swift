@@ -7,7 +7,7 @@ extension PeerStatusSettings {
     init(apiSettings: Api.PeerSettings) {
         switch apiSettings {
             case let .peerSettings(peerSettingsData):
-                let (flags, requestChatTitle, requestChatDate, businessBotId, businessBotManageUrl, chargePaidMessageStars, registrationMonth, phoneCountry, nameChangeDate, photoChangeDate) = (peerSettingsData.flags, peerSettingsData.requestChatTitle, peerSettingsData.requestChatDate, peerSettingsData.businessBotId, peerSettingsData.businessBotManageUrl, peerSettingsData.chargePaidMessageStars, peerSettingsData.registrationMonth, peerSettingsData.phoneCountry, peerSettingsData.nameChangeDate, peerSettingsData.photoChangeDate)
+                let (flags, requestChatTitle, requestChatDate, businessBotId, businessBotManageUrl, chargePaidMessageLunins, registrationMonth, phoneCountry, nameChangeDate, photoChangeDate) = (peerSettingsData.flags, peerSettingsData.requestChatTitle, peerSettingsData.requestChatDate, peerSettingsData.businessBotId, peerSettingsData.businessBotManageUrl, peerSettingsData.chargePaidMessageLunins, peerSettingsData.registrationMonth, peerSettingsData.phoneCountry, peerSettingsData.nameChangeDate, peerSettingsData.photoChangeDate)
                 var result = PeerStatusSettings.Flags()
                 if (flags & (1 << 1)) != 0 {
                     result.insert(.canAddContact)
@@ -48,7 +48,7 @@ extension PeerStatusSettings {
                     requestChatDate: requestChatDate,
                     requestChatIsChannel: (flags & (1 << 10)) != 0,
                     managingBot: managingBot,
-                    paidMessageStars: chargePaidMessageStars.flatMap { StarsAmount(value: $0, nanos: 0) },
+                    paidMessageLunins: chargePaidMessageLunins.flatMap { LuninsAmount(value: $0, nanos: 0) },
                     registrationDate: registrationMonth,
                     phoneCountry: phoneCountry,
                     nameChangeDate: nameChangeDate,

@@ -23,7 +23,7 @@ public struct ChatCameraFlowParameters {
     public var mediaGrouping: Bool
     public var initialCaption: NSAttributedString
     public var hasSchedule: Bool
-    public var sendPaidMessageStars: Int64
+    public var sendPaidMessageLunins: Int64
     public var getCaptionPanelView: () -> TGCaptionPanelView?
     public var presentSchedulePicker: (@escaping (Int32, Bool) -> Void) -> Void
     public var presentTimerPicker: (@escaping (Int32) -> Void) -> Void
@@ -36,7 +36,7 @@ public struct ChatCameraFlowParameters {
         mediaGrouping: Bool,
         initialCaption: NSAttributedString,
         hasSchedule: Bool,
-        sendPaidMessageStars: Int64 = 0,
+        sendPaidMessageLunins: Int64 = 0,
         getCaptionPanelView: @escaping () -> TGCaptionPanelView?,
         presentSchedulePicker: @escaping (@escaping (Int32, Bool) -> Void) -> Void,
         presentTimerPicker: @escaping (@escaping (Int32) -> Void) -> Void
@@ -48,7 +48,7 @@ public struct ChatCameraFlowParameters {
         self.mediaGrouping = mediaGrouping
         self.initialCaption = initialCaption
         self.hasSchedule = hasSchedule
-        self.sendPaidMessageStars = sendPaidMessageStars
+        self.sendPaidMessageLunins = sendPaidMessageLunins
         self.getCaptionPanelView = getCaptionPanelView
         self.presentSchedulePicker = presentSchedulePicker
         self.presentTimerPicker = presentTimerPicker
@@ -177,7 +177,7 @@ final class ChatCameraFlow {
         self.output = output
 
         let editingContext = TGMediaEditingContext()
-        editingContext.sendPaidMessageStars = parameters.sendPaidMessageStars
+        editingContext.sendPaidMessageLunins = parameters.sendPaidMessageLunins
         if parameters.initialCaption.length > 0 {
             editingContext.setForcedCaption(parameters.initialCaption)
         }

@@ -18,7 +18,7 @@ final class WalletCollectiblesGridView: UIView {
         private let giftContent = ComponentView<Empty>()
         private var decorationStyle: WalletContext.CardGiftStyle?
         private var decorationModel: Data?
-        private var decorationAttributes: [StarGift.UniqueGift.Attribute] = []
+        private var decorationAttributes: [LuninGift.UniqueGift.Attribute] = []
         private(set) var stickerReady = false
         var action: (() -> Void)?
 

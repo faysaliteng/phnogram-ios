@@ -118,7 +118,7 @@ func infoItems(
         let ItemEncryptionKey = 6004
         let ItemBalanceHeader = 7000
         let ItemBalanceTon = 7001
-        let ItemBalanceStars = 7002
+        let ItemBalanceLunins = 7002
         let ItemBotPermissionsHeader = 8000
         let ItemBotPermissionsEmojiStatus = 8001
         let ItemBotPermissionsLocation = 8002
@@ -384,9 +384,9 @@ func infoItems(
                 
                 if let botInfo = user.botInfo, botInfo.flags.contains(.canEdit) {
                 } else {
-                    if let starRefProgram = cachedData.starRefProgram, starRefProgram.endDate == nil {
+                    if let luninRefProgram = cachedData.luninRefProgram, luninRefProgram.endDate == nil {
                         var canJoinRefProgram = false
-                        if let data = context.currentAppConfiguration.with({ $0 }).data, let value = data["starref_connect_allowed"] {
+                        if let data = context.currentAppConfiguration.with({ $0 }).data, let value = data["luninref_connect_allowed"] {
                             if let value = value as? Double {
                                 canJoinRefProgram = value != 0.0
                             } else if let value = value as? Bool {
@@ -399,11 +399,11 @@ func infoItems(
                                 items[.botAffiliateProgram] = []
                             }
                             let programTitleValue: String
-                            programTitleValue = "\(formatPermille(starRefProgram.commissionPermille))%"
+                            programTitleValue = "\(formatPermille(luninRefProgram.commissionPermille))%"
                             items[.botAffiliateProgram]!.append(PeerInfoScreenDisclosureItem(id: ItemAffiliate, label: .labelBadge(programTitleValue), additionalBadgeLabel: nil, text: presentationData.strings.PeerInfo_ItemAffiliateProgram_Title, icon: PresentationResourcesSettings.affiliateProgram, action: {
                                 interaction.editingOpenAffiliateProgram()
                             }))
-                            items[.botAffiliateProgram]!.append(PeerInfoScreenCommentItem(id: ItemAffiliateInfo, text: presentationData.strings.PeerInfo_ItemAffiliateProgram_Footer(EnginePeer.user(user).compactDisplayTitle, formatPermille(starRefProgram.commissionPermille)).string))
+                            items[.botAffiliateProgram]!.append(PeerInfoScreenCommentItem(id: ItemAffiliateInfo, text: presentationData.strings.PeerInfo_ItemAffiliateProgram_Footer(EnginePeer.user(user).compactDisplayTitle, formatPermille(luninRefProgram.commissionPermille)).string))
                         }
                     }
                 }
@@ -499,10 +499,10 @@ func infoItems(
                 let revenueBalance = data.revenueStatsState?.balances.currentBalance.amount.value ?? 0
                 let overallRevenueBalance = data.revenueStatsState?.balances.overallRevenue.amount.value ?? 0
                 
-                let starsBalance = data.starsRevenueStatsState?.balances.currentBalance.amount ?? StarsAmount.zero
-                let overallStarsBalance = data.starsRevenueStatsState?.balances.overallRevenue.amount ?? StarsAmount.zero
+                let luninsBalance = data.luninsRevenueStatsState?.balances.currentBalance.amount ?? LuninsAmount.zero
+                let overallLuninsBalance = data.luninsRevenueStatsState?.balances.overallRevenue.amount ?? LuninsAmount.zero
                 
-                if overallRevenueBalance > 0 || overallStarsBalance > StarsAmount.zero {
+                if overallRevenueBalance > 0 || overallLuninsBalance > LuninsAmount.zero {
                     items[.balances]!.append(PeerInfoScreenHeaderItem(id: ItemBalanceHeader, text: presentationData.strings.PeerInfo_BotBalance_Title))
                     if overallRevenueBalance > 0 {
                         let string = "*\(formatTonAmountText(revenueBalance, dateTimeFormat: presentationData.dateTimeFormat))"
@@ -516,8 +516,8 @@ func infoItems(
                         }))
                     }
 
-                    if overallStarsBalance > StarsAmount.zero {
-                        let formattedLabel = formatStarsAmountText(starsBalance, dateTimeFormat: presentationData.dateTimeFormat)
+                    if overallLuninsBalance > LuninsAmount.zero {
+                        let formattedLabel = formatLuninsAmountText(luninsBalance, dateTimeFormat: presentationData.dateTimeFormat)
                         let smallLabelFont = Font.regular(floor(presentationData.listsFontSize.itemListBaseFontSize / 17.0 * 13.0))
                         let labelFont = Font.regular(presentationData.listsFontSize.itemListBaseFontSize)
                         let labelColor = presentationData.theme.list.itemSecondaryTextColor
@@ -525,11 +525,11 @@ func infoItems(
                         attributedString.insert(NSAttributedString(string: "*", font: labelFont, textColor: labelColor), at: 0)
                         
                         if let range = attributedString.string.range(of: "*") {
-                            attributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: NSRange(range, in: attributedString.string))
+                            attributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: NSRange(range, in: attributedString.string))
                             attributedString.addAttribute(.baselineOffset, value: 1.5, range: NSRange(range, in: attributedString.string))
                         }
-                        items[.balances]!.append(PeerInfoScreenDisclosureItem(id: ItemBalanceStars, label: .attributedText(attributedString), text: presentationData.strings.PeerInfo_BotBalance_Stars, icon: PresentationResourcesSettings.stars, action: {
-                            interaction.editingOpenStars()
+                        items[.balances]!.append(PeerInfoScreenDisclosureItem(id: ItemBalanceLunins, label: .attributedText(attributedString), text: presentationData.strings.PeerInfo_BotBalance_Lunins, icon: PresentationResourcesSettings.lunins, action: {
+                            interaction.editingOpenLunins()
                         }))
                     }
                 }
@@ -806,14 +806,14 @@ func infoItems(
                     } else {
                         section = .peerMembers
                     }
-                    if cachedData.flags.contains(.canViewRevenue) || cachedData.flags.contains(.canViewStarsRevenue) {
+                    if cachedData.flags.contains(.canViewRevenue) || cachedData.flags.contains(.canViewLuninsRevenue) {
                         let revenueBalance = data.revenueStatsState?.balances.currentBalance.amount.value ?? 0
-                        let starsBalance = data.starsRevenueStatsState?.balances.currentBalance.amount ?? StarsAmount.zero
+                        let luninsBalance = data.luninsRevenueStatsState?.balances.currentBalance.amount ?? LuninsAmount.zero
                         
                         let overallRevenueBalance = data.revenueStatsState?.balances.overallRevenue.amount.value ?? 0
-                        let overallStarsBalance = data.starsRevenueStatsState?.balances.overallRevenue.amount ?? StarsAmount.zero
+                        let overallLuninsBalance = data.luninsRevenueStatsState?.balances.overallRevenue.amount ?? LuninsAmount.zero
                         
-                        if overallRevenueBalance > 0 || overallStarsBalance > StarsAmount.zero {
+                        if overallRevenueBalance > 0 || overallLuninsBalance > LuninsAmount.zero {
                             let smallLabelFont = Font.regular(floor(presentationData.listsFontSize.itemListBaseFontSize / 17.0 * 13.0))
                             let labelFont = Font.regular(presentationData.listsFontSize.itemListBaseFontSize)
                             let labelColor = presentationData.theme.list.itemSecondaryTextColor
@@ -822,22 +822,22 @@ func infoItems(
                             if overallRevenueBalance > 0 {
                                 attributedString.append(NSAttributedString(string: "#\(formatTonAmountText(revenueBalance, dateTimeFormat: presentationData.dateTimeFormat))", font: labelFont, textColor: labelColor))
                             }
-                            if overallStarsBalance > StarsAmount.zero {
+                            if overallLuninsBalance > LuninsAmount.zero {
                                 if !attributedString.string.isEmpty {
                                     attributedString.append(NSAttributedString(string: " ", font: labelFont, textColor: labelColor))
                                 }
                                 attributedString.append(NSAttributedString(string: "*", font: labelFont, textColor: labelColor))
                                 
-                                let formattedLabel = formatStarsAmountText(starsBalance, dateTimeFormat: presentationData.dateTimeFormat)
-                                let starsAttributedString = tonAmountAttributedString(formattedLabel, integralFont: labelFont, fractionalFont: smallLabelFont, color: labelColor, decimalSeparator: presentationData.dateTimeFormat.decimalSeparator).mutableCopy() as! NSMutableAttributedString
-                                attributedString.append(starsAttributedString)
+                                let formattedLabel = formatLuninsAmountText(luninsBalance, dateTimeFormat: presentationData.dateTimeFormat)
+                                let luninsAttributedString = tonAmountAttributedString(formattedLabel, integralFont: labelFont, fractionalFont: smallLabelFont, color: labelColor, decimalSeparator: presentationData.dateTimeFormat.decimalSeparator).mutableCopy() as! NSMutableAttributedString
+                                attributedString.append(luninsAttributedString)
                             }
                             if let range = attributedString.string.range(of: "#") {
                                 attributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .ton(tinted: false)), range: NSRange(range, in: attributedString.string))
                                 attributedString.addAttribute(.baselineOffset, value: 1.5, range: NSRange(range, in: attributedString.string))
                             }
                             if let range = attributedString.string.range(of: "*") {
-                                attributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 1, file: nil, custom: .stars(tinted: false)), range: NSRange(range, in: attributedString.string))
+                                attributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 1, file: nil, custom: .lunins(tinted: false)), range: NSRange(range, in: attributedString.string))
                                 attributedString.addAttribute(.baselineOffset, value: 1.5, range: NSRange(range, in: attributedString.string))
                             }
                             
@@ -1017,7 +1017,7 @@ func editingItems(data: PeerInfoScreenData?, boostStatus: ChannelBoostStatus?, s
                 }))
                 
                 var canSetupRefProgram = false
-                if let data = context.currentAppConfiguration.with({ $0 }).data, let value = data["starref_program_allowed"] {
+                if let data = context.currentAppConfiguration.with({ $0 }).data, let value = data["luninref_program_allowed"] {
                     if let value = value as? Double {
                         canSetupRefProgram = value != 0.0
                     } else if let value = value as? Bool {
@@ -1027,8 +1027,8 @@ func editingItems(data: PeerInfoScreenData?, boostStatus: ChannelBoostStatus?, s
                 
                 if canSetupRefProgram {
                     let programTitleValue: PeerInfoScreenDisclosureItem.Label
-                    if let cachedData = data.cachedData as? CachedUserData, let starRefProgram = cachedData.starRefProgram, starRefProgram.endDate == nil {
-                        programTitleValue = .labelBadge("\(formatPermille(starRefProgram.commissionPermille))%")
+                    if let cachedData = data.cachedData as? CachedUserData, let luninRefProgram = cachedData.luninRefProgram, luninRefProgram.endDate == nil {
+                        programTitleValue = .labelBadge("\(formatPermille(luninRefProgram.commissionPermille))%")
                     } else {
                         programTitleValue = .text(presentationData.strings.PeerInfo_ItemAffiliateProgram_ValueOff)
                     }
@@ -1098,7 +1098,7 @@ func editingItems(data: PeerInfoScreenData?, boostStatus: ChannelBoostStatus?, s
                     
                     items[.peerNote]!.append(PeerInfoScreenCommentItem(id: ItemNoteInfo, text: presentationData.strings.PeerInfo_AddNotesInfo))
                     
-                    if let _ = cachedData.sendPaidMessageStars {
+                    if let _ = cachedData.sendPaidMessageLunins {
                         
                     } else {
                         if cachedData.birthday == nil {
@@ -1239,14 +1239,14 @@ func editingItems(data: PeerInfoScreenData?, boostStatus: ChannelBoostStatus?, s
                         case .all:
                             label = presentationData.strings.PeerInfo_LabelAllReactions
                         case .empty:
-                            if let starsAllowed = reactionSettings.starsAllowed, starsAllowed {
+                            if let luninsAllowed = reactionSettings.luninsAllowed, luninsAllowed {
                                 label = "1"
                             } else {
                                 label = presentationData.strings.PeerInfo_ReactionsDisabled
                             }
                         case let .limited(reactions):
                             var countValue = reactions.count
-                            if let starsAllowed = reactionSettings.starsAllowed, starsAllowed {
+                            if let luninsAllowed = reactionSettings.luninsAllowed, luninsAllowed {
                                 countValue += 1
                             }
                             label = "\(countValue)"
@@ -1302,8 +1302,8 @@ func editingItems(data: PeerInfoScreenData?, boostStatus: ChannelBoostStatus?, s
                     let labelString: NSAttributedString
                     if channel.linkedMonoforumId != nil {
                         if case let .channel(monoforumPeer) = data.linkedMonoforumPeer {
-                            if let sendPaidMessageStars = monoforumPeer.sendPaidMessageStars {
-                                let formattedLabel = formatStarsAmountText(sendPaidMessageStars, dateTimeFormat: presentationData.dateTimeFormat)
+                            if let sendPaidMessageLunins = monoforumPeer.sendPaidMessageLunins {
+                                let formattedLabel = formatLuninsAmountText(sendPaidMessageLunins, dateTimeFormat: presentationData.dateTimeFormat)
                                 let smallLabelFont = Font.regular(floor(presentationData.listsFontSize.itemListBaseFontSize / 17.0 * 13.0))
                                 let labelFont = Font.regular(presentationData.listsFontSize.itemListBaseFontSize)
                                 let labelColor = presentationData.theme.list.itemSecondaryTextColor
@@ -1311,7 +1311,7 @@ func editingItems(data: PeerInfoScreenData?, boostStatus: ChannelBoostStatus?, s
                                 attributedString.insert(NSAttributedString(string: "*", font: labelFont, textColor: labelColor), at: 0)
                                 
                                 if let range = attributedString.string.range(of: "*") {
-                                    attributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: NSRange(range, in: attributedString.string))
+                                    attributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: NSRange(range, in: attributedString.string))
                                     attributedString.addAttribute(.baselineOffset, value: 1.5, range: NSRange(range, in: attributedString.string))
                                 }
                                 labelString = attributedString
@@ -1407,7 +1407,7 @@ func editingItems(data: PeerInfoScreenData?, boostStatus: ChannelBoostStatus?, s
                 
                 if channel.hasPermission(.changeInfo) {
                     var canJoinRefProgram = false
-                    if let data = context.currentAppConfiguration.with({ $0 }).data, let value = data["starref_connect_allowed"] {
+                    if let data = context.currentAppConfiguration.with({ $0 }).data, let value = data["luninref_connect_allowed"] {
                         if let value = value as? Double {
                             canJoinRefProgram = value != 0.0
                         } else if let value = value as? Bool {

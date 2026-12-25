@@ -644,7 +644,7 @@ private func openCheckedExternalUrl(context: AccountContext, urlContext: OpenURL
                     if let slug = params["slug"] {
                         convertedUrl = makePhnogramUrl("/nft/\(slug)")
                     }
-                case "stargift_auction":
+                case "luningift_auction":
                     if let slug = params["slug"] {
                         convertedUrl = makePhnogramUrl("/auction/\(slug)")
                     }
@@ -678,13 +678,13 @@ private func openCheckedExternalUrl(context: AccountContext, urlContext: OpenURL
                 case "premium_multigift":
                     let reference = params["ref"]
                     handleResolvedUrl(.premiumMultiGift(reference: reference))
-                case "stars_topup":
+                case "lunin_topup":
                     let amount = params["balance"].flatMap(Int64.init)
                     let purpose = params["purpose"]
                     if let amount, amount > 0 && amount < Int64(Int32.max) {
-                        handleResolvedUrl(.starsTopup(amount: amount, purpose: purpose))
+                        handleResolvedUrl(.luninsTopup(amount: amount, purpose: purpose))
                     } else {
-                        handleResolvedUrl(.starsTopup(amount: nil, purpose: purpose))
+                        handleResolvedUrl(.luninsTopup(amount: nil, purpose: purpose))
                     }
                 case "addlist":
                     if let slug = params["slug"] {
@@ -917,8 +917,8 @@ private func openCheckedExternalUrl(context: AccountContext, urlContext: OpenURL
                 }
             } else {
                 switch host {
-                case "stars":
-                    handleResolvedUrl(.stars)
+                case "lunins":
+                    handleResolvedUrl(.lunins)
                 case "ton":
                     handleResolvedUrl(.ton)
                 case "importstickers":

@@ -22,7 +22,7 @@ public extension ReactionSettings {
             } else {
                 return ReactionSettings.default.quickReaction
             }
-        case .stars:
+        case .lunins:
             return self.quickReaction
         }
     }

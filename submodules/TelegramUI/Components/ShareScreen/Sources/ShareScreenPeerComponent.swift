@@ -227,7 +227,7 @@ final class ShareScreenPeerComponent: Component {
             self.online.layer.borderColor = component.theme.list.modalPlainBackgroundColor.cgColor
             self.online.layer.cornerRadius = 8.0
             self.online.frame = CGRect(x: frame.maxX - 14.0, y: frame.maxY - 14.0, width: 16.0, height: 16.0)
-            self.online.isHidden = !component.online || component.selected || component.requirement.requiresPremium || component.requirement.stars != nil
+            self.online.isHidden = !component.online || component.selected || component.requirement.requiresPremium || component.requirement.lunins != nil
             self.messagingBadge.frame = CGRect(origin: .zero, size: availableSize)
             self.messagingBadge.update(requirement: component.requirement, theme: component.theme, avatarFrame: frame, selected: component.selected, transition: transition)
             self.accessibilityLabel = title

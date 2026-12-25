@@ -6,8 +6,8 @@ import SwiftSignalKit
 public enum PhnoNotice {
     /// Purchases of a test version are not real, so none is started.
     case testVersion
-    /// The country rules allow no Stars for this. Nothing was charged.
-    case starsClosedInCountry
+    /// The country rules allow no Lunin for this. Nothing was charged.
+    case luninsClosedInCountry
     /// This app may not sell it.
     case purchaseUnavailable
     /// A Mini App rated above the person's age.
@@ -26,8 +26,8 @@ public enum PhnoNotice {
     }
     
     static func post(for error: MTRpcError) {
-        if error.errorDescription == "STARS_COUNTRY_CLOSED" {
-            PhnoNotice.starsClosedInCountry.post()
+        if error.errorDescription == "LUNINS_COUNTRY_CLOSED" {
+            PhnoNotice.luninsClosedInCountry.post()
         } else if error.errorDescription == "PAYMENT_UNAVAILABLE_IN_APP" {
             PhnoNotice.purchaseUnavailable.post()
         } else if error.errorDescription == "FRESH_CHANGE_PHONE_FORBIDDEN" || error.errorDescription == "FRESH_RESET_AUTHORISATION_FORBIDDEN" {

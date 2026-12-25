@@ -40,7 +40,7 @@ public enum ChatTheme: PostboxCoding, Codable, Equatable {
     }
     
     case emoticon(String)
-    case gift(StarGift, [PhnogramThemeSettings])
+    case gift(LuninGift, [PhnogramThemeSettings])
     
     public init(decoder: PostboxDecoder) {
         let type = decoder.decodeInt32ForKey(CodingKeys.type.rawValue, orElse: 0)
@@ -48,7 +48,7 @@ public enum ChatTheme: PostboxCoding, Codable, Equatable {
         case 0:
             self = .emoticon(decoder.decodeStringForKey(CodingKeys.emoticon.rawValue, orElse: ""))
         case 1:
-            self = .gift(decoder.decodeObjectForKey(CodingKeys.gift.rawValue, decoder: { StarGift(decoder: $0) }) as! StarGift, decoder.decodeCodable([PhnogramThemeSettings].self, forKey: CodingKeys.themeSettings.rawValue) ?? [])
+            self = .gift(decoder.decodeObjectForKey(CodingKeys.gift.rawValue, decoder: { LuninGift(decoder: $0) }) as! LuninGift, decoder.decodeCodable([PhnogramThemeSettings].self, forKey: CodingKeys.themeSettings.rawValue) ?? [])
         default:
             assertionFailure()
             self = .emoticon("")
@@ -63,7 +63,7 @@ public enum ChatTheme: PostboxCoding, Codable, Equatable {
         case 0:
             self = .emoticon(try container.decode(String.self, forKey: .emoticon))
         case 1:
-            self = .gift(try container.decode(StarGift.self, forKey: .gift), try container.decode([PhnogramThemeSettings].self, forKey: .themeSettings))
+            self = .gift(try container.decode(LuninGift.self, forKey: .gift), try container.decode([PhnogramThemeSettings].self, forKey: .themeSettings))
         default:
             assertionFailure()
             self = .emoticon("")
@@ -172,7 +172,7 @@ extension ChatTheme {
             self = .emoticon(emoticon)
         case let .chatThemeUniqueGift(chatThemeUniqueGiftData):
             let (gift, themeSettings) = (chatThemeUniqueGiftData.gift, chatThemeUniqueGiftData.themeSettings)
-            guard let gift = StarGift(apiStarGift: gift) else {
+            guard let gift = LuninGift(apiLuninGift: gift) else {
                 return nil
             }
             self = .gift(gift, themeSettings.compactMap { PhnogramThemeSettings(apiThemeSettings: $0) })

@@ -405,8 +405,8 @@ struct UpdateInterpreter {
                 self.applyWebBrowserException(updateWebBrowserExceptionData)
             case let .updatePeerWallpaper(updatePeerWallpaperData):
                 self.applyPeerWallpaper(updatePeerWallpaperData)
-            case let .updateStarsBalance(updateStarsBalanceData):
-                self.applyStarsBalance(updateStarsBalanceData)
+            case let .updateLuninsBalance(updateLuninsBalanceData):
+                self.applyLuninsBalance(updateLuninsBalanceData)
             case .updateSentWalletTransaction, .updateWalletGaslessInfo:
                 self.applyWalletTransferUpdate(update)
             case let .updateWalletTonConnectSession(data):
@@ -419,16 +419,16 @@ struct UpdateInterpreter {
             case let .updateAgentSettings(updateAgentSettingsData):
                 self.applyAgentSettings(updateAgentSettingsData)
 #endif
-            case let .updateStarsRevenueStatus(updateStarsRevenueStatusData):
-                self.applyStarsRevenueStatus(updateStarsRevenueStatusData)
+            case let .updateLuninsRevenueStatus(updateLuninsRevenueStatusData):
+                self.applyLuninsRevenueStatus(updateLuninsRevenueStatusData)
             case let .updatePaidReactionPrivacy(updatePaidReactionPrivacyData):
                 self.applyPaidReactionPrivacy(updatePaidReactionPrivacyData)
             case let .updateMonoForumNoPaidException(updateMonoForumNoPaidExceptionData):
                 self.applyMonoForumNoPaidException(updateMonoForumNoPaidExceptionData)
-            case let .updateStarGiftAuctionState(updateStarGiftAuctionStateData):
-                self.applyStarGiftAuctionState(updateStarGiftAuctionStateData)
-            case let .updateStarGiftAuctionUserState(updateStarGiftAuctionUserStateData):
-                self.applyStarGiftAuctionUserState(updateStarGiftAuctionUserStateData)
+            case let .updateLuninGiftAuctionState(updateLuninGiftAuctionStateData):
+                self.applyLuninGiftAuctionState(updateLuninGiftAuctionStateData)
+            case let .updateLuninGiftAuctionUserState(updateLuninGiftAuctionUserStateData):
+                self.applyLuninGiftAuctionUserState(updateLuninGiftAuctionUserStateData)
             case let .updateEmojiGameInfo(updateEmojiGameInfoData):
                 self.applyEmojiGameInfo(updateEmojiGameInfoData)
 #if PHNOGRAM_NEWS_FEED_API

@@ -556,7 +556,7 @@ extension PeerInfoScreenNode {
                     }
                     
                     if strongSelf.peerId.namespace == Namespaces.Peer.CloudUser && !strongSelf.peerId.isPhnoAnonymousAlias && user.botInfo == nil && !user.flags.contains(.isSupport) {
-                        if let cachedUserData = strongSelf.data?.cachedData as? CachedUserData, let _ = cachedUserData.sendPaidMessageStars {
+                        if let cachedUserData = strongSelf.data?.cachedData as? CachedUserData, let _ = cachedUserData.sendPaidMessageLunins {
                             
                         } else {
                             items.append(.action(ContextMenuActionItem(text: presentationData.strings.UserInfo_StartSecretChat, icon: { theme in
@@ -637,7 +637,7 @@ extension PeerInfoScreenNode {
                         })))
                     }
                     
-                    if PhnoStorePolicy.current.starsSpend, strongSelf.peerId.namespace == Namespaces.Peer.CloudUser, !user.isDeleted && user.botInfo == nil && !user.flags.contains(.isSupport) {
+                    if PhnoStorePolicy.current.luninsSpend, strongSelf.peerId.namespace == Namespaces.Peer.CloudUser, !user.isDeleted && user.botInfo == nil && !user.flags.contains(.isSupport) {
                         if let cachedData = data.cachedData as? CachedUserData, cachedData.disallowedGifts == .All {
                         } else {
                             items.append(.action(ContextMenuActionItem(text: presentationData.strings.Profile_SendGift, icon: { theme in
@@ -699,7 +699,7 @@ extension PeerInfoScreenNode {
                     
                     /*if let cachedData = data.cachedData as? CachedUserData {
                         var hasPaidFee = false
-                        if let paidMessageStars = cachedData.peerStatusSettings?.paidMessageStars, paidMessageStars != .zero {
+                        if let paidMessageLunins = cachedData.peerStatusSettings?.paidMessageLunins, paidMessageLunins != .zero {
                             hasPaidFee = true
                         }
                         if !hasPaidFee {
@@ -924,7 +924,7 @@ extension PeerInfoScreenNode {
                     }
                 } else if case let .channel(channel) = peer {
                     if let cachedData = strongSelf.data?.cachedData as? CachedChannelData {
-                        if PhnoStorePolicy.current.starsSpend, case .broadcast = channel.info, cachedData.flags.contains(.starGiftsAvailable) {
+                        if PhnoStorePolicy.current.luninsSpend, case .broadcast = channel.info, cachedData.flags.contains(.luninGiftsAvailable) {
                             items.append(.action(ContextMenuActionItem(text: presentationData.strings.Profile_SendGift, badge: nil, icon: { theme in
                                 generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Gift"), color: theme.contextMenu.primaryColor)
                             }, action: { [weak self] _, f in

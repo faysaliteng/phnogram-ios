@@ -838,7 +838,7 @@ private final class WalletScreenComponent: Component {
         private let waltBalanceBotAppDisposable = MetaDisposable()
         private var isOpeningWaltBalance = false
         private var isWaitingForWaltBalanceUrl = false
-        private var earningsContext: StarsRevenueStatsContext?
+        private var earningsContext: LuninsRevenueStatsContext?
         private var availableEarnings: CurrencyAmount?
         private var twoStepAuthData: Promise<TwoStepAuthData?>?
         private var twoStepAuthDataDisposable: Disposable?
@@ -1266,7 +1266,7 @@ private final class WalletScreenComponent: Component {
                   let controller = self.environment?.controller() else {
                 return
             }
-            controller.push(component.context.sharedContext.makeStarsTransactionsScreen(context: component.context, starsContext: tonContext))
+            controller.push(component.context.sharedContext.makeLuninsTransactionsScreen(context: component.context, luninsContext: tonContext))
         }
 
         private func updateAdditionalBalancesSection(
@@ -3119,7 +3119,7 @@ private final class WalletScreenComponent: Component {
                         size: hitSize
                     )
                 )
-                self.navigationBalanceButton.accessibilityLabel = environment.strings.Stars_Intro_Balance
+                self.navigationBalanceButton.accessibilityLabel = environment.strings.Lunins_Intro_Balance
             }
 
             let topEdgeEffectHeight = environment.navigationHeight
@@ -3269,7 +3269,7 @@ private final class WalletScreenComponent: Component {
                 self.availableEarnings = nil
                 self.loadExistingWaltBalance()
                 
-                let earningsContext = subscribedContext.engine.payments.peerStarsRevenueContext(peerId: subscribedContext.account.peerId, ton: true)
+                let earningsContext = subscribedContext.engine.payments.peerLuninsRevenueContext(peerId: subscribedContext.account.peerId, ton: true)
                 self.earningsContext = earningsContext
                 self.earningsDisposable.set((earningsContext.state
                 |> deliverOnMainQueue).start(next: { [weak self] revenueState in

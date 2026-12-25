@@ -517,7 +517,7 @@ public final class ChatSendGroupMediaMessageContextPreview: UIView, ChatSendMess
         }, updateChatLocationThread: { _, _ in
         }, requestToggleTodoMessageItem: { _, _, _ in
         }, displayTodoToggleUnavailable: { _ in
-        }, openStarsPurchase: { _ in
+        }, openLuninsPurchase: { _ in
         }, openRankInfo: { _, _, _ in
         }, openSetPeerAvatar: {
         }, displayPollRestrictedToast: { _ in
@@ -533,7 +533,7 @@ public final class ChatSendGroupMediaMessageContextPreview: UIView, ChatSendMess
             availableMessageEffects: nil,
             savedMessageTags: nil,
             defaultReaction: nil,
-            areStarReactionsEnabled: false,
+            areLuninReactionsEnabled: false,
             isPremium: false,
             accountPeer: nil
         )

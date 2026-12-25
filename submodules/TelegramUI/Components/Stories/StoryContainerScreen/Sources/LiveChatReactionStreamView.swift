@@ -151,7 +151,7 @@ private func makePeerBadgeImage(engine: PhnogramEngine, peer: EnginePeer, count:
             image.draw(in: avatarRect)
         }
         
-        if let image = generateTintedImage(image: UIImage(bundleImageName: "Premium/Stars/ButtonStar"), color: .white) {
+        if let image = generateTintedImage(image: UIImage(bundleImageName: "Premium/Lunins/ButtonLunin"), color: .white) {
             let iconFrame = CGRect(origin: CGPoint(x: avatarInset + avatarSize + avatarIconSpacing, y: floorToScreenPixels((size.height - iconSize) * 0.5) + 1.0), size: CGSize(width: iconSize, height: iconSize))
             image.draw(in: iconFrame)
         }

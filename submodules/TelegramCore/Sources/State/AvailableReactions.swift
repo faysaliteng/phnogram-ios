@@ -5,7 +5,7 @@ import SwiftSignalKit
 import FlatBuffers
 import FlatSerialization
 
-private func generateStarsReactionFile(kind: Int, isAnimatedSticker: Bool) -> PhnogramMediaFile {
+private func generateLuninsReactionFile(kind: Int, isAnimatedSticker: Bool) -> PhnogramMediaFile {
     let baseId: Int64 = 52343278047832950 + 10
     let fileId = baseId + Int64(kind)
     
@@ -29,19 +29,19 @@ private func generateStarsReactionFile(kind: Int, isAnimatedSticker: Bool) -> Ph
     )
 }
 
-private let sharedStarsReaction: AvailableReactions.Reaction = {
+private let sharedLuninsReaction: AvailableReactions.Reaction = {
     return AvailableReactions.Reaction(
         isEnabled: false,
         isPremium: false,
-        value: .stars,
-        title: "Star",
-        staticIcon: generateStarsReactionFile(kind: 0, isAnimatedSticker: true),
-        appearAnimation: generateStarsReactionFile(kind: 1, isAnimatedSticker: true),
-        selectAnimation: generateStarsReactionFile(kind: 2, isAnimatedSticker: true),
-        activateAnimation: generateStarsReactionFile(kind: 3, isAnimatedSticker: true),
-        effectAnimation: generateStarsReactionFile(kind: 4, isAnimatedSticker: true),
-        aroundAnimation: generateStarsReactionFile(kind: 5, isAnimatedSticker: true),
-        centerAnimation: generateStarsReactionFile(kind: 6, isAnimatedSticker: true)
+        value: .lunins,
+        title: "Lunin",
+        staticIcon: generateLuninsReactionFile(kind: 0, isAnimatedSticker: true),
+        appearAnimation: generateLuninsReactionFile(kind: 1, isAnimatedSticker: true),
+        selectAnimation: generateLuninsReactionFile(kind: 2, isAnimatedSticker: true),
+        activateAnimation: generateLuninsReactionFile(kind: 3, isAnimatedSticker: true),
+        effectAnimation: generateLuninsReactionFile(kind: 4, isAnimatedSticker: true),
+        aroundAnimation: generateLuninsReactionFile(kind: 5, isAnimatedSticker: true),
+        centerAnimation: generateLuninsReactionFile(kind: 6, isAnimatedSticker: true)
     )
 }()
 
@@ -66,7 +66,7 @@ public final class AvailableReactions: Equatable, Codable {
             case aroundAnimationData
             case centerAnimation
             case centerAnimationData
-            case isStars
+            case isLunins
         }
         
         public let isEnabled: Bool
@@ -150,9 +150,9 @@ public final class AvailableReactions: Equatable, Codable {
             self.isEnabled = try container.decode(Bool.self, forKey: .isEnabled)
             self.isPremium = try container.decodeIfPresent(Bool.self, forKey: .isPremium) ?? false
             
-            let isStars = try container.decodeIfPresent(Bool.self, forKey: .isStars) ?? false
-            if isStars {
-                self.value = .stars
+            let isLunins = try container.decodeIfPresent(Bool.self, forKey: .isLunins) ?? false
+            if isLunins {
+                self.value = .lunins
             } else {
                 self.value = .builtin(try container.decode(String.self, forKey: .value))
             }
@@ -228,8 +228,8 @@ public final class AvailableReactions: Equatable, Codable {
                 try container.encode(value, forKey: .value)
             case .custom:
                 break
-            case .stars:
-                try container.encode(true, forKey: .isStars)
+            case .lunins:
+                try container.encode(true, forKey: .isLunins)
             }
             try container.encode(self.title, forKey: .title)
             
@@ -277,8 +277,8 @@ public final class AvailableReactions: Equatable, Codable {
         self.hash = hash
         
         var reactions = reactions
-        reactions.removeAll(where: { if case .stars = $0.value { return true } else { return false } })
-        reactions.append(sharedStarsReaction)
+        reactions.removeAll(where: { if case .lunins = $0.value { return true } else { return false } })
+        reactions.append(sharedLuninsReaction)
         self.reactions = reactions
     }
     
@@ -298,8 +298,8 @@ public final class AvailableReactions: Equatable, Codable {
         self.hash = try container.decodeIfPresent(Int32.self, forKey: .newHash) ?? 0
         
         var reactions = try container.decode([Reaction].self, forKey: .reactions)
-        reactions.removeAll(where: { if case .stars = $0.value { return true } else { return false } })
-        reactions.append(sharedStarsReaction)
+        reactions.removeAll(where: { if case .lunins = $0.value { return true } else { return false } })
+        reactions.append(sharedLuninsReaction)
         self.reactions = reactions
     }
     
@@ -380,7 +380,7 @@ func _internal_setCachedAvailableReactions(transaction: Transaction, availableRe
 }
 
 func managedSynchronizeAvailableReactions(postbox: Postbox, network: Network) -> Signal<Never, NoError> {
-    let starsReaction = sharedStarsReaction
+    let luninsReaction = sharedLuninsReaction
     let mapping: [String: KeyPath<AvailableReactions.Reaction, PhnogramMediaFile.Accessor>] = [
         "star_reaction_activate.tgs": \.activateAnimation,
         "star_reaction_appear.tgs": \.appearAnimation,
@@ -394,12 +394,12 @@ func managedSynchronizeAvailableReactions(postbox: Postbox, network: Network) ->
     ]
     for (key, path) in mapping {
         if let filePath = Bundle.main.path(forResource: key, ofType: nil), let data = try? Data(contentsOf: URL(fileURLWithPath: filePath)) {
-            postbox.mediaBox.storeResourceData(starsReaction[keyPath: path]._parse().resource.id, data: data)
+            postbox.mediaBox.storeResourceData(luninsReaction[keyPath: path]._parse().resource.id, data: data)
         }
     }
     for (key, path) in optionalMapping {
         if let filePath = Bundle.main.path(forResource: key, ofType: nil), let data = try? Data(contentsOf: URL(fileURLWithPath: filePath)) {
-            if let file = starsReaction[keyPath: path] {
+            if let file = luninsReaction[keyPath: path] {
                 postbox.mediaBox.storeResourceData(file._parse().resource.id, data: data)
             }
         }

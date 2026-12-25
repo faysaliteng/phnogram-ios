@@ -20,9 +20,9 @@ import AlertTableComponent
 
 public func giftTransferAlertController(
     context: AccountContext,
-    gift: StarGift.UniqueGift,
+    gift: LuninGift.UniqueGift,
     peer: EnginePeer,
-    transferStars: Int64,
+    transferLunins: Int64,
     navigationController: NavigationController?,
     commit: @escaping () -> Void
 ) -> AlertScreen {
@@ -32,9 +32,9 @@ public func giftTransferAlertController(
     let title = strings.Gift_Transfer_Confirmation_Title
     let text: String
     let buttonText: String
-    if transferStars > 0 {
-        text = strings.Gift_Transfer_Confirmation_Text("\(gift.title) #\(formatCollectibleNumber(gift.number, dateTimeFormat: presentationData.dateTimeFormat))", peer.displayTitle(strings: strings, displayOrder: presentationData.nameDisplayOrder), strings.Gift_Transfer_Confirmation_Text_Stars(Int32(clamping: transferStars))).string
-        buttonText = "\(strings.Gift_Transfer_Confirmation_Transfer)  $  \(transferStars)"
+    if transferLunins > 0 {
+        text = strings.Gift_Transfer_Confirmation_Text("\(gift.title) #\(formatCollectibleNumber(gift.number, dateTimeFormat: presentationData.dateTimeFormat))", peer.displayTitle(strings: strings, displayOrder: presentationData.nameDisplayOrder), strings.Gift_Transfer_Confirmation_Text_Lunins(Int32(clamping: transferLunins))).string
+        buttonText = "\(strings.Gift_Transfer_Confirmation_Transfer)  $  \(transferLunins)"
     } else {
         text = strings.Gift_Transfer_Confirmation_TextFree("\(gift.title) #\(formatCollectibleNumber(gift.number, dateTimeFormat: presentationData.dateTimeFormat))", peer.displayTitle(strings: strings, displayOrder: presentationData.nameDisplayOrder)).string
         buttonText = strings.Gift_Transfer_Confirmation_TransferFree
@@ -49,11 +49,11 @@ public func giftTransferAlertController(
     var showAttributeInfoImpl: ((Any, String) -> Void)?
     
     var tableItems: [TableComponent.Item] = []
-    let order: [StarGift.UniqueGift.Attribute.AttributeType] = [
+    let order: [LuninGift.UniqueGift.Attribute.AttributeType] = [
         .model, .pattern, .backdrop, .originalInfo
     ]
     
-    var attributeMap: [StarGift.UniqueGift.Attribute.AttributeType: StarGift.UniqueGift.Attribute] = [:]
+    var attributeMap: [LuninGift.UniqueGift.Attribute.AttributeType: LuninGift.UniqueGift.Attribute] = [:]
     for attribute in gift.attributes {
         attributeMap[attribute.attributeType] = attribute
     }
@@ -63,7 +63,7 @@ public func giftTransferAlertController(
             let id: String?
             let title: String?
             let value: NSAttributedString
-            let rarity: StarGift.UniqueGift.Attribute.Rarity?
+            let rarity: LuninGift.UniqueGift.Attribute.Rarity?
             let tag: AnyObject?
             
             switch attribute {
@@ -187,7 +187,7 @@ public func giftTransferAlertController(
         ],
         navigationController: navigationController,
         chatPeerId: context.account.peerId,
-        showBalance: transferStars > 0
+        showBalance: transferLunins > 0
     )
         
     var dismissAllTooltipsImpl: (() -> Void)?

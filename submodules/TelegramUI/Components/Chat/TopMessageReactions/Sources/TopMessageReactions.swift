@@ -9,7 +9,7 @@ public enum AllowedReactions {
     case all
 }
 
-public func peerMessageAllowedReactions(context: AccountContext, message: EngineRawMessage, ignoreDefault: Bool = false) -> Signal<(allowedReactions: AllowedReactions?, areStarsEnabled: Bool), NoError> {
+public func peerMessageAllowedReactions(context: AccountContext, message: EngineRawMessage, ignoreDefault: Bool = false) -> Signal<(allowedReactions: AllowedReactions?, areLuninsEnabled: Bool), NoError> {
     if message.id.peerId == context.account.peerId {
         return .single((.all, false))
     }
@@ -25,7 +25,7 @@ public func peerMessageAllowedReactions(context: AccountContext, message: Engine
         ),
         context.engine.stickers.availableReactions() |> take(1)
     )
-    |> map { data, availableReactions -> (allowedReactions: AllowedReactions?, areStarsEnabled: Bool) in
+    |> map { data, availableReactions -> (allowedReactions: AllowedReactions?, areLuninsEnabled: Bool) in
         let (peer, reactionSettings) = data
         
         let maxReactionCount: Int
@@ -35,44 +35,44 @@ public func peerMessageAllowedReactions(context: AccountContext, message: Engine
             maxReactionCount = 11
         }
         
-        var areStarsEnabled: Bool = false
-        if let value = reactionSettings.knownValue?.starsAllowed {
-            areStarsEnabled = value
+        var areLuninsEnabled: Bool = false
+        if let value = reactionSettings.knownValue?.luninsAllowed {
+            areLuninsEnabled = value
         }
         
         if let peer, !canSendReactionsToPeer(peer, ignoreDefault: ignoreDefault) {
-            return (nil, areStarsEnabled)
+            return (nil, areLuninsEnabled)
         }
 
         if let effectiveReactions = message.effectiveReactions(isTags: message.areReactionsTags(accountPeerId: context.account.peerId)), effectiveReactions.count >= maxReactionCount {
-            return (.set(Set(effectiveReactions.map(\.value))), areStarsEnabled)
+            return (.set(Set(effectiveReactions.map(\.value))), areLuninsEnabled)
         }
         
         switch reactionSettings {
         case .unknown:
             if case let .channel(channel) = peer, case .broadcast = channel.info {
                 if let availableReactions = availableReactions {
-                    return (.set(Set(availableReactions.reactions.map(\.value))), areStarsEnabled)
+                    return (.set(Set(availableReactions.reactions.map(\.value))), areLuninsEnabled)
                 } else {
-                    return (.set(Set()), areStarsEnabled)
+                    return (.set(Set()), areLuninsEnabled)
                 }
             }
-            return (.all, areStarsEnabled)
+            return (.all, areLuninsEnabled)
         case let .known(value):
             switch value.allowedReactions {
             case .all:
                 if case let .channel(channel) = peer, case .broadcast = channel.info {
                     if let availableReactions = availableReactions {
-                        return (.set(Set(availableReactions.reactions.map(\.value))), areStarsEnabled)
+                        return (.set(Set(availableReactions.reactions.map(\.value))), areLuninsEnabled)
                     } else {
-                        return (.set(Set()), areStarsEnabled)
+                        return (.set(Set()), areLuninsEnabled)
                     }
                 }
-                return (.all, areStarsEnabled)
+                return (.all, areLuninsEnabled)
             case let .limited(reactions):
-                return (.set(Set(reactions)), areStarsEnabled)
+                return (.set(Set(reactions)), areLuninsEnabled)
             case .empty:
-                return (.set(Set()), areStarsEnabled)
+                return (.set(Set()), areLuninsEnabled)
             }
         }
     }
@@ -163,7 +163,7 @@ public func tagMessageReactions(context: AccountContext, subPeerId: EnginePeer.I
                     largeApplicationAnimation: nil,
                     isCustom: true
                 ))
-            case .stars:
+            case .lunins:
                 continue
             }
         }
@@ -217,8 +217,8 @@ public func tagMessageReactions(context: AccountContext, subPeerId: EnginePeer.I
                         largeApplicationAnimation: nil,
                         isCustom: true
                     ))
-                case .stars:
-                    if let reaction = availableReactions?.reactions.first(where: { $0.value == .stars }) {
+                case .lunins:
+                    if let reaction = availableReactions?.reactions.first(where: { $0.value == .lunins }) {
                         guard let centerAnimation = reaction.centerAnimation else {
                             continue
                         }
@@ -278,8 +278,8 @@ public func topMessageReactions(context: AccountContext, message: EngineRawMessa
         }
     }
     
-    let allowedReactionsWithFiles: Signal<(reactions: AllowedReactions, files: [Int64: PhnogramMediaFile], areStarsEnabled: Bool)?, NoError> = peerMessageAllowedReactions(context: context, message: message, ignoreDefault: ignoreDefault)
-    |> mapToSignal { allowedReactions, areStarsEnabled -> Signal<(reactions: AllowedReactions, files: [Int64: PhnogramMediaFile], areStarsEnabled: Bool)?, NoError> in
+    let allowedReactionsWithFiles: Signal<(reactions: AllowedReactions, files: [Int64: PhnogramMediaFile], areLuninsEnabled: Bool)?, NoError> = peerMessageAllowedReactions(context: context, message: message, ignoreDefault: ignoreDefault)
+    |> mapToSignal { allowedReactions, areLuninsEnabled -> Signal<(reactions: AllowedReactions, files: [Int64: PhnogramMediaFile], areLuninsEnabled: Bool)?, NoError> in
         guard let allowedReactions = allowedReactions else {
             return .single(nil)
         }
@@ -291,15 +291,15 @@ public func topMessageReactions(context: AccountContext, message: EngineRawMessa
                     return nil
                 case let .custom(fileId):
                     return fileId
-                case .stars:
+                case .lunins:
                     return nil
                 }
             })
-            |> map { files -> (reactions: AllowedReactions, files: [Int64: PhnogramMediaFile], areStarsEnabled: Bool) in
-                return (.set(reactions), files, areStarsEnabled)
+            |> map { files -> (reactions: AllowedReactions, files: [Int64: PhnogramMediaFile], areLuninsEnabled: Bool) in
+                return (.set(reactions), files, areLuninsEnabled)
             }
         } else {
-            return .single((allowedReactions, [:], areStarsEnabled))
+            return .single((allowedReactions, [:], areLuninsEnabled))
         }
     }
 
@@ -380,7 +380,7 @@ public func topMessageReactions(context: AccountContext, message: EngineRawMessa
                     largeApplicationAnimation: nil,
                     isCustom: true
                 ))
-            case .stars:
+            case .lunins:
                 break
             }
         }
@@ -446,15 +446,15 @@ public func topMessageReactions(context: AccountContext, message: EngineRawMessa
                             isCustom: true
                         ))
                     }
-                case .stars:
+                case .lunins:
                     break
                 }
             }
         }
         
-        if allowedReactionsAndFiles.areStarsEnabled {
-            result.removeAll(where: { $0.reaction.rawValue == .stars })
-            if let reaction = availableReactions.reactions.first(where: { $0.value == .stars }) {
+        if allowedReactionsAndFiles.areLuninsEnabled {
+            result.removeAll(where: { $0.reaction.rawValue == .lunins })
+            if let reaction = availableReactions.reactions.first(where: { $0.value == .lunins }) {
                 if let centerAnimation = reaction.centerAnimation, let aroundAnimation = reaction.aroundAnimation {
                     existingIds.insert(reaction.value)
                     

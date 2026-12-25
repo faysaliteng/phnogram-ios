@@ -728,7 +728,7 @@ public final class WalletTransactionItemComponent: Component {
             var amountPrefix: String = ""
             var amountColor: UIColor
             var amountIconColor: UIColor?
-            var avatarPeer: StarsAvatarComponent.Peer?
+            var avatarPeer: LuninsAvatarComponent.Peer?
             if isKeyChange {
                 subtitleText = component.strings.Wallet_Transaction_KeyUpdate
                 amountValue = -(abs(transaction.amount) + transaction.fee)
@@ -851,7 +851,7 @@ public final class WalletTransactionItemComponent: Component {
                 self.avatar.parentState = state
                 let _ = self.avatar.update(
                     transition: transition,
-                    component: AnyComponent(StarsAvatarComponent(
+                    component: AnyComponent(LuninsAvatarComponent(
                         context: component.context,
                         theme: component.theme,
                         peer: avatarPeer,

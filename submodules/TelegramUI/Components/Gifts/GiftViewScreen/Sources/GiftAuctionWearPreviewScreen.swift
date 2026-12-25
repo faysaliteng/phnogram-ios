@@ -32,14 +32,14 @@ private final class GiftAuctionWearPreviewSheetContent: CombinedComponent {
     
     let context: AccountContext
     let auctionContext: GiftAuctionContext
-    let attributes: [StarGift.UniqueGift.Attribute]
+    let attributes: [LuninGift.UniqueGift.Attribute]
     let animateOut: ActionSlot<Action<()>>
     let getController: () -> ViewController?
     
     init(
         context: AccountContext,
         auctionContext: GiftAuctionContext,
-        attributes: [StarGift.UniqueGift.Attribute],
+        attributes: [LuninGift.UniqueGift.Attribute],
         animateOut: ActionSlot<Action<()>>,
         getController: @escaping () -> ViewController?
     ) {
@@ -74,14 +74,14 @@ private final class GiftAuctionWearPreviewSheetContent: CombinedComponent {
         private(set) var previewBackdropIndex: Int = 0
         private(set) var previewSymbolIndex: Int = 0
         
-        private(set) var previewModels: [StarGift.UniqueGift.Attribute] = []
-        private(set) var previewBackdrops: [StarGift.UniqueGift.Attribute] = []
-        private(set) var previewSymbols: [StarGift.UniqueGift.Attribute] = []
+        private(set) var previewModels: [LuninGift.UniqueGift.Attribute] = []
+        private(set) var previewBackdrops: [LuninGift.UniqueGift.Attribute] = []
+        private(set) var previewSymbols: [LuninGift.UniqueGift.Attribute] = []
         
         init(
             context: AccountContext,
             auctionContext: GiftAuctionContext,
-            attributes: [StarGift.UniqueGift.Attribute]
+            attributes: [LuninGift.UniqueGift.Attribute]
         ) {
             self.context = context
             
@@ -234,7 +234,7 @@ private final class GiftAuctionWearPreviewSheetContent: CombinedComponent {
             let animationOffset: CGPoint? = CGPoint(x: peerName.size.width / 2.0 + 20.0 - 12.0, y: 79.0)
             let animationScale: CGFloat = 0.19
 
-            var attributes: [StarGift.UniqueGift.Attribute] = []
+            var attributes: [LuninGift.UniqueGift.Attribute] = []
             if !state.previewModels.isEmpty {
                 attributes.append(state.previewModels[state.previewModelIndex])
                 if !state.previewBackdrops.isEmpty {
@@ -251,7 +251,7 @@ private final class GiftAuctionWearPreviewSheetContent: CombinedComponent {
                     subject: .preview(attributes),
                     animationOffset: animationOffset,
                     animationScale: animationScale,
-                    displayAnimationStars: true,
+                    displayAnimationLunins: true,
                     animateScaleOnTransition: false,
                     externalState: giftCompositionExternalState,
                     requestUpdate: { [weak state] transition in
@@ -362,7 +362,7 @@ private final class GiftAuctionWearPreviewSheetContent: CombinedComponent {
                         context: component.context,
                         theme: theme,
                         strings: strings,
-                        subject: .starGift(gift: gift, price: ""),
+                        subject: .luninGift(gift: gift, price: ""),
                         ribbon: GiftItemComponent.Ribbon(text: strings.Gift_WearPreview_Limited, color: .blue),
                         mode: .thumbnail
                     ),
@@ -628,12 +628,12 @@ final class GiftAuctionWearPreviewSheetComponent: CombinedComponent {
     
     let context: AccountContext
     let auctionContext: GiftAuctionContext
-    let attributes: [StarGift.UniqueGift.Attribute]
+    let attributes: [LuninGift.UniqueGift.Attribute]
     
     init(
         context: AccountContext,
         auctionContext: GiftAuctionContext,
-        attributes: [StarGift.UniqueGift.Attribute]
+        attributes: [LuninGift.UniqueGift.Attribute]
     ) {
         self.context = context
         self.auctionContext = auctionContext
@@ -754,7 +754,7 @@ public class GiftAuctionWearPreviewScreen: ViewControllerComponentContainer {
     public init(
         context: AccountContext,
         auctionContext: GiftAuctionContext,
-        attributes: [StarGift.UniqueGift.Attribute],
+        attributes: [LuninGift.UniqueGift.Attribute],
         completion: @escaping () -> Void
     ) {
         self.context = context

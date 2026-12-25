@@ -424,7 +424,7 @@ extension ChatControllerImpl {
             presentationInterfaceState = presentationInterfaceState.updatedMyCopyProtectionEnabled(contentData.state.myCopyProtectionEnabled)
             presentationInterfaceState = presentationInterfaceState.updatedHasSearchTags(contentData.state.hasSearchTags)
             presentationInterfaceState = presentationInterfaceState.updatedIsPremiumRequiredForMessaging(contentData.state.isPremiumRequiredForMessaging)
-            presentationInterfaceState = presentationInterfaceState.updatedSendPaidMessageStars(contentData.state.sendPaidMessageStars)
+            presentationInterfaceState = presentationInterfaceState.updatedSendPaidMessageLunins(contentData.state.sendPaidMessageLunins)
             presentationInterfaceState = presentationInterfaceState.updatedGramAddress(contentData.state.gramAddress)
             presentationInterfaceState = presentationInterfaceState.updatedAlwaysShowGiftButton(contentData.state.alwaysShowGiftButton)
             presentationInterfaceState = presentationInterfaceState.updatedDisallowedGifts(contentData.state.disallowedGifts)
@@ -435,7 +435,7 @@ extension ChatControllerImpl {
             presentationInterfaceState = presentationInterfaceState.updatedBusinessIntro(contentData.state.businessIntro)
             presentationInterfaceState = presentationInterfaceState.updatedAdMessage(contentData.state.adMessage)
             presentationInterfaceState = presentationInterfaceState.updatedPeerVerification(contentData.state.peerVerification)
-            presentationInterfaceState = presentationInterfaceState.updatedStarGiftsAvailable(contentData.state.starGiftsAvailable)
+            presentationInterfaceState = presentationInterfaceState.updatedLuninGiftsAvailable(contentData.state.luninGiftsAvailable)
             presentationInterfaceState = presentationInterfaceState.updatedSavedMessagesTopicPeer(contentData.state.savedMessagesTopicPeer)
             presentationInterfaceState = presentationInterfaceState.updatedKeyboardButtonsMessage(contentData.state.keyboardButtonsMessage)
             presentationInterfaceState = presentationInterfaceState.updatedPinnedMessageId(contentData.state.pinnedMessageId)
@@ -1903,9 +1903,9 @@ extension ChatControllerImpl {
                         let titleString: String
                         let textString: String
                         switch attribute.currency {
-                        case .stars:
-                            titleString = self.presentationData.strings.Chat_DeletePaidMessageStars_Title
-                            textString = self.presentationData.strings.Chat_DeletePaidMessageStars_Text
+                        case .lunins:
+                            titleString = self.presentationData.strings.Chat_DeletePaidMessageLunins_Title
+                            textString = self.presentationData.strings.Chat_DeletePaidMessageLunins_Text
                         case .ton:
                             titleString = self.presentationData.strings.Chat_DeletePaidMessageTon_Title
                             textString = self.presentationData.strings.Chat_DeletePaidMessageTon_Text
@@ -4510,17 +4510,17 @@ extension ChatControllerImpl {
             }
             let controller = self.context.sharedContext.makePremiumIntroController(context: self.context, source: .messageTags, forceDark: false, dismissed: nil)
             self.push(controller)
-        }, openStarsPurchase: { [weak self] requiredStars in
-            guard let self, let starsContext = self.context.starsContext else {
+        }, openLuninsPurchase: { [weak self] requiredLunins in
+            guard let self, let luninsContext = self.context.luninsContext else {
                 return
             }
-            let _ = (self.context.engine.payments.starsTopUpOptions()
+            let _ = (self.context.engine.payments.luninsTopUpOptions()
             |> take(1)
             |> deliverOnMainQueue).startStandalone(next: { [weak self] options in
                 guard let self else {
                     return
                 }
-                let controller = self.context.sharedContext.makeStarsPurchaseScreen(context: self.context, starsContext: starsContext, options: options, purpose: .generic, targetPeerId: nil, customTheme: nil, completion: { _ in
+                let controller = self.context.sharedContext.makeLuninsPurchaseScreen(context: self.context, luninsContext: luninsContext, options: options, purpose: .generic, targetPeerId: nil, customTheme: nil, completion: { _ in
                 })
                 self.push(controller)
             })

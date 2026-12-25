@@ -22,7 +22,7 @@ private let tagImage: UIImage? = {
     return generateTintedImage(image: UIImage(bundleImageName: "Chat/Message/ReactionTagBackground"), color: .white)?.stretchableImage(withLeftCapWidth: 8, topCapHeight: 15)
 }()
 
-private final class StarsButtonEffectLayer: SimpleLayer {
+private final class LuninsButtonEffectLayer: SimpleLayer {
     let emitterLayer = CAEmitterLayer()
     
     override init() {
@@ -44,7 +44,7 @@ private final class StarsButtonEffectLayer: SimpleLayer {
         
         let emitter = CAEmitterCell()
         emitter.name = "emitter"
-        emitter.contents = UIImage(bundleImageName: "Premium/Stars/Particle")?.cgImage
+        emitter.contents = UIImage(bundleImageName: "Premium/Lunins/Particle")?.cgImage
         emitter.birthRate = 25.0
         emitter.lifetime = 2.0
         emitter.velocity = 12.0
@@ -178,7 +178,7 @@ public final class ReactionIconView: PortalSourceView {
                 iconSize = CGSize(width: floor(size.width * 1.25), height: floor(size.height * 1.25))
                 animationLayer.masksToBounds = true
                 animationLayer.cornerRadius = floor(size.width * 0.2)
-            case .stars:
+            case .lunins:
                 iconSize = CGSize(width: floor(size.width * 1.25), height: floor(size.height * 1.25))
                 animationLayer.masksToBounds = false
                 animationLayer.cornerRadius = 0.0
@@ -237,7 +237,7 @@ public final class ReactionIconView: PortalSourceView {
             iconSize = CGSize(width: floor(size.width * 2.0), height: floor(size.height * 2.0))
         case .custom:
             iconSize = CGSize(width: floor(size.width * 1.25), height: floor(size.height * 1.25))
-        case .stars:
+        case .lunins:
             iconSize = CGSize(width: floor(size.width * 1.25), height: floor(size.height * 1.25))
         }
         
@@ -267,7 +267,7 @@ public final class ReactionIconView: PortalSourceView {
         case .custom:
             animationLayer.masksToBounds = true
             animationLayer.cornerRadius = floor(size.width * 0.3)
-        case .stars:
+        case .lunins:
             animationLayer.masksToBounds = false
             animationLayer.cornerRadius = 0.0
         }
@@ -929,12 +929,12 @@ public final class ReactionButtonAsyncNode: ContextControllerSourceView {
             
             let backgroundColors: ReactionButtonAsyncNode.ContainerButtonNode.Colors
             
-            if case .stars = spec.component.reaction.value {
+            if case .lunins = spec.component.reaction.value {
                 backgroundColors = ReactionButtonAsyncNode.ContainerButtonNode.Colors(
-                    background: spec.component.chosenOrder != nil ? spec.component.colors.selectedStarsBackground : spec.component.colors.deselectedStarsBackground,
-                    foreground: spec.component.chosenOrder != nil ? spec.component.colors.selectedStarsForeground : spec.component.colors.deselectedStarsForeground,
-                    extractedBackground: spec.component.chosenOrder != nil ? spec.component.colors.selectedStarsBackground : spec.component.colors.deselectedStarsBackground,
-                    extractedForeground: spec.component.chosenOrder != nil ? spec.component.colors.selectedStarsForeground : spec.component.colors.deselectedStarsForeground,
+                    background: spec.component.chosenOrder != nil ? spec.component.colors.selectedLuninsBackground : spec.component.colors.deselectedLuninsBackground,
+                    foreground: spec.component.chosenOrder != nil ? spec.component.colors.selectedLuninsForeground : spec.component.colors.deselectedLuninsForeground,
+                    extractedBackground: spec.component.chosenOrder != nil ? spec.component.colors.selectedLuninsBackground : spec.component.colors.deselectedLuninsBackground,
+                    extractedForeground: spec.component.chosenOrder != nil ? spec.component.colors.selectedLuninsForeground : spec.component.colors.deselectedLuninsForeground,
                     extractedSelectedForeground: spec.component.colors.extractedSelectedForeground,
                     isSelected: spec.component.chosenOrder != nil
                 )
@@ -985,7 +985,7 @@ public final class ReactionButtonAsyncNode: ContextControllerSourceView {
     
     public let containerView: ContextExtractedContentContainingView
     private let buttonNode: ContainerButtonNode
-    private var starsEffectLayer: StarsButtonEffectLayer?
+    private var luninsEffectLayer: LuninsButtonEffectLayer?
     private var glassView: StaticGlassBackgroundView?
     public var iconView: ReactionIconView?
     private var avatarsView: AnimatedAvatarSetView?
@@ -998,7 +998,7 @@ public final class ReactionButtonAsyncNode: ContextControllerSourceView {
     private var tapAnimationValue: CGFloat = 0.0
     private var previousTapAnimationTimestamp: Double = 0.0
     private var previousTapTimestamp: Double = 0.0
-    private var tapCounterView: StarsReactionCounterView?
+    private var tapCounterView: LuninsReactionCounterView?
     
     public var activateAfterCompletion: Bool = false {
         didSet {
@@ -1104,12 +1104,12 @@ public final class ReactionButtonAsyncNode: ContextControllerSourceView {
         }
         layout.spec.component.action(self, layout.spec.component.reaction.value, self.containerView)
         
-        if case .stars = layout.spec.component.reaction.value {
-            self.addStarsTap()
+        if case .lunins = layout.spec.component.reaction.value {
+            self.addLuninsTap()
         }
     }
     
-    private func addStarsTap() {
+    private func addLuninsTap() {
         let timestamp = CACurrentMediaTime()
         
         self.previousTapTimestamp = timestamp
@@ -1130,7 +1130,7 @@ public final class ReactionButtonAsyncNode: ContextControllerSourceView {
             if let tapCounterView = self.tapCounterView {
                 tapCounterView.add()
             } else {
-                let tapCounterView = StarsReactionCounterView(count: 2)
+                let tapCounterView = LuninsReactionCounterView(count: 2)
                 self.tapCounterView = tapCounterView
                 self.addSubview(tapCounterView)
                 tapCounterView.animateIn()
@@ -1230,28 +1230,28 @@ public final class ReactionButtonAsyncNode: ContextControllerSourceView {
             glassView.removeFromSuperview()
         }
         
-        if case .stars = layout.spec.component.reaction.value {
-            let starsEffectLayer: StarsButtonEffectLayer
-            if let current = self.starsEffectLayer {
-                starsEffectLayer = current
+        if case .lunins = layout.spec.component.reaction.value {
+            let luninsEffectLayer: LuninsButtonEffectLayer
+            if let current = self.luninsEffectLayer {
+                luninsEffectLayer = current
             } else {
-                starsEffectLayer = StarsButtonEffectLayer()
-                self.starsEffectLayer = starsEffectLayer
+                luninsEffectLayer = LuninsButtonEffectLayer()
+                self.luninsEffectLayer = luninsEffectLayer
                 if let iconView = self.iconView {
-                    self.buttonNode.layer.insertSublayer(starsEffectLayer, below: iconView.layer)
+                    self.buttonNode.layer.insertSublayer(luninsEffectLayer, below: iconView.layer)
                 } else {
-                    self.buttonNode.layer.insertSublayer(starsEffectLayer, at: 0)
+                    self.buttonNode.layer.insertSublayer(luninsEffectLayer, at: 0)
                 }
             }
-            let starsEffectLayerFrame = CGRect(origin: CGPoint(), size: layout.size)
-            animation.animator.updateFrame(layer: starsEffectLayer, frame: starsEffectLayerFrame, completion: nil)
-            starsEffectLayer.update(size: starsEffectLayerFrame.size)
+            let luninsEffectLayerFrame = CGRect(origin: CGPoint(), size: layout.size)
+            animation.animator.updateFrame(layer: luninsEffectLayer, frame: luninsEffectLayerFrame, completion: nil)
+            luninsEffectLayer.update(size: luninsEffectLayerFrame.size)
             
-            starsEffectLayer.opacity = layout.isDark ? 0.55 : 1.0
+            luninsEffectLayer.opacity = layout.isDark ? 0.55 : 1.0
         } else {
-            if let starsEffectLayer = self.starsEffectLayer {
-                self.starsEffectLayer = nil
-                starsEffectLayer.removeFromSuperlayer()
+            if let luninsEffectLayer = self.luninsEffectLayer {
+                self.luninsEffectLayer = nil
+                luninsEffectLayer.removeFromSuperlayer()
             }
         }
         
@@ -1402,10 +1402,10 @@ public final class ReactionButtonComponent: Equatable {
         public var deselectedForeground: UInt32
         public var selectedForeground: UInt32
         public var selectedIconTintColor: UInt32
-        public var deselectedStarsBackground: UInt32
-        public var selectedStarsBackground: UInt32
-        public var deselectedStarsForeground: UInt32
-        public var selectedStarsForeground: UInt32
+        public var deselectedLuninsBackground: UInt32
+        public var selectedLuninsBackground: UInt32
+        public var deselectedLuninsForeground: UInt32
+        public var selectedLuninsForeground: UInt32
         public var extractedBackground: UInt32
         public var extractedForeground: UInt32
         public var extractedSelectedForeground: UInt32
@@ -1421,10 +1421,10 @@ public final class ReactionButtonComponent: Equatable {
             deselectedForeground: UInt32,
             selectedForeground: UInt32,
             selectedIconTintColor: UInt32,
-            deselectedStarsBackground: UInt32,
-            selectedStarsBackground: UInt32,
-            deselectedStarsForeground: UInt32,
-            selectedStarsForeground: UInt32,
+            deselectedLuninsBackground: UInt32,
+            selectedLuninsBackground: UInt32,
+            deselectedLuninsForeground: UInt32,
+            selectedLuninsForeground: UInt32,
             extractedBackground: UInt32,
             extractedForeground: UInt32,
             extractedSelectedForeground: UInt32,
@@ -1438,10 +1438,10 @@ public final class ReactionButtonComponent: Equatable {
             self.deselectedForeground = deselectedForeground
             self.selectedForeground = selectedForeground
             self.selectedIconTintColor = selectedIconTintColor
-            self.deselectedStarsBackground = deselectedStarsBackground
-            self.selectedStarsBackground = selectedStarsBackground
-            self.deselectedStarsForeground = deselectedStarsForeground
-            self.selectedStarsForeground = selectedStarsForeground
+            self.deselectedLuninsBackground = deselectedLuninsBackground
+            self.selectedLuninsBackground = selectedLuninsBackground
+            self.deselectedLuninsForeground = deselectedLuninsForeground
+            self.selectedLuninsForeground = selectedLuninsForeground
             self.extractedBackground = extractedBackground
             self.extractedForeground = extractedForeground
             self.extractedSelectedForeground = extractedSelectedForeground
@@ -1652,7 +1652,7 @@ public final class ReactionButtonsAsyncLayoutContainer {
         })
         
         if let index = reactions.firstIndex(where: {
-            if case .stars = $0.reaction.value {
+            if case .lunins = $0.reaction.value {
                 return true
             } else {
                 return false
@@ -1729,7 +1729,7 @@ public final class ReactionButtonsAsyncLayoutContainer {
     }
 }
 
-private final class StarsReactionCounterView: UIView {
+private final class LuninsReactionCounterView: UIView {
     private let portalSource: PortalSourceView
     private let label = ComponentView<Empty>()
     

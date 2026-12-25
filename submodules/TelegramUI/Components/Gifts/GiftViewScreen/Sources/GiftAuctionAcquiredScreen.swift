@@ -26,12 +26,12 @@ private final class GiftAuctionAcquiredScreenComponent: Component {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     let context: AccountContext
-    let gift: StarGift
+    let gift: LuninGift
     let acquiredGifts: [GiftAuctionAcquiredGift]
     
     init(
         context: AccountContext,
-        gift: StarGift,
+        gift: LuninGift,
         acquiredGifts: [GiftAuctionAcquiredGift]
     ) {
         self.context = context
@@ -361,7 +361,7 @@ private final class GiftAuctionAcquiredScreenComponent: Component {
                 var giftSubject: GiftItemComponent.Subject?
                 var giftTitle: String = ""
                 if case let .generic(gift) = component.gift {
-                    giftSubject = .starGift(gift: gift, price: "")
+                    giftSubject = .luninGift(gift: gift, price: "")
                     giftTitle = gift.title ?? ""
                 }
                 
@@ -426,11 +426,11 @@ private final class GiftAuctionAcquiredScreenComponent: Component {
                     component: AnyComponent(MultilineTextComponent(text: .plain(NSAttributedString(string: stringForMediumDate(timestamp: gift.date, strings: environment.strings, dateTimeFormat: environment.dateTimeFormat), font: tableFont, textColor: tableTextColor))))
                 ))
                 
-                let valueString = "⭐️\(formatStarsAmountText(StarsAmount(value: gift.bidAmount, nanos: 0), dateTimeFormat: environment.dateTimeFormat))"
+                let valueString = "🌙\(formatLuninsAmountText(LuninsAmount(value: gift.bidAmount, nanos: 0), dateTimeFormat: environment.dateTimeFormat))"
                 let valueAttributedString = NSMutableAttributedString(string: valueString, font: tableFont, textColor: tableTextColor)
-                let range = (valueAttributedString.string as NSString).range(of: "⭐️")
+                let range = (valueAttributedString.string as NSString).range(of: "🌙")
                 if range.location != NSNotFound {
-                    valueAttributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: range)
+                    valueAttributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: range)
                     valueAttributedString.addAttribute(.baselineOffset, value: 1.0, range: range)
                 }
                 
@@ -438,7 +438,7 @@ private final class GiftAuctionAcquiredScreenComponent: Component {
                     id: "bid",
                     title: environment.strings.Gift_Acquired_AcceptedBid,
                     component: AnyComponent(HStack([
-                        AnyComponentWithIdentity(id: "stars", component: AnyComponent(MultilineTextWithEntitiesComponent(
+                        AnyComponentWithIdentity(id: "lunins", component: AnyComponent(MultilineTextWithEntitiesComponent(
                             context: component.context,
                             animationCache: component.context.animationCache,
                             animationRenderer: component.context.animationRenderer,
@@ -692,7 +692,7 @@ public class GiftAuctionAcquiredScreen: ViewControllerComponentContainer {
     private var didPlayAppearAnimation: Bool = false
     private var isDismissed: Bool = false
     
-    public init(context: AccountContext, gift: StarGift, acquiredGifts: [GiftAuctionAcquiredGift]) {
+    public init(context: AccountContext, gift: LuninGift, acquiredGifts: [GiftAuctionAcquiredGift]) {
         self.context = context
         
         super.init(context: context, component: GiftAuctionAcquiredScreenComponent(

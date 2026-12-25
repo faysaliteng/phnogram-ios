@@ -145,7 +145,7 @@ enum AccountStateMutationOperation {
     case UpdateGroupCallParticipants(id: Int64, accessHash: Int64, participants: [Api.GroupCallParticipant], version: Int32)
     case UpdateGroupCall(peerId: PeerId?, call: Api.GroupCall)
     case UpdateGroupCallChainBlocks(id: Int64, accessHash: Int64, subChainId: Int32, blocks: [Data], nextOffset: Int32)
-    case UpdateGroupCallMessage(id: Int64, authorId: PeerId, isFromAdmin: Bool, messageId: Int32, text: Api.TextWithEntities, date: Int32, paidMessageStars: Int64?)
+    case UpdateGroupCallMessage(id: Int64, authorId: PeerId, isFromAdmin: Bool, messageId: Int32, text: Api.TextWithEntities, date: Int32, paidMessageLunins: Int64?)
     case UpdateGroupCallOpaqueMessage(id: Int64, authorId: PeerId, data: Data)
     case UpdateAutoremoveTimeout(peer: Api.Peer, value: CachedPeerAutoremoveTimeout.Value?)
     case UpdateAttachMenuBots
@@ -163,18 +163,18 @@ enum AccountStateMutationOperation {
     case UpdateWebBrowserSettings(openExternalBrowser: Bool)
     case UpdateWebBrowserException(openExternalBrowser: Bool?, delete: Bool, exception: AccountWebBrowserException)
     case UpdateWallpaper(peerId: PeerId, wallpaper: PhnogramWallpaper?)
-    case UpdateStarsBalance(peerId: PeerId, currency: CurrencyAmount.Currency, balance: StarsAmount)
+    case UpdateLuninsBalance(peerId: PeerId, currency: CurrencyAmount.Currency, balance: LuninsAmount)
     case UpdateWalletState(Api.WalletState)
     case UpdateAgentSettings(EngineAgentSettings)
     case UpdateWalletTransfer(Api.Update)
     case UpdateWalletTonConnectEvent(WalletTonConnectEvent)
-    case UpdateStarsRevenueStatus(peerId: PeerId, status: StarsRevenueStats.Balances)
-    case UpdateStarsReactionsDefaultPrivacy(privacy: PhnogramPaidReactionPrivacy)
+    case UpdateLuninsRevenueStatus(peerId: PeerId, status: LuninsRevenueStats.Balances)
+    case UpdateLuninsReactionsDefaultPrivacy(privacy: PhnogramPaidReactionPrivacy)
     case ReportMessageDelivery([MessageId])
     case UpdateMonoForumNoPaidException(peerId: PeerId, threadId: Int64, isFree: Bool)
     case UpdateReadFeed(filterId: Int32, maxPosition: EngineFeedPosition)
-    case UpdateStarGiftAuctionState(giftId: Int64, state: GiftAuctionContext.State.AuctionState)
-    case UpdateStarGiftAuctionMyState(giftId: Int64, state: GiftAuctionContext.State.MyState)
+    case UpdateLuninGiftAuctionState(giftId: Int64, state: GiftAuctionContext.State.AuctionState)
+    case UpdateLuninGiftAuctionMyState(giftId: Int64, state: GiftAuctionContext.State.MyState)
     case UpdateEmojiGameInfo(info: EmojiGameInfo)
 }
 
@@ -443,8 +443,8 @@ struct AccountMutableState {
         self.addOperation(.UpdateGroupCallChainBlocks(id: id, accessHash: accessHash, subChainId: subChainId, blocks: blocks, nextOffset: nextOffset))
     }
     
-    mutating func updateGroupCallMessage(id: Int64, authorId: PeerId, isFromAdmin: Bool, messageId: Int32, text: Api.TextWithEntities, date: Int32, paidMessageStars: Int64?) {
-        self.addOperation(.UpdateGroupCallMessage(id: id, authorId: authorId, isFromAdmin: isFromAdmin, messageId: messageId, text: text, date: date, paidMessageStars: paidMessageStars))
+    mutating func updateGroupCallMessage(id: Int64, authorId: PeerId, isFromAdmin: Bool, messageId: Int32, text: Api.TextWithEntities, date: Int32, paidMessageLunins: Int64?) {
+        self.addOperation(.UpdateGroupCallMessage(id: id, authorId: authorId, isFromAdmin: isFromAdmin, messageId: messageId, text: text, date: date, paidMessageLunins: paidMessageLunins))
     }
     
     mutating func updateGroupCallOpaqueMessage(id: Int64, authorId: PeerId, data: Data) {
@@ -738,8 +738,8 @@ struct AccountMutableState {
         self.addOperation(.UpdateWebBrowserException(openExternalBrowser: openExternalBrowser, delete: delete, exception: exception))
     }
     
-    mutating func updateStarsBalance(peerId: PeerId, currency: CurrencyAmount.Currency, balance: StarsAmount) {
-        self.addOperation(.UpdateStarsBalance(peerId: peerId, currency: currency, balance: balance))
+    mutating func updateLuninsBalance(peerId: PeerId, currency: CurrencyAmount.Currency, balance: LuninsAmount) {
+        self.addOperation(.UpdateLuninsBalance(peerId: peerId, currency: currency, balance: balance))
     }
 
     mutating func addWalletTransferUpdate(_ update: Api.Update) {
@@ -758,12 +758,12 @@ struct AccountMutableState {
         self.addOperation(.UpdateAgentSettings(settings))
     }
     
-    mutating func updateStarsRevenueStatus(peerId: PeerId, status: StarsRevenueStats.Balances) {
-        self.addOperation(.UpdateStarsRevenueStatus(peerId: peerId, status: status))
+    mutating func updateLuninsRevenueStatus(peerId: PeerId, status: LuninsRevenueStats.Balances) {
+        self.addOperation(.UpdateLuninsRevenueStatus(peerId: peerId, status: status))
     }
     
-    mutating func updateStarsReactionsDefaultPrivacy(privacy: PhnogramPaidReactionPrivacy) {
-        self.addOperation(.UpdateStarsReactionsDefaultPrivacy(privacy: privacy))
+    mutating func updateLuninsReactionsDefaultPrivacy(privacy: PhnogramPaidReactionPrivacy) {
+        self.addOperation(.UpdateLuninsReactionsDefaultPrivacy(privacy: privacy))
     }
     
     mutating func addReportMessageDelivery(messageIds: [MessageId]) {
@@ -778,12 +778,12 @@ struct AccountMutableState {
         self.addOperation(.UpdateReadFeed(filterId: filterId, maxPosition: maxPosition))
     }
     
-    mutating func updateStarGiftAuctionState(giftId: Int64, state: GiftAuctionContext.State.AuctionState) {
-        self.addOperation(.UpdateStarGiftAuctionState(giftId: giftId, state: state))
+    mutating func updateLuninGiftAuctionState(giftId: Int64, state: GiftAuctionContext.State.AuctionState) {
+        self.addOperation(.UpdateLuninGiftAuctionState(giftId: giftId, state: state))
     }
     
-    mutating func updateStarGiftAuctionMyState(giftId: Int64, state: GiftAuctionContext.State.MyState) {
-        self.addOperation(.UpdateStarGiftAuctionMyState(giftId: giftId, state: state))
+    mutating func updateLuninGiftAuctionMyState(giftId: Int64, state: GiftAuctionContext.State.MyState) {
+        self.addOperation(.UpdateLuninGiftAuctionMyState(giftId: giftId, state: state))
     }
     
     mutating func updateEmojiGameInfo(info: EmojiGameInfo) {
@@ -792,7 +792,7 @@ struct AccountMutableState {
     
     mutating func addOperation(_ operation: AccountStateMutationOperation) {
         switch operation {
-        case .DeleteMessages, .DeleteMessagesWithGlobalIds, .EditMessage, .UpsertEphemeralReplacement, .DeleteEphemeralMessages, .UpdateMessagePoll, .UpdateMessageReactions, .UpdateMedia, .ReadOutbox, .MergePeerPresences, .UpdateSecretChat, .AddSecretMessages, .ReadSecretOutbox, .AddPeerInputActivity, .AddPeerLiveTypingDraftUpdate, .AddPeerLiveTypingDraftStop, .UpdateCachedPeerData, .UpdatePinnedItemIds, .UpdatePinnedSavedItemIds, .UpdatePinnedTopic, .UpdatePinnedTopicOrder, .EditForumTopic, .ReadMessageContents, .UpdateMessageImpressionCount, .UpdateInstalledStickerPacks, .UpdateRecentGifs, .UpdateChatInputState, .UpdateCall, .AddCallSignalingData, .UpdateLangPack, .UpdateMinAvailableMessage, .UpdatePeerChatUnreadMark, .UpdatePeerChatInclusion, .UpdateTheme, .UpdateWallpaper, .SyncChatListFilters, .UpdateChatListFilterOrder, .UpdateChatListFilter, .UpdateReadThread, .UpdateGroupCallParticipants, .UpdateGroupCall, .UpdateGroupCallChainBlocks, .UpdateGroupCallMessage, .UpdateGroupCallOpaqueMessage, .UpdateMessagesPinned, .UpdateAutoremoveTimeout, .UpdateAttachMenuBots, .UpdateAudioTranscription, .UpdateConfig, .UpdateMessageWidgetData, .UpdateExtendedMedia, .ResetForumTopic, .UpdateStory, .UpdateReadStories, .UpdateStoryStealthMode, .UpdateStorySentReaction, .UpdateNewAuthorization, .UpdateNewBotConnection, .UpdateWebBrowserSettings, .UpdateWebBrowserException, .UpdateStarsBalance, .UpdateStarsRevenueStatus, .UpdateStarsReactionsDefaultPrivacy, .ReportMessageDelivery, .UpdateMonoForumNoPaidException, .UpdateReadFeed, .UpdateStarGiftAuctionState, .UpdateStarGiftAuctionMyState, .UpdateEmojiGameInfo, .UpdateWalletState, .UpdateAgentSettings, .UpdateWalletTransfer, .UpdateWalletTonConnectEvent:
+        case .DeleteMessages, .DeleteMessagesWithGlobalIds, .EditMessage, .UpsertEphemeralReplacement, .DeleteEphemeralMessages, .UpdateMessagePoll, .UpdateMessageReactions, .UpdateMedia, .ReadOutbox, .MergePeerPresences, .UpdateSecretChat, .AddSecretMessages, .ReadSecretOutbox, .AddPeerInputActivity, .AddPeerLiveTypingDraftUpdate, .AddPeerLiveTypingDraftStop, .UpdateCachedPeerData, .UpdatePinnedItemIds, .UpdatePinnedSavedItemIds, .UpdatePinnedTopic, .UpdatePinnedTopicOrder, .EditForumTopic, .ReadMessageContents, .UpdateMessageImpressionCount, .UpdateInstalledStickerPacks, .UpdateRecentGifs, .UpdateChatInputState, .UpdateCall, .AddCallSignalingData, .UpdateLangPack, .UpdateMinAvailableMessage, .UpdatePeerChatUnreadMark, .UpdatePeerChatInclusion, .UpdateTheme, .UpdateWallpaper, .SyncChatListFilters, .UpdateChatListFilterOrder, .UpdateChatListFilter, .UpdateReadThread, .UpdateGroupCallParticipants, .UpdateGroupCall, .UpdateGroupCallChainBlocks, .UpdateGroupCallMessage, .UpdateGroupCallOpaqueMessage, .UpdateMessagesPinned, .UpdateAutoremoveTimeout, .UpdateAttachMenuBots, .UpdateAudioTranscription, .UpdateConfig, .UpdateMessageWidgetData, .UpdateExtendedMedia, .ResetForumTopic, .UpdateStory, .UpdateReadStories, .UpdateStoryStealthMode, .UpdateStorySentReaction, .UpdateNewAuthorization, .UpdateNewBotConnection, .UpdateWebBrowserSettings, .UpdateWebBrowserException, .UpdateLuninsBalance, .UpdateLuninsRevenueStatus, .UpdateLuninsReactionsDefaultPrivacy, .ReportMessageDelivery, .UpdateMonoForumNoPaidException, .UpdateReadFeed, .UpdateLuninGiftAuctionState, .UpdateLuninGiftAuctionMyState, .UpdateEmojiGameInfo, .UpdateWalletState, .UpdateAgentSettings, .UpdateWalletTransfer, .UpdateWalletTonConnectEvent:
                 break
             case let .AddMessages(messages, location):
                 for message in messages {
@@ -959,18 +959,18 @@ struct AccountReplayedFinalState {
     let updatedOutgoingThreadReadStates: [PeerAndBoundThreadId: MessageId.Id]
     let updateConfig: Bool
     let isPremiumUpdated: Bool
-    let updatedStarsBalance: [PeerId: StarsAmount]
-    let updatedTonBalance: [PeerId: StarsAmount]
+    let updatedLuninsBalance: [PeerId: LuninsAmount]
+    let updatedTonBalance: [PeerId: LuninsAmount]
     let walletTransferUpdates: [WalletTransferUpdate]
     let walletTonConnectEvents: [WalletTonConnectEvent]
     let updatedWalletState: Api.WalletState?
     let updatedAgentSettings: EngineAgentSettings?
-    let updatedStarsRevenueStatus: [PeerId: StarsRevenueStats.Balances]
+    let updatedLuninsRevenueStatus: [PeerId: LuninsRevenueStats.Balances]
     let sentScheduledMessageIds: Set<MessageId>
     let reportMessageDelivery: Set<MessageId>
     let addedConferenceInvitationMessagesIds: [MessageId]
-    let updatedStarGiftAuctionState: [Int64: GiftAuctionContext.State.AuctionState]
-    let updatedStarGiftAuctionMyState: [Int64: GiftAuctionContext.State.MyState]
+    let updatedLuninGiftAuctionState: [Int64: GiftAuctionContext.State.AuctionState]
+    let updatedLuninGiftAuctionMyState: [Int64: GiftAuctionContext.State.MyState]
     let updatedEmojiGameInfo: EmojiGameInfo?
 }
 
@@ -1002,21 +1002,21 @@ struct AccountFinalStateEvents {
     let updatedOutgoingThreadReadStates: [PeerAndBoundThreadId: MessageId.Id]
     let updateConfig: Bool
     let isPremiumUpdated: Bool
-    let updatedStarsBalance: [PeerId: StarsAmount]
-    let updatedTonBalance: [PeerId: StarsAmount]
+    let updatedLuninsBalance: [PeerId: LuninsAmount]
+    let updatedTonBalance: [PeerId: LuninsAmount]
     let walletTransferUpdates: [WalletTransferUpdate]
     let walletTonConnectEvents: [WalletTonConnectEvent]
     let updatedWalletState: Api.WalletState?
     let updatedAgentSettings: EngineAgentSettings?
-    let updatedStarsRevenueStatus: [PeerId: StarsRevenueStats.Balances]
+    let updatedLuninsRevenueStatus: [PeerId: LuninsRevenueStats.Balances]
     let reportMessageDelivery: Set<MessageId>
     let addedConferenceInvitationMessagesIds: [MessageId]
-    let updatedStarGiftAuctionState: [Int64: GiftAuctionContext.State.AuctionState]
-    let updatedStarGiftAuctionMyState: [Int64: GiftAuctionContext.State.MyState]
+    let updatedLuninGiftAuctionState: [Int64: GiftAuctionContext.State.AuctionState]
+    let updatedLuninGiftAuctionMyState: [Int64: GiftAuctionContext.State.MyState]
     let updatedEmojiGameInfo: EmojiGameInfo?
     
     var isEmpty: Bool {
-        return self.addedIncomingMessageIds.isEmpty && self.addedReactionEvents.isEmpty && self.wasScheduledMessageIds.isEmpty && self.deletedMessageIds.isEmpty && self.sentScheduledMessageIds.isEmpty && self.updatedTypingActivities.isEmpty && self.updatedWebpages.isEmpty && self.updatedCalls.isEmpty && self.addedCallSignalingData.isEmpty && self.updatedGroupCallParticipants.isEmpty && self.groupCallMessageUpdates.isEmpty && self.storyUpdates.isEmpty && self.displayAlerts.isEmpty && self.dismissBotWebViews.isEmpty && self.joinChatWebViewDecisions.isEmpty && self.delayNotificatonsUntil == nil && self.updatedMaxMessageId == nil && self.updatedQts == nil && self.externallyUpdatedPeerId.isEmpty && !authorizationListUpdated && self.updatedIncomingThreadReadStates.isEmpty && self.updatedOutgoingThreadReadStates.isEmpty && !self.updateConfig && !self.isPremiumUpdated && self.updatedStarsBalance.isEmpty && self.updatedTonBalance.isEmpty && self.walletTransferUpdates.isEmpty && self.walletTonConnectEvents.isEmpty && self.updatedWalletState == nil && self.updatedAgentSettings == nil && self.updatedStarsRevenueStatus.isEmpty && self.reportMessageDelivery.isEmpty && self.addedConferenceInvitationMessagesIds.isEmpty && self.updatedStarGiftAuctionState.isEmpty && self.updatedStarGiftAuctionMyState.isEmpty && self.updatedEmojiGameInfo == nil
+        return self.addedIncomingMessageIds.isEmpty && self.addedReactionEvents.isEmpty && self.wasScheduledMessageIds.isEmpty && self.deletedMessageIds.isEmpty && self.sentScheduledMessageIds.isEmpty && self.updatedTypingActivities.isEmpty && self.updatedWebpages.isEmpty && self.updatedCalls.isEmpty && self.addedCallSignalingData.isEmpty && self.updatedGroupCallParticipants.isEmpty && self.groupCallMessageUpdates.isEmpty && self.storyUpdates.isEmpty && self.displayAlerts.isEmpty && self.dismissBotWebViews.isEmpty && self.joinChatWebViewDecisions.isEmpty && self.delayNotificatonsUntil == nil && self.updatedMaxMessageId == nil && self.updatedQts == nil && self.externallyUpdatedPeerId.isEmpty && !authorizationListUpdated && self.updatedIncomingThreadReadStates.isEmpty && self.updatedOutgoingThreadReadStates.isEmpty && !self.updateConfig && !self.isPremiumUpdated && self.updatedLuninsBalance.isEmpty && self.updatedTonBalance.isEmpty && self.walletTransferUpdates.isEmpty && self.walletTonConnectEvents.isEmpty && self.updatedWalletState == nil && self.updatedAgentSettings == nil && self.updatedLuninsRevenueStatus.isEmpty && self.reportMessageDelivery.isEmpty && self.addedConferenceInvitationMessagesIds.isEmpty && self.updatedLuninGiftAuctionState.isEmpty && self.updatedLuninGiftAuctionMyState.isEmpty && self.updatedEmojiGameInfo == nil
     }
     
     /// No events. Every field is given here, as at every other construction (seam 7). The compiler holds
@@ -1029,10 +1029,10 @@ struct AccountFinalStateEvents {
     /// stored fields, so it fails for a new field of any kind. Tests that name only some fields use
     /// `AccountFinalStateEvents.testing(...)`.
     init() {
-        self.init(addedIncomingMessageIds: [], addedReactionEvents: [], wasScheduledMessageIds: [], deletedMessageIds: [], updatedTypingActivities: [:], updatedWebpages: [:], updatedCalls: [], addedCallSignalingData: [], updatedGroupCallParticipants: [], groupCallMessageUpdates: [], storyUpdates: [], displayAlerts: [], dismissBotWebViews: [], joinChatWebViewDecisions: [], delayNotificatonsUntil: nil, updatedMaxMessageId: nil, updatedQts: nil, externallyUpdatedPeerId: Set(), authorizationListUpdated: false, updatedIncomingThreadReadStates: [:], updatedOutgoingThreadReadStates: [:], updateConfig: false, isPremiumUpdated: false, updatedStarsBalance: [:], updatedTonBalance: [:], walletTransferUpdates: [], walletTonConnectEvents: [], updatedWalletState: nil, updatedAgentSettings: nil, updatedStarsRevenueStatus: [:], sentScheduledMessageIds: Set(), reportMessageDelivery: Set(), addedConferenceInvitationMessagesIds: [], updatedStarGiftAuctionState: [:], updatedStarGiftAuctionMyState: [:], updatedEmojiGameInfo: nil)
+        self.init(addedIncomingMessageIds: [], addedReactionEvents: [], wasScheduledMessageIds: [], deletedMessageIds: [], updatedTypingActivities: [:], updatedWebpages: [:], updatedCalls: [], addedCallSignalingData: [], updatedGroupCallParticipants: [], groupCallMessageUpdates: [], storyUpdates: [], displayAlerts: [], dismissBotWebViews: [], joinChatWebViewDecisions: [], delayNotificatonsUntil: nil, updatedMaxMessageId: nil, updatedQts: nil, externallyUpdatedPeerId: Set(), authorizationListUpdated: false, updatedIncomingThreadReadStates: [:], updatedOutgoingThreadReadStates: [:], updateConfig: false, isPremiumUpdated: false, updatedLuninsBalance: [:], updatedTonBalance: [:], walletTransferUpdates: [], walletTonConnectEvents: [], updatedWalletState: nil, updatedAgentSettings: nil, updatedLuninsRevenueStatus: [:], sentScheduledMessageIds: Set(), reportMessageDelivery: Set(), addedConferenceInvitationMessagesIds: [], updatedLuninGiftAuctionState: [:], updatedLuninGiftAuctionMyState: [:], updatedEmojiGameInfo: nil)
     }
     
-    init(addedIncomingMessageIds: [MessageId], addedReactionEvents: [(reactionAuthor: Peer, reaction: MessageReaction.Reaction, message: Message, timestamp: Int32)], wasScheduledMessageIds: [MessageId], deletedMessageIds: [DeletedMessageId], updatedTypingActivities: [PeerActivitySpace: [PeerId: PeerInputActivity?]], updatedWebpages: [MediaId: PhnogramMediaWebpage?], updatedCalls: [Api.PhoneCall], addedCallSignalingData: [(Int64, Data)], updatedGroupCallParticipants: [(Int64, GroupCallParticipantsContext.Update)], groupCallMessageUpdates: [GroupCallMessageUpdate], storyUpdates: [InternalStoryUpdate], displayAlerts: [(text: String, isDropAuth: Bool)], dismissBotWebViews: [Int64], joinChatWebViewDecisions: [JoinChatWebViewDecision], delayNotificatonsUntil: Int32?, updatedMaxMessageId: Int32?, updatedQts: Int32?, externallyUpdatedPeerId: Set<PeerId>, authorizationListUpdated: Bool, updatedIncomingThreadReadStates: [PeerAndBoundThreadId: MessageId.Id], updatedOutgoingThreadReadStates: [PeerAndBoundThreadId: MessageId.Id], updateConfig: Bool, isPremiumUpdated: Bool, updatedStarsBalance: [PeerId: StarsAmount], updatedTonBalance: [PeerId: StarsAmount], walletTransferUpdates: [WalletTransferUpdate], walletTonConnectEvents: [WalletTonConnectEvent], updatedWalletState: Api.WalletState?, updatedAgentSettings: EngineAgentSettings?, updatedStarsRevenueStatus: [PeerId: StarsRevenueStats.Balances], sentScheduledMessageIds: Set<MessageId>, reportMessageDelivery: Set<MessageId>, addedConferenceInvitationMessagesIds: [MessageId], updatedStarGiftAuctionState: [Int64: GiftAuctionContext.State.AuctionState], updatedStarGiftAuctionMyState: [Int64: GiftAuctionContext.State.MyState], updatedEmojiGameInfo: EmojiGameInfo?) {
+    init(addedIncomingMessageIds: [MessageId], addedReactionEvents: [(reactionAuthor: Peer, reaction: MessageReaction.Reaction, message: Message, timestamp: Int32)], wasScheduledMessageIds: [MessageId], deletedMessageIds: [DeletedMessageId], updatedTypingActivities: [PeerActivitySpace: [PeerId: PeerInputActivity?]], updatedWebpages: [MediaId: PhnogramMediaWebpage?], updatedCalls: [Api.PhoneCall], addedCallSignalingData: [(Int64, Data)], updatedGroupCallParticipants: [(Int64, GroupCallParticipantsContext.Update)], groupCallMessageUpdates: [GroupCallMessageUpdate], storyUpdates: [InternalStoryUpdate], displayAlerts: [(text: String, isDropAuth: Bool)], dismissBotWebViews: [Int64], joinChatWebViewDecisions: [JoinChatWebViewDecision], delayNotificatonsUntil: Int32?, updatedMaxMessageId: Int32?, updatedQts: Int32?, externallyUpdatedPeerId: Set<PeerId>, authorizationListUpdated: Bool, updatedIncomingThreadReadStates: [PeerAndBoundThreadId: MessageId.Id], updatedOutgoingThreadReadStates: [PeerAndBoundThreadId: MessageId.Id], updateConfig: Bool, isPremiumUpdated: Bool, updatedLuninsBalance: [PeerId: LuninsAmount], updatedTonBalance: [PeerId: LuninsAmount], walletTransferUpdates: [WalletTransferUpdate], walletTonConnectEvents: [WalletTonConnectEvent], updatedWalletState: Api.WalletState?, updatedAgentSettings: EngineAgentSettings?, updatedLuninsRevenueStatus: [PeerId: LuninsRevenueStats.Balances], sentScheduledMessageIds: Set<MessageId>, reportMessageDelivery: Set<MessageId>, addedConferenceInvitationMessagesIds: [MessageId], updatedLuninGiftAuctionState: [Int64: GiftAuctionContext.State.AuctionState], updatedLuninGiftAuctionMyState: [Int64: GiftAuctionContext.State.MyState], updatedEmojiGameInfo: EmojiGameInfo?) {
         self.addedIncomingMessageIds = addedIncomingMessageIds
         self.addedReactionEvents = addedReactionEvents
         self.wasScheduledMessageIds = wasScheduledMessageIds
@@ -1056,18 +1056,18 @@ struct AccountFinalStateEvents {
         self.updatedOutgoingThreadReadStates = updatedOutgoingThreadReadStates
         self.updateConfig = updateConfig
         self.isPremiumUpdated = isPremiumUpdated
-        self.updatedStarsBalance = updatedStarsBalance
+        self.updatedLuninsBalance = updatedLuninsBalance
         self.updatedTonBalance = updatedTonBalance
         self.walletTransferUpdates = walletTransferUpdates
         self.walletTonConnectEvents = walletTonConnectEvents
         self.updatedWalletState = updatedWalletState
         self.updatedAgentSettings = updatedAgentSettings
-        self.updatedStarsRevenueStatus = updatedStarsRevenueStatus
+        self.updatedLuninsRevenueStatus = updatedLuninsRevenueStatus
         self.sentScheduledMessageIds = sentScheduledMessageIds
         self.reportMessageDelivery = reportMessageDelivery
         self.addedConferenceInvitationMessagesIds = addedConferenceInvitationMessagesIds
-        self.updatedStarGiftAuctionState = updatedStarGiftAuctionState
-        self.updatedStarGiftAuctionMyState = updatedStarGiftAuctionMyState
+        self.updatedLuninGiftAuctionState = updatedLuninGiftAuctionState
+        self.updatedLuninGiftAuctionMyState = updatedLuninGiftAuctionMyState
         self.updatedEmojiGameInfo = updatedEmojiGameInfo
     }
     
@@ -1095,18 +1095,18 @@ struct AccountFinalStateEvents {
         self.updatedOutgoingThreadReadStates = state.updatedOutgoingThreadReadStates
         self.updateConfig = state.updateConfig
         self.isPremiumUpdated = state.isPremiumUpdated
-        self.updatedStarsBalance = state.updatedStarsBalance
+        self.updatedLuninsBalance = state.updatedLuninsBalance
         self.updatedTonBalance = state.updatedTonBalance
         self.walletTransferUpdates = state.walletTransferUpdates
         self.walletTonConnectEvents = state.walletTonConnectEvents
         self.updatedWalletState = state.updatedWalletState
         self.updatedAgentSettings = state.updatedAgentSettings
-        self.updatedStarsRevenueStatus = state.updatedStarsRevenueStatus
+        self.updatedLuninsRevenueStatus = state.updatedLuninsRevenueStatus
         self.sentScheduledMessageIds = state.sentScheduledMessageIds
         self.reportMessageDelivery = state.reportMessageDelivery
         self.addedConferenceInvitationMessagesIds = state.addedConferenceInvitationMessagesIds
-        self.updatedStarGiftAuctionState = state.updatedStarGiftAuctionState
-        self.updatedStarGiftAuctionMyState = state.updatedStarGiftAuctionMyState
+        self.updatedLuninGiftAuctionState = state.updatedLuninGiftAuctionState
+        self.updatedLuninGiftAuctionMyState = state.updatedLuninGiftAuctionMyState
         self.updatedEmojiGameInfo = state.updatedEmojiGameInfo
     }
     
@@ -1179,18 +1179,18 @@ struct AccountFinalStateEvents {
             updatedOutgoingThreadReadStates: self.updatedOutgoingThreadReadStates.merging(other.updatedOutgoingThreadReadStates, uniquingKeysWith: { lhs, rhs in max(lhs, rhs) }),
             updateConfig: updateConfig,
             isPremiumUpdated: isPremiumUpdated,
-            updatedStarsBalance: self.updatedStarsBalance.merging(other.updatedStarsBalance, uniquingKeysWith: { _, later in later }),
+            updatedLuninsBalance: self.updatedLuninsBalance.merging(other.updatedLuninsBalance, uniquingKeysWith: { _, later in later }),
             updatedTonBalance: self.updatedTonBalance.merging(other.updatedTonBalance, uniquingKeysWith: { _, later in later }),
             walletTransferUpdates: self.walletTransferUpdates + other.walletTransferUpdates,
             walletTonConnectEvents: self.walletTonConnectEvents + other.walletTonConnectEvents,
             updatedWalletState: other.updatedWalletState ?? self.updatedWalletState,
             updatedAgentSettings: other.updatedAgentSettings ?? self.updatedAgentSettings,
-            updatedStarsRevenueStatus: self.updatedStarsRevenueStatus.merging(other.updatedStarsRevenueStatus, uniquingKeysWith: { _, later in later }),
+            updatedLuninsRevenueStatus: self.updatedLuninsRevenueStatus.merging(other.updatedLuninsRevenueStatus, uniquingKeysWith: { _, later in later }),
             sentScheduledMessageIds: sentScheduledMessageIds,
             reportMessageDelivery: reportMessageDelivery,
             addedConferenceInvitationMessagesIds: addedConferenceInvitationMessagesIds,
-            updatedStarGiftAuctionState: self.updatedStarGiftAuctionState.merging(other.updatedStarGiftAuctionState, uniquingKeysWith: { _, later in later }),
-            updatedStarGiftAuctionMyState: self.updatedStarGiftAuctionMyState.merging(other.updatedStarGiftAuctionMyState, uniquingKeysWith: { _, later in later }),
+            updatedLuninGiftAuctionState: self.updatedLuninGiftAuctionState.merging(other.updatedLuninGiftAuctionState, uniquingKeysWith: { _, later in later }),
+            updatedLuninGiftAuctionMyState: self.updatedLuninGiftAuctionMyState.merging(other.updatedLuninGiftAuctionMyState, uniquingKeysWith: { _, later in later }),
             updatedEmojiGameInfo: other.updatedEmojiGameInfo ?? self.updatedEmojiGameInfo
         )
     }

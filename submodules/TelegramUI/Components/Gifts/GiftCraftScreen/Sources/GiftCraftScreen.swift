@@ -38,7 +38,7 @@ private final class CraftGiftPageContent: Component {
     
     class ExternalState {
         fileprivate(set) var giftsMap: [Int64: GiftItem]
-        fileprivate(set) var starGiftsMap: [Int64: StarGift.Gift] = [:]
+        fileprivate(set) var luninGiftsMap: [Int64: LuninGift.Gift] = [:]
         fileprivate(set) var displayFailure = false
         
         fileprivate(set) var testFailOrSuccess: Bool?
@@ -58,14 +58,14 @@ private final class CraftGiftPageContent: Component {
     let craftContext: CraftGiftsContext
     let resaleContext: () -> ResaleGiftsContext?
     let colors: (UIColor, UIColor, UIColor, UIColor, UIColor)
-    let gift: StarGift.UniqueGift
+    let gift: LuninGift.UniqueGift
     let selectedGiftIds: [Int32: Int64]
     let displayState: DisplayState
     let displayInfo: Bool
     let result: CraftTableComponent.Result?
     let screenSize: CGSize
     let externalState: ExternalState
-    let starsTopUpOptionsPromise: Promise<[StarsTopUpOption]?>
+    let luninsTopUpOptionsPromise: Promise<[LuninsTopUpOption]?>
     let selectGift: (Int32, GiftItem) -> Void
     let removeGift: (Int32) -> Void
     let craftAnotherGift: () -> Void
@@ -76,14 +76,14 @@ private final class CraftGiftPageContent: Component {
         craftContext: CraftGiftsContext,
         resaleContext: @escaping () -> ResaleGiftsContext?,
         colors: (UIColor, UIColor, UIColor, UIColor, UIColor),
-        gift: StarGift.UniqueGift,
+        gift: LuninGift.UniqueGift,
         selectedGiftIds: [Int32: Int64],
         displayState: DisplayState,
         displayInfo: Bool,
         result: CraftTableComponent.Result?,
         screenSize: CGSize,
         externalState: ExternalState,
-        starsTopUpOptionsPromise: Promise<[StarsTopUpOption]?>,
+        luninsTopUpOptionsPromise: Promise<[LuninsTopUpOption]?>,
         selectGift: @escaping (Int32, GiftItem) -> Void,
         removeGift: @escaping (Int32) -> Void,
         craftAnotherGift: @escaping () -> Void,
@@ -100,7 +100,7 @@ private final class CraftGiftPageContent: Component {
         self.result = result
         self.screenSize = screenSize
         self.externalState = externalState
-        self.starsTopUpOptionsPromise = starsTopUpOptionsPromise
+        self.luninsTopUpOptionsPromise = luninsTopUpOptionsPromise
         self.selectGift = selectGift
         self.removeGift = removeGift
         self.craftAnotherGift = craftAnotherGift
@@ -169,8 +169,8 @@ private final class CraftGiftPageContent: Component {
         private var craftStateDisposable: Disposable?
         
         private let upgradePreviewDisposable = DisposableSet()
-        private var upgradePreview: [StarGift.UniqueGift.Attribute]?
-        private var starGiftsMap: [Int64: StarGift.Gift] = [:]
+        private var upgradePreview: [LuninGift.UniqueGift.Attribute]?
+        private var luninGiftsMap: [Int64: LuninGift.Gift] = [:]
                 
         private var availableGifts: [GiftItem] = []
         private var giftMap: [Int64: GiftItem] = [:]
@@ -224,11 +224,11 @@ private final class CraftGiftPageContent: Component {
         }
         
         func openUpgradeVariants() {
-            guard let component = self.component, let controller = self.environment?.controller(), let gift = self.starGiftsMap[component.gift.giftId] else {
+            guard let component = self.component, let controller = self.environment?.controller(), let gift = self.luninGiftsMap[component.gift.giftId] else {
                 return
             }
             
-            let _ = (component.context.engine.payments.getStarGiftUpgradeAttributes(giftId: component.gift.giftId)
+            let _ = (component.context.engine.payments.getLuninGiftUpgradeAttributes(giftId: component.gift.giftId)
             |> take(1)
             |> deliverOnMainQueue).start(next: { [weak controller] attributes in
                 guard let attributes else {
@@ -305,12 +305,12 @@ private final class CraftGiftPageContent: Component {
                     }
                 })
                 
-                self.upgradePreviewDisposable.add((component.context.engine.payments.getStarGiftUpgradeAttributes(giftId: initialGiftItem.gift.giftId)
+                self.upgradePreviewDisposable.add((component.context.engine.payments.getLuninGiftUpgradeAttributes(giftId: initialGiftItem.gift.giftId)
                 |> deliverOnMainQueue).start(next: { [weak self] attributes in
                     guard let self, let attributes else {
                         return
                     }
-                    var filteredAttributes: [StarGift.UniqueGift.Attribute] = []
+                    var filteredAttributes: [LuninGift.UniqueGift.Attribute] = []
                     for attribute in attributes {
                         if case let .model(_, file, _, crafted) = attribute {
                             if crafted {
@@ -324,19 +324,19 @@ private final class CraftGiftPageContent: Component {
                     self.state?.updated()
                 }))
                 
-                self.upgradePreviewDisposable.add((.single(nil) |> then(component.context.engine.payments.cachedStarGifts())
-                |> deliverOnMainQueue).start(next: { [weak self] starGifts in
-                    guard let self, let component = self.component, let starGifts else {
+                self.upgradePreviewDisposable.add((.single(nil) |> then(component.context.engine.payments.cachedLuninGifts())
+                |> deliverOnMainQueue).start(next: { [weak self] luninGifts in
+                    guard let self, let component = self.component, let luninGifts else {
                         return
                     }
-                    var starGiftsMap: [Int64: StarGift.Gift] = [:]
-                    for gift in starGifts {
+                    var luninGiftsMap: [Int64: LuninGift.Gift] = [:]
+                    for gift in luninGifts {
                         if case let .generic(gift) = gift {
-                            starGiftsMap[gift.id] = gift
+                            luninGiftsMap[gift.id] = gift
                         }
                     }
-                    self.starGiftsMap = starGiftsMap
-                    component.externalState.starGiftsMap = starGiftsMap
+                    self.luninGiftsMap = luninGiftsMap
+                    component.externalState.luninGiftsMap = luninGiftsMap
                     self.state?.updated()
                 }))
             }
@@ -446,7 +446,7 @@ private final class CraftGiftPageContent: Component {
             let rawDescriptionString = environment.strings.Gift_Craft_Description(giftTitle).string
             let descriptionString = parseMarkdownIntoAttributedString(rawDescriptionString, attributes: MarkdownAttributes(body: MarkdownAttributeSet(font: descriptionFont, textColor: descriptionColor), bold: MarkdownAttributeSet(font: descriptionBoldFont, textColor: descriptionColor), link: MarkdownAttributeSet(font: descriptionFont, textColor: descriptionColor), linkAttribute: { _ in return nil })).mutableCopy() as! NSMutableAttributedString
             
-            if let gift = self.starGiftsMap[component.gift.giftId] {
+            if let gift = self.luninGiftsMap[component.gift.giftId] {
                 let range = (descriptionString.string as NSString).range(of: "$")
                 if range.location != NSNotFound {
                     descriptionString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: gift.file.fileId.id, file: gift.file, custom: nil, enableAnimation: false), range: range)
@@ -485,7 +485,7 @@ private final class CraftGiftPageContent: Component {
             craftContentHeight += descriptionTextSize.height
             craftContentHeight += 16.0
             
-            var attributes: [ResaleGiftsContext.Attribute: StarGift.UniqueGift.Attribute] = [:]
+            var attributes: [ResaleGiftsContext.Attribute: LuninGift.UniqueGift.Attribute] = [:]
             var backdropAttributeCount: [ResaleGiftsContext.Attribute: (Int32, Int)] = [:]
             var patternAttributeCount: [ResaleGiftsContext.Attribute: (Int32, Int)] = [:]
             for (index, gift) in selectedGifts {
@@ -758,10 +758,10 @@ private final class CraftGiftPageContent: Component {
                 }
                 
                 let variantsButtonSize = CGSize(width: variantsButtonMeasure.width + 87.0, height: 24.0)
-                if let gift = self.starGiftsMap[component.gift.giftId] {
-                    var variant1: GiftItemComponent.Subject = .starGift(gift: gift, price: "")
-                    var variant2: GiftItemComponent.Subject = .starGift(gift: gift, price: "")
-                    var variant3: GiftItemComponent.Subject = .starGift(gift: gift, price: "")
+                if let gift = self.luninGiftsMap[component.gift.giftId] {
+                    var variant1: GiftItemComponent.Subject = .luninGift(gift: gift, price: "")
+                    var variant2: GiftItemComponent.Subject = .luninGift(gift: gift, price: "")
+                    var variant3: GiftItemComponent.Subject = .luninGift(gift: gift, price: "")
                     
                     if let upgradePreview = self.upgradePreview {
                         var i = 0
@@ -1160,7 +1160,7 @@ private final class CraftGiftPageContent: Component {
                         // The slots centre in the band beside a side strip (iPhone Duo), like the texts and the dial.
                         centerOffsetX: bandCenterX - availableSize.width / 2.0,
                         select: { [weak self] index in
-                            guard let self, let component = self.component, let environment = self.environment, let genericGift = self.starGiftsMap[component.gift.giftId], let resaleContext = component.resaleContext() else {
+                            guard let self, let component = self.component, let environment = self.environment, let genericGift = self.luninGiftsMap[component.gift.giftId], let resaleContext = component.resaleContext() else {
                                 return
                             }
                             
@@ -1174,7 +1174,7 @@ private final class CraftGiftPageContent: Component {
                                 genericGift: genericGift,
                                 selectedGiftIds: Set(component.selectedGiftIds.values),
                                 selectingMainGift: index == 0,
-                                starsTopUpOptions: component.starsTopUpOptionsPromise.get(),
+                                luninsTopUpOptions: component.luninsTopUpOptionsPromise.get(),
                                 selectGift: { [weak self] item in
                                     guard let self, let component = self.component else {
                                         return
@@ -1208,12 +1208,12 @@ private final class CraftGiftPageContent: Component {
                             guard let self, let component = self.component, let environment = self.environment, let controller = environment.controller() as? GiftCraftScreen else {
                                 return
                             }
-                            var references: [StarGiftReference] = []
+                            var references: [LuninGiftReference] = []
                             for gift in selectedGifts.values {
                                 references.append(gift.reference)
                             }
                             Queue.mainQueue().after(0.5) {
-                                controller.profileGiftsContext?.removeStarGifts(references: references)
+                                controller.profileGiftsContext?.removeLuninGifts(references: references)
                             }
                             if let _ = view {
                                 if case let .gift(gift) = component.result {
@@ -1230,7 +1230,7 @@ private final class CraftGiftPageContent: Component {
                                         navigationController.view.addSubview(ConfettiView(frame: navigationController.view.bounds))
                                     }
                                     Queue.mainQueue().after(0.5) {
-                                        controller.profileGiftsContext?.insertStarGifts(gifts: [gift], afterPinned: true)
+                                        controller.profileGiftsContext?.insertLuninGifts(gifts: [gift], afterPinned: true)
                                     }
                                 }
                                 controller.view.layer.animateAlpha(from: 1.0, to: 0.0, duration: 0.35, removeOnCompletion: false, completion: { _ in
@@ -1271,7 +1271,7 @@ private final class CraftGiftPageContent: Component {
                         subject: .unique(nil, selectedMainGift),
                         animationOffset: nil,
                         animationScale: nil,
-                        displayAnimationStars: false,
+                        displayAnimationLunins: false,
                         animateScaleOnTransition: false,
                         externalState: nil,
                         requestUpdate: { _ in
@@ -1450,12 +1450,12 @@ private final class SheetContainerComponent: CombinedComponent {
     
     let context: AccountContext
     let craftContext: CraftGiftsContext
-    let gift: StarGift.UniqueGift
+    let gift: LuninGift.UniqueGift
     
     init(
         context: AccountContext,
         craftContext: CraftGiftsContext,
-        gift: StarGift.UniqueGift
+        gift: LuninGift.UniqueGift
     ) {
         self.context = context
         self.craftContext = craftContext
@@ -1483,7 +1483,7 @@ private final class SheetContainerComponent: CombinedComponent {
         var result: CraftTableComponent.Result?
         var selectedGiftIds: [Int32: Int64] = [:]
         
-        let starsTopUpOptionsPromise = Promise<[StarsTopUpOption]?>(nil)
+        let luninsTopUpOptionsPromise = Promise<[LuninsTopUpOption]?>(nil)
                 
         private var _resaleContext: ResaleGiftsContext?
         var resaleContext: ResaleGiftsContext {
@@ -1498,7 +1498,7 @@ private final class SheetContainerComponent: CombinedComponent {
         
         let preloadDisposable = DisposableSet()
         
-        init(context: AccountContext, gift: StarGift.UniqueGift) {
+        init(context: AccountContext, gift: LuninGift.UniqueGift) {
             self.context = context
             self.giftId = gift.giftId
             self.selectedGiftIds[0] = gift.id
@@ -1518,7 +1518,7 @@ private final class SheetContainerComponent: CombinedComponent {
                 }
             })
             
-            self.starsTopUpOptionsPromise.set(context.engine.payments.starsTopUpOptions() |> map(Optional.init))
+            self.luninsTopUpOptionsPromise.set(context.engine.payments.luninsTopUpOptions() |> map(Optional.init))
         }
         
         deinit {
@@ -1571,12 +1571,12 @@ private final class SheetContainerComponent: CombinedComponent {
             let navigationController = environment.controller()?.navigationController as? NavigationController
             let profileGiftsContext = (environment.controller() as? GiftCraftScreen)?.profileGiftsContext
             let resaleContext = state.resaleContext
-            let starsTopUpOptionsPromise = state.starsTopUpOptionsPromise
+            let luninsTopUpOptionsPromise = state.luninsTopUpOptionsPromise
             let craftAnotherGift = { [weak navigationController] in
                 guard let navigationController else {
                     return
                 }
-                if let genericGift = externalState.starGiftsMap[component.gift.giftId] {
+                if let genericGift = externalState.luninGiftsMap[component.gift.giftId] {
                     HapticFeedback().impact(.light)
                     
                     let selectController = SelectCraftGiftScreen(
@@ -1587,7 +1587,7 @@ private final class SheetContainerComponent: CombinedComponent {
                         genericGift: genericGift,
                         selectedGiftIds: Set(),
                         selectingMainGift: true,
-                        starsTopUpOptions: starsTopUpOptionsPromise.get(),
+                        luninsTopUpOptions: luninsTopUpOptionsPromise.get(),
                         selectGift: { [weak navigationController] item in
                             if let navigationController{
                                 let craftController = GiftCraftScreen(context: component.context, gift: item.gift, profileGiftsContext: profileGiftsContext)
@@ -1761,7 +1761,7 @@ private final class SheetContainerComponent: CombinedComponent {
                             result: state.result,
                             screenSize: context.availableSize,
                             externalState: externalState,
-                            starsTopUpOptionsPromise: state.starsTopUpOptionsPromise,
+                            luninsTopUpOptionsPromise: state.luninsTopUpOptionsPromise,
                             selectGift: { [weak state] index, gift in
                                 guard let state else {
                                     return
@@ -1861,7 +1861,7 @@ private final class SheetContainerComponent: CombinedComponent {
                                         Queue.mainQueue().after(0.5, {
                                             state.isCrafting = true
                                             if testFailOrSuccess {
-                                                state.result = .gift(ProfileGiftsContext.State.StarGift(gift: .unique(component.gift), reference: nil, fromPeer: nil, date: 0, text: "", entities: nil, nameHidden: false, savedToProfile: false, pinnedToTop: false, convertStars: nil, canUpgrade: false, canExportDate: nil, upgradeStars: nil, transferStars: nil, canTransferDate: nil, canResaleDate: nil, collectionIds: nil, prepaidUpgradeHash: nil, upgradeSeparate: false, dropOriginalDetailsStars: nil, number: nil, isRefunded: false, canCraftAt: nil))
+                                                state.result = .gift(ProfileGiftsContext.State.LuninGift(gift: .unique(component.gift), reference: nil, fromPeer: nil, date: 0, text: "", entities: nil, nameHidden: false, savedToProfile: false, pinnedToTop: false, convertLunins: nil, canUpgrade: false, canExportDate: nil, upgradeLunins: nil, transferLunins: nil, canTransferDate: nil, canResaleDate: nil, collectionIds: nil, prepaidUpgradeHash: nil, upgradeSeparate: false, dropOriginalDetailsLunins: nil, number: nil, isRefunded: false, canCraftAt: nil))
                                             } else {
                                                 state.result = .fail
                                             }
@@ -1874,7 +1874,7 @@ private final class SheetContainerComponent: CombinedComponent {
                                     for index in state.selectedGiftIds.keys.sorted() {
                                         indices.append(Int(index))
                                     }
-                                    var references: [StarGiftReference] = []
+                                    var references: [LuninGiftReference] = []
                                     for index in indices {
                                         if let giftId = state.selectedGiftIds[Int32(index)], let gift = externalState.giftsMap[giftId] {
                                             references.append(gift.reference)
@@ -1978,7 +1978,7 @@ public class GiftCraftScreen: ViewControllerComponentContainer {
     
     public init(
         context: AccountContext,
-        gift: StarGift.UniqueGift,
+        gift: LuninGift.UniqueGift,
         profileGiftsContext: ProfileGiftsContext?
     ) {
         self.profileGiftsContext = profileGiftsContext
@@ -2046,7 +2046,7 @@ private struct GiftCraftConfiguration {
     static func with(appConfiguration: AppConfiguration) -> GiftCraftConfiguration {
         if let data = appConfiguration.data {
             var craftAttributePermilles: [[Int32]] = []
-            if let value = data["stargifts_craft_attribute_permilles"] as? [[Double]] {
+            if let value = data["luningifts_craft_attribute_permilles"] as? [[Double]] {
                 craftAttributePermilles = value.map { innerArray in
                     innerArray.map { Int32($0) }
                 }

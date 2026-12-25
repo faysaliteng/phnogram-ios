@@ -13,7 +13,7 @@ import InvisibleInkDustNode
 import AnimatedStickerNode
 import TelegramAnimatedStickerNode
 
-final class StarsParticlesView: UIView {
+final class LuninsParticlesView: UIView {
     private struct Particle {
         var trackIndex: Int
         var position: CGPoint
@@ -186,7 +186,7 @@ final class StarsParticlesView: UIView {
         if large {
             self.particleImage = generateTintedImage(image: UIImage(bundleImageName: "Peer Info/PremiumIcon"), color: .white)!.withRenderingMode(.alwaysTemplate)
         } else {
-            self.particleImage = generateTintedImage(image: UIImage(bundleImageName: "Premium/Stars/Particle"), color: .white)!.withRenderingMode(.alwaysTemplate)
+            self.particleImage = generateTintedImage(image: UIImage(bundleImageName: "Premium/Lunins/Particle"), color: .white)!.withRenderingMode(.alwaysTemplate)
         }
         
         self.large = large
@@ -245,18 +245,18 @@ final class StarsParticlesView: UIView {
     }
 }
 
-public final class StarsImageComponent: Component {
+public final class LuninsImageComponent: Component {
     public enum Subject: Equatable {
         case none
         case photo(PhnogramMediaWebFile)
         case media([AnyMediaReference])
         case extendedMedia([PhnogramExtendedMedia])
-        case transactionPeer(StarsContext.State.Transaction.Peer)
+        case transactionPeer(LuninsContext.State.Transaction.Peer)
         case gift(Int32)
         case color(UIColor)
         case search
         
-        public static func == (lhs: StarsImageComponent.Subject, rhs: StarsImageComponent.Subject) -> Bool {
+        public static func == (lhs: LuninsImageComponent.Subject, rhs: LuninsImageComponent.Subject) -> Bool {
             switch lhs {
             case .none:
                 if case .none = rhs {
@@ -311,7 +311,7 @@ public final class StarsImageComponent: Component {
     }
     
     public enum Icon {
-        case star
+        case lunin
         case ton
     }
     
@@ -344,7 +344,7 @@ public final class StarsImageComponent: Component {
         self.action = action
     }
     
-    public static func ==(lhs: StarsImageComponent, rhs: StarsImageComponent) -> Bool {
+    public static func ==(lhs: LuninsImageComponent, rhs: LuninsImageComponent) -> Bool {
         if lhs.context !== rhs.context {
             return false
         }
@@ -370,11 +370,11 @@ public final class StarsImageComponent: Component {
     }
     
     public final class View: UIView {
-        private var component: StarsImageComponent?
+        private var component: LuninsImageComponent?
         private var state: EmptyComponentState?
         
-        private var smallParticlesView: StarsParticlesView?
-        private var largeParticlesView: StarsParticlesView?
+        private var smallParticlesView: LuninsParticlesView?
+        private var largeParticlesView: LuninsParticlesView?
         
         private var containerNode: ASDisplayNode?
         private var imageNode: TransformImageNode?
@@ -449,7 +449,7 @@ public final class StarsImageComponent: Component {
             return nil
         }
         
-        func update(component: StarsImageComponent, state: EmptyComponentState, availableSize: CGSize, transition: ComponentTransition) -> CGSize {
+        func update(component: LuninsImageComponent, state: EmptyComponentState, availableSize: CGSize, transition: ComponentTransition) -> CGSize {
             self.component = component
             self.state = state
 
@@ -476,11 +476,11 @@ public final class StarsImageComponent: Component {
                 self.giftStickersDisposable.set(nil)
             }
             
-            let smallParticlesView: StarsParticlesView
+            let smallParticlesView: LuninsParticlesView
             if let current = self.smallParticlesView {
                 smallParticlesView = current
             } else {
-                smallParticlesView = StarsParticlesView(size: availableSize, large: false)
+                smallParticlesView = LuninsParticlesView(size: availableSize, large: false)
                 
                 self.addSubview(smallParticlesView)
                 self.smallParticlesView = smallParticlesView
@@ -488,11 +488,11 @@ public final class StarsImageComponent: Component {
             smallParticlesView.update(size: availableSize)
             smallParticlesView.frame = CGRect(origin: .zero, size: availableSize)
             
-            let largeParticlesView: StarsParticlesView
+            let largeParticlesView: LuninsParticlesView
             if let current = self.largeParticlesView {
                 largeParticlesView = current
             } else {
-                largeParticlesView = StarsParticlesView(size: availableSize, large: true)
+                largeParticlesView = LuninsParticlesView(size: availableSize, large: true)
                 
                 self.addSubview(largeParticlesView)
                 self.largeParticlesView = largeParticlesView
@@ -739,7 +739,7 @@ public final class StarsImageComponent: Component {
                 if let current = self.lockView {
                     lockView = current
                 } else {
-                    lockView = UIImageView(image: UIImage(bundleImageName: "Premium/Stars/MediaLock"))
+                    lockView = UIImageView(image: UIImage(bundleImageName: "Premium/Lunins/MediaLock"))
                     containerNode.view.addSubview(lockView)
                 }
                 if let icon = lockView.image {
@@ -814,7 +814,7 @@ public final class StarsImageComponent: Component {
                             ],
                             direction: .mirroredDiagonal
                         )
-                        iconView.image = UIImage(bundleImageName: "Premium/Stars/Apple")
+                        iconView.image = UIImage(bundleImageName: "Premium/Lunins/Apple")
                     case .playMarket:
                         iconBackgroundView.image = generateGradientFilledCircleImage(
                             diameter: imageSize.width,
@@ -824,13 +824,13 @@ public final class StarsImageComponent: Component {
                             ],
                             direction: .mirroredDiagonal
                         )
-                        iconView.image = UIImage(bundleImageName: "Premium/Stars/Google")
+                        iconView.image = UIImage(bundleImageName: "Premium/Lunins/Google")
                     case .fragment:
                         iconBackgroundView.image = generateFilledCircleImage(
                             diameter: imageSize.width,
                             color: UIColor(rgb: 0x1b1f24)
                         )
-                        iconView.image = UIImage(bundleImageName: "Premium/Stars/Fragment")
+                        iconView.image = UIImage(bundleImageName: "Premium/Lunins/Fragment")
                         iconOffset = 5.0
                     case .ads:
                         iconBackgroundView.image = generateGradientFilledCircleImage(
@@ -865,7 +865,7 @@ public final class StarsImageComponent: Component {
                             ],
                             direction: .vertical
                         )
-                        iconView.image = UIImage(bundleImageName: "Premium/Stars/PaidBroadcast")
+                        iconView.image = UIImage(bundleImageName: "Premium/Lunins/PaidBroadcast")
                     case .peer, .unsupported:
                         iconInset = 15.0
                         iconBackgroundView.image = generateGradientFilledCircleImage(
@@ -1002,9 +1002,9 @@ public final class StarsImageComponent: Component {
                     self.smallIconView = smallIconView
                     
                     switch icon {
-                    case .star:
-                        smallIconOutlineView.image = UIImage(bundleImageName: "Premium/Stars/TransactionStarOutline")?.withRenderingMode(.alwaysTemplate)
-                        smallIconView.image = UIImage(bundleImageName: "Premium/Stars/TransactionStar")
+                    case .lunin:
+                        smallIconOutlineView.image = UIImage(bundleImageName: "Premium/Lunins/TransactionLuninOutline")?.withRenderingMode(.alwaysTemplate)
+                        smallIconView.image = UIImage(bundleImageName: "Premium/Lunins/TransactionLunin")
                     case .ton:
                         smallIconOutlineView.image = UIImage(bundleImageName: "Ads/TonMedium")?.withRenderingMode(.alwaysTemplate)
                         smallIconView.image = UIImage(bundleImageName: "Ads/TonMedium")?.withRenderingMode(.alwaysTemplate)
@@ -1017,7 +1017,7 @@ public final class StarsImageComponent: Component {
                     let smallIconFrame = CGRect(origin: CGPoint(x: imageFrame.maxX - iconImage.size.width, y: imageFrame.maxY - iconImage.size.height), size: iconImage.size)
                     smallIconView.frame = smallIconFrame
                     switch icon {
-                    case .star:
+                    case .lunin:
                         smallIconView.tintColor = nil
                     case .ton:
                         smallIconView.tintColor = UIColor(rgb: 0x30A1F5)
@@ -1039,7 +1039,7 @@ public final class StarsImageComponent: Component {
                     smallIconView = UIImageView()
                     self.amountIconView = smallIconView
                     
-                    smallIconView.image = UIImage(bundleImageName: "Premium/SendStarsPeerBadgeStarIcon")?.withRenderingMode(.alwaysTemplate)
+                    smallIconView.image = UIImage(bundleImageName: "Premium/SendLuninsPeerBadgeLuninIcon")?.withRenderingMode(.alwaysTemplate)
                     smallIconView.tintColor = .white
                 }
                 

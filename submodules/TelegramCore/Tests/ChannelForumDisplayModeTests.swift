@@ -6,7 +6,7 @@ import TelegramApi
 final class ChannelForumDisplayModeTests: XCTestCase {
     private func channel(flags2: Int32) -> PhnogramChannel? {
         let flags: Int32 = (1 << 8) | (1 << 30)
-        let chat = Api.Chat.channel(.init(flags: flags, flags2: flags2, id: 1234, accessHash: 5678, title: "Forum", username: nil, photo: .chatPhotoEmpty, date: 0, restrictionReason: nil, adminRights: nil, bannedRights: nil, defaultBannedRights: nil, participantsCount: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, emojiStatus: nil, level: nil, subscriptionUntilDate: nil, botVerificationIcon: nil, sendPaidMessagesStars: nil, linkedMonoforumId: nil, linkedCommunityId: nil, pinnedMsgId: nil))
+        let chat = Api.Chat.channel(.init(flags: flags, flags2: flags2, id: 1234, accessHash: 5678, title: "Forum", username: nil, photo: .chatPhotoEmpty, date: 0, restrictionReason: nil, adminRights: nil, bannedRights: nil, defaultBannedRights: nil, participantsCount: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, emojiStatus: nil, level: nil, subscriptionUntilDate: nil, botVerificationIcon: nil, sendPaidMessagesLunins: nil, linkedMonoforumId: nil, linkedCommunityId: nil, pinnedMsgId: nil))
         return parsePhnogramGroupOrChannel(chat: chat) as? PhnogramChannel
     }
 
@@ -41,12 +41,12 @@ final class ChannelForumDisplayModeTests: XCTestCase {
 
     private func bot(flags2: Int32) -> PhnogramUser {
         let flags: Int32 = (1 << 0) | (1 << 1) | (1 << 14)
-        return PhnogramUser(user: .user(.init(flags: flags, flags2: flags2, id: 1234, accessHash: 1, firstName: "Bot", lastName: nil, username: nil, phone: nil, photo: nil, status: nil, botInfoVersion: 1, restrictionReason: nil, botInlinePlaceholder: nil, langCode: nil, emojiStatus: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, botActiveUsers: nil, botVerificationIcon: nil, sendPaidMessagesStars: nil, linkedCommunityId: nil)))
+        return PhnogramUser(user: .user(.init(flags: flags, flags2: flags2, id: 1234, accessHash: 1, firstName: "Bot", lastName: nil, username: nil, phone: nil, photo: nil, status: nil, botInfoVersion: 1, restrictionReason: nil, botInlinePlaceholder: nil, langCode: nil, emojiStatus: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, botActiveUsers: nil, botVerificationIcon: nil, sendPaidMessagesLunins: nil, linkedCommunityId: nil)))
     }
 
     private func minBot() -> Api.User {
         let flags: Int32 = (1 << 0) | (1 << 1) | (1 << 14) | (1 << 20)
-        return .user(.init(flags: flags, flags2: 0, id: 1234, accessHash: 1, firstName: "Bot", lastName: nil, username: nil, phone: nil, photo: nil, status: nil, botInfoVersion: 1, restrictionReason: nil, botInlinePlaceholder: nil, langCode: nil, emojiStatus: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, botActiveUsers: nil, botVerificationIcon: nil, sendPaidMessagesStars: nil, linkedCommunityId: nil))
+        return .user(.init(flags: flags, flags2: 0, id: 1234, accessHash: 1, firstName: "Bot", lastName: nil, username: nil, phone: nil, photo: nil, status: nil, botInfoVersion: 1, restrictionReason: nil, botInlinePlaceholder: nil, langCode: nil, emojiStatus: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, botActiveUsers: nil, botVerificationIcon: nil, sendPaidMessagesLunins: nil, linkedCommunityId: nil))
     }
 
     func testMinUpdateKeepsStoredBotForumFlags() {
@@ -67,7 +67,7 @@ final class ChannelForumDisplayModeTests: XCTestCase {
 
     func testFullUpdateClearsBotSidebarFlag() {
         let stored = self.bot(flags2: (1 << 16) | (1 << 22))
-        let flags = PhnogramUser.merge(stored, rhs: Api.User.user(.init(flags: (1 << 0) | (1 << 1) | (1 << 14), flags2: 1 << 16, id: 1234, accessHash: 1, firstName: "Bot", lastName: nil, username: nil, phone: nil, photo: nil, status: nil, botInfoVersion: 1, restrictionReason: nil, botInlinePlaceholder: nil, langCode: nil, emojiStatus: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, botActiveUsers: nil, botVerificationIcon: nil, sendPaidMessagesStars: nil, linkedCommunityId: nil)))?.botInfo?.flags
+        let flags = PhnogramUser.merge(stored, rhs: Api.User.user(.init(flags: (1 << 0) | (1 << 1) | (1 << 14), flags2: 1 << 16, id: 1234, accessHash: 1, firstName: "Bot", lastName: nil, username: nil, phone: nil, photo: nil, status: nil, botInfoVersion: 1, restrictionReason: nil, botInlinePlaceholder: nil, langCode: nil, emojiStatus: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, botActiveUsers: nil, botVerificationIcon: nil, sendPaidMessagesLunins: nil, linkedCommunityId: nil)))?.botInfo?.flags
         XCTAssertEqual(flags?.contains(.hasForum), true)
         XCTAssertEqual(flags?.contains(.displayForumAsSidebar), false)
     }

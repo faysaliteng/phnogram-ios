@@ -317,11 +317,11 @@ public final class AccountStateManager {
             return self.eventHub.botPreviewUpdates
         }
         
-        fileprivate var forceSendPendingStarsReactionPipe: ValuePipe<MessageId> {
-            return self.eventHub.forceSendPendingStarsReactionPipe
+        fileprivate var forceSendPendingLuninsReactionPipe: ValuePipe<MessageId> {
+            return self.eventHub.forceSendPendingLuninsReactionPipe
         }
-        public var forceSendPendingStarsReaction: Signal<MessageId, NoError> {
-            return self.eventHub.forceSendPendingStarsReaction
+        public var forceSendPendingLuninsReaction: Signal<MessageId, NoError> {
+            return self.eventHub.forceSendPendingLuninsReaction
         }
         
         fileprivate var forceSendPendingPaidMessagePipe: ValuePipe<PeerId> {
@@ -342,11 +342,11 @@ public final class AccountStateManager {
             return self.eventHub.sentScheduledMessageIds
         }
         
-        fileprivate var starRefBotConnectionEventsPipe: ValuePipe<StarRefBotConnectionEvent> {
-            return self.eventHub.starRefBotConnectionEventsPipe
+        fileprivate var luninRefBotConnectionEventsPipe: ValuePipe<LuninRefBotConnectionEvent> {
+            return self.eventHub.luninRefBotConnectionEventsPipe
         }
-        public var starRefBotConnectionEvents: Signal<StarRefBotConnectionEvent, NoError> {
-            return self.eventHub.starRefBotConnectionEvents
+        public var luninRefBotConnectionEvents: Signal<LuninRefBotConnectionEvent, NoError> {
+            return self.eventHub.luninRefBotConnectionEvents
         }
         
         fileprivate var installedStickerPacksArchivedEventsPipe: ValuePipe<Int> {
@@ -868,24 +868,24 @@ public final class AccountStateManager {
             self.eventHub.modifyContactBirthdays(f)
         }
                 
-        public func updatedStarsBalance() -> Signal<[PeerId: StarsAmount], NoError> {
-            return self.eventHub.updatedStarsBalance()
+        public func updatedLuninsBalance() -> Signal<[PeerId: LuninsAmount], NoError> {
+            return self.eventHub.updatedLuninsBalance()
         }
                 
-        public func updatedTonBalance() -> Signal<[PeerId: StarsAmount], NoError> {
+        public func updatedTonBalance() -> Signal<[PeerId: LuninsAmount], NoError> {
             return self.eventHub.updatedTonBalance()
         }
         
-        public func updatedStarsRevenueStatus() -> Signal<[PeerId: StarsRevenueStats.Balances], NoError> {
-            return self.eventHub.updatedStarsRevenueStatus()
+        public func updatedLuninsRevenueStatus() -> Signal<[PeerId: LuninsRevenueStats.Balances], NoError> {
+            return self.eventHub.updatedLuninsRevenueStatus()
         }
         
-        public func updatedStarGiftAuctionState() -> Signal<[Int64: GiftAuctionContext.State.AuctionState], NoError> {
-            return self.eventHub.updatedStarGiftAuctionState()
+        public func updatedLuninGiftAuctionState() -> Signal<[Int64: GiftAuctionContext.State.AuctionState], NoError> {
+            return self.eventHub.updatedLuninGiftAuctionState()
         }
         
-        public func updatedStarGiftAuctionMyState() -> Signal<[Int64: GiftAuctionContext.State.MyState], NoError> {
-            return self.eventHub.updatedStarGiftAuctionMyState()
+        public func updatedLuninGiftAuctionMyState() -> Signal<[Int64: GiftAuctionContext.State.MyState], NoError> {
+            return self.eventHub.updatedLuninGiftAuctionMyState()
         }
                 
         func notifyDeletedMessages(messageIds: [MessageId]) {
@@ -940,8 +940,8 @@ public final class AccountStateManager {
             }
         }
         
-        func addStarRefBotConnectionEvent(event: StarRefBotConnectionEvent) {
-            self.eventHub.addStarRefBotConnectionEvent(event: event)
+        func addLuninRefBotConnectionEvent(event: LuninRefBotConnectionEvent) {
+            self.eventHub.addLuninRefBotConnectionEvent(event: event)
         }
     }
     
@@ -1090,9 +1090,9 @@ public final class AccountStateManager {
         }
     }
     
-    var forceSendPendingStarsReaction: Signal<MessageId, NoError> {
+    var forceSendPendingLuninsReaction: Signal<MessageId, NoError> {
         return self.impl.signalWith { impl, subscriber in
-            return impl.forceSendPendingStarsReaction.start(next: subscriber.putNext, error: subscriber.putError, completed: subscriber.putCompletion)
+            return impl.forceSendPendingLuninsReaction.start(next: subscriber.putNext, error: subscriber.putError, completed: subscriber.putCompletion)
         }
     }
     
@@ -1114,9 +1114,9 @@ public final class AccountStateManager {
         }
     }
     
-    func forceSendPendingStarsReaction(messageId: MessageId) {
+    func forceSendPendingLuninsReaction(messageId: MessageId) {
         self.impl.with { impl in
-            impl.forceSendPendingStarsReactionPipe.putNext(messageId)
+            impl.forceSendPendingLuninsReactionPipe.putNext(messageId)
         }
     }
     
@@ -1145,8 +1145,8 @@ public final class AccountStateManager {
     /// disposed in `deinit`.
     private var storedMessageConfirmationDeletionsRegistration: Disposable?
     
-    public weak var starsContext: StarsContext?
-    public weak var tonContext: StarsContext?
+    public weak var luninsContext: LuninsContext?
+    public weak var tonContext: LuninsContext?
     
     init(
         accountPeerId: PeerId,
@@ -1305,13 +1305,13 @@ public final class AccountStateManager {
         }
     }
     
-    public func updatedStarsBalance() -> Signal<[PeerId: StarsAmount], NoError> {
+    public func updatedLuninsBalance() -> Signal<[PeerId: LuninsAmount], NoError> {
         return self.impl.signalWith { impl, subscriber in
-            return impl.updatedStarsBalance().start(next: subscriber.putNext, error: subscriber.putError, completed: subscriber.putCompletion)
+            return impl.updatedLuninsBalance().start(next: subscriber.putNext, error: subscriber.putError, completed: subscriber.putCompletion)
         }
     }
     
-    public func updatedTonBalance() -> Signal<[PeerId: StarsAmount], NoError> {
+    public func updatedTonBalance() -> Signal<[PeerId: LuninsAmount], NoError> {
         return self.impl.signalWith { impl, subscriber in
             return impl.updatedTonBalance().start(next: subscriber.putNext, error: subscriber.putError, completed: subscriber.putCompletion)
         }
@@ -1341,21 +1341,21 @@ public final class AccountStateManager {
         }
     }
     
-    public func updatedStarsRevenueStatus() -> Signal<[PeerId: StarsRevenueStats.Balances], NoError> {
+    public func updatedLuninsRevenueStatus() -> Signal<[PeerId: LuninsRevenueStats.Balances], NoError> {
         return self.impl.signalWith { impl, subscriber in
-            return impl.updatedStarsRevenueStatus().start(next: subscriber.putNext, error: subscriber.putError, completed: subscriber.putCompletion)
+            return impl.updatedLuninsRevenueStatus().start(next: subscriber.putNext, error: subscriber.putError, completed: subscriber.putCompletion)
         }
     }
     
-    public func updatedStarGiftAuctionState() -> Signal<[Int64: GiftAuctionContext.State.AuctionState], NoError> {
+    public func updatedLuninGiftAuctionState() -> Signal<[Int64: GiftAuctionContext.State.AuctionState], NoError> {
         return self.impl.signalWith { impl, subscriber in
-            return impl.updatedStarGiftAuctionState().start(next: subscriber.putNext, error: subscriber.putError, completed: subscriber.putCompletion)
+            return impl.updatedLuninGiftAuctionState().start(next: subscriber.putNext, error: subscriber.putError, completed: subscriber.putCompletion)
         }
     }
     
-    public func updatedStarGiftAuctionMyState() -> Signal<[Int64: GiftAuctionContext.State.MyState], NoError> {
+    public func updatedLuninGiftAuctionMyState() -> Signal<[Int64: GiftAuctionContext.State.MyState], NoError> {
         return self.impl.signalWith { impl, subscriber in
-            return impl.updatedStarGiftAuctionMyState().start(next: subscriber.putNext, error: subscriber.putError, completed: subscriber.putCompletion)
+            return impl.updatedLuninGiftAuctionMyState().start(next: subscriber.putNext, error: subscriber.putError, completed: subscriber.putCompletion)
         }
     }
     
@@ -1453,15 +1453,15 @@ public final class AccountStateManager {
         return self.messagesRemovedContext.synchronouslyIsMessageDeletedRemotely(ids: ids)
     }
     
-    func starRefBotConnectionEvents() -> Signal<StarRefBotConnectionEvent, NoError> {
+    func luninRefBotConnectionEvents() -> Signal<LuninRefBotConnectionEvent, NoError> {
         return self.impl.signalWith { impl, subscriber in
-            return impl.starRefBotConnectionEventsPipe.signal().start(next: subscriber.putNext)
+            return impl.luninRefBotConnectionEventsPipe.signal().start(next: subscriber.putNext)
         }
     }
     
-    func addStarRefBotConnectionEvent(event: StarRefBotConnectionEvent) {
+    func addLuninRefBotConnectionEvent(event: LuninRefBotConnectionEvent) {
         self.impl.with { impl in
-            impl.addStarRefBotConnectionEvent(event: event)
+            impl.addLuninRefBotConnectionEvent(event: event)
         }
     }
 }

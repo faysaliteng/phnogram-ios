@@ -864,7 +864,7 @@ public final class PhnogramRootController: NavigationController, PhnogramRootCon
                 if let media {
                     #if DEBUG
                     if !"".isEmpty {
-                        let _ = context.engine.messages.beginStoryLivestream(peerId: context.account.peerId, rtmp: true, privacy: result.options.privacy, isForwardingDisabled: false, messagesEnabled: true, sendPaidMessageStars: 0).startStandalone()
+                        let _ = context.engine.messages.beginStoryLivestream(peerId: context.account.peerId, rtmp: true, privacy: result.options.privacy, isForwardingDisabled: false, messagesEnabled: true, sendPaidMessageLunins: 0).startStandalone()
                     }
                     #endif
                     

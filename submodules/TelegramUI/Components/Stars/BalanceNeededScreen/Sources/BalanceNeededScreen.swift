@@ -20,13 +20,13 @@ private final class BalanceNeededSheetContentComponent: Component {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     let context: AccountContext
-    let amount: StarsAmount
+    let amount: LuninsAmount
     let action: () -> Void
     let dismiss: () -> Void
     
     init(
         context: AccountContext,
-        amount: StarsAmount,
+        amount: LuninsAmount,
         action: @escaping () -> Void,
         dismiss: @escaping () -> Void
     ) {
@@ -216,12 +216,12 @@ private final class BalanceNeededScreenComponent: Component {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     let context: AccountContext
-    let amount: StarsAmount
+    let amount: LuninsAmount
     let buttonAction: (() -> Void)?
     
     init(
         context: AccountContext,
-        amount: StarsAmount,
+        amount: LuninsAmount,
         buttonAction: (() -> Void)?
     ) {
         self.context = context
@@ -337,7 +337,7 @@ private final class BalanceNeededScreenComponent: Component {
 public class BalanceNeededScreen: ViewControllerComponentContainer {
     public init(
         context: AccountContext,
-        amount: StarsAmount,
+        amount: LuninsAmount,
         buttonAction: (() -> Void)? = nil
     ) {
         super.init(context: context, component: BalanceNeededScreenComponent(

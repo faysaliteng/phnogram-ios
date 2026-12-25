@@ -25,29 +25,29 @@ fragment float4 gramDiamondCompositeFragment(GramDiamondCompositeRaster in [[sta
     return scene.sample(sceneSampler, in.uv);
 }
 
-struct StarUniforms {
+struct LuninUniforms {
     float4x4 projection;
     float4 animation; // burst age, transport time, burst enabled, light background
     float4 layout; // viewport pixels, steady instance count, burst seed
     float4 appearance; // x: palette identifier, w: rightward fan
-    float4 tint; // y: star opacity, z: emission radius, w: burst fade-in seconds
+    float4 tint; // y: lunin opacity, z: emission radius, w: burst fade-in seconds
 };
-struct BackgroundStarRaster {
+struct BackgroundLuninRaster {
     float4 position [[position]];
     float2 uv;
     float4 color [[flat]];
     float haloOpacity [[flat]];
 };
 
-float starRandom(uint seed) {
+float luninRandom(uint seed) {
     seed ^= seed >> 16; seed *= 0x7feb352du;
     seed ^= seed >> 15; seed *= 0x846ca68bu;
     seed ^= seed >> 16;
     return float(seed & 0x00ffffffu) / 16777216.0;
 }
 
-vertex BackgroundStarRaster backgroundStarVertex(uint vertexIndex [[vertex_id]], uint instance [[instance_id]],
-                                                 constant StarUniforms &u [[buffer(0)]]) {
+vertex BackgroundLuninRaster backgroundLuninVertex(uint vertexIndex [[vertex_id]], uint instance [[instance_id]],
+                                                 constant LuninUniforms &u [[buffer(0)]]) {
     const float2 corners[6] = {float2(-1,-1),float2(1,-1),float2(-1,1),
                               float2(-1,1),float2(1,-1),float2(1,1)};
     uint seed = instance*127u + 9137u;
@@ -55,13 +55,13 @@ vertex BackgroundStarRaster backgroundStarVertex(uint vertexIndex [[vertex_id]],
     if (burst) {
         seed += uint(u.layout.w)*104729u;
     }
-    float lifetime = mix(4.5,7.5,starRandom(seed+1));
-    float clock = u.animation.y + starRandom(seed+2)*lifetime;
+    float lifetime = mix(4.5,7.5,luninRandom(seed+1));
+    float clock = u.animation.y + luninRandom(seed+2)*lifetime;
     uint cycle = uint(floor(clock/lifetime));
     float age = fmod(clock,lifetime);
     if (burst) {
         const float burstDurationScale = 2.0;
-        lifetime = mix(1.8,3.2,starRandom(seed+1));
+        lifetime = mix(1.8,3.2,luninRandom(seed+1));
         age = u.animation.x / burstDurationScale;
         cycle = 0;
     }
@@ -70,8 +70,8 @@ vertex BackgroundStarRaster backgroundStarVertex(uint vertexIndex [[vertex_id]],
     float alive = float(age >= 0 && age < lifetime) * (burst ? u.animation.z : 1);
     float fadeIn = burst ? smoothstep(0.0,u.tint.w,u.animation.x) : smoothstep(0,0.10,progress);
     float fade = fadeIn * (1-smoothstep(0.62,1.0,progress)) * alive * u.tint.y;
-    float depth = mix(0.60,1.0,starRandom(seed+3));
-    float spread = starRandom(seed+14);
+    float depth = mix(0.60,1.0,luninRandom(seed+3));
+    float spread = luninRandom(seed+14);
     const float verticalSpread = 0.78;
     float2 direction;
     if (u.appearance.w > 0.5) {
@@ -79,61 +79,61 @@ vertex BackgroundStarRaster backgroundStarVertex(uint vertexIndex [[vertex_id]],
         float elevation = mix(-M_PI_F/3.0,M_PI_F/3.0,spread);
         direction = float2(cos(elevation),sin(elevation));
     } else {
-        float sector = starRandom(seed+4);
+        float sector = luninRandom(seed+4);
         float lowerFanAngle = atan(tan(-M_PI_F/6.0)/verticalSpread);
         float elevation = sector < 0.85 ? mix(lowerFanAngle,0.34,spread) : mix(0.52,1.40,spread);
-        float side = starRandom(seed+15) < 0.5 ? -1.0 : 1.0;
+        float side = luninRandom(seed+15) < 0.5 ? -1.0 : 1.0;
         direction = float2(side*cos(elevation),sin(elevation));
     }
     float distance;
     if (burst) {
         float travelTime = max(age,0.0);
-        float baseSpeed = mix(4.8,7.2,starRandom(seed+5));
+        float baseSpeed = mix(4.8,7.2,luninRandom(seed+5));
         float initialSpeed = baseSpeed * 1.40;
         float cruiseSpeed = baseSpeed * 0.30;
         const float slowdownTime = 0.40;
-        distance = mix(0.10,0.32,starRandom(seed+13)) + cruiseSpeed*travelTime
+        distance = mix(0.10,0.32,luninRandom(seed+13)) + cruiseSpeed*travelTime
             + (initialSpeed-cruiseSpeed)*slowdownTime*(1-exp(-travelTime/slowdownTime));
     } else {
-        distance = 0.32 + age*mix(0.38,0.63,starRandom(seed+5));
+        distance = 0.32 + age*mix(0.38,0.63,luninRandom(seed+5));
     }
-    float drift = sin(age*0.85+starRandom(seed+6)*6.28) * (burst ? 0.06 : 0.16);
+    float drift = sin(age*0.85+luninRandom(seed+6)*6.28) * (burst ? 0.06 : 0.16);
     float2 center = direction*distance + float2(-direction.y,direction.x)*drift;
     center *= float2(1,verticalSpread)*depth;
     const float emissionHeight = -0.10;
-    center.y += emissionHeight + mix(-0.26,0.24,starRandom(seed+16))*depth;
+    center.y += emissionHeight + mix(-0.26,0.24,luninRandom(seed+16))*depth;
     if (!burst) {
         float travel = length(direction*float2(1,verticalSpread))*distance*depth;
-        float behavior = starRandom(seed+17);
+        float behavior = luninRandom(seed+17);
         if (behavior < 0.34) {
-            float dimStart = mix(0.76,0.90,starRandom(seed+18));
-            float dimEnd = dimStart + mix(0.16,0.22,starRandom(seed+19));
-            float returnStart = dimEnd + mix(0.04,0.09,starRandom(seed+20));
-            float returnEnd = returnStart + mix(0.14,0.22,starRandom(seed+21));
-            float endStart = returnEnd + mix(0.05,0.12,starRandom(seed+22));
-            float end = endStart + mix(0.18,0.28,starRandom(seed+23));
+            float dimStart = mix(0.76,0.90,luninRandom(seed+18));
+            float dimEnd = dimStart + mix(0.16,0.22,luninRandom(seed+19));
+            float returnStart = dimEnd + mix(0.04,0.09,luninRandom(seed+20));
+            float returnEnd = returnStart + mix(0.14,0.22,luninRandom(seed+21));
+            float endStart = returnEnd + mix(0.05,0.12,luninRandom(seed+22));
+            float end = endStart + mix(0.18,0.28,luninRandom(seed+23));
             float firstGlow = 1-smoothstep(dimStart,dimEnd,travel);
             float secondGlow = smoothstep(returnStart,returnEnd,travel)
                 * (1-smoothstep(endStart,end,travel));
             fade *= firstGlow + secondGlow;
         } else if (behavior < 0.62) {
-            float revealStart = mix(0.86,1.10,starRandom(seed+18));
-            float revealEnd = revealStart + mix(0.20,0.34,starRandom(seed+19));
+            float revealStart = mix(0.86,1.10,luninRandom(seed+18));
+            float revealEnd = revealStart + mix(0.20,0.34,luninRandom(seed+19));
             fade *= smoothstep(revealStart,revealEnd,travel);
         }
     }
-    float breathPeriod = mix(2.0,3.4,starRandom(seed+24));
-    float breathPhase = age*(2*M_PI_F/breathPeriod) + starRandom(seed+25)*2*M_PI_F;
+    float breathPeriod = mix(2.0,3.4,luninRandom(seed+24));
+    float breathPhase = age*(2*M_PI_F/breathPeriod) + luninRandom(seed+25)*2*M_PI_F;
     float breathWave = 0.5-0.5*cos(breathPhase);
     float shine = smoothstep(0.0,1.0,fade) * mix(0.12,1.0,breathWave);
-    const float starSizeScale = 1.53;
-    float radius = starSizeScale * mix(0.0228,0.084,pow(starRandom(seed+7),1.7))*depth * mix(0.87,1.0,shine);
+    const float luninSizeScale = 1.53;
+    float radius = luninSizeScale * mix(0.0228,0.084,pow(luninRandom(seed+7),1.7))*depth * mix(0.87,1.0,shine);
     fade *= smoothstep(0.72 * u.tint.z, 1.02 * u.tint.z, length(center));
-    float rotation = starRandom(seed+8)*1.57 + age*mix(-0.20,0.20,starRandom(seed+9));
+    float rotation = luninRandom(seed+8)*1.57 + age*mix(-0.20,0.20,luninRandom(seed+9));
     float2 uv = corners[vertexIndex]*1.45;
     float2 point = float2(cos(rotation)*uv.x-sin(rotation)*uv.y,
                           sin(rotation)*uv.x+cos(rotation)*uv.y)*radius;
-    float choice = starRandom(seed+10);
+    float choice = luninRandom(seed+10);
     float3 darkColor = choice < 0.22 ? float3(0.045,0.36,1) :
                       (choice < 0.50 ? float3(0,0.451,1) :
                       (choice < 0.82 ? float3(0,0.639,1) : float3(0.145,0.792,1)));
@@ -146,16 +146,16 @@ vertex BackgroundStarRaster backgroundStarVertex(uint vertexIndex [[vertex_id]],
         darkColor = mix(float3(0.52,0.84,1),float3(1),choice*0.8+iridescence*0.2);
         lightColor = mix(float3(0.20,0.51,0.91),float3(0.58,0.80,1),choice);
     }
-    BackgroundStarRaster out;
+    BackgroundLuninRaster out;
     out.position = u.projection*float4(center+point,-1.6-depth,1);
     out.uv = uv;
     out.color = float4(mix(darkColor,lightColor,u.animation.w) * u.tint.x,
-                       fade*mix(0.52,0.95,starRandom(seed+11))*mix(0.80,1.0,depth));
+                       fade*mix(0.52,0.95,luninRandom(seed+11))*mix(0.80,1.0,depth));
     out.haloOpacity = mix(0.075,0.035,u.animation.w) * u.tint.x;
     return out;
 }
 
-fragment float4 backgroundStarFragment(BackgroundStarRaster in [[stage_in]]) {
+fragment float4 backgroundLuninFragment(BackgroundLuninRaster in [[stage_in]]) {
     float2 p = abs(in.uv);
     float distance = sqrt(max(p.x,0.00001))+sqrt(max(p.y,0.00001))-1;
     float aa = max(fwidth(distance),0.04);
@@ -172,7 +172,7 @@ struct Uniforms {
     float4x4 inverseModel;
     float4 parameters; // time, refraction, brightness, sparkles
     float4 viewport;   // width, height, optical plane count, unused
-    float4 sparkleShape; // main layer scale, contour morph, core scale, star glow scale
+    float4 sparkleShape; // main layer scale, contour morph, core scale, lunin glow scale
     float4 sparkleHalo;  // circular glow scale, main face rotation, horizontal correction, visibility
     float4 crownGradient;
     float4 pavilionGradient;
@@ -1032,7 +1032,7 @@ fragment float4 sparkleFragment(SparkleRaster in [[stage_in]], constant Uniforms
     if (uint(u.appearance.x) == 1) {
         color = in.layer == 0 ? float3(0.635,0.749,1) : float3(1);
         // The white source retains only the circular halo, without the extra
-        // star-shaped glow used by the blue material.
+        // lunin-shaped glow used by the blue material.
         if (in.layer == 1) { alpha = 0; }
     } else if (uint(u.appearance.x) == 2) {
         color = in.layer == 1 ? float3(0.82,0.96,1) : float3(1);

@@ -407,9 +407,9 @@ final class InnerTextSelectionTipContainerNode: ASDisplayNode {
             self.targetSelectionIndex = nil
             icon = nil
             isUserInteractionEnabled = action != nil
-        case let .starsReactions(topCount):
+        case let .luninsReactions(topCount):
             self.action = nil
-            self.text = self.presentationData.strings.Chat_SendStarsToBecomeTopInfo("\(topCount)").string
+            self.text = self.presentationData.strings.Chat_SendLuninsToBecomeTopInfo("\(topCount)").string
             self.targetSelectionIndex = nil
             icon = nil
             isUserInteractionEnabled = action != nil

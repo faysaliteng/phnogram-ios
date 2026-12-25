@@ -352,7 +352,7 @@ public class ItemListReactionItemNode: ListViewItemNode, ItemListItemNode {
                         }
                     case let .custom(fileId):
                         animationContent = .customEmoji(fileId: fileId)
-                    case .stars:
+                    case .lunins:
                         if let availableReactions = item.availableReactions {
                             for reaction in availableReactions.reactions {
                                 if reaction.value == item.reaction {

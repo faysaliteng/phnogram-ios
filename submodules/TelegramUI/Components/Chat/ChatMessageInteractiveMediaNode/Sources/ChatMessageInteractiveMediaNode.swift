@@ -87,7 +87,7 @@ public struct ChatMessageDateAndStatus {
     public var dateReactions: [MessageReaction]
     public var dateReactionPeers: [(MessageReaction.Reaction, EnginePeer)]
     public var dateReplies: Int
-    public var starsCount: Int64?
+    public var luninsCount: Int64?
     public var isPinned: Bool
     public var dateText: String
 
@@ -98,7 +98,7 @@ public struct ChatMessageDateAndStatus {
         dateReactions: [MessageReaction],
         dateReactionPeers: [(MessageReaction.Reaction, EnginePeer)],
         dateReplies: Int,
-        starsCount: Int64?,
+        luninsCount: Int64?,
         isPinned: Bool,
         dateText: String
     ) {
@@ -108,7 +108,7 @@ public struct ChatMessageDateAndStatus {
         self.dateReactions = dateReactions
         self.dateReactionPeers = dateReactionPeers
         self.dateReplies = dateReplies
-        self.starsCount = starsCount
+        self.luninsCount = luninsCount
         self.isPinned = isPinned
         self.dateText = dateText
     }
@@ -386,8 +386,8 @@ private class ExtendedMediaOverlayNode: ASDisplayNode {
             self.textNode.arguments = TextNodeWithEntities.Arguments(context: self.context, cache: self.context.animationCache, renderer: self.context.animationRenderer, placeholderColor: .clear, attemptSynchronous: true)
             
             let string = NSMutableAttributedString(string: text, font: Font.semibold(15.0), textColor: .white)
-            if let range = string.string.range(of: "⭐️") {
-                string.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: NSRange(range, in: string.string))
+            if let range = string.string.range(of: "🌙") {
+                string.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: NSRange(range, in: string.string))
                 string.addAttribute(.baselineOffset, value: 0.5, range: NSRange(range, in: string.string))
             }
         
@@ -1142,10 +1142,10 @@ public final class ChatMessageInteractiveMediaNode: ASDisplayNode, GalleryItemTr
                     reactionPeers: dateAndStatus.dateReactionPeers,
                     displayAllReactionPeers: message.id.peerId.namespace == Namespaces.Peer.CloudUser,
                     areReactionsTags: message.areReactionsTags(accountPeerId: context.account.peerId),
-                    areStarReactionsEnabled: associatedData.areStarReactionsEnabled,
+                    areLuninReactionsEnabled: associatedData.areLuninReactionsEnabled,
                     messageEffect: messageEffect,
                     replyCount: dateAndStatus.dateReplies,
-                    starsCount: dateAndStatus.starsCount,
+                    luninsCount: dateAndStatus.luninsCount,
                     isPinned: dateAndStatus.isPinned,
                     hasAutoremove: message.isSelfExpiring,
                     canViewReactionList: canViewMessageReactionList(message: EngineMessage(message)),

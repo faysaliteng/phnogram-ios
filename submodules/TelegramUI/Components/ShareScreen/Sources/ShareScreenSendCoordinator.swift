@@ -110,7 +110,7 @@ final class ShareScreenSendCoordinator {
         |> deliverOnMainQueue).start(next: { [weak self] requirements, slowmodeValidUntil, currentPeers in
             guard let self else { return }
             let data = context.sharedContext.currentPresentationData.with { $0 }
-            var stars: [EnginePeer.Id: StarsAmount] = [:]
+            var lunins: [EnginePeer.Id: LuninsAmount] = [:]
             for selectedPeer in peers {
                 let peer = (currentPeers[selectedPeer.id] ?? nil) ?? selectedPeer
                 if case .premium = requirements[peer.id] {
@@ -133,30 +133,30 @@ final class ShareScreenSendCoordinator {
                         return
                     }
                 }
-                if case let .stars(amount) = requirements[peer.id] {
-                    stars[peer.id] = amount
+                if case let .lunins(amount) = requirements[peer.id] {
+                    lunins[peer.id] = amount
                 } else if let currentPeer = currentPeers[peer.id] ?? nil, case let .channel(channel) = currentPeer {
-                    stars[peer.id] = channel.sendPaidMessageStars
+                    lunins[peer.id] = channel.sendPaidMessageLunins
                 }
             }
-            let total = stars.values.reduce(StarsAmount.zero, +)
+            let total = lunins.values.reduce(LuninsAmount.zero, +)
             if total.value > 0 {
                 self.isSending = false
                 self.updated?()
                 self.present?(chatMessagePaymentAlertController(
                     context: context, presentationData: data, updatedPresentationData: nil,
-                    peers: peers.filter { stars[$0.id] != nil }.map { EngineRenderedPeer(peer: $0) },
+                    peers: peers.filter { lunins[$0.id] != nil }.map { EngineRenderedPeer(peer: $0) },
                     count: Int32(Self.messageCount(subject: self.subject, caption: caption)),
                     amount: total, totalAmount: total, hasCheck: false, navigationController: self.navigationController?(),
                     completion: { [weak self] _ in
                         guard let self, !self.isSending else { return }
                         self.isSending = true
                         self.updated?()
-                        self.enqueue(peers: peers, topics: topics, caption: caption, stars: stars)
+                        self.enqueue(peers: peers, topics: topics, caption: caption, lunins: lunins)
                     }
                 ))
             } else {
-                self.enqueue(peers: peers, topics: topics, caption: caption, stars: stars)
+                self.enqueue(peers: peers, topics: topics, caption: caption, lunins: lunins)
             }
         }, error: { [weak self] _ in
             guard let self, let peer = peers.first else { return }
@@ -223,12 +223,12 @@ final class ShareScreenSendCoordinator {
         }
     }
 
-    private func enqueue(peers: [EnginePeer], topics: [EnginePeer.Id: Int64], caption: NSAttributedString, stars: [EnginePeer.Id: StarsAmount]) {
+    private func enqueue(peers: [EnginePeer], topics: [EnginePeer.Id: Int64], caption: NSAttributedString, lunins: [EnginePeer.Id: LuninsAmount]) {
         self.willEnqueue?(peers.map(\.id))
         if case let .fromExternal(_, send) = self.subject {
             self.externalStatusUpdated?(.preparing(false))
             var didComplete = false
-            self.disposable.set((send(peers.map(\.id), topics, stars, caption.string, ShareControllerAppAccountContext(context: self.context), self.silently)
+            self.disposable.set((send(peers.map(\.id), topics, lunins, caption.string, ShareControllerAppAccountContext(context: self.context), self.silently)
             |> deliverOnMainQueue).start(next: { [weak self] status in
                 if case .done = status { didComplete = true }
                 self?.externalStatusUpdated?(status)
@@ -252,8 +252,8 @@ final class ShareScreenSendCoordinator {
         for peer in peers {
             let threadId = topics[peer.id]
             var attributes: [EngineMessage.Attribute] = []
-            if let amount = stars[peer.id] {
-                attributes.append(PaidStarsMessageAttribute(stars: amount, postponeSending: false))
+            if let amount = lunins[peer.id] {
+                attributes.append(PaidLuninsMessageAttribute(lunins: amount, postponeSending: false))
             }
             if self.silently {
                 attributes.append(NotificationInfoMessageAttribute(flags: .muted))

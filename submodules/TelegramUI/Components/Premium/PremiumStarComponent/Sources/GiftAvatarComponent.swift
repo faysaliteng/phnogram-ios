@@ -170,13 +170,13 @@ public final class GiftAvatarComponent: Component {
                     "particles_center"
                 ]
                 
-                let starNames: [String] = [
+                let luninNames: [String] = [
                     "coins_left",
                     "coins_right"
                 ]
                 
                 let particleColor = color
-                for name in starNames {
+                for name in luninNames {
                     if let node = scene.rootNode.childNode(withName: name, recursively: false), let particleSystem = node.particleSystems?.first {
                         particleSystem.particleIntensity = 1.0
                         particleSystem.particleIntensityVariation = 0.05

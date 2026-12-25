@@ -78,9 +78,9 @@ public final class UniqueGiftPreviewMedia: EngineCustomMedia {
     }
     public let peerIds: [EnginePeer.Id] = []
     
-    public let content: StarGift.UniqueGift?
+    public let content: LuninGift.UniqueGift?
     
-    public init(content: StarGift.UniqueGift) {
+    public init(content: LuninGift.UniqueGift) {
         self.content = content
     }
     
@@ -115,10 +115,10 @@ public final class GiftAuctionPreviewMedia: EngineCustomMedia {
     }
     public let peerIds: [EnginePeer.Id] = []
     
-    public let content: StarGift.Gift?
+    public let content: LuninGift.Gift?
     public let endTime: Int32
     
-    public init(content: StarGift.Gift, endTime: Int32) {
+    public init(content: LuninGift.Gift, endTime: Int32) {
         self.content = content
         self.endTime = endTime
     }

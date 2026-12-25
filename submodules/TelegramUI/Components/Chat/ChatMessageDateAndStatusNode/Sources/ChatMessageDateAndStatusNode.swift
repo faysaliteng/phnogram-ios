@@ -260,10 +260,10 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
         var reactionPeers: [(MessageReaction.Reaction, EnginePeer)]
         var displayAllReactionPeers: Bool
         var areReactionsTags: Bool
-        var areStarReactionsEnabled: Bool
+        var areLuninReactionsEnabled: Bool
         var messageEffect: AvailableMessageEffects.MessageEffect?
         var replyCount: Int
-        var starsCount: Int64?
+        var luninsCount: Int64?
         var tonAmount: Int64?
         var isPinned: Bool
         var hasAutoremove: Bool
@@ -286,10 +286,10 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
             reactionPeers: [(MessageReaction.Reaction, EnginePeer)],
             displayAllReactionPeers: Bool,
             areReactionsTags: Bool,
-            areStarReactionsEnabled: Bool,
+            areLuninReactionsEnabled: Bool,
             messageEffect: AvailableMessageEffects.MessageEffect?,
             replyCount: Int,
-            starsCount: Int64?,
+            luninsCount: Int64?,
             tonAmount: Int64? = nil,
             isPinned: Bool,
             hasAutoremove: Bool,
@@ -311,10 +311,10 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
             self.reactionPeers = reactionPeers
             self.displayAllReactionPeers = displayAllReactionPeers
             self.areReactionsTags = areReactionsTags
-            self.areStarReactionsEnabled = areStarReactionsEnabled
+            self.areLuninReactionsEnabled = areLuninReactionsEnabled
             self.messageEffect = messageEffect
             self.replyCount = replyCount
-            self.starsCount = starsCount
+            self.luninsCount = luninsCount
             self.tonAmount = tonAmount
             self.isPinned = isPinned
             self.hasAutoremove = hasAutoremove
@@ -340,8 +340,8 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
     private var repliesIcon: ASImageNode?
     private var selfExpiringIcon: ASImageNode?
     private var replyCountNode: TextNode?
-    private var starsIcon: ASImageNode?
-    private var starsCountNode: TextNode?
+    private var luninsIcon: ASImageNode?
+    private var luninsCountNode: TextNode?
 
     private var type: ChatMessageDateAndStatusType?
     private var theme: ChatPresentationThemeData?
@@ -396,13 +396,13 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
         var currentBackgroundNode = self.backgroundNode
         var currentImpressionIcon = self.impressionIcon
         var currentRepliesIcon = self.repliesIcon
-        var currentStarsIcon = self.starsIcon
+        var currentLuninsIcon = self.luninsIcon
 
         let currentType = self.type
         let currentTheme = self.theme
 
         let makeReplyCountLayout = TextNode.asyncLayout(self.replyCountNode)
-        let makeStarsCountLayout = TextNode.asyncLayout(self.starsCountNode)
+        let makeLuninsCountLayout = TextNode.asyncLayout(self.luninsCountNode)
 
         let reactionButtonsContainer = self.reactionButtonsContainer
         
@@ -419,7 +419,7 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
             let clockMinImage: UIImage?
             var impressionImage: UIImage?
             var repliesImage: UIImage?
-            var starsImage: UIImage?
+            var luninsImage: UIImage?
 
             let themeUpdated = arguments.presentationData.theme != currentTheme || arguments.type != currentType
             
@@ -440,10 +440,10 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
                     deselectedForeground: themeColors.reactionInactiveForeground.argb,
                     selectedForeground: themeColors.reactionActiveForeground.argb,
                     selectedIconTintColor: 0,
-                    deselectedStarsBackground: themeColors.reactionStarsInactiveBackground.argb,
-                    selectedStarsBackground: themeColors.reactionStarsActiveBackground.argb,
-                    deselectedStarsForeground: themeColors.reactionStarsInactiveForeground.argb,
-                    selectedStarsForeground: themeColors.reactionStarsActiveForeground.argb,
+                    deselectedLuninsBackground: themeColors.reactionLuninsInactiveBackground.argb,
+                    selectedLuninsBackground: themeColors.reactionLuninsActiveBackground.argb,
+                    deselectedLuninsForeground: themeColors.reactionLuninsInactiveForeground.argb,
+                    selectedLuninsForeground: themeColors.reactionLuninsActiveForeground.argb,
                     extractedBackground: arguments.presentationData.theme.theme.contextMenu.backgroundColor.argb,
                     extractedForeground: arguments.presentationData.theme.theme.contextMenu.primaryColor.argb,
                     extractedSelectedForeground: arguments.presentationData.theme.theme.overallDarkAppearance ? themeColors.reactionActiveForeground.argb : arguments.presentationData.theme.theme.contextMenu.primaryColor.argb,
@@ -460,10 +460,10 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
                     deselectedForeground: themeColors.reactionInactiveForeground.argb,
                     selectedForeground: themeColors.reactionActiveForeground.argb,
                     selectedIconTintColor: 0,
-                    deselectedStarsBackground: themeColors.reactionStarsInactiveBackground.argb,
-                    selectedStarsBackground: themeColors.reactionStarsActiveBackground.argb,
-                    deselectedStarsForeground: themeColors.reactionStarsInactiveForeground.argb,
-                    selectedStarsForeground: themeColors.reactionStarsActiveForeground.argb,
+                    deselectedLuninsBackground: themeColors.reactionLuninsInactiveBackground.argb,
+                    selectedLuninsBackground: themeColors.reactionLuninsActiveBackground.argb,
+                    deselectedLuninsForeground: themeColors.reactionLuninsInactiveForeground.argb,
+                    selectedLuninsForeground: themeColors.reactionLuninsActiveForeground.argb,
                     extractedBackground: arguments.presentationData.theme.theme.contextMenu.backgroundColor.argb,
                     extractedForeground: arguments.presentationData.theme.theme.contextMenu.primaryColor.argb,
                     extractedSelectedForeground: arguments.presentationData.theme.theme.overallDarkAppearance ? themeColors.reactionActiveForeground.argb : arguments.presentationData.theme.theme.list.itemCheckColors.foregroundColor.argb,
@@ -489,10 +489,10 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
                 } else if arguments.isPinned {
                     repliesImage = graphics.incomingDateAndStatusPinnedIcon
                 }
-                if (arguments.starsCount ?? 0) != 0 {
-                    starsImage = graphics.incomingDateAndStatusStarsIcon
+                if (arguments.luninsCount ?? 0) != 0 {
+                    luninsImage = graphics.incomingDateAndStatusLuninsIcon
                 } else if (arguments.tonAmount ?? 0) != 0 {
-                    starsImage = graphics.incomingDateAndStatusTonIcon
+                    luninsImage = graphics.incomingDateAndStatusTonIcon
                 }
             case let .BubbleOutgoing(status):
                 dateColor = arguments.presentationData.theme.theme.chat.message.outgoing.secondaryTextColor
@@ -510,10 +510,10 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
                 } else if arguments.isPinned {
                     repliesImage = graphics.outgoingDateAndStatusPinnedIcon
                 }
-                if (arguments.starsCount ?? 0)  != 0 {
-                    starsImage = graphics.outgoingDateAndStatusStarsIcon
+                if (arguments.luninsCount ?? 0)  != 0 {
+                    luninsImage = graphics.outgoingDateAndStatusLuninsIcon
                 } else if (arguments.tonAmount ?? 0)  != 0 {
-                    starsImage = graphics.outgoingDateAndStatusTonIcon
+                    luninsImage = graphics.outgoingDateAndStatusTonIcon
                 }
             case .ImageIncoming:
                 dateColor = arguments.presentationData.theme.theme.chat.message.mediaDateAndStatusTextColor
@@ -531,10 +531,10 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
                 } else if arguments.isPinned {
                     repliesImage = graphics.mediaPinnedIcon
                 }
-                if (arguments.starsCount ?? 0)  != 0 {
-                    starsImage = graphics.mediaStarsIcon
+                if (arguments.luninsCount ?? 0)  != 0 {
+                    luninsImage = graphics.mediaLuninsIcon
                 } else if (arguments.tonAmount ?? 0)  != 0 {
-                    starsImage = graphics.mediaTonIcon
+                    luninsImage = graphics.mediaTonIcon
                 }
             case let .ImageOutgoing(status):
                 dateColor = arguments.presentationData.theme.theme.chat.message.mediaDateAndStatusTextColor
@@ -553,10 +553,10 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
                 } else if arguments.isPinned {
                     repliesImage = graphics.mediaPinnedIcon
                 }
-                if (arguments.starsCount ?? 0)  != 0 {
-                    starsImage = graphics.mediaStarsIcon
+                if (arguments.luninsCount ?? 0)  != 0 {
+                    luninsImage = graphics.mediaLuninsIcon
                 } else if (arguments.tonAmount ?? 0)  != 0 {
-                    starsImage = graphics.mediaTonIcon
+                    luninsImage = graphics.mediaTonIcon
                 }
             case .FreeIncoming:
                 let serviceColor = serviceMessageColorComponents(theme: arguments.presentationData.theme.theme, wallpaper: arguments.presentationData.theme.wallpaper)
@@ -576,10 +576,10 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
                 } else if arguments.isPinned {
                     repliesImage = graphics.freePinnedIcon
                 }
-                if (arguments.starsCount ?? 0)  != 0 {
-                    starsImage = graphics.freeStarsIcon
+                if (arguments.luninsCount ?? 0)  != 0 {
+                    luninsImage = graphics.freeLuninsIcon
                 } else if (arguments.tonAmount ?? 0)  != 0 {
-                    starsImage = graphics.freeTonIcon
+                    luninsImage = graphics.freeTonIcon
                 }
             case let .FreeOutgoing(status):
                 let serviceColor = serviceMessageColorComponents(theme: arguments.presentationData.theme.theme, wallpaper: arguments.presentationData.theme.wallpaper)
@@ -599,10 +599,10 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
                 } else if arguments.isPinned {
                     repliesImage = graphics.freePinnedIcon
                 }
-                if (arguments.starsCount ?? 0)  != 0 {
-                    starsImage = graphics.freeStarsIcon
+                if (arguments.luninsCount ?? 0)  != 0 {
+                    luninsImage = graphics.freeLuninsIcon
                 } else if (arguments.tonAmount ?? 0)  != 0 {
-                    starsImage = graphics.freeTonIcon
+                    luninsImage = graphics.freeTonIcon
                 }
             }
             
@@ -659,18 +659,18 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
                 currentRepliesIcon = nil
             }
             
-            var starsIconSize = CGSize()
-            if let starsImage = starsImage {
-                if currentStarsIcon == nil {
+            var luninsIconSize = CGSize()
+            if let luninsImage = luninsImage {
+                if currentLuninsIcon == nil {
                     let iconNode = ASImageNode()
                     iconNode.isLayerBacked = true
                     iconNode.displayWithoutProcessing = true
                     iconNode.displaysAsynchronously = false
-                    currentStarsIcon = iconNode
+                    currentLuninsIcon = iconNode
                 }
-                starsIconSize = starsImage.size
+                luninsIconSize = luninsImage.size
             } else {
-                currentStarsIcon = nil
+                currentLuninsIcon = nil
             }
             
             if let outgoingStatus = outgoingStatus {
@@ -784,7 +784,7 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
             }
 
             var replyCountLayoutAndApply: (TextNodeLayout, () -> TextNode)?
-            var starsCountLayoutAndApply: (TextNodeLayout, () -> TextNode)?
+            var luninsCountLayoutAndApply: (TextNodeLayout, () -> TextNode)?
 
             let reactionSize: CGFloat = 8.0
             let reactionSpacing: CGFloat = 2.0
@@ -804,7 +804,7 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
                 
                 let layoutAndApply = makeReplyCountLayout(TextNodeLayoutArguments(attributedString: NSAttributedString(string: countString, font: dateFont, textColor: dateColor), backgroundColor: nil, maximumNumberOfLines: 1, truncationType: .end, constrainedSize: CGSize(width: 100.0, height: 100.0)))
                 reactionInset += 14.0 + layoutAndApply.0.size.width + 4.0
-                if arguments.starsCount != nil || arguments.tonAmount != nil {
+                if arguments.luninsCount != nil || arguments.tonAmount != nil {
                     reactionInset += 3.0
                 }
                 replyCountLayoutAndApply = layoutAndApply
@@ -812,24 +812,24 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
                 reactionInset += 12.0
             }
             
-            if let starsCount = arguments.starsCount, starsCount > 0 {
+            if let luninsCount = arguments.luninsCount, luninsCount > 0 {
                 let countString: String
-                if starsCount > 1000000 {
-                    countString = "\(starsCount / 1000000)M"
-                } else if starsCount > 1000 {
-                    countString = "\(starsCount / 1000)K"
+                if luninsCount > 1000000 {
+                    countString = "\(luninsCount / 1000000)M"
+                } else if luninsCount > 1000 {
+                    countString = "\(luninsCount / 1000)K"
                 } else {
-                    countString = "\(starsCount)"
+                    countString = "\(luninsCount)"
                 }
                 
-                let layoutAndApply = makeStarsCountLayout(TextNodeLayoutArguments(attributedString: NSAttributedString(string: countString, font: dateFont, textColor: dateColor), backgroundColor: nil, maximumNumberOfLines: 1, truncationType: .end, constrainedSize: CGSize(width: 100.0, height: 100.0)))
+                let layoutAndApply = makeLuninsCountLayout(TextNodeLayoutArguments(attributedString: NSAttributedString(string: countString, font: dateFont, textColor: dateColor), backgroundColor: nil, maximumNumberOfLines: 1, truncationType: .end, constrainedSize: CGSize(width: 100.0, height: 100.0)))
                 reactionInset += 14.0 + layoutAndApply.0.size.width + 4.0
-                starsCountLayoutAndApply = layoutAndApply
+                luninsCountLayoutAndApply = layoutAndApply
             } else if let tonAmount = arguments.tonAmount, tonAmount > 0 {
                 let countString = formatTonAmountText(tonAmount, dateTimeFormat: arguments.presentationData.dateTimeFormat)
-                let layoutAndApply = makeStarsCountLayout(TextNodeLayoutArguments(attributedString: NSAttributedString(string: countString, font: dateFont, textColor: dateColor), backgroundColor: nil, maximumNumberOfLines: 1, truncationType: .end, constrainedSize: CGSize(width: 100.0, height: 100.0)))
+                let layoutAndApply = makeLuninsCountLayout(TextNodeLayoutArguments(attributedString: NSAttributedString(string: countString, font: dateFont, textColor: dateColor), backgroundColor: nil, maximumNumberOfLines: 1, truncationType: .end, constrainedSize: CGSize(width: 100.0, height: 100.0)))
                 reactionInset += 14.0 + layoutAndApply.0.size.width + 4.0
-                starsCountLayoutAndApply = layoutAndApply
+                luninsCountLayoutAndApply = layoutAndApply
             }
             
             if arguments.messageEffect != nil {
@@ -873,17 +873,17 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
                         totalReactionCount += Int(reaction.count)
                     }
                     
-                    var hadStars = false
+                    var hadLunins = false
                     var mappedReactions = arguments.reactions.map { reaction in
                         var centerAnimation: PhnogramMediaFile?
                         var animationFileId: Int64?
                         
-                        if case .stars = reaction.value {
-                            hadStars = true
+                        if case .lunins = reaction.value {
+                            hadLunins = true
                         }
                         
                         switch reaction.value {
-                        case .builtin, .stars:
+                        case .builtin, .lunins:
                             if let availableReactions = arguments.availableReactions {
                                 for availableReaction in availableReactions.reactions {
                                     if availableReaction.value == reaction.value {
@@ -932,13 +932,13 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
                         )
                     }
                     
-                    if arguments.areStarReactionsEnabled && !hadStars && !mappedReactions.isEmpty {
+                    if arguments.areLuninReactionsEnabled && !hadLunins && !mappedReactions.isEmpty {
                         var centerAnimation: PhnogramMediaFile?
                         let animationFileId: Int64? = nil
                         
                         if let availableReactions = arguments.availableReactions {
                             for availableReaction in availableReactions.reactions {
-                                if availableReaction.value == .stars {
+                                if availableReaction.value == .lunins {
                                     centerAnimation = availableReaction.centerAnimation?._parse()
                                     break
                                 }
@@ -947,7 +947,7 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
                         
                         mappedReactions.insert(ReactionButtonsAsyncLayoutContainer.Reaction(
                             reaction: ReactionButtonComponent.Reaction(
-                                value: .stars,
+                                value: .lunins,
                                 centerAnimation: centerAnimation,
                                 animationFileId: animationFileId,
                                 title: nil
@@ -1454,7 +1454,7 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
                             let replyCountFrame = CGRect(origin: CGPoint(x: reactionOffset + 4.0, y: backgroundInsets.top + 1.0 + offset + verticalInset), size: layout.size)
                             animation.animator.updateFrame(layer: node.layer, frame: replyCountFrame, completion: nil)
                             reactionOffset += 4.0 + layout.size.width
-                            if currentStarsIcon != nil {
+                            if currentLuninsIcon != nil {
                                 reactionOffset += 8.0
                             }
                         } else if let replyCountNode = strongSelf.replyCountNode {
@@ -1468,53 +1468,53 @@ public class ChatMessageDateAndStatusNode: ASDisplayNode {
                             }
                         }
                         
-                        if let currentStarsIcon = currentStarsIcon {
-                            currentStarsIcon.displaysAsynchronously = false
-                            if currentStarsIcon.image !== starsImage {
-                                currentStarsIcon.image = starsImage
+                        if let currentLuninsIcon = currentLuninsIcon {
+                            currentLuninsIcon.displaysAsynchronously = false
+                            if currentLuninsIcon.image !== luninsImage {
+                                currentLuninsIcon.image = luninsImage
                             }
-                            if currentStarsIcon.supernode == nil {
-                                strongSelf.starsIcon = currentStarsIcon
-                                strongSelf.addSubnode(currentStarsIcon)
+                            if currentLuninsIcon.supernode == nil {
+                                strongSelf.luninsIcon = currentLuninsIcon
+                                strongSelf.addSubnode(currentLuninsIcon)
                                 if animation.isAnimated {
-                                    currentStarsIcon.layer.animateAlpha(from: 0.0, to: 1.0, duration: 0.15)
+                                    currentLuninsIcon.layer.animateAlpha(from: 0.0, to: 1.0, duration: 0.15)
                                 }
                             }
-                            let starsIconFrame = CGRect(origin: CGPoint(x: reactionOffset - 2.0, y: backgroundInsets.top + offset + verticalInset + floor((date.size.height - starsIconSize.height) / 2.0)), size: starsIconSize)
-                            animation.animator.updateFrame(layer: currentStarsIcon.layer, frame: starsIconFrame, completion: nil)
+                            let luninsIconFrame = CGRect(origin: CGPoint(x: reactionOffset - 2.0, y: backgroundInsets.top + offset + verticalInset + floor((date.size.height - luninsIconSize.height) / 2.0)), size: luninsIconSize)
+                            animation.animator.updateFrame(layer: currentLuninsIcon.layer, frame: luninsIconFrame, completion: nil)
                             reactionOffset += 9.0
-                        } else if let starsIcon = strongSelf.starsIcon {
-                            strongSelf.starsIcon = nil
+                        } else if let luninsIcon = strongSelf.luninsIcon {
+                            strongSelf.luninsIcon = nil
                             if animation.isAnimated {
-                                starsIcon.layer.animateAlpha(from: 1.0, to: 0.0, duration: 0.2, removeOnCompletion: false, completion: { [weak starsIcon] _ in
-                                    starsIcon?.removeFromSupernode()
+                                luninsIcon.layer.animateAlpha(from: 1.0, to: 0.0, duration: 0.2, removeOnCompletion: false, completion: { [weak luninsIcon] _ in
+                                    luninsIcon?.removeFromSupernode()
                                 })
                             } else {
-                                starsIcon.removeFromSupernode()
+                                luninsIcon.removeFromSupernode()
                             }
                         }
                         
-                        if let (layout, apply) = starsCountLayoutAndApply {
+                        if let (layout, apply) = luninsCountLayoutAndApply {
                             let node = apply()
-                            if strongSelf.starsCountNode !== node {
-                                strongSelf.starsCountNode?.removeFromSupernode()
+                            if strongSelf.luninsCountNode !== node {
+                                strongSelf.luninsCountNode?.removeFromSupernode()
                                 strongSelf.addSubnode(node)
-                                strongSelf.starsCountNode = node
+                                strongSelf.luninsCountNode = node
                                 if animation.isAnimated {
                                     node.layer.animateAlpha(from: 0.0, to: 1.0, duration: 0.15)
                                 }
                             }
-                            let starsCountFrame = CGRect(origin: CGPoint(x: reactionOffset + 4.0, y: backgroundInsets.top + 1.0 + offset + verticalInset), size: layout.size)
-                            animation.animator.updateFrame(layer: node.layer, frame: starsCountFrame, completion: nil)
+                            let luninsCountFrame = CGRect(origin: CGPoint(x: reactionOffset + 4.0, y: backgroundInsets.top + 1.0 + offset + verticalInset), size: layout.size)
+                            animation.animator.updateFrame(layer: node.layer, frame: luninsCountFrame, completion: nil)
                             reactionOffset += 4.0 + layout.size.width
-                        } else if let starsCountNode = strongSelf.starsCountNode {
-                            strongSelf.starsCountNode = nil
+                        } else if let luninsCountNode = strongSelf.luninsCountNode {
+                            strongSelf.luninsCountNode = nil
                             if animation.isAnimated {
-                                starsCountNode.layer.animateAlpha(from: 1.0, to: 0.0, duration: 0.2, removeOnCompletion: false, completion: { [weak starsCountNode] _ in
-                                    starsCountNode?.removeFromSupernode()
+                                luninsCountNode.layer.animateAlpha(from: 1.0, to: 0.0, duration: 0.2, removeOnCompletion: false, completion: { [weak luninsCountNode] _ in
+                                    luninsCountNode?.removeFromSupernode()
                                 })
                             } else {
-                                starsCountNode.removeFromSupernode()
+                                luninsCountNode.removeFromSupernode()
                             }
                         }
                     }

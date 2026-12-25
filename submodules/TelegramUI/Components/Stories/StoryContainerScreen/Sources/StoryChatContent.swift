@@ -220,12 +220,12 @@ public final class StoryContentContextImpl: StoryContentContext {
                             preferHighQualityStories: preferHighQualityStories,
                             boostsToUnrestrict: nil,
                             appliedBoosts: nil,
-                            sendPaidMessageStars: cachedUserData.sendPaidMessageStars
+                            sendPaidMessageLunins: cachedUserData.sendPaidMessageLunins
                         )
                     } else if let cachedChannelData = cachedPeerDataView.cachedPeerData as? CachedChannelData {
-                        var sendPaidMessageStars: StarsAmount?
+                        var sendPaidMessageLunins: LuninsAmount?
                         if case let .channel(channel) = peer {
-                            sendPaidMessageStars = channel.sendPaidMessageStars
+                            sendPaidMessageLunins = channel.sendPaidMessageLunins
                         }
                         additionalPeerData = StoryContentContextState.AdditionalPeerData(
                             isMuted: true,
@@ -236,7 +236,7 @@ public final class StoryContentContextImpl: StoryContentContext {
                             preferHighQualityStories: preferHighQualityStories,
                             boostsToUnrestrict: cachedChannelData.boostsToUnrestrict,
                             appliedBoosts: cachedChannelData.appliedBoosts,
-                            sendPaidMessageStars: sendPaidMessageStars
+                            sendPaidMessageLunins: sendPaidMessageLunins
                         )
                     } else {
                         additionalPeerData = StoryContentContextState.AdditionalPeerData(
@@ -248,7 +248,7 @@ public final class StoryContentContextImpl: StoryContentContext {
                             preferHighQualityStories: preferHighQualityStories,
                             boostsToUnrestrict: nil,
                             appliedBoosts: nil,
-                            sendPaidMessageStars: nil
+                            sendPaidMessageLunins: nil
                         )
                     }
                 } else {
@@ -261,7 +261,7 @@ public final class StoryContentContextImpl: StoryContentContext {
                         preferHighQualityStories: preferHighQualityStories,
                         boostsToUnrestrict: nil,
                         appliedBoosts: nil,
-                        sendPaidMessageStars: nil
+                        sendPaidMessageLunins: nil
                     )
                 }
                 let state = stateView.value?.get(Stories.PeerState.self)
@@ -1206,7 +1206,7 @@ public final class SingleStoryContentContextImpl: StoryContentContext {
                 PhnogramEngine.EngineData.Item.Peer.IsPremiumRequiredForMessaging(id: storyId.peerId),
                 PhnogramEngine.EngineData.Item.Peer.BoostsToUnrestrict(id: storyId.peerId),
                 PhnogramEngine.EngineData.Item.Peer.AppliedBoosts(id: storyId.peerId),
-                PhnogramEngine.EngineData.Item.Peer.SendPaidMessageStars(id: storyId.peerId)
+                PhnogramEngine.EngineData.Item.Peer.SendPaidMessageLunins(id: storyId.peerId)
             ),
             item |> mapToSignal { item -> Signal<(Stories.StoredItem?, [PeerId: Peer], [MediaId: PhnogramMediaFile], [StoryId: EngineStoryItem?]), NoError> in
                 return context.account.postbox.transaction { transaction -> (Stories.StoredItem?, [PeerId: Peer], [MediaId: PhnogramMediaFile], [StoryId: EngineStoryItem?]) in
@@ -1277,7 +1277,7 @@ public final class SingleStoryContentContextImpl: StoryContentContext {
                 return
             }
             
-            let (peer, presence, areVoiceMessagesAvailable, canViewStats, notificationSettings, globalNotificationSettings, isPremiumRequiredForMessaging, boostsToUnrestrict, appliedBoosts, sendPaidMessageStars) = data
+            let (peer, presence, areVoiceMessagesAvailable, canViewStats, notificationSettings, globalNotificationSettings, isPremiumRequiredForMessaging, boostsToUnrestrict, appliedBoosts, sendPaidMessageLunins) = data
             let (item, peers, allEntityFiles, forwardInfoStories) = itemAndPeers
             
             guard let peer else {
@@ -1295,7 +1295,7 @@ public final class SingleStoryContentContextImpl: StoryContentContext {
                 preferHighQualityStories: preferHighQualityStories,
                 boostsToUnrestrict: boostsToUnrestrict,
                 appliedBoosts: appliedBoosts,
-                sendPaidMessageStars: sendPaidMessageStars
+                sendPaidMessageLunins: sendPaidMessageLunins
             )
             
             for (storyId, story) in forwardInfoStories {
@@ -1464,10 +1464,10 @@ public final class PeerStoryListContentContextImpl: StoryContentContext {
             PhnogramEngine.EngineData.Item.Peer.IsPremiumRequiredForMessaging.Result,
             PhnogramEngine.EngineData.Item.Peer.BoostsToUnrestrict.Result,
             PhnogramEngine.EngineData.Item.Peer.AppliedBoosts.Result,
-            PhnogramEngine.EngineData.Item.Peer.SendPaidMessageStars.Result
+            PhnogramEngine.EngineData.Item.Peer.SendPaidMessageLunins.Result
         )
         
-        init(data: (PhnogramEngine.EngineData.Item.Peer.Peer.Result, PhnogramEngine.EngineData.Item.Peer.Presence.Result, PhnogramEngine.EngineData.Item.Peer.AreVoiceMessagesAvailable.Result, PhnogramEngine.EngineData.Item.Peer.CanViewStats.Result, PhnogramEngine.EngineData.Item.Peer.NotificationSettings.Result, PhnogramEngine.EngineData.Item.NotificationSettings.Global.Result, PhnogramEngine.EngineData.Item.Peer.IsPremiumRequiredForMessaging.Result, PhnogramEngine.EngineData.Item.Peer.BoostsToUnrestrict.Result, PhnogramEngine.EngineData.Item.Peer.AppliedBoosts.Result, PhnogramEngine.EngineData.Item.Peer.SendPaidMessageStars.Result)) {
+        init(data: (PhnogramEngine.EngineData.Item.Peer.Peer.Result, PhnogramEngine.EngineData.Item.Peer.Presence.Result, PhnogramEngine.EngineData.Item.Peer.AreVoiceMessagesAvailable.Result, PhnogramEngine.EngineData.Item.Peer.CanViewStats.Result, PhnogramEngine.EngineData.Item.Peer.NotificationSettings.Result, PhnogramEngine.EngineData.Item.NotificationSettings.Global.Result, PhnogramEngine.EngineData.Item.Peer.IsPremiumRequiredForMessaging.Result, PhnogramEngine.EngineData.Item.Peer.BoostsToUnrestrict.Result, PhnogramEngine.EngineData.Item.Peer.AppliedBoosts.Result, PhnogramEngine.EngineData.Item.Peer.SendPaidMessageLunins.Result)) {
             self.data = data
         }
     }
@@ -1576,7 +1576,7 @@ public final class PeerStoryListContentContextImpl: StoryContentContext {
                         PhnogramEngine.EngineData.Item.Peer.IsPremiumRequiredForMessaging(id: peerId),
                         PhnogramEngine.EngineData.Item.Peer.BoostsToUnrestrict(id: peerId),
                         PhnogramEngine.EngineData.Item.Peer.AppliedBoosts(id: peerId),
-                        PhnogramEngine.EngineData.Item.Peer.SendPaidMessageStars(id: peerId)
+                        PhnogramEngine.EngineData.Item.Peer.SendPaidMessageLunins(id: peerId)
                     ) |> map { PeerData(data: $0) })
                     self.currentPeerData = currentPeerData
                     
@@ -1595,7 +1595,7 @@ public final class PeerStoryListContentContextImpl: StoryContentContext {
                 self.listState = state
                 
                 let stateValue: StoryContentContextState
-                if let focusedIndex, let (peer, presence, areVoiceMessagesAvailable, canViewStats, notificationSettings, globalNotificationSettings, isPremiumRequiredForMessaging, boostsToUnrestrict, appliedBoosts, sendPaidMessageStars) = data?.data, let peer {
+                if let focusedIndex, let (peer, presence, areVoiceMessagesAvailable, canViewStats, notificationSettings, globalNotificationSettings, isPremiumRequiredForMessaging, boostsToUnrestrict, appliedBoosts, sendPaidMessageLunins) = data?.data, let peer {
                     let isMuted = resolvedAreStoriesMuted(globalSettings: globalNotificationSettings._asGlobalNotificationSettings(), peer: peer, peerSettings: notificationSettings._asNotificationSettings(), topSearchPeers: [])
                     let additionalPeerData = StoryContentContextState.AdditionalPeerData(
                         isMuted: isMuted,
@@ -1606,7 +1606,7 @@ public final class PeerStoryListContentContextImpl: StoryContentContext {
                         preferHighQualityStories: preferHighQualityStories,
                         boostsToUnrestrict: boostsToUnrestrict,
                         appliedBoosts: appliedBoosts,
-                        sendPaidMessageStars: sendPaidMessageStars
+                        sendPaidMessageLunins: sendPaidMessageLunins
                     )
                     
                     let item = state.items[focusedIndex]
@@ -1892,7 +1892,7 @@ public func preloadStoryMedia(context: AccountContext, info: StoryPreloadInfo) -
             if !customReactions.contains(fileId) {
                 customReactions.append(fileId)
             }
-        case .stars:
+        case .lunins:
             break
         }
     }
@@ -2127,7 +2127,7 @@ public func waitUntilStoryMediaPreloaded(context: AccountContext, peerId: Engine
                     if !customReactions.contains(fileId) {
                         customReactions.append(fileId)
                     }
-                case .stars:
+                case .lunins:
                     break
                 }
             }
@@ -2500,12 +2500,12 @@ public final class RepostStoriesContentContextImpl: StoryContentContext {
                             preferHighQualityStories: preferHighQualityStories,
                             boostsToUnrestrict: nil,
                             appliedBoosts: nil,
-                            sendPaidMessageStars: cachedUserData.sendPaidMessageStars
+                            sendPaidMessageLunins: cachedUserData.sendPaidMessageLunins
                         )
                     } else if let cachedChannelData = cachedPeerDataView.cachedPeerData as? CachedChannelData {
-                        var sendPaidMessageStars: StarsAmount?
+                        var sendPaidMessageLunins: LuninsAmount?
                         if case let .channel(channel) = peer {
-                            sendPaidMessageStars = channel.sendPaidMessageStars
+                            sendPaidMessageLunins = channel.sendPaidMessageLunins
                         }
                         additionalPeerData = StoryContentContextState.AdditionalPeerData(
                             isMuted: true,
@@ -2516,7 +2516,7 @@ public final class RepostStoriesContentContextImpl: StoryContentContext {
                             preferHighQualityStories: preferHighQualityStories,
                             boostsToUnrestrict: cachedChannelData.boostsToUnrestrict,
                             appliedBoosts: cachedChannelData.appliedBoosts,
-                            sendPaidMessageStars: sendPaidMessageStars
+                            sendPaidMessageLunins: sendPaidMessageLunins
                         )
                     } else {
                         additionalPeerData = StoryContentContextState.AdditionalPeerData(
@@ -2528,7 +2528,7 @@ public final class RepostStoriesContentContextImpl: StoryContentContext {
                             preferHighQualityStories: preferHighQualityStories,
                             boostsToUnrestrict: nil,
                             appliedBoosts: nil,
-                            sendPaidMessageStars: nil
+                            sendPaidMessageLunins: nil
                         )
                     }
                 }
@@ -2542,7 +2542,7 @@ public final class RepostStoriesContentContextImpl: StoryContentContext {
                         preferHighQualityStories: preferHighQualityStories,
                         boostsToUnrestrict: nil,
                         appliedBoosts: nil,
-                        sendPaidMessageStars: nil
+                        sendPaidMessageLunins: nil
                     )
                 }
                 

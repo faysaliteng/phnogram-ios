@@ -113,7 +113,7 @@ extension ChatControllerImpl {
             var currentSendAsPeerId: EnginePeer.Id?
             var copyProtectionEnabled: Bool = false
             var myCopyProtectionEnabled: Bool = false
-            var sendPaidMessageStars: StarsAmount?
+            var sendPaidMessageLunins: LuninsAmount?
             var gramAddress: String?
             var alwaysShowGiftButton: Bool = false
             var disallowedGifts: PhnogramDisallowedGifts?
@@ -122,7 +122,7 @@ extension ChatControllerImpl {
             var hasBirthdayToday: Bool = false
             var businessIntro: PhnogramBusinessIntro?
             var peerVerification: PeerVerification?
-            var starGiftsAvailable: Bool = false
+            var luninGiftsAvailable: Bool = false
             var performDismissAction: PerformDismissAction?
             var savedMessagesTopicPeer: EnginePeer?
             
@@ -165,7 +165,7 @@ extension ChatControllerImpl {
         
         private var nextChannelToReadDisposable: Disposable?
         private let chatAdditionalDataDisposable = MetaDisposable()
-        private var premiumOrStarsRequiredDisposable: Disposable?
+        private var premiumOrLuninsRequiredDisposable: Disposable?
         private var buttonKeyboardMessageDisposable: Disposable?
         private var cachedDataDisposable: Disposable?
         private var premiumGiftSuggestionDisposable: Disposable?
@@ -847,13 +847,13 @@ extension ChatControllerImpl {
                             }
                         }
                     }
-                    var starGiftsAvailable = false
+                    var luninGiftsAvailable = false
                     var peerDiscussionId: PeerId?
                     var peerMonoforumId: PeerId?
                     var peerGeoLocation: PeerGeoLocation?
                     if let peer = peerView.peers[peerView.peerId] as? PhnogramChannel, let cachedData = peerView.cachedData as? CachedChannelData {
                         if case .broadcast = peer.info {
-                            starGiftsAvailable = cachedData.flags.contains(.starGiftsAvailable)
+                            luninGiftsAvailable = cachedData.flags.contains(.luninGiftsAvailable)
                         } else {
                             peerGeoLocation = cachedData.peerGeoLocation
                         }
@@ -867,7 +867,7 @@ extension ChatControllerImpl {
                     var renderedPeer: RenderedPeer?
                     var contactStatus: ChatContactStatus?
                     var businessIntro: PhnogramBusinessIntro?
-                    var sendPaidMessageStars: StarsAmount?
+                    var sendPaidMessageLunins: LuninsAmount?
                     var gramAddress: String?
                     var alwaysShowGiftButton = false
                     var disallowedGifts: PhnogramDisallowedGifts?
@@ -882,7 +882,7 @@ extension ChatControllerImpl {
                             }
                             if case let .peer(peerId) = chatLocation, peerId.namespace == Namespaces.Peer.SecretChat {
                             } else {
-                                sendPaidMessageStars = cachedData.sendPaidMessageStars
+                                sendPaidMessageLunins = cachedData.sendPaidMessageLunins
                                 if cachedData.disallowedGifts != .All {
                                     alwaysShowGiftButton = globalPrivacySettings.displayGiftButton || cachedData.flags.contains(.displayGiftButton)
                                 }
@@ -908,22 +908,22 @@ extension ChatControllerImpl {
                             if let channel = peerView.peers[peerView.peerId] as? PhnogramChannel {
                                 if channel.isMonoForum {
                                     if let linkedMonoforumId = channel.linkedMonoforumId, let mainChannel = peerView.peers[linkedMonoforumId] as? PhnogramChannel, mainChannel.hasPermission(.manageDirect) {
-                                    } else if let sendPaidMessageStarsValue = cachedData.sendPaidMessageStars, sendPaidMessageStarsValue == .zero {
-                                        sendPaidMessageStars = nil
+                                    } else if let sendPaidMessageLuninsValue = cachedData.sendPaidMessageLunins, sendPaidMessageLuninsValue == .zero {
+                                        sendPaidMessageLunins = nil
                                     } else {
-                                        sendPaidMessageStars = channel.sendPaidMessageStars
+                                        sendPaidMessageLunins = channel.sendPaidMessageLunins
                                     }
                                 } else {
                                     if channel.flags.contains(.isCreator) || channel.adminRights != nil {
                                     } else {
-                                        if let personalSendPaidMessageStars = cachedData.sendPaidMessageStars {
-                                            if personalSendPaidMessageStars == .zero {
-                                                sendPaidMessageStars = nil
+                                        if let personalSendPaidMessageLunins = cachedData.sendPaidMessageLunins {
+                                            if personalSendPaidMessageLunins == .zero {
+                                                sendPaidMessageLunins = nil
                                             } else {
-                                                sendPaidMessageStars = personalSendPaidMessageStars
+                                                sendPaidMessageLunins = personalSendPaidMessageLunins
                                             }
                                         } else {
-                                            sendPaidMessageStars = channel.sendPaidMessageStars
+                                            sendPaidMessageLunins = channel.sendPaidMessageLunins
                                         }
                                     }
                                 }
@@ -1062,8 +1062,8 @@ extension ChatControllerImpl {
                         boostsToUnrestrict = cachedChannelData.boostsToUnrestrict
                     }
                     
-                    if strongSelf.premiumOrStarsRequiredDisposable == nil, sendPaidMessageStars != nil, let peerId = chatLocation.peerId {
-                        strongSelf.premiumOrStarsRequiredDisposable = ((context.engine.peers.isPremiumRequiredToContact([peerId]) |> then(.complete() |> suspendAwareDelay(60.0, queue: Queue.concurrentDefaultQueue()))) |> restart).startStandalone()
+                    if strongSelf.premiumOrLuninsRequiredDisposable == nil, sendPaidMessageLunins != nil, let peerId = chatLocation.peerId {
+                        strongSelf.premiumOrLuninsRequiredDisposable = ((context.engine.peers.isPremiumRequiredToContact([peerId]) |> then(.complete() |> suspendAwareDelay(60.0, queue: Queue.concurrentDefaultQueue()))) |> restart).startStandalone()
                     }
                     
                     var adMessage = adMessage
@@ -1092,7 +1092,7 @@ extension ChatControllerImpl {
                     strongSelf.state.myCopyProtectionEnabled = myCopyProtectionEnabled
                     strongSelf.state.hasSearchTags = hasSearchTags
                     strongSelf.state.isPremiumRequiredForMessaging = isPremiumRequiredForMessaging
-                    strongSelf.state.sendPaidMessageStars = sendPaidMessageStars
+                    strongSelf.state.sendPaidMessageLunins = sendPaidMessageLunins
                     strongSelf.state.gramAddress = gramAddress
                     strongSelf.state.alwaysShowGiftButton = alwaysShowGiftButton
                     strongSelf.state.disallowedGifts = disallowedGifts
@@ -1103,7 +1103,7 @@ extension ChatControllerImpl {
                     strongSelf.state.businessIntro = businessIntro
                     strongSelf.state.adMessage = adMessage
                     strongSelf.state.peerVerification = peerVerification
-                    strongSelf.state.starGiftsAvailable = starGiftsAvailable
+                    strongSelf.state.luninGiftsAvailable = luninGiftsAvailable
                     
                     strongSelf.state.renderedPeer = renderedPeer
                     strongSelf.state.adMessage = adMessage
@@ -1471,7 +1471,7 @@ extension ChatControllerImpl {
                     var contactStatus: ChatContactStatus?
                     var copyProtectionEnabled = false
                     var businessIntro: PhnogramBusinessIntro?
-                    var sendPaidMessageStars: StarsAmount?
+                    var sendPaidMessageLunins: LuninsAmount?
                     var gramAddress: String?
                     var alwaysShowGiftButton = false
                     var disallowedGifts: PhnogramDisallowedGifts?
@@ -1510,12 +1510,12 @@ extension ChatControllerImpl {
                                 if channel.isMonoForum {
                                     if let linkedMonoforumId = channel.linkedMonoforumId, let mainChannel = peerView.peers[linkedMonoforumId] as? PhnogramChannel, mainChannel.hasPermission(.manageDirect) {
                                     } else {
-                                        sendPaidMessageStars = channel.sendPaidMessageStars
+                                        sendPaidMessageLunins = channel.sendPaidMessageLunins
                                     }
                                 } else {
                                     if channel.flags.contains(.isCreator) || channel.adminRights != nil {
                                     } else {
-                                        sendPaidMessageStars = channel.sendPaidMessageStars
+                                        sendPaidMessageLunins = channel.sendPaidMessageLunins
                                     }
                                 }
                             }
@@ -1608,11 +1608,11 @@ extension ChatControllerImpl {
                         }
                         
                         var removePaidMessageFeeData: ChatPresentationInterfaceState.RemovePaidMessageFeeData?
-                        if let savedMessagesPeer, !savedMessagesPeer.isMonoforumFeeRemoved, let peer = savedMessagesPeer.peer, let channel = peerView.peers[peerView.peerId] as? PhnogramChannel, let sendPaidMessageStars = channel.sendPaidMessageStars, channel.isMonoForum {
+                        if let savedMessagesPeer, !savedMessagesPeer.isMonoforumFeeRemoved, let peer = savedMessagesPeer.peer, let channel = peerView.peers[peerView.peerId] as? PhnogramChannel, let sendPaidMessageLunins = channel.sendPaidMessageLunins, channel.isMonoForum {
                             if let linkedMonoforumId = channel.linkedMonoforumId, let mainChannel = peerView.peers[linkedMonoforumId] as? PhnogramChannel, mainChannel.hasPermission(.manageDirect) {
                                 removePaidMessageFeeData = ChatPresentationInterfaceState.RemovePaidMessageFeeData(
                                     peer: peer,
-                                    amount: sendPaidMessageStars
+                                    amount: sendPaidMessageLunins
                                 )
                             }
                         }
@@ -1787,8 +1787,8 @@ extension ChatControllerImpl {
                             boostsToUnrestrict = cachedChannelData.boostsToUnrestrict
                         }
                         
-                        if strongSelf.premiumOrStarsRequiredDisposable == nil, sendPaidMessageStars != nil, let peerId = chatLocation.peerId {
-                            strongSelf.premiumOrStarsRequiredDisposable = ((context.engine.peers.isPremiumRequiredToContact([peerId]) |> then(.complete() |> suspendAwareDelay(60.0, queue: Queue.concurrentDefaultQueue()))) |> restart).startStandalone()
+                        if strongSelf.premiumOrLuninsRequiredDisposable == nil, sendPaidMessageLunins != nil, let peerId = chatLocation.peerId {
+                            strongSelf.premiumOrLuninsRequiredDisposable = ((context.engine.peers.isPremiumRequiredToContact([peerId]) |> then(.complete() |> suspendAwareDelay(60.0, queue: Queue.concurrentDefaultQueue()))) |> restart).startStandalone()
                         }
                         
                         strongSelf.state.renderedPeer = renderedPeer
@@ -1810,7 +1810,7 @@ extension ChatControllerImpl {
                         strongSelf.state.appliedBoosts = appliedBoosts
                         strongSelf.state.boostsToUnrestrict = boostsToUnrestrict
                         strongSelf.state.businessIntro = businessIntro
-                        strongSelf.state.sendPaidMessageStars = sendPaidMessageStars
+                        strongSelf.state.sendPaidMessageLunins = sendPaidMessageLunins
                         strongSelf.state.gramAddress = gramAddress
                         strongSelf.state.alwaysShowGiftButton = alwaysShowGiftButton
                         strongSelf.state.disallowedGifts = disallowedGifts
@@ -2560,7 +2560,7 @@ extension ChatControllerImpl {
             self.preloadHistoryPeerIdDisposable.dispose()
             self.nextChannelToReadDisposable?.dispose()
             self.chatAdditionalDataDisposable.dispose()
-            self.premiumOrStarsRequiredDisposable?.dispose()
+            self.premiumOrLuninsRequiredDisposable?.dispose()
             self.buttonKeyboardMessageDisposable?.dispose()
             self.cachedDataDisposable?.dispose()
             self.premiumGiftSuggestionDisposable?.dispose()

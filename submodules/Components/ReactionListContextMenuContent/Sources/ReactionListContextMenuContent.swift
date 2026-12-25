@@ -133,7 +133,7 @@ public final class ReactionListContextMenuContent: ContextControllerItemsContent
                             strongSelf.file = file
                             strongSelf.updateReactionLayer()
                         }).strict()
-                    case .stars:
+                    case .lunins:
                         if let availableReactions = availableReactions {
                             for availableReaction in availableReactions.reactions {
                                 if availableReaction.value == reaction {
@@ -589,7 +589,7 @@ public final class ReactionListContextMenuContent: ContextControllerItemsContent
                                 strongSelf.updateReactionLayer()
                                 strongSelf.updateReactionAccentColor(theme: presentationData.theme)
                             }).strict()
-                        case .stars:
+                        case .lunins:
                             if let availableReactions = self.availableReactions {
                                 for availableReaction in availableReactions.reactions {
                                     if availableReaction.value == reaction {
@@ -624,8 +624,8 @@ public final class ReactionListContextMenuContent: ContextControllerItemsContent
                             reactionStringValue = value
                         case .custom:
                             reactionStringValue = ""
-                        case .stars:
-                            reactionStringValue = "Star"
+                        case .lunins:
+                            reactionStringValue = "Lunin"
                         }
                     } else {
                         reactionStringValue = ""

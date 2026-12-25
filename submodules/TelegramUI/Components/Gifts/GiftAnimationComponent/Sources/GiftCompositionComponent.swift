@@ -19,9 +19,9 @@ public final class GiftCompositionComponent: Component {
     public class ExternalState {
         public fileprivate(set) var previewPatternColor: UIColor?
         public fileprivate(set) var backgroundColor: UIColor?
-        public fileprivate(set) var previewModel: StarGift.UniqueGift.Attribute?
-        public fileprivate(set) var previewBackdrop: StarGift.UniqueGift.Attribute?
-        public fileprivate(set) var previewSymbol: StarGift.UniqueGift.Attribute?
+        public fileprivate(set) var previewModel: LuninGift.UniqueGift.Attribute?
+        public fileprivate(set) var previewBackdrop: LuninGift.UniqueGift.Attribute?
+        public fileprivate(set) var previewSymbol: LuninGift.UniqueGift.Attribute?
         
         public init() {
         }
@@ -29,8 +29,8 @@ public final class GiftCompositionComponent: Component {
     
     public enum Subject: Equatable {
         case generic(PhnogramMediaFile)
-        case unique([StarGift.UniqueGift.Attribute]?, StarGift.UniqueGift)
-        case preview([StarGift.UniqueGift.Attribute])
+        case unique([LuninGift.UniqueGift.Attribute]?, LuninGift.UniqueGift)
+        case preview([LuninGift.UniqueGift.Attribute])
     }
     
     let context: AccountContext
@@ -38,11 +38,11 @@ public final class GiftCompositionComponent: Component {
     let subject: Subject
     let animationOffset: CGPoint?
     let animationScale: CGFloat?
-    let displayAnimationStars: Bool
+    let displayAnimationLunins: Bool
     let animateScaleOnTransition: Bool
     let alwaysAnimateTransition: Bool
     let topBackgroundExtension: CGFloat
-    let revealedAttributes: Set<StarGift.UniqueGift.Attribute.AttributeType>
+    let revealedAttributes: Set<LuninGift.UniqueGift.Attribute.AttributeType>
     let externalState: ExternalState?
     let requestUpdate: (ComponentTransition) -> Void
     
@@ -52,11 +52,11 @@ public final class GiftCompositionComponent: Component {
         subject: Subject,
         animationOffset: CGPoint? = nil,
         animationScale: CGFloat? = nil,
-        displayAnimationStars: Bool = false,
+        displayAnimationLunins: Bool = false,
         animateScaleOnTransition: Bool = true,
         alwaysAnimateTransition: Bool = false,
         topBackgroundExtension: CGFloat = 0.0,
-        revealedAttributes: Set<StarGift.UniqueGift.Attribute.AttributeType> = Set(),
+        revealedAttributes: Set<LuninGift.UniqueGift.Attribute.AttributeType> = Set(),
         externalState: ExternalState? = nil,
         requestUpdate: @escaping (ComponentTransition) -> Void = { _ in }
     ) {
@@ -65,7 +65,7 @@ public final class GiftCompositionComponent: Component {
         self.subject = subject
         self.animationOffset = animationOffset
         self.animationScale = animationScale
-        self.displayAnimationStars = displayAnimationStars
+        self.displayAnimationLunins = displayAnimationLunins
         self.animateScaleOnTransition = animateScaleOnTransition
         self.alwaysAnimateTransition = alwaysAnimateTransition
         self.topBackgroundExtension = topBackgroundExtension
@@ -90,7 +90,7 @@ public final class GiftCompositionComponent: Component {
         if lhs.animationScale != rhs.animationScale {
             return false
         }
-        if lhs.displayAnimationStars != rhs.displayAnimationStars {
+        if lhs.displayAnimationLunins != rhs.displayAnimationLunins {
             return false
         }
         if lhs.animateScaleOnTransition != rhs.animateScaleOnTransition {
@@ -109,7 +109,7 @@ public final class GiftCompositionComponent: Component {
         private var component: GiftCompositionComponent?
         private weak var componentState: EmptyComponentState?
         
-        private var starsLayer: StarsEffectLayer?
+        private var luninsLayer: LuninsEffectLayer?
         
         private let background = ComponentView<Empty>()
         private var animationNode: AnimatedStickerNode?
@@ -120,9 +120,9 @@ public final class GiftCompositionComponent: Component {
         private var previewTimer: SwiftSignalKit.Timer?
         
         private var currentFile: PhnogramMediaFile?
-        private var previewModels: [StarGift.UniqueGift.Attribute] = []
-        private var previewBackdrops: [StarGift.UniqueGift.Attribute] = []
-        private var previewPatterns: [StarGift.UniqueGift.Attribute] = []
+        private var previewModels: [LuninGift.UniqueGift.Attribute] = []
+        private var previewBackdrops: [LuninGift.UniqueGift.Attribute] = []
+        private var previewPatterns: [LuninGift.UniqueGift.Attribute] = []
         
         private var previewModelIndex: Int32 = 0
         private var previewBackdropIndex: Int32 = 0
@@ -143,7 +143,7 @@ public final class GiftCompositionComponent: Component {
         private var lastBackdropChangeTime: CFTimeInterval?
         private var currentInterval: Double = 0.0
 
-        private var deceleraionQueue: [StarGift.UniqueGift.Attribute] = []
+        private var deceleraionQueue: [LuninGift.UniqueGift.Attribute] = []
         private var decelerationTotalSteps: Int = 0
         private var decelerationStepIndex: Int = 0
         private var decelContainer: UIView?
@@ -160,7 +160,7 @@ public final class GiftCompositionComponent: Component {
         }
         private var spinGeom: SpinParams?
 
-        private var spinPool: [StarGift.UniqueGift.Attribute] = []
+        private var spinPool: [LuninGift.UniqueGift.Attribute] = []
         private var spinPoolIndex: Int = 0
 
         private let baseAnimDuration: Double = 0.4
@@ -230,7 +230,7 @@ public final class GiftCompositionComponent: Component {
         }
 
         private func spawnModelItem(
-            _ attribute: StarGift.UniqueGift.Attribute,
+            _ attribute: LuninGift.UniqueGift.Attribute,
             animDuration: Double
         ) {
             guard let geom = self.spinGeom, case let .model(_, file, _, _) = attribute else {
@@ -307,7 +307,7 @@ public final class GiftCompositionComponent: Component {
             availableSize: CGSize,
             iconSize: CGSize,
             scale: CGFloat,
-            pool: [StarGift.UniqueGift.Attribute]
+            pool: [LuninGift.UniqueGift.Attribute]
         ) {
             self.stopSpinIfNeeded()
 
@@ -330,7 +330,7 @@ public final class GiftCompositionComponent: Component {
         }
 
         private func beginDecelerationWithQueue(
-            tail: [StarGift.UniqueGift.Attribute],
+            tail: [LuninGift.UniqueGift.Attribute],
             availableSize: CGSize,
             iconSize: CGSize,
             scale: CGFloat
@@ -621,7 +621,7 @@ public final class GiftCompositionComponent: Component {
                         
             var loop = false
             
-            var uniqueSpinContext: (previewAttributes: [StarGift.UniqueGift.Attribute], mainGift: StarGift.UniqueGift)? = nil
+            var uniqueSpinContext: (previewAttributes: [LuninGift.UniqueGift.Attribute], mainGift: LuninGift.UniqueGift)? = nil
             
             switch component.subject {
             case let .generic(file):
@@ -690,9 +690,9 @@ public final class GiftCompositionComponent: Component {
                 self.stopSpinIfNeeded()
                 
                 if self.previewModels.isEmpty || sampleAttributes.count == 3 {
-                    var models: [StarGift.UniqueGift.Attribute] = []
-                    var patterns: [StarGift.UniqueGift.Attribute] = []
-                    var backdrops: [StarGift.UniqueGift.Attribute] = []
+                    var models: [LuninGift.UniqueGift.Attribute] = []
+                    var patterns: [LuninGift.UniqueGift.Attribute] = []
+                    var backdrops: [LuninGift.UniqueGift.Attribute] = []
                     for attribute in sampleAttributes {
                         switch attribute {
                         case .model: models.append(attribute)
@@ -864,7 +864,7 @@ public final class GiftCompositionComponent: Component {
                     if case let .model(_, file, _, _) = attribute { mainModelFile = file; break }
                 }
 
-                var models: [StarGift.UniqueGift.Attribute] = []
+                var models: [LuninGift.UniqueGift.Attribute] = []
                 for attribute in previewAttributes {
                     if case let .model(_, file, _, _) = attribute,
                        file.fileId.id != mainModelFile?.fileId.id {
@@ -997,27 +997,27 @@ public final class GiftCompositionComponent: Component {
                 animationTransition.setPosition(layer: animationNode.layer, position: animationFrame.center)
                 animationTransition.setScale(layer: animationNode.layer, scale: size.width / iconSize.width)
                 
-                if component.displayAnimationStars {
-                    var starsTransition = transition
-                    let starsLayer: StarsEffectLayer
-                    if let current = self.starsLayer {
-                        starsLayer = current
+                if component.displayAnimationLunins {
+                    var luninsTransition = transition
+                    let luninsLayer: LuninsEffectLayer
+                    if let current = self.luninsLayer {
+                        luninsLayer = current
                     } else {
-                        starsTransition = .immediate
-                        starsLayer = StarsEffectLayer()
-                        self.layer.insertSublayer(starsLayer, below: animationNode.layer)
-                        self.starsLayer = starsLayer
-                        starsLayer.animateAlpha(from: 0.0, to: 1.0, duration: 0.25)
+                        luninsTransition = .immediate
+                        luninsLayer = LuninsEffectLayer()
+                        self.layer.insertSublayer(luninsLayer, below: animationNode.layer)
+                        self.luninsLayer = luninsLayer
+                        luninsLayer.animateAlpha(from: 0.0, to: 1.0, duration: 0.25)
                     }
-                    let starsSize = CGSize(width: 36.0, height: 36.0)
-                    starsLayer.update(color: .white, size: starsSize)
-                    starsLayer.bounds = CGRect(origin: .zero, size: starsSize)
-                    starsTransition.setPosition(layer: starsLayer, position: animationFrame.center)
-                } else if let starsLayer = self.starsLayer {
-                    self.starsLayer = nil
-                    transition.setPosition(layer: starsLayer, position: animationFrame.center)
-                    starsLayer.animateAlpha(from: 1.0, to: 0.0, duration: 0.25, removeOnCompletion: false, completion: { _ in
-                        starsLayer.removeFromSuperlayer()
+                    let luninsSize = CGSize(width: 36.0, height: 36.0)
+                    luninsLayer.update(color: .white, size: luninsSize)
+                    luninsLayer.bounds = CGRect(origin: .zero, size: luninsSize)
+                    luninsTransition.setPosition(layer: luninsLayer, position: animationFrame.center)
+                } else if let luninsLayer = self.luninsLayer {
+                    self.luninsLayer = nil
+                    transition.setPosition(layer: luninsLayer, position: animationFrame.center)
+                    luninsLayer.animateAlpha(from: 1.0, to: 0.0, duration: 0.25, removeOnCompletion: false, completion: { _ in
+                        luninsLayer.removeFromSuperlayer()
                     })
                 }
             }
@@ -1035,7 +1035,7 @@ public final class GiftCompositionComponent: Component {
     }
 }
 
-private final class StarsEffectLayer: SimpleLayer {
+private final class LuninsEffectLayer: SimpleLayer {
     private let emitterLayer = CAEmitterLayer()
     
     override init() {
@@ -1054,7 +1054,7 @@ private final class StarsEffectLayer: SimpleLayer {
     private func setup(color: UIColor) {
         let emitter = CAEmitterCell()
         emitter.name = "emitter"
-        emitter.contents = UIImage(bundleImageName: "Premium/Stars/Particle")?.cgImage
+        emitter.contents = UIImage(bundleImageName: "Premium/Lunins/Particle")?.cgImage
         emitter.birthRate = 8.0
         emitter.lifetime = 2.0
         emitter.velocity = 0.1

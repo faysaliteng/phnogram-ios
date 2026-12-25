@@ -78,7 +78,7 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
     
     private var shimmerEffectNode: ShimmerEffectForegroundNode?
     private let buttonNode: HighlightTrackingButtonNode
-    private let buttonStarsNode: PremiumStarsNode
+    private let buttonLuninsNode: PremiumLuninsNode
     private let buttonContentNode: ASDisplayNode
     private let buttonTitleNode: TextNode
     private var buttonIconNode: DefaultAnimatedStickerNodeImpl?
@@ -96,7 +96,7 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
     private var isExpanded: Bool = false
     private var appliedIsExpanded: Bool = false
     
-    private var isStarGift = false
+    private var isLuninGift = false
     private var isGiftMessagePlaceholder = false
     
     private var currentProgressDisposable: Disposable?
@@ -212,7 +212,7 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
         self.buttonNode.clipsToBounds = true
         self.buttonNode.cornerRadius = 17.0
         
-        self.buttonStarsNode = PremiumStarsNode()
+        self.buttonLuninsNode = PremiumLuninsNode()
         
         self.buttonContentNode = ASDisplayNode()
         self.buttonContentNode.isUserInteractionEnabled = false
@@ -253,7 +253,7 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
         self.addSubnode(self.moreTextNode)
         
         self.addSubnode(self.buttonNode)
-        self.buttonNode.addSubnode(self.buttonStarsNode)
+        self.buttonNode.addSubnode(self.buttonLuninsNode)
         self.buttonNode.addSubnode(self.buttonContentNode)
                 
         self.buttonContentNode.addSubnode(self.buttonTitleNode)
@@ -322,9 +322,9 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
         for media in item.message.media {
             if let action = media as? PhnogramMediaAction {
                 switch action.action {
-                case let .starGift(gift, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _):
+                case let .luninGift(gift, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _):
                     releasedBy = gift.releasedBy
-                case let .starGiftUnique(gift, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _):
+                case let .luninGiftUnique(gift, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _):
                     releasedBy = gift.releasedBy
                 default:
                     break
@@ -565,7 +565,7 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
                 var months: Int32 = 3
                 var animationFile: PhnogramMediaFile?
                 var stickerPackAnimation: (reference: StickerPackReference, sourceId: String, file: PhnogramMediaFile)?
-                var uniqueGift: StarGift.UniqueGift?
+                var uniqueGift: LuninGift.UniqueGift?
                 var title = item.presentationData.strings.Notification_PremiumGift_Title
                 var text = ""
                 var subtitleColor = primaryTextColor
@@ -586,7 +586,7 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
                 var ribbonTitle = ""
                 var customRibbonColors: [UIColor]?
                 var textSpacing: CGFloat = 0.0
-                var isStarGift = false
+                var isLuninGift = false
                 
                 var creatorButtonTitle = ""
                 
@@ -622,7 +622,7 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
                             } else {
                                 text = item.presentationData.strings.Notification_PremiumGift_SubscriptionDescription
                             }
-                        case let .giftStars(_, _, count, _, _, _):
+                        case let .giftLunins(_, _, count, _, _, _):
                             if count <= 1000 {
                                 months = 3
                             } else if count < 2500 {
@@ -634,8 +634,8 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
                             if let peer = item.message.peers[item.message.id.peerId] {
                                 peerName = EnginePeer(peer).compactDisplayTitle
                             }
-                            title = item.presentationData.strings.Notification_StarsGift_Title(Int32(count))
-                            text = incoming ? item.presentationData.strings.Notification_StarsGift_Subtitle : item.presentationData.strings.Notification_StarsGift_SubtitleYou(peerName).string
+                            title = item.presentationData.strings.Notification_LuninsGift_Title(Int32(count))
+                            text = incoming ? item.presentationData.strings.Notification_LuninsGift_Subtitle : item.presentationData.strings.Notification_LuninsGift_SubtitleYou(peerName).string
                         case let .giftTon(_, amount, _, cryptoAmount, _):
                             if amount < 10000000000 {
                                 months = 1000
@@ -654,7 +654,7 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
                             title = "$ \(formatTonAmountText(cryptoAmount, dateTimeFormat: item.presentationData.dateTimeFormat, maxDecimalPositions: 3))"
                             text = incoming ? item.presentationData.strings.Notification_Ton_Subtitle : item.presentationData.strings.Notification_Ton_SubtitleYou(peerName).string
                             buttonTitle = ""
-                        case let .prizeStars(count, _, channelId, _, _):
+                        case let .prizeLunins(count, _, channelId, _, _):
                             if count <= 1000 {
                                 months = 3
                             } else if count < 2500 {
@@ -666,9 +666,9 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
                             if let channelId, let channel = item.message.peers[channelId] {
                                 peerName = EnginePeer(channel).compactDisplayTitle
                             }
-                            title = item.presentationData.strings.Notification_StarsGiveaway_Title
-                            let starsString = item.presentationData.strings.Notification_StarsGiveaway_Subtitle_Stars(Int32(clamping: count)).replacingOccurrences(of: " ", with: "\u{00A0}")
-                            text = item.presentationData.strings.Notification_StarsGiveaway_Subtitle(peerName, starsString).string
+                            title = item.presentationData.strings.Notification_LuninsGiveaway_Title
+                            let luninsString = item.presentationData.strings.Notification_LuninsGiveaway_Subtitle_Lunins(Int32(clamping: count)).replacingOccurrences(of: " ", with: "\u{00A0}")
+                            text = item.presentationData.strings.Notification_LuninsGiveaway_Subtitle(peerName, luninsString).string
                         case let .giftCode(_, fromGiveaway, unclaimed, channelId, daysValue, _, _, _, _, giftText, giftEntities):
                             let monthsValue = max(3, Int32(round(Float(daysValue) / 30.0)))
                             if channelId == nil {
@@ -712,17 +712,17 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
                                 buttonTitle = item.presentationData.strings.Notification_PremiumPrize_View
                                 hasServiceMessage = false
                             }
-                        case let .starGift(gift, convertStars, giftText, giftEntities, _, savedToProfile, converted, upgraded, canUpgrade, upgradeStars, isRefunded, isPrepaidUpgrade, _, channelPeerId, senderPeerId, _, _, _, _, _, toPeerId, _):
+                        case let .luninGift(gift, convertLunins, giftText, giftEntities, _, savedToProfile, converted, upgraded, canUpgrade, upgradeLunins, isRefunded, isPrepaidUpgrade, _, channelPeerId, senderPeerId, _, _, _, _, _, toPeerId, _):
                             var incoming = incoming
-                            var convertStars = convertStars
+                            var convertLunins = convertLunins
                             if case let .generic(gift) = gift {
                                 if gift.flags.contains(.isAuction) {
-                                    convertStars = nil
+                                    convertLunins = nil
                                 }
                                 if let releasedBy = gift.releasedBy, let peer = item.message.peers[releasedBy], let addressName = peer.addressName {
-                                    creatorButtonTitle = item.presentationData.strings.Notification_StarGift_ReleasedBy("**@\(addressName)**").string
+                                    creatorButtonTitle = item.presentationData.strings.Notification_LuninGift_ReleasedBy("**@\(addressName)**").string
                                 }
-                                isStarGift = true
+                                isLuninGift = true
                                 
                                 var isSelfGift = item.message.id.peerId == item.context.account.peerId
                                 if item.message.id.peerId.isPhnogramNotifications, let toPeerId {
@@ -735,20 +735,20 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
                                 
                                 let isChannelGift = item.message.id.peerId.namespace == Namespaces.Peer.CloudChannel || channelPeerId != nil
                                 if isSelfGift {
-                                    title = item.presentationData.strings.Notification_StarGift_Purchased_Title
+                                    title = item.presentationData.strings.Notification_LuninGift_Purchased_Title
                                 } else {
                                     if isPrepaidUpgrade && senderPeerId == channelPeerId {
                                         title = item.presentationData.strings.Gift_View_Unknown_Title
                                     } else {
                                         if let senderPeerId, let name = item.message.peers[senderPeerId].flatMap(EnginePeer.init)?.compactDisplayTitle {
-                                            title = item.presentationData.strings.Notification_StarGift_Title(name).string
+                                            title = item.presentationData.strings.Notification_LuninGift_Title(name).string
                                         } else if !incoming {
                                             var recipientPeerId = item.message.id.peerId
                                             if let toPeerId {
                                                 recipientPeerId = toPeerId
                                             }
                                             if let name = item.message.peers[recipientPeerId].flatMap(EnginePeer.init)?.compactDisplayTitle {
-                                                title = item.presentationData.strings.Notification_StarGift_TitleTo(name).string
+                                                title = item.presentationData.strings.Notification_LuninGift_TitleTo(name).string
                                             } else {
                                                 title = item.presentationData.strings.Gift_View_Unknown_Title
                                             }
@@ -762,31 +762,31 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
                                     entities = giftEntities ?? []
                                 } else {
                                     if isRefunded {
-                                        text = item.presentationData.strings.Notification_StarGift_Subtitle_Refunded
+                                        text = item.presentationData.strings.Notification_LuninGift_Subtitle_Refunded
                                     } else if upgraded {
-                                        text = item.presentationData.strings.Notification_StarGift_Subtitle_Upgraded
+                                        text = item.presentationData.strings.Notification_LuninGift_Subtitle_Upgraded
                                     } else if incoming {
                                         if converted {
-                                            text = item.presentationData.strings.Notification_StarGift_Subtitle_Converted(item.presentationData.strings.Notification_StarGift_Subtitle_Converted_Stars(Int32(clamping: convertStars ?? 0))).string
-                                        } else if upgradeStars != nil {
-                                            text = item.presentationData.strings.Notification_StarGift_Subtitle_Upgrade
+                                            text = item.presentationData.strings.Notification_LuninGift_Subtitle_Converted(item.presentationData.strings.Notification_LuninGift_Subtitle_Converted_Lunins(Int32(clamping: convertLunins ?? 0))).string
+                                        } else if upgradeLunins != nil {
+                                            text = item.presentationData.strings.Notification_LuninGift_Subtitle_Upgrade
                                         } else if isSelfGift && canUpgrade {
-                                            text = item.presentationData.strings.Notification_StarsGift_Subtitle_Self
+                                            text = item.presentationData.strings.Notification_LuninsGift_Subtitle_Self
                                         } else if savedToProfile {
-                                            if let convertStars {
-                                                text =  item.presentationData.strings.Notification_StarGift_Subtitle_Displaying(item.presentationData.strings.Notification_StarGift_Subtitle_Displaying_Stars(Int32(clamping: convertStars))).string
+                                            if let convertLunins {
+                                                text =  item.presentationData.strings.Notification_LuninGift_Subtitle_Displaying(item.presentationData.strings.Notification_LuninGift_Subtitle_Displaying_Lunins(Int32(clamping: convertLunins))).string
                                             } else {
-                                                text = item.presentationData.strings.Notification_StarGift_Bot_Subtitle_Displaying
+                                                text = item.presentationData.strings.Notification_LuninGift_Bot_Subtitle_Displaying
                                             }
                                         } else {
-                                            if let convertStars, convertStars > 0 {
+                                            if let convertLunins, convertLunins > 0 {
                                                 if isChannelGift {
-                                                    text = item.presentationData.strings.Notification_StarGift_Subtitle_Channel(item.presentationData.strings.Notification_StarGift_Subtitle_Stars(Int32(clamping: convertStars))).string
+                                                    text = item.presentationData.strings.Notification_LuninGift_Subtitle_Channel(item.presentationData.strings.Notification_LuninGift_Subtitle_Lunins(Int32(clamping: convertLunins))).string
                                                 } else {
-                                                    text = item.presentationData.strings.Notification_StarGift_Subtitle(item.presentationData.strings.Notification_StarGift_Subtitle_Stars(Int32(clamping: convertStars))).string
+                                                    text = item.presentationData.strings.Notification_LuninGift_Subtitle(item.presentationData.strings.Notification_LuninGift_Subtitle_Lunins(Int32(clamping: convertLunins))).string
                                                 }
                                             } else {
-                                                text = item.presentationData.strings.Notification_StarGift_Bot_Subtitle
+                                                text = item.presentationData.strings.Notification_LuninGift_Bot_Subtitle
                                             }
                                         }
                                     } else {
@@ -799,26 +799,26 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
                                             peerName = EnginePeer(peer).compactDisplayTitle
                                         }
                                         if peerName.isEmpty {
-                                            if let convertStars, convertStars > 0 {
-                                                let starsString = item.presentationData.strings.Notification_StarGift_Subtitle_Stars(Int32(clamping: convertStars)).replacingOccurrences(of: " ", with: "\u{00A0}")
-                                                text = item.presentationData.strings.Notification_StarGift_Subtitle(starsString).string
+                                            if let convertLunins, convertLunins > 0 {
+                                                let luninsString = item.presentationData.strings.Notification_LuninGift_Subtitle_Lunins(Int32(clamping: convertLunins)).replacingOccurrences(of: " ", with: "\u{00A0}")
+                                                text = item.presentationData.strings.Notification_LuninGift_Subtitle(luninsString).string
                                             } else {
-                                                text =  item.presentationData.strings.Notification_StarGift_Bot_Subtitle
+                                                text =  item.presentationData.strings.Notification_LuninGift_Bot_Subtitle
                                             }
                                         } else {
                                             if isPrepaidUpgrade {
-                                                text =  item.presentationData.strings.Notification_StarGift_Subtitle_Upgrade_Prepaid(peerName).string
-                                            } else if upgradeStars != nil {
-                                                text =  item.presentationData.strings.Notification_StarGift_Subtitle_Upgrade_Other(peerName).string
-                                            } else if let convertStars, convertStars > 0 {
-                                                let starsString = item.presentationData.strings.Notification_StarGift_Subtitle_Other_Stars(Int32(clamping: convertStars)).replacingOccurrences(of: " ", with: "\u{00A0}")
-                                                let formattedString = item.presentationData.strings.Notification_StarGift_Subtitle_Other(peerName, starsString)
+                                                text =  item.presentationData.strings.Notification_LuninGift_Subtitle_Upgrade_Prepaid(peerName).string
+                                            } else if upgradeLunins != nil {
+                                                text =  item.presentationData.strings.Notification_LuninGift_Subtitle_Upgrade_Other(peerName).string
+                                            } else if let convertLunins, convertLunins > 0 {
+                                                let luninsString = item.presentationData.strings.Notification_LuninGift_Subtitle_Other_Lunins(Int32(clamping: convertLunins)).replacingOccurrences(of: " ", with: "\u{00A0}")
+                                                let formattedString = item.presentationData.strings.Notification_LuninGift_Subtitle_Other(peerName, luninsString)
                                                 text = formattedString.string
-                                                if let starsRange = formattedString.ranges.last {
-                                                    entities.append(MessageTextEntity(range: starsRange.range.lowerBound ..< starsRange.range.upperBound, type: .Bold))
+                                                if let luninsRange = formattedString.ranges.last {
+                                                    entities.append(MessageTextEntity(range: luninsRange.range.lowerBound ..< luninsRange.range.upperBound, type: .Bold))
                                                 }
                                             } else {
-                                                text = item.presentationData.strings.Notification_StarGift_Subtitle_OtherNoConvert
+                                                text = item.presentationData.strings.Notification_LuninGift_Subtitle_OtherNoConvert
                                             }
                                         }
                                     }
@@ -831,22 +831,22 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
                                     } else {
                                         availabilityString = "\(availability.total)"
                                     }
-                                    ribbonTitle = item.presentationData.strings.Notification_StarGift_OneOf(availabilityString).string
+                                    ribbonTitle = item.presentationData.strings.Notification_LuninGift_OneOf(availabilityString).string
                                 }
-                                if incoming || item.presentationData.isPreview, let upgradeStars, upgradeStars > 0, !upgraded {
-                                    buttonTitle = item.presentationData.strings.Notification_StarGift_Unpack
+                                if incoming || item.presentationData.isPreview, let upgradeLunins, upgradeLunins > 0, !upgraded {
+                                    buttonTitle = item.presentationData.strings.Notification_LuninGift_Unpack
                                     buttonIcon = "GiftUnpack"
                                 } else {
                                     if isPrepaidUpgrade && !incoming {
                                         buttonTitle = ""
                                     } else {
-                                        buttonTitle = item.presentationData.strings.Notification_StarGift_View
+                                        buttonTitle = item.presentationData.strings.Notification_LuninGift_View
                                     }
                                 }
                             }
-                        case let .starGiftUnique(gift, isUpgrade, _, _, _, _, isRefunded, _, _, senderId, _, _, _, _, _, _, fromOffer, _, isCrafted, giftText, giftEntities, _):
+                        case let .luninGiftUnique(gift, isUpgrade, _, _, _, _, isRefunded, _, _, senderId, _, _, _, _, _, _, fromOffer, _, isCrafted, giftText, giftEntities, _):
                             if case let .unique(uniqueGiftValue) = gift {
-                                isStarGift = true
+                                isLuninGift = true
                                 giftMessageText = giftText
                                 giftMessageEntities = giftEntities
                                 
@@ -859,7 +859,7 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
                                 }
                                 
                                 if let releasedBy = gift.releasedBy, let peer = item.message.peers[releasedBy], let addressName = peer.addressName {
-                                    creatorButtonTitle = item.presentationData.strings.Notification_StarGift_ReleasedBy("**@\(addressName)**").string
+                                    creatorButtonTitle = item.presentationData.strings.Notification_LuninGift_ReleasedBy("**@\(addressName)**").string
                                 }
                                 
                                 let isSelfGift = item.message.id.peerId == item.context.account.peerId
@@ -878,34 +878,34 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
                                     title = uniqueGiftValue.title
                                 } else if isSelfGift {
                                     if isCrafted {
-                                        title = item.presentationData.strings.Notification_StarGift_Crafted_Title
+                                        title = item.presentationData.strings.Notification_LuninGift_Crafted_Title
                                     } else if isUpgrade {
-                                        title = item.presentationData.strings.Notification_StarGift_Upgraded_Title
+                                        title = item.presentationData.strings.Notification_LuninGift_Upgraded_Title
                                     } else {
-                                        title = item.presentationData.strings.Notification_StarGift_Purchased_Title
+                                        title = item.presentationData.strings.Notification_LuninGift_Purchased_Title
                                     }
                                 } else if item.message.id.peerId.isPhnogramNotifications {
-                                    title = item.presentationData.strings.Notification_StarGift_TitleShort
+                                    title = item.presentationData.strings.Notification_LuninGift_TitleShort
                                 } else if let giftMessagePeer {
-                                    title = item.presentationData.strings.Notification_StarGift_Title(giftMessagePeer.compactDisplayTitle).string
+                                    title = item.presentationData.strings.Notification_LuninGift_Title(giftMessagePeer.compactDisplayTitle).string
                                 } else {
-                                    title = item.presentationData.strings.Notification_StarGift_TitleShort
+                                    title = item.presentationData.strings.Notification_LuninGift_TitleShort
                                 }
-                                text = isStoryEntity ? "**\(item.presentationData.strings.Notification_StarGift_Collectible) #\(formatCollectibleNumber(uniqueGiftValue.number, dateTimeFormat: item.presentationData.dateTimeFormat))**" : "**\(uniqueGiftValue.title) #\(formatCollectibleNumber(uniqueGiftValue.number, dateTimeFormat: item.presentationData.dateTimeFormat))**"
+                                text = isStoryEntity ? "**\(item.presentationData.strings.Notification_LuninGift_Collectible) #\(formatCollectibleNumber(uniqueGiftValue.number, dateTimeFormat: item.presentationData.dateTimeFormat))**" : "**\(uniqueGiftValue.title) #\(formatCollectibleNumber(uniqueGiftValue.number, dateTimeFormat: item.presentationData.dateTimeFormat))**"
                                 if fromOffer {
-                                    ribbonTitle = incoming ? "" : item.presentationData.strings.Notification_StarGift_Sold
+                                    ribbonTitle = incoming ? "" : item.presentationData.strings.Notification_LuninGift_Sold
                                     customRibbonColors = [UIColor(rgb: 0xd9433a), UIColor(rgb: 0xff645b)]
                                 } else {
-                                    ribbonTitle = isStoryEntity ? "" : item.presentationData.strings.Notification_StarGift_Gift
+                                    ribbonTitle = isStoryEntity ? "" : item.presentationData.strings.Notification_LuninGift_Gift
                                 }
                                                                 
-                                buttonTitle = isStoryEntity ? "" : item.presentationData.strings.Notification_StarGift_View
-                                modelTitle = item.presentationData.strings.Notification_StarGift_Model
-                                backdropTitle = item.presentationData.strings.Notification_StarGift_Backdrop
-                                symbolTitle = item.presentationData.strings.Notification_StarGift_Symbol
+                                buttonTitle = isStoryEntity ? "" : item.presentationData.strings.Notification_LuninGift_View
+                                modelTitle = item.presentationData.strings.Notification_LuninGift_Model
+                                backdropTitle = item.presentationData.strings.Notification_LuninGift_Backdrop
+                                symbolTitle = item.presentationData.strings.Notification_LuninGift_Symbol
                                 
                                 if uniqueGiftValue.flags.contains(.isBurned) {
-                                    ribbonTitle = item.presentationData.strings.Notification_StarGift_Burned
+                                    ribbonTitle = item.presentationData.strings.Notification_LuninGift_Burned
                                     customRibbonColors = [UIColor(rgb: 0xd9433a), UIColor(rgb: 0xff645b)]
                                     buttonTitle = ""
                                 }
@@ -930,10 +930,10 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
                                     }
                                 }
                             } else if isRefunded, case let .generic(gift) = gift {
-                                isStarGift = true
+                                isLuninGift = true
                                 let authorName = item.message.author.flatMap { EnginePeer($0) }?.compactDisplayTitle ?? ""
-                                title = item.presentationData.strings.Notification_StarGift_Title(authorName).string
-                                text = item.presentationData.strings.Notification_StarGift_Subtitle_Refunded
+                                title = item.presentationData.strings.Notification_LuninGift_Title(authorName).string
+                                text = item.presentationData.strings.Notification_LuninGift_Subtitle_Refunded
                                 animationFile = gift.file
                             }
                         case let .setChatTheme(chatTheme):
@@ -1331,7 +1331,7 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
                             strongSelf.giftMessageSelectionControlColor = uniqueBackgroundColor
                             strongSelf.hasAnimationSource = animationSourceId != nil
                             strongSelf.item = item
-                            strongSelf.isStarGift = isStarGift
+                            strongSelf.isLuninGift = isLuninGift
                             strongSelf.isGiftMessagePlaceholder = giftMessageIsPlaceholder
                             
                             strongSelf.updateVisibility()
@@ -1685,7 +1685,7 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
                             }
                                                         
                             animation.animator.updateFrame(layer: strongSelf.buttonNode.layer, frame: CGRect(origin: CGPoint(x: mediaBackgroundFrame.minX + floorToScreenPixels((mediaBackgroundFrame.width - buttonSize.width) / 2.0), y: buttonOriginY), size: buttonSize), completion: nil)
-                            strongSelf.buttonStarsNode.frame = CGRect(origin: .zero, size: buttonSize)
+                            strongSelf.buttonLuninsNode.frame = CGRect(origin: .zero, size: buttonSize)
                             strongSelf.buttonContentNode.frame = CGRect(origin: .zero, size: buttonSize)
                             
                             if ribbonTextLayout.size.width > 0.0 {
@@ -2060,7 +2060,7 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
             if !alreadySeen && self.animationNode.isPlaying {
                 item.controllerInteraction.playNextOutgoingGift = false
                 
-                Queue.mainQueue().after(self.isStarGift ? 0.1 : 1.0) {
+                Queue.mainQueue().after(self.isLuninGift ? 0.1 : 1.0) {
                     item.controllerInteraction.animateDiceSuccess(false, true)
                 }
             }

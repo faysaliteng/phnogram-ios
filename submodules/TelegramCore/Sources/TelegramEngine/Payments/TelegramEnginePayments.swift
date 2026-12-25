@@ -129,151 +129,151 @@ public extension PhnogramEngine {
             return _internal_launchPrepaidGiveaway(account: self.account, peerId: peerId, purpose: purpose, id: id, additionalPeerIds: additionalPeerIds, countries: countries, onlyNewSubscribers: onlyNewSubscribers, showWinners: showWinners, prizeDescription: prizeDescription, randomId: randomId, untilDate: untilDate)
         }
         
-        public func starsTopUpOptions() -> Signal<[StarsTopUpOption], NoError> {
-            return _internal_starsTopUpOptions(account: self.account)
+        public func luninsTopUpOptions() -> Signal<[LuninsTopUpOption], NoError> {
+            return _internal_luninsTopUpOptions(account: self.account)
         }
         
-        public func starsGiftOptions(peerId: EnginePeer.Id?) -> Signal<[StarsGiftOption], NoError> {
-            return _internal_starsGiftOptions(account: self.account, peerId: peerId)
+        public func luninsGiftOptions(peerId: EnginePeer.Id?) -> Signal<[LuninsGiftOption], NoError> {
+            return _internal_luninsGiftOptions(account: self.account, peerId: peerId)
         }
         
-        public func starsGiveawayOptions() -> Signal<[StarsGiveawayOption], NoError> {
-            return _internal_starsGiveawayOptions(account: self.account)
+        public func luninsGiveawayOptions() -> Signal<[LuninsGiveawayOption], NoError> {
+            return _internal_luninsGiveawayOptions(account: self.account)
         }
         
-        public func peerStarsContext() -> StarsContext {
-            return StarsContext(account: self.account, ton: false)
+        public func peerLuninsContext() -> LuninsContext {
+            return LuninsContext(account: self.account, ton: false)
         }
         
-        public func peerTonContext() -> StarsContext {
-            return StarsContext(account: self.account, ton: true)
+        public func peerTonContext() -> LuninsContext {
+            return LuninsContext(account: self.account, ton: true)
         }
         
-        public func peerStarsRevenueContext(peerId: EnginePeer.Id, ton: Bool) -> StarsRevenueStatsContext {
-            return StarsRevenueStatsContext(account: self.account, peerId: peerId, ton: ton)
+        public func peerLuninsRevenueContext(peerId: EnginePeer.Id, ton: Bool) -> LuninsRevenueStatsContext {
+            return LuninsRevenueStatsContext(account: self.account, peerId: peerId, ton: ton)
         }
         
-        public func peerStarsTransactionsContext(subject: StarsTransactionsContext.Subject, mode: StarsTransactionsContext.Mode) -> StarsTransactionsContext {
-            return StarsTransactionsContext(account: self.account, subject: subject, mode: mode)
+        public func peerLuninsTransactionsContext(subject: LuninsTransactionsContext.Subject, mode: LuninsTransactionsContext.Mode) -> LuninsTransactionsContext {
+            return LuninsTransactionsContext(account: self.account, subject: subject, mode: mode)
         }
         
-        public func peerStarsSubscriptionsContext(starsContext: StarsContext?, missingBalance: Bool = false) -> StarsSubscriptionsContext {
-            return StarsSubscriptionsContext(account: self.account, starsContext: starsContext, missingBalance: missingBalance)
+        public func peerLuninsSubscriptionsContext(luninsContext: LuninsContext?, missingBalance: Bool = false) -> LuninsSubscriptionsContext {
+            return LuninsSubscriptionsContext(account: self.account, luninsContext: luninsContext, missingBalance: missingBalance)
         }
         
-        public func sendStarsPaymentForm(formId: Int64, source: BotPaymentInvoiceSource) -> Signal<SendBotPaymentResult, SendBotPaymentFormError> {
-            return _internal_sendStarsPaymentForm(account: self.account, formId: formId, source: source)
+        public func sendLuninsPaymentForm(formId: Int64, source: BotPaymentInvoiceSource) -> Signal<SendBotPaymentResult, SendBotPaymentFormError> {
+            return _internal_sendLuninsPaymentForm(account: self.account, formId: formId, source: source)
         }
         
-        public func fulfillStarsSubscription(peerId: EnginePeer.Id, subscriptionId: String) -> Signal<Never, FulfillStarsSubsciptionError> {
-            return _internal_fulfillStarsSubscription(account: self.account, peerId: peerId, subscriptionId: subscriptionId)
+        public func fulfillLuninsSubscription(peerId: EnginePeer.Id, subscriptionId: String) -> Signal<Never, FulfillLuninsSubsciptionError> {
+            return _internal_fulfillLuninsSubscription(account: self.account, peerId: peerId, subscriptionId: subscriptionId)
         }
         
-        public func cachedStarGifts() -> Signal<[StarGift]?, NoError> {
-            return _internal_cachedStarGifts(postbox: self.account.postbox)
-            |> map { starGiftsList in
-                return starGiftsList?.items
+        public func cachedLuninGifts() -> Signal<[LuninGift]?, NoError> {
+            return _internal_cachedLuninGifts(postbox: self.account.postbox)
+            |> map { luninGiftsList in
+                return luninGiftsList?.items
             }
         }
         
-        public func keepStarGiftsUpdated() -> Signal<Never, NoError> {
-            return _internal_keepCachedStarGiftsUpdated(postbox: self.account.postbox, network: self.account.network, accountPeerId: self.account.peerId)
+        public func keepLuninGiftsUpdated() -> Signal<Never, NoError> {
+            return _internal_keepCachedLuninGiftsUpdated(postbox: self.account.postbox, network: self.account.network, accountPeerId: self.account.peerId)
         }
         
-        public func convertStarGift(reference: StarGiftReference) -> Signal<Never, NoError> {
-            return _internal_convertStarGift(account: self.account, reference: reference)
+        public func convertLuninGift(reference: LuninGiftReference) -> Signal<Never, NoError> {
+            return _internal_convertLuninGift(account: self.account, reference: reference)
         }
         
-        public func deleteStarGift(reference: StarGiftReference) -> Signal<Never, NoError> {
-            return _internal_deleteStarGift(account: self.account, reference: reference)
+        public func deleteLuninGift(reference: LuninGiftReference) -> Signal<Never, NoError> {
+            return _internal_deleteLuninGift(account: self.account, reference: reference)
         }
         
-        public func updateStarGiftAddedToProfile(reference: StarGiftReference, added: Bool) -> Signal<Never, NoError> {
-            return _internal_updateStarGiftAddedToProfile(account: self.account, reference: reference, added: added)
+        public func updateLuninGiftAddedToProfile(reference: LuninGiftReference, added: Bool) -> Signal<Never, NoError> {
+            return _internal_updateLuninGiftAddedToProfile(account: self.account, reference: reference, added: added)
         }
         
-        public func dropStarGiftOriginalDetails(reference: StarGiftReference) -> Signal<Never, DropStarGiftOriginalDetailsError> {
-            return _internal_dropStarGiftOriginalDetails(account: self.account, reference: reference)
+        public func dropLuninGiftOriginalDetails(reference: LuninGiftReference) -> Signal<Never, DropLuninGiftOriginalDetailsError> {
+            return _internal_dropLuninGiftOriginalDetails(account: self.account, reference: reference)
         }
         
-        public func transferStarGift(prepaid: Bool, reference: StarGiftReference, peerId: EnginePeer.Id) -> Signal<Never, TransferStarGiftError> {
-            return _internal_transferStarGift(account: self.account, prepaid: prepaid, reference: reference, peerId: peerId)
+        public func transferLuninGift(prepaid: Bool, reference: LuninGiftReference, peerId: EnginePeer.Id) -> Signal<Never, TransferLuninGiftError> {
+            return _internal_transferLuninGift(account: self.account, prepaid: prepaid, reference: reference, peerId: peerId)
         }
         
-        public func withdrawStarGift(reference: StarGiftReference, keepOnProfile: Bool, password: String?) -> Signal<Never, WithdrawStarGiftError> {
-            return _internal_withdrawStarGift(account: self.account, reference: reference, keepOnProfile: keepOnProfile, password: password)
+        public func withdrawLuninGift(reference: LuninGiftReference, keepOnProfile: Bool, password: String?) -> Signal<Never, WithdrawLuninGiftError> {
+            return _internal_withdrawLuninGift(account: self.account, reference: reference, keepOnProfile: keepOnProfile, password: password)
         }
 
-        public func depositStarGift(peerId: EnginePeer.Id, slug: String, hideSender: Bool) -> Signal<StarGiftDepositPayload, DepositStarGiftError> {
-            return _internal_depositStarGift(account: self.account, peerId: peerId, slug: slug, hideSender: hideSender)
+        public func depositLuninGift(peerId: EnginePeer.Id, slug: String, hideSender: Bool) -> Signal<LuninGiftDepositPayload, DepositLuninGiftError> {
+            return _internal_depositLuninGift(account: self.account, peerId: peerId, slug: slug, hideSender: hideSender)
         }
 
-        public func displayStarGift(peerId: EnginePeer.Id?, slug: String) -> Signal<Never, DisplayStarGiftError> {
-            return _internal_displayStarGift(account: self.account, peerId: peerId, slug: slug)
+        public func displayLuninGift(peerId: EnginePeer.Id?, slug: String) -> Signal<Never, DisplayLuninGiftError> {
+            return _internal_displayLuninGift(account: self.account, peerId: peerId, slug: slug)
         }
 
-        public func buyStarGift(slug: String, peerId: EnginePeer.Id, price: CurrencyAmount?, hideName: Bool = true, text: String? = nil, entities: [MessageTextEntity]? = nil) -> Signal<Never, BuyStarGiftError> {
-            return _internal_buyStarGift(account: self.account, slug: slug, peerId: peerId, price: price, hideName: hideName, text: text, entities: entities)
+        public func buyLuninGift(slug: String, peerId: EnginePeer.Id, price: CurrencyAmount?, hideName: Bool = true, text: String? = nil, entities: [MessageTextEntity]? = nil) -> Signal<Never, BuyLuninGiftError> {
+            return _internal_buyLuninGift(account: self.account, slug: slug, peerId: peerId, price: price, hideName: hideName, text: text, entities: entities)
         }
         
-        public func upgradeStarGift(formId: Int64?, reference: StarGiftReference, keepOriginalInfo: Bool) -> Signal<ProfileGiftsContext.State.StarGift, UpgradeStarGiftError> {
-            return _internal_upgradeStarGift(account: self.account, formId: formId, reference: reference, keepOriginalInfo: keepOriginalInfo)
+        public func upgradeLuninGift(formId: Int64?, reference: LuninGiftReference, keepOriginalInfo: Bool) -> Signal<ProfileGiftsContext.State.LuninGift, UpgradeLuninGiftError> {
+            return _internal_upgradeLuninGift(account: self.account, formId: formId, reference: reference, keepOriginalInfo: keepOriginalInfo)
         }
         
-        public func starGiftUpgradePreview(giftId: Int64) -> Signal<StarGiftUpgradePreview?, NoError> {
-            return _internal_starGiftUpgradePreview(account: self.account, giftId: giftId)
+        public func luninGiftUpgradePreview(giftId: Int64) -> Signal<LuninGiftUpgradePreview?, NoError> {
+            return _internal_luninGiftUpgradePreview(account: self.account, giftId: giftId)
         }
         
-        public func checkCanSendStarGift(giftId: Int64) -> Signal<CanSendGiftResult, NoError> {
-            return _internal_checkCanSendStarGift(account: self.account, giftId: giftId)
+        public func checkCanSendLuninGift(giftId: Int64) -> Signal<CanSendGiftResult, NoError> {
+            return _internal_checkCanSendLuninGift(account: self.account, giftId: giftId)
         }
         
-        public func getUniqueStarGift(slug: String) -> Signal<StarGift.UniqueGift, GetUniqueStarGiftError> {
-            return _internal_getUniqueStarGift(account: self.account, slug: slug)
+        public func getUniqueLuninGift(slug: String) -> Signal<LuninGift.UniqueGift, GetUniqueLuninGiftError> {
+            return _internal_getUniqueLuninGift(account: self.account, slug: slug)
         }
         
-        public func cachedUniqueStarGift(slug: String) -> Signal<StarGift.UniqueGift?, NoError> {
-            return _internal_cachedUniqueStarGift(account: self.account, slug: slug)
+        public func cachedUniqueLuninGift(slug: String) -> Signal<LuninGift.UniqueGift?, NoError> {
+            return _internal_cachedUniqueLuninGift(account: self.account, slug: slug)
         }
         
-        public func getUniqueStarGiftValueInfo(slug: String) -> Signal<StarGift.UniqueGift.ValueInfo?, NoError> {
-            return _internal_getUniqueStarGiftValueInfo(account: self.account, slug: slug)
+        public func getUniqueLuninGiftValueInfo(slug: String) -> Signal<LuninGift.UniqueGift.ValueInfo?, NoError> {
+            return _internal_getUniqueLuninGiftValueInfo(account: self.account, slug: slug)
         }
                 
-        public func checkStarGiftWithdrawalAvailability(reference: StarGiftReference) -> Signal<Never, RequestStarGiftWithdrawalError> {
-            return _internal_checkStarGiftWithdrawalAvailability(account: self.account, reference: reference)
+        public func checkLuninGiftWithdrawalAvailability(reference: LuninGiftReference) -> Signal<Never, RequestLuninGiftWithdrawalError> {
+            return _internal_checkLuninGiftWithdrawalAvailability(account: self.account, reference: reference)
         }
         
-        public func requestStarGiftWithdrawalUrl(reference: StarGiftReference, password: String?) -> Signal<String, RequestStarGiftWithdrawalError> {
-            return _internal_requestStarGiftWithdrawalUrl(account: account, reference: reference, password: password)
+        public func requestLuninGiftWithdrawalUrl(reference: LuninGiftReference, password: String?) -> Signal<String, RequestLuninGiftWithdrawalError> {
+            return _internal_requestLuninGiftWithdrawalUrl(account: account, reference: reference, password: password)
         }
         
-        public func toggleStarGiftsNotifications(peerId: EnginePeer.Id, enabled: Bool) -> Signal<Never, NoError> {
-            return _internal_toggleStarGiftsNotifications(account: self.account, peerId: peerId, enabled: enabled)
+        public func toggleLuninGiftsNotifications(peerId: EnginePeer.Id, enabled: Bool) -> Signal<Never, NoError> {
+            return _internal_toggleLuninGiftsNotifications(account: self.account, peerId: peerId, enabled: enabled)
         }
         
-        public func updateStarGiftResalePrice(reference: StarGiftReference, price: CurrencyAmount?) -> Signal<Never, UpdateStarGiftPriceError> {
-            return _internal_updateStarGiftResalePrice(account: self.account, reference: reference, price: price)
+        public func updateLuninGiftResalePrice(reference: LuninGiftReference, price: CurrencyAmount?) -> Signal<Never, UpdateLuninGiftPriceError> {
+            return _internal_updateLuninGiftResalePrice(account: self.account, reference: reference, price: price)
         }
         
         public func getGiftAuctionAcquiredGifts(giftId: Int64) -> Signal<[GiftAuctionAcquiredGift], NoError> {
             return _internal_getGiftAuctionAcquiredGifts(account: self.account, giftId: giftId)
         }
         
-        public func getStarsTransaction(reference: StarsTransactionReference) -> Signal<StarsContext.State.Transaction?, NoError> {
-            return _internal_getStarsTransaction(accountPeerId: self.account.peerId, postbox: self.account.postbox, network: self.account.network, transactionReference: reference)
+        public func getLuninsTransaction(reference: LuninsTransactionReference) -> Signal<LuninsContext.State.Transaction?, NoError> {
+            return _internal_getLuninsTransaction(accountPeerId: self.account.peerId, postbox: self.account.postbox, network: self.account.network, transactionReference: reference)
         }
         
-        public func resolveStarGiftOffer(messageId: EngineMessage.Id, accept: Bool) -> Signal<Never, ResolveStarGiftOfferError> {
-            return _internal_resolveStarGiftOffer(account: self.account, messageId: messageId, accept: accept)
+        public func resolveLuninGiftOffer(messageId: EngineMessage.Id, accept: Bool) -> Signal<Never, ResolveLuninGiftOfferError> {
+            return _internal_resolveLuninGiftOffer(account: self.account, messageId: messageId, accept: accept)
         }
  
-        public func sendStarGiftOffer(peerId: EnginePeer.Id, slug: String, amount: CurrencyAmount, duration: Int32, allowPaidStars: Int64?) -> Signal<Never, SendStarGiftOfferError> {
-            return _internal_sendStarGiftOffer(account: self.account, peerId: peerId, slug: slug, amount: amount, duration: duration, allowPaidStars: allowPaidStars)
+        public func sendLuninGiftOffer(peerId: EnginePeer.Id, slug: String, amount: CurrencyAmount, duration: Int32, allowPaidLunins: Int64?) -> Signal<Never, SendLuninGiftOfferError> {
+            return _internal_sendLuninGiftOffer(account: self.account, peerId: peerId, slug: slug, amount: amount, duration: duration, allowPaidLunins: allowPaidLunins)
         }
         
-        public func getStarGiftUpgradeAttributes(giftId: Int64) -> Signal<[StarGift.UniqueGift.Attribute]?, NoError> {
-            return _internal_getStarGiftUpgradeAttributes(account: self.account, giftId: giftId)
+        public func getLuninGiftUpgradeAttributes(giftId: Int64) -> Signal<[LuninGift.UniqueGift.Attribute]?, NoError> {
+            return _internal_getLuninGiftUpgradeAttributes(account: self.account, giftId: giftId)
         }
     }
 }

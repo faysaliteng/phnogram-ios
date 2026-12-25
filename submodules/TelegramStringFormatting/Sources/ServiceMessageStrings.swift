@@ -129,9 +129,9 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
     
     if !forAdditionalServiceMessage {
         for attribute in message.attributes {
-            if let attribute = attribute as? PaidStarsMessageAttribute {
+            if let attribute = attribute as? PaidLuninsMessageAttribute {
                 let messageCount = Int32(messageCount ?? 1)
-                let price = strings.Notification_PaidMessage_Stars(Int32(clamping: attribute.stars.value) * messageCount)
+                let price = strings.Notification_PaidMessage_Lunins(Int32(clamping: attribute.lunins.value) * messageCount)
                 if message.author?.id == accountPeerId {
                     if messageCount > 1 {
                         let messagesString = strings.Notification_PaidMessage_Messages(messageCount)
@@ -619,7 +619,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                     if currency == "XTR" {
                         let amountAttributedString = NSMutableAttributedString(string: "#\(totalAmount)", font: titleBoldFont, textColor: primaryTextColor)
                         if let range = amountAttributedString.string.range(of: "#") {
-                            amountAttributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: true)), range: NSRange(range, in: amountAttributedString.string))
+                            amountAttributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: true)), range: NSRange(range, in: amountAttributedString.string))
                             amountAttributedString.addAttribute(.baselineOffset, value: 1.5, range: NSRange(range, in: amountAttributedString.string))
                         }
                         mutableString.replaceCharacters(in: range, with: amountAttributedString)
@@ -825,10 +825,10 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                     switch chatTheme {
                     case let .emoticon(emoticon):
                         emoji = emoticon
-                    case let .gift(starGift, _):
+                    case let .gift(luninGift, _):
                         var file: PhnogramMediaFile?
                         
-                        if case let .unique(uniqueGift) = starGift {
+                        if case let .unique(uniqueGift) = luninGift {
                             giftTitle = "\(uniqueGift.title) #\(formatCollectibleNumber(uniqueGift.number, dateTimeFormat: dateTimeFormat))"
                             for attribute in uniqueGift.attributes {
                                 if case let .model(_, fileValue, _, _) = attribute {
@@ -870,7 +870,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                 } else {
                     let price: String
                     if currency == "XTR" {
-                        price = strings.Notification_PremiumGift_Stars(Int32(clamping: amount))
+                        price = strings.Notification_PremiumGift_Lunins(Int32(clamping: amount))
                     } else {
                         price = formatCurrencyAmount(amount, currency: currency)
                     }
@@ -882,25 +882,25 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                         attributedString = addAttributesToStringWithRanges(strings.Notification_PremiumGift_Sent(compactAuthorName, price)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                     }
                 }
-            case let .giftStars(currency, amount, count, _, _, _):
+            case let .giftLunins(currency, amount, count, _, _, _):
                 let _ = count
                 if !forAdditionalServiceMessage {
-                    let starsPrice = strings.Notification_GiftStars_Stars(Int32(clamping: count))
-                    attributedString = NSAttributedString(string: strings.Notification_GiftStars(starsPrice).string, font: titleFont, textColor: primaryTextColor)
+                    let luninsPrice = strings.Notification_GiftLunins_Lunins(Int32(clamping: count))
+                    attributedString = NSAttributedString(string: strings.Notification_GiftLunins(luninsPrice).string, font: titleFont, textColor: primaryTextColor)
                 } else {
                     let price = formatCurrencyAmount(amount, currency: currency)
                     if message.author?.id == accountPeerId {
-                        attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_SentYou(price)._tuple, body: bodyAttributes, argumentAttributes: [0: boldAttributes])
+                        attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_SentYou(price)._tuple, body: bodyAttributes, argumentAttributes: [0: boldAttributes])
                     } else {
                         var authorName = compactAuthorName
                         var peerIds: [(Int, EnginePeer.Id?)] = [(0, message.author?.id)]
                         if message.id.peerId.namespace == Namespaces.Peer.CloudUser && message.id.peerId.id._internalGetInt64Value() == 777000 {
-                            authorName = strings.Notification_StarsGift_UnknownUser
+                            authorName = strings.Notification_LuninsGift_UnknownUser
                             peerIds = []
                         }
                         var attributes = peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: peerIds)
                         attributes[1] = boldAttributes
-                        attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_Sent(authorName, price)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                        attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_Sent(authorName, price)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                     }
                 }
             case let .topicCreated(title, iconColor, iconFileId):
@@ -1118,31 +1118,31 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                 } else {
                     attributedString = NSAttributedString(string: strings.Notification_GiftLink, font: titleFont, textColor: primaryTextColor)
                 }
-            case let .giveawayLaunched(stars):
+            case let .giveawayLaunched(lunins):
                 var isGroup = false
                 let messagePeer = message.peers[message.id.peerId]
                 if let channel = messagePeer as? PhnogramChannel, case .group = channel.info {
                     isGroup = true
                 }
                 let resultTitleString: PresentationStrings.FormattedString
-                if let stars {
-                    let starsString = strings.Notification_StarsGiveawayStarted_Stars(Int32(clamping: stars))
-                    resultTitleString = isGroup ? strings.Notification_StarsGiveawayStartedGroup(compactAuthorName, starsString) : strings.Notification_StarsGiveawayStarted(compactAuthorName, starsString)
+                if let lunins {
+                    let luninsString = strings.Notification_LuninsGiveawayStarted_Lunins(Int32(clamping: lunins))
+                    resultTitleString = isGroup ? strings.Notification_LuninsGiveawayStartedGroup(compactAuthorName, luninsString) : strings.Notification_LuninsGiveawayStarted(compactAuthorName, luninsString)
                 } else {
                     resultTitleString = isGroup ? strings.Notification_GiveawayStartedGroup(compactAuthorName) : strings.Notification_GiveawayStarted(compactAuthorName)
                 }
                 attributedString = addAttributesToStringWithRanges(resultTitleString._tuple, body: bodyAttributes, argumentAttributes: [0: boldAttributes])
             case .joinedChannel:
                 attributedString = NSAttributedString(string: strings.Notification_ChannelJoinedByYou, font: titleBoldFont, textColor: primaryTextColor)
-            case let .giveawayResults(winners, unclaimed, stars):
+            case let .giveawayResults(winners, unclaimed, lunins):
                 var isGroup = false
                 let messagePeer = message.peers[message.id.peerId]
                 if let channel = messagePeer as? PhnogramChannel, case .group = channel.info {
                     isGroup = true
                 }
                 if winners == 0 {
-                    if stars {
-                        attributedString = parseMarkdownIntoAttributedString(isGroup ? strings.Notification_StarsGiveawayResultsNoWinners_Group : strings.Notification_StarsGiveawayResultsNoWinners, attributes: MarkdownAttributes(body: bodyAttributes, bold: boldAttributes, link: bodyAttributes, linkAttribute: { _ in return nil }))
+                    if lunins {
+                        attributedString = parseMarkdownIntoAttributedString(isGroup ? strings.Notification_LuninsGiveawayResultsNoWinners_Group : strings.Notification_LuninsGiveawayResultsNoWinners, attributes: MarkdownAttributes(body: bodyAttributes, bold: boldAttributes, link: bodyAttributes, linkAttribute: { _ in return nil }))
                     } else {
                         attributedString = parseMarkdownIntoAttributedString(isGroup ? strings.Notification_GiveawayResultsNoWinners_Group(unclaimed) : strings.Notification_GiveawayResultsNoWinners(unclaimed), attributes: MarkdownAttributes(body: bodyAttributes, bold: boldAttributes, link: bodyAttributes, linkAttribute: { _ in return nil }))
                     }
@@ -1194,7 +1194,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                     } else if currency == "XTR" {
                         let amountAttributedString = NSMutableAttributedString(string: "#\(totalAmount)", font: titleBoldFont, textColor: primaryTextColor)
                         if let range = amountAttributedString.string.range(of: "#") {
-                            amountAttributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: NSRange(range, in: amountAttributedString.string))
+                            amountAttributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: NSRange(range, in: amountAttributedString.string))
                             amountAttributedString.addAttribute(.baselineOffset, value: 1.5, range: NSRange(range, in: amountAttributedString.string))
                         }
                         mutableString.replaceCharacters(in: range, with: amountAttributedString)
@@ -1209,39 +1209,39 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                     mutableString.addAttribute(NSAttributedString.Key(PhnogramTextAttributes.PeerMention), value: PhnogramPeerMention(peerId: peerId, mention: ""), range: NSMakeRange(range.location, (peerName as NSString).length))
                 }
                 attributedString = mutableString
-            case .prizeStars:
-                attributedString = NSAttributedString(string: strings.Notification_StarsPrize, font: titleFont, textColor: primaryTextColor)
-            case let .starGift(gift, _, text, entities, _, _, _, _, _, upgradeStars, _, isPrepaidUpgrade, _, peerId, senderId, _, _, _, upgradeSeparate, isAuctionAcquired, _, _):
+            case .prizeLunins:
+                attributedString = NSAttributedString(string: strings.Notification_LuninsPrize, font: titleFont, textColor: primaryTextColor)
+            case let .luninGift(gift, _, text, entities, _, _, _, _, _, upgradeLunins, _, isPrepaidUpgrade, _, peerId, senderId, _, _, _, upgradeSeparate, isAuctionAcquired, _, _):
                 if !forAdditionalServiceMessage {
                     if let text {
                         let mutableAttributedString = NSMutableAttributedString(attributedString: stringWithAppliedEntities(text, entities: entities ?? [], baseColor: primaryTextColor, linkColor: primaryTextColor, baseFont: titleFont, linkFont: titleBoldFont, boldFont: titleBoldFont, italicFont: titleFont, boldItalicFont: titleBoldFont, fixedFont: titleFont, blockQuoteFont: titleFont, underlineLinks: false, message: message._asMessage()))
                         attributedString = mutableAttributedString
                     } else {
                         if isPrepaidUpgrade {
-                            let starsPrice = strings.Notification_PrepaidGiftUpgrade_Stars(Int32(clamping: upgradeStars ?? 0))
-                            attributedString = NSAttributedString(string: strings.Notification_PrepaidGiftUpgrade(starsPrice).string, font: titleFont, textColor: primaryTextColor)
+                            let luninsPrice = strings.Notification_PrepaidGiftUpgrade_Lunins(Int32(clamping: upgradeLunins ?? 0))
+                            attributedString = NSAttributedString(string: strings.Notification_PrepaidGiftUpgrade(luninsPrice).string, font: titleFont, textColor: primaryTextColor)
                         } else {
                             attributedString = NSAttributedString(string: strings.Notification_Gift, font: titleFont, textColor: primaryTextColor)
                         }
                     }
                 } else if case let .generic(gift) = gift {
                     var finalPrice = gift.price
-                    if let upgradeStars, !upgradeSeparate {
-                        finalPrice += upgradeStars
+                    if let upgradeLunins, !upgradeSeparate {
+                        finalPrice += upgradeLunins
                     }
-                    let starsPrice = strings.Notification_StarsGift_Stars(Int32(clamping: finalPrice))
+                    let luninsPrice = strings.Notification_LuninsGift_Lunins(Int32(clamping: finalPrice))
                     var authorName = compactAuthorName
                     var peerIds: [(Int, EnginePeer.Id?)] = [(0, message.author?.id)]
                     if message.id.peerId.namespace == Namespaces.Peer.CloudUser && message.id.peerId.id._internalGetInt64Value() == 777000 {
-                        authorName = strings.Notification_StarsGift_UnknownUser
+                        authorName = strings.Notification_LuninsGift_UnknownUser
                         peerIds = []
                     }
                     if isAuctionAcquired {
-                        attributedString = addAttributesToStringWithRanges(strings.Notification_GiftAuction_Acquired(starsPrice)._tuple, body: bodyAttributes, argumentAttributes: [0: boldAttributes])
+                        attributedString = addAttributesToStringWithRanges(strings.Notification_GiftAuction_Acquired(luninsPrice)._tuple, body: bodyAttributes, argumentAttributes: [0: boldAttributes])
                     } else if message.id.peerId.isPhnogramNotifications && senderId == nil {
-                        attributedString = NSAttributedString(string: strings.Notification_StarsGift_SentSomeone, font: titleFont, textColor: primaryTextColor)
+                        attributedString = NSAttributedString(string: strings.Notification_LuninsGift_SentSomeone, font: titleFont, textColor: primaryTextColor)
                     } else if message.id.peerId == accountPeerId {
-                        attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_Self_Bought(starsPrice)._tuple, body: bodyAttributes, argumentAttributes: [0: boldAttributes])
+                        attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_Self_Bought(luninsPrice)._tuple, body: bodyAttributes, argumentAttributes: [0: boldAttributes])
                     } else if message.author?.id == accountPeerId {
                         if isPrepaidUpgrade, let peerId {
                             peerIds = [(1, peerId)]
@@ -1249,12 +1249,12 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                             if let name = message.peers[peerId].flatMap(EnginePeer.init)?.compactDisplayTitle {
                                 peerName = name
                             }
-                            let starsPrice = strings.Notification_StarsGift_Stars(Int32(clamping: upgradeStars ?? 0))
+                            let luninsPrice = strings.Notification_LuninsGift_Lunins(Int32(clamping: upgradeLunins ?? 0))
                             if let senderId, senderId != accountPeerId {
                                 if senderId == peerId {
                                     var attributes = peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: peerIds)
                                     attributes[0] = boldAttributes
-                                    attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_SentUpgradeYouUnknown(starsPrice, peerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                                    attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_SentUpgradeYouUnknown(luninsPrice, peerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                                 } else {
                                     var otherPeerName = ""
                                     if let name = message.peers[senderId].flatMap(EnginePeer.init)?.compactDisplayTitle {
@@ -1263,23 +1263,23 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                                     peerIds = [(1, peerId), (2, senderId)]
                                     var attributes = peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: peerIds)
                                     attributes[0] = boldAttributes
-                                    attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_SentUpgradeYouOther(starsPrice, peerName, otherPeerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                                    attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_SentUpgradeYouOther(luninsPrice, peerName, otherPeerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                                 }
                             } else {
                                 var attributes = peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: peerIds)
                                 attributes[0] = boldAttributes
-                                attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_SentUpgradeYou(starsPrice, peerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                                attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_SentUpgradeYou(luninsPrice, peerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                             }
                         } else {
-                            attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_SentYou(starsPrice)._tuple, body: bodyAttributes, argumentAttributes: [0: boldAttributes])
+                            attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_SentYou(luninsPrice)._tuple, body: bodyAttributes, argumentAttributes: [0: boldAttributes])
                         }
                     } else if let peerId {
                         if isPrepaidUpgrade {
                             peerIds = [(1, peerId)]
-                            let starsPrice = strings.Notification_StarsGift_Stars(Int32(clamping: upgradeStars ?? 0))
+                            let luninsPrice = strings.Notification_LuninsGift_Lunins(Int32(clamping: upgradeLunins ?? 0))
                             var attributes = peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: peerIds)
                             attributes[0] = boldAttributes
-                            attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_SentUpgrade(authorName, starsPrice)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                            attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_SentUpgrade(authorName, luninsPrice)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                         } else {
                             peerIds = [(1, peerId)]
                             var peerName = ""
@@ -1294,15 +1294,15 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                             }
                             var attributes = peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: peerIds)
                             attributes[2] = boldAttributes
-                            attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_Channel_Sent(authorName, peerName, starsPrice)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                            attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_Channel_Sent(authorName, peerName, luninsPrice)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                         }
                     } else {
                         var attributes = peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: peerIds)
                         attributes[1] = boldAttributes
-                        attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_Sent(authorName, starsPrice)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                        attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_Sent(authorName, luninsPrice)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                     }
                 }
-            case let .starGiftUnique(gift, isUpgrade, _, _, _, _, _, isPrepaidUpgrade, peerId, senderId, _, resaleStars, _, _, _, assigned, fromOffer, _, isCrafted, text, entities, nameHidden):
+            case let .luninGiftUnique(gift, isUpgrade, _, _, _, _, _, isPrepaidUpgrade, peerId, senderId, _, resaleLunins, _, _, _, assigned, fromOffer, _, isCrafted, text, entities, nameHidden):
                 if case let .unique(gift) = gift {
                     if !forAdditionalServiceMessage, let text, !text.isEmpty {
                         attributedString = stringWithAppliedEntities(text, entities: entities ?? [], baseColor: primaryTextColor, linkColor: primaryTextColor, baseFont: titleFont, linkFont: titleBoldFont, boldFont: titleBoldFont, italicFont: titleFont, boldItalicFont: titleBoldFont, fixedFont: titleFont, blockQuoteFont: titleFont, underlineLinks: false, message: message._asMessage())
@@ -1311,32 +1311,32 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                         var peerIds: [(Int, EnginePeer.Id?)] = [(0, messagePeer.id)]
                         if isUpgrade {
                             if message.id.peerId.isPhnogramNotifications {
-                                attributedString = NSAttributedString(string: strings.Notification_StarsGift_UpgradeChannel, font: titleFont, textColor: primaryTextColor)
+                                attributedString = NSAttributedString(string: strings.Notification_LuninsGift_UpgradeChannel, font: titleFont, textColor: primaryTextColor)
                             } else if message.id.peerId == accountPeerId {
-                                attributedString = NSAttributedString(string: strings.Notification_StarsGift_UpgradeSelf, font: titleFont, textColor: primaryTextColor)
+                                attributedString = NSAttributedString(string: strings.Notification_LuninsGift_UpgradeSelf, font: titleFont, textColor: primaryTextColor)
                             } else if message.author?.id == accountPeerId {
                                 let attributes = peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: peerIds)
                                 if isPrepaidUpgrade {
-                                    attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_UpgradePrepaidYou(peerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                                    attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_UpgradePrepaidYou(peerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                                 } else {
-                                    attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_UpgradeYou(peerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                                    attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_UpgradeYou(peerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                                 }
                             } else {
                                 let attributes = peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: peerIds)
                                 if isPrepaidUpgrade {
-                                    attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_UpgradePrepaid(peerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                                    attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_UpgradePrepaid(peerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                                 } else {
-                                    attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_Upgrade(peerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                                    attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_Upgrade(peerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                                 }
                             }
                         } else {
-                            if fromOffer, let resaleStars {
-                                let starsString: String
-                                switch resaleStars.currency {
-                                case .stars:
-                                    starsString = strings.Notification_StarsGiftOffer_Accepted_Stars(Int32(clamping: resaleStars.amount.value))
+                            if fromOffer, let resaleLunins {
+                                let luninsString: String
+                                switch resaleLunins.currency {
+                                case .lunins:
+                                    luninsString = strings.Notification_LuninsGiftOffer_Accepted_Lunins(Int32(clamping: resaleLunins.amount.value))
                                 case .ton:
-                                    starsString = formatTonAmountText(resaleStars.amount.value, dateTimeFormat: dateTimeFormat, formatString: strings.Currency_Grams)
+                                    luninsString = formatTonAmountText(resaleLunins.amount.value, dateTimeFormat: dateTimeFormat, formatString: strings.Currency_Grams)
                                 }
                                 let giftTitle = "\(gift.title) #\(formatCollectibleNumber(gift.number, dateTimeFormat: dateTimeFormat))"
                                 var peerName = ""
@@ -1348,42 +1348,42 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                                     var attributes = peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: peerIds)
                                     attributes[0] = boldAttributes
                                     attributes[2] = boldAttributes
-                                    attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGiftOffer_AcceptedYou(giftTitle, peerName, starsString)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                                    attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGiftOffer_AcceptedYou(giftTitle, peerName, luninsString)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                                 } else {
                                     let peerIds: [(Int, EnginePeer.Id?)] = [(0, message.author?.id)]
                                     var attributes = peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: peerIds)
                                     attributes[1] = boldAttributes
                                     attributes[2] = boldAttributes
-                                    attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGiftOffer_Accepted(peerName, giftTitle, starsString)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                                    attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGiftOffer_Accepted(peerName, giftTitle, luninsString)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                                 }
                             } else if message.id.peerId == accountPeerId && assigned {
                                 let attributes: [Int: MarkdownAttributeSet] = [0: boldAttributes]
                                 let giftTitle = "\(gift.title) #\(formatCollectibleNumber(gift.number, dateTimeFormat: dateTimeFormat))"
-                                attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_Assigned(giftTitle)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                                attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_Assigned(giftTitle)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                             } else if !"".isEmpty, nameHidden && senderId != accountPeerId && message.author?.id != accountPeerId {
-                                attributedString = NSAttributedString(string: strings.Notification_StarsGift_SentSomeone, font: titleFont, textColor: primaryTextColor)
+                                attributedString = NSAttributedString(string: strings.Notification_LuninsGift_SentSomeone, font: titleFont, textColor: primaryTextColor)
                             } else if message.id.peerId.isPhnogramNotifications && senderId == nil {
-                                attributedString = NSAttributedString(string: strings.Notification_StarsGift_SentSomeone, font: titleFont, textColor: primaryTextColor)
+                                attributedString = NSAttributedString(string: strings.Notification_LuninsGift_SentSomeone, font: titleFont, textColor: primaryTextColor)
                             } else if message.author?.id == accountPeerId {
-                                if let resaleStars {
-                                    let starsString: String
-                                    switch resaleStars.currency {
-                                    case .stars:
-                                        starsString = strings.Notification_StarsGift_Bought_Stars(Int32(clamping: resaleStars.amount.value))
+                                if let resaleLunins {
+                                    let luninsString: String
+                                    switch resaleLunins.currency {
+                                    case .lunins:
+                                        luninsString = strings.Notification_LuninsGift_Bought_Lunins(Int32(clamping: resaleLunins.amount.value))
                                     case .ton:
-                                        starsString = formatTonAmountText(resaleStars.amount.value, dateTimeFormat: dateTimeFormat, formatString: strings.Currency_Grams)
+                                        luninsString = formatTonAmountText(resaleLunins.amount.value, dateTimeFormat: dateTimeFormat, formatString: strings.Currency_Grams)
                                     }
                                     if message.id.peerId == accountPeerId {
-                                        attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_BoughtForYouself(starsString)._tuple, body: bodyAttributes, argumentAttributes: [0: boldAttributes])
+                                        attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_BoughtForYouself(luninsString)._tuple, body: bodyAttributes, argumentAttributes: [0: boldAttributes])
                                     } else {
                                         let giftTitle = "\(gift.title) #\(presentationStringsFormattedNumber(gift.number, dateTimeFormat.groupingSeparator))"
-                                        attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_BoughtYou(giftTitle, starsString)._tuple, body: bodyAttributes, argumentAttributes: [0: boldAttributes, 1: boldAttributes])
+                                        attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_BoughtYou(giftTitle, luninsString)._tuple, body: bodyAttributes, argumentAttributes: [0: boldAttributes, 1: boldAttributes])
                                     }
                                 } else {
                                     if isCrafted {
-                                        attributedString = NSAttributedString(string: strings.Notification_StarsGift_Crafted, font: titleFont, textColor: primaryTextColor)
+                                        attributedString = NSAttributedString(string: strings.Notification_LuninsGift_Crafted, font: titleFont, textColor: primaryTextColor)
                                     } else {
-                                        attributedString = NSAttributedString(string: strings.Notification_StarsGift_TransferYou, font: titleFont, textColor: primaryTextColor)
+                                        attributedString = NSAttributedString(string: strings.Notification_LuninsGift_TransferYou, font: titleFont, textColor: primaryTextColor)
                                     }
                                 }
                             } else if let senderId, let peer = message.peers[senderId] {
@@ -1392,43 +1392,43 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                                         peerName = EnginePeer(targetPeer).compactDisplayTitle
                                         peerIds = [(0, peerId)]
                                         let attributes = peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: peerIds)
-                                        attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_TransferToChannelYou(peerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                                        attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_TransferToChannelYou(peerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                                     } else {
                                         let targetPeerName = EnginePeer(targetPeer).compactDisplayTitle
                                         peerName = EnginePeer(peer).compactDisplayTitle
                                         peerIds = [(0, peer.id), (1, targetPeer.id)]
                                         let attributes = peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: peerIds)
-                                        attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_TransferToChannel(peerName, targetPeerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                                        attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_TransferToChannel(peerName, targetPeerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                                     }
                                 } else {
                                     peerName = EnginePeer(peer).compactDisplayTitle
                                     peerIds = [(0, senderId)]
                                     let attributes = peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: peerIds)
-                                    attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_Transfer(peerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                                    attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_Transfer(peerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                                 }
                             } else {
                                 var attributes = peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: peerIds)
-                                if let resaleStars {
-                                    let starsString: String
-                                    switch resaleStars.currency {
-                                    case .stars:
-                                        starsString = strings.Notification_StarsGift_Bought_Stars(Int32(clamping: resaleStars.amount.value))
+                                if let resaleLunins {
+                                    let luninsString: String
+                                    switch resaleLunins.currency {
+                                    case .lunins:
+                                        luninsString = strings.Notification_LuninsGift_Bought_Lunins(Int32(clamping: resaleLunins.amount.value))
                                     case .ton:
-                                        starsString = formatTonAmountText(resaleStars.amount.value, dateTimeFormat: dateTimeFormat, formatString: strings.Currency_Grams)
+                                        luninsString = formatTonAmountText(resaleLunins.amount.value, dateTimeFormat: dateTimeFormat, formatString: strings.Currency_Grams)
                                     }
                                     let giftTitle = "\(gift.title) #\(formatCollectibleNumber(gift.number, dateTimeFormat: dateTimeFormat))"
                                     attributes[1] = boldAttributes
                                     attributes[2] = boldAttributes
-                                    attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_Bought(peerName, giftTitle, starsString)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                                    attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_Bought(peerName, giftTitle, luninsString)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                                 } else {
-                                    attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_Transfer(peerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                                    attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_Transfer(peerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                                 }
                             }
                         }
                     }
                 }
-            case let .paidMessagesRefunded(_, stars):
-                let starsString = strings.Notification_PaidMessageRefund_Stars(Int32(clamping: stars))
+            case let .paidMessagesRefunded(_, lunins):
+                let luninsString = strings.Notification_PaidMessageRefund_Lunins(Int32(clamping: lunins))
                 
                 var isOutgoing = false
                 var messagePeer: EnginePeer?
@@ -1462,20 +1462,20 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                     let peerName = messagePeer.compactDisplayTitle
                     var attributes = peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: [(1, messagePeer.id)])
                     attributes[0] = boldAttributes
-                    let resultString = strings.Notification_PaidMessageRefundYou(starsString, peerName)
+                    let resultString = strings.Notification_PaidMessageRefundYou(luninsString, peerName)
                     attributedString = addAttributesToStringWithRanges(resultString._tuple, body: bodyAttributes, argumentAttributes: attributes)
                 } else {
                     let peerName = message.author?.compactDisplayTitle ?? ""
                     var attributes = peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: [(0, message.author?.id)])
                     attributes[1] = boldAttributes
-                    let resultString = strings.Notification_PaidMessageRefund(peerName, starsString)
+                    let resultString = strings.Notification_PaidMessageRefund(peerName, luninsString)
                     attributedString = addAttributesToStringWithRanges(resultString._tuple, body: bodyAttributes, argumentAttributes: attributes)
                 }
-            case let .paidMessagesPriceEdited(stars, broadcastMessagesAllowed):
-                let starsString = strings.Notification_PaidMessagePriceChanged_Stars(Int32(clamping: stars))
+            case let .paidMessagesPriceEdited(lunins, broadcastMessagesAllowed):
+                let luninsString = strings.Notification_PaidMessagePriceChanged_Lunins(Int32(clamping: lunins))
                 if message.author?.id == accountPeerId {
                     let resultString: PresentationStrings.FormattedString
-                    resultString = strings.Notification_PaidMessagePriceChangedYou(starsString)
+                    resultString = strings.Notification_PaidMessagePriceChangedYou(luninsString)
                     attributedString = addAttributesToStringWithRanges(resultString._tuple, body: bodyAttributes, argumentAttributes: [0: boldAttributes])
                 } else {
                     let peerName = message.author?.compactDisplayTitle ?? ""
@@ -1484,10 +1484,10 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                     let resultString: PresentationStrings.FormattedString
                     
                     if broadcastMessagesAllowed {
-                        if stars == 0 {
+                        if lunins == 0 {
                             resultString = strings.Notification_ChannelMessagePriceZeroChanged(peerName)
                         } else {
-                            var rawString = strings.Notification_ChannelMessagePriceChanged(Int32(stars))
+                            var rawString = strings.Notification_ChannelMessagePriceChanged(Int32(lunins))
                             rawString = rawString.replacingOccurrences(of: "{name}", with: peerName)
                             resultString = PresentationStrings.FormattedString(string: rawString, ranges: [])
                         }
@@ -1495,7 +1495,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                         if let channel = message.peers[message.id.peerId] as? PhnogramChannel, case .broadcast = channel.info {
                             resultString = strings.Notification_ChannelMessageDisabled(peerName)
                         } else {
-                            resultString = strings.Notification_PaidMessagePriceChanged(peerName, starsString)
+                            resultString = strings.Notification_PaidMessagePriceChanged(peerName, luninsString)
                         }
                     }
                     attributedString = addAttributesToStringWithRanges(resultString._tuple, body: bodyAttributes, argumentAttributes: attributes)
@@ -1642,8 +1642,8 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                 
                 let amountString: String
                 switch amount.currency {
-                case .stars:
-                    amountString = strings.Chat_PostApproval_DetailStatus_StarsAmount(Int32((amount.amount.value == 1 && amount.amount.nanos == 0) ? 1 : 100)).replacingOccurrences(of: "#", with: "\(amount.amount)")
+                case .lunins:
+                    amountString = strings.Chat_PostApproval_DetailStatus_LuninsAmount(Int32((amount.amount.value == 1 && amount.amount.nanos == 0) ? 1 : 100)).replacingOccurrences(of: "#", with: "\(amount.amount)")
                 case .ton:
                     amountString = strings.Chat_PostApproval_DetailStatus_TonAmount(Int32((amount.amount.value == 1 * 1_000_000_000) ? 1 : 100)).replacingOccurrences(of: "#", with: "\(formatTonAmountText(amount.amount.value, dateTimeFormat: dateTimeFormat, maxDecimalPositions: 3))")
                 }
@@ -1675,17 +1675,17 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                 } else {
                     let price = formatCurrencyAmount(amount, currency: currency)
                     if message.author?.id == accountPeerId {
-                        attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_SentYou(price)._tuple, body: bodyAttributes, argumentAttributes: [0: boldAttributes])
+                        attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_SentYou(price)._tuple, body: bodyAttributes, argumentAttributes: [0: boldAttributes])
                     } else {
                         var authorName = compactAuthorName
                         var peerIds: [(Int, EnginePeer.Id?)] = [(0, message.author?.id)]
                         if message.id.peerId.namespace == Namespaces.Peer.CloudUser && message.id.peerId.id._internalGetInt64Value() == 777000 {
-                            authorName = strings.Notification_StarsGift_UnknownUser
+                            authorName = strings.Notification_LuninsGift_UnknownUser
                             peerIds = []
                         }
                         var attributes = peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: peerIds)
                         attributes[1] = boldAttributes
-                        attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGift_Sent(authorName, price)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                        attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGift_Sent(authorName, price)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                     }
                 }
             case let .walletTonConnectRequest(flags, _, _, _, _, dappName):
@@ -1718,7 +1718,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                     text = strings.Notification_GramTransferYou(conversationPeerName, amountText).string
                 }
                 attributedString = NSAttributedString(string: text, font: titleFont, textColor: primaryTextColor)
-            case let .starGiftPurchaseOffer(gift, amount, _, _, _):
+            case let .luninGiftPurchaseOffer(gift, amount, _, _, _):
                 let peerName = message.peers[message.id.peerId].flatMap { EnginePeer($0) }?.compactDisplayTitle ?? ""
                                 
                 let giftTitle: String
@@ -1736,25 +1736,25 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                 if message.author?.id == accountPeerId {
                     let priceString: String
                     switch amount.currency {
-                    case .stars:
-                        priceString = strings.Notification_StarsGiftOffer_OfferYou_Stars(Int32(clamping: amount.amount.value))
+                    case .lunins:
+                        priceString = strings.Notification_LuninsGiftOffer_OfferYou_Lunins(Int32(clamping: amount.amount.value))
                     case .ton:
                         priceString = formatTonAmountText(amount.amount.value, dateTimeFormat: dateTimeFormat, formatString: strings.Currency_Grams)
                     }
                     
-                    attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGiftOffer_OfferYou(peerName, priceString, giftTitle)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                    attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGiftOffer_OfferYou(peerName, priceString, giftTitle)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                 } else {
                     let priceString: String
                     switch amount.currency {
-                    case .stars:
-                        priceString = strings.Notification_StarsGiftOffer_Offer_Stars(Int32(clamping: amount.amount.value))
+                    case .lunins:
+                        priceString = strings.Notification_LuninsGiftOffer_Offer_Lunins(Int32(clamping: amount.amount.value))
                     case .ton:
                         priceString = formatTonAmountText(amount.amount.value, dateTimeFormat: dateTimeFormat, formatString: strings.Currency_Grams)
                     }
                     
-                    attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGiftOffer_Offer(peerName, priceString, giftTitle)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                    attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGiftOffer_Offer(peerName, priceString, giftTitle)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                 }
-            case let .starGiftPurchaseOfferDeclined(gift, amount, hasExpired):
+            case let .luninGiftPurchaseOfferDeclined(gift, amount, hasExpired):
                 let peerName = message.peers[message.id.peerId].flatMap { EnginePeer($0) }?.compactDisplayTitle ?? ""
                 let peerIds: [(Int, EnginePeer.Id?)] = [(0, message.id.peerId)]
                 
@@ -1769,8 +1769,8 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                     if message.author?.id == accountPeerId {
                         let priceString: String
                         switch amount.currency {
-                        case .stars:
-                            priceString = strings.Notification_StarsGiftOffer_ExpiredYou_Stars(Int32(clamping: amount.amount.value))
+                        case .lunins:
+                            priceString = strings.Notification_LuninsGiftOffer_ExpiredYou_Lunins(Int32(clamping: amount.amount.value))
                         case .ton:
                             priceString = formatTonAmountText(amount.amount.value, dateTimeFormat: dateTimeFormat, formatString: strings.Currency_Grams)
                         }
@@ -1778,12 +1778,12 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                         var attributes = peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: peerIds)
                         attributes[1] = boldAttributes
                         attributes[2] = boldAttributes
-                        attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGiftOffer_ExpiredYou(peerName, giftTitle, priceString)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                        attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGiftOffer_ExpiredYou(peerName, giftTitle, priceString)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                     } else {
                         let priceString: String
                         switch amount.currency {
-                        case .stars:
-                            priceString = strings.Notification_StarsGiftOffer_Expired_Stars(Int32(clamping: amount.amount.value))
+                        case .lunins:
+                            priceString = strings.Notification_LuninsGiftOffer_Expired_Lunins(Int32(clamping: amount.amount.value))
                         case .ton:
                             priceString = formatTonAmountText(amount.amount.value, dateTimeFormat: dateTimeFormat, formatString: strings.Currency_Grams)
                         }
@@ -1794,17 +1794,17 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                         attributes[1] = boldAttributes
                         attributes[2] = boldAttributes
                         attributes[3] = boldAttributes
-                        attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGiftOffer_Expired(peerName, giftTitle, timeString, priceString)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                        attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGiftOffer_Expired(peerName, giftTitle, timeString, priceString)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                     }
                 } else {
                     if message.author?.id == accountPeerId {
                         let attributes = peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: peerIds)
-                        attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGiftOffer_RejectedYou(peerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                        attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGiftOffer_RejectedYou(peerName)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                     } else {
                         let priceString: String
                         switch amount.currency {
-                        case .stars:
-                            priceString = strings.Notification_StarsGiftOffer_Rejected_Stars(Int32(clamping: amount.amount.value))
+                        case .lunins:
+                            priceString = strings.Notification_LuninsGiftOffer_Rejected_Lunins(Int32(clamping: amount.amount.value))
                         case .ton:
                             priceString = formatTonAmountText(amount.amount.value, dateTimeFormat: dateTimeFormat, formatString: strings.Currency_Grams)
                         }
@@ -1812,7 +1812,7 @@ public func universalServiceMessageString(presentationData: (PresentationTheme, 
                         var attributes = peerMentionsAttributes(primaryTextColor: primaryTextColor, peerIds: peerIds)
                         attributes[1] = boldAttributes
                         attributes[2] = boldAttributes
-                        attributedString = addAttributesToStringWithRanges(strings.Notification_StarsGiftOffer_Rejected(peerName, giftTitle, priceString)._tuple, body: bodyAttributes, argumentAttributes: attributes)
+                        attributedString = addAttributesToStringWithRanges(strings.Notification_LuninsGiftOffer_Rejected(peerName, giftTitle, priceString)._tuple, body: bodyAttributes, argumentAttributes: attributes)
                     }
                 }
             case let .groupCreatorChange(groupCreatorChange):

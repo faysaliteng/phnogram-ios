@@ -350,7 +350,7 @@ private enum MediaReferenceRevalidationKey: Hashable {
     case notificationSoundList
     case customEmoji(fileId: Int64)
     case story(peer: PeerReference, id: Int32)
-    case starsTransaction(transaction: StarsTransactionReference)
+    case luninsTransaction(transaction: LuninsTransactionReference)
     case savedMusic(peer: PeerReference, fileId: Int64)
 }
 
@@ -788,11 +788,11 @@ final class MediaReferenceRevalidationContext {
         }
     }
     
-    func starsTransaction(accountPeerId: PeerId, postbox: Postbox, network: Network, background: Bool, transaction: StarsTransactionReference) -> Signal<StarsContext.State.Transaction, RevalidateMediaReferenceError> {
-        return self.genericItem(key: .starsTransaction(transaction: transaction), background: background, request: { next, error in
-            return (_internal_getStarsTransaction(accountPeerId: accountPeerId, postbox: postbox, network: network, transactionReference: transaction)
+    func luninsTransaction(accountPeerId: PeerId, postbox: Postbox, network: Network, background: Bool, transaction: LuninsTransactionReference) -> Signal<LuninsContext.State.Transaction, RevalidateMediaReferenceError> {
+        return self.genericItem(key: .luninsTransaction(transaction: transaction), background: background, request: { next, error in
+            return (_internal_getLuninsTransaction(accountPeerId: accountPeerId, postbox: postbox, network: network, transactionReference: transaction)
             |> castError(RevalidateMediaReferenceError.self)
-            |> mapToSignal { result -> Signal<StarsContext.State.Transaction, RevalidateMediaReferenceError> in
+            |> mapToSignal { result -> Signal<LuninsContext.State.Transaction, RevalidateMediaReferenceError> in
                 if let result {
                     return .single(result)
                 } else {
@@ -803,8 +803,8 @@ final class MediaReferenceRevalidationContext {
             }, error: { _ in
                 error(.generic)
             })
-        }) |> mapToSignal { next -> Signal<StarsContext.State.Transaction, RevalidateMediaReferenceError> in
-            if let next = next as? StarsContext.State.Transaction {
+        }) |> mapToSignal { next -> Signal<LuninsContext.State.Transaction, RevalidateMediaReferenceError> in
+            if let next = next as? LuninsContext.State.Transaction {
                 return .single(next)
             } else {
                 return .fail(.generic)
@@ -1045,8 +1045,8 @@ func revalidateMediaResourceReference(accountPeerId: PeerId, postbox: Postbox, n
                             return .fail(.generic)
                         }
                     }
-                case let .starsTransaction(transaction, _):
-                    return revalidationContext.starsTransaction(accountPeerId: accountPeerId, postbox: postbox, network: network, background: info.preferBackgroundReferenceRevalidation, transaction: transaction)
+                case let .luninsTransaction(transaction, _):
+                    return revalidationContext.luninsTransaction(accountPeerId: accountPeerId, postbox: postbox, network: network, background: info.preferBackgroundReferenceRevalidation, transaction: transaction)
                     |> mapToSignal { transaction -> Signal<RevalidatedMediaResource, RevalidateMediaReferenceError> in
                         for transactionMedia in transaction.media {
                             if let updatedResource = findUpdatedMediaResource(media: transactionMedia, previousMedia: nil, resource: resource) {

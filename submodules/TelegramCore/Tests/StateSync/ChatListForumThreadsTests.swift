@@ -15,14 +15,14 @@ private enum ChatListForumApi {
     static func bot(id: Int64, hasForum: Bool) -> Api.User {
         let flags: Int32 = (1 << 0) | (1 << 1) | (1 << 14)
         let flags2: Int32 = hasForum ? (1 << 16) : 0
-        return .user(.init(flags: flags, flags2: flags2, id: id, accessHash: 1, firstName: "Bot", lastName: nil, username: nil, phone: nil, photo: nil, status: nil, botInfoVersion: 1, restrictionReason: nil, botInlinePlaceholder: nil, langCode: nil, emojiStatus: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, botActiveUsers: nil, botVerificationIcon: nil, sendPaidMessagesStars: nil, linkedCommunityId: nil))
+        return .user(.init(flags: flags, flags2: flags2, id: id, accessHash: 1, firstName: "Bot", lastName: nil, username: nil, phone: nil, photo: nil, status: nil, botInfoVersion: 1, restrictionReason: nil, botInlinePlaceholder: nil, langCode: nil, emojiStatus: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, botActiveUsers: nil, botVerificationIcon: nil, sendPaidMessagesLunins: nil, linkedCommunityId: nil))
     }
 
     /// `channel#d49f34c6` for a forum supergroup: `megagroup` flags.8, `access_hash` flags.13,
     /// `forum` flags.30.
     static func forumGroup(id: Int64) -> Api.Chat {
         let flags: Int32 = (1 << 8) | (1 << 13) | (1 << 30)
-        return .channel(.init(flags: flags, flags2: 0, id: id, accessHash: 1, title: "Forum", username: nil, photo: .chatPhotoEmpty, date: 1, restrictionReason: nil, adminRights: nil, bannedRights: nil, defaultBannedRights: nil, participantsCount: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, emojiStatus: nil, level: nil, subscriptionUntilDate: nil, botVerificationIcon: nil, sendPaidMessagesStars: nil, linkedMonoforumId: nil, linkedCommunityId: nil, pinnedMsgId: nil))
+        return .channel(.init(flags: flags, flags2: 0, id: id, accessHash: 1, title: "Forum", username: nil, photo: .chatPhotoEmpty, date: 1, restrictionReason: nil, adminRights: nil, bannedRights: nil, defaultBannedRights: nil, participantsCount: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, emojiStatus: nil, level: nil, subscriptionUntilDate: nil, botVerificationIcon: nil, sendPaidMessagesLunins: nil, linkedMonoforumId: nil, linkedCommunityId: nil, pinnedMsgId: nil))
     }
 
     /// A message from bot `botId` in its chat, in topic `topicId`: `from_id` flags.8, `reply_to` flags.3
@@ -30,7 +30,7 @@ private enum ChatListForumApi {
     /// forum's message gets its thread id (StoreMessage_Telegram.swift).
     static func botTopicMessage(id: Int32, botId: Int64, topicId: Int32, date: Int32) -> Api.Message {
         let replyHeader: Api.MessageReplyHeader = .messageReplyHeader(.init(flags: (1 << 3) | (1 << 4), replyToMsgId: topicId, replyToPeerId: nil, replyFrom: nil, replyMedia: nil, replyToTopId: nil, quoteText: nil, quoteEntities: nil, quoteOffset: nil, todoItemId: nil, pollOption: nil, quoteRich: nil))
-        return .message(.init(flags: (1 << 3) | (1 << 8), flags2: 0, id: id, fromId: StateSyncApi.peerUser(botId), fromBoostsApplied: nil, fromRank: nil, peerId: StateSyncApi.peerUser(botId), savedPeerId: nil, fwdFrom: nil, viaBotId: nil, viaBusinessBotId: nil, guestchatViaFrom: nil, replyTo: replyHeader, date: date, message: "text", media: nil, replyMarkup: nil, entities: nil, views: nil, forwards: nil, replies: nil, editDate: nil, postAuthor: nil, groupedId: nil, reactions: nil, restrictionReason: nil, ttlPeriod: nil, quickReplyShortcutId: nil, effect: nil, factcheck: nil, reportDeliveryUntilDate: nil, paidMessageStars: nil, suggestedPost: nil, scheduleRepeatPeriod: nil, summaryFromLanguage: nil, richMessage: nil))
+        return .message(.init(flags: (1 << 3) | (1 << 8), flags2: 0, id: id, fromId: StateSyncApi.peerUser(botId), fromBoostsApplied: nil, fromRank: nil, peerId: StateSyncApi.peerUser(botId), savedPeerId: nil, fwdFrom: nil, viaBotId: nil, viaBusinessBotId: nil, guestchatViaFrom: nil, replyTo: replyHeader, date: date, message: "text", media: nil, replyMarkup: nil, entities: nil, views: nil, forwards: nil, replies: nil, editDate: nil, postAuthor: nil, groupedId: nil, reactions: nil, restrictionReason: nil, ttlPeriod: nil, quickReplyShortcutId: nil, effect: nil, factcheck: nil, reportDeliveryUntilDate: nil, paidMessageLunins: nil, suggestedPost: nil, scheduleRepeatPeriod: nil, summaryFromLanguage: nil, richMessage: nil))
     }
 
     /// `forumTopic#fcdad815` with no optional field set (`icon_emoji_id` flags.0, `draft` flags.4 clear).

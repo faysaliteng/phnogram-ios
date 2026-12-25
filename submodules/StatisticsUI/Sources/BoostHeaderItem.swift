@@ -288,7 +288,7 @@ private final class BoostHeaderComponent: CombinedComponent {
 
     public static var body: Body {
         let background = Child(PremiumGradientBackgroundComponent.self)
-        let stars = Child(BoostHeaderBackgroundComponent.self)
+        let lunins = Child(BoostHeaderBackgroundComponent.self)
         let progress = Child(PremiumLimitDisplayComponent.self)
         let text = Child(MultilineTextComponent.self)
         
@@ -323,7 +323,7 @@ private final class BoostHeaderComponent: CombinedComponent {
                 .position(CGPoint(x: size.width / 2.0, y: size.height / 2.0))
             )
             
-            let stars = stars.update(
+            let lunins = lunins.update(
                 component: BoostHeaderBackgroundComponent(
                     isVisible: true,
                     hasIdleAnimations: true
@@ -331,7 +331,7 @@ private final class BoostHeaderComponent: CombinedComponent {
                 availableSize: size,
                 transition: context.transition
             )
-            context.add(stars
+            context.add(lunins
                 .position(CGPoint(x: size.width / 2.0, y: size.height / 2.0 + 10.0))
             )
             

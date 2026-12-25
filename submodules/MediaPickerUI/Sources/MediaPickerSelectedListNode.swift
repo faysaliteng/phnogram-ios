@@ -493,7 +493,7 @@ final class PriceNode: ASDisplayNode {
         
         self.iconNode = ASImageNode()
         self.iconNode.displaysAsynchronously = false
-        self.iconNode.image = UIImage(bundleImageName: "Premium/Stars/StarSmall")
+        self.iconNode.image = UIImage(bundleImageName: "Premium/Lunins/LuninSmall")
 
         self.labelNode = ImmediateTextNode()
         

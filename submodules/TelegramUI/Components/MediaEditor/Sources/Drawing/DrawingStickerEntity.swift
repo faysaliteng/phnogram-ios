@@ -49,7 +49,7 @@ public final class DrawingStickerEntity: DrawingEntity, Codable {
         case video(PhnogramMediaFile)
         case dualVideoReference(Bool)
         case message([EngineMessage.Id], CGSize, PhnogramMediaFile?, CGRect?, CGFloat?)
-        case gift(StarGift.UniqueGift, CGSize)
+        case gift(LuninGift.UniqueGift, CGSize)
         
         public static func == (lhs: Content, rhs: Content) -> Bool {
             switch lhs {
@@ -256,7 +256,7 @@ public final class DrawingStickerEntity: DrawingEntity, Codable {
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         self.uuid = try container.decode(UUID.self, forKey: .uuid)
-        if let gift = try container.decodeIfPresent(StarGift.UniqueGift.self, forKey: .gift) {
+        if let gift = try container.decodeIfPresent(LuninGift.UniqueGift.self, forKey: .gift) {
             let size = try container.decodeIfPresent(CGSize.self, forKey: .messageSize) ?? .zero
             self.content = .gift(gift, size)
         } else if let messageIds = try container.decodeIfPresent([EngineMessage.Id].self, forKey: .messageIds) {

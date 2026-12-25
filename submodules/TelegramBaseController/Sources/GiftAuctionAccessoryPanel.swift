@@ -96,7 +96,7 @@ final class GiftAuctionAccessoryPanel: ASDisplayNode {
                         theme: self.theme,
                         strings: self.strings,
                         peer: nil,
-                        subject: .starGift(gift: gift, price: ""),
+                        subject: .luninGift(gift: gift, price: ""),
                         mode: .tableIcon
                     )
                 )))

@@ -19,9 +19,9 @@ import StarsAvatarComponent
 import GiftAnimationComponent
 import TelegramStringFormatting
 
-private extension StarsContext.State.Transaction {
+private extension LuninsContext.State.Transaction {
     var extendedId: String {
-        if self.count.amount > StarsAmount.zero {
+        if self.count.amount > LuninsAmount.zero {
             return "\(id)_in"
         } else {
             return "\(id)_out"
@@ -29,19 +29,19 @@ private extension StarsContext.State.Transaction {
     }
 }
 
-final class StarsTransactionsListPanelComponent: Component {
-    typealias EnvironmentType = StarsTransactionsPanelEnvironment
+final class LuninsTransactionsListPanelComponent: Component {
+    typealias EnvironmentType = LuninsTransactionsPanelEnvironment
         
     let context: AccountContext
-    let transactionsContext: StarsTransactionsContext
+    let transactionsContext: LuninsTransactionsContext
     let isAccount: Bool
-    let action: (StarsContext.State.Transaction) -> Void
+    let action: (LuninsContext.State.Transaction) -> Void
 
     init(
         context: AccountContext,
-        transactionsContext: StarsTransactionsContext,
+        transactionsContext: LuninsTransactionsContext,
         isAccount: Bool,
-        action: @escaping (StarsContext.State.Transaction) -> Void
+        action: @escaping (LuninsContext.State.Transaction) -> Void
     ) {
         self.context = context
         self.transactionsContext = transactionsContext
@@ -49,7 +49,7 @@ final class StarsTransactionsListPanelComponent: Component {
         self.action = action
     }
     
-    static func ==(lhs: StarsTransactionsListPanelComponent, rhs: StarsTransactionsListPanelComponent) -> Bool {
+    static func ==(lhs: LuninsTransactionsListPanelComponent, rhs: LuninsTransactionsListPanelComponent) -> Bool {
         if lhs.context !== rhs.context {
             return false
         }
@@ -126,11 +126,11 @@ final class StarsTransactionsListPanelComponent: Component {
         
         private var ignoreScrolling: Bool = false
         
-        private var component: StarsTransactionsListPanelComponent?
-        private var environment: StarsTransactionsPanelEnvironment?
+        private var component: LuninsTransactionsListPanelComponent?
+        private var environment: LuninsTransactionsPanelEnvironment?
         private var itemLayout: ItemLayout?
         
-        private var items: [StarsContext.State.Transaction] = []
+        private var items: [LuninsContext.State.Transaction] = []
         private var itemsDisposable: Disposable?
         private var currentLoadMoreId: String?
         
@@ -348,53 +348,53 @@ final class StarsTransactionsListPanelComponent: Component {
                     var itemTitle: String
                     let itemSubtitle: String?
                     var itemDate: String
-                    var itemPeer: StarsAvatarComponent.Peer = .transactionPeer(item.peer)
+                    var itemPeer: LuninsAvatarComponent.Peer = .transactionPeer(item.peer)
                     var itemFile: PhnogramMediaFile?
-                    var itemGift: StarGift?
+                    var itemGift: LuninGift?
                     switch item.peer {
                     case let .peer(peer):
                         if let months = item.premiumGiftMonths {
                             itemTitle = peer.displayTitle(strings: environment.strings, displayOrder: .firstLast)
-                            itemSubtitle = environment.strings.Stars_Intro_Transaction_PhnogramPremium(months)
+                            itemSubtitle = environment.strings.Lunins_Intro_Transaction_PhnogramPremium(months)
                         } else if item.flags.contains(.isPostsSearch) {
-                            itemTitle = environment.strings.Stars_Intro_Transaction_SearchFee
+                            itemTitle = environment.strings.Lunins_Intro_Transaction_SearchFee
                             itemSubtitle = ""
                             itemPeer = .search
                         } else if item.flags.contains(.isLiveStreamPaidMessage) {
                             itemTitle = peer.displayTitle(strings: environment.strings, displayOrder: .firstLast)
                             if item.flags.contains(.isReaction) {
-                                itemSubtitle = environment.strings.Stars_Intro_Transaction_LiveStreamReaction
+                                itemSubtitle = environment.strings.Lunins_Intro_Transaction_LiveStreamReaction
                             } else {
-                                itemSubtitle = environment.strings.Stars_Intro_Transaction_LiveStreamPaidMessage(item.paidMessageCount ?? 1)
+                                itemSubtitle = environment.strings.Lunins_Intro_Transaction_LiveStreamPaidMessage(item.paidMessageCount ?? 1)
                             }
                         } else if item.flags.contains(.isPaidMessage) {
                             itemTitle = peer.displayTitle(strings: environment.strings, displayOrder: .firstLast)
-                            itemSubtitle = environment.strings.Stars_Intro_Transaction_PaidMessage(item.paidMessageCount ?? 1)
-                        } else if let starGift = item.starGift {
-                            if item.flags.contains(.isStarGiftAuctionBid), case let .generic(gift) = starGift {
+                            itemSubtitle = environment.strings.Lunins_Intro_Transaction_PaidMessage(item.paidMessageCount ?? 1)
+                        } else if let luninGift = item.luninGift {
+                            if item.flags.contains(.isLuninGiftAuctionBid), case let .generic(gift) = luninGift {
                                 itemTitle = gift.title ?? "Gift"
-                                itemSubtitle = environment.strings.Stars_Intro_Transaction_GiftAuctionBid
-                                itemGift = starGift
-                            } else if item.flags.contains(.isStarGiftPrepaidUpgrade) {
+                                itemSubtitle = environment.strings.Lunins_Intro_Transaction_GiftAuctionBid
+                                itemGift = luninGift
+                            } else if item.flags.contains(.isLuninGiftPrepaidUpgrade) {
                                 itemTitle = peer.displayTitle(strings: environment.strings, displayOrder: .firstLast)
-                                itemSubtitle = environment.strings.Stars_Intro_Transaction_PrepaidGiftUpgrade
-                            } else if item.flags.contains(.isStarGiftDropOriginalDetails), case let .unique(gift) = starGift {
+                                itemSubtitle = environment.strings.Lunins_Intro_Transaction_PrepaidGiftUpgrade
+                            } else if item.flags.contains(.isLuninGiftDropOriginalDetails), case let .unique(gift) = luninGift {
                                 itemTitle = "\(gift.title) #\(formatCollectibleNumber(gift.number, dateTimeFormat: environment.dateTimeFormat))"
-                                itemSubtitle = environment.strings.Stars_Intro_Transaction_GiftDropOriginalDetails
-                                itemGift = starGift
-                            } else if item.flags.contains(.isStarGiftUpgrade), case let .unique(gift) = starGift {
+                                itemSubtitle = environment.strings.Lunins_Intro_Transaction_GiftDropOriginalDetails
+                                itemGift = luninGift
+                            } else if item.flags.contains(.isLuninGiftUpgrade), case let .unique(gift) = luninGift {
                                 itemTitle = "\(gift.title) #\(formatCollectibleNumber(gift.number, dateTimeFormat: environment.dateTimeFormat))"
-                                itemSubtitle = environment.strings.Stars_Intro_Transaction_GiftUpgrade
-                                itemGift = starGift
+                                itemSubtitle = environment.strings.Lunins_Intro_Transaction_GiftUpgrade
+                                itemGift = luninGift
                             } else {
                                 itemTitle = peer.displayTitle(strings: environment.strings, displayOrder: .firstLast)
-                                switch starGift {
+                                switch luninGift {
                                 case let .generic(gift):
                                     itemFile = gift.file
-                                    if item.flags.contains(.isStarGiftOffer) {
+                                    if item.flags.contains(.isLuninGiftOffer) {
                                         itemSubtitle = environment.strings.Gift_Offer_Title
                                     } else {
-                                        itemSubtitle = item.count.amount > StarsAmount.zero ? environment.strings.Stars_Intro_Transaction_ConvertedGift : environment.strings.Stars_Intro_Transaction_Gift
+                                        itemSubtitle = item.count.amount > LuninsAmount.zero ? environment.strings.Lunins_Intro_Transaction_ConvertedGift : environment.strings.Lunins_Intro_Transaction_Gift
                                     }
                                 case let .unique(gift):
                                     for attribute in gift.attributes {
@@ -403,24 +403,24 @@ final class StarsTransactionsListPanelComponent: Component {
                                             break
                                         }
                                     }
-                                    if item.flags.contains(.isStarGiftOffer) {
+                                    if item.flags.contains(.isLuninGiftOffer) {
                                         itemSubtitle = environment.strings.Gift_Offer_Title
-                                    } else if item.count.amount > StarsAmount.zero {
-                                        itemSubtitle = environment.strings.Stars_Intro_Transaction_GiftSale
+                                    } else if item.count.amount > LuninsAmount.zero {
+                                        itemSubtitle = environment.strings.Lunins_Intro_Transaction_GiftSale
                                     } else {
-                                        if item.flags.contains(.isStarGiftResale) {
-                                            itemSubtitle = environment.strings.Stars_Intro_Transaction_GiftPurchase
+                                        if item.flags.contains(.isLuninGiftResale) {
+                                            itemSubtitle = environment.strings.Lunins_Intro_Transaction_GiftPurchase
                                         } else {
-                                            itemSubtitle = environment.strings.Stars_Intro_Transaction_GiftTransfer
+                                            itemSubtitle = environment.strings.Lunins_Intro_Transaction_GiftTransfer
                                         }
                                     }
                                 }
                             }
                         } else if let _ = item.giveawayMessageId {
                             itemTitle = peer.displayTitle(strings: environment.strings, displayOrder: .firstLast)
-                            itemSubtitle = environment.strings.Stars_Intro_Transaction_GiveawayPrize
+                            itemSubtitle = environment.strings.Lunins_Intro_Transaction_GiveawayPrize
                         } else if !item.media.isEmpty {
-                            itemTitle = environment.strings.Stars_Intro_Transaction_MediaPurchase
+                            itemTitle = environment.strings.Lunins_Intro_Transaction_MediaPurchase
                             itemSubtitle = peer.displayTitle(strings: environment.strings, displayOrder: .firstLast)
                         } else if let title = item.title {
                             itemTitle = title
@@ -428,62 +428,62 @@ final class StarsTransactionsListPanelComponent: Component {
                         } else {
                             itemTitle = peer.displayTitle(strings: environment.strings, displayOrder: .firstLast)
                             if item.flags.contains(.isReaction) {
-                                itemSubtitle = environment.strings.Stars_Intro_Transaction_Reaction_Title
+                                itemSubtitle = environment.strings.Lunins_Intro_Transaction_Reaction_Title
                             } else if item.flags.contains(.isGift) {
-                                itemSubtitle = environment.strings.Stars_Intro_Transaction_Gift_Title
+                                itemSubtitle = environment.strings.Lunins_Intro_Transaction_Gift_Title
                             } else if let _ = item.subscriptionPeriod {
-                                itemSubtitle = environment.strings.Stars_Intro_Transaction_SubscriptionFee_Title
-                            } else if let permille = item.starrefCommissionPermille {
-                                itemSubtitle = environment.strings.Stars_Intro_Transaction_Commission_Title("\(formatPermille(permille))%").string
+                                itemSubtitle = environment.strings.Lunins_Intro_Transaction_SubscriptionFee_Title
+                            } else if let permille = item.luninrefCommissionPermille {
+                                itemSubtitle = environment.strings.Lunins_Intro_Transaction_Commission_Title("\(formatPermille(permille))%").string
                             } else {
                                 itemSubtitle = nil
                             }
                         }
                     case .appStore:
-                        itemTitle = environment.strings.Stars_Intro_Transaction_AppleTopUp_Title
-                        itemSubtitle = environment.strings.Stars_Intro_Transaction_AppleTopUp_Subtitle
+                        itemTitle = environment.strings.Lunins_Intro_Transaction_AppleTopUp_Title
+                        itemSubtitle = environment.strings.Lunins_Intro_Transaction_AppleTopUp_Subtitle
                     case .playMarket:
-                        itemTitle = environment.strings.Stars_Intro_Transaction_GoogleTopUp_Title
-                        itemSubtitle = environment.strings.Stars_Intro_Transaction_GoogleTopUp_Subtitle
+                        itemTitle = environment.strings.Lunins_Intro_Transaction_GoogleTopUp_Title
+                        itemSubtitle = environment.strings.Lunins_Intro_Transaction_GoogleTopUp_Subtitle
                     case .fragment:
                         if component.isAccount {
                             if item.flags.contains(.isGift) {
-                                itemTitle = environment.strings.Stars_Intro_Transaction_Gift_UnknownUser
-                                itemSubtitle = environment.strings.Stars_Intro_Transaction_Gift_Title
+                                itemTitle = environment.strings.Lunins_Intro_Transaction_Gift_UnknownUser
+                                itemSubtitle = environment.strings.Lunins_Intro_Transaction_Gift_Title
                                 itemPeer = .transactionPeer(.fragment)
                             } else {
                                 if (item.count.amount.value < 0 && !item.flags.contains(.isRefund)) || (item.count.amount.value > 0 && item.flags.contains(.isRefund)) {
-                                    itemTitle = environment.strings.Stars_Intro_Transaction_FragmentWithdrawal_Title
-                                    itemSubtitle = environment.strings.Stars_Intro_Transaction_FragmentWithdrawal_Subtitle
+                                    itemTitle = environment.strings.Lunins_Intro_Transaction_FragmentWithdrawal_Title
+                                    itemSubtitle = environment.strings.Lunins_Intro_Transaction_FragmentWithdrawal_Subtitle
                                 } else {
-                                    itemTitle = environment.strings.Stars_Intro_Transaction_FragmentTopUp_Title
-                                    itemSubtitle = environment.strings.Stars_Intro_Transaction_FragmentTopUp_Subtitle
+                                    itemTitle = environment.strings.Lunins_Intro_Transaction_FragmentTopUp_Title
+                                    itemSubtitle = environment.strings.Lunins_Intro_Transaction_FragmentTopUp_Subtitle
                                 }
                             }
                         } else {
-                            if item.count.amount > StarsAmount.zero && !item.flags.contains(.isRefund) {
-                                itemTitle = environment.strings.Stars_Intro_Transaction_FragmentTopUp_Title
-                                itemSubtitle = environment.strings.Stars_Intro_Transaction_FragmentTopUp_Subtitle
+                            if item.count.amount > LuninsAmount.zero && !item.flags.contains(.isRefund) {
+                                itemTitle = environment.strings.Lunins_Intro_Transaction_FragmentTopUp_Title
+                                itemSubtitle = environment.strings.Lunins_Intro_Transaction_FragmentTopUp_Subtitle
                             } else {
-                                itemTitle = environment.strings.Stars_Intro_Transaction_FragmentWithdrawal_Title
-                                itemSubtitle = environment.strings.Stars_Intro_Transaction_FragmentWithdrawal_Subtitle
+                                itemTitle = environment.strings.Lunins_Intro_Transaction_FragmentWithdrawal_Title
+                                itemSubtitle = environment.strings.Lunins_Intro_Transaction_FragmentWithdrawal_Subtitle
                             }
                         }
                     case .premiumBot:
-                        itemTitle = environment.strings.Stars_Intro_Transaction_PremiumBotTopUp_Title
-                        itemSubtitle = environment.strings.Stars_Intro_Transaction_PremiumBotTopUp_Subtitle
+                        itemTitle = environment.strings.Lunins_Intro_Transaction_PremiumBotTopUp_Title
+                        itemSubtitle = environment.strings.Lunins_Intro_Transaction_PremiumBotTopUp_Subtitle
                     case .ads:
-                        itemTitle = environment.strings.Stars_Intro_Transaction_PhnogramAds_Title
-                        itemSubtitle = environment.strings.Stars_Intro_Transaction_PhnogramAds_Subtitle
+                        itemTitle = environment.strings.Lunins_Intro_Transaction_PhnogramAds_Title
+                        itemSubtitle = environment.strings.Lunins_Intro_Transaction_PhnogramAds_Subtitle
                     case .apiLimitExtension:
-                        itemTitle = environment.strings.Stars_Intro_Transaction_PhnogramBotApi_Title
+                        itemTitle = environment.strings.Lunins_Intro_Transaction_PhnogramBotApi_Title
                         if let floodskipNumber = item.floodskipNumber {
-                            itemSubtitle = environment.strings.Stars_Intro_Transaction_PhnogramBotApi_Messages(floodskipNumber)
+                            itemSubtitle = environment.strings.Lunins_Intro_Transaction_PhnogramBotApi_Messages(floodskipNumber)
                         } else {
                             itemSubtitle = nil
                         }
                     case .unsupported:
-                        itemTitle = environment.strings.Stars_Intro_Transaction_Unsupported_Title
+                        itemTitle = environment.strings.Lunins_Intro_Transaction_Unsupported_Title
                         itemSubtitle = nil
                     }
                     
@@ -498,8 +498,8 @@ final class StarsTransactionsListPanelComponent: Component {
                     let itemIconName: String
                     let itemIconColor: UIColor?
                     switch item.count.currency {
-                    case .stars:
-                        itemIconName = "Premium/Stars/StarMedium"
+                    case .lunins:
+                        itemIconName = "Premium/Lunins/LuninMedium"
                         itemIconColor = nil
                     case .ton:
                         itemIconName = "Ads/TonAbout"
@@ -509,7 +509,7 @@ final class StarsTransactionsListPanelComponent: Component {
                     var itemDateColor = environment.theme.list.itemSecondaryTextColor
                     itemDate = stringForMediumCompactDate(timestamp: item.date, strings: environment.strings, dateTimeFormat: environment.dateTimeFormat)
                     if item.flags.contains(.isRefund) {
-                        itemDate += " – \(environment.strings.Stars_Intro_Transaction_Refund)"
+                        itemDate += " – \(environment.strings.Lunins_Intro_Transaction_Refund)"
                     } else if item.flags.contains(.isPending) {
                         itemDate += " – \(environment.strings.Monetization_Transaction_Pending)"
                     } else if item.flags.contains(.isFailed) {
@@ -571,9 +571,9 @@ final class StarsTransactionsListPanelComponent: Component {
                             theme: environment.theme,
                             title: AnyComponent(VStack(titleComponents, alignment: .left, spacing: 2.0)),
                             contentInsets: UIEdgeInsets(top: 9.0, left: environment.containerInsets.left, bottom: 8.0, right: environment.containerInsets.right),
-                            leftIcon: .custom(AnyComponentWithIdentity(id: "avatar", component: AnyComponent(StarsAvatarComponent(context: component.context, theme: environment.theme, peer: itemPeer, photo: item.photo, media: item.media, gift: itemGift, backgroundColor: environment.theme.list.plainBackgroundColor))), false),
+                            leftIcon: .custom(AnyComponentWithIdentity(id: "avatar", component: AnyComponent(LuninsAvatarComponent(context: component.context, theme: environment.theme, peer: itemPeer, photo: item.photo, media: item.media, gift: itemGift, backgroundColor: environment.theme.list.plainBackgroundColor))), false),
                             icon: nil,
-                            accessory: .custom(ListActionItemComponent.CustomAccessory(component: AnyComponentWithIdentity(id: "label", component: AnyComponent(StarsLabelComponent(text: itemLabel, iconName: itemIconName, iconColor: itemIconColor))), insets: UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 16.0))),
+                            accessory: .custom(ListActionItemComponent.CustomAccessory(component: AnyComponentWithIdentity(id: "label", component: AnyComponent(LuninsLabelComponent(text: itemLabel, iconName: itemIconName, iconColor: itemIconColor))), insets: UIEdgeInsets(top: 0, left: 0, bottom: 0, right: 16.0))),
                             action: { [weak self] _ in
                                 guard let self, let component = self.component else {
                                     return
@@ -641,7 +641,7 @@ final class StarsTransactionsListPanelComponent: Component {
         }
         
         private var isUpdating = false
-        func update(component: StarsTransactionsListPanelComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<StarsTransactionsPanelEnvironment>, transition: ComponentTransition) -> CGSize {
+        func update(component: LuninsTransactionsListPanelComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<LuninsTransactionsPanelEnvironment>, transition: ComponentTransition) -> CGSize {
             self.isUpdating = true
             defer {
                 self.isUpdating = false
@@ -659,7 +659,7 @@ final class StarsTransactionsListPanelComponent: Component {
                     let hadLocalTransactions = self.items.contains(where: { $0.flags.contains(.isLocal) })
                     
                     var existingIds = Set<String>()
-                    var filteredItems: [StarsContext.State.Transaction] = []
+                    var filteredItems: [LuninsContext.State.Transaction] = []
                     for transaction in status.transactions {
                         let id = transaction.extendedId
                         if !existingIds.contains(id) {
@@ -678,7 +678,7 @@ final class StarsTransactionsListPanelComponent: Component {
                 })
             }
             
-            let environment = environment[StarsTransactionsPanelEnvironment.self].value
+            let environment = environment[LuninsTransactionsPanelEnvironment.self].value
             self.environment = environment
             self.listBackgroundView.tintColor = environment.theme.list.itemBlocksBackgroundColor
             self.listMaskView.tintColor = environment.theme.list.blocksBackgroundColor
@@ -775,7 +775,7 @@ final class StarsTransactionsListPanelComponent: Component {
         return View(frame: CGRect())
     }
     
-    func update(view: View, availableSize: CGSize, state: EmptyComponentState, environment: Environment<StarsTransactionsPanelEnvironment>, transition: ComponentTransition) -> CGSize {
+    func update(view: View, availableSize: CGSize, state: EmptyComponentState, environment: Environment<LuninsTransactionsPanelEnvironment>, transition: ComponentTransition) -> CGSize {
         return view.update(component: self, availableSize: availableSize, state: state, environment: environment, transition: transition)
     }
 }

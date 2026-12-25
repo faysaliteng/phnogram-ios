@@ -264,7 +264,7 @@ public class DrawingReactionEntityView: DrawingStickerEntityView {
                         }
                     })
                 }
-            case .stars:
+            case .lunins:
                 let _ = (self.context.engine.stickers.availableReactions()
                 |> take(1)
                 |> deliverOnMainQueue).start(next: { availableReactions in

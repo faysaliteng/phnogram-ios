@@ -23,7 +23,7 @@ public enum SendMessageActionSheetControllerParams {
         public let canMakePaidContent: Bool
         public let currentPrice: Int64?
         public let hasTimers: Bool
-        public let sendPaidMessageStars: StarsAmount?
+        public let sendPaidMessageLunins: LuninsAmount?
         public let isMonoforum: Bool
         
         public init(
@@ -37,7 +37,7 @@ public enum SendMessageActionSheetControllerParams {
             canMakePaidContent: Bool,
             currentPrice: Int64?,
             hasTimers: Bool,
-            sendPaidMessageStars: StarsAmount?,
+            sendPaidMessageLunins: LuninsAmount?,
             isMonoforum: Bool
         ) {
             self.isScheduledMessages = isScheduledMessages
@@ -50,7 +50,7 @@ public enum SendMessageActionSheetControllerParams {
             self.canMakePaidContent = canMakePaidContent
             self.currentPrice = currentPrice
             self.hasTimers = hasTimers
-            self.sendPaidMessageStars = sendPaidMessageStars
+            self.sendPaidMessageLunins = sendPaidMessageLunins
             self.isMonoforum = isMonoforum
         }
     }

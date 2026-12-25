@@ -1174,7 +1174,7 @@ public class ChatMessageAnimatedStickerItemNode: ChatMessageItemView {
             var edited = false
             var viewCount: Int? = nil
             var dateReplies = 0
-            var starsCount: Int64?
+            var luninsCount: Int64?
             var tonAmount: Int64?
             var dateReactionsAndPeers = mergedMessageReactionsAndPeers(accountPeerId: item.context.account.peerId, accountPeer: item.associatedData.accountPeer, message: item.message)
             if item.message.isRestricted(platform: "ios", contentSettings: item.context.currentContentSettings.with { $0 }) {
@@ -1189,8 +1189,8 @@ public class ChatMessageAnimatedStickerItemNode: ChatMessageItemView {
                     if let channel = item.message.peers[item.message.id.peerId] as? PhnogramChannel, case .group = channel.info {
                         dateReplies = Int(attribute.count)
                     }
-                } else if let attribute = attribute as? PaidStarsMessageAttribute, item.message.id.peerId.namespace == Namespaces.Peer.CloudChannel {
-                    starsCount = attribute.stars.value
+                } else if let attribute = attribute as? PaidLuninsMessageAttribute, item.message.id.peerId.namespace == Namespaces.Peer.CloudChannel {
+                    luninsCount = attribute.lunins.value
                 }
             }
             
@@ -1242,10 +1242,10 @@ public class ChatMessageAnimatedStickerItemNode: ChatMessageItemView {
                 reactionPeers: dateReactionsAndPeers.peers,
                 displayAllReactionPeers: item.message.id.peerId.namespace == Namespaces.Peer.CloudUser,
                 areReactionsTags: item.message.areReactionsTags(accountPeerId: item.context.account.peerId),
-                areStarReactionsEnabled: item.associatedData.areStarReactionsEnabled,
+                areLuninReactionsEnabled: item.associatedData.areLuninReactionsEnabled,
                 messageEffect: messageEffect,
                 replyCount: dateReplies,
-                starsCount: starsCount,
+                luninsCount: luninsCount,
                 tonAmount: tonAmount,
                 isPinned: item.message.tags.contains(.pinned) && !item.associatedData.isInPinnedListMode && !isReplyThread,
                 hasAutoremove: item.message.isSelfExpiring,

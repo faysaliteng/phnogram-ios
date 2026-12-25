@@ -68,10 +68,10 @@ final class GiftsListView: UIView {
         self.statusPromise.get()
     }
             
-    private var starsProducts: [ProfileGiftsContext.State.StarGift]?
-    private var starsItems: [AnyHashable: (StarGiftReference?, ComponentView<Empty>)] = [:]
+    private var luninsProducts: [ProfileGiftsContext.State.LuninGift]?
+    private var luninsItems: [AnyHashable: (LuninGiftReference?, ComponentView<Empty>)] = [:]
     
-    private var deletedReferences = Set<StarGiftReference>()
+    private var deletedReferences = Set<LuninGiftReference>()
     private var dustEffectLayer: DustEffectLayer?
 
     private(set) var resultsAreEmpty = false
@@ -80,13 +80,13 @@ final class GiftsListView: UIView {
     var onContentUpdated: () -> Void = { }
     
     private(set) var selectedItemIds = Set<AnyHashable>()
-    private var selectedItemsMap: [AnyHashable: ProfileGiftsContext.State.StarGift] = [:]
+    private var selectedItemsMap: [AnyHashable: ProfileGiftsContext.State.LuninGift] = [:]
     var selectionUpdated: () -> Void = { }
     
-    var displayUnpinScreen: ((ProfileGiftsContext.State.StarGift, (() -> Void)?) -> Void)?
+    var displayUnpinScreen: ((ProfileGiftsContext.State.LuninGift, (() -> Void)?) -> Void)?
     
-    var selectedItems: [ProfileGiftsContext.State.StarGift] {
-        var gifts: [ProfileGiftsContext.State.StarGift] = []
+    var selectedItems: [ProfileGiftsContext.State.LuninGift] {
+        var gifts: [ProfileGiftsContext.State.LuninGift] = []
         var existingIds = Set<AnyHashable>()
         if let currentGifts = self.profileGifts.currentState?.gifts {
             for gift in currentGifts {
@@ -106,28 +106,28 @@ final class GiftsListView: UIView {
         return gifts
     }
     
-    private(set) var pinnedReferences: [StarGiftReference] = []
+    private(set) var pinnedReferences: [LuninGiftReference] = []
     private var isReordering: Bool = false
     private var reorderingItem: (id: AnyHashable, initialPosition: CGPoint, position: CGPoint)?
-    private var reorderedReferences: [StarGiftReference]? {
+    private var reorderedReferences: [LuninGiftReference]? {
         didSet {
             self.reorderedReferencesPromise.set(self.reorderedReferences)
         }
     }
-    private var reorderedReferencesPromise = ValuePromise<[StarGiftReference]?>(nil)
+    private var reorderedReferencesPromise = ValuePromise<[LuninGiftReference]?>(nil)
     
-    private var reorderedPinnedReferences: Set<StarGiftReference>? {
+    private var reorderedPinnedReferences: Set<LuninGiftReference>? {
         didSet {
             self.reorderedPinnedReferencesPromise.set(self.reorderedPinnedReferences)
         }
     }
-    private var reorderedPinnedReferencesPromise = ValuePromise<Set<StarGiftReference>?>(nil)
+    private var reorderedPinnedReferencesPromise = ValuePromise<Set<LuninGiftReference>?>(nil)
     
     private var reorderRecognizer: ReorderGestureRecognizer?
     
     let maxPinnedCount: Int
     
-    var contextAction: ((ProfileGiftsContext.State.StarGift, UIView, ContextGesture) -> Void)?
+    var contextAction: ((ProfileGiftsContext.State.LuninGift, UIView, ContextGesture) -> Void)?
     var addToCollection: (() -> Void)?
     
     init(context: AccountContext, peerId: EnginePeer.Id, profileGifts: ProfileGiftsContext, giftsCollections: ProfileGiftsCollectionsContext?, canSelect: Bool, ignoreCollection: Int32? = nil, remainingSelectionCount: Int32 = 0) {
@@ -139,7 +139,7 @@ final class GiftsListView: UIView {
         self.ignoreCollection = ignoreCollection
         self.remainingSelectionCount = remainingSelectionCount
                 
-        if let value = context.currentAppConfiguration.with({ $0 }).data?["stargifts_pinned_to_top_limit"] as? Double {
+        if let value = context.currentAppConfiguration.with({ $0 }).data?["luningifts_pinned_to_top_limit"] as? Double {
             self.maxPinnedCount = Int(value)
         } else {
             self.maxPinnedCount = 6
@@ -155,16 +155,16 @@ final class GiftsListView: UIView {
             guard let self else {
                 return
             }
-            let isFirstTime = self.starsProducts == nil
+            let isFirstTime = self.luninsProducts == nil
             let presentationData = self.context.sharedContext.currentPresentationData.with { $0 }
             self.statusPromise.set(.single(PeerInfoStatusData(text: presentationData.strings.SharedMedia_GiftCount(state.count ?? 0), isActivity: true, key: .gifts)))
             
             if self.isReordering {
-                var stateItems: [ProfileGiftsContext.State.StarGift] = state.gifts
+                var stateItems: [ProfileGiftsContext.State.LuninGift] = state.gifts
                 if let reorderedReferences {
-                    var fixedStateItems: [ProfileGiftsContext.State.StarGift] = []
+                    var fixedStateItems: [ProfileGiftsContext.State.LuninGift] = []
                     
-                    var seenIds = Set<StarGiftReference>()
+                    var seenIds = Set<LuninGiftReference>()
                     for reference in reorderedReferences {
                         if let index = stateItems.firstIndex(where: { $0.reference == reference }) {
                             seenIds.insert(reference)
@@ -187,10 +187,10 @@ final class GiftsListView: UIView {
                     }
                     stateItems = fixedStateItems
                 }
-                self.starsProducts = stateItems
+                self.luninsProducts = stateItems
                 self.pinnedReferences = Array(stateItems.filter { $0.pinnedToTop }.compactMap { $0.reference })
             } else {
-                self.starsProducts = state.filteredGifts
+                self.luninsProducts = state.filteredGifts
                 self.pinnedReferences = Array(state.gifts.filter { $0.pinnedToTop }.compactMap { $0.reference })
             }
             
@@ -298,7 +298,7 @@ final class GiftsListView: UIView {
     }
         
     func item(at point: CGPoint) -> (AnyHashable, ComponentView<Empty>)? {
-        for (id, visibleItem) in self.starsItems {
+        for (id, visibleItem) in self.luninsItems {
             if let view = visibleItem.1.view, view.frame.contains(point), let reference = visibleItem.0, self.isCollection || self.pinnedReferences.contains(reference) {
                 return (id, visibleItem.1)
             }
@@ -331,23 +331,23 @@ final class GiftsListView: UIView {
             
             self.reorderRecognizer?.isEnabled = isReordering
             
-            if !isReordering, let _ = self.reorderedReferences, let starsProducts = self.starsProducts {
+            if !isReordering, let _ = self.reorderedReferences, let luninsProducts = self.luninsProducts {
                 if let collectionId = self.profileGifts.collectionId {
-                    var orderedReferences: [StarGiftReference] = []
-                    for gift in starsProducts {
+                    var orderedReferences: [LuninGiftReference] = []
+                    for gift in luninsProducts {
                         if let reference = gift.reference {
                             orderedReferences.append(reference)
                         }
                     }
                     let _ = self.giftsCollections?.reorderGifts(id: collectionId, gifts: orderedReferences).start()
                 } else {
-                    var pinnedReferences: [StarGiftReference] = []
-                    for gift in starsProducts.prefix(self.maxPinnedCount) {
+                    var pinnedReferences: [LuninGiftReference] = []
+                    for gift in luninsProducts.prefix(self.maxPinnedCount) {
                         if gift.pinnedToTop, let reference = gift.reference {
                             pinnedReferences.append(reference)
                         }
                     }
-                    self.profileGifts.updatePinnedToTopStarGifts(references: pinnedReferences)
+                    self.profileGifts.updatePinnedToTopLuninGifts(references: pinnedReferences)
                 }
                 
                 Queue.mainQueue().after(1.0) {
@@ -362,7 +362,7 @@ final class GiftsListView: UIView {
     
     func setReorderingItem(item: AnyHashable?) {
         var mappedItem: (AnyHashable, ComponentView<Empty>)?
-        for (id, visibleItem) in self.starsItems {
+        for (id, visibleItem) in self.luninsItems {
             if id == item {
                 mappedItem = (id, visibleItem.1)
                 break
@@ -386,13 +386,13 @@ final class GiftsListView: UIView {
             self.reorderingItem = (id, initialPosition, targetPosition)
             self.updateScrolling(transition: .immediate)
             
-            if let starsProducts = self.starsProducts, let visibleReorderingItem = self.starsItems[id] {
-                for (_, visibleItem) in self.starsItems {
+            if let luninsProducts = self.luninsProducts, let visibleReorderingItem = self.luninsItems[id] {
+                for (_, visibleItem) in self.luninsItems {
                     if visibleItem.1 === visibleReorderingItem.1 {
                         continue
                     }
-                    if let view = visibleItem.1.view, view.frame.contains(targetPosition), let reorderItemReference = self.starsItems[id]?.0 {
-                        if let targetIndex = starsProducts.firstIndex(where: { $0.reference == visibleItem.0 }) {
+                    if let view = visibleItem.1.view, view.frame.contains(targetPosition), let reorderItemReference = self.luninsItems[id]?.0 {
+                        if let targetIndex = luninsProducts.firstIndex(where: { $0.reference == visibleItem.0 }) {
                             self.reorderIfPossible(reference: reorderItemReference, toIndex: targetIndex)
                         }
                         break
@@ -406,8 +406,8 @@ final class GiftsListView: UIView {
         return self.profileGifts.collectionId != nil
     }
     
-    private func reorderIfPossible(reference: StarGiftReference, toIndex: Int) {
-        if let items = self.starsProducts {
+    private func reorderIfPossible(reference: LuninGiftReference, toIndex: Int) {
+        if let items = self.luninsProducts {
             var toIndex = toIndex
             
             let maxPinnedIndex: Int?
@@ -422,7 +422,7 @@ final class GiftsListView: UIView {
                 return
             }
             
-            var ids = items.compactMap { item -> StarGiftReference? in
+            var ids = items.compactMap { item -> LuninGiftReference? in
                 return item.reference
             }
             
@@ -498,7 +498,7 @@ final class GiftsListView: UIView {
         self.topInset = topInset
         self.visibleBounds = visibleBounds
         
-        guard let starsProducts = self.starsProducts, let params = self.currentParams else {
+        guard let luninsProducts = self.luninsProducts, let params = self.currentParams else {
             return 0.0
         }
         
@@ -506,17 +506,17 @@ final class GiftsListView: UIView {
         let itemsSideInset = params.sideInset + 16.0
         
         let defaultItemsInRow = peerInfoGiftsItemsInRow(size: params.size, itemsSideInset: itemsSideInset, spacing: optionSpacing, isTablet: params.deviceMetrics.type == .tablet)
-        let itemsInRow = max(1, min(starsProducts.count, defaultItemsInRow))
+        let itemsInRow = max(1, min(luninsProducts.count, defaultItemsInRow))
         let defaultOptionWidth = (params.size.width - itemsSideInset * 2.0 - optionSpacing * CGFloat(defaultItemsInRow - 1)) / CGFloat(defaultItemsInRow)
         let optionWidth = (params.size.width - itemsSideInset * 2.0 - optionSpacing * CGFloat(itemsInRow - 1)) / CGFloat(itemsInRow)
         
-        let starsOptionSize = CGSize(width: optionWidth, height: defaultOptionWidth)
+        let luninsOptionSize = CGSize(width: optionWidth, height: defaultOptionWidth)
                     
         var validIds: [AnyHashable] = []
-        var itemFrame = CGRect(origin: CGPoint(x: itemsSideInset, y: topInset), size: starsOptionSize)
+        var itemFrame = CGRect(origin: CGPoint(x: itemsSideInset, y: topInset), size: luninsOptionSize)
         
         var index: Int32 = 0
-        for product in starsProducts {
+        for product in luninsProducts {
             var isVisible = false
             if visibleBounds.intersects(itemFrame) {
                 isVisible = true
@@ -537,11 +537,11 @@ final class GiftsListView: UIView {
                 
                 var itemTransition = transition
                 let visibleItem: ComponentView<Empty>
-                if let (_, current) = self.starsItems[itemId] {
+                if let (_, current) = self.luninsItems[itemId] {
                     visibleItem = current
                 } else {
                     visibleItem = ComponentView()
-                    self.starsItems[itemId] = (product.reference, visibleItem)
+                    self.luninsItems[itemId] = (product.reference, visibleItem)
                     itemTransition = .immediate
                 }
                 
@@ -556,7 +556,7 @@ final class GiftsListView: UIView {
                 
                 switch product.gift {
                 case let .generic(gift):
-                    subject = .starGift(gift: gift, price: "# \(gift.price)")
+                    subject = .luninGift(gift: gift, price: "# \(gift.price)")
                     peer = product.fromPeer.flatMap { .peer($0) } ?? .anonymous
                     
                     if let availability = gift.availability {
@@ -571,7 +571,7 @@ final class GiftsListView: UIView {
                     } else {
                         peer = nil
                     }
-                    resellAmount = gift.resellAmounts?.first(where: { $0.currency == .stars })
+                    resellAmount = gift.resellAmounts?.first(where: { $0.currency == .lunins })
                     
                     if !(gift.resellAmounts ?? []).isEmpty {
                         ribbonText = params.presentationData.strings.PeerInfo_Gifts_Sale
@@ -635,13 +635,13 @@ final class GiftsListView: UIView {
                                     self.selectionUpdated()
                                     self.updateScrolling(transition: .easeInOut(duration: 0.25))
                                 } else if self.isReordering {
-                                    if case .unique = product.gift, !product.pinnedToTop, let reference = product.reference, let items = self.starsProducts {
+                                    if case .unique = product.gift, !product.pinnedToTop, let reference = product.reference, let items = self.luninsProducts {
                                         if self.pinnedReferences.count >= self.maxPinnedCount {
                                             self.parentController?.present(UndoOverlayController(presentationData: presentationData, content: .info(title: nil, text: presentationData.strings.PeerInfo_Gifts_ToastPinLimit_Text(Int32(self.maxPinnedCount)), timeout: nil, customUndoText: nil), elevatedLayout: true, animateInAsReplacement: false, action: { _ in return false }), in: .window(.root))
                                             return
                                         }
                                         
-                                        var reorderedPinnedReferences = Set<StarGiftReference>()
+                                        var reorderedPinnedReferences = Set<LuninGiftReference>()
                                         if let current = self.reorderedPinnedReferences {
                                             reorderedPinnedReferences = current
                                         }
@@ -649,11 +649,11 @@ final class GiftsListView: UIView {
                                         self.reorderedPinnedReferences = reorderedPinnedReferences
                                                                                     
                                         if let maxPinnedIndex = items.lastIndex(where: { $0.pinnedToTop }) {
-                                            var reorderedReferences: [StarGiftReference]
+                                            var reorderedReferences: [LuninGiftReference]
                                             if let current = self.reorderedReferences {
                                                 reorderedReferences = current
                                             } else {
-                                                let ids = items.compactMap { item -> StarGiftReference? in
+                                                let ids = items.compactMap { item -> LuninGiftReference? in
                                                     return item.reference
                                                 }
                                                 reorderedReferences = ids
@@ -664,8 +664,8 @@ final class GiftsListView: UIView {
                                         }
                                     }
                                 } else {
-                                    let allSubjects: [GiftViewScreen.Subject] = (self.starsProducts ?? []).map { .profileGift(self.peerId, $0) }
-                                    let index = self.starsProducts?.firstIndex(where: { $0 == product }) ?? 0
+                                    let allSubjects: [GiftViewScreen.Subject] = (self.luninsProducts ?? []).map { .profileGift(self.peerId, $0) }
+                                    let index = self.luninsProducts?.firstIndex(where: { $0 == product }) ?? 0
                                     
                                     var dismissImpl: (() -> Void)?
                                     let controller = GiftViewScreen(
@@ -678,20 +678,20 @@ final class GiftsListView: UIView {
                                             guard let self else {
                                                 return
                                             }
-                                            self.profileGifts.updateStarGiftAddedToProfile(reference: reference, added: added)
+                                            self.profileGifts.updateLuninGiftAddedToProfile(reference: reference, added: added)
                                         },
-                                        convertToStars: { [weak self] reference in
+                                        convertToLunins: { [weak self] reference in
                                             guard let self else {
                                                 return
                                             }
-                                            self.profileGifts.convertStarGift(reference: reference)
+                                            self.profileGifts.convertLuninGift(reference: reference)
                                         },
                                         deleteGift: { [weak self] reference in
                                             guard let self else {
                                                 return
                                             }
                                             self.deletedReferences.insert(reference)
-                                            self.profileGifts.deleteStarGift(reference: reference)
+                                            self.profileGifts.deleteLuninGift(reference: reference)
                                         },
                                         dropOriginalDetails: { [weak self] reference in
                                             guard let self else {
@@ -703,25 +703,25 @@ final class GiftsListView: UIView {
                                             guard let self else {
                                                 return .complete()
                                             }
-                                            return self.profileGifts.transferStarGift(prepaid: prepaid, reference: reference, peerId: peerId)
+                                            return self.profileGifts.transferLuninGift(prepaid: prepaid, reference: reference, peerId: peerId)
                                         },
                                         upgradeGift: { [weak self] formId, reference, keepOriginalInfo in
                                             guard let self else {
                                                 return .never()
                                             }
-                                            return self.profileGifts.upgradeStarGift(formId: formId, reference: reference, keepOriginalInfo: keepOriginalInfo)
+                                            return self.profileGifts.upgradeLuninGift(formId: formId, reference: reference, keepOriginalInfo: keepOriginalInfo)
                                         },
                                         buyGift: { [weak self] slug, peerId, price, hideName, text, entities in
                                             guard let self else {
                                                 return .never()
                                             }
-                                            return self.profileGifts.buyStarGift(slug: slug, peerId: peerId, price: price, hideName: hideName, text: text, entities: entities)
+                                            return self.profileGifts.buyLuninGift(slug: slug, peerId: peerId, price: price, hideName: hideName, text: text, entities: entities)
                                         },
-                                        updateResellStars: { [weak self] reference, price in
+                                        updateResellLunins: { [weak self] reference, price in
                                             guard let self else {
                                                 return .never()
                                             }
-                                            return self.profileGifts.updateStarGiftResellPrice(reference: reference, price: price)
+                                            return self.profileGifts.updateLuninGiftResellPrice(reference: reference, price: price)
                                         },
                                         togglePinnedToTop: { [weak self] reference, pinnedToTop in
                                             guard let self else {
@@ -733,7 +733,7 @@ final class GiftsListView: UIView {
                                                 })
                                                 return false
                                             }
-                                            self.profileGifts.updateStarGiftPinnedToTop(reference: reference, pinnedToTop: pinnedToTop)
+                                            self.profileGifts.updateLuninGiftPinnedToTop(reference: reference, pinnedToTop: pinnedToTop)
                                             
                                             var title = ""
                                             if case let .unique(uniqueGift) = product.gift {
@@ -774,7 +774,7 @@ final class GiftsListView: UIView {
                         )
                     ),
                     environment: {},
-                    containerSize: starsOptionSize
+                    containerSize: luninsOptionSize
                 )
                 if let itemView = visibleItem.view {
                     if itemView.superview == nil {
@@ -816,13 +816,13 @@ final class GiftsListView: UIView {
             itemFrame.origin.x += itemFrame.width + optionSpacing
             if itemFrame.maxX > params.size.width {
                 itemFrame.origin.x = itemsSideInset
-                itemFrame.origin.y += starsOptionSize.height + optionSpacing
+                itemFrame.origin.y += luninsOptionSize.height + optionSpacing
             }
             index += 1
         }
         
         var removeIds: [AnyHashable] = []
-        for (id, item) in self.starsItems {
+        for (id, item) in self.luninsItems {
             if !validIds.contains(id) {
                 removeIds.append(id)
                 if let itemView = item.1.view {
@@ -841,10 +841,10 @@ final class GiftsListView: UIView {
             }
         }
         for id in removeIds {
-            self.starsItems.removeValue(forKey: id)
+            self.luninsItems.removeValue(forKey: id)
         }
         
-        var contentHeight = ceil(CGFloat(starsProducts.count) / CGFloat(defaultItemsInRow)) * (starsOptionSize.height + optionSpacing) - optionSpacing + topInset + 16.0
+        var contentHeight = ceil(CGFloat(luninsProducts.count) / CGFloat(defaultItemsInRow)) * (luninsOptionSize.height + optionSpacing) - optionSpacing + topInset + 16.0
         
         let size = params.size
         let sideInset = params.sideInset
@@ -1132,7 +1132,7 @@ final class GiftsListView: UIView {
     }
 }
 
-private extension StarGiftReference {
+private extension LuninGiftReference {
     var stringValue: String {
         switch self {
         case let .message(messageId):

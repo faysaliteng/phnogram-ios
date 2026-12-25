@@ -82,7 +82,7 @@ public final class ChatTextInputPanelComponent: Component {
     public final class RightAction: Equatable {
         public enum Kind: Equatable {
             case empty
-            case stars(count: Int, isFilled: Bool)
+            case lunins(count: Int, isFilled: Bool)
             case liveMicrophone(call: AnyObject?)
             
             public static func ==(lhs: Kind, rhs: Kind) -> Bool {
@@ -93,8 +93,8 @@ public final class ChatTextInputPanelComponent: Component {
                     } else {
                         return false
                     }
-                case let .stars(count, isFilled):
-                    if case .stars(count, isFilled) = rhs {
+                case let .lunins(count, isFilled):
+                    if case .lunins(count, isFilled) = rhs {
                         return true
                     } else {
                         return false
@@ -175,7 +175,7 @@ public final class ChatTextInputPanelComponent: Component {
     let sendAsConfiguration: SendAsConfiguration?
     let placeholder: String
     let isEnabled: Bool
-    let paidMessagePrice: StarsAmount?
+    let paidMessagePrice: LuninsAmount?
     let sendColor: UIColor?
     let isSendDisabled: Bool
     let hideKeyboard: Bool
@@ -200,7 +200,7 @@ public final class ChatTextInputPanelComponent: Component {
         sendAsConfiguration: SendAsConfiguration?,
         placeholder: String,
         isEnabled: Bool,
-        paidMessagePrice: StarsAmount?,
+        paidMessagePrice: LuninsAmount?,
         sendColor: UIColor?,
         isSendDisabled: Bool,
         hideKeyboard: Bool,
@@ -735,7 +735,7 @@ public final class ChatTextInputPanelComponent: Component {
                     },
                     openPremiumRequiredForMessaging: {
                     },
-                    openStarsPurchase: { _ in
+                    openLuninsPurchase: { _ in
                     },
                     openMessagePayment: {
                     },
@@ -841,7 +841,7 @@ public final class ChatTextInputPanelComponent: Component {
             presentationInterfaceState = presentationInterfaceState.updatedInterfaceState { interfaceState in
                 return interfaceState.withUpdatedEffectiveInputState(component.externalState.textInputState)
             }
-            presentationInterfaceState = presentationInterfaceState.updatedSendPaidMessageStars(component.paidMessagePrice)
+            presentationInterfaceState = presentationInterfaceState.updatedSendPaidMessageLunins(component.paidMessagePrice)
             
             if let sendAsConfiguration = component.sendAsConfiguration {
                 presentationInterfaceState = presentationInterfaceState.updatedSendAsPeers([SendAsPeer(
@@ -977,8 +977,8 @@ public final class ChatTextInputPanelComponent: Component {
                     panelNode.customSecondaryRightAction = .liveMicrophone(call: call, action: { sourceView in
                         rightAction.action(sourceView)
                     })
-                case let .stars(count, isFilled):
-                    panelNode.customRightAction = .stars(count: count, isFilled: isFilled, action: { sourceView in
+                case let .lunins(count, isFilled):
+                    panelNode.customRightAction = .lunins(count: count, isFilled: isFilled, action: { sourceView in
                         rightAction.action(sourceView)
                     }, longPressAction: rightAction.longPressAction.flatMap { longPressAction in
                         return { sourceView in
@@ -998,8 +998,8 @@ public final class ChatTextInputPanelComponent: Component {
                     panelNode.customSecondaryRightAction = .liveMicrophone(call: call, action: { sourceView in
                         secondaryRightAction.action(sourceView)
                     })
-                case let .stars(count, isFilled):
-                    panelNode.customSecondaryRightAction = .stars(count: count, isFilled: isFilled, action: { sourceView in
+                case let .lunins(count, isFilled):
+                    panelNode.customSecondaryRightAction = .lunins(count: count, isFilled: isFilled, action: { sourceView in
                         secondaryRightAction.action(sourceView)
                     }, longPressAction: secondaryRightAction.longPressAction.flatMap { longPressAction in
                         return { sourceView in

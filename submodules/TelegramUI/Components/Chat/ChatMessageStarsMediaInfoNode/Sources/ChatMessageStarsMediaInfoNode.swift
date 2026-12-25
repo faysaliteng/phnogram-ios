@@ -173,7 +173,7 @@ public enum ChatMessageThreadInfoType {
     case standalone
 }
 
-public class ChatMessageStarsMediaInfoNode: ASDisplayNode {
+public class ChatMessageLuninsMediaInfoNode: ASDisplayNode {
     public class Arguments {
         public let presentationData: ChatPresentationData
         public let context: AccountContext
@@ -225,7 +225,7 @@ public class ChatMessageStarsMediaInfoNode: ASDisplayNode {
         self.addSubnode(self.contentBackgroundNode)
     }
 
-    public class func asyncLayout(_ maybeNode: ChatMessageStarsMediaInfoNode?) -> (_ arguments: Arguments) -> (CGSize, (Bool) -> ChatMessageStarsMediaInfoNode) {
+    public class func asyncLayout(_ maybeNode: ChatMessageLuninsMediaInfoNode?) -> (_ arguments: Arguments) -> (CGSize, (Bool) -> ChatMessageLuninsMediaInfoNode) {
         let textNodeLayout = TextNodeWithEntities.asyncLayout(maybeNode?.textNode)
     
         return { arguments in
@@ -235,14 +235,14 @@ public class ChatMessageStarsMediaInfoNode: ASDisplayNode {
             let text: NSMutableAttributedString
             if let peer = arguments.message.peers[arguments.message.id.peerId] as? PhnogramChannel, peer.flags.contains(.isCreator) || peer.adminRights != nil, arguments.message.forwardInfo == nil {
                 let amountString = presentationStringsFormattedNumber(Int32(arguments.media.amount), arguments.presentationData.dateTimeFormat.groupingSeparator)
-                text = NSMutableAttributedString(string: "⭐️\(amountString)", font: textFont, textColor: .white)
+                text = NSMutableAttributedString(string: "🌙\(amountString)", font: textFont, textColor: .white)
             } else {
                 text = NSMutableAttributedString(string: arguments.presentationData.strings.Chat_PaidMedia_Purchased, font: textFont, textColor: .white)
             }
             
             var offset: CGFloat = 0.0
-            if let range = text.string.range(of: "⭐️") {
-                text.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: true)), range: NSRange(range, in: text.string))
+            if let range = text.string.range(of: "🌙") {
+                text.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: true)), range: NSRange(range, in: text.string))
                 text.addAttribute(.baselineOffset, value: 2.0, range: NSRange(range, in: text.string))
                 offset -= 1.0
             }
@@ -253,11 +253,11 @@ public class ChatMessageStarsMediaInfoNode: ASDisplayNode {
             let size = CGSize(width: textLayout.size.width + padding * 2.0, height: 18.0)
             
             return (size, { attemptSynchronous in
-                let node: ChatMessageStarsMediaInfoNode
+                let node: ChatMessageLuninsMediaInfoNode
                 if let maybeNode = maybeNode {
                     node = maybeNode
                 } else {
-                    node = ChatMessageStarsMediaInfoNode()
+                    node = ChatMessageLuninsMediaInfoNode()
                 }
                 
                 if node.contentBackgroundNode.image == nil {

@@ -331,7 +331,7 @@ public final class DrawingView: UIView, UIGestureRecognizerDelegate, UIPencilInt
 //                                            shapeEntity.size = CGSize(width: bounds.size.width * 1.1, height: bounds.size.height * 1.1)
 //                                            entity = shapeEntity
 //                                        } else if template == "shape_star" {
-//                                            let shapeEntity = DrawingSimpleShapeEntity(shapeType: .star, drawType: .stroke, color: strongSelf.toolColor, lineWidth: strongSelf.toolBrushSize)
+//                                            let shapeEntity = DrawingSimpleShapeEntity(shapeType: .lunin, drawType: .stroke, color: strongSelf.toolColor, lineWidth: strongSelf.toolBrushSize)
 //                                            shapeEntity.referenceDrawingSize = strongSelf.imageSize
 //                                            shapeEntity.position = bounds.center
 //                                            shapeEntity.size = CGSize(width: max(bounds.width, bounds.height) * 1.1, height: max(bounds.width, bounds.height) * 1.1)

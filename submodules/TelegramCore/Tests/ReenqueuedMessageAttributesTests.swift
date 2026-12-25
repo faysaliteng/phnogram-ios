@@ -42,8 +42,8 @@ final class ReenqueuedMessageAttributesTests: XCTestCase {
                     return "autoremove(\(attribute.timeout), began \(countdownBeginTime))"
                 }
                 return "autoremove(\(attribute.timeout))"
-            } else if let attribute = attribute as? PaidStarsMessageAttribute {
-                return "paidStars(\(attribute.stars.value))"
+            } else if let attribute = attribute as? PaidLuninsMessageAttribute {
+                return "paidLunins(\(attribute.lunins.value))"
             } else if let attribute = attribute as? SendAsMessageAttribute {
                 return "sendAs(\(attribute.peerId.id._internalGetInt64Value()))"
             } else if let attribute = attribute as? OutgoingScheduleInfoMessageAttribute {
@@ -150,18 +150,18 @@ final class ReenqueuedMessageAttributesTests: XCTestCase {
     /// the source was.
     func testAForwardIsSentTheWayTheForwardAsked() {
         let source: [MessageAttribute] = [
-            PaidStarsMessageAttribute(stars: StarsAmount(value: 5, nanos: 0), postponeSending: false),
+            PaidLuninsMessageAttribute(lunins: LuninsAmount(value: 5, nanos: 0), postponeSending: false),
             SendAsMessageAttribute(peerId: self.channelId(1)),
             OutgoingScheduleInfoMessageAttribute(scheduleTime: 1000, repeatPeriod: nil),
             NotificationInfoMessageAttribute(flags: [])
         ]
         let forwardAttributes: [MessageAttribute] = [
-            PaidStarsMessageAttribute(stars: StarsAmount(value: 20, nanos: 0), postponeSending: false),
+            PaidLuninsMessageAttribute(lunins: LuninsAmount(value: 20, nanos: 0), postponeSending: false),
             SendAsMessageAttribute(peerId: self.channelId(2)),
             NotificationInfoMessageAttribute(flags: .muted)
         ]
 
-        XCTAssertEqual(self.describe(self.forwarded(source, forwardAttributes: forwardAttributes)), ["paidStars(20)", "sendAs(2)", "silent"])
+        XCTAssertEqual(self.describe(self.forwarded(source, forwardAttributes: forwardAttributes)), ["paidLunins(20)", "sendAs(2)", "silent"])
     }
 
     /// A local source's inline bot result is the only thing that carries its content when the copy has
@@ -192,18 +192,18 @@ final class ReenqueuedMessageAttributesTests: XCTestCase {
         TextEntitiesMessageAttribute(entities: [MessageTextEntity(range: 0 ..< 4, type: .Bold)]),
         MediaSpoilerMessageAttribute(),
         InvertMediaMessageAttribute(),
-        PaidStarsMessageAttribute(stars: StarsAmount(value: 5, nanos: 0), postponeSending: false)
+        PaidLuninsMessageAttribute(lunins: LuninsAmount(value: 5, nanos: 0), postponeSending: false)
     ]
 
     private func kinds(_ attributes: [MessageAttribute]) -> [String] {
         return self.describe(attributes).sorted()
     }
 
-    /// The sender reads the last paid stars a message stores; the source's are what it was paid.
-    func testAForwardStoresTheDestinationsPaidStarsRatherThanTheSources() {
-        let forwarded = forwardedMessageAttributes(requestedAttributes: [PaidStarsMessageAttribute(stars: StarsAmount(value: 20, nanos: 0), postponeSending: false)], sourceAttributes: self.paidSource, forwardedMessageIds: nil)
+    /// The sender reads the last paid lunin a message stores; the source's are what it was paid.
+    func testAForwardStoresTheDestinationsPaidLuninsRatherThanTheSources() {
+        let forwarded = forwardedMessageAttributes(requestedAttributes: [PaidLuninsMessageAttribute(lunins: LuninsAmount(value: 20, nanos: 0), postponeSending: false)], sourceAttributes: self.paidSource, forwardedMessageIds: nil)
 
-        XCTAssertEqual(self.describe(forwarded).filter { $0.hasPrefix("paidStars") }, ["paidStars(20)"])
+        XCTAssertEqual(self.describe(forwarded).filter { $0.hasPrefix("paidLunins") }, ["paidLunins(20)"])
     }
 
     /// A resend requests what the failed forward stored, the source's attributes included, and then
@@ -212,13 +212,13 @@ final class ReenqueuedMessageAttributesTests: XCTestCase {
         let request: [MessageAttribute] = [
             NotificationInfoMessageAttribute(flags: .muted),
             InvertMediaMessageAttribute(),
-            PaidStarsMessageAttribute(stars: StarsAmount(value: 20, nanos: 0), postponeSending: false)
+            PaidLuninsMessageAttribute(lunins: LuninsAmount(value: 20, nanos: 0), postponeSending: false)
         ]
         let failed = forwardedMessageAttributes(requestedAttributes: request, sourceAttributes: self.paidSource, forwardedMessageIds: nil)
-        XCTAssertEqual(self.kinds(failed), ["entities", "invertMedia", "paidStars(20)", "silent", "spoiler"])
+        XCTAssertEqual(self.kinds(failed), ["entities", "invertMedia", "paidLunins(20)", "silent", "spoiler"])
 
-        // `resendMessages` drops the stored paid stars and asks for the chat's current price.
-        let resendRequest = failed.compactMap { resentMessageRequestedAttribute($0, isSecretChat: false) } + [PaidStarsMessageAttribute(stars: StarsAmount(value: 20, nanos: 0), postponeSending: false)]
+        // `resendMessages` drops the stored paid lunin and asks for the chat's current price.
+        let resendRequest = failed.compactMap { resentMessageRequestedAttribute($0, isSecretChat: false) } + [PaidLuninsMessageAttribute(lunins: LuninsAmount(value: 20, nanos: 0), postponeSending: false)]
         let resent = forwardedMessageAttributes(requestedAttributes: resendRequest, sourceAttributes: self.paidSource, forwardedMessageIds: nil)
 
         XCTAssertEqual(self.kinds(resent), self.kinds(failed))
@@ -255,7 +255,7 @@ final class ReenqueuedMessageAttributesTests: XCTestCase {
         let source: [MessageAttribute] = [
             AutoremoveTimeoutMessageAttribute(timeout: self.chatAutoDeletePeriod, countdownBeginTime: 1000),
             SendAsMessageAttribute(peerId: self.channelId(1)),
-            PaidStarsMessageAttribute(stars: StarsAmount(value: 5, nanos: 0), postponeSending: false),
+            PaidLuninsMessageAttribute(lunins: LuninsAmount(value: 5, nanos: 0), postponeSending: false),
             MediaSpoilerMessageAttribute()
         ]
 

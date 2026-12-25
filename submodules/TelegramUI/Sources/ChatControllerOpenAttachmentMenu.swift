@@ -302,7 +302,7 @@ extension ChatControllerImpl {
             }
 
             var isPaidMessages = false
-            if let _ = self.presentationInterfaceState.sendPaidMessageStars {
+            if let _ = self.presentationInterfaceState.sendPaidMessageLunins {
                 isPaidMessages = true
             }
             
@@ -994,10 +994,10 @@ extension ChatControllerImpl {
                             return false
                         }
                     case .gift:
-                        if let peer = strongSelf.presentationInterfaceState.renderedPeer?.peer, let starsContext = context.starsContext {
+                        if let peer = strongSelf.presentationInterfaceState.renderedPeer?.peer, let luninsContext = context.luninsContext {
                             let premiumGiftOptions = strongSelf.presentationInterfaceState.premiumGiftOptions
                             if !premiumGiftOptions.isEmpty {
-                                let controller = PremiumGiftAttachmentScreen(context: context, starsContext: starsContext, peerId: peer.id, premiumOptions: premiumGiftOptions, hasBirthday: strongSelf.presentationInterfaceState.hasBirthdayToday, completion: { [weak self] in
+                                let controller = PremiumGiftAttachmentScreen(context: context, luninsContext: luninsContext, peerId: peer.id, premiumOptions: premiumGiftOptions, hasBirthday: strongSelf.presentationInterfaceState.hasBirthdayToday, completion: { [weak self] in
                                     guard let self else {
                                         return
                                     }
@@ -1376,8 +1376,8 @@ extension ChatControllerImpl {
         }
         legacyMediaEditor(context: self.context, peer: EnginePeer(peer), threadTitle: self.contentData?.state.threadInfo?.title, media: mediaReference, mode: mode, initialCaption: initialCaption, snapshots: [], transitionCompletion: nil, getCaptionPanelView: { [weak self] in
             return self?.getCaptionPanelView(isFile: false, hasTimer: false)
-        }, photoToolbarView: { [context = self.context] backButton, doneButton, solidBackground, hasSendStarsButton in
-            return makeMediaPickerPhotoToolbarView(context: context, backButton: backButton, doneButton: doneButton, solidBackground: solidBackground, hasSendStarsButton: hasSendStarsButton)
+        }, photoToolbarView: { [context = self.context] backButton, doneButton, solidBackground, hasSendLuninsButton in
+            return makeMediaPickerPhotoToolbarView(context: context, backButton: backButton, doneButton: doneButton, solidBackground: solidBackground, hasSendLuninsButton: hasSendLuninsButton)
         }, sendMessagesWithSignals: { [weak self] signals, _, _, _ in
             guard let self, let signals else {
                 return
@@ -1578,7 +1578,7 @@ extension ChatControllerImpl {
             canBoostToUnrestrict: (self.presentationInterfaceState.boostsToUnrestrict ?? 0) > 0 && bannedSendPhotos?.1 != true && bannedSendVideos?.1 != true,
             paidMediaAllowed: paidMediaAllowed,
             subject: subject,
-            sendPaidMessageStars: self.presentationInterfaceState.sendPaidMessageStars?.value,
+            sendPaidMessageLunins: self.presentationInterfaceState.sendPaidMessageLunins?.value,
             saveEditedPhotos: saveEditedPhotos,
             mainButtonState: mainButton?.state,
             mainButtonHidesOnSelection: mainButton != nil,
@@ -2164,7 +2164,7 @@ extension ChatControllerImpl {
             var hasSchedule = false
             if let peer = strongSelf.presentationInterfaceState.renderedPeer?.peer {
                 storeCapturedMedia = peer.id.namespace != Namespaces.Peer.SecretChat
-                hasSchedule = chatCameraHasSchedule(isScheduledMessages: strongSelf.presentationInterfaceState.subject == .scheduledMessages, isSecretChat: peer.id.namespace == Namespaces.Peer.SecretChat, hasPaidMessageStars: strongSelf.presentationInterfaceState.sendPaidMessageStars != nil, isEditingMessage: isEditingMessage)
+                hasSchedule = chatCameraHasSchedule(isScheduledMessages: strongSelf.presentationInterfaceState.subject == .scheduledMessages, isSecretChat: peer.id.namespace == Namespaces.Peer.SecretChat, hasPaidMessageLunins: strongSelf.presentationInterfaceState.sendPaidMessageLunins != nil, isEditingMessage: isEditingMessage)
             }
             let inputText = strongSelf.presentationInterfaceState.interfaceState.effectiveInputState.inputText
 
@@ -2209,7 +2209,7 @@ extension ChatControllerImpl {
                 return
             }
 
-            presentedLegacyCamera(context: strongSelf.context, peer: cameraPeer, chatLocation: strongSelf.chatLocation, cameraView: cameraView, menuController: nil, parentController: strongSelf, attachmentController: self?.attachmentController, editingMedia: isEditingMessage, saveCapturedPhotos: storeCapturedMedia, mediaGrouping: !isEditingMessage, initialCaption: inputText, hasSchedule: hasSchedule, enablePhoto: enablePhoto, enableVideo: enableVideo, sendPaidMessageStars: strongSelf.presentationInterfaceState.sendPaidMessageStars?.value ?? 0, sendMessagesWithSignals: { [weak self] signals, silentPosting, scheduleTime, parameters in
+            presentedLegacyCamera(context: strongSelf.context, peer: cameraPeer, chatLocation: strongSelf.chatLocation, cameraView: cameraView, menuController: nil, parentController: strongSelf, attachmentController: self?.attachmentController, editingMedia: isEditingMessage, saveCapturedPhotos: storeCapturedMedia, mediaGrouping: !isEditingMessage, initialCaption: inputText, hasSchedule: hasSchedule, enablePhoto: enablePhoto, enableVideo: enableVideo, sendPaidMessageLunins: strongSelf.presentationInterfaceState.sendPaidMessageLunins?.value ?? 0, sendMessagesWithSignals: { [weak self] signals, silentPosting, scheduleTime, parameters in
                 if let strongSelf = self {
                     if isEditingMessage {
                         if let signals {
@@ -2236,8 +2236,8 @@ extension ChatControllerImpl {
                 }
             }, getCaptionPanelView: { [weak self] in
                 return self?.getCaptionPanelView(isFile: false)
-            }, photoToolbarView: { [context = strongSelf.context] backButton, doneButton, solidBackground, hasSendStarsButton in
-                return makeMediaPickerPhotoToolbarView(context: context, backButton: backButton, doneButton: doneButton, solidBackground: solidBackground, hasSendStarsButton: hasSendStarsButton)
+            }, photoToolbarView: { [context = strongSelf.context] backButton, doneButton, solidBackground, hasSendLuninsButton in
+                return makeMediaPickerPhotoToolbarView(context: context, backButton: backButton, doneButton: doneButton, solidBackground: solidBackground, hasSendLuninsButton: hasSendLuninsButton)
             }, dismissedWithResult: { [weak self] in
                 self?.attachmentController?.dismiss(animated: false, completion: nil)
             }, finishedTransitionIn: { [weak self] in
@@ -2286,7 +2286,7 @@ extension ChatControllerImpl {
             mediaGrouping: mediaGrouping,
             initialCaption: inputText,
             hasSchedule: hasSchedule,
-            sendPaidMessageStars: self.presentationInterfaceState.sendPaidMessageStars?.value ?? 0,
+            sendPaidMessageLunins: self.presentationInterfaceState.sendPaidMessageLunins?.value ?? 0,
             getCaptionPanelView: { [weak self] in
                 return self?.getCaptionPanelView(isFile: false)
             },

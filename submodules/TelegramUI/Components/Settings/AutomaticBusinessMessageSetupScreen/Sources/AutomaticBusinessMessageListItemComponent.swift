@@ -204,7 +204,7 @@ final class GreetingMessageListItemComponent: Component {
                     },
                     openStories: { _, _ in
                     },
-                    openStarsTopup: { _ in
+                    openLuninsTopup: { _ in
                     },
                     editPeer: { _ in
                     },

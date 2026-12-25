@@ -51,7 +51,7 @@ func peerAcceptsSiriMessages(_ peer: Peer, cachedData: CachedPeerData? = nil, ac
         // The same gate the app applies before it asks the server; Siri cannot ask, and a
         // paid message is never something to spend from a voice reply.
         switch localRequirementToContact(peer: user, cachedData: cachedData) {
-        case .stars:
+        case .lunins:
             return false
         case .premium:
             return accountIsPremium
@@ -76,7 +76,7 @@ func peerAcceptsSiriMessages(_ peer: Peer, cachedData: CachedPeerData? = nil, ac
         if channel.flags.contains(.isForum) || channel.flags.contains(.isMonoforum) {
             return false
         }
-        if channel.sendPaidMessageStars != nil {
+        if channel.sendPaidMessageLunins != nil {
             return false
         }
         return channel.hasBannedPermission(.banSendText) == nil

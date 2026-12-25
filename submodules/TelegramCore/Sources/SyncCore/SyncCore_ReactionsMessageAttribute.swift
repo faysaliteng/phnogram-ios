@@ -4,23 +4,23 @@ internal import TelegramApi
 
 public struct MessageReaction: Equatable, PostboxCoding, Codable {
     #if DEBUG
-    public static let starsReactionId: Int64 = 5435957248314579621
+    public static let luninsReactionId: Int64 = 5435957248314579621
     #else
-    public static let starsReactionId: Int64 = 12340000
+    public static let luninsReactionId: Int64 = 12340000
     #endif
     
     public enum Reaction: Hashable, Comparable, Codable, PostboxCoding {
         case builtin(String)
         case custom(Int64)
-        case stars
+        case lunins
         
         public init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: StringCodingKey.self)
             
             if let value = try container.decodeIfPresent(String.self, forKey: "v") {
                 self = .builtin(value)
-            } else if let _ = try container.decodeIfPresent(Int64.self, forKey: "star") {
-                self = .stars
+            } else if let _ = try container.decodeIfPresent(Int64.self, forKey: "lunin") {
+                self = .lunins
             } else {
                 self = .custom(try container.decode(Int64.self, forKey: "cfid"))
             }
@@ -29,8 +29,8 @@ public struct MessageReaction: Equatable, PostboxCoding, Codable {
         public init(decoder: PostboxDecoder) {
             if let value = decoder.decodeOptionalStringForKey("v") {
                 self = .builtin(value)
-            } else if let _ = decoder.decodeOptionalInt64ForKey("star") {
-                self = .stars
+            } else if let _ = decoder.decodeOptionalInt64ForKey("lunin") {
+                self = .lunins
             } else {
                 self = .custom(decoder.decodeInt64ForKey("cfid", orElse: 0))
             }
@@ -44,8 +44,8 @@ public struct MessageReaction: Equatable, PostboxCoding, Codable {
                 try container.encode(value, forKey: "v")
             case let .custom(fileId):
                 try container.encode(fileId, forKey: "cfid")
-            case .stars:
-                try container.encode(0 as Int64, forKey: "star")
+            case .lunins:
+                try container.encode(0 as Int64, forKey: "lunin")
             }
         }
         
@@ -55,8 +55,8 @@ public struct MessageReaction: Equatable, PostboxCoding, Codable {
                 encoder.encodeString(value, forKey: "v")
             case let .custom(fileId):
                 encoder.encodeInt64(fileId, forKey: "cfid")
-            case .stars:
-                encoder.encodeInt64(0, forKey: "star")
+            case .lunins:
+                encoder.encodeInt64(0, forKey: "lunin")
             }
         }
         
@@ -68,7 +68,7 @@ public struct MessageReaction: Equatable, PostboxCoding, Codable {
                     return lhsValue < rhsValue
                 case .custom:
                     return true
-                case .stars:
+                case .lunins:
                     return false
                 }
             case let .custom(lhsValue):
@@ -77,16 +77,16 @@ public struct MessageReaction: Equatable, PostboxCoding, Codable {
                     return false
                 case let .custom(rhsValue):
                     return lhsValue < rhsValue
-                case .stars:
+                case .lunins:
                     return false
                 }
-            case .stars:
+            case .lunins:
                 switch rhs {
                 case .builtin:
                     return true
                 case .custom:
                     return true
-                case .stars:
+                case .lunins:
                     return false
                 }
             }
@@ -110,8 +110,8 @@ public struct MessageReaction: Equatable, PostboxCoding, Codable {
     public init(decoder: PostboxDecoder) {
         if let value = decoder.decodeOptionalStringForKey("v") {
             self.value = .builtin(value)
-        } else if let _ = decoder.decodeOptionalInt64ForKey("star") {
-            self.value = .stars
+        } else if let _ = decoder.decodeOptionalInt64ForKey("lunin") {
+            self.value = .lunins
         } else {
             self.value = .custom(decoder.decodeInt64ForKey("cfid", orElse: 0))
         }
@@ -130,8 +130,8 @@ public struct MessageReaction: Equatable, PostboxCoding, Codable {
         
         if let value = try container.decodeIfPresent(String.self, forKey: "v") {
             self.value = .builtin(value)
-        } else if let _ = try container.decodeIfPresent(Int64.self, forKey: "star") {
-            self.value = .stars
+        } else if let _ = try container.decodeIfPresent(Int64.self, forKey: "lunin") {
+            self.value = .lunins
         } else {
             self.value = .custom(try container.decode(Int64.self, forKey: "cfid"))
         }
@@ -151,8 +151,8 @@ public struct MessageReaction: Equatable, PostboxCoding, Codable {
             encoder.encodeString(value, forKey: "v")
         case let .custom(fileId):
             encoder.encodeInt64(fileId, forKey: "cfid")
-        case .stars:
-            encoder.encodeInt64(0, forKey: "star")
+        case .lunins:
+            encoder.encodeInt64(0, forKey: "lunin")
         }
         encoder.encodeInt32(self.count, forKey: "c")
         if let chosenOrder = self.chosenOrder {
@@ -170,8 +170,8 @@ public struct MessageReaction: Equatable, PostboxCoding, Codable {
             try container.encode(value, forKey: "v")
         case let .custom(fileId):
             try container.encode(fileId, forKey: "cfid")
-        case .stars:
-            try container.encode(0 as Int64, forKey: "star")
+        case .lunins:
+            try container.encode(0 as Int64, forKey: "lunin")
         }
         try container.encode(self.count, forKey: "c")
         try container.encodeIfPresent(self.chosenOrder.flatMap(Int32.init), forKey: "cord")
@@ -190,7 +190,7 @@ extension MessageReaction.Reaction {
             let documentId = reactionCustomEmojiData.documentId
             self = .custom(documentId)
         case .reactionPaid:
-            self = .stars
+            self = .lunins
         }
     }
     
@@ -200,7 +200,7 @@ extension MessageReaction.Reaction {
             return .reactionEmoji(.init(emoticon: value))
         case let .custom(fileId):
             return .reactionCustomEmoji(.init(documentId: fileId))
-        case .stars:
+        case .lunins:
             return .reactionPaid
         }
     }
@@ -227,7 +227,7 @@ public final class ReactionsMessageAttribute: Equatable, MessageAttribute {
             var typeId: UInt8 = 1
             buffer.write(&typeId, offset: 0, length: 1)
             buffer.write(&fileId, offset: 0, length: 8)
-        case .stars:
+        case .lunins:
             var typeId: UInt8 = 2
             buffer.write(&typeId, offset: 0, length: 1)
         }
@@ -271,7 +271,7 @@ public final class ReactionsMessageAttribute: Equatable, MessageAttribute {
             readBuffer.read(&fileId, offset: 0, length: 8)
             return .custom(fileId)
         case 2:
-            return .stars
+            return .lunins
         default:
             return nil
         }
@@ -297,8 +297,8 @@ public final class ReactionsMessageAttribute: Equatable, MessageAttribute {
         public init(decoder: PostboxDecoder) {
             if let value = decoder.decodeOptionalStringForKey("v") {
                 self.value = .builtin(value)
-            } else if let _ = decoder.decodeOptionalInt64ForKey("star") {
-                self.value = .stars
+            } else if let _ = decoder.decodeOptionalInt64ForKey("lunin") {
+                self.value = .lunins
             } else {
                 self.value = .custom(decoder.decodeInt64ForKey("cfid", orElse: 0))
             }
@@ -315,8 +315,8 @@ public final class ReactionsMessageAttribute: Equatable, MessageAttribute {
                 encoder.encodeString(value, forKey: "v")
             case let .custom(fileId):
                 encoder.encodeInt64(fileId, forKey: "cfid")
-            case .stars:
-                encoder.encodeInt64(0, forKey: "star")
+            case .lunins:
+                encoder.encodeInt64(0, forKey: "lunin")
             }
             encoder.encodeInt32(self.isLarge ? 1 : 0, forKey: "l")
             encoder.encodeInt32(self.isUnseen ? 1 : 0, forKey: "u")
@@ -392,7 +392,7 @@ public final class ReactionsMessageAttribute: Equatable, MessageAttribute {
                 if !result.contains(mediaId) {
                     result.append(mediaId)
                 }
-            case .stars:
+            case .lunins:
                 break
             }
         }
@@ -525,7 +525,7 @@ public final class PendingReactionsMessageAttribute: MessageAttribute {
                 if !result.contains(mediaId) {
                     result.append(mediaId)
                 }
-            case .stars:
+            case .lunins:
                 break
             }
         }
@@ -564,7 +564,7 @@ public final class PendingReactionsMessageAttribute: MessageAttribute {
     }
 }
 
-public final class PendingStarsReactionsMessageAttribute: MessageAttribute {
+public final class PendingLuninsReactionsMessageAttribute: MessageAttribute {
     public let accountPeerId: PeerId?
     public let count: Int32
     public let privacy: PhnogramPaidReactionPrivacy

@@ -301,7 +301,7 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                                 }
                                 switch fullUser {
                                     case let .userFull(userFullData):
-                                        let (userFullFlags, userFullFlags2, userFullAbout, userFullSettings, apiPersonalPhoto, profilePhoto, apiFallbackPhoto, userFullBotInfo, userFullPinnedMsgId, userFullCommonChatsCount, userFullTtlPeriod, userFullChatTheme, groupAdminRights, channelAdminRights, userWallpaper, businessWorkHours, businessLocation, greetingMessage, awayMessage, businessIntro, birthday, personalChannelId, personalChannelMessage, starGiftsCount, starRefProgram, apiVerification, apiSendPaidMessageStars, disallowedStarGifts, starsRating, starsMyPendingRating, starsMyPendingRatingDate, mainTab, savedMusic, note, botManagerId) = (userFullData.flags, userFullData.flags2, userFullData.about, userFullData.settings, userFullData.personalPhoto, userFullData.profilePhoto, userFullData.fallbackPhoto, userFullData.botInfo, userFullData.pinnedMsgId, userFullData.commonChatsCount, userFullData.ttlPeriod, userFullData.theme, userFullData.botGroupAdminRights, userFullData.botBroadcastAdminRights, userFullData.wallpaper, userFullData.businessWorkHours, userFullData.businessLocation, userFullData.businessGreetingMessage, userFullData.businessAwayMessage, userFullData.businessIntro, userFullData.birthday, userFullData.personalChannelId, userFullData.personalChannelMessage, userFullData.stargiftsCount, userFullData.starrefProgram, userFullData.botVerification, userFullData.sendPaidMessagesStars, userFullData.disallowedGifts, userFullData.starsRating, userFullData.starsMyPendingRating, userFullData.starsMyPendingRatingDate, userFullData.mainTab, userFullData.savedMusic, userFullData.note, userFullData.botManagerId)
+                                        let (userFullFlags, userFullFlags2, userFullAbout, userFullSettings, apiPersonalPhoto, profilePhoto, apiFallbackPhoto, userFullBotInfo, userFullPinnedMsgId, userFullCommonChatsCount, userFullTtlPeriod, userFullChatTheme, groupAdminRights, channelAdminRights, userWallpaper, businessWorkHours, businessLocation, greetingMessage, awayMessage, businessIntro, birthday, personalChannelId, personalChannelMessage, luninGiftsCount, luninRefProgram, apiVerification, apiSendPaidMessageLunins, disallowedLuninGifts, luninsRating, luninsMyPendingRating, luninsMyPendingRatingDate, mainTab, savedMusic, note, botManagerId) = (userFullData.flags, userFullData.flags2, userFullData.about, userFullData.settings, userFullData.personalPhoto, userFullData.profilePhoto, userFullData.fallbackPhoto, userFullData.botInfo, userFullData.pinnedMsgId, userFullData.commonChatsCount, userFullData.ttlPeriod, userFullData.theme, userFullData.botGroupAdminRights, userFullData.botBroadcastAdminRights, userFullData.wallpaper, userFullData.businessWorkHours, userFullData.businessLocation, userFullData.businessGreetingMessage, userFullData.businessAwayMessage, userFullData.businessIntro, userFullData.birthday, userFullData.personalChannelId, userFullData.personalChannelMessage, userFullData.luningiftsCount, userFullData.luninrefProgram, userFullData.botVerification, userFullData.sendPaidMessagesLunins, userFullData.disallowedGifts, userFullData.luninsRating, userFullData.luninsMyPendingRating, userFullData.luninsMyPendingRatingDate, userFullData.mainTab, userFullData.savedMusic, userFullData.note, userFullData.botManagerId)
                                         let botInfo = userFullBotInfo.flatMap(BotInfo.init(apiBotInfo:))
                                         let isBlocked = (userFullFlags & (1 << 0)) != 0
                                         let voiceCallsAvailable = (userFullFlags & (1 << 4)) != 0
@@ -437,26 +437,26 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                                             )
                                         }
                                     
-                                        var mappedStarRefProgram: PhnogramStarRefProgram?
-                                        if let starRefProgram {
-                                            mappedStarRefProgram = PhnogramStarRefProgram(apiStarRefProgram: starRefProgram)
+                                        var mappedLuninRefProgram: PhnogramLuninRefProgram?
+                                        if let luninRefProgram {
+                                            mappedLuninRefProgram = PhnogramLuninRefProgram(apiLuninRefProgram: luninRefProgram)
                                         }
                                     
                                         let verification = apiVerification.flatMap { PeerVerification(apiBotVerification: $0) }
                                         
-                                        let sendPaidMessageStars = apiSendPaidMessageStars.flatMap { StarsAmount(value: $0, nanos: 0) }
+                                        let sendPaidMessageLunins = apiSendPaidMessageLunins.flatMap { LuninsAmount(value: $0, nanos: 0) }
                                     
-                                        let disallowedGifts = PhnogramDisallowedGifts(apiDisallowedGifts: disallowedStarGifts)
+                                        let disallowedGifts = PhnogramDisallowedGifts(apiDisallowedGifts: disallowedLuninGifts)
                                     
                                         let botGroupAdminRights = groupAdminRights.flatMap { PhnogramChatAdminRights(apiAdminRights: $0) }
                                         let botChannelAdminRights = channelAdminRights.flatMap { PhnogramChatAdminRights(apiAdminRights: $0) }
                                     
-                                        let mappedStarRating = starsRating.flatMap(PhnogramStarRating.init(apiRating:))
-                                        var pendingRating: PhnogramStarPendingRating?
-                                        if let starsMyPendingRating, let starsMyPendingRatingDate {
-                                            pendingRating = PhnogramStarPendingRating(
-                                                rating: PhnogramStarRating(apiRating: starsMyPendingRating),
-                                                timestamp: starsMyPendingRatingDate
+                                        let mappedLuninRating = luninsRating.flatMap(PhnogramLuninRating.init(apiRating:))
+                                        var pendingRating: PhnogramLuninPendingRating?
+                                        if let luninsMyPendingRating, let luninsMyPendingRatingDate {
+                                            pendingRating = PhnogramLuninPendingRating(
+                                                rating: PhnogramLuninRating(apiRating: luninsMyPendingRating),
+                                                timestamp: luninsMyPendingRatingDate
                                             )
                                         }
                                     
@@ -503,15 +503,15 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                                             .withUpdatedBirthday(mappedBirthday)
                                             .withUpdatedPersonalChannel(personalChannel)
                                             .withUpdatedBotPreview(botPreview)
-                                            .withUpdatedStarGiftsCount(starGiftsCount)
-                                            .withUpdatedStarRefProgram(mappedStarRefProgram)
+                                            .withUpdatedLuninGiftsCount(luninGiftsCount)
+                                            .withUpdatedLuninRefProgram(mappedLuninRefProgram)
                                             .withUpdatedVerification(verification)
-                                            .withUpdatedSendPaidMessageStars(sendPaidMessageStars)
+                                            .withUpdatedSendPaidMessageLunins(sendPaidMessageLunins)
                                             .withUpdatedDisallowedGifts(disallowedGifts)
                                             .withUpdatedBotGroupAdminRights(botGroupAdminRights)
                                             .withUpdatedBotChannelAdminRights(botChannelAdminRights)
-                                            .withUpdatedStarRating(mappedStarRating)
-                                            .withUpdatedPendingStarRating(pendingRating)
+                                            .withUpdatedLuninRating(mappedLuninRating)
+                                            .withUpdatedPendingLuninRating(pendingRating)
                                             .withUpdatedMainProfileTab(mappedMainProfileTab)
                                             .withUpdatedSavedMusic(mappedSavedMusic)
                                             .withUpdatedNote(mappedNote)
@@ -631,7 +631,7 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                                         mappedAllowedReactions = .empty
                                     }
                                     
-                                    let mappedReactionSettings = PeerReactionSettings(allowedReactions: mappedAllowedReactions, maxReactionCount: reactionsLimit, starsAllowed: nil)
+                                    let mappedReactionSettings = PeerReactionSettings(allowedReactions: mappedAllowedReactions, maxReactionCount: reactionsLimit, luninsAllowed: nil)
                                     
                                     let mappedChatTheme: ChatTheme? = chatFullThemeEmoticon.flatMap { .emoticon($0) }
                                     
@@ -699,7 +699,7 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                                     
                                     switch fullChat {
                                         case let .channelFull(channelFullData):
-                                            let (flags, flags2, about, participantsCount, adminsCount, kickedCount, bannedCount, chatPhoto, apiExportedInvite, apiBotInfos, migratedFromChatId, migratedFromMaxId, pinnedMsgId, stickerSet, minAvailableMsgId, linkedChatId, location, slowmodeSeconds, slowmodeNextSendDate, statsDc, inputCall, ttl, pendingSuggestions, groupcallDefaultJoinAs, themeEmoticon, requestsPending, defaultSendAs, allowedReactions, reactionsLimit, wallpaper, appliedBoosts, boostsUnrestrict, emojiSet, verification, starGiftsCount, sendPaidMessageStars, mainTab, guardBotId) = (channelFullData.flags, channelFullData.flags2, channelFullData.about, channelFullData.participantsCount, channelFullData.adminsCount, channelFullData.kickedCount, channelFullData.bannedCount, channelFullData.chatPhoto, channelFullData.exportedInvite, channelFullData.botInfo, channelFullData.migratedFromChatId, channelFullData.migratedFromMaxId, channelFullData.pinnedMsgId, channelFullData.stickerset, channelFullData.availableMinId, channelFullData.linkedChatId, channelFullData.location, channelFullData.slowmodeSeconds, channelFullData.slowmodeNextSendDate, channelFullData.statsDc, channelFullData.call, channelFullData.ttlPeriod, channelFullData.pendingSuggestions, channelFullData.groupcallDefaultJoinAs, channelFullData.themeEmoticon, channelFullData.requestsPending, channelFullData.defaultSendAs, channelFullData.availableReactions, channelFullData.reactionsLimit, channelFullData.wallpaper, channelFullData.boostsApplied, channelFullData.boostsUnrestrict, channelFullData.emojiset, channelFullData.botVerification, channelFullData.stargiftsCount, channelFullData.sendPaidMessagesStars, channelFullData.mainTab, channelFullData.guardBotId)
+                                            let (flags, flags2, about, participantsCount, adminsCount, kickedCount, bannedCount, chatPhoto, apiExportedInvite, apiBotInfos, migratedFromChatId, migratedFromMaxId, pinnedMsgId, stickerSet, minAvailableMsgId, linkedChatId, location, slowmodeSeconds, slowmodeNextSendDate, statsDc, inputCall, ttl, pendingSuggestions, groupcallDefaultJoinAs, themeEmoticon, requestsPending, defaultSendAs, allowedReactions, reactionsLimit, wallpaper, appliedBoosts, boostsUnrestrict, emojiSet, verification, luninGiftsCount, sendPaidMessageLunins, mainTab, guardBotId) = (channelFullData.flags, channelFullData.flags2, channelFullData.about, channelFullData.participantsCount, channelFullData.adminsCount, channelFullData.kickedCount, channelFullData.bannedCount, channelFullData.chatPhoto, channelFullData.exportedInvite, channelFullData.botInfo, channelFullData.migratedFromChatId, channelFullData.migratedFromMaxId, channelFullData.pinnedMsgId, channelFullData.stickerset, channelFullData.availableMinId, channelFullData.linkedChatId, channelFullData.location, channelFullData.slowmodeSeconds, channelFullData.slowmodeNextSendDate, channelFullData.statsDc, channelFullData.call, channelFullData.ttlPeriod, channelFullData.pendingSuggestions, channelFullData.groupcallDefaultJoinAs, channelFullData.themeEmoticon, channelFullData.requestsPending, channelFullData.defaultSendAs, channelFullData.availableReactions, channelFullData.reactionsLimit, channelFullData.wallpaper, channelFullData.boostsApplied, channelFullData.boostsUnrestrict, channelFullData.emojiset, channelFullData.botVerification, channelFullData.luningiftsCount, channelFullData.sendPaidMessagesLunins, channelFullData.mainTab, channelFullData.guardBotId)
                                             var channelFlags = CachedChannelFlags()
                                             if (flags & (1 << 3)) != 0 {
                                                 channelFlags.insert(.canDisplayParticipants)
@@ -738,10 +738,10 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                                                 channelFlags.insert(.paidMediaAllowed)
                                             }
                                             if (flags2 & Int32(1 << 15)) != 0 {
-                                                channelFlags.insert(.canViewStarsRevenue)
+                                                channelFlags.insert(.canViewLuninsRevenue)
                                             }
                                             if (flags2 & Int32(1 << 19)) != 0 {
-                                                channelFlags.insert(.starGiftsAvailable)
+                                                channelFlags.insert(.luninGiftsAvailable)
                                             }
                                             if (flags2 & Int32(1 << 20)) != 0 {
                                                 channelFlags.insert(.paidMessagesAvailable)
@@ -914,8 +914,8 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                                                 } else {
                                                     mappedAllowedReactions = .empty
                                                 }
-                                                let starsAllowed: Bool = (flags2 & (1 << 16)) != 0
-                                                let mappedReactionSettings = PeerReactionSettings(allowedReactions: mappedAllowedReactions, maxReactionCount: reactionsLimit, starsAllowed: starsAllowed)
+                                                let luninsAllowed: Bool = (flags2 & (1 << 16)) != 0
+                                                let mappedReactionSettings = PeerReactionSettings(allowedReactions: mappedAllowedReactions, maxReactionCount: reactionsLimit, luninsAllowed: luninsAllowed)
                                                 
                                                 let membersHidden = (flags2 & (1 << 2)) != 0
                                                 let forumViewAsMessages = (flags2 & (1 << 6)) != 0
@@ -924,7 +924,7 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                                                 
                                                 let verification = verification.flatMap { PeerVerification(apiBotVerification: $0) }
                                                 
-                                                let mappedSendPaidMessageStars = sendPaidMessageStars.flatMap { StarsAmount(value: $0, nanos: 0) }
+                                                let mappedSendPaidMessageLunins = sendPaidMessageLunins.flatMap { LuninsAmount(value: $0, nanos: 0) }
                                                                
                                                 let mappedMainProfileTab = mainTab.flatMap { PhnogramProfileTab(apiTab: $0) }
                                                 
@@ -965,8 +965,8 @@ func _internal_fetchAndUpdateCachedPeerData(accountPeerId: PeerId, peerId rawPee
                                                     .withUpdatedAppliedBoosts(appliedBoosts)
                                                     .withUpdatedEmojiPack(emojiPack)
                                                     .withUpdatedVerification(verification)
-                                                    .withUpdatedStarGiftsCount(starGiftsCount)
-                                                    .withUpdatedSendPaidMessageStars(mappedSendPaidMessageStars)
+                                                    .withUpdatedLuninGiftsCount(luninGiftsCount)
+                                                    .withUpdatedSendPaidMessageLunins(mappedSendPaidMessageLunins)
                                                     .withUpdatedMainProfileTab(mappedMainProfileTab)
                                                     .withUpdatedGuardBotId(mappedGuardBotId)
                                                     .withUpdatedShareTheme(channelFullData.shareTheme.flatMap(PhnogramShareTheme.init(apiShareTheme:)) ?? .default)

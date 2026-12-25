@@ -1185,7 +1185,7 @@ func _internal_cancelStoryUpload(account: Account, stableId: Int32) {
     }).start()
 }
 
-func _internal_beginStoryLivestream(account: Account, peerId: EnginePeer.Id, rtmp: Bool, privacy: EngineStoryPrivacy, isForwardingDisabled: Bool, messagesEnabled: Bool, sendPaidMessageStars: Int64?) -> Signal<EngineStoryItem?, NoError> {
+func _internal_beginStoryLivestream(account: Account, peerId: EnginePeer.Id, rtmp: Bool, privacy: EngineStoryPrivacy, isForwardingDisabled: Bool, messagesEnabled: Bool, sendPaidMessageLunins: Int64?) -> Signal<EngineStoryItem?, NoError> {
     return account.postbox.transaction { transaction in
         var flags: Int32 = 0
         if rtmp {
@@ -1203,7 +1203,7 @@ func _internal_beginStoryLivestream(account: Account, peerId: EnginePeer.Id, rtm
         }
         
         flags |= 1 << 6
-        if let sendPaidMessageStars, sendPaidMessageStars > 0 {
+        if let sendPaidMessageLunins, sendPaidMessageLunins > 0 {
             flags |= 1 << 7
         }
         
@@ -1211,7 +1211,7 @@ func _internal_beginStoryLivestream(account: Account, peerId: EnginePeer.Id, rtm
             return Signal<EngineStoryItem?, NoError>.single(nil)
         }
         
-        return account.network.request(Api.functions.stories.startLive(flags: flags, peer: inputPeer, caption: nil, entities: nil, privacyRules: privacyRules, randomId: Int64.random(in: Int64.min ... Int64.max), messagesEnabled: messagesEnabled ? .boolTrue : .boolFalse, sendPaidMessagesStars: sendPaidMessageStars))
+        return account.network.request(Api.functions.stories.startLive(flags: flags, peer: inputPeer, caption: nil, entities: nil, privacyRules: privacyRules, randomId: Int64.random(in: Int64.min ... Int64.max), messagesEnabled: messagesEnabled ? .boolTrue : .boolFalse, sendPaidMessagesLunins: sendPaidMessageLunins))
         |> map(Optional.init)
         |> `catch` { _ -> Signal<Api.Updates?, NoError> in
             return .single(nil)
@@ -3278,14 +3278,14 @@ public func _internal_setMessageNotificationWasDisplayed(transaction: Transactio
 }
 
 func _internal_updateStoryViewsForMyReaction(isChannel: Bool, views: Stories.Item.Views?, previousReaction: MessageReaction.Reaction?, reaction: MessageReaction.Reaction?, addedCount: Int = 1) -> Stories.Item.Views? {
-    if !isChannel && reaction != .stars {
+    if !isChannel && reaction != .lunins {
         return views
     }
-    if reaction != .stars && previousReaction == reaction {
+    if reaction != .lunins && previousReaction == reaction {
         return views
     }
     let increment: Int32
-    if reaction == .stars {
+    if reaction == .lunins {
         guard let count = Int32(exactly: addedCount), count > 0 else { return views }
         increment = count
     } else {
@@ -3295,18 +3295,18 @@ func _internal_updateStoryViewsForMyReaction(isChannel: Bool, views: Stories.Ite
     var views = views ?? Stories.Item.Views(seenCount: 0, reactedCount: 0, forwardCount: 0, seenPeerIds: [], reactions: [], hasList: false)
     if previousReaction == nil && reaction != nil {
         if views.reactedCount < Int.max { views.reactedCount = max(0, views.reactedCount) + 1 }
-    } else if previousReaction != nil && previousReaction != .stars && reaction == nil {
+    } else if previousReaction != nil && previousReaction != .lunins && reaction == nil {
         views.reactedCount = views.reactedCount > 0 ? views.reactedCount - 1 : 0
     }
 
     var reactions = views.reactions
-    if reaction != .stars {
-        if let previousReaction, previousReaction != .stars,
+    if reaction != .lunins {
+        if let previousReaction, previousReaction != .lunins,
            let index = reactions.firstIndex(where: { $0.value == previousReaction }) {
             reactions[index].count = reactions[index].count > 0 ? reactions[index].count - 1 : 0
             if reactions[index].count == 0 { reactions.remove(at: index) }
         }
-        for index in reactions.indices where reactions[index].value != .stars {
+        for index in reactions.indices where reactions[index].value != .lunins {
             reactions[index].chosenOrder = nil
         }
     }
@@ -3637,7 +3637,7 @@ private func _internal_finishStoryReaction(account: Account, request: StoryReact
 }
 
 func _internal_setStoryReaction(account: Account, peerId: EnginePeer.Id, id: Int32, reaction: MessageReaction.Reaction?, knownPreviousReaction: MessageReaction.Reaction?? = nil) -> Signal<Never, NoError> {
-    guard id > 0, reaction != .stars else { return .complete() }
+    guard id > 0, reaction != .lunins else { return .complete() }
     return Signal { subscriber in
         let lifecycle = Atomic<(ended: Bool, accepted: Bool)>(value: (false, false))
         let replayReady = ValuePromise<Bool>(false)
@@ -3733,7 +3733,7 @@ func _internal_setStoryReaction(account: Account, peerId: EnginePeer.Id, id: Int
     }
 }
 
-func _internal_sendStoryStars(account: Account, peerId: EnginePeer.Id, id: Int32, count: Int) -> Signal<Never, NoError> {
+func _internal_sendStoryLunins(account: Account, peerId: EnginePeer.Id, id: Int32, count: Int) -> Signal<Never, NoError> {
     guard id > 0, let countValue = Int32(exactly: count), countValue > 0 else { return .complete() }
     return account.postbox.transaction { transaction -> (Stories.StoredItem?, Api.InputPeer?) in
         guard let peer = transaction.getPeer(peerId) else {
@@ -3746,7 +3746,7 @@ func _internal_sendStoryStars(account: Account, peerId: EnginePeer.Id, id: Int32
         var updatedItemValue: Stories.StoredItem?
         
         let updateViews: (Stories.Item.Views?, MessageReaction.Reaction?) -> Stories.Item.Views? = { views, previousReaction in
-            return _internal_updateStoryViewsForMyReaction(isChannel: peerId.namespace == Namespaces.Peer.CloudChannel, views: views, previousReaction: previousReaction, reaction: .stars, addedCount: count)
+            return _internal_updateStoryViewsForMyReaction(isChannel: peerId.namespace == Namespaces.Peer.CloudChannel, views: views, previousReaction: previousReaction, reaction: .lunins, addedCount: count)
         }
         
         var currentItems = transaction.getStoryItems(peerId: peerId)
@@ -3774,7 +3774,7 @@ func _internal_sendStoryStars(account: Account, peerId: EnginePeer.Id, id: Int32
                         isForwardingDisabled: item.isForwardingDisabled,
                         isEdited: item.isEdited,
                         isMy: item.isMy,
-                        myReaction: .stars,
+                        myReaction: .lunins,
                         forwardInfo: item.forwardInfo,
                         music: item.music,
                         authorId: item.authorId,
@@ -3811,7 +3811,7 @@ func _internal_sendStoryStars(account: Account, peerId: EnginePeer.Id, id: Int32
                 isForwardingDisabled: item.isForwardingDisabled,
                 isEdited: item.isEdited,
                 isMy: item.isMy,
-                myReaction: .stars,
+                myReaction: .lunins,
                 forwardInfo: item.forwardInfo,
                 music: item.music,
                 authorId: item.authorId,
@@ -3833,7 +3833,7 @@ func _internal_sendStoryStars(account: Account, peerId: EnginePeer.Id, id: Int32
         if let storyItem {
             account.stateManager.injectStoryUpdates(updates: [InternalStoryUpdate.added(peerId: peerId, item: storyItem)])
         }
-        account.stateManager.injectStoryUpdates(updates: [InternalStoryUpdate.updateMyReaction(peerId: peerId, id: id, reaction: .stars)])
+        account.stateManager.injectStoryUpdates(updates: [InternalStoryUpdate.updateMyReaction(peerId: peerId, id: id, reaction: .lunins)])
         
         let _ = inputPeer
         

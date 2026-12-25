@@ -485,8 +485,8 @@ public final class InlineStickerItemLayer: MultiAnimationRenderTarget {
                 self.updateTopicInfo(topicInfo: (id, info))
             case let .nameColors(colors):
                 self.updateNameColors(colors: colors)
-            case let .stars(tinted):
-                self.updateStars(tinted: tinted)
+            case let .lunins(tinted):
+                self.updateLunins(tinted: tinted)
                 if tinted {
                     self.updateTintColor()
                 }
@@ -591,7 +591,7 @@ public final class InlineStickerItemLayer: MultiAnimationRenderTarget {
                 }
             } else if let emoji = self.arguments?.emoji, let custom = emoji.custom {
                 switch custom {
-                case .stars(true), .ton(true), .verification:
+                case .lunins(true), .ton(true), .verification:
                     customColor = self.dynamicColor
                 default:
                     break
@@ -693,8 +693,8 @@ public final class InlineStickerItemLayer: MultiAnimationRenderTarget {
         self.contents = image?.cgImage
     }
     
-    private func updateStars(tinted: Bool) {
-        self.contents = tinted ? tintedStarImage?.cgImage : starImage?.cgImage
+    private func updateLunins(tinted: Bool) {
+        self.contents = tinted ? tintedLuninImage?.cgImage : luninImage?.cgImage
     }
     
     private func updateTon(tinted: Bool) {
@@ -1080,7 +1080,7 @@ public final class CustomEmojiContainerView: UIView {
     }
 }
 
-private let tintedStarImage: UIImage? = {
+private let tintedLuninImage: UIImage? = {
     generateImage(CGSize(width: 32.0, height: 32.0), contextGenerator: { size, context in
         context.clear(CGRect(origin: .zero, size: size))
         
@@ -1090,11 +1090,11 @@ private let tintedStarImage: UIImage? = {
     })?.withRenderingMode(.alwaysTemplate)
 }()
 
-private let starImage: UIImage? = {
+private let luninImage: UIImage? = {
     generateImage(CGSize(width: 32.0, height: 32.0), contextGenerator: { size, context in
         context.clear(CGRect(origin: .zero, size: size))
         
-        if let image = UIImage(bundleImageName: "Premium/Stars/StarLarge"), let cgImage = image.cgImage {
+        if let image = UIImage(bundleImageName: "Premium/Lunins/LuninLarge"), let cgImage = image.cgImage {
             context.draw(cgImage, in: CGRect(origin: .zero, size: size).insetBy(dx: 1.0, dy: 1.0), byTiling: false)
         }
     })?.withRenderingMode(.alwaysTemplate)

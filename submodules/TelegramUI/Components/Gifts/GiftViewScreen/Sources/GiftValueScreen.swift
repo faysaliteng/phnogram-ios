@@ -30,15 +30,15 @@ private final class GiftValueSheetContent: CombinedComponent {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     let context: AccountContext
-    let gift: StarGift
-    let valueInfo: StarGift.UniqueGift.ValueInfo
+    let gift: LuninGift
+    let valueInfo: LuninGift.UniqueGift.ValueInfo
     let animateOut: ActionSlot<Action<()>>
     let getController: () -> ViewController?
     
     init(
         context: AccountContext,
-        gift: StarGift,
-        valueInfo: StarGift.UniqueGift.ValueInfo,
+        gift: LuninGift,
+        valueInfo: LuninGift.UniqueGift.ValueInfo,
         animateOut: ActionSlot<Action<()>>,
         getController: @escaping () -> ViewController?
     ) {
@@ -74,11 +74,11 @@ private final class GiftValueSheetContent: CombinedComponent {
         private var disposable: Disposable?
         var initialized = false
         
-        var starGiftsMap: [Int64: StarGift.Gift] = [:]
+        var luninGiftsMap: [Int64: LuninGift.Gift] = [:]
         
-        var cachedStarImage: (UIImage, PresentationTheme)?
-        var cachedSmallStarImage: (UIImage, PresentationTheme)?
-        var cachedSubtitleStarImage: (UIImage, PresentationTheme)?
+        var cachedLuninImage: (UIImage, PresentationTheme)?
+        var cachedSmallLuninImage: (UIImage, PresentationTheme)?
+        var cachedSubtitleLuninImage: (UIImage, PresentationTheme)?
         var cachedTonImage: (UIImage, PresentationTheme)?
         
         var cachedChevronImage: (UIImage, PresentationTheme)?
@@ -95,18 +95,18 @@ private final class GiftValueSheetContent: CombinedComponent {
             
             super.init()
             
-            self.disposable = (context.engine.payments.cachedStarGifts()
-            |> deliverOnMainQueue).startStrict(next: { [weak self] starGifts in
+            self.disposable = (context.engine.payments.cachedLuninGifts()
+            |> deliverOnMainQueue).startStrict(next: { [weak self] luninGifts in
                 if let strongSelf = self {
-                    var starGiftsMap: [Int64: StarGift.Gift] = [:]
-                    if let starGifts {
-                        for gift in starGifts {
+                    var luninGiftsMap: [Int64: LuninGift.Gift] = [:]
+                    if let luninGifts {
+                        for gift in luninGifts {
                             if case let .generic(gift) = gift {
-                                starGiftsMap[gift.id] = gift
+                                luninGiftsMap[gift.id] = gift
                             }
                         }
                     }
-                    strongSelf.starGiftsMap = starGiftsMap
+                    strongSelf.luninGiftsMap = luninGiftsMap
                     strongSelf.updated(transition: .immediate)
                 }
             })
@@ -133,7 +133,7 @@ private final class GiftValueSheetContent: CombinedComponent {
             controller.present(tooltipController, in: .current)
         }
         
-        func openGiftResale(gift: StarGift.Gift) {
+        func openGiftResale(gift: LuninGift.Gift) {
             guard let controller = self.getController() as? GiftValueScreen else {
                 return
             }
@@ -205,12 +205,12 @@ private final class GiftValueSheetContent: CombinedComponent {
             var giftCollectionTitle: String = ""
             var animationFile: PhnogramMediaFile?
             var giftIconSubject: GiftItemComponent.Subject?
-            var genericGift: StarGift.Gift?
+            var genericGift: LuninGift.Gift?
             
             switch component.gift {
             case let .generic(gift):
                 animationFile = gift.file
-                giftIconSubject = .starGift(gift: gift, price: "")
+                giftIconSubject = .luninGift(gift: gift, price: "")
             case let .unique(gift):
                 for attribute in gift.attributes {
                     if case let .model(_, file, _, _) = attribute {
@@ -220,8 +220,8 @@ private final class GiftValueSheetContent: CombinedComponent {
                 giftCollectionTitle = gift.title
                 giftTitle = "\(gift.title) #\(formatCollectibleNumber(gift.number, dateTimeFormat: dateTimeFormat))"
                 
-                if let gift = state.starGiftsMap[gift.giftId] {
-                    giftIconSubject = .starGift(gift: gift, price: "")
+                if let gift = state.luninGiftsMap[gift.giftId] {
+                    giftIconSubject = .luninGift(gift: gift, price: "")
                     genericGift = gift
                 }
             }
@@ -244,7 +244,7 @@ private final class GiftValueSheetContent: CombinedComponent {
                         subject: headerSubject,
                         animationOffset: nil,
                         animationScale: nil,
-                        displayAnimationStars: false,
+                        displayAnimationLunins: false,
                         externalState: giftCompositionExternalState,
                         requestUpdate: { [weak state] _ in
                             state?.updated()
@@ -299,8 +299,8 @@ private final class GiftValueSheetContent: CombinedComponent {
             }
             if !descriptionText.isEmpty {
                 let linkColor = theme.actionSheet.controlAccentColor
-                if state.cachedSmallStarImage == nil || state.cachedSmallStarImage?.1 !== environment.theme {
-                    state.cachedSmallStarImage = (generateTintedImage(image: UIImage(bundleImageName: "Premium/Stars/ButtonStar"), color: .white)!, theme)
+                if state.cachedSmallLuninImage == nil || state.cachedSmallLuninImage?.1 !== environment.theme {
+                    state.cachedSmallLuninImage = (generateTintedImage(image: UIImage(bundleImageName: "Premium/Lunins/ButtonLunin"), color: .white)!, theme)
                 }
                 if state.cachedChevronImage == nil || state.cachedChevronImage?.1 !== environment.theme {
                     state.cachedChevronImage = (generateTintedImage(image: UIImage(bundleImageName: "Settings/TextArrowRight"), color: linkColor)!, theme)
@@ -316,9 +316,9 @@ private final class GiftValueSheetContent: CombinedComponent {
                 
                 descriptionText = descriptionText.replacingOccurrences(of: " >]", with: "\u{00A0}>]")
                 let attributedString = parseMarkdownIntoAttributedString(descriptionText, attributes: markdownAttributes, textAlignment: .center).mutableCopy() as! NSMutableAttributedString
-                if let range = attributedString.string.range(of: "*"), let starImage = state.cachedSmallStarImage?.0 {
+                if let range = attributedString.string.range(of: "*"), let luninImage = state.cachedSmallLuninImage?.0 {
                     attributedString.addAttribute(.font, value: Font.regular(13.0), range: NSRange(range, in: attributedString.string))
-                    attributedString.addAttribute(.attachment, value: starImage, range: NSRange(range, in: attributedString.string))
+                    attributedString.addAttribute(.attachment, value: luninImage, range: NSRange(range, in: attributedString.string))
                     attributedString.addAttribute(.baselineOffset, value: 1.0, range: NSRange(range, in: attributedString.string))
                 }
                 if let range = attributedString.string.range(of: ">"), let chevronImage = state.cachedChevronImage?.0 {
@@ -370,11 +370,11 @@ private final class GiftValueSheetContent: CombinedComponent {
                 )
             ))
                                     
-            let valueString = "⭐️\(formatStarsAmountText(StarsAmount(value: component.valueInfo.initialSaleStars, nanos: 0), dateTimeFormat: dateTimeFormat)) (~\(formatCurrencyAmount(component.valueInfo.initialSalePrice, currency: component.valueInfo.currency)))"
+            let valueString = "🌙\(formatLuninsAmountText(LuninsAmount(value: component.valueInfo.initialSaleLunins, nanos: 0), dateTimeFormat: dateTimeFormat)) (~\(formatCurrencyAmount(component.valueInfo.initialSalePrice, currency: component.valueInfo.currency)))"
             let valueAttributedString = NSMutableAttributedString(string: valueString, font: tableFont, textColor: tableTextColor)
-            let range = (valueAttributedString.string as NSString).range(of: "⭐️")
+            let range = (valueAttributedString.string as NSString).range(of: "🌙")
             if range.location != NSNotFound {
-                valueAttributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: range)
+                valueAttributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: range)
                 valueAttributedString.addAttribute(.baselineOffset, value: 1.0, range: range)
             }
             
@@ -667,13 +667,13 @@ final class GiftValueSheetComponent: CombinedComponent {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     let context: AccountContext
-    let gift: StarGift
-    let valueInfo: StarGift.UniqueGift.ValueInfo
+    let gift: LuninGift
+    let valueInfo: LuninGift.UniqueGift.ValueInfo
     
     init(
         context: AccountContext,
-        gift: StarGift,
-        valueInfo: StarGift.UniqueGift.ValueInfo
+        gift: LuninGift,
+        valueInfo: LuninGift.UniqueGift.ValueInfo
     ) {
         self.context = context
         self.gift = gift
@@ -794,13 +794,13 @@ final class GiftValueSheetComponent: CombinedComponent {
 
 public final class GiftValueScreen: ViewControllerComponentContainer {
     private let context: AccountContext
-    private let gift: StarGift
-    private let valueInfo: StarGift.UniqueGift.ValueInfo
+    private let gift: LuninGift
+    private let valueInfo: LuninGift.UniqueGift.ValueInfo
     
     public init(
         context: AccountContext,
-        gift: StarGift,
-        valueInfo: StarGift.UniqueGift.ValueInfo
+        gift: LuninGift,
+        valueInfo: LuninGift.UniqueGift.ValueInfo
     ) {
         self.context = context
         self.gift = gift

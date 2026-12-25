@@ -1481,7 +1481,7 @@ final class AttachmentPanel: ASDisplayNode, ASScrollViewDelegate, ASGestureRecog
                             canMakePaidContent: canMakePaidContent,
                             currentPrice: currentPrice,
                             hasTimers: hasTimers,
-                            sendPaidMessageStars: strongSelf.presentationInterfaceState.sendPaidMessageStars,
+                            sendPaidMessageLunins: strongSelf.presentationInterfaceState.sendPaidMessageLunins,
                             isMonoforum: strongSelf.presentationInterfaceState.renderedPeer?.peer?.isMonoForum ?? false
                         )),
                         hasEntityKeyboard: hasEntityKeyboard,
@@ -1552,7 +1552,7 @@ final class AttachmentPanel: ASDisplayNode, ASScrollViewDelegate, ASGestureRecog
         }, openPremiumGift: {
         }, openSuggestPost: { _, _ in
         }, openPremiumRequiredForMessaging: {
-        }, openStarsPurchase: { _ in
+        }, openLuninsPurchase: { _ in
         }, openMessagePayment: {
         }, openBoostToUnrestrict: {
         }, updateRecordingTrimRange: { _, _, _, _ in
@@ -1661,25 +1661,25 @@ final class AttachmentPanel: ASDisplayNode, ASScrollViewDelegate, ASGestureRecog
 
         if let peerId = chatLocation?.peerId {
             self.peerDisposable = ((self.context.account.viewTracker.peerView(peerId)
-            |> map { view -> StarsAmount? in
+            |> map { view -> LuninsAmount? in
                 if let data = view.cachedData as? CachedUserData {
-                    return data.sendPaidMessageStars
+                    return data.sendPaidMessageLunins
                 } else if let channel = peerViewMainPeer(view) as? PhnogramChannel {
                     if channel.isMonoForum {
                         if let linkedMonoforumId = channel.linkedMonoforumId, let mainChannel = view.peers[linkedMonoforumId] as? PhnogramChannel, mainChannel.hasPermission(.manageDirect) {
                             return nil
-                        } else if let cachedData = view.cachedData as? CachedChannelData, let value = cachedData.sendPaidMessageStars, value == .zero {
+                        } else if let cachedData = view.cachedData as? CachedChannelData, let value = cachedData.sendPaidMessageLunins, value == .zero {
                             return nil
                         } else {
-                            return channel.sendPaidMessageStars
+                            return channel.sendPaidMessageLunins
                         }
                     } else {
                         if channel.flags.contains(.isCreator) || channel.adminRights != nil {
                             return nil
-                        } else if let cachedData = view.cachedData as? CachedChannelData, let value = cachedData.sendPaidMessageStars {
+                        } else if let cachedData = view.cachedData as? CachedChannelData, let value = cachedData.sendPaidMessageLunins {
                             return value == .zero ? nil : value
                         } else {
-                            return channel.sendPaidMessageStars
+                            return channel.sendPaidMessageLunins
                         }
                     }
                 } else {
@@ -1691,7 +1691,7 @@ final class AttachmentPanel: ASDisplayNode, ASScrollViewDelegate, ASGestureRecog
                 guard let self else {
                     return
                 }
-                self.updateChatPresentationInterfaceState({ $0.updatedSendPaidMessageStars(amount) })
+                self.updateChatPresentationInterfaceState({ $0.updatedSendPaidMessageLunins(amount) })
             }))
         }
     }

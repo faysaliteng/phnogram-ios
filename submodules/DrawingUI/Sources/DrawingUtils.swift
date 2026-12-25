@@ -165,7 +165,7 @@ extension CGPoint {
 
 
 extension CGPath {
-    static func star(in rect: CGRect, extrusion: CGFloat, points: Int = 5) -> CGPath {
+    static func lunin(in rect: CGRect, extrusion: CGFloat, points: Int = 5) -> CGPath {
         func pointFrom(angle: CGFloat, radius: CGFloat, offset: CGPoint) -> CGPoint {
             return CGPoint(x: radius * cos(angle) + offset.x, y: radius * sin(angle) + offset.y)
         }

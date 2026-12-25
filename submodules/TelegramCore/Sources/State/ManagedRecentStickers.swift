@@ -329,8 +329,8 @@ func managedFeaturedChannelStatusEmoji(postbox: Postbox, network: Network) -> Si
     return (poll |> then(.complete() |> suspendAwareDelay(3.0 * 60.0 * 60.0, queue: Queue.concurrentDefaultQueue()))) |> restart
 }
 
-func managedUniqueStarGifts(accountPeerId: PeerId, postbox: Postbox, network: Network) -> Signal<Void, NoError> {
-    let poll = managedRecentMedia(postbox: postbox, network: network, collectionId: Namespaces.OrderedItemList.CloudUniqueStarGifts, extractItemId: { RecentStarGiftItemId($0).id }, reverseHashOrder: false, forceFetch: false, fetch: { hash in
+func managedUniqueLuninGifts(accountPeerId: PeerId, postbox: Postbox, network: Network) -> Signal<Void, NoError> {
+    let poll = managedRecentMedia(postbox: postbox, network: network, collectionId: Namespaces.OrderedItemList.CloudUniqueLuninGifts, extractItemId: { RecentLuninGiftItemId($0).id }, reverseHashOrder: false, forceFetch: false, fetch: { hash in
         return network.request(Api.functions.account.getCollectibleEmojiStatuses(hash: hash))
         |> retryRequestIfNotFrozen
         |> mapToSignal { result -> Signal<[OrderedItemListEntry]?, NoError> in
@@ -349,10 +349,10 @@ func managedUniqueStarGifts(accountPeerId: PeerId, postbox: Postbox, network: Ne
                     var items: [OrderedItemListEntry] = []
                     for status in parsedStatuses {
                         switch status.content {
-                        case let .starGift(id, fileId, title, slug, patternFileId, innerColor, outerColor, patternColor, textColor):
+                        case let .luninGift(id, fileId, title, slug, patternFileId, innerColor, outerColor, patternColor, textColor):
                             let slugComponents = slug.components(separatedBy: "-")
                             if let file = files[fileId], let patternFile = files[patternFileId], let numberString = slugComponents.last, let number = Int32(numberString) {
-                                let gift = StarGift.UniqueGift(
+                                let gift = LuninGift.UniqueGift(
                                     id: id,
                                     giftId: 0,
                                     title: title,
@@ -364,7 +364,7 @@ func managedUniqueStarGifts(accountPeerId: PeerId, postbox: Postbox, network: Ne
                                         .pattern(name: "", file: patternFile, rarity: .rare),
                                         .backdrop(name: "", id: 0, innerColor: innerColor, outerColor: outerColor, patternColor: patternColor, textColor: textColor, rarity: .rare)
                                     ],
-                                    availability: StarGift.UniqueGift.Availability(issued: 0, total: 0),
+                                    availability: LuninGift.UniqueGift.Availability(issued: 0, total: 0),
                                     giftAddress: nil,
                                     resellAmounts: nil,
                                     resellForTonOnly: false,
@@ -376,11 +376,11 @@ func managedUniqueStarGifts(accountPeerId: PeerId, postbox: Postbox, network: Ne
                                     themePeerId: nil,
                                     peerColor: nil,
                                     hostPeerId: nil,
-                                    minOfferStars: nil,
+                                    minOfferLunins: nil,
                                     craftChancePermille: nil
                                 )
-                                if let entry = CodableEntry(RecentStarGiftItem(gift)) {
-                                    items.append(OrderedItemListEntry(id: RecentStarGiftItemId(id).rawValue, contents: entry))
+                                if let entry = CodableEntry(RecentLuninGiftItem(gift)) {
+                                    items.append(OrderedItemListEntry(id: RecentLuninGiftItemId(id).rawValue, contents: entry))
                                 }
                             }
                         default:
@@ -531,7 +531,7 @@ func managedRecentReactions(postbox: Postbox, network: Network) -> Signal<Void, 
             return 0
         case let .custom(fileId):
             return fileId.id
-        case .stars:
+        case .lunins:
             return 0
         }
     }, reverseHashOrder: false, forceFetch: false, fetch: { hash in
@@ -554,7 +554,7 @@ func managedRecentReactions(postbox: Postbox, network: Network) -> Signal<Void, 
                         return nil
                     case let .custom(fileId):
                         return fileId
-                    case .stars:
+                    case .lunins:
                         return nil
                     }
                 })
@@ -570,8 +570,8 @@ func managedRecentReactions(postbox: Postbox, network: Network) -> Signal<Void, 
                                 continue
                             }
                             item = RecentReactionItem(.custom(PhnogramMediaFile.Accessor(file)))
-                        case .stars:
-                            item = RecentReactionItem(.stars)
+                        case .lunins:
+                            item = RecentReactionItem(.lunins)
                         }
                         if let entry = CodableEntry(item) {
                             items.append(OrderedItemListEntry(id: item.id.rawValue, contents: entry))
@@ -592,7 +592,7 @@ func managedTopReactions(postbox: Postbox, network: Network) -> Signal<Void, NoE
             return 0
         case let .custom(fileId):
             return fileId.id
-        case .stars:
+        case .lunins:
             return 0
         }
     }, reverseHashOrder: false, forceFetch: false, fetch: { hash in
@@ -615,7 +615,7 @@ func managedTopReactions(postbox: Postbox, network: Network) -> Signal<Void, NoE
                         return nil
                     case let .custom(fileId):
                         return fileId
-                    case .stars:
+                    case .lunins:
                         return nil
                     }
                 })
@@ -631,8 +631,8 @@ func managedTopReactions(postbox: Postbox, network: Network) -> Signal<Void, NoE
                                 continue
                             }
                             item = RecentReactionItem(.custom(PhnogramMediaFile.Accessor(file)))
-                        case .stars:
-                            item = RecentReactionItem(.stars)
+                        case .lunins:
+                            item = RecentReactionItem(.lunins)
                         }
                         if let entry = CodableEntry(item) {
                             items.append(OrderedItemListEntry(id: item.id.rawValue, contents: entry))
@@ -653,7 +653,7 @@ func managedDefaultTagReactions(postbox: Postbox, network: Network) -> Signal<Vo
             return 0
         case let .custom(fileId):
             return fileId.id
-        case .stars:
+        case .lunins:
             return 0
         }
     }, reverseHashOrder: false, forceFetch: false, fetch: { hash in
@@ -676,7 +676,7 @@ func managedDefaultTagReactions(postbox: Postbox, network: Network) -> Signal<Vo
                         return nil
                     case let .custom(fileId):
                         return fileId
-                    case .stars:
+                    case .lunins:
                         return nil
                     }
                 })
@@ -692,8 +692,8 @@ func managedDefaultTagReactions(postbox: Postbox, network: Network) -> Signal<Vo
                                 continue
                             }
                             item = RecentReactionItem(.custom(PhnogramMediaFile.Accessor(file)))
-                        case .stars:
-                            item = RecentReactionItem(.stars)
+                        case .lunins:
+                            item = RecentReactionItem(.lunins)
                         }
                         if let entry = CodableEntry(item) {
                             items.append(OrderedItemListEntry(id: item.id.rawValue, contents: entry))

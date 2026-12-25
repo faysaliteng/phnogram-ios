@@ -378,7 +378,7 @@ public extension Peer {
     
     var effectiveProfileColor: PeerNameColor? {
         switch self.emojiStatus?.content {
-        case let .starGift(_, _, _, _, _, _, outerColor, _, _):
+        case let .luninGift(_, _, _, _, _, _, outerColor, _, _):
             return PeerNameColor.other(outerColor)
         default:
             break
@@ -426,7 +426,7 @@ public extension Peer {
     var profileBackgroundEmojiId: Int64? {
         if let emojiStatus {
             switch emojiStatus.content {
-            case let .starGift(_, _, _, _, patternFileId, _, _, _, _):
+            case let .luninGift(_, _, _, _, patternFileId, _, _, _, _):
                 return patternFileId
             default:
                 break

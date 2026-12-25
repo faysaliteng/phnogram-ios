@@ -281,7 +281,7 @@ final class StateSyncFixture {
             approximateBoostLevel: nil,
             subscriptionUntilDate: nil,
             verificationIconFileId: nil,
-            sendPaidMessageStars: nil,
+            sendPaidMessageLunins: nil,
             linkedMonoforumId: nil
         )
     }

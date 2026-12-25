@@ -7,7 +7,7 @@ import UIKitRuntimeUtils
 import LottieComponent
 
 enum QrStudioToastIcon: Equatable {
-    case star
+    case lunin
     case success
     case save
     case copy
@@ -17,7 +17,7 @@ enum QrStudioToastIcon: Equatable {
 
     fileprivate var animationName: String? {
         switch self {
-        case .star:
+        case .lunin:
             return "QrStudioToastStar"
         case .success:
             return "QrStudioToastSuccess"

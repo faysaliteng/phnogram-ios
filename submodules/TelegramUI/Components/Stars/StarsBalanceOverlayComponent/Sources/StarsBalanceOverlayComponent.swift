@@ -13,7 +13,7 @@ import TextFormat
 import Markdown
 import TelegramStringFormatting
 
-public final class StarsBalanceOverlayComponent: Component {
+public final class LuninsBalanceOverlayComponent: Component {
     private let context: AccountContext
     private let peerId: EnginePeer.Id
     private let theme: PresentationTheme
@@ -34,7 +34,7 @@ public final class StarsBalanceOverlayComponent: Component {
         self.action = action
     }
 
-    public static func ==(lhs: StarsBalanceOverlayComponent, rhs: StarsBalanceOverlayComponent) -> Bool {
+    public static func ==(lhs: LuninsBalanceOverlayComponent, rhs: LuninsBalanceOverlayComponent) -> Bool {
         if lhs.theme !== rhs.theme {
             return false
         }
@@ -49,14 +49,14 @@ public final class StarsBalanceOverlayComponent: Component {
         private var text = ComponentView<Empty>()
         private let action = ComponentView<Empty>()
                 
-        private var component: StarsBalanceOverlayComponent?
+        private var component: LuninsBalanceOverlayComponent?
         private var state: EmptyComponentState?
         
-        private var starsBalance: Int64 = 0
+        private var luninsBalance: Int64 = 0
         private var tonBalance: Int64 = 0
         private var balanceDisposable: Disposable?
         
-        private var starsRevenueStatsContext: StarsRevenueStatsContext?
+        private var luninsRevenueStatsContext: LuninsRevenueStatsContext?
         
         private var cachedChevronImage: (UIImage, PresentationTheme)?
         
@@ -85,7 +85,7 @@ public final class StarsBalanceOverlayComponent: Component {
         }
         
         private var isUpdating = false
-        func update(component: StarsBalanceOverlayComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<Empty>, transition: ComponentTransition) -> CGSize {
+        func update(component: LuninsBalanceOverlayComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<Empty>, transition: ComponentTransition) -> CGSize {
             self.isUpdating = true
             defer {
                 self.isUpdating = false
@@ -96,15 +96,15 @@ public final class StarsBalanceOverlayComponent: Component {
             
             if self.balanceDisposable == nil {
                 if component.peerId == component.context.account.peerId {
-                    if let starsContext = component.context.starsContext, let tonContext = component.context.tonContext {
+                    if let luninsContext = component.context.luninsContext, let tonContext = component.context.tonContext {
                         self.balanceDisposable = combineLatest(queue: Queue.mainQueue(),
-                            starsContext.state,
+                            luninsContext.state,
                             tonContext.state
-                        ).start(next: { [weak self] starsState, tonState in
+                        ).start(next: { [weak self] luninsState, tonState in
                             guard let self else {
                                 return
                             }
-                            self.starsBalance = starsState?.balance.value ?? 0
+                            self.luninsBalance = luninsState?.balance.value ?? 0
                             self.tonBalance = tonState?.balance.value ?? 0
                             if !self.isUpdating {
                                 self.state?.updated()
@@ -112,10 +112,10 @@ public final class StarsBalanceOverlayComponent: Component {
                         })
                     }
                 } else {
-                    let starsRevenueStatsContext = StarsRevenueStatsContext(account: component.context.account, peerId: component.peerId, ton: false)
-                    self.starsRevenueStatsContext = starsRevenueStatsContext
+                    let luninsRevenueStatsContext = LuninsRevenueStatsContext(account: component.context.account, peerId: component.peerId, ton: false)
+                    self.luninsRevenueStatsContext = luninsRevenueStatsContext
                     
-                    self.balanceDisposable = (starsRevenueStatsContext.state
+                    self.balanceDisposable = (luninsRevenueStatsContext.state
                     |> map { state -> Int64 in
                         return state.stats?.balances.currentBalance.amount.value ?? 0
                     }
@@ -124,7 +124,7 @@ public final class StarsBalanceOverlayComponent: Component {
                         guard let self else {
                             return
                         }
-                        self.starsBalance = balance
+                        self.luninsBalance = balance
                         if !self.isUpdating {
                             self.state?.updated()
                         }
@@ -133,20 +133,20 @@ public final class StarsBalanceOverlayComponent: Component {
             }
             
             let presentationData = component.context.sharedContext.currentPresentationData.with { $0 }
-            let balance = presentationStringsFormattedNumber(Int32(self.starsBalance), presentationData.dateTimeFormat.groupingSeparator)
+            let balance = presentationStringsFormattedNumber(Int32(self.luninsBalance), presentationData.dateTimeFormat.groupingSeparator)
             
             let rawString: String
             if component.peerId == component.context.account.peerId {
                 let balanceString: String
                 switch component.currency {
-                case .stars:
-                    balanceString = "**⭐️\(balance)**"
+                case .lunins:
+                    balanceString = "**🌙\(balance)**"
                 case .ton:
                     balanceString = "**💎\(formatTonAmountText(self.tonBalance, dateTimeFormat: presentationData.dateTimeFormat))**"
                 }
-                rawString = presentationData.strings.StarsBalance_YourBalance(balanceString).string
+                rawString = presentationData.strings.LuninsBalance_YourBalance(balanceString).string
             } else {
-                rawString = presentationData.strings.StarsBalance_ChannelBalance("**⭐️\(balance)**").string
+                rawString = presentationData.strings.LuninsBalance_ChannelBalance("**🌙\(balance)**").string
             }
             
             let attributedText = parseMarkdownIntoAttributedString(
@@ -160,10 +160,10 @@ public final class StarsBalanceOverlayComponent: Component {
                     }
                 )
             ).mutableCopy() as! NSMutableAttributedString
-            let starRange = (attributedText.string as NSString).range(of: "⭐️")
-            if starRange.location != NSNotFound {
-                attributedText.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: starRange)
-                attributedText.addAttribute(.baselineOffset, value: 1.0, range: starRange)
+            let luninRange = (attributedText.string as NSString).range(of: "🌙")
+            if luninRange.location != NSNotFound {
+                attributedText.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: luninRange)
+                attributedText.addAttribute(.baselineOffset, value: 1.0, range: luninRange)
             }
             let tonRange = (attributedText.string as NSString).range(of: "💎")
             if tonRange.location != NSNotFound {
@@ -202,12 +202,12 @@ public final class StarsBalanceOverlayComponent: Component {
             
             let size: CGSize
             
-            let hasAction = PhnoStorePolicy.current.starsBuy && component.currency == .stars && component.peerId == component.context.account.peerId
+            let hasAction = PhnoStorePolicy.current.luninsBuy && component.currency == .lunins && component.peerId == component.context.account.peerId
             if hasAction {
                 if self.cachedChevronImage == nil || self.cachedChevronImage?.1 !== component.theme {
                     self.cachedChevronImage = (generateTintedImage(image: UIImage(bundleImageName: "Item List/InlineTextRightArrow"), color: component.theme.rootController.navigationBar.accentTextColor)!, component.theme)
                 }
-                let actionText = NSMutableAttributedString(string: presentationData.strings.StarsBalance_GetMoreStars, font: Font.regular(13.0), textColor: component.theme.rootController.navigationBar.accentTextColor)
+                let actionText = NSMutableAttributedString(string: presentationData.strings.LuninsBalance_GetMoreLunins, font: Font.regular(13.0), textColor: component.theme.rootController.navigationBar.accentTextColor)
                 if let range = actionText.string.range(of: ">"), let chevronImage = self.cachedChevronImage?.0 {
                     actionText.addAttribute(.attachment, value: chevronImage, range: NSRange(range, in: actionText.string))
                     actionText.addAttribute(.baselineOffset, value: 1.0, range: NSRange(range, in: actionText.string))

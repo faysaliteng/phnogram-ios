@@ -43,13 +43,13 @@ public final class GiftStoreContentComponent: Component {
     let navigationHeight: CGFloat
     let overNavigationContainer: UIView
     let peerId: EnginePeer.Id
-    let gift: StarGift.Gift
+    let gift: LuninGift.Gift
     let isPlain: Bool
     let confirmPurchaseImmediately: Bool
-    let starsTopUpOptions: Signal<[StarsTopUpOption]?, NoError>?
+    let luninsTopUpOptions: Signal<[LuninsTopUpOption]?, NoError>?
     let scrollToTop: () -> Void
     let controller: () -> ViewController?
-    let completion: ((StarGift.UniqueGift) -> Void)?
+    let completion: ((LuninGift.UniqueGift) -> Void)?
     
     public init(
         context: AccountContext,
@@ -62,13 +62,13 @@ public final class GiftStoreContentComponent: Component {
         navigationHeight: CGFloat,
         overNavigationContainer: UIView,
         peerId: EnginePeer.Id,
-        gift: StarGift.Gift,
+        gift: LuninGift.Gift,
         isPlain: Bool,
         confirmPurchaseImmediately: Bool,
-        starsTopUpOptions: Signal<[StarsTopUpOption]?, NoError>?,
+        luninsTopUpOptions: Signal<[LuninsTopUpOption]?, NoError>?,
         scrollToTop: @escaping () -> Void,
         controller: @escaping () -> ViewController?,
-        completion: ((StarGift.UniqueGift) -> Void)?
+        completion: ((LuninGift.UniqueGift) -> Void)?
     ) {
         self.context = context
         self.resaleGiftsContext = resaleGiftsContext
@@ -83,7 +83,7 @@ public final class GiftStoreContentComponent: Component {
         self.gift = gift
         self.isPlain = isPlain
         self.confirmPurchaseImmediately = confirmPurchaseImmediately
-        self.starsTopUpOptions = starsTopUpOptions
+        self.luninsTopUpOptions = luninsTopUpOptions
         self.scrollToTop = scrollToTop
         self.controller = controller
         self.completion = completion
@@ -125,9 +125,9 @@ public final class GiftStoreContentComponent: Component {
         
         private var selectedFilterId: AnyHashable?
         
-        private var starGiftsDisposable: Disposable?
-        fileprivate var starGiftsContext: ResaleGiftsContext?
-        fileprivate var starGiftsState: ResaleGiftsContext.State?
+        private var luninGiftsDisposable: Disposable?
+        fileprivate var luninGiftsContext: ResaleGiftsContext?
+        fileprivate var luninGiftsState: ResaleGiftsContext.State?
         
         private var component: GiftStoreContentComponent?
         private(set) weak var state: EmptyComponentState?
@@ -145,12 +145,12 @@ public final class GiftStoreContentComponent: Component {
         }
         
         deinit {
-            self.starGiftsDisposable?.dispose()
+            self.luninGiftsDisposable?.dispose()
         }
         
-        private var currentGifts: ([StarGift], Set<String>, Set<String>, Set<String>)?
-        private var effectiveGifts: [StarGift]? {
-            if let gifts = self.starGiftsState?.gifts {
+        private var currentGifts: ([LuninGift], Set<String>, Set<String>, Set<String>)?
+        private var effectiveGifts: [LuninGift]? {
+            if let gifts = self.luninGiftsState?.gifts {
                 return gifts
             } else {
                 return nil
@@ -158,7 +158,7 @@ public final class GiftStoreContentComponent: Component {
         }
         
         private var effectiveIsLoading: Bool {
-            if self.starGiftsState?.gifts == nil || self.starGiftsState?.dataState == .loading {
+            if self.luninGiftsState?.gifts == nil || self.luninGiftsState?.dataState == .loading {
                 return true
             }
             return false
@@ -181,7 +181,7 @@ public final class GiftStoreContentComponent: Component {
             }
                         
             let visibleBounds = bounds.insetBy(dx: 0.0, dy: -10.0)
-            if let starGifts = self.effectiveGifts {
+            if let luninGifts = self.effectiveGifts {
                 let sideInset: CGFloat = 16.0 + component.safeInsets.left
                 // iPhone Duo: the right margin is the right side's own (the side strip), so the third column stays out of
                 // the strip. With equal insets this is the old width.
@@ -189,14 +189,14 @@ public final class GiftStoreContentComponent: Component {
                 
                 let optionSpacing: CGFloat = 10.0
                 let optionWidth = (availableWidth - sideInset - rightSideInset - optionSpacing * 2.0) / 3.0
-                let starsOptionSize = CGSize(width: optionWidth, height: 154.0)
+                let luninsOptionSize = CGSize(width: optionWidth, height: 154.0)
                 
                 var validIds: [AnyHashable] = []
-                var itemFrame = CGRect(origin: CGPoint(x: sideInset, y: topInset + 9.0), size: starsOptionSize)
+                var itemFrame = CGRect(origin: CGPoint(x: sideInset, y: topInset + 9.0), size: luninsOptionSize)
                 
                 let controller = component.controller
                 
-                for gift in starGifts {
+                for gift in luninGifts {
                     guard case let .unique(uniqueGift) = gift else {
                         continue
                     }
@@ -237,7 +237,7 @@ public final class GiftStoreContentComponent: Component {
                                                 
                         let subject: GiftItemComponent.Subject = .uniqueGift(
                             gift: uniqueGift,
-                            price: "# \(presentationStringsFormattedNumber(Int32(uniqueGift.resellAmounts?.first(where: { $0.currency == .stars })?.amount.value ?? 0), component.dateTimeFormat.groupingSeparator))"
+                            price: "# \(presentationStringsFormattedNumber(Int32(uniqueGift.resellAmounts?.first(where: { $0.currency == .lunins })?.amount.value ?? 0), component.dateTimeFormat.groupingSeparator))"
                         )
                         let _ = visibleItem.update(
                             transition: itemTransition,
@@ -259,17 +259,17 @@ public final class GiftStoreContentComponent: Component {
                                         guard let self, let component = self.component else {
                                             return
                                         }
-                                        if component.confirmPurchaseImmediately, let starsTopUpOptions = component.starsTopUpOptions {
-                                            buyStarGiftImpl(
+                                        if component.confirmPurchaseImmediately, let luninsTopUpOptions = component.luninsTopUpOptions {
+                                            buyLuninGiftImpl(
                                                 context: component.context,
                                                 recipientPeerId: component.context.account.peerId,
                                                 uniqueGift: uniqueGift,
                                                 showAttributes: true,
                                                 acceptedPrice: nil,
                                                 skipConfirmation: false,
-                                                starsTopUpOptions: starsTopUpOptions,
+                                                luninsTopUpOptions: luninsTopUpOptions,
                                                 buyGift: { [weak self] slug, peerId, price, hideName, text, entities in
-                                                    return self?.starGiftsContext?.buyStarGift(slug: slug, peerId: peerId, price: price, hideName: hideName, text: text, entities: entities) ?? .complete()
+                                                    return self?.luninGiftsContext?.buyLuninGift(slug: slug, peerId: peerId, price: price, hideName: hideName, text: text, entities: entities) ?? .complete()
                                                 },
                                                 getController: controller,
                                                 updateProgress: { _ in },
@@ -304,10 +304,10 @@ public final class GiftStoreContentComponent: Component {
                                                     allSubjects: allSubjects,
                                                     index: index,
                                                     buyGift: { slug, peerId, price, hideName, text, entities in
-                                                        return self.starGiftsContext?.buyStarGift(slug: slug, peerId: peerId, price: price, hideName: hideName, text: text, entities: entities) ?? .complete()
+                                                        return self.luninGiftsContext?.buyLuninGift(slug: slug, peerId: peerId, price: price, hideName: hideName, text: text, entities: entities) ?? .complete()
                                                     },
-                                                    updateResellStars: { _, price in
-                                                        return self.starGiftsContext?.updateStarGiftResellPrice(slug: uniqueGift.slug, price: price) ?? .complete()
+                                                    updateResellLunins: { _, price in
+                                                        return self.luninGiftsContext?.updateLuninGiftResellPrice(slug: uniqueGift.slug, price: price) ?? .complete()
                                                     }
                                                 )
                                                 mainController.push(giftController)
@@ -319,7 +319,7 @@ public final class GiftStoreContentComponent: Component {
                             ),
                             environment: {
                             },
-                            containerSize: starsOptionSize
+                            containerSize: luninsOptionSize
                         )
                         if let itemView = visibleItem.view {
                             if itemView.superview == nil {
@@ -335,7 +335,7 @@ public final class GiftStoreContentComponent: Component {
                     itemFrame.origin.x += itemFrame.width + optionSpacing
                     if itemFrame.maxX > availableWidth {
                         itemFrame.origin.x = sideInset
-                        itemFrame.origin.y += starsOptionSize.height + optionSpacing
+                        itemFrame.origin.y += luninsOptionSize.height + optionSpacing
                     }
                 }
                 
@@ -378,7 +378,7 @@ public final class GiftStoreContentComponent: Component {
                                 return
                             }
                             self.showLoading = true
-                            self.starGiftsContext?.updateFilterAttributes([])
+                            self.luninGiftsContext?.updateFilterAttributes([])
                             component.scrollToTop()
                         },
                         animateScale: false
@@ -389,7 +389,7 @@ public final class GiftStoreContentComponent: Component {
             )
             
             var showClearFilters = false
-            if let filterAttributes = self.starGiftsState?.filterAttributes, !filterAttributes.isEmpty {
+            if let filterAttributes = self.luninGiftsState?.filterAttributes, !filterAttributes.isEmpty {
                 showClearFilters = true
             }
             
@@ -403,7 +403,7 @@ public final class GiftStoreContentComponent: Component {
                 size: emptyResultsActionSize
             )
             
-            if let effectiveGifts = self.effectiveGifts, effectiveGifts.isEmpty && self.starGiftsState?.dataState != .loading {
+            if let effectiveGifts = self.effectiveGifts, effectiveGifts.isEmpty && self.luninGiftsState?.dataState != .loading {
                 let emptyAnimationHeight = 148.0
                 let visibleHeight = availableHeight
                 let emptyAnimationSpacing: CGFloat = 20.0
@@ -481,7 +481,7 @@ public final class GiftStoreContentComponent: Component {
                     view.bounds = CGRect(origin: .zero, size: emptyResultsActionFrame.size)
                     ComponentTransition.immediate.setPosition(view: view, position: emptyResultsActionFrame.center)
                     
-                    view.alpha = self.starGiftsState?.attributes.isEmpty == true ? 0.0 : 1.0
+                    view.alpha = self.luninGiftsState?.attributes.isEmpty == true ? 0.0 : 1.0
                 }
             } else {
                 if let view = self.clearFilters.view {
@@ -493,16 +493,16 @@ public final class GiftStoreContentComponent: Component {
             
             let bottomContentOffset = max(0.0, self.contentHeight - bounds.origin.y - bounds.height)
             if interactive, bottomContentOffset < 800.0 {
-                self.starGiftsContext?.loadMore()
+                self.luninGiftsContext?.loadMore()
             }
         }
         
-        func updateStarsOnly(_ starsOnly: Bool) {
+        func updateLuninsOnly(_ luninsOnly: Bool) {
             guard let component = self.component else {
                 return
             }
             self.showLoading = true
-            component.resaleGiftsContext.updateStarsOnly(starsOnly)
+            component.resaleGiftsContext.updateLuninsOnly(luninsOnly)
             component.scrollToTop()
         }
         
@@ -522,7 +522,7 @@ public final class GiftStoreContentComponent: Component {
                     return
                 }
                 self.showLoading = true
-                self.starGiftsContext?.updateSorting(.value)
+                self.luninGiftsContext?.updateSorting(.value)
                 component.scrollToTop()
             })))
             items.append(.action(ContextMenuActionItem(text: presentationData.strings.Gift_Store_SortByDate, icon: { theme in
@@ -533,7 +533,7 @@ public final class GiftStoreContentComponent: Component {
                     return
                 }
                 self.showLoading = true
-                self.starGiftsContext?.updateSorting(.date)
+                self.luninGiftsContext?.updateSorting(.date)
                 component.scrollToTop()
             })))
             items.append(.action(ContextMenuActionItem(text: presentationData.strings.Gift_Store_SortByNumber, icon: { theme in
@@ -544,22 +544,22 @@ public final class GiftStoreContentComponent: Component {
                     return
                 }
                 self.showLoading = true
-                self.starGiftsContext?.updateSorting(.number)
+                self.luninGiftsContext?.updateSorting(.number)
                 component.scrollToTop()
             })))
             
             items.append(.separator)
             items.append(.action(ContextMenuActionItem(text: presentationData.strings.Gift_Store_AllListings, icon: { theme in
-                return component.resaleGiftsContext.currentState?.starsOnly == false ? generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Check"), color: theme.contextMenu.primaryColor) : UIImage()
+                return component.resaleGiftsContext.currentState?.luninsOnly == false ? generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Check"), color: theme.contextMenu.primaryColor) : UIImage()
             }, action: { [weak self] _, f in
                 f(.default)
-                self?.updateStarsOnly(false)
+                self?.updateLuninsOnly(false)
             })))
-            items.append(.action(ContextMenuActionItem(text: presentationData.strings.Gift_Store_StarsOnlyListings, icon: { theme in
-                return component.resaleGiftsContext.currentState?.starsOnly == true ? generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Check"), color: theme.contextMenu.primaryColor) : UIImage()
+            items.append(.action(ContextMenuActionItem(text: presentationData.strings.Gift_Store_LuninsOnlyListings, icon: { theme in
+                return component.resaleGiftsContext.currentState?.luninsOnly == true ? generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Check"), color: theme.contextMenu.primaryColor) : UIImage()
             }, action: { [weak self] _, f in
                 f(.default)
-                self?.updateStarsOnly(true)
+                self?.updateLuninsOnly(true)
             })))
             
             let contextController = makeContextController(presentationData: presentationData, source: .reference(GiftStoreReferenceContentSource(controller: controller, sourceView: sourceView)), items: .single(ContextController.Items(content: .list(items))), gesture: nil)
@@ -581,7 +581,7 @@ public final class GiftStoreContentComponent: Component {
             let presentationData = component.context.sharedContext.currentPresentationData.with { $0 }
             let searchQueryPromise = ValuePromise<String>("")
             
-            let attributes = self.starGiftsState?.attributes ?? []
+            let attributes = self.luninGiftsState?.attributes ?? []
             let modelAttributes = attributes.filter { attribute in
                 if case let .model(_, _, _, crafted) = attribute {
                     if component.resaleGiftsContext.forCrafting && crafted {
@@ -592,14 +592,14 @@ public final class GiftStoreContentComponent: Component {
                     return false
                 }
             }.sorted(by: { lhs, rhs in
-                if case let .model(_, lhsFile, _, _) = lhs, case let .model(_, rhsFile, _, _) = rhs, let lhsCount = self.starGiftsState?.attributeCount[.model(lhsFile.fileId.id)], let rhsCount = self.starGiftsState?.attributeCount[.model(rhsFile.fileId.id)] {
+                if case let .model(_, lhsFile, _, _) = lhs, case let .model(_, rhsFile, _, _) = rhs, let lhsCount = self.luninGiftsState?.attributeCount[.model(lhsFile.fileId.id)], let rhsCount = self.luninGiftsState?.attributeCount[.model(rhsFile.fileId.id)] {
                     return lhsCount > rhsCount
                 } else {
                     return false
                 }
             })
             
-            let currentFilterAttributes = self.starGiftsState?.filterAttributes ?? []
+            let currentFilterAttributes = self.luninGiftsState?.filterAttributes ?? []
             let selectedModelAttributes = currentFilterAttributes.filter { attribute in
                 if case .model = attribute {
                     return true
@@ -624,7 +624,7 @@ public final class GiftStoreContentComponent: Component {
                 context: component.context,
                 attributes: modelAttributes,
                 selectedAttributes: selectedModelAttributes,
-                attributeCount: self.starGiftsState?.attributeCount ?? [:],
+                attributeCount: self.luninGiftsState?.attributeCount ?? [:],
                 searchQuery: searchQueryPromise.get(),
                 attributeSelected: { [weak self] attribute, exclusive in
                     guard let self else {
@@ -648,7 +648,7 @@ public final class GiftStoreContentComponent: Component {
                         }
                     }
                     self.showLoading = true
-                    self.starGiftsContext?.updateFilterAttributes(updatedFilterAttributes)
+                    self.luninGiftsContext?.updateFilterAttributes(updatedFilterAttributes)
                     component.scrollToTop()
                 },
                 selectAll: { [weak self] in
@@ -662,7 +662,7 @@ public final class GiftStoreContentComponent: Component {
                         return true
                     }
                     self.showLoading = true
-                    self.starGiftsContext?.updateFilterAttributes(updatedFilterAttributes)
+                    self.luninGiftsContext?.updateFilterAttributes(updatedFilterAttributes)
                     component.scrollToTop()
                 }
             ), false))
@@ -692,7 +692,7 @@ public final class GiftStoreContentComponent: Component {
             let presentationData = component.context.sharedContext.currentPresentationData.with { $0 }
             let searchQueryPromise = ValuePromise<String>("")
             
-            let attributes = self.starGiftsState?.attributes ?? []
+            let attributes = self.luninGiftsState?.attributes ?? []
             let backdropAttributes = attributes.filter { attribute in
                 if case .backdrop = attribute {
                     return true
@@ -700,14 +700,14 @@ public final class GiftStoreContentComponent: Component {
                     return false
                 }
             }.sorted(by: { lhs, rhs in
-                if case let .backdrop(_, lhsId, _, _, _, _, _) = lhs, case let .backdrop(_, rhsId, _, _, _, _, _) = rhs, let lhsCount = self.starGiftsState?.attributeCount[.backdrop(lhsId)], let rhsCount = self.starGiftsState?.attributeCount[.backdrop(rhsId)] {
+                if case let .backdrop(_, lhsId, _, _, _, _, _) = lhs, case let .backdrop(_, rhsId, _, _, _, _, _) = rhs, let lhsCount = self.luninGiftsState?.attributeCount[.backdrop(lhsId)], let rhsCount = self.luninGiftsState?.attributeCount[.backdrop(rhsId)] {
                     return lhsCount > rhsCount
                 } else {
                     return false
                 }
             })
             
-            let currentFilterAttributes = self.starGiftsState?.filterAttributes ?? []
+            let currentFilterAttributes = self.luninGiftsState?.filterAttributes ?? []
             let selectedBackdropAttributes = currentFilterAttributes.filter { attribute in
                 if case .backdrop = attribute {
                     return true
@@ -732,7 +732,7 @@ public final class GiftStoreContentComponent: Component {
                 context: component.context,
                 attributes: backdropAttributes,
                 selectedAttributes: selectedBackdropAttributes,
-                attributeCount: self.starGiftsState?.attributeCount ?? [:],
+                attributeCount: self.luninGiftsState?.attributeCount ?? [:],
                 searchQuery: searchQueryPromise.get(),
                 attributeSelected: { [weak self] attribute, exclusive in
                     guard let self else {
@@ -756,7 +756,7 @@ public final class GiftStoreContentComponent: Component {
                         }
                     }
                     self.showLoading = true
-                    self.starGiftsContext?.updateFilterAttributes(updatedFilterAttributes)
+                    self.luninGiftsContext?.updateFilterAttributes(updatedFilterAttributes)
                     component.scrollToTop()
                 },
                 selectAll: { [weak self] in
@@ -770,7 +770,7 @@ public final class GiftStoreContentComponent: Component {
                         return true
                     }
                     self.showLoading = true
-                    self.starGiftsContext?.updateFilterAttributes(updatedFilterAttributes)
+                    self.luninGiftsContext?.updateFilterAttributes(updatedFilterAttributes)
                     component.scrollToTop()
                 }
             ), false))
@@ -800,7 +800,7 @@ public final class GiftStoreContentComponent: Component {
             let presentationData = component.context.sharedContext.currentPresentationData.with { $0 }
             let searchQueryPromise = ValuePromise<String>("")
             
-            let attributes = self.starGiftsState?.attributes ?? []
+            let attributes = self.luninGiftsState?.attributes ?? []
             let patternAttributes = attributes.filter { attribute in
                 if case .pattern = attribute {
                     return true
@@ -808,14 +808,14 @@ public final class GiftStoreContentComponent: Component {
                     return false
                 }
             }.sorted(by: { lhs, rhs in
-                if case let .pattern(_, lhsFile, _) = lhs, case let .pattern(_, rhsFile, _) = rhs, let lhsCount = self.starGiftsState?.attributeCount[.pattern(lhsFile.fileId.id)], let rhsCount = self.starGiftsState?.attributeCount[.pattern(rhsFile.fileId.id)] {
+                if case let .pattern(_, lhsFile, _) = lhs, case let .pattern(_, rhsFile, _) = rhs, let lhsCount = self.luninGiftsState?.attributeCount[.pattern(lhsFile.fileId.id)], let rhsCount = self.luninGiftsState?.attributeCount[.pattern(rhsFile.fileId.id)] {
                     return lhsCount > rhsCount
                 } else {
                     return false
                 }
             })
             
-            let currentFilterAttributes = self.starGiftsState?.filterAttributes ?? []
+            let currentFilterAttributes = self.luninGiftsState?.filterAttributes ?? []
             let selectedPatternAttributes = currentFilterAttributes.filter { attribute in
                 if case .pattern = attribute {
                     return true
@@ -840,7 +840,7 @@ public final class GiftStoreContentComponent: Component {
                 context: component.context,
                 attributes: patternAttributes,
                 selectedAttributes: selectedPatternAttributes,
-                attributeCount: self.starGiftsState?.attributeCount ?? [:],
+                attributeCount: self.luninGiftsState?.attributeCount ?? [:],
                 searchQuery: searchQueryPromise.get(),
                 attributeSelected: { [weak self] attribute, exclusive in
                     guard let self else {
@@ -864,7 +864,7 @@ public final class GiftStoreContentComponent: Component {
                         }
                     }
                     self.showLoading = true
-                    self.starGiftsContext?.updateFilterAttributes(updatedFilterAttributes)
+                    self.luninGiftsContext?.updateFilterAttributes(updatedFilterAttributes)
                     component.scrollToTop()
                 },
                 selectAll: { [weak self] in
@@ -878,7 +878,7 @@ public final class GiftStoreContentComponent: Component {
                         return true
                     }
                     self.showLoading = true
-                    self.starGiftsContext?.updateFilterAttributes(updatedFilterAttributes)
+                    self.luninGiftsContext?.updateFilterAttributes(updatedFilterAttributes)
                     component.scrollToTop()
                 }
             ), false))
@@ -908,17 +908,17 @@ public final class GiftStoreContentComponent: Component {
             self.state = state
             
             if self.component == nil {
-                self.starGiftsContext = component.resaleGiftsContext
-                self.starGiftsDisposable = (self.starGiftsContext!.state
+                self.luninGiftsContext = component.resaleGiftsContext
+                self.luninGiftsDisposable = (self.luninGiftsContext!.state
                 |> deliverOnMainQueue).start(next: { [weak self] state in
                     guard let self else {
                         return
                     }
-                    let previousFilterAttributes = self.starGiftsState?.filterAttributes
-                    let previousSorting = self.starGiftsState?.sorting
-                    let previousDataState = self.starGiftsState?.dataState
-                    let previousItems = self.starGiftsState?.gifts
-                    self.starGiftsState = state
+                    let previousFilterAttributes = self.luninGiftsState?.filterAttributes
+                    let previousSorting = self.luninGiftsState?.sorting
+                    let previousDataState = self.luninGiftsState?.dataState
+                    let previousItems = self.luninGiftsState?.gifts
+                    self.luninGiftsState = state
                     
                     if case .loading = state.dataState, case let .ready(_, nextOffset) = previousDataState, nextOffset != nil {
                         self.showLoading = false
@@ -942,14 +942,14 @@ public final class GiftStoreContentComponent: Component {
             }
             self.component = component
             
-            if let count = self.starGiftsState?.count, count > 0 {
+            if let count = self.luninGiftsState?.count, count > 0 {
                 if self.initialCount == nil {
                     self.initialCount = count
                 }
             }
             
             let isLoading = self.effectiveIsLoading
-            if case let .ready(loadMore, nextOffset) = self.starGiftsState?.dataState {
+            if case let .ready(loadMore, nextOffset) = self.luninGiftsState?.dataState {
                 if loadMore && nextOffset == nil {
                 } else {
                     self.showLoading = false
@@ -978,7 +978,7 @@ public final class GiftStoreContentComponent: Component {
             var sortingTitle = strings.Gift_Store_Sort_Date
             var sortingIcon: String = "GiftFilterDate"
             var sortingIndex: Int = 0
-            if let sorting = self.starGiftsState?.sorting {
+            if let sorting = self.luninGiftsState?.sorting {
                 switch sorting {
                 case .value:
                     sortingTitle = component.strings.Gift_Store_Sort_Price
@@ -1023,7 +1023,7 @@ public final class GiftStoreContentComponent: Component {
             var modelCount: Int32 = 0
             var backdropCount: Int32 = 0
             var symbolCount: Int32 = 0
-            if let filterAttributes = self.starGiftsState?.filterAttributes {
+            if let filterAttributes = self.luninGiftsState?.filterAttributes {
                 for attribute in filterAttributes {
                     switch attribute {
                     case .model:
@@ -1110,10 +1110,10 @@ public final class GiftStoreContentComponent: Component {
                 }
             }
             
-            if let starGifts = self.starGiftsState?.gifts {
-                let starsOptionSize = CGSize(width: optionWidth, height: 154.0)
+            if let luninGifts = self.luninGiftsState?.gifts {
+                let luninsOptionSize = CGSize(width: optionWidth, height: 154.0)
                 let optionSpacing: CGFloat = 10.0
-                contentHeight += ceil(CGFloat(starGifts.count) / 3.0) * (starsOptionSize.height + optionSpacing)
+                contentHeight += ceil(CGFloat(luninGifts.count) / 3.0) * (luninsOptionSize.height + optionSpacing)
                 contentHeight += -optionSpacing + 66.0
             }
             
@@ -1153,14 +1153,14 @@ final class GiftStoreScreenComponent: Component {
     let resaleGiftsContext: ResaleGiftsContext
     let overNavigationContainer: UIView
     let peerId: EnginePeer.Id
-    let gift: StarGift.Gift
+    let gift: LuninGift.Gift
     
     init(
         context: AccountContext,
         resaleGiftsContext: ResaleGiftsContext,
         overNavigationContainer: UIView,
         peerId: EnginePeer.Id,
-        gift: StarGift.Gift
+        gift: LuninGift.Gift
     ) {
         self.context = context
         self.resaleGiftsContext = resaleGiftsContext
@@ -1199,10 +1199,10 @@ final class GiftStoreScreenComponent: Component {
         private let title = ComponentView<Empty>()
         private let subtitle = ComponentView<Empty>()
         private let content = ComponentView<Empty>()
-        private let starsFilter = ComponentView<Empty>()
+        private let luninsFilter = ComponentView<Empty>()
                 
-        private var starsStateDisposable: Disposable?
-        private var starsState: StarsContext.State?
+        private var luninsStateDisposable: Disposable?
+        private var luninsState: LuninsContext.State?
         
         private var initialCount: Int32?
         
@@ -1242,14 +1242,14 @@ final class GiftStoreScreenComponent: Component {
         }
         
         deinit {
-            self.starsStateDisposable?.dispose()
+            self.luninsStateDisposable?.dispose()
         }
 
         func scrollToTop() {
             self.scrollView.setContentOffset(CGPoint(), animated: true)
         }
         
-        var starsFilterIsHidden = false
+        var luninsFilterIsHidden = false
         
         var nextScrollTransition: ComponentTransition?
         func scrollViewDidScroll(_ scrollView: UIScrollView) {
@@ -1261,21 +1261,21 @@ final class GiftStoreScreenComponent: Component {
                 contentView.updateScrolling(bounds: bounds, interactive: interactive, transition: transition)
             }
             
-            let starsFilterIsHidden = bounds.origin.y > 100.0
-            if starsFilterIsHidden != self.starsFilterIsHidden {
-                self.starsFilterIsHidden = starsFilterIsHidden
+            let luninsFilterIsHidden = bounds.origin.y > 100.0
+            if luninsFilterIsHidden != self.luninsFilterIsHidden {
+                self.luninsFilterIsHidden = luninsFilterIsHidden
                 self.state?.updated(transition: .spring(duration: 0.4))
             }
         }
         
         func presentBalanceMenu() {
-            guard let component = self.component, let starsContext = component.context.starsContext, let tonContext = component.context.tonContext, let controller = self.environment?.controller() else {
+            guard let component = self.component, let luninsContext = component.context.luninsContext, let tonContext = component.context.tonContext, let controller = self.environment?.controller() else {
                 return
             }
             let tonBalance = tonContext.currentState?.balance.value ?? 0
             if tonBalance == 0 {
-                let starsController = component.context.sharedContext.makeStarsTransactionsScreen(context: component.context, starsContext: starsContext)
-                controller.push(starsController)
+                let luninsController = component.context.sharedContext.makeLuninsTransactionsScreen(context: component.context, luninsContext: luninsContext)
+                controller.push(luninsController)
                 return
             }
             
@@ -1285,27 +1285,27 @@ final class GiftStoreScreenComponent: Component {
             
             let items: Signal<[ContextMenuItem], NoError> = combineLatest(
                 queue: Queue.mainQueue(),
-                starsContext.state,
+                luninsContext.state,
                 tonContext.state
             )
             |> take(1)
-            |> map { [weak self] starsState, tonState -> [ContextMenuItem] in
-                let starsBalance = starsState?.balance ?? .zero
+            |> map { [weak self] luninsState, tonState -> [ContextMenuItem] in
+                let luninsBalance = luninsState?.balance ?? .zero
                 let tonBalance = tonState?.balance.value ?? 0
                 
                 var items: [ContextMenuItem] = []
                 
                 items.append(.action(ContextMenuActionItem(
-                    text: presentationData.strings.Gift_Store_Balance_MyStars,
-                    textLayout: .secondLineWithValue(formatStarsAmountText(starsBalance, dateTimeFormat: presentationData.dateTimeFormat)),
-                    icon: { theme in return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Stars"), color: theme.contextMenu.primaryColor) },
+                    text: presentationData.strings.Gift_Store_Balance_MyLunins,
+                    textLayout: .secondLineWithValue(formatLuninsAmountText(luninsBalance, dateTimeFormat: presentationData.dateTimeFormat)),
+                    icon: { theme in return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Lunins"), color: theme.contextMenu.primaryColor) },
                     action: { [weak self] _, f in
                         f(.dismissWithoutContent)
                         guard let self, let component = self.component, let environment = self.environment else {
                             return
                         }
                         Queue.mainQueue().after(0.3) {
-                            let controller = component.context.sharedContext.makeStarsTransactionsScreen(context: component.context, starsContext: starsContext)
+                            let controller = component.context.sharedContext.makeLuninsTransactionsScreen(context: component.context, luninsContext: luninsContext)
                             environment.controller()?.push(controller)
                         }
                     }
@@ -1321,7 +1321,7 @@ final class GiftStoreScreenComponent: Component {
                             return
                         }
                         Queue.mainQueue().after(0.3) {
-                            let controller = component.context.sharedContext.makeStarsTransactionsScreen(context: component.context, starsContext: tonContext)
+                            let controller = component.context.sharedContext.makeLuninsTransactionsScreen(context: component.context, luninsContext: tonContext)
                             environment.controller()?.push(controller)
                         }
                     }
@@ -1346,12 +1346,12 @@ final class GiftStoreScreenComponent: Component {
             self.state = state
             
             if self.component == nil, let tonContext = component.context.tonContext {
-                self.starsStateDisposable = (tonContext.state
+                self.luninsStateDisposable = (tonContext.state
                 |> deliverOnMainQueue).start(next: { [weak self] state in
                     guard let self else {
                         return
                     }
-                    self.starsState = state
+                    self.luninsState = state
                     if !self.isUpdating {
                         self.state?.updated()
                     }
@@ -1452,7 +1452,7 @@ final class GiftStoreScreenComponent: Component {
                         gift: component.gift,
                         isPlain: false,
                         confirmPurchaseImmediately: false,
-                        starsTopUpOptions: nil,
+                        luninsTopUpOptions: nil,
                         scrollToTop: { [weak self] in
                             self?.scrollToTop()
                         },
@@ -1476,7 +1476,7 @@ final class GiftStoreScreenComponent: Component {
             
 
             let effectiveCount: Int32
-            if let contentView = self.content.view as? GiftStoreContentComponent.View, let starGiftsState = contentView.starGiftsState, let count = starGiftsState.count, count > 0 || self.initialCount != nil {
+            if let contentView = self.content.view as? GiftStoreContentComponent.View, let luninGiftsState = contentView.luninGiftsState, let count = luninGiftsState.count, count > 0 || self.initialCount != nil {
                 if self.initialCount == nil {
                     self.initialCount = count
                 }
@@ -1505,28 +1505,28 @@ final class GiftStoreScreenComponent: Component {
                 transition.setFrame(view: subtitleView, frame: subtitleFrame)
             }
             
-            if let tonState = self.starsState, tonState.balance.value == 0 {
-                let starsFilterSize = self.starsFilter.update(
+            if let tonState = self.luninsState, tonState.balance.value == 0 {
+                let luninsFilterSize = self.luninsFilter.update(
                     transition: transition,
                     component: AnyComponent(
-                        StarsFilterComponent(theme: theme, text: environment.strings.Gift_Store_ShowStarsListings, isSelected: component.resaleGiftsContext.currentState?.starsOnly ?? false, selectionUpdated: { [weak self] starsOnly in
+                        LuninsFilterComponent(theme: theme, text: environment.strings.Gift_Store_ShowLuninsListings, isSelected: component.resaleGiftsContext.currentState?.luninsOnly ?? false, selectionUpdated: { [weak self] luninsOnly in
                             guard let self else {
                                 return
                             }
                             if let contentView = self.content.view as? GiftStoreContentComponent.View {
-                                contentView.updateStarsOnly(starsOnly)
+                                contentView.updateLuninsOnly(luninsOnly)
                             }
                         })
                     ),
                     environment: {},
                     containerSize: CGSize(width: availableSize.width - headerSideInset * 2.0, height: 100.0)
                 )
-                let starsFilterFrame = CGRect(origin: CGPoint(x: floor((availableSize.width - starsFilterSize.width) / 2.0), y: self.starsFilterIsHidden ? availableSize.height + 64.0 : availableSize.height - starsFilterSize.height - environment.safeInsets.bottom - 16.0), size: starsFilterSize)
-                if let starsFilterView = self.starsFilter.view {
-                    if starsFilterView.superview == nil {
-                        self.addSubview(starsFilterView)
+                let luninsFilterFrame = CGRect(origin: CGPoint(x: floor((availableSize.width - luninsFilterSize.width) / 2.0), y: self.luninsFilterIsHidden ? availableSize.height + 64.0 : availableSize.height - luninsFilterSize.height - environment.safeInsets.bottom - 16.0), size: luninsFilterSize)
+                if let luninsFilterView = self.luninsFilter.view {
+                    if luninsFilterView.superview == nil {
+                        self.addSubview(luninsFilterView)
                     }
-                    transition.setFrame(view: starsFilterView, frame: starsFilterFrame)
+                    transition.setFrame(view: luninsFilterView, frame: luninsFilterFrame)
                 }
             }
             
@@ -1582,7 +1582,7 @@ public class GiftStoreScreen: ViewControllerComponentContainer {
     public init(
         context: AccountContext,
         peerId: EnginePeer.Id,
-        gift: StarGift.Gift
+        gift: LuninGift.Gift
     ) {
         self.context = context
         self.overNavigationContainer = SparseContainerView()
@@ -1623,7 +1623,7 @@ public class GiftStoreScreen: ViewControllerComponentContainer {
     }
 }
 
-private extension StarGift {
+private extension LuninGift {
     var id: String {
         switch self {
         case let .generic(gift):

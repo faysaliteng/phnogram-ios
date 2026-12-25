@@ -21,7 +21,7 @@ import AlertInputFieldComponent
 
 public func giftWithdrawAlertController(
     context: AccountContext,
-    gift: StarGift.UniqueGift,
+    gift: LuninGift.UniqueGift,
     commit: @escaping () -> Void
 ) -> ViewController {
     let presentationData = context.sharedContext.currentPresentationData.with { $0 }
@@ -43,7 +43,7 @@ public func giftWithdrawAlertController(
                     )
                 )),
                 toComponent: AnyComponentWithIdentity(id: "fragment", component: AnyComponent(
-                    StarsAvatarComponent(
+                    LuninsAvatarComponent(
                         context: context,
                         theme: presentationData.theme,
                         peer: .transactionPeer(.fragment),
@@ -89,32 +89,32 @@ public func giftWithdrawAlertController(
 public func confirmGiftWithdrawalController(
     context: AccountContext,
     updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)? = nil,
-    reference: StarGiftReference,
+    reference: LuninGiftReference,
     present: @escaping (ViewController, Any?) -> Void,
     completion: @escaping (String) -> Void
 ) -> ViewController {
     return giftPasswordConfirmationController(context: context, updatedPresentationData: updatedPresentationData, request: { password in
-        return context.engine.payments.requestStarGiftWithdrawalUrl(reference: reference, password: password)
+        return context.engine.payments.requestLuninGiftWithdrawalUrl(reference: reference, password: password)
     }, present: present, completion: completion)
 }
 
 public func requestGiftWithdrawalUrl(
     context: AccountContext,
     updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)? = nil,
-    reference: StarGiftReference,
+    reference: LuninGiftReference,
     present: @escaping (ViewController, Any?) -> Void,
     completion: @escaping (String) -> Void
 ) {
     performGiftWithdrawalRequest(context: context, updatedPresentationData: updatedPresentationData, reference: reference, request: { password in
-        return context.engine.payments.requestStarGiftWithdrawalUrl(reference: reference, password: password)
+        return context.engine.payments.requestLuninGiftWithdrawalUrl(reference: reference, password: password)
     }, present: present, completion: completion)
 }
 
 func performGiftWithdrawalRequest<T>(
     context: AccountContext,
     updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)? = nil,
-    reference: StarGiftReference,
-    request: @escaping (String?) -> Signal<T, RequestStarGiftWithdrawalError>,
+    reference: LuninGiftReference,
+    request: @escaping (String?) -> Signal<T, RequestLuninGiftWithdrawalError>,
     present: @escaping (ViewController, Any?) -> Void,
     completion: @escaping (T) -> Void
 ) {
@@ -123,7 +123,7 @@ func performGiftWithdrawalRequest<T>(
             return request(password)
         }, present: present, completion: completion)
     }
-    let presentError: (RequestStarGiftWithdrawalError) -> Void = { error in
+    let presentError: (RequestLuninGiftWithdrawalError) -> Void = { error in
         switch error {
         case .serverProvided:
             return
@@ -142,7 +142,7 @@ func performGiftWithdrawalRequest<T>(
             presentError(error)
             return
         }
-        let _ = (context.engine.payments.checkStarGiftWithdrawalAvailability(reference: reference)
+        let _ = (context.engine.payments.checkLuninGiftWithdrawalAvailability(reference: reference)
         |> deliverOnMainQueue).start(error: { error in
             presentError(error)
         })
@@ -152,7 +152,7 @@ func performGiftWithdrawalRequest<T>(
 func giftPasswordConfirmationController<T>(
     context: AccountContext,
     updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)? = nil,
-    request: @escaping (String) -> Signal<T, RequestStarGiftWithdrawalError>,
+    request: @escaping (String) -> Signal<T, RequestLuninGiftWithdrawalError>,
     present: @escaping (ViewController, Any?) -> Void,
     completion: @escaping (T) -> Void
 ) -> ViewController {
@@ -265,8 +265,8 @@ func giftPasswordConfirmationController<T>(
 public func giftWithdrawalController(
     context: AccountContext,
     updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)? = nil,
-    reference: StarGiftReference,
-    initialError: RequestStarGiftWithdrawalError,
+    reference: LuninGiftReference,
+    initialError: RequestLuninGiftWithdrawalError,
     present: @escaping (ViewController, Any?) -> Void,
     completion: @escaping (String) -> Void
 ) -> ViewController {
@@ -278,7 +278,7 @@ public func giftWithdrawalController(
 func giftWithdrawalErrorController(
     context: AccountContext,
     updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)? = nil,
-    initialError: RequestStarGiftWithdrawalError,
+    initialError: RequestLuninGiftWithdrawalError,
     present: @escaping (ViewController, Any?) -> Void,
     passwordController: () -> ViewController
 ) -> ViewController {

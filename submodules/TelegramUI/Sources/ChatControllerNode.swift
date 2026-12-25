@@ -1023,7 +1023,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
                         guard let self else {
                             return
                         }
-                        if let _ = self.chatPresentationInterfaceState.sendPaidMessageStars {
+                        if let _ = self.chatPresentationInterfaceState.sendPaidMessageLunins {
                             var count: Int32
                             if let forwardedCount = self.chatPresentationInterfaceState.interfaceState.forwardMessageIds?.count, forwardedCount > 0 {
                                 count = Int32(forwardedCount)
@@ -1756,8 +1756,8 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
         var displayFeePanel: (value: Int64, peer: EnginePeer)?
         if !hideTopPanels, let chatHistoryState = self.chatPresentationInterfaceState.chatHistoryState, case .loaded(false, _) = chatHistoryState {
             if let user = self.chatPresentationInterfaceState.renderedPeer?.peer as? PhnogramUser, user.botInfo == nil {
-                if !self.chatPresentationInterfaceState.peerIsBlocked, let paidMessageStars = self.chatPresentationInterfaceState.contactStatus?.peerStatusSettings?.paidMessageStars, paidMessageStars.value > 0 {
-                    displayFeePanel = (paidMessageStars.value, .user(user))
+                if !self.chatPresentationInterfaceState.peerIsBlocked, let paidMessageLunins = self.chatPresentationInterfaceState.contactStatus?.peerStatusSettings?.paidMessageLunins, paidMessageLunins.value > 0 {
+                    displayFeePanel = (paidMessageLunins.value, .user(user))
                 }
             } else if let removePaidMessageFeeData = self.chatPresentationInterfaceState.removePaidMessageFeeData {
                 displayFeePanel = (removePaidMessageFeeData.amount.value, removePaidMessageFeeData.peer)
@@ -3854,7 +3854,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
             
             let themeUpdated = presentationReadyUpdated || (self.chatPresentationInterfaceState.theme !== chatPresentationInterfaceState.theme)
             
-            self.backgroundNode.update(wallpaper: chatPresentationInterfaceState.chatWallpaper, starGift: chatPresentationInterfaceState.theme.starGift, animated: true)
+            self.backgroundNode.update(wallpaper: chatPresentationInterfaceState.chatWallpaper, luninGift: chatPresentationInterfaceState.theme.luninGift, animated: true)
             
             self.historyNode.verticalScrollIndicatorColor = UIColor(white: 0.5, alpha: 0.8)
             if self.pendingSwitchToChatLocation == nil {

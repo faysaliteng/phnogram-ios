@@ -2105,7 +2105,7 @@ final class ChatListSearchListPaneNode: ASDisplayNode, ChatListSearchPaneNode {
 
         var defaultFoundRemoteMessagesSignal: Signal<([FoundRemoteMessages], Bool), NoError> = .single(([FoundRemoteMessages(messages: [], readCounters: [:], threadsData: [:], totalCount: 0)], false))
         if key == .globalPosts, let data = context.currentAppConfiguration.with({ $0 }).data, let value = data["ios_load_empty_global_posts"] as? Double, value != 0.0 {
-            let searchSignal = context.engine.messages.searchMessages(location: .general(scope: .globalPosts(allowPaidStars: nil), groupId: nil, tags: nil, minDate: nil, maxDate: nil, folderId: nil, communityId: nil), query: "", state: nil, limit: 50)
+            let searchSignal = context.engine.messages.searchMessages(location: .general(scope: .globalPosts(allowPaidLunins: nil), groupId: nil, tags: nil, minDate: nil, maxDate: nil, folderId: nil, communityId: nil), query: "", state: nil, limit: 50)
             |> map { resultData -> ChatListSearchMessagesResult in
                 let (result, updatedState) = resultData
 
@@ -2734,7 +2734,7 @@ final class ChatListSearchListPaneNode: ASDisplayNode, ChatListSearchPaneNode {
             if peersFilter.contains(.onlyLocationResults), case let .savedMessagesChats(parentPeerId) = location {
                 allSearchLocations = [.peer(peerId: parentPeerId, fromId: nil, tags: tagMask, reactions: nil, threadId: nil, minDate: nil, maxDate: nil)]
             } else if key == .globalPosts {
-                allSearchLocations = [SearchMessagesLocation.general(scope: .globalPosts(allowPaidStars: approvedGlobalPostQueryState?.price), groupId: nil, tags: nil, minDate: nil, maxDate: nil, folderId: nil, communityId: nil)]
+                allSearchLocations = [SearchMessagesLocation.general(scope: .globalPosts(allowPaidLunins: approvedGlobalPostQueryState?.price), groupId: nil, tags: nil, minDate: nil, maxDate: nil, folderId: nil, communityId: nil)]
             } else if let options {
                 if case let .forum(peerId) = location {
                     allSearchLocations = [.peer(peerId: peerId, fromId: nil, tags: tagMask, reactions: nil, threadId: nil, minDate: options.date?.0, maxDate: options.date?.1), .general(scope: .everywhere, groupId: nil, tags: tagMask, minDate: options.date?.0, maxDate: options.date?.1, folderId: nil, communityId: communityId)]
@@ -2866,7 +2866,7 @@ final class ChatListSearchListPaneNode: ASDisplayNode, ChatListSearchPaneNode {
                 let searchSignals: [Signal<(SearchMessagesResult, SearchMessagesState), NoError>]
 
                 if key == .globalPosts {
-                    searchSignals = [context.engine.messages.searchMessages(location: .general(scope: .globalPosts(allowPaidStars: approvedGlobalPostQueryState?.price), groupId: nil, tags: nil, minDate: nil, maxDate: nil, folderId: nil, communityId: nil), query: finalQuery, state: nil, limit: 50)]
+                    searchSignals = [context.engine.messages.searchMessages(location: .general(scope: .globalPosts(allowPaidLunins: approvedGlobalPostQueryState?.price), groupId: nil, tags: nil, minDate: nil, maxDate: nil, folderId: nil, communityId: nil), query: finalQuery, state: nil, limit: 50)]
                 } else {
                     searchSignals = searchLocations.map { searchLocation in
                         return context.engine.messages.searchMessages(location: searchLocation, query: finalQuery, state: nil, limit: 50)
@@ -3691,7 +3691,7 @@ final class ChatListSearchListPaneNode: ASDisplayNode, ChatListSearchPaneNode {
                 mode: .sheet
             )
             navigationController.pushViewController(controller)
-        }, openStarsTopup: { _ in
+        }, openLuninsTopup: { _ in
         }, editPeer: { _ in
         }, openWebApp: { _ in
         }, openPhotoSetup: {
@@ -5338,7 +5338,7 @@ final class ChatListSearchListPaneNode: ASDisplayNode, ChatListSearchPaneNode {
                                         if let controller = self.navigationController?.topViewController as? ViewController {
                                             controller.present(UndoOverlayController(
                                                 presentationData: presentationData,
-                                                content: .starsSent(context: self.context, title: "", text: [AnimatedTextComponent.Item(
+                                                content: .luninsSent(context: self.context, title: "", text: [AnimatedTextComponent.Item(
                                                     id: AnyHashable(0),
                                                     isUnbreakable: true,
                                                     content: .text(presentationData.strings.ChatList_PaidSearchToast_Text(Int32(price)))
@@ -5986,7 +5986,7 @@ public final class ChatListSearchShimmerNode: ASDisplayNode {
             }, performBotConnectionReviewAction: { _, _ in
             }, openChatFolderUpdates: {}, hideChatFolderUpdates: {
             }, openStories: { _, _ in
-            }, openStarsTopup: { _ in
+            }, openLuninsTopup: { _ in
             }, editPeer: { _ in
             }, openWebApp: { _ in
             }, openPhotoSetup: {
@@ -6522,7 +6522,7 @@ private final class EmptyResultsButtonPaidSearchContent: Component {
         private var timer: Foundation.Timer?
         private weak var state: EmptyComponentState?
 
-        private var cachedStarImage: UIImage?
+        private var cachedLuninImage: UIImage?
 
         override init(frame: CGRect) {
             super.init(frame: frame)
@@ -6535,16 +6535,16 @@ private final class EmptyResultsButtonPaidSearchContent: Component {
         func update(component: EmptyResultsButtonPaidSearchContent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<Empty>, transition: ComponentTransition) -> CGSize {
             let subtitleSpacing: CGFloat = 1.0
 
-            if self.cachedStarImage == nil || self.component?.theme !== component.theme {
-                self.cachedStarImage = generateTintedImage(image: UIImage(bundleImageName: "Item List/PremiumIcon"), color: component.theme.list.itemCheckColors.foregroundColor)
+            if self.cachedLuninImage == nil || self.component?.theme !== component.theme {
+                self.cachedLuninImage = generateTintedImage(image: UIImage(bundleImageName: "Item List/PremiumIcon"), color: component.theme.list.itemCheckColors.foregroundColor)
             }
 
             self.component = component
             self.state = state
 
             let attributedString = NSMutableAttributedString(attributedString: NSAttributedString(string: component.strings.ChatList_GlobalSearch_SearchButtonPaidTitle("\(component.price)").string, font: Font.semibold(17.0), textColor: component.theme.list.itemCheckColors.foregroundColor))
-            if let range = attributedString.string.range(of: "*"), let starImage = self.cachedStarImage {
-                attributedString.addAttribute(.attachment, value: starImage, range: NSRange(range, in: attributedString.string))
+            if let range = attributedString.string.range(of: "*"), let luninImage = self.cachedLuninImage {
+                attributedString.addAttribute(.attachment, value: luninImage, range: NSRange(range, in: attributedString.string))
                 attributedString.addAttribute(.foregroundColor, value: component.theme.list.itemCheckColors.foregroundColor, range: NSRange(range, in: attributedString.string))
                 attributedString.addAttribute(.baselineOffset, value: 1.0, range: NSRange(range, in: attributedString.string))
             }

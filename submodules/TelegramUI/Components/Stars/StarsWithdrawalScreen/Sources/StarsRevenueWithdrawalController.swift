@@ -10,7 +10,7 @@ import ComponentFlow
 import AlertComponent
 import AlertInputFieldComponent
 
-public func confirmStarsRevenueWithdrawalController(context: AccountContext, updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)? = nil, peerId: EnginePeer.Id, amount: Int64, present: @escaping (ViewController, Any?) -> Void, completion: @escaping (String) -> Void) -> ViewController {
+public func confirmLuninsRevenueWithdrawalController(context: AccountContext, updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)? = nil, peerId: EnginePeer.Id, amount: Int64, present: @escaping (ViewController, Any?) -> Void, completion: @escaping (String) -> Void) -> ViewController {
     let presentationData = context.sharedContext.currentPresentationData.with { $0 }
     let strings = presentationData.strings
 
@@ -76,7 +76,7 @@ public func confirmStarsRevenueWithdrawalController(context: AccountContext, upd
     applyImpl = {
         doneInProgressPromise.set(true)
 
-        let _ = (context.engine.peers.requestStarsRevenueWithdrawalUrl(peerId: peerId, ton: false, amount: amount, password: inputState.value)
+        let _ = (context.engine.peers.requestLuninsRevenueWithdrawalUrl(peerId: peerId, ton: false, amount: amount, password: inputState.value)
         |> deliverOnMainQueue).start(next: { url in
             dismissImpl?()
             completion(url)
@@ -104,7 +104,7 @@ public func confirmStarsRevenueWithdrawalController(context: AccountContext, upd
     return alertController
 }
 
-public func starsRevenueWithdrawalController(context: AccountContext, updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)? = nil, peerId: EnginePeer.Id, amount: Int64, initialError: RequestStarsRevenueWithdrawalError, present: @escaping (ViewController, Any?) -> Void, completion: @escaping (String) -> Void) -> ViewController {
+public func luninsRevenueWithdrawalController(context: AccountContext, updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)? = nil, peerId: EnginePeer.Id, amount: Int64, initialError: RequestLuninsRevenueWithdrawalError, present: @escaping (ViewController, Any?) -> Void, completion: @escaping (String) -> Void) -> ViewController {
     let presentationData = updatedPresentationData?.initial ?? context.sharedContext.currentPresentationData.with { $0 }
     let strings = presentationData.strings
     
@@ -116,7 +116,7 @@ public func starsRevenueWithdrawalController(context: AccountContext, updatedPre
     ]
     switch initialError {
     case .requestPassword:
-        return confirmStarsRevenueWithdrawalController(context: context, updatedPresentationData: updatedPresentationData, peerId: peerId, amount: amount, present: present, completion: completion)
+        return confirmLuninsRevenueWithdrawalController(context: context, updatedPresentationData: updatedPresentationData, peerId: peerId, amount: amount, present: present, completion: completion)
     case .twoStepAuthTooFresh, .authSessionTooFresh:
         text = text + strings.Monetization_Withdraw_ComeBackLater
     case .twoStepAuthMissing:

@@ -80,7 +80,7 @@ public enum PremiumGiveawayInfo: Equatable {
     public enum ResultStatus: Equatable {
         case notWon
         case wonPremium(slug: String)
-        case wonStars(stars: Int64)
+        case wonLunins(lunins: Int64)
         case refunded
     }
     
@@ -91,7 +91,7 @@ public enum PremiumGiveawayInfo: Equatable {
 public struct PrepaidGiveaway: Equatable {
     public enum Prize: Equatable {
         case premium(months: Int32)
-        case stars(stars: Int64, boosts: Int32)
+        case lunins(lunins: Int64, boosts: Int32)
     }
     
     public let id: Int64
@@ -130,12 +130,12 @@ func _internal_getPremiumGiveawayInfo(account: Account, peerId: EnginePeer.Id, m
                         return .ongoing(startDate: startDate, status: .notQualified)
                     }
                 case let .giveawayInfoResults(giveawayInfoResultsData):
-                    let (flags, startDate, giftCodeSlug, stars, finishDate, winnersCount, activatedCount) = (giveawayInfoResultsData.flags, giveawayInfoResultsData.startDate, giveawayInfoResultsData.giftCodeSlug, giveawayInfoResultsData.starsPrize, giveawayInfoResultsData.finishDate, giveawayInfoResultsData.winnersCount, giveawayInfoResultsData.activatedCount)
+                    let (flags, startDate, giftCodeSlug, lunins, finishDate, winnersCount, activatedCount) = (giveawayInfoResultsData.flags, giveawayInfoResultsData.startDate, giveawayInfoResultsData.giftCodeSlug, giveawayInfoResultsData.luninsPrize, giveawayInfoResultsData.finishDate, giveawayInfoResultsData.winnersCount, giveawayInfoResultsData.activatedCount)
                     let status: PremiumGiveawayInfo.ResultStatus
                     if (flags & (1 << 1)) != 0 {
                         status = .refunded
-                    } else if let stars {
-                        status = .wonStars(stars: stars)
+                    } else if let lunins {
+                        status = .wonLunins(lunins: lunins)
                     } else if let giftCodeSlug = giftCodeSlug {
                         status = .wonPremium(slug: giftCodeSlug)
                     } else {
@@ -314,7 +314,7 @@ public enum LaunchPrepaidGiveawayError {
 }
 public enum LaunchGiveawayPurpose {
     case premium
-    case stars(stars: Int64, users: Int32)
+    case lunins(lunins: Int64, users: Int32)
 }
 
 func _internal_launchPrepaidGiveaway(account: Account, peerId: EnginePeer.Id, purpose: LaunchGiveawayPurpose, id: Int64, additionalPeerIds: [EnginePeer.Id], countries: [String], onlyNewSubscribers: Bool, showWinners: Bool, prizeDescription: String?, randomId: Int64, untilDate: Int32) -> Signal<Never, LaunchPrepaidGiveawayError> {
@@ -351,8 +351,8 @@ func _internal_launchPrepaidGiveaway(account: Account, peerId: EnginePeer.Id, pu
         
         let inputPurpose: Api.InputStorePaymentPurpose
         switch purpose {
-        case let .stars(stars, users):
-            inputPurpose = .inputStorePaymentStarsGiveaway(.init(flags: flags, stars: stars, boostPeer: inputPeer, additionalPeers: additionalPeers, countriesIso2: countries, prizeDescription: prizeDescription, randomId: randomId, untilDate: untilDate, currency: "", amount: 0, users: users))
+        case let .lunins(lunins, users):
+            inputPurpose = .inputStorePaymentLuninsGiveaway(.init(flags: flags, lunins: lunins, boostPeer: inputPeer, additionalPeers: additionalPeers, countriesIso2: countries, prizeDescription: prizeDescription, randomId: randomId, untilDate: untilDate, currency: "", amount: 0, users: users))
         case .premium:
             inputPurpose = .inputStorePaymentPremiumGiveaway(.init(flags: flags, boostPeer: inputPeer, additionalPeers: additionalPeers, countriesIso2: countries, prizeDescription: prizeDescription, randomId: randomId, untilDate: untilDate, currency: "", amount: 0))
         }
@@ -416,10 +416,10 @@ extension PrepaidGiveaway {
             self.prize = .premium(months: months)
             self.quantity = quantity
             self.date = date
-        case let .prepaidStarsGiveaway(prepaidStarsGiveawayData):
-            let (id, stars, quantity, boosts, date) = (prepaidStarsGiveawayData.id, prepaidStarsGiveawayData.stars, prepaidStarsGiveawayData.quantity, prepaidStarsGiveawayData.boosts, prepaidStarsGiveawayData.date)
+        case let .prepaidLuninsGiveaway(prepaidLuninsGiveawayData):
+            let (id, lunins, quantity, boosts, date) = (prepaidLuninsGiveawayData.id, prepaidLuninsGiveawayData.lunins, prepaidLuninsGiveawayData.quantity, prepaidLuninsGiveawayData.boosts, prepaidLuninsGiveawayData.date)
             self.id = id
-            self.prize = .stars(stars: stars, boosts: boosts)
+            self.prize = .lunins(lunins: lunins, boosts: boosts)
             self.quantity = quantity
             self.date = date
         }

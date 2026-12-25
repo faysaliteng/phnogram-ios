@@ -47,20 +47,20 @@ final class SiriSendMessageTargetTests: XCTestCase {
         XCTAssertFalse(peerAcceptsSiriMessages(IntentMessageFixtures.supergroup(3002, title: "Kicked", participationStatus: .kicked)))
         XCTAssertFalse(peerAcceptsSiriMessages(IntentMessageFixtures.supergroup(3003, title: "Restricted", bannedRights: IntentMessageFixtures.noTextAllowed)))
         XCTAssertFalse(peerAcceptsSiriMessages(IntentMessageFixtures.supergroup(3004, title: "Read-only", defaultBannedRights: IntentMessageFixtures.noTextAllowed)))
-        XCTAssertFalse(peerAcceptsSiriMessages(IntentMessageFixtures.supergroup(3005, title: "Paid", sendPaidMessageStars: StarsAmount(value: 10, nanos: 0))))
+        XCTAssertFalse(peerAcceptsSiriMessages(IntentMessageFixtures.supergroup(3005, title: "Paid", sendPaidMessageLunins: LuninsAmount(value: 10, nanos: 0))))
     }
 
     func testUsersTheUserCannotWriteToAreRefused() {
         XCTAssertFalse(peerAcceptsSiriMessages(IntentMessageFixtures.user(1002, firstName: nil)), "deleted account")
         XCTAssertFalse(peerAcceptsSiriMessages(IntentMessageFixtures.user(777000, firstName: "Phnogram")), "service notifications")
-        let paid = CachedUserData().withUpdatedSendPaidMessageStars(StarsAmount(value: 5, nanos: 0))
+        let paid = CachedUserData().withUpdatedSendPaidMessageLunins(LuninsAmount(value: 5, nanos: 0))
         XCTAssertFalse(peerAcceptsSiriMessages(IntentMessageFixtures.user(1003, firstName: "Paid"), cachedData: paid, accountIsPremium: true), "paid messages, whatever the account")
         let premiumOnly = CachedUserData().withUpdatedFlags([.premiumRequired])
         XCTAssertFalse(peerAcceptsSiriMessages(IntentMessageFixtures.user(1004, firstName: "Premium"), cachedData: premiumOnly, accountIsPremium: false), "premium required, account is not")
         XCTAssertTrue(peerAcceptsSiriMessages(IntentMessageFixtures.user(1004, firstName: "Premium"), cachedData: premiumOnly, accountIsPremium: true), "premium required, account is premium")
         XCTAssertFalse(peerAcceptsSiriMessages(IntentMessageFixtures.user(1005, firstName: "Gated", flags: [.requirePremium]), cachedData: nil, accountIsPremium: false), "no cached data, user flag says premium required")
         XCTAssertTrue(peerAcceptsSiriMessages(IntentMessageFixtures.user(1006, firstName: "Friend", flags: [.requirePremium, .mutualContact]), cachedData: nil, accountIsPremium: false), "mutual contacts are exempt")
-        XCTAssertFalse(peerAcceptsSiriMessages(IntentMessageFixtures.user(1007, firstName: "Stars", flags: [.requireStars]), cachedData: nil, accountIsPremium: true), "no cached data, user flag says stars required")
+        XCTAssertFalse(peerAcceptsSiriMessages(IntentMessageFixtures.user(1007, firstName: "Lunin", flags: [.requireLunins]), cachedData: nil, accountIsPremium: true), "no cached data, user flag says Lunin required")
     }
 
     func testBlockedUserIsRefused() {
@@ -74,7 +74,7 @@ final class SiriSendMessageTargetTests: XCTestCase {
     func testFreshUserFlagsOverrideStaleCachedData() {
         let staleNoFee = CachedUserData()
 
-        XCTAssertFalse(peerAcceptsSiriMessages(IntentMessageFixtures.user(1009, firstName: "Stars", flags: [.requireStars]), cachedData: staleNoFee, accountIsPremium: true))
+        XCTAssertFalse(peerAcceptsSiriMessages(IntentMessageFixtures.user(1009, firstName: "Lunin", flags: [.requireLunins]), cachedData: staleNoFee, accountIsPremium: true))
         XCTAssertFalse(peerAcceptsSiriMessages(IntentMessageFixtures.user(1010, firstName: "Premium", flags: [.requirePremium]), cachedData: staleNoFee, accountIsPremium: false))
     }
 
@@ -87,7 +87,7 @@ final class SiriSendMessageTargetTests: XCTestCase {
     /// Messaging yourself (Saved Messages) is always allowed, whatever gates the account has
     /// set for others.
     func testTheAccountItselfIsNeverGated() {
-        let me = IntentMessageFixtures.user(1011, firstName: "Me", flags: [.requirePremium, .requireStars])
+        let me = IntentMessageFixtures.user(1011, firstName: "Me", flags: [.requirePremium, .requireLunins])
 
         XCTAssertTrue(peerAcceptsSiriMessages(me, cachedData: nil, accountIsPremium: false, isAccountPeer: true))
         XCTAssertFalse(peerAcceptsSiriMessages(me, cachedData: nil, accountIsPremium: false, isAccountPeer: false))
@@ -99,7 +99,7 @@ final class SiriSendMessageTargetTests: XCTestCase {
     }
 
     func testPaidUserRecipientIsRefusedAtResolution() {
-        let paid = CachedUserData().withUpdatedSendPaidMessageStars(StarsAmount(value: 5, nanos: 0))
+        let paid = CachedUserData().withUpdatedSendPaidMessageLunins(LuninsAmount(value: 5, nanos: 0))
 
         XCTAssertTrue(decisionIsRefused(siriRecipientDecision(for: IntentMessageFixtures.user(1003, firstName: "Paid"), cachedData: paid, accountIsPremium: true)))
     }

@@ -628,9 +628,9 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
     
     var messageComposeController: MFMessageComposeViewController?
     
-    weak var currentSendStarsUndoController: UndoOverlayController?
-    var currentSendStarsUndoMessageId: EngineMessage.Id?
-    var currentSendStarsUndoCount: Int = 0
+    weak var currentSendLuninsUndoController: UndoOverlayController?
+    var currentSendLuninsUndoMessageId: EngineMessage.Id?
+    var currentSendLuninsUndoCount: Int = 0
     
     weak var currentPaidMessageUndoController: UndoOverlayController?
     
@@ -1175,7 +1175,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                                     guard let self else {
                                         return
                                     }
-                                    self.push(self.context.sharedContext.makeStarsReceiptScreen(context: self.context, receipt: receipt))
+                                    self.push(self.context.sharedContext.makeLuninsReceiptScreen(context: self.context, receipt: receipt))
                                 })
                             } else {
                                 self.present(BotReceiptController(context: self.context, messageId: message.id), in: .window(.root), with: ViewControllerPresentationArguments(presentationAnimation: .modalSheet))
@@ -1328,8 +1328,8 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                             let controller = PremiumIntroScreen(context: self.context, source: .gift(from: fromPeerId, to: toPeerId, duration: duration, giftCode: nil))
                             self.push(controller)
                             return true
-                        case .starGift, .starGiftUnique:
-                            if case let .starGiftUnique(gift, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _) = action.action, case let .unique(uniqueGift) = gift, uniqueGift.flags.contains(.isBurned) {
+                        case .luninGift, .luninGiftUnique:
+                            if case let .luninGiftUnique(gift, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _) = action.action, case let .unique(uniqueGift) = gift, uniqueGift.flags.contains(.isBurned) {
                                 self.present(textAlertController(context: context, updatedPresentationData: updatedPresentationData, title: nil, text: self.presentationData.strings.Resolve_GiftErrorBurned, actions: [TextAlertAction(type: .defaultAction, title: self.presentationData.strings.Common_OK, action: {})]), in: .window(.root))
                             } else {
                                 let controller = self.context.sharedContext.makeGiftViewScreen(context: self.context, message: EngineMessage(message), shareStory: { [weak self] uniqueGift in
@@ -1343,8 +1343,8 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                                 self.push(controller)
                             }
                             return true
-                        case .giftStars:
-                            let controller = self.context.sharedContext.makeStarsGiftScreen(context: self.context, message: EngineMessage(message))
+                        case .giftLunins:
+                            let controller = self.context.sharedContext.makeLuninsGiftScreen(context: self.context, message: EngineMessage(message))
                             self.push(controller)
                             return true
                         case let .giftTon(_, _, _, _, transactionId):
@@ -1352,19 +1352,19 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                                 guard let self, let transactionId, let peerId = self.chatLocation.peerId else {
                                     return
                                 }
-                                let transactionData = await self.context.engine.payments.getStarsTransaction(reference: StarsTransactionReference(peerId: self.context.account.peerId, ton: true, id: transactionId, isRefund: false)).get()
+                                let transactionData = await self.context.engine.payments.getLuninsTransaction(reference: LuninsTransactionReference(peerId: self.context.account.peerId, ton: true, id: transactionId, isRefund: false)).get()
                                 let peer = await self.context.engine.data.get(
                                     PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
                                 ).get()
                                 if let transactionData, let peer {
-                                    self.push(self.context.sharedContext.makeStarsTransactionScreen(context: self.context, transaction: transactionData, peer: peer))
+                                    self.push(self.context.sharedContext.makeLuninsTransactionScreen(context: self.context, transaction: transactionData, peer: peer))
                                 }
                             }
                         case let .giftCode(slug, _, _, _, _, _, _, _, _, _, _):
                             self.openResolved(result: .premiumGiftCode(slug: slug), sourceMessageId: message.id, progress: params.progress)
                             return true
-                        case .prizeStars:
-                            let controller = self.context.sharedContext.makeStarsGiftScreen(context: self.context, message: EngineMessage(message))
+                        case .prizeLunins:
+                            let controller = self.context.sharedContext.makeLuninsGiftScreen(context: self.context, message: EngineMessage(message))
                             self.push(controller)
                             return true
                         case let .suggestedBirthday(birthday):
@@ -1500,7 +1500,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                         case .paidMessagesPriceEdited:
                             self.interfaceInteraction?.openMonoforum()
                             return true
-                        case .starGiftPurchaseOffer:
+                        case .luninGiftPurchaseOffer:
                             let controller = self.context.sharedContext.makeGiftViewScreen(context: self.context, message: EngineMessage(message), shareStory: { [weak self] uniqueGift in
                                 Queue.mainQueue().after(0.15) {
                                     if let self {
@@ -1742,7 +1742,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                             
                             if let mediaReference = mediaReference, let peer = message.peers[message.id.peerId] {
                                 let hasSilentPosting = peer.id != self.context.account.peerId
-                                let hasSchedule = self.presentationInterfaceState.subject != .scheduledMessages && peer.id.namespace != Namespaces.Peer.SecretChat && self.presentationInterfaceState.sendPaidMessageStars == nil
+                                let hasSchedule = self.presentationInterfaceState.subject != .scheduledMessages && peer.id.namespace != Namespaces.Peer.SecretChat && self.presentationInterfaceState.sendPaidMessageLunins == nil
                                 let isAnimated = (mediaReference.media as? PhnogramMediaFile)?.isAnimated ?? false
                                 if self.context.routesToChatMediaEditorV2(isAnimated ? .animatedFileEditor : .messageMediaEditor), let initialTool = chatMediaEditorInitialTool(.draw) {
                                     presentChatMediaEditor(context: self.context, media: mediaReference, initialTool: initialTool, initialCaption: NSAttributedString(), recipientName: chatMediaEditorRecipientName(context: self.context, peer: EnginePeer(peer), threadTitle: self.contentData?.state.threadInfo?.title), getCaptionPanelView: { [weak self] in
@@ -1781,8 +1781,8 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                                     transitionCompletion()
                                 }, getCaptionPanelView: { [weak self] in
                                     return self?.getCaptionPanelView(isFile: false)
-                                }, photoToolbarView: { [context = self.context] backButton, doneButton, solidBackground, hasSendStarsButton in
-                                    return makeMediaPickerPhotoToolbarView(context: context, backButton: backButton, doneButton: doneButton, solidBackground: solidBackground, hasSendStarsButton: hasSendStarsButton)
+                                }, photoToolbarView: { [context = self.context] backButton, doneButton, solidBackground, hasSendLuninsButton in
+                                    return makeMediaPickerPhotoToolbarView(context: context, backButton: backButton, doneButton: doneButton, solidBackground: solidBackground, hasSendLuninsButton: hasSendLuninsButton)
                                 }, hasSilentPosting: hasSilentPosting, hasSchedule: hasSchedule, reminder: peer.id == self.context.account.peerId, presentSchedulePicker: { [weak self] _, done in
                                     guard let self else {
                                         return
@@ -1924,8 +1924,8 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                             chosenReaction = .builtin(value)
                         case let .custom(fileId):
                             chosenReaction = .custom(fileId)
-                        case .stars:
-                            chosenReaction = .stars
+                        case .lunins:
+                            chosenReaction = .lunins
                         }
                     case let .reaction(value):
                         switch value {
@@ -1933,8 +1933,8 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                             chosenReaction = .builtin(value)
                         case let .custom(fileId):
                             chosenReaction = .custom(fileId)
-                        case .stars:
-                            chosenReaction = .stars
+                        case .lunins:
+                            chosenReaction = .lunins
                         }
                     }
                     
@@ -1982,8 +1982,8 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                             chosenReaction = .builtin(value)
                         case let .custom(fileId):
                             chosenReaction = .custom(fileId)
-                        case .stars:
-                            chosenReaction = .stars
+                        case .lunins:
+                            chosenReaction = .lunins
                         }
                     case let .reaction(value):
                         switch value {
@@ -1991,8 +1991,8 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                             chosenReaction = .builtin(value)
                         case let .custom(fileId):
                             chosenReaction = .custom(fileId)
-                        case .stars:
-                            chosenReaction = .stars
+                        case .lunins:
+                            chosenReaction = .lunins
                         }
                     }
                     
@@ -2000,7 +2000,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                         return
                     }
                     
-                    if case .stars = chosenReaction {
+                    if case .lunins = chosenReaction {
                         if !canSendReactionsToChat(strongSelf.presentationInterfaceState) {
                             strongSelf.displaySendReactionRestrictedToast()
                             return
@@ -2019,7 +2019,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                                 var reactionItem: ReactionItem?
                                 
                                 switch chosenReaction {
-                                case .builtin, .stars:
+                                case .builtin, .lunins:
                                     for reaction in availableReactions.reactions {
                                         guard let centerAnimation = reaction.centerAnimation else {
                                             continue
@@ -2097,14 +2097,14 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                             }
                         })
                         
-                        guard let starsContext = strongSelf.context.starsContext else {
+                        guard let luninsContext = strongSelf.context.luninsContext else {
                             return
                         }
                         guard let peerId = strongSelf.chatLocation.peerId else {
                             return
                         }
                         let _ = (combineLatest(
-                            starsContext.state,
+                            luninsContext.state,
                             strongSelf.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.ReactionSettings(id: peerId))
                         )
                         |> take(1)
@@ -2113,12 +2113,12 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                                 return
                             }
                             
-                            if case let .known(reactionSettings) = reactionSettings, let starsAllowed = reactionSettings.starsAllowed, !starsAllowed {
+                            if case let .known(reactionSettings) = reactionSettings, let luninsAllowed = reactionSettings.luninsAllowed, !luninsAllowed {
                                 if let peer = strongSelf.presentationInterfaceState.renderedPeer?.chatMainPeer {
                                     let alertController = textAlertController(
                                         context: strongSelf.context,
                                         title: nil,
-                                        text: strongSelf.presentationData.strings.Chat_ToastStarsReactionsDisabled(peer.debugDisplayTitle).string,
+                                        text: strongSelf.presentationData.strings.Chat_ToastLuninsReactionsDisabled(peer.debugDisplayTitle).string,
                                         actions: [
                                             TextAlertAction(type: .genericAction, title: strongSelf.presentationData.strings.Common_OK, action: {})
                                         ]
@@ -2128,18 +2128,18 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                                 return
                             }
                             
-                            if balance < StarsAmount(value: 1, nanos: 0) {
-                                let _ = (strongSelf.context.engine.payments.starsTopUpOptions()
+                            if balance < LuninsAmount(value: 1, nanos: 0) {
+                                let _ = (strongSelf.context.engine.payments.luninsTopUpOptions()
                                 |> take(1)
                                 |> deliverOnMainQueue).startStandalone(next: { [weak strongSelf] options in
                                     guard let strongSelf, let peerId = strongSelf.chatLocation.peerId else {
                                         return
                                     }
-                                    guard let starsContext = strongSelf.context.starsContext else {
+                                    guard let luninsContext = strongSelf.context.luninsContext else {
                                         return
                                     }
                                     
-                                    let purchaseScreen = strongSelf.context.sharedContext.makeStarsPurchaseScreen(context: strongSelf.context, starsContext: starsContext, options: options, purpose: .reactions(peerId: peerId, requiredStars: 1), targetPeerId: nil, customTheme: nil, completion: { result in
+                                    let purchaseScreen = strongSelf.context.sharedContext.makeLuninsPurchaseScreen(context: strongSelf.context, luninsContext: luninsContext, options: options, purpose: .reactions(peerId: peerId, requiredLunins: 1), targetPeerId: nil, customTheme: nil, completion: { result in
                                         let _ = result
                                     })
                                     strongSelf.push(purchaseScreen)
@@ -2148,12 +2148,12 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                                 return
                             }
                             
-                            let _ = (strongSelf.context.engine.messages.sendStarsReaction(id: message.id, count: 1, privacy: nil)
+                            let _ = (strongSelf.context.engine.messages.sendLuninsReaction(id: message.id, count: 1, privacy: nil)
                             |> deliverOnMainQueue).startStandalone(next: { privacy in
                                 guard let strongSelf = self else {
                                     return
                                 }
-                                strongSelf.displayOrUpdateSendStarsUndo(messageId: message.id, count: 1, privacy: privacy)
+                                strongSelf.displayOrUpdateSendLuninsUndo(messageId: message.id, count: 1, privacy: privacy)
                             })
                         })
                     } else {
@@ -2217,7 +2217,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                                     var reactionItem: ReactionItem?
                                     
                                     switch chosenReaction {
-                                    case .builtin, .stars:
+                                    case .builtin, .lunins:
                                         for reaction in availableReactions.reactions {
                                             guard let centerAnimation = reaction.centerAnimation else {
                                                 continue
@@ -2315,8 +2315,8 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                                 return .builtin(value)
                             case let .custom(fileId):
                                 return .custom(fileId: fileId, file: nil)
-                            case .stars:
-                                return .stars
+                            case .lunins:
+                                return .lunins
                             }
                         }
                         
@@ -2837,7 +2837,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                 return
             }
             
-            if let action = message.media.first(where: { $0 is PhnogramMediaAction }) as? PhnogramMediaAction, case let .starGiftPurchaseOffer(gift, amount, _, isAccepted, isDeclined) = action.action, !isAccepted && !isDeclined {
+            if let action = message.media.first(where: { $0 is PhnogramMediaAction }) as? PhnogramMediaAction, case let .luninGiftPurchaseOffer(gift, amount, _, isAccepted, isDeclined) = action.action, !isAccepted && !isDeclined {
                 guard let data = data?.makeData(), message.effectivelyIncoming(strongSelf.context.account.peerId) else {
                     return
                 }
@@ -2861,7 +2861,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                                 guard let self else {
                                     return
                                 }
-                                let _ = self.context.engine.payments.resolveStarGiftOffer(messageId: message.id, accept: false).startStandalone()
+                                let _ = self.context.engine.payments.resolveLuninGiftOffer(messageId: message.id, accept: false).startStandalone()
                             })
                         ], parseMarkdown: true), in: .window(.root))
                     })
@@ -2879,7 +2879,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                             amount: amount,
                             commit: { [weak self] in
                                 if let self {
-                                    let _ = self.context.engine.payments.resolveStarGiftOffer(messageId: message.id, accept: true).startStandalone()
+                                    let _ = self.context.engine.payments.resolveLuninGiftOffer(messageId: message.id, accept: true).startStandalone()
                                 }
                             }
                         )
@@ -2960,8 +2960,8 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                             var timestamp: Int32?
                             var funds: (amount: CurrencyAmount, commissionPermille: Int)?
                             if let amount = attribute.amount {
-                                let configuration = StarsSubscriptionConfiguration.with(appConfiguration: strongSelf.context.currentAppConfiguration.with { $0 })
-                                funds = (amount, amount.currency == .stars ? Int(configuration.channelMessageSuggestionStarsCommissionPermille) : Int(configuration.channelMessageSuggestionTonCommissionPermille))
+                                let configuration = LuninsSubscriptionConfiguration.with(appConfiguration: strongSelf.context.currentAppConfiguration.with { $0 })
+                                funds = (amount, amount.currency == .lunins ? Int(configuration.channelMessageSuggestionLuninsCommissionPermille) : Int(configuration.channelMessageSuggestionTonCommissionPermille))
                             }
                                                         
                             var isAdmin = false
@@ -2971,24 +2971,24 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                             
                             if !isAdmin, let funds {
                                 switch funds.amount.currency {
-                                case .stars:
-                                    var balance: StarsAmount?
-                                    if let starsContext = strongSelf.context.starsContext {
-                                        let state = await (starsContext.state |> take(1) |> deliverOnMainQueue).get()
+                                case .lunins:
+                                    var balance: LuninsAmount?
+                                    if let luninsContext = strongSelf.context.luninsContext {
+                                        let state = await (luninsContext.state |> take(1) |> deliverOnMainQueue).get()
                                         balance = state?.balance
                                     }
                                     
                                     if let balance, funds.amount.amount > balance {
-                                        guard let starsContext = strongSelf.context.starsContext else {
+                                        guard let luninsContext = strongSelf.context.luninsContext else {
                                             return
                                         }
-                                        let _ = (strongSelf.context.engine.payments.starsTopUpOptions()
+                                        let _ = (strongSelf.context.engine.payments.luninsTopUpOptions()
                                         |> take(1)
                                         |> deliverOnMainQueue).startStandalone(next: { [weak strongSelf] options in
                                             guard let strongSelf else {
                                                 return
                                             }
-                                            let purchaseController = strongSelf.context.sharedContext.makeStarsPurchaseScreen(context: strongSelf.context, starsContext: starsContext, options: options, purpose: .generic, targetPeerId: nil, customTheme: nil, completion: { _ in
+                                            let purchaseController = strongSelf.context.sharedContext.makeLuninsPurchaseScreen(context: strongSelf.context, luninsContext: luninsContext, options: options, purpose: .generic, targetPeerId: nil, customTheme: nil, completion: { _ in
                                             })
                                             strongSelf.push(purchaseController)
                                         })
@@ -2996,7 +2996,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                                         return
                                     }
                                 case .ton:
-                                    var balance: StarsAmount?
+                                    var balance: LuninsAmount?
                                     if let tonContext = strongSelf.context.tonContext {
                                         let state = await (tonContext.state |> take(1) |> deliverOnMainQueue).get()
                                         balance = state?.balance
@@ -3045,9 +3045,9 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                                         textString += "\n\n"
                                         
                                         switch funds.amount.currency {
-                                        case .stars:
+                                        case .lunins:
                                             let displayAmount = funds.amount.amount.totalValue * Double(funds.commissionPermille) / 1000.0
-                                            textString += strongSelf.presentationData.strings.Chat_PostSuggestion_Approve_AdminConfirmationPriceStars("\(displayAmount)", "\(commissionValue)").string
+                                            textString += strongSelf.presentationData.strings.Chat_PostSuggestion_Approve_AdminConfirmationPriceLunins("\(displayAmount)", "\(commissionValue)").string
                                         case .ton:
                                             let displayAmount = Double(funds.amount.amount.value) / 1000000000.0 * Double(funds.commissionPermille) / 1000.0
                                             textString += strongSelf.presentationData.strings.Chat_PostSuggestion_Approve_AdminConfirmationPriceTon("\(displayAmount)", "\(commissionValue)").string
@@ -3065,7 +3065,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                                         let _ = strongSelf.context.engine.messages.monoforumPerformSuggestedPostAction(id: message.id, action: .approve(timestamp: timestamp)).startStandalone()
                                     }),
                                     TextAlertAction(type: .genericAction, title: strongSelf.presentationData.strings.Common_Cancel, action: {})
-                                ], actionLayout: .vertical, parseMarkdown: true, toastText: funds?.amount.currency == .stars ? strongSelf.presentationData.strings.Chat_PostSuggestion_StarsDisclaimer : nil), in: .window(.root))
+                                ], actionLayout: .vertical, parseMarkdown: true, toastText: funds?.amount.currency == .lunins ? strongSelf.presentationData.strings.Chat_PostSuggestion_LuninsDisclaimer : nil), in: .window(.root))
                             }
                         }
                     case 2:
@@ -3792,19 +3792,19 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                         |> `catch` { _ -> Signal<BotCheckoutController.InputData?, NoError> in
                             return .single(nil)
                         })
-                        if let starsContext = strongSelf.context.starsContext {
-                            let starsInputData = combineLatest(
+                        if let luninsContext = strongSelf.context.luninsContext {
+                            let luninsInputData = combineLatest(
                                 inputData.get(),
-                                starsContext.state
+                                luninsContext.state
                             )
-                            |> map { data, state -> (StarsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)? in
+                            |> map { data, state -> (LuninsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)? in
                                 if let data, let state {
                                     return (state, data.form, data.botPeer, message.forwardInfo?.sourceMessageId == nil ? message.author : nil)
                                 } else {
                                     return nil
                                 }
                             }
-                            let _ = (starsInputData |> filter { $0 != nil } |> take(1) |> deliverOnMainQueue).start(next: { [weak self] _ in
+                            let _ = (luninsInputData |> filter { $0 != nil } |> take(1) |> deliverOnMainQueue).start(next: { [weak self] _ in
                                 guard let strongSelf = self, let extendedMedia = paidContent.extendedMedia.first, case let .preview(dimensions, immediateThumbnailData, _) = extendedMedia else {
                                     return
                                 }
@@ -3813,7 +3813,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                                     messageId = sourceMessageId
                                 }
                                 let invoice = PhnogramMediaInvoice(title: "", description: "", photo: nil, receiptMessageId: nil, currency: "XTR", totalAmount: paidContent.amount, startParam: "", extendedMedia: .preview(dimensions: dimensions, immediateThumbnailData: immediateThumbnailData, videoDuration: nil), subscriptionPeriod: nil, flags: [], version: 0)
-                                let controller = strongSelf.context.sharedContext.makeStarsTransferScreen(context: strongSelf.context, starsContext: starsContext, invoice: invoice, source: .message(messageId), extendedMedia: paidContent.extendedMedia, inputData: starsInputData, completion: { _ in })
+                                let controller = strongSelf.context.sharedContext.makeLuninsTransferScreen(context: strongSelf.context, luninsContext: luninsContext, invoice: invoice, source: .message(messageId), extendedMedia: paidContent.extendedMedia, inputData: luninsInputData, completion: { _ in })
                                 strongSelf.push(controller)
                                 
                                 progressDisposable.dispose()
@@ -3828,7 +3828,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                                     guard let strongSelf = self else {
                                         return
                                     }
-                                    strongSelf.push(strongSelf.context.sharedContext.makeStarsReceiptScreen(context: strongSelf.context, receipt: receipt))
+                                    strongSelf.push(strongSelf.context.sharedContext.makeLuninsReceiptScreen(context: strongSelf.context, receipt: receipt))
                                 })
                             } else {
                                 strongSelf.present(BotReceiptController(context: strongSelf.context, messageId: receiptMessageId), in: .window(.root), with: ViewControllerPresentationArguments(presentationAnimation: .modalSheet))
@@ -3840,23 +3840,23 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                             |> `catch` { _ -> Signal<BotCheckoutController.InputData?, NoError> in
                                 return .single(nil)
                             })
-                            if invoice.currency == "XTR", let starsContext = strongSelf.context.starsContext {
-                                let starsInputData = combineLatest(
+                            if invoice.currency == "XTR", let luninsContext = strongSelf.context.luninsContext {
+                                let luninsInputData = combineLatest(
                                     inputData.get(),
-                                    starsContext.state
+                                    luninsContext.state
                                 )
-                                |> map { data, state -> (StarsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)? in
+                                |> map { data, state -> (LuninsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)? in
                                     if let data, let state {
                                         return (state, data.form, data.botPeer, nil)
                                     } else {
                                         return nil
                                     }
                                 }
-                                let _ = (starsInputData |> filter { $0 != nil } |> take(1) |> deliverOnMainQueue).start(next: { [weak self] _ in
+                                let _ = (luninsInputData |> filter { $0 != nil } |> take(1) |> deliverOnMainQueue).start(next: { [weak self] _ in
                                     guard let strongSelf = self else {
                                         return
                                     }
-                                    let controller = strongSelf.context.sharedContext.makeStarsTransferScreen(context: strongSelf.context, starsContext: starsContext, invoice: invoice, source: .message(messageId), extendedMedia: [], inputData: starsInputData, completion: { _ in })
+                                    let controller = strongSelf.context.sharedContext.makeLuninsTransferScreen(context: strongSelf.context, luninsContext: luninsContext, invoice: invoice, source: .message(messageId), extendedMedia: [], inputData: luninsInputData, completion: { _ in })
                                     strongSelf.push(controller)
                                 })
                             } else {
@@ -4099,7 +4099,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                                 }
                                 let _ = resendMessages(account: self.context.account, messageIds: selectedGroup.map({ $0.id })).startStandalone()
                             })
-                            f(self.presentationInterfaceState.sendPaidMessageStars == nil ? .dismissWithoutContent : .default)
+                            f(self.presentationInterfaceState.sendPaidMessageLunins == nil ? .dismissWithoutContent : .default)
                         }
                     })))
                     if totalGroupCount != 1 {
@@ -4113,7 +4113,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                                     }
                                     let _ = resendMessages(account: self.context.account, messageIds: messages.map({ $0.id })).startStandalone()
                                 })
-                                f(self.presentationInterfaceState.sendPaidMessageStars == nil ? .dismissWithoutContent : .default)
+                                f(self.presentationInterfaceState.sendPaidMessageLunins == nil ? .dismissWithoutContent : .default)
                             }
                         })))
                     }
@@ -4991,8 +4991,8 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                         }
                         legacyMediaEditor(context: strongSelf.context, peer: EnginePeer(peer), threadTitle: strongSelf.contentData?.state.threadInfo?.title, media: mediaReference, mode: .draw, initialCaption: inputText, snapshots: [], transitionCompletion: nil, getCaptionPanelView: { [weak self] in
                             return self?.getCaptionPanelView(isFile: true)
-                        }, photoToolbarView: { [context = strongSelf.context] backButton, doneButton, solidBackground, hasSendStarsButton in
-                            return makeMediaPickerPhotoToolbarView(context: context, backButton: backButton, doneButton: doneButton, solidBackground: solidBackground, hasSendStarsButton: hasSendStarsButton)
+                        }, photoToolbarView: { [context = strongSelf.context] backButton, doneButton, solidBackground, hasSendLuninsButton in
+                            return makeMediaPickerPhotoToolbarView(context: context, backButton: backButton, doneButton: doneButton, solidBackground: solidBackground, hasSendLuninsButton: hasSendLuninsButton)
                         }, sendMessagesWithSignals: { [weak self] signals, _, _, _ in
                             if let strongSelf = self {
                                 strongSelf.interfaceInteraction?.setupEditMessage(messageId, { _ in })
@@ -5664,7 +5664,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                         updatedPresentationData: self.updatedPresentationData,
                         peer: removePaidMessageFeeData.peer,
                         chatPeer: EnginePeer(chatPeer),
-                        amount: revenue == StarsAmount(value: 0, nanos: 0) ? nil : revenue,
+                        amount: revenue == LuninsAmount(value: 0, nanos: 0) ? nil : revenue,
                         navigationController: self.navigationController as? NavigationController,
                         completion: { [weak self] refund in
                             guard let self else {
@@ -6017,8 +6017,8 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
             }, queue: .mainQueue())
             self.richTextCheckboxDebounceTimers[messageId] = timer
             timer.start()
-        }, openStarsPurchase: { [weak self] amount in
-            self?.interfaceInteraction?.openStarsPurchase(amount)
+        }, openLuninsPurchase: { [weak self] amount in
+            self?.interfaceInteraction?.openLuninsPurchase(amount)
         }, openRankInfo: { [weak self] peer, role, rank in
             guard let self, let chatPeer = self.presentationInterfaceState.renderedPeer?.peer else {
                 return
@@ -9253,15 +9253,15 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
             return message.withUpdatedAttributes { attributes in
                 var attributes = attributes
                 
-                if let sendPaidMessageStars = self.presentationInterfaceState.sendPaidMessageStars {
+                if let sendPaidMessageLunins = self.presentationInterfaceState.sendPaidMessageLunins {
                     var effectivePostpone = postpone
                     for i in (0 ..< attributes.count).reversed() {
-                        if let paidStarsMessageAttribute = attributes[i] as? PaidStarsMessageAttribute {
-                            effectivePostpone = effectivePostpone || paidStarsMessageAttribute.postponeSending
+                        if let paidLuninsMessageAttribute = attributes[i] as? PaidLuninsMessageAttribute {
+                            effectivePostpone = effectivePostpone || paidLuninsMessageAttribute.postponeSending
                             attributes.remove(at: i)
                         }
                     }
-                    attributes.append(PaidStarsMessageAttribute(stars: sendPaidMessageStars, postponeSending: effectivePostpone))
+                    attributes.append(PaidLuninsMessageAttribute(lunins: sendPaidMessageLunins, postponeSending: effectivePostpone))
                 }
                 
                 if silentPosting || scheduleTime != nil {
@@ -9398,7 +9398,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
         getAnimatedTransitionSource: ((String) -> UIView?)? = nil,
         completion: @escaping () -> Void = {}
     ) {
-        if let _ = self.presentationInterfaceState.sendPaidMessageStars {
+        if let _ = self.presentationInterfaceState.sendPaidMessageLunins {
             self.presentPaidMessageAlertIfNeeded(count: Int32(signals?.count ?? 1), forceDark: fromGallery, completion: { [weak self] postpone in
                 guard let self else {
                     return
@@ -9421,7 +9421,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
         getAnimatedTransitionSource: ((String) -> UIView?)? = nil,
         completion: @escaping () -> Void = {}
     ) {
-        if let _ = self.presentationInterfaceState.sendPaidMessageStars {
+        if let _ = self.presentationInterfaceState.sendPaidMessageLunins {
             self.presentPaidMessageAlertIfNeeded(count: count, forceDark: fromGallery, completion: { [weak self] postpone in
                 self?.commitEnqueueMediaMessages(messages: messages, silentPosting: silentPosting, scheduleTime: scheduleTime, postpone: postpone, replyToSubject: replyToSubject, parameters: parameters, getAnimatedTransitionSource: getAnimatedTransitionSource, presentSchedulePickerInOverlay: fromGallery, completion: completion)
             })
@@ -9693,8 +9693,8 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
             }
             let replyMessageSubject = self.presentationInterfaceState.interfaceState.replyMessageSubject
             
-            let sendPaidMessageStars = self.presentationInterfaceState.sendPaidMessageStars
-            if self.context.engine.messages.enqueueOutgoingMessageWithChatContextResult(to: peerId, threadId: self.chatLocation.threadId, botId: results.botId, result: result, replyToMessageId: replyMessageSubject?.subjectModel, hideVia: hideVia, silentPosting: silentPosting, scheduleTime: scheduleTime, sendPaidMessageStars: sendPaidMessageStars, postpone: postpone) {
+            let sendPaidMessageLunins = self.presentationInterfaceState.sendPaidMessageLunins
+            if self.context.engine.messages.enqueueOutgoingMessageWithChatContextResult(to: peerId, threadId: self.chatLocation.threadId, botId: results.botId, result: result, replyToMessageId: replyMessageSubject?.subjectModel, hideVia: hideVia, silentPosting: silentPosting, scheduleTime: scheduleTime, sendPaidMessageLunins: sendPaidMessageLunins, postpone: postpone) {
                 self.chatDisplayNode.setupSendActionOnViewUpdate({ [weak self] in
                     if let strongSelf = self {
                         strongSelf.chatDisplayNode.collapseInput()

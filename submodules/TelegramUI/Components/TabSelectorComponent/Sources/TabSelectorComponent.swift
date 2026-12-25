@@ -980,9 +980,9 @@ private final class ItemComponent: CombinedComponent {
             switch component.content {
             case let .text(text):
                 let attributedTitle = NSMutableAttributedString(string: text, font: component.font, textColor: component.normalColor ?? component.color)
-                var range = (attributedTitle.string as NSString).range(of: "⭐️")
+                var range = (attributedTitle.string as NSString).range(of: "🌙")
                 if range.location != NSNotFound {
-                    attributedTitle.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: range)
+                    attributedTitle.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: range)
                 }
                 
                 let title = title.update(
@@ -1008,9 +1008,9 @@ private final class ItemComponent: CombinedComponent {
                 }
                 
                 let selectedAttributedTitle = NSMutableAttributedString(string: text, font: component.font, textColor: selectedColor)
-                range = (selectedAttributedTitle.string as NSString).range(of: "⭐️")
+                range = (selectedAttributedTitle.string as NSString).range(of: "🌙")
                 if range.location != NSNotFound {
-                    selectedAttributedTitle.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: range)
+                    selectedAttributedTitle.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: range)
                 }
                 
                 let selectedTitle = selectedTitle.update(

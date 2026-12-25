@@ -183,7 +183,7 @@ extension HarnessSharedAccountContext {
     public func makeCreateChannelController(context: AccountContext, completion: @escaping (EnginePeer.Id, @escaping () -> Void) -> Void) -> ViewController {
         fatalError("harness: SharedAccountContext.makeCreateChannelController is not provided")
     }
-    public func makeChatRecentActionsController(context: AccountContext, peer: EnginePeer, adminPeerId: EnginePeer.Id?, starsState: StarsRevenueStats?) -> ViewController {
+    public func makeChatRecentActionsController(context: AccountContext, peer: EnginePeer, adminPeerId: EnginePeer.Id?, luninsState: LuninsRevenueStats?) -> ViewController {
         fatalError("harness: SharedAccountContext.makeChatRecentActionsController is not provided")
     }
     public func makePrivacyAndSecurityController(context: AccountContext) -> ViewController {
@@ -366,10 +366,10 @@ extension HarnessSharedAccountContext {
     public func makePremiumLimitController(context: AccountContext, subject: PremiumLimitSubject, count: Int32, forceDark: Bool, cancel: @escaping () -> Void, action: @escaping () -> Bool) -> ViewController {
         fatalError("harness: SharedAccountContext.makePremiumLimitController is not provided")
     }
-    public func makeStarsGiftController(context: AccountContext, birthdays: [EnginePeer.Id: PhnogramBirthday]?, completion: @escaping (([EnginePeer.Id]) -> Void)) -> ViewController {
-        fatalError("harness: SharedAccountContext.makeStarsGiftController is not provided")
+    public func makeLuninsGiftController(context: AccountContext, birthdays: [EnginePeer.Id: PhnogramBirthday]?, completion: @escaping (([EnginePeer.Id]) -> Void)) -> ViewController {
+        fatalError("harness: SharedAccountContext.makeLuninsGiftController is not provided")
     }
-    public func makePremiumGiftController(context: AccountContext, source: PremiumGiftSource, completion: (([EnginePeer.Id]) -> Signal<Never, TransferStarGiftError>)?, withdraw: ((StarGiftReference, String?) -> Signal<Never, WithdrawStarGiftError>)?) -> ViewController {
+    public func makePremiumGiftController(context: AccountContext, source: PremiumGiftSource, completion: (([EnginePeer.Id]) -> Signal<Never, TransferLuninGiftError>)?, withdraw: ((LuninGiftReference, String?) -> Signal<Never, WithdrawLuninGiftError>)?) -> ViewController {
         fatalError("harness: SharedAccountContext.makePremiumGiftController is not provided")
     }
     public func makeGiftOptionsController(context: AccountContext, peerId: EnginePeer.Id, premiumOptions: [CachedPremiumGiftOption], hasBirthday: Bool, completion: (() -> Void)?) -> ViewController {
@@ -378,7 +378,7 @@ extension HarnessSharedAccountContext {
     public func makeGiftCollectiblesController(context: AccountContext, peerId: EnginePeer.Id) -> ViewController {
         fatalError("harness: SharedAccountContext.makeGiftCollectiblesController is not provided")
     }
-    public func makeGiftStoreController(context: AccountContext, peerId: EnginePeer.Id, gift: StarGift.Gift) -> ViewController {
+    public func makeGiftStoreController(context: AccountContext, peerId: EnginePeer.Id, gift: LuninGift.Gift) -> ViewController {
         fatalError("harness: SharedAccountContext.makeGiftStoreController is not provided")
     }
     public func makePremiumPrivacyControllerController(context: AccountContext, subject: PremiumPrivacySubject, peerId: EnginePeer.Id) -> ViewController {
@@ -453,53 +453,53 @@ extension HarnessSharedAccountContext {
     public func makeStoryStatsController(context: AccountContext, updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)?, peerId: EnginePeer.Id, storyId: Int32, storyItem: EngineStoryItem, fromStory: Bool) -> ViewController {
         fatalError("harness: SharedAccountContext.makeStoryStatsController is not provided")
     }
-    public func makeStarsTransactionsScreen(context: AccountContext, starsContext: StarsContext) -> ViewController {
-        fatalError("harness: SharedAccountContext.makeStarsTransactionsScreen is not provided")
+    public func makeLuninsTransactionsScreen(context: AccountContext, luninsContext: LuninsContext) -> ViewController {
+        fatalError("harness: SharedAccountContext.makeLuninsTransactionsScreen is not provided")
     }
-    public func makeStarsPurchaseScreen(context: AccountContext, starsContext: StarsContext, options: [Any], purpose: StarsPurchasePurpose, targetPeerId: EnginePeer.Id?, customTheme: PresentationTheme?, completion: @escaping (Int64) -> Void) -> ViewController {
-        fatalError("harness: SharedAccountContext.makeStarsPurchaseScreen is not provided")
+    public func makeLuninsPurchaseScreen(context: AccountContext, luninsContext: LuninsContext, options: [Any], purpose: LuninsPurchasePurpose, targetPeerId: EnginePeer.Id?, customTheme: PresentationTheme?, completion: @escaping (Int64) -> Void) -> ViewController {
+        fatalError("harness: SharedAccountContext.makeLuninsPurchaseScreen is not provided")
     }
-    public func makeStarsTransferScreen(context: AccountContext, starsContext: StarsContext, invoice: PhnogramMediaInvoice, source: BotPaymentInvoiceSource, extendedMedia: [PhnogramExtendedMedia], inputData: Signal<(StarsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>, completion: @escaping (Bool) -> Void) -> ViewController {
-        fatalError("harness: SharedAccountContext.makeStarsTransferScreen is not provided")
+    public func makeLuninsTransferScreen(context: AccountContext, luninsContext: LuninsContext, invoice: PhnogramMediaInvoice, source: BotPaymentInvoiceSource, extendedMedia: [PhnogramExtendedMedia], inputData: Signal<(LuninsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>, completion: @escaping (Bool) -> Void) -> ViewController {
+        fatalError("harness: SharedAccountContext.makeLuninsTransferScreen is not provided")
     }
-    public func makeStarsSubscriptionTransferScreen(context: AccountContext, starsContext: StarsContext, invoice: PhnogramMediaInvoice, link: String, inputData: Signal<(StarsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>, navigateToPeer: @escaping (EnginePeer) -> Void) -> ViewController {
-        fatalError("harness: SharedAccountContext.makeStarsSubscriptionTransferScreen is not provided")
+    public func makeLuninsSubscriptionTransferScreen(context: AccountContext, luninsContext: LuninsContext, invoice: PhnogramMediaInvoice, link: String, inputData: Signal<(LuninsContext.State, BotPaymentForm, EnginePeer?, EnginePeer?)?, NoError>, navigateToPeer: @escaping (EnginePeer) -> Void) -> ViewController {
+        fatalError("harness: SharedAccountContext.makeLuninsSubscriptionTransferScreen is not provided")
     }
-    public func makeStarsTransactionScreen(context: AccountContext, transaction: StarsContext.State.Transaction, peer: EnginePeer) -> ViewController {
-        fatalError("harness: SharedAccountContext.makeStarsTransactionScreen is not provided")
+    public func makeLuninsTransactionScreen(context: AccountContext, transaction: LuninsContext.State.Transaction, peer: EnginePeer) -> ViewController {
+        fatalError("harness: SharedAccountContext.makeLuninsTransactionScreen is not provided")
     }
-    public func makeStarsReceiptScreen(context: AccountContext, receipt: BotPaymentReceipt) -> ViewController {
-        fatalError("harness: SharedAccountContext.makeStarsReceiptScreen is not provided")
+    public func makeLuninsReceiptScreen(context: AccountContext, receipt: BotPaymentReceipt) -> ViewController {
+        fatalError("harness: SharedAccountContext.makeLuninsReceiptScreen is not provided")
     }
-    public func makeStarsSubscriptionScreen(context: AccountContext, subscription: StarsContext.State.Subscription, update: @escaping (Bool) -> Void) -> ViewController {
-        fatalError("harness: SharedAccountContext.makeStarsSubscriptionScreen is not provided")
+    public func makeLuninsSubscriptionScreen(context: AccountContext, subscription: LuninsContext.State.Subscription, update: @escaping (Bool) -> Void) -> ViewController {
+        fatalError("harness: SharedAccountContext.makeLuninsSubscriptionScreen is not provided")
     }
-    public func makeStarsSubscriptionScreen(context: AccountContext, peer: EnginePeer, pricing: StarsSubscriptionPricing, importer: PeerInvitationImportersState.Importer, usdRate: Double) -> ViewController {
-        fatalError("harness: SharedAccountContext.makeStarsSubscriptionScreen is not provided")
+    public func makeLuninsSubscriptionScreen(context: AccountContext, peer: EnginePeer, pricing: LuninsSubscriptionPricing, importer: PeerInvitationImportersState.Importer, usdRate: Double) -> ViewController {
+        fatalError("harness: SharedAccountContext.makeLuninsSubscriptionScreen is not provided")
     }
-    public func makeStarsStatisticsScreen(context: AccountContext, peerId: EnginePeer.Id, revenueContext: StarsRevenueStatsContext) -> ViewController {
-        fatalError("harness: SharedAccountContext.makeStarsStatisticsScreen is not provided")
+    public func makeLuninsStatisticsScreen(context: AccountContext, peerId: EnginePeer.Id, revenueContext: LuninsRevenueStatsContext) -> ViewController {
+        fatalError("harness: SharedAccountContext.makeLuninsStatisticsScreen is not provided")
     }
-    public func makeStarsAmountScreen(context: AccountContext, initialValue: Int64?, completion: @escaping (Int64) -> Void) -> ViewController {
-        fatalError("harness: SharedAccountContext.makeStarsAmountScreen is not provided")
+    public func makeLuninsAmountScreen(context: AccountContext, initialValue: Int64?, completion: @escaping (Int64) -> Void) -> ViewController {
+        fatalError("harness: SharedAccountContext.makeLuninsAmountScreen is not provided")
     }
-    public func makeStarsWithdrawalScreen(context: AccountContext, stats: StarsRevenueStats, completion: @escaping (Int64) -> Void) -> ViewController {
-        fatalError("harness: SharedAccountContext.makeStarsWithdrawalScreen is not provided")
+    public func makeLuninsWithdrawalScreen(context: AccountContext, stats: LuninsRevenueStats, completion: @escaping (Int64) -> Void) -> ViewController {
+        fatalError("harness: SharedAccountContext.makeLuninsWithdrawalScreen is not provided")
     }
-    public func makeStarsWithdrawalScreen(context: AccountContext, subject: StarsWithdrawalScreenSubject) -> ViewController {
-        fatalError("harness: SharedAccountContext.makeStarsWithdrawalScreen is not provided")
+    public func makeLuninsWithdrawalScreen(context: AccountContext, subject: LuninsWithdrawalScreenSubject) -> ViewController {
+        fatalError("harness: SharedAccountContext.makeLuninsWithdrawalScreen is not provided")
     }
-    public func makeStarGiftResellScreen(context: AccountContext, gift: StarGift.UniqueGift, update: Bool, completion: @escaping (CurrencyAmount) -> Void) -> ViewController {
-        fatalError("harness: SharedAccountContext.makeStarGiftResellScreen is not provided")
+    public func makeLuninGiftResellScreen(context: AccountContext, gift: LuninGift.UniqueGift, update: Bool, completion: @escaping (CurrencyAmount) -> Void) -> ViewController {
+        fatalError("harness: SharedAccountContext.makeLuninGiftResellScreen is not provided")
     }
-    public func makeStarsGiftScreen(context: AccountContext, message: EngineMessage) -> ViewController {
-        fatalError("harness: SharedAccountContext.makeStarsGiftScreen is not provided")
+    public func makeLuninsGiftScreen(context: AccountContext, message: EngineMessage) -> ViewController {
+        fatalError("harness: SharedAccountContext.makeLuninsGiftScreen is not provided")
     }
-    public func makeStarsGiveawayBoostScreen(context: AccountContext, peerId: EnginePeer.Id, boost: ChannelBoostersContext.State.Boost) -> ViewController {
-        fatalError("harness: SharedAccountContext.makeStarsGiveawayBoostScreen is not provided")
+    public func makeLuninsGiveawayBoostScreen(context: AccountContext, peerId: EnginePeer.Id, boost: ChannelBoostersContext.State.Boost) -> ViewController {
+        fatalError("harness: SharedAccountContext.makeLuninsGiveawayBoostScreen is not provided")
     }
-    public func makeStarsIntroScreen(context: AccountContext) -> ViewController {
-        fatalError("harness: SharedAccountContext.makeStarsIntroScreen is not provided")
+    public func makeLuninsIntroScreen(context: AccountContext) -> ViewController {
+        fatalError("harness: SharedAccountContext.makeLuninsIntroScreen is not provided")
     }
     public func makeWalletScreen(context: AccountContext, opensCollectibles: Bool) -> ViewController {
         fatalError("harness: SharedAccountContext.makeWalletScreen is not provided")
@@ -567,16 +567,16 @@ extension HarnessSharedAccountContext {
     public func authorizeWalletAccess(context: AccountContext, completion: @escaping (Bool) -> Void) {
         fatalError("harness: SharedAccountContext.authorizeWalletAccess is not provided")
     }
-    public func makeGiftViewScreen(context: AccountContext, message: EngineMessage, shareStory: ((StarGift.UniqueGift) -> Void)?) -> ViewController {
+    public func makeGiftViewScreen(context: AccountContext, message: EngineMessage, shareStory: ((LuninGift.UniqueGift) -> Void)?) -> ViewController {
         fatalError("harness: SharedAccountContext.makeGiftViewScreen is not provided")
     }
-    public func makeGiftViewScreen(context: AccountContext, gift: StarGift.UniqueGift, shareStory: ((StarGift.UniqueGift) -> Void)?, openChatTheme: (() -> Void)?, dismissed: (() -> Void)?) -> ViewController {
+    public func makeGiftViewScreen(context: AccountContext, gift: LuninGift.UniqueGift, shareStory: ((LuninGift.UniqueGift) -> Void)?, openChatTheme: (() -> Void)?, dismissed: (() -> Void)?) -> ViewController {
         fatalError("harness: SharedAccountContext.makeGiftViewScreen is not provided")
     }
-    public func makeGiftWearPreviewScreen(context: AccountContext, gift: StarGift, attributes: [StarGift.UniqueGift.Attribute]?) -> ViewController {
+    public func makeGiftWearPreviewScreen(context: AccountContext, gift: LuninGift, attributes: [LuninGift.UniqueGift.Attribute]?) -> ViewController {
         fatalError("harness: SharedAccountContext.makeGiftWearPreviewScreen is not provided")
     }
-    public func makeGiftUpgradePreviewScreen(context: AccountContext, gift: StarGift.Gift, attributes: [StarGift.UniqueGift.Attribute], peerName: String) -> ViewController {
+    public func makeGiftUpgradePreviewScreen(context: AccountContext, gift: LuninGift.Gift, attributes: [LuninGift.UniqueGift.Attribute], peerName: String) -> ViewController {
         fatalError("harness: SharedAccountContext.makeGiftUpgradePreviewScreen is not provided")
     }
     public func makeGiftAuctionInfoScreen(context: AccountContext, auctionContext: GiftAuctionContext, completion: (() -> Void)?) -> ViewController {
@@ -585,22 +585,22 @@ extension HarnessSharedAccountContext {
     public func makeGiftAuctionBidScreen(context: AccountContext, toPeerId: EnginePeer.Id, text: String?, entities: [MessageTextEntity]?, hideName: Bool, auctionContext: GiftAuctionContext, acquiredGifts: Signal<[GiftAuctionAcquiredGift], NoError>?) -> ViewController {
         fatalError("harness: SharedAccountContext.makeGiftAuctionBidScreen is not provided")
     }
-    public func makeGiftAuctionViewScreen(context: AccountContext, auctionContext: GiftAuctionContext, peerId: EnginePeer.Id?, completion: @escaping (Signal<[GiftAuctionAcquiredGift], NoError>, [StarGift.UniqueGift.Attribute]?) -> Void) -> ViewController {
+    public func makeGiftAuctionViewScreen(context: AccountContext, auctionContext: GiftAuctionContext, peerId: EnginePeer.Id?, completion: @escaping (Signal<[GiftAuctionAcquiredGift], NoError>, [LuninGift.UniqueGift.Attribute]?) -> Void) -> ViewController {
         fatalError("harness: SharedAccountContext.makeGiftAuctionViewScreen is not provided")
     }
     public func makeGiftAuctionActiveBidsScreen(context: AccountContext) -> ViewController {
         fatalError("harness: SharedAccountContext.makeGiftAuctionActiveBidsScreen is not provided")
     }
-    public func makeGiftOfferScreen(context: AccountContext, updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)?, gift: StarGift.UniqueGift, peer: EnginePeer, amount: CurrencyAmount, commit: @escaping () -> Void) -> ViewController {
+    public func makeGiftOfferScreen(context: AccountContext, updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)?, gift: LuninGift.UniqueGift, peer: EnginePeer, amount: CurrencyAmount, commit: @escaping () -> Void) -> ViewController {
         fatalError("harness: SharedAccountContext.makeGiftOfferScreen is not provided")
     }
-    public func makeGiftUpgradeVariantsScreen(context: AccountContext, gift: StarGift, crafted: Bool, attributes: [StarGift.UniqueGift.Attribute], selectedAttributes: [StarGift.UniqueGift.Attribute]?, focusedAttribute: StarGift.UniqueGift.Attribute?) -> ViewController {
+    public func makeGiftUpgradeVariantsScreen(context: AccountContext, gift: LuninGift, crafted: Bool, attributes: [LuninGift.UniqueGift.Attribute], selectedAttributes: [LuninGift.UniqueGift.Attribute]?, focusedAttribute: LuninGift.UniqueGift.Attribute?) -> ViewController {
         fatalError("harness: SharedAccountContext.makeGiftUpgradeVariantsScreen is not provided")
     }
-    public func makeGiftAuctionWearPreviewScreen(context: AccountContext, auctionContext: GiftAuctionContext, acquiredGifts: Signal<[GiftAuctionAcquiredGift], NoError>?, attributes: [StarGift.UniqueGift.Attribute], completion: @escaping () -> Void) -> ViewController {
+    public func makeGiftAuctionWearPreviewScreen(context: AccountContext, auctionContext: GiftAuctionContext, acquiredGifts: Signal<[GiftAuctionAcquiredGift], NoError>?, attributes: [LuninGift.UniqueGift.Attribute], completion: @escaping () -> Void) -> ViewController {
         fatalError("harness: SharedAccountContext.makeGiftAuctionWearPreviewScreen is not provided")
     }
-    public func makeGiftCraftScreen(context: AccountContext, gift: StarGift.UniqueGift, profileGiftsContext: ProfileGiftsContext?) -> ViewController {
+    public func makeGiftCraftScreen(context: AccountContext, gift: LuninGift.UniqueGift, profileGiftsContext: ProfileGiftsContext?) -> ViewController {
         fatalError("harness: SharedAccountContext.makeGiftCraftScreen is not provided")
     }
     public func makeGiftDemoScreen(context: AccountContext) -> ViewController {

@@ -46,7 +46,7 @@ private var subscriptionLinkIcon: UIImage? = {
 class InviteLinkViewInteraction {
     let context: AccountContext
     let openPeer: (EnginePeer.Id) -> Void
-    let openSubscription: (StarsSubscriptionPricing, PeerInvitationImportersState.Importer) -> Void
+    let openSubscription: (LuninsSubscriptionPricing, PeerInvitationImportersState.Importer) -> Void
     let copyLink: (ExportedInvitation) -> Void
     let shareLink: (ExportedInvitation) -> Void
     let editLink: (ExportedInvitation) -> Void
@@ -55,7 +55,7 @@ class InviteLinkViewInteraction {
     init(
         context: AccountContext,
         openPeer: @escaping (EnginePeer.Id) -> Void,
-        openSubscription: @escaping (StarsSubscriptionPricing, PeerInvitationImportersState.Importer) -> Void,
+        openSubscription: @escaping (LuninsSubscriptionPricing, PeerInvitationImportersState.Importer) -> Void,
         copyLink: @escaping (ExportedInvitation) -> Void,
         shareLink: @escaping (ExportedInvitation) -> Void,
         editLink: @escaping (ExportedInvitation) -> Void,
@@ -101,7 +101,7 @@ private enum InviteLinkViewEntry: Comparable, Identifiable {
     case requestHeader(PresentationTheme, String, String, Bool)
     case request(Int32, PresentationTheme, PresentationDateTimeFormat, EnginePeer, Int32, Bool)
     case importerHeader(PresentationTheme, String, String, Bool)
-    case importer(Int32, PresentationTheme, PresentationDateTimeFormat, EnginePeer, Int32, Bool, Bool, PeerInvitationImportersState.Importer?, StarsSubscriptionPricing?)
+    case importer(Int32, PresentationTheme, PresentationDateTimeFormat, EnginePeer, Int32, Bool, Bool, PeerInvitationImportersState.Importer?, LuninsSubscriptionPricing?)
     
     var stableId: InviteLinkViewEntryId {
         switch self {
@@ -275,8 +275,8 @@ private enum InviteLinkViewEntry: Comparable, Identifiable {
                 return SectionHeaderItem(presentationData: ItemListPresentationData(presentationData), title: title)
             case let .subscriptionPricing(_, title, subtitle):
                 let attributedTitle = NSMutableAttributedString(string: title, font: Font.semibold(presentationData.listsFontSize.itemListBaseFontSize), textColor: presentationData.theme.list.itemPrimaryTextColor)
-                if let range = attributedTitle.string.range(of: "⭐️") {
-                    attributedTitle.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: NSRange(range, in: attributedTitle.string))
+                if let range = attributedTitle.string.range(of: "🌙") {
+                    attributedTitle.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: NSRange(range, in: attributedTitle.string))
                     attributedTitle.addAttribute(.baselineOffset, value: -1.0, range: NSRange(range, in: attributedTitle.string))
                 }
                 return ItemListDisclosureItem(presentationData: ItemListPresentationData(presentationData), icon: subscriptionLinkIcon, context: interaction.context, title: "", attributedTitle: attributedTitle, enabled: false, label: subtitle, labelStyle: .detailText, sectionId: 0, style: .plain, disclosureStyle: .none, noInsets: true, action: nil, clearHighlightAutomatically: true, tag: nil, shimmeringIndex: nil)
@@ -310,10 +310,10 @@ private enum InviteLinkViewEntry: Comparable, Identifiable {
                 let label: ItemListPeerItemLabel
                 if let pricing {
                     let text = NSMutableAttributedString()
-                    text.append(NSAttributedString(string: "⭐️\(pricing.amount)\n", font: Font.semibold(17.0), textColor: presentationData.theme.list.itemPrimaryTextColor))
+                    text.append(NSAttributedString(string: "🌙\(pricing.amount)\n", font: Font.semibold(17.0), textColor: presentationData.theme.list.itemPrimaryTextColor))
                     text.append(NSAttributedString(string: presentationData.strings.InviteLink_PerMonth, font: Font.regular(13.0), textColor: presentationData.theme.list.itemSecondaryTextColor))
-                    if let range = text.string.range(of: "⭐️") {
-                        text.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: NSRange(range, in: text.string))
+                    if let range = text.string.range(of: "🌙") {
+                        text.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: NSRange(range, in: text.string))
                         text.addAttribute(NSAttributedString.Key.font, value: Font.semibold(15.0), range: NSRange(range, in: text.string))
                         text.addAttribute(.baselineOffset, value: 3.5, range: NSRange(range, in: text.string))
                     }
@@ -519,7 +519,7 @@ public final class InviteLinkViewController: ViewController {
             self.presentationDataPromise = Promise(self.presentationData)
             self.controller = controller
             
-            let configuration = StarsSubscriptionConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 })
+            let configuration = LuninsSubscriptionConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 })
             
             self.importersContext = importersContext ?? context.engine.peers.peerInvitationImporters(peerId: peerId, subject: .invite(invite: invite, requested: false))
             if case let .link(_, _, _, requestApproval, _, _, _, _, _, _, _, _, _) = invite, requestApproval {
@@ -594,7 +594,7 @@ public final class InviteLinkViewController: ViewController {
                         return
                     }
                     let usdRate = Double(configuration.usdWithdrawRate) / 1000.0 / 100.0
-                    let subscriptionController = context.sharedContext.makeStarsSubscriptionScreen(context: context, peer: peer, pricing: pricing, importer: importer, usdRate: usdRate)
+                    let subscriptionController = context.sharedContext.makeLuninsSubscriptionScreen(context: context, peer: peer, pricing: pricing, importer: importer, usdRate: usdRate)
                     self?.controller?.push(subscriptionController)
                 })
             }, copyLink: { [weak self] invite in

@@ -257,7 +257,7 @@ func _internal_updatePeerEmojiStatus(account: Account, peerId: PeerId, fileId: I
     return _internal_applyPeerEmojiStatus(account: account, peerId: peerId, apiEmojiStatus: mappedStatus, emojiStatus: emojiStatus, files: [])
 }
 
-func _internal_updatePeerStarGiftStatus(account: Account, peerId: PeerId, starGift: StarGift.UniqueGift, expirationDate: Int32?) -> Signal<Never, UpdatePeerEmojiStatusError> {
+func _internal_updatePeerLuninGiftStatus(account: Account, peerId: PeerId, luninGift: LuninGift.UniqueGift, expirationDate: Int32?) -> Signal<Never, UpdatePeerEmojiStatusError> {
     var flags: Int32 = 0
     if let _ = expirationDate {
         flags |= (1 << 0)
@@ -268,7 +268,7 @@ func _internal_updatePeerStarGiftStatus(account: Account, peerId: PeerId, starGi
     var outerColor: Int32?
     var patternColor: Int32?
     var textColor: Int32?
-    for attribute in starGift.attributes {
+    for attribute in luninGift.attributes {
         switch attribute {
         case let .model(_, fileValue, _, _):
             file = fileValue
@@ -286,7 +286,7 @@ func _internal_updatePeerStarGiftStatus(account: Account, peerId: PeerId, starGi
     guard let file, let patternFile, let innerColor, let outerColor, let patternColor, let textColor else {
         return .fail(.generic)
     }
-    let apiEmojiStatus = Api.EmojiStatus.inputEmojiStatusCollectible(.init(flags: flags, collectibleId: starGift.id, until: expirationDate))
-    let emojiStatus = PeerEmojiStatus(content: .starGift(id: starGift.id, fileId: file.fileId.id, title: starGift.title, slug: starGift.slug, patternFileId: patternFile.fileId.id, innerColor: innerColor, outerColor: outerColor, patternColor: patternColor, textColor: textColor), expirationDate: expirationDate)
+    let apiEmojiStatus = Api.EmojiStatus.inputEmojiStatusCollectible(.init(flags: flags, collectibleId: luninGift.id, until: expirationDate))
+    let emojiStatus = PeerEmojiStatus(content: .luninGift(id: luninGift.id, fileId: file.fileId.id, title: luninGift.title, slug: luninGift.slug, patternFileId: patternFile.fileId.id, innerColor: innerColor, outerColor: outerColor, patternColor: patternColor, textColor: textColor), expirationDate: expirationDate)
     return _internal_applyPeerEmojiStatus(account: account, peerId: peerId, apiEmojiStatus: apiEmojiStatus, emojiStatus: emojiStatus, files: [file, patternFile])
 }

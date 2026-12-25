@@ -11,7 +11,7 @@ import ContextControllerImpl
 
 final class GiftAttributeListContextItem: ContextMenuCustomItem {
     let context: AccountContext
-    let attributes: [StarGift.UniqueGift.Attribute]
+    let attributes: [LuninGift.UniqueGift.Attribute]
     let selectedAttributes: [ResaleGiftsContext.Attribute]
     let attributeCount: [ResaleGiftsContext.Attribute: Int32]
     let searchQuery: Signal<String, NoError>
@@ -20,7 +20,7 @@ final class GiftAttributeListContextItem: ContextMenuCustomItem {
     
     init(
         context: AccountContext,
-        attributes: [StarGift.UniqueGift.Attribute],
+        attributes: [LuninGift.UniqueGift.Attribute],
         selectedAttributes: [ResaleGiftsContext.Attribute],
         attributeCount: [ResaleGiftsContext.Attribute: Int32],
         searchQuery: Signal<String, NoError>,
@@ -46,7 +46,7 @@ final class GiftAttributeListContextItem: ContextMenuCustomItem {
     }
 }
 
-private func actionForAttribute(attribute: StarGift.UniqueGift.Attribute, presentationData: PresentationData, selectedAttributes: Set<ResaleGiftsContext.Attribute>, searchQuery: String, item: GiftAttributeListContextItem, getController: @escaping () -> ContextControllerProtocol?) -> ContextMenuActionItem? {
+private func actionForAttribute(attribute: LuninGift.UniqueGift.Attribute, presentationData: PresentationData, selectedAttributes: Set<ResaleGiftsContext.Attribute>, searchQuery: String, item: GiftAttributeListContextItem, getController: @escaping () -> ContextControllerProtocol?) -> ContextMenuActionItem? {
     let searchComponents = searchQuery.lowercased().components(separatedBy: .whitespaces).filter { !$0.isEmpty }
         
     switch attribute {
@@ -259,13 +259,13 @@ private final class GiftAttributeListContextItemNode: ASDisplayNode, ContextMenu
     
     enum ItemType {
         case selectAll
-        case attribute(StarGift.UniqueGift.Attribute)
+        case attribute(LuninGift.UniqueGift.Attribute)
         case noResults
         case separator
     }
     
     private func getVisibleItems(in scrollView: UIScrollView, constrainedWidth: CGFloat) -> [(itemId: AnyHashable, itemType: ItemType, frame: CGRect)] {
-        let effectiveAttributes: [StarGift.UniqueGift.Attribute]
+        let effectiveAttributes: [LuninGift.UniqueGift.Attribute]
         if self.searchQuery.isEmpty {
             effectiveAttributes = self.item.attributes
         } else {
@@ -315,7 +315,7 @@ private final class GiftAttributeListContextItemNode: ASDisplayNode, ContextMenu
         return items.filter { visibleBounds.intersects($0.frame) }
     }
     
-    private func getAttributeId(from attribute: StarGift.UniqueGift.Attribute) -> AnyHashable {
+    private func getAttributeId(from attribute: LuninGift.UniqueGift.Attribute) -> AnyHashable {
         switch attribute {
         case let .model(_, file, _, _):
             return AnyHashable("model_\(file.fileId.id)")
@@ -575,10 +575,10 @@ private func matchStringTokens(_ tokens: [EngineDataBuffer], with other: [Engine
     return false
 }
 
-private func filteredAttributes(attributes: [StarGift.UniqueGift.Attribute], query: String) -> [StarGift.UniqueGift.Attribute] {
+private func filteredAttributes(attributes: [LuninGift.UniqueGift.Attribute], query: String) -> [LuninGift.UniqueGift.Attribute] {
     let queryTokens = stringTokens(query.lowercased())
     
-    var result: [StarGift.UniqueGift.Attribute] = []
+    var result: [LuninGift.UniqueGift.Attribute] = []
     for attribute in attributes {
         let string: String
         switch attribute {

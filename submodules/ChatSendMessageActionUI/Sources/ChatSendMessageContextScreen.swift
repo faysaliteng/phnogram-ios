@@ -492,7 +492,7 @@ final class ChatSendMessageContextScreenComponent: Component {
                 if sendMessage.hasTimers {
                     canSchedule = false
                 }
-                if let _ = sendMessage.sendPaidMessageStars {
+                if let _ = sendMessage.sendPaidMessageLunins {
                     canSchedule = false
                 }
                 if sendMessage.isMonoforum {
@@ -624,7 +624,7 @@ final class ChatSendMessageContextScreenComponent: Component {
                     let titleLayout: ContextMenuActionItemTextLayout
                     if let currentPrice {
                         title = environment.strings.Attachment_Paid_EditPrice
-                        titleLayout = .secondLineWithValue(environment.strings.Attachment_Paid_EditPrice_Stars(Int32(clamping: currentPrice)))
+                        titleLayout = .secondLineWithValue(environment.strings.Attachment_Paid_EditPrice_Lunins(Int32(clamping: currentPrice)))
                     } else {
                         title = environment.strings.Attachment_Paid_Create
                         titleLayout = .twoLinesMax
@@ -641,7 +641,7 @@ final class ChatSendMessageContextScreenComponent: Component {
                             }
                             
                             let editPrice = component.editPrice
-                            let controller = component.context.sharedContext.makeStarsAmountScreen(context: component.context, initialValue: params.currentPrice, completion: { amount in
+                            let controller = component.context.sharedContext.makeLuninsAmountScreen(context: component.context, initialValue: params.currentPrice, completion: { amount in
                                 editPrice(amount)
                             })
                             self.environment?.controller()?.dismiss()

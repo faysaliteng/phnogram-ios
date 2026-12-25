@@ -1074,12 +1074,12 @@ private final class DrawingScreenComponent: CombinedComponent {
                 ),
                 .action(
                     ContextMenuActionItem(
-                        text: strings.Paint_Star,
-                        icon: { theme in return generateTintedImage(image: UIImage(bundleImageName: "Media Editor/ShapeStar"), color: theme.contextMenu.primaryColor)},
+                        text: strings.Paint_Lunin,
+                        icon: { theme in return generateTintedImage(image: UIImage(bundleImageName: "Media Editor/ShapeLunin"), color: theme.contextMenu.primaryColor)},
                         action: { [weak self] f in
                             f.dismissWithResult(.default)
                             if let strongSelf = self {
-                                strongSelf.insertEntity.invoke(DrawingSimpleShapeEntity(shapeType: .star, drawType: .stroke, color: strongSelf.currentColor, lineWidth: 0.15))
+                                strongSelf.insertEntity.invoke(DrawingSimpleShapeEntity(shapeType: .lunin, drawType: .stroke, color: strongSelf.currentColor, lineWidth: 0.15))
                             }
                         }
                     )

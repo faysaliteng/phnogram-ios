@@ -45,7 +45,7 @@ enum IntentMessageFixtures {
         )
     }
 
-    static func channel(_ id: Int64, title: String, info: PhnogramChannelInfo, flags: PhnogramChannelFlags = [], participationStatus: PhnogramChannelParticipationStatus = .member, bannedRights: PhnogramChatBannedRights? = nil, defaultBannedRights: PhnogramChatBannedRights? = nil, sendPaidMessageStars: StarsAmount? = nil) -> PhnogramChannel {
+    static func channel(_ id: Int64, title: String, info: PhnogramChannelInfo, flags: PhnogramChannelFlags = [], participationStatus: PhnogramChannelParticipationStatus = .member, bannedRights: PhnogramChatBannedRights? = nil, defaultBannedRights: PhnogramChatBannedRights? = nil, sendPaidMessageLunins: LuninsAmount? = nil) -> PhnogramChannel {
         return PhnogramChannel(
             id: PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value(id)),
             accessHash: nil,
@@ -71,7 +71,7 @@ enum IntentMessageFixtures {
             approximateBoostLevel: nil,
             subscriptionUntilDate: nil,
             verificationIconFileId: nil,
-            sendPaidMessageStars: sendPaidMessageStars,
+            sendPaidMessageLunins: sendPaidMessageLunins,
             linkedMonoforumId: nil
         )
     }
@@ -80,8 +80,8 @@ enum IntentMessageFixtures {
         return channel(id, title: title, info: .broadcast(PhnogramChannelBroadcastInfo(flags: [])))
     }
 
-    static func supergroup(_ id: Int64, title: String, flags: PhnogramChannelFlags = [], participationStatus: PhnogramChannelParticipationStatus = .member, bannedRights: PhnogramChatBannedRights? = nil, defaultBannedRights: PhnogramChatBannedRights? = nil, sendPaidMessageStars: StarsAmount? = nil) -> PhnogramChannel {
-        return channel(id, title: title, info: .group(PhnogramChannelGroupInfo(flags: [])), flags: flags, participationStatus: participationStatus, bannedRights: bannedRights, defaultBannedRights: defaultBannedRights, sendPaidMessageStars: sendPaidMessageStars)
+    static func supergroup(_ id: Int64, title: String, flags: PhnogramChannelFlags = [], participationStatus: PhnogramChannelParticipationStatus = .member, bannedRights: PhnogramChatBannedRights? = nil, defaultBannedRights: PhnogramChatBannedRights? = nil, sendPaidMessageLunins: LuninsAmount? = nil) -> PhnogramChannel {
+        return channel(id, title: title, info: .group(PhnogramChannelGroupInfo(flags: [])), flags: flags, participationStatus: participationStatus, bannedRights: bannedRights, defaultBannedRights: defaultBannedRights, sendPaidMessageLunins: sendPaidMessageLunins)
     }
 
     static let noTextAllowed = PhnogramChatBannedRights(flags: [.banSendText], untilDate: Int32.max)

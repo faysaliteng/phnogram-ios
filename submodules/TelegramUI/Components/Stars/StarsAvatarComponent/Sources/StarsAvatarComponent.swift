@@ -12,34 +12,34 @@ import BundleIconComponent
 import MultilineTextComponent
 import GiftItemComponent
 
-public final class StarsAvatarComponent: Component {
+public final class LuninsAvatarComponent: Component {
     public enum Direction: Equatable {
         case incoming
         case outgoing
     }
 
     public enum Peer: Equatable {
-        case transactionPeer(StarsContext.State.Transaction.Peer)
+        case transactionPeer(LuninsContext.State.Transaction.Peer)
         case transaction(Direction)
         case search
     }
     
     let context: AccountContext
     let theme: PresentationTheme
-    let peer: StarsAvatarComponent.Peer?
+    let peer: LuninsAvatarComponent.Peer?
     let photo: PhnogramMediaWebFile?
     let media: [EngineRawMedia]
-    let gift: StarGift?
+    let gift: LuninGift?
     let backgroundColor: UIColor
     let size: CGSize?
 
     public init(
         context: AccountContext,
         theme: PresentationTheme,
-        peer: StarsAvatarComponent.Peer?,
+        peer: LuninsAvatarComponent.Peer?,
         photo: PhnogramMediaWebFile?,
         media: [EngineRawMedia],
-        gift: StarGift?,
+        gift: LuninGift?,
         backgroundColor: UIColor,
         size: CGSize? = nil
     ) {
@@ -53,7 +53,7 @@ public final class StarsAvatarComponent: Component {
         self.size = size
     }
 
-    public static func ==(lhs: StarsAvatarComponent, rhs: StarsAvatarComponent) -> Bool {
+    public static func ==(lhs: LuninsAvatarComponent, rhs: LuninsAvatarComponent) -> Bool {
         if lhs.context !== rhs.context {
             return false
         }
@@ -130,7 +130,7 @@ public final class StarsAvatarComponent: Component {
         
         private let fetchDisposable = DisposableSet()
         
-        private var component: StarsAvatarComponent?
+        private var component: LuninsAvatarComponent?
         private weak var state: EmptyComponentState?
         
         override init(frame: CGRect) {
@@ -153,7 +153,7 @@ public final class StarsAvatarComponent: Component {
             self.fetchDisposable.dispose()
         }
         
-        func update(component: StarsAvatarComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<Empty>, transition: ComponentTransition) -> CGSize {
+        func update(component: LuninsAvatarComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<Empty>, transition: ComponentTransition) -> CGSize {
             self.component = component
             self.state = state
             
@@ -173,7 +173,7 @@ public final class StarsAvatarComponent: Component {
                 var subject: GiftItemComponent.Subject
                 switch gift {
                 case let .generic(gift):
-                    subject = .starGift(gift: gift, price: "")
+                    subject = .luninGift(gift: gift, price: "")
                 case let .unique(gift):
                     subject = .uniqueGift(gift: gift, price: nil)
                 }
@@ -356,7 +356,7 @@ public final class StarsAvatarComponent: Component {
                     self.backgroundView.isHidden = false
                     self.iconView.isHidden = false
                     self.avatarNode.isHidden = true
-                    self.iconView.image = UIImage(bundleImageName: "Premium/Stars/Apple")
+                    self.iconView.image = UIImage(bundleImageName: "Premium/Lunins/Apple")
                 case .playMarket:
                     self.backgroundView.image = generateGradientFilledCircleImage(
                         diameter: size.width,
@@ -369,13 +369,13 @@ public final class StarsAvatarComponent: Component {
                     self.backgroundView.isHidden = false
                     self.iconView.isHidden = false
                     self.avatarNode.isHidden = true
-                    self.iconView.image = UIImage(bundleImageName: "Premium/Stars/Google")
+                    self.iconView.image = UIImage(bundleImageName: "Premium/Lunins/Google")
                 case .fragment:
                     self.backgroundView.image = generateFilledCircleImage(diameter: size.width, color: UIColor(rgb: 0x1b1f24))
                     self.backgroundView.isHidden = false
                     self.iconView.isHidden = false
                     self.avatarNode.isHidden = true
-                    self.iconView.image = UIImage(bundleImageName: "Premium/Stars/Fragment")
+                    self.iconView.image = UIImage(bundleImageName: "Premium/Lunins/Fragment")
                     iconOffset = 2.0
                 case .ads:
                     self.backgroundView.image = generateGradientFilledCircleImage(
@@ -419,7 +419,7 @@ public final class StarsAvatarComponent: Component {
                     self.backgroundView.isHidden = false
                     self.iconView.isHidden = false
                     self.avatarNode.isHidden = true
-                    self.iconView.image = UIImage(bundleImageName: "Premium/Stars/PaidBroadcast")
+                    self.iconView.image = UIImage(bundleImageName: "Premium/Lunins/PaidBroadcast")
                 case .unsupported:
                     iconInset = 7.0
                     self.backgroundView.image = generateGradientFilledCircleImage(
@@ -496,7 +496,7 @@ public final class StarsAvatarComponent: Component {
     }
 }
 
-public final class StarsLabelComponent: CombinedComponent {
+public final class LuninsLabelComponent: CombinedComponent {
     let text: NSAttributedString
     let subtext: NSAttributedString?
     let iconName: String
@@ -505,7 +505,7 @@ public final class StarsLabelComponent: CombinedComponent {
     public init(
         text: NSAttributedString,
         subtext: NSAttributedString? = nil,
-        iconName: String = "Premium/Stars/StarMedium",
+        iconName: String = "Premium/Lunins/LuninMedium",
         iconColor: UIColor? = nil
     ) {
         self.text = text
@@ -514,7 +514,7 @@ public final class StarsLabelComponent: CombinedComponent {
         self.iconColor = iconColor
     }
     
-    public static func ==(lhs: StarsLabelComponent, rhs: StarsLabelComponent) -> Bool {
+    public static func ==(lhs: LuninsLabelComponent, rhs: LuninsLabelComponent) -> Bool {
         if lhs.text != rhs.text {
             return false
         }

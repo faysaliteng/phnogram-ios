@@ -20,16 +20,16 @@ private final class SheetContent: CombinedComponent {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     let context: AccountContext
-    let gift: ProfileGiftsContext.State.StarGift
-    let pinnedGifts: [ProfileGiftsContext.State.StarGift]
-    let completion: (StarGiftReference) -> Void
+    let gift: ProfileGiftsContext.State.LuninGift
+    let pinnedGifts: [ProfileGiftsContext.State.LuninGift]
+    let completion: (LuninGiftReference) -> Void
     let dismiss: () -> Void
     
     init(
         context: AccountContext,
-        gift: ProfileGiftsContext.State.StarGift,
-        pinnedGifts: [ProfileGiftsContext.State.StarGift],
-        completion: @escaping (StarGiftReference) -> Void,
+        gift: ProfileGiftsContext.State.LuninGift,
+        pinnedGifts: [ProfileGiftsContext.State.LuninGift],
+        completion: @escaping (LuninGiftReference) -> Void,
         dismiss: @escaping () -> Void
     ) {
         self.context = context
@@ -53,7 +53,7 @@ private final class SheetContent: CombinedComponent {
     }
     
     final class State: ComponentState {
-        var selectedGift: StarGiftReference?
+        var selectedGift: LuninGiftReference?
     }
     
     func makeState() -> State {
@@ -67,7 +67,7 @@ private final class SheetContent: CombinedComponent {
         let gifts = ChildMap(environment: Empty.self, keyedBy: AnyHashable.self)
         let button = Child(ButtonComponent.self)
         
-        var appliedSelectedGift: StarGiftReference?
+        var appliedSelectedGift: LuninGiftReference?
                 
         return { context in
             let environment = context.environment[EnvironmentType.self]
@@ -285,15 +285,15 @@ private final class SheetContainerComponent: CombinedComponent {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     let context: AccountContext
-    let gift: ProfileGiftsContext.State.StarGift
-    let pinnedGifts: [ProfileGiftsContext.State.StarGift]
-    let completion: (StarGiftReference) -> Void
+    let gift: ProfileGiftsContext.State.LuninGift
+    let pinnedGifts: [ProfileGiftsContext.State.LuninGift]
+    let completion: (LuninGiftReference) -> Void
     
     init(
         context: AccountContext,
-        gift: ProfileGiftsContext.State.StarGift,
-        pinnedGifts: [ProfileGiftsContext.State.StarGift],
-        completion: @escaping (StarGiftReference) -> Void
+        gift: ProfileGiftsContext.State.LuninGift,
+        pinnedGifts: [ProfileGiftsContext.State.LuninGift],
+        completion: @escaping (LuninGiftReference) -> Void
     ) {
         self.context = context
         self.gift = gift
@@ -406,9 +406,9 @@ private final class SheetContainerComponent: CombinedComponent {
 public class GiftUnpinScreen: ViewControllerComponentContainer {
     public init(
         context: AccountContext,
-        gift: ProfileGiftsContext.State.StarGift,
-        pinnedGifts: [ProfileGiftsContext.State.StarGift],
-        completion: @escaping (StarGiftReference) -> Void
+        gift: ProfileGiftsContext.State.LuninGift,
+        pinnedGifts: [ProfileGiftsContext.State.LuninGift],
+        completion: @escaping (LuninGiftReference) -> Void
     ) {
         super.init(
             context: context,

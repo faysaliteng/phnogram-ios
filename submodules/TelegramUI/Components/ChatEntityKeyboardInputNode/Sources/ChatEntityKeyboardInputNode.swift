@@ -2258,7 +2258,7 @@ public final class ChatEntityKeyboardInputNode: ChatInputNode {
                             })))
                         }
 
-                        if isSaved && interfaceState.sendPaidMessageStars == nil {
+                        if isSaved && interfaceState.sendPaidMessageLunins == nil {
                             items.append(.action(ContextMenuActionItem(text: presentationData.strings.Conversation_SendMessage_ScheduleMessage, icon: { theme in
                                 return generateTintedImage(image: UIImage(bundleImageName: "Chat/Input/Menu/ScheduleIcon"), color: theme.actionSheet.primaryTextColor)
                             }, action: { [weak self] _, f in
@@ -2940,11 +2940,11 @@ public final class EmojiContentPeekBehaviorImpl: EmojiContentPeekBehavior {
                         }))
                     }
                 } else {
-                    let sendPaidMessageStars: Signal<StarsAmount?, NoError>
+                    let sendPaidMessageLunins: Signal<LuninsAmount?, NoError>
                     if let chatPeerId = strongSelf.chatPeerId {
-                        sendPaidMessageStars = context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.SendPaidMessageStars(id: chatPeerId))
+                        sendPaidMessageLunins = context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.SendPaidMessageLunins(id: chatPeerId))
                     } else {
-                        sendPaidMessageStars = .single(nil)
+                        sendPaidMessageLunins = .single(nil)
                     }
 
                     return combineLatest(
@@ -2956,10 +2956,10 @@ public final class EmojiContentPeekBehaviorImpl: EmojiContentPeekBehavior {
                             }
                             return hasPremium
                         },
-                        sendPaidMessageStars
+                        sendPaidMessageLunins
                     )
                     |> deliverOnMainQueue
-                    |> map { [weak itemLayer] isStarred, hasPremium, sendPaidMessageStars -> (UIView, CGRect, PeekControllerContent)? in
+                    |> map { [weak itemLayer] isStarred, hasPremium, sendPaidMessageLunins -> (UIView, CGRect, PeekControllerContent)? in
                         guard let strongSelf = self, let itemLayer = itemLayer else {
                             return nil
                         }
@@ -2989,7 +2989,7 @@ public final class EmojiContentPeekBehaviorImpl: EmojiContentPeekBehavior {
                                     })))
                                 }
 
-                                if sendPaidMessageStars == nil {
+                                if sendPaidMessageLunins == nil {
                                     menuItems.append(.action(ContextMenuActionItem(text: presentationData.strings.Conversation_SendMessage_ScheduleMessage, icon: { theme in
                                         return generateTintedImage(image: UIImage(bundleImageName: "Chat/Input/Menu/ScheduleIcon"), color: theme.actionSheet.primaryTextColor)
                                     }, action: { _, f in

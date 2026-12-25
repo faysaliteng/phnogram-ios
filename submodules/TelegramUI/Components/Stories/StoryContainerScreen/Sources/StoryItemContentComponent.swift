@@ -105,16 +105,16 @@ final class StoryItemContentComponent: Component {
 		return true
 	}
     
-    struct StarStats {
-        var myStars: Int64
-        var pendingMyStars: Int64
-        var totalStars: Int64
-        var topItems: [GroupCallMessagesContext.TopStarsItem]
+    struct LuninStats {
+        var myLunins: Int64
+        var pendingMyLunins: Int64
+        var totalLunins: Int64
+        var topItems: [GroupCallMessagesContext.TopLuninsItem]
         
-        init(myStars: Int64, pendingMyStars: Int64, totalStars: Int64, topItems: [GroupCallMessagesContext.TopStarsItem]) {
-            self.myStars = myStars
-            self.pendingMyStars = pendingMyStars
-            self.totalStars = totalStars
+        init(myLunins: Int64, pendingMyLunins: Int64, totalLunins: Int64, topItems: [GroupCallMessagesContext.TopLuninsItem]) {
+            self.myLunins = myLunins
+            self.pendingMyLunins = pendingMyLunins
+            self.totalLunins = totalLunins
             self.topItems = topItems
         }
     }
@@ -125,18 +125,18 @@ final class StoryItemContentComponent: Component {
         var hasUnseenMessages: Bool
         var areMessagesEnabled: Bool
         var minMessagePrice: Int64?
-        var starStats: StarStats?
+        var luninStats: LuninStats?
         var isAdmin: Bool
         var defaultSendAs: EnginePeer.Id?
         var isUnifiedStream: Bool
         
-        init(isExpanded: Bool, isEmpty: Bool, hasUnseenMessages: Bool, areMessagesEnabled: Bool, minMessagePrice: Int64?, starStats: StarStats?, isAdmin: Bool, defaultSendAs: EnginePeer.Id?, isUnifiedStream: Bool) {
+        init(isExpanded: Bool, isEmpty: Bool, hasUnseenMessages: Bool, areMessagesEnabled: Bool, minMessagePrice: Int64?, luninStats: LuninStats?, isAdmin: Bool, defaultSendAs: EnginePeer.Id?, isUnifiedStream: Bool) {
             self.isExpanded = isExpanded
             self.isEmpty = isEmpty
             self.hasUnseenMessages = hasUnseenMessages
             self.areMessagesEnabled = areMessagesEnabled
             self.minMessagePrice = minMessagePrice
-            self.starStats = starStats
+            self.luninStats = luninStats
             self.isAdmin = isAdmin
             self.defaultSendAs = defaultSendAs
             self.isUnifiedStream = isUnifiedStream
@@ -232,12 +232,12 @@ final class StoryItemContentComponent: Component {
             let currentInfo = liveChatView.currentInfo
             let mediaStreamCallState = self.mediaStreamCallState
             
-            let starStats = currentInfo.starStats.flatMap { starStats in
-                return StarStats(
-                    myStars: starStats.myStars,
-                    pendingMyStars: starStats.pendingMyStars,
-                    totalStars: starStats.totalStars,
-                    topItems: starStats.topItems
+            let luninStats = currentInfo.luninStats.flatMap { luninStats in
+                return LuninStats(
+                    myLunins: luninStats.myLunins,
+                    pendingMyLunins: luninStats.pendingMyLunins,
+                    totalLunins: luninStats.totalLunins,
+                    topItems: luninStats.topItems
                 )
             }
             
@@ -247,7 +247,7 @@ final class StoryItemContentComponent: Component {
                 hasUnseenMessages: self.liveChatExternal.hasUnseenMessages,
                 areMessagesEnabled: mediaStreamCallState?.areMessagesEnabled ?? false,
                 minMessagePrice: mediaStreamCallState?.minMessagePrice,
-                starStats: starStats,
+                luninStats: luninStats,
                 isAdmin: mediaStreamCallState?.isAdmin ?? false,
                 defaultSendAs: mediaStreamCallState?.defaultSendAs,
                 isUnifiedStream: mediaStreamCallState?.isUnifiedStream ?? false
@@ -1002,9 +1002,9 @@ final class StoryItemContentComponent: Component {
                     self.liveChat = liveChat
                 }
                 
-                var minPaidStars: Int?
+                var minPaidLunins: Int?
                 if let mediaStreamCallState = self.mediaStreamCallState {
-                    minPaidStars = mediaStreamCallState.minMessagePrice.flatMap(Int.init)
+                    minPaidLunins = mediaStreamCallState.minMessagePrice.flatMap(Int.init)
                 }
                 
                 let _ = liveChat.update(
@@ -1019,7 +1019,7 @@ final class StoryItemContentComponent: Component {
                         canManageMessagesFromPeers: component.canManageLiveChatMessagesFromPeers,
                         insets: environment.containerInsets,
                         isEmbeddedInCamera: component.isEmbeddedInCamera,
-                        minPaidStars: minPaidStars,
+                        minPaidLunins: minPaidLunins,
                         controller: { [weak self] in
                             guard let self, let component = self.component else {
                                 return nil
@@ -1211,7 +1211,7 @@ final class StoryItemContentComponent: Component {
                         
                         let mappedState = MediaStreamCallState(
                             areMessagesEnabled: state.messagesAreEnabled,
-                            minMessagePrice: state.sendPaidMessageStars,
+                            minMessagePrice: state.sendPaidMessageLunins,
                             isAdmin: state.canManageCall,
                             defaultSendAs: state.defaultSendAs,
                             isUnifiedStream: state.isUnifiedStream

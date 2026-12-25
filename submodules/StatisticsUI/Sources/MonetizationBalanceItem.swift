@@ -103,7 +103,7 @@ final class MonetizationBalanceItemNode: ListViewItemNode, ItemListItemNode {
     private var timer: Foundation.Timer?
     
     private var item: MonetizationBalanceItem?
-    private var buttonLayout: (isStars: Bool, origin: CGFloat, width: CGFloat, leftInset: CGFloat, rightInset: CGFloat)?
+    private var buttonLayout: (isLunins: Bool, origin: CGFloat, width: CGFloat, leftInset: CGFloat, rightInset: CGFloat)?
     
     override var canBeSelected: Bool {
         return false
@@ -174,17 +174,17 @@ final class MonetizationBalanceItemNode: ListViewItemNode, ItemListItemNode {
             let amountString: NSAttributedString
             let value: String
             
-            var isStars = false
-            if let stats = item.stats as? StarsRevenueStats {
+            var isLunins = false
+            if let stats = item.stats as? LuninsRevenueStats {
                 switch stats.balances.availableBalance.currency {
                 case .ton:
                     let cryptoValue = formatTonAmountText(stats.balances.availableBalance.amount.value, dateTimeFormat: item.presentationData.dateTimeFormat)
                     amountString = tonAmountAttributedString(cryptoValue, integralFont: integralFont, fractionalFont: fractionalFont, color: item.presentationData.theme.list.itemPrimaryTextColor, decimalSeparator: item.presentationData.dateTimeFormat.decimalSeparator)
-                    value = stats.balances.availableBalance.amount == StarsAmount.zero ? "" : "~\(formatTonUsdValue(stats.balances.availableBalance.amount.value, rate: stats.usdRate, dateTimeFormat: item.presentationData.dateTimeFormat))"
-                case .stars:
+                    value = stats.balances.availableBalance.amount == LuninsAmount.zero ? "" : "~\(formatTonUsdValue(stats.balances.availableBalance.amount.value, rate: stats.usdRate, dateTimeFormat: item.presentationData.dateTimeFormat))"
+                case .lunins:
                     amountString = NSAttributedString(string: presentationStringsFormattedNumber(stats.balances.availableBalance.amount, item.presentationData.dateTimeFormat.groupingSeparator), font: integralFont, textColor: item.presentationData.theme.list.itemPrimaryTextColor)
-                    value = stats.balances.availableBalance.amount == StarsAmount.zero ? "" : "~\(formatTonUsdValue(stats.balances.availableBalance.amount.value, divide: false, rate: stats.usdRate, dateTimeFormat: item.presentationData.dateTimeFormat))"
-                    isStars = true
+                    value = stats.balances.availableBalance.amount == LuninsAmount.zero ? "" : "~\(formatTonUsdValue(stats.balances.availableBalance.amount.value, divide: false, rate: stats.usdRate, dateTimeFormat: item.presentationData.dateTimeFormat))"
+                    isLunins = true
                 }
             } else {
                 fatalError()
@@ -299,7 +299,7 @@ final class MonetizationBalanceItemNode: ListViewItemNode, ItemListItemNode {
                     }
                     
                     if themeUpdated {
-                        strongSelf.iconNode.image = isStars ? UIImage(bundleImageName: "Premium/Stars/BalanceStar") : UIImage(bundleImageName: "Ads/GramBig")
+                        strongSelf.iconNode.image = isLunins ? UIImage(bundleImageName: "Premium/Lunins/BalanceLunin") : UIImage(bundleImageName: "Ads/GramBig")
                     }
 
                     var emojiItemSize = CGSize()
@@ -316,7 +316,7 @@ final class MonetizationBalanceItemNode: ListViewItemNode, ItemListItemNode {
                     strongSelf.valueTextNode.frame = CGRect(origin: CGPoint(x: params.leftInset + floorToScreenPixels((params.width - params.leftInset - params.rightInset - valueLayout.size.width) / 2.0), y: balanceTextFrame.maxY - 5.0), size: valueLayout.size)
                                       
                     strongSelf.activateArea.frame = CGRect(origin: CGPoint(x: params.leftInset, y: 0.0), size: CGSize(width: params.width - params.leftInset - params.rightInset, height: strongSelf.valueTextNode.frame.maxY))
-                    strongSelf.buttonLayout = (isStars: isStars, origin: strongSelf.valueTextNode.frame.maxY + buttonSpacing + 3.0, width: params.width, leftInset: leftInset, rightInset: rightInset)
+                    strongSelf.buttonLayout = (isLunins: isLunins, origin: strongSelf.valueTextNode.frame.maxY + buttonSpacing + 3.0, width: params.width, leftInset: leftInset, rightInset: rightInset)
                     strongSelf.updateButton()
                 }
             })
@@ -324,7 +324,7 @@ final class MonetizationBalanceItemNode: ListViewItemNode, ItemListItemNode {
     }
     
     func updateButton() {
-        guard let item = self.item, let (isStars, origin, width, leftInset, rightInset) = self.buttonLayout else {
+        guard let item = self.item, let (isLunins, origin, width, leftInset, rightInset) = self.buttonLayout else {
             return
         }
         
@@ -351,11 +351,11 @@ final class MonetizationBalanceItemNode: ListViewItemNode, ItemListItemNode {
                 }
             }
                         
-            var actionTitle = isStars ? item.presentationData.strings.Monetization_BalanceStarsWithdraw : item.presentationData.strings.Monetization_BalanceWithdraw
+            var actionTitle = isLunins ? item.presentationData.strings.Monetization_BalanceLuninsWithdraw : item.presentationData.strings.Monetization_BalanceWithdraw
             var withdrawWidth = width - leftInset - rightInset
             if let _ = item.buyAdsAction {
                 withdrawWidth = (withdrawWidth - 10.0) / 2.0
-                actionTitle = item.presentationData.strings.Monetization_BalanceStarsWithdrawShort
+                actionTitle = item.presentationData.strings.Monetization_BalanceLuninsWithdrawShort
             }
             
             let content: AnyComponentWithIdentity<Empty>
@@ -414,7 +414,7 @@ final class MonetizationBalanceItemNode: ListViewItemNode, ItemListItemNode {
                             foreground: item.presentationData.theme.list.itemCheckColors.foregroundColor,
                             pressedColor: item.presentationData.theme.list.itemCheckColors.fillColor.withMultipliedAlpha(0.8)
                         ),
-                        content: AnyComponentWithIdentity(id: AnyHashable(0 as Int), component: AnyComponent(Text(text: item.presentationData.strings.Monetization_BalanceStarsBuyAds, font: Font.semibold(17.0), color: item.presentationData.theme.list.itemCheckColors.foregroundColor))),
+                        content: AnyComponentWithIdentity(id: AnyHashable(0 as Int), component: AnyComponent(Text(text: item.presentationData.strings.Monetization_BalanceLuninsBuyAds, font: Font.semibold(17.0), color: item.presentationData.theme.list.itemCheckColors.foregroundColor))),
                         isEnabled: true,
                         allowActionWhenDisabled: false,
                         displaysProgress: false,

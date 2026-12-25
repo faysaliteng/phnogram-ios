@@ -17,11 +17,11 @@ private final class GiftContextPreviewComponent: Component {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     let context: AccountContext
-    let gift: ProfileGiftsContext.State.StarGift
+    let gift: ProfileGiftsContext.State.LuninGift
     
     init(
         context: AccountContext,
-        gift: ProfileGiftsContext.State.StarGift
+        gift: ProfileGiftsContext.State.LuninGift
     ) {
         self.context = context
         self.gift = gift
@@ -80,7 +80,7 @@ private final class GiftContextPreviewComponent: Component {
                     subject: subject,
                     animationOffset: nil,
                     animationScale: nil,
-                    displayAnimationStars: false,
+                    displayAnimationLunins: false,
                     externalState: self.giftCompositionExternalState,
                     requestUpdate: { [weak state] _ in
                         state?.updated()
@@ -235,11 +235,11 @@ final class GiftContextPreviewController: ViewController {
     }
     
     fileprivate let context: AccountContext
-    fileprivate let gift: ProfileGiftsContext.State.StarGift
+    fileprivate let gift: ProfileGiftsContext.State.LuninGift
     
     init(
         context: AccountContext,
-        gift: ProfileGiftsContext.State.StarGift
+        gift: ProfileGiftsContext.State.LuninGift
     ) {
         self.context = context
         self.gift = gift

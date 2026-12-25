@@ -142,7 +142,7 @@ public extension PhnogramEngine {
             return _internal_removeAccountPhoto(account: self.account, reference: reference, fallback: true)
         }
         
-        public func setStarGiftStatusWithResult(starGift: StarGift.UniqueGift, expirationDate: Int32?) -> Signal<Never, SetEmojiStatusError> {
+        public func setLuninGiftStatusWithResult(luninGift: LuninGift.UniqueGift, expirationDate: Int32?) -> Signal<Never, SetEmojiStatusError> {
             var flags: Int32 = 0
             if let _ = expirationDate {
                 flags |= (1 << 0)
@@ -153,7 +153,7 @@ public extension PhnogramEngine {
             var outerColor: Int32?
             var patternColor: Int32?
             var textColor: Int32?
-            for attribute in starGift.attributes {
+            for attribute in luninGift.attributes {
                 switch attribute {
                 case let .model(_, fileValue, _, _):
                     file = fileValue
@@ -171,13 +171,13 @@ public extension PhnogramEngine {
             guard let file, let patternFile, let innerColor, let outerColor, let patternColor, let textColor else {
                 return .fail(.generic)
             }
-            let apiEmojiStatus = Api.EmojiStatus.inputEmojiStatusCollectible(.init(flags: flags, collectibleId: starGift.id, until: expirationDate))
-            let emojiStatus = PeerEmojiStatus(content: .starGift(id: starGift.id, fileId: file.fileId.id, title: starGift.title, slug: starGift.slug, patternFileId: patternFile.fileId.id, innerColor: innerColor, outerColor: outerColor, patternColor: patternColor, textColor: textColor), expirationDate: expirationDate)
+            let apiEmojiStatus = Api.EmojiStatus.inputEmojiStatusCollectible(.init(flags: flags, collectibleId: luninGift.id, until: expirationDate))
+            let emojiStatus = PeerEmojiStatus(content: .luninGift(id: luninGift.id, fileId: file.fileId.id, title: luninGift.title, slug: luninGift.slug, patternFileId: patternFile.fileId.id, innerColor: innerColor, outerColor: outerColor, patternColor: patternColor, textColor: textColor), expirationDate: expirationDate)
             return _internal_setAccountEmojiStatus(account: self.account, apiEmojiStatus: apiEmojiStatus, emojiStatus: emojiStatus, files: [file, patternFile], recentFile: nil)
         }
 
-        public func setStarGiftStatus(starGift: StarGift.UniqueGift, expirationDate: Int32?) -> Signal<Never, NoError> {
-            return self.setStarGiftStatusWithResult(starGift: starGift, expirationDate: expirationDate)
+        public func setLuninGiftStatus(luninGift: LuninGift.UniqueGift, expirationDate: Int32?) -> Signal<Never, NoError> {
+            return self.setLuninGiftStatusWithResult(luninGift: luninGift, expirationDate: expirationDate)
             |> `catch` { _ in .complete() }
         }
 

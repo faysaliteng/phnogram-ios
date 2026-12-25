@@ -189,7 +189,7 @@ final class PeerNameColorProfilePreviewItemNode: ListViewItemNode {
                 
                 var hasBackground = false
                 let subject: PeerInfoCoverComponent.Subject?
-                if let status = item.peer?.emojiStatus, case .starGift = status.content {
+                if let status = item.peer?.emojiStatus, case .luninGift = status.content {
                     subject = .status(status)
                     hasBackground = true
                 } else if let peer = item.peer {
@@ -327,7 +327,7 @@ final class PeerNameColorProfilePreviewItemNode: ListViewItemNode {
                 }
                 
                 let statusColor: UIColor
-                if let status = item.peer?.emojiStatus, case .starGift = status.content {
+                if let status = item.peer?.emojiStatus, case .luninGift = status.content {
                     statusColor = .white
                 } else if let peer = item.peer, peer.effectiveProfileColor != nil {
                     statusColor = .white
@@ -355,7 +355,7 @@ final class PeerNameColorProfilePreviewItemNode: ListViewItemNode {
                 let titleColor: UIColor
                 let subtitleColor: UIColor
                 var particleColor: UIColor?
-                if let status = item.peer?.emojiStatus, case let .starGift(_, _, _, _, _, _, outerColor, _, _) = status.content {
+                if let status = item.peer?.emojiStatus, case let .luninGift(_, _, _, _, _, _, outerColor, _, _) = status.content {
                     titleColor = .white
                     backgroundColor = UIColor(rgb: UInt32(bitPattern: outerColor))
                     subtitleColor = UIColor(white: 1.0, alpha: 0.6).blitOver(backgroundColor.withMultiplied(hue: 1.0, saturation: 2.2, brightness: 1.5), alpha: 1.0)

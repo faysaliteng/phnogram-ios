@@ -34,13 +34,13 @@ private final class SheetContent: CombinedComponent {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     let context: AccountContext
-    let mode: StarsWithdrawScreen.Mode
+    let mode: LuninsWithdrawScreen.Mode
     let controller: () -> ViewController?
     let dismiss: () -> Void
     
     init(
         context: AccountContext,
-        mode: StarsWithdrawScreen.Mode,
+        mode: LuninsWithdrawScreen.Mode,
         controller: @escaping () -> ViewController?,
         dismiss: @escaping () -> Void
     ) {
@@ -114,72 +114,72 @@ private final class SheetContent: CombinedComponent {
             var amountLabel: String?
             var amountRightLabel: String?
             
-            let minAmount: StarsAmount?
+            let minAmount: LuninsAmount?
             var allowZero = false
-            let maxAmount: StarsAmount?
+            let maxAmount: LuninsAmount?
             
-            let withdrawConfiguration = StarsWithdrawConfiguration.with(appConfiguration: component.context.currentAppConfiguration.with { $0 })
-            let resaleConfiguration = StarsSubscriptionConfiguration.with(appConfiguration: component.context.currentAppConfiguration.with { $0 })
+            let withdrawConfiguration = LuninsWithdrawConfiguration.with(appConfiguration: component.context.currentAppConfiguration.with { $0 })
+            let resaleConfiguration = LuninsSubscriptionConfiguration.with(appConfiguration: component.context.currentAppConfiguration.with { $0 })
             
             switch component.mode {
             case let .withdraw(status, _):
-                titleString = environment.strings.Stars_Withdraw_Title
-                amountTitle = environment.strings.Stars_Withdraw_AmountTitle
-                amountPlaceholder = environment.strings.Stars_Withdraw_AmountPlaceholder
+                titleString = environment.strings.Lunins_Withdraw_Title
+                amountTitle = environment.strings.Lunins_Withdraw_AmountTitle
+                amountPlaceholder = environment.strings.Lunins_Withdraw_AmountPlaceholder
                 
-                minAmount = withdrawConfiguration.minWithdrawAmount.flatMap { StarsAmount(value: $0, nanos: 0) }
+                minAmount = withdrawConfiguration.minWithdrawAmount.flatMap { LuninsAmount(value: $0, nanos: 0) }
                 maxAmount = status.balances.availableBalance.amount
             case .accountWithdraw:
-                titleString = environment.strings.Stars_Withdraw_Title
-                amountTitle = environment.strings.Stars_Withdraw_AmountTitle
-                amountPlaceholder = environment.strings.Stars_Withdraw_AmountPlaceholder
+                titleString = environment.strings.Lunins_Withdraw_Title
+                amountTitle = environment.strings.Lunins_Withdraw_AmountTitle
+                amountPlaceholder = environment.strings.Lunins_Withdraw_AmountPlaceholder
                 
-                minAmount = withdrawConfiguration.minWithdrawAmount.flatMap { StarsAmount(value: $0, nanos: 0) }
-                maxAmount = state.starsBalance
+                minAmount = withdrawConfiguration.minWithdrawAmount.flatMap { LuninsAmount(value: $0, nanos: 0) }
+                maxAmount = state.luninsBalance
             case .paidMedia:
-                titleString = environment.strings.Stars_PaidContent_Title
-                amountTitle = environment.strings.Stars_PaidContent_AmountTitle
-                amountPlaceholder = environment.strings.Stars_PaidContent_AmountPlaceholder
+                titleString = environment.strings.Lunins_PaidContent_Title
+                amountTitle = environment.strings.Lunins_PaidContent_AmountTitle
+                amountPlaceholder = environment.strings.Lunins_PaidContent_AmountPlaceholder
                
-                minAmount = StarsAmount(value: 1, nanos: 0)
-                maxAmount = withdrawConfiguration.maxPaidMediaAmount.flatMap { StarsAmount(value: $0, nanos: 0) }
+                minAmount = LuninsAmount(value: 1, nanos: 0)
+                maxAmount = withdrawConfiguration.maxPaidMediaAmount.flatMap { LuninsAmount(value: $0, nanos: 0) }
                 
-                if let usdWithdrawRate = withdrawConfiguration.usdWithdrawRate, let amount = state.amount, amount > StarsAmount.zero {
+                if let usdWithdrawRate = withdrawConfiguration.usdWithdrawRate, let amount = state.amount, amount > LuninsAmount.zero {
                     let usdRate = Double(usdWithdrawRate) / 1000.0 / 100.0
                     amountLabel = "~\(formatTonUsdValue(amount.value, divide: false, rate: usdRate, dateTimeFormat: environment.dateTimeFormat))"
                 }
             case .reaction:
-                titleString = environment.strings.Stars_SendStars_Title
-                amountTitle = environment.strings.Stars_SendStars_AmountTitle
-                amountPlaceholder = environment.strings.Stars_SendStars_AmountPlaceholder
+                titleString = environment.strings.Lunins_SendLunins_Title
+                amountTitle = environment.strings.Lunins_SendLunins_AmountTitle
+                amountPlaceholder = environment.strings.Lunins_SendLunins_AmountPlaceholder
                 
-                minAmount = StarsAmount(value: 1, nanos: 0)
-                maxAmount = withdrawConfiguration.maxPaidMediaAmount.flatMap { StarsAmount(value: $0, nanos: 0) }
-            case let .starGiftResell(_, update, _):
-                titleString = update ? environment.strings.Stars_SellGift_EditTitle : environment.strings.Stars_SellGift_Title
-                amountPlaceholder = environment.strings.Stars_SellGift_AmountPlaceholder
+                minAmount = LuninsAmount(value: 1, nanos: 0)
+                maxAmount = withdrawConfiguration.maxPaidMediaAmount.flatMap { LuninsAmount(value: $0, nanos: 0) }
+            case let .luninGiftResell(_, update, _):
+                titleString = update ? environment.strings.Lunins_SellGift_EditTitle : environment.strings.Lunins_SellGift_Title
+                amountPlaceholder = environment.strings.Lunins_SellGift_AmountPlaceholder
                 
                 switch state.currency {
-                case .stars:
-                    amountTitle = environment.strings.Stars_SellGift_AmountTitle
-                    minAmount = StarsAmount(value: resaleConfiguration.starGiftResaleMinStarsAmount, nanos: 0)
-                    maxAmount = StarsAmount(value: resaleConfiguration.starGiftResaleMaxStarsAmount, nanos: 0)
+                case .lunins:
+                    amountTitle = environment.strings.Lunins_SellGift_AmountTitle
+                    minAmount = LuninsAmount(value: resaleConfiguration.luninGiftResaleMinLuninsAmount, nanos: 0)
+                    maxAmount = LuninsAmount(value: resaleConfiguration.luninGiftResaleMaxLuninsAmount, nanos: 0)
                 case .ton:
-                    amountTitle = environment.strings.Stars_SellGift_TonAmountTitle
+                    amountTitle = environment.strings.Lunins_SellGift_TonAmountTitle
                     #if DEBUG
-                    minAmount = StarsAmount(value: 48000000000, nanos: 0)
+                    minAmount = LuninsAmount(value: 48000000000, nanos: 0)
                     #else
-                    minAmount = StarsAmount(value: resaleConfiguration.starGiftResaleMinTonAmount, nanos: 0)
+                    minAmount = LuninsAmount(value: resaleConfiguration.luninGiftResaleMinTonAmount, nanos: 0)
                     #endif
-                    maxAmount = StarsAmount(value: resaleConfiguration.starGiftResaleMaxTonAmount, nanos: 0)
+                    maxAmount = LuninsAmount(value: resaleConfiguration.luninGiftResaleMaxTonAmount, nanos: 0)
                 }
             case let .paidMessages(_, minAmountValue, _, _, _):
-                titleString = environment.strings.Stars_SendMessage_AdjustmentTitle
-                amountTitle = environment.strings.Stars_SendMessage_AdjustmentSectionHeader
-                amountPlaceholder = environment.strings.Stars_SendMessage_AdjustmentPlaceholder
+                titleString = environment.strings.Lunins_SendMessage_AdjustmentTitle
+                amountTitle = environment.strings.Lunins_SendMessage_AdjustmentSectionHeader
+                amountPlaceholder = environment.strings.Lunins_SendMessage_AdjustmentPlaceholder
                 
-                minAmount = StarsAmount(value: minAmountValue, nanos: 0)
-                maxAmount = StarsAmount(value: resaleConfiguration.paidMessageMaxAmount, nanos: 0)
+                minAmount = LuninsAmount(value: minAmountValue, nanos: 0)
+                maxAmount = LuninsAmount(value: resaleConfiguration.paidMessageMaxAmount, nanos: 0)
             case let .suggestedPost(mode, _, _, _):
                 switch mode {
                 case .sender:
@@ -188,21 +188,21 @@ private final class SheetContent: CombinedComponent {
                     titleString = environment.strings.Chat_PostSuggestion_Suggest_TitleEdit
                 }
                 switch state.currency {
-                case .stars:
-                    amountTitle = environment.strings.Chat_PostSuggestion_Suggest_PriceSectionStars
-                    maxAmount = StarsAmount(value: resaleConfiguration.channelMessageSuggestionMaxStarsAmount, nanos: 0)
-                    minAmount = StarsAmount(value: resaleConfiguration.channelMessageSuggestionMinStarsAmount, nanos: 0)
+                case .lunins:
+                    amountTitle = environment.strings.Chat_PostSuggestion_Suggest_PriceSectionLunins
+                    maxAmount = LuninsAmount(value: resaleConfiguration.channelMessageSuggestionMaxLuninsAmount, nanos: 0)
+                    minAmount = LuninsAmount(value: resaleConfiguration.channelMessageSuggestionMinLuninsAmount, nanos: 0)
                 case .ton:
                     amountTitle = environment.strings.Chat_PostSuggestion_Suggest_PriceSectionTon
-                    maxAmount = StarsAmount(value: resaleConfiguration.channelMessageSuggestionMaxTonAmount, nanos: 0)
-                    minAmount = StarsAmount(value: 0, nanos: 0)
+                    maxAmount = LuninsAmount(value: resaleConfiguration.channelMessageSuggestionMaxTonAmount, nanos: 0)
+                    minAmount = LuninsAmount(value: 0, nanos: 0)
                 }
                 amountPlaceholder = environment.strings.Chat_PostSuggestion_Suggest_PricePlaceholder
                 allowZero = true
                 
-                if let usdWithdrawRate = withdrawConfiguration.usdWithdrawRate, let tonUsdRate = withdrawConfiguration.tonUsdRate, let amount = state.amount, amount > StarsAmount.zero {
+                if let usdWithdrawRate = withdrawConfiguration.usdWithdrawRate, let tonUsdRate = withdrawConfiguration.tonUsdRate, let amount = state.amount, amount > LuninsAmount.zero {
                     switch state.currency {
-                    case .stars:
+                    case .lunins:
                         let usdRate = Double(usdWithdrawRate) / 1000.0 / 100.0
                         amountLabel = "~\(formatTonUsdValue(amount.value, divide: false, rate: usdRate, dateTimeFormat: environment.dateTimeFormat))"
                     case .ton:
@@ -210,24 +210,24 @@ private final class SheetContent: CombinedComponent {
                         amountLabel = "~\(formatTonUsdValue(amount.value, divide: false, rate: usdRate, dateTimeFormat: environment.dateTimeFormat))"
                     }
                 }
-            case let .starGiftOffer(_, gift, _):
+            case let .luninGiftOffer(_, gift, _):
                 titleString = environment.strings.Gift_Offer_Title
                 switch state.currency {
-                case .stars:
-                    amountTitle = environment.strings.Gift_Offer_PriceSectionStars
-                    minAmount = StarsAmount(value: gift.minOfferStars ?? resaleConfiguration.starGiftResaleMinStarsAmount, nanos: 0)
-                    maxAmount = StarsAmount(value: resaleConfiguration.starGiftResaleMaxStarsAmount, nanos: 0)
+                case .lunins:
+                    amountTitle = environment.strings.Gift_Offer_PriceSectionLunins
+                    minAmount = LuninsAmount(value: gift.minOfferLunins ?? resaleConfiguration.luninGiftResaleMinLuninsAmount, nanos: 0)
+                    maxAmount = LuninsAmount(value: resaleConfiguration.luninGiftResaleMaxLuninsAmount, nanos: 0)
                 case .ton:
                     amountTitle = environment.strings.Gift_Offer_PriceSectionTon
-                    minAmount = StarsAmount(value: resaleConfiguration.starGiftResaleMinTonAmount, nanos: 0)
-                    maxAmount = StarsAmount(value: resaleConfiguration.starGiftResaleMaxTonAmount, nanos: 0)
+                    minAmount = LuninsAmount(value: resaleConfiguration.luninGiftResaleMinTonAmount, nanos: 0)
+                    maxAmount = LuninsAmount(value: resaleConfiguration.luninGiftResaleMaxTonAmount, nanos: 0)
                 }
                 
                 amountPlaceholder = environment.strings.Gift_Offer_PricePlaceholder
                 
-                if let usdWithdrawRate = withdrawConfiguration.usdWithdrawRate, let tonUsdRate = withdrawConfiguration.tonUsdRate, let amount = state.amount, amount > StarsAmount.zero {
+                if let usdWithdrawRate = withdrawConfiguration.usdWithdrawRate, let tonUsdRate = withdrawConfiguration.tonUsdRate, let amount = state.amount, amount > LuninsAmount.zero {
                     switch state.currency {
-                    case .stars:
+                    case .lunins:
                         let usdRate = Double(usdWithdrawRate) / 1000.0 / 100.0
                         amountLabel = "~\(formatTonUsdValue(amount.value, divide: false, rate: usdRate, dateTimeFormat: environment.dateTimeFormat))"
                     case .ton:
@@ -249,7 +249,7 @@ private final class SheetContent: CombinedComponent {
             contentSize.height += 56.0
             
             var displayBalance = false
-            var currentBalance = state.currency == .stars ? state.starsBalance : state.tonBalance
+            var currentBalance = state.currency == .lunins ? state.luninsBalance : state.tonBalance
             switch component.mode {
             case .accountWithdraw, .reaction:
                 displayBalance = true
@@ -260,8 +260,8 @@ private final class SheetContent: CombinedComponent {
                 case .admin:
                     break
                 }
-            case let .withdraw(starsState, _):
-                currentBalance = starsState.balances.availableBalance.amount
+            case let .withdraw(luninsState, _):
+                currentBalance = luninsState.balances.availableBalance.amount
                 displayBalance = true
             default:
                 break
@@ -287,13 +287,13 @@ private final class SheetContent: CombinedComponent {
                 )
             }
                 
-            var tonBalanceValue: StarsAmount = .zero
+            var tonBalanceValue: LuninsAmount = .zero
             if let tonBalance = state.tonBalance {
                 tonBalanceValue = tonBalance
             }
             
-            let selectedId: AnyHashable = state.currency == .stars ? AnyHashable(0 as Int) : AnyHashable(1 as Int)
-            let starsTitle: String
+            let selectedId: AnyHashable = state.currency == .lunins ? AnyHashable(0 as Int) : AnyHashable(1 as Int)
+            let luninsTitle: String
             let tonTitle: String
             var displayCurrencySelector = false
             switch component.mode {
@@ -303,23 +303,23 @@ private final class SheetContent: CombinedComponent {
                     if isFromAdmin {
                         displayCurrencySelector = true
                     } else {
-                        if state.currency == .ton || tonBalanceValue > StarsAmount.zero {
+                        if state.currency == .ton || tonBalanceValue > LuninsAmount.zero {
                             displayCurrencySelector = true
                         }
                     }
-                    starsTitle = environment.strings.Chat_PostSuggestion_Suggest_OfferStars
+                    luninsTitle = environment.strings.Chat_PostSuggestion_Suggest_OfferLunins
                     tonTitle = environment.strings.Chat_PostSuggestion_Suggest_OfferTon
                 case .admin:
                     displayCurrencySelector = true
-                    starsTitle = environment.strings.Chat_PostSuggestion_Suggest_RequestStars
+                    luninsTitle = environment.strings.Chat_PostSuggestion_Suggest_RequestLunins
                     tonTitle = environment.strings.Chat_PostSuggestion_Suggest_RequestTon
                 }
-            case .starGiftOffer:
+            case .luninGiftOffer:
                 displayCurrencySelector = true
-                starsTitle = environment.strings.Gift_Offer_OfferStars
+                luninsTitle = environment.strings.Gift_Offer_OfferLunins
                 tonTitle = environment.strings.Gift_Offer_OfferTon
             default:
-                starsTitle = ""
+                luninsTitle = ""
                 tonTitle = ""
             }
 
@@ -340,7 +340,7 @@ private final class SheetContent: CombinedComponent {
                         items: [
                             TabSelectorComponent.Item(
                                 id: AnyHashable(0),
-                                content: .component(AnyComponent(CurrencyTabItemComponent(icon: .stars, title: starsTitle, theme: theme)))
+                                content: .component(AnyComponent(CurrencyTabItemComponent(icon: .lunins, title: luninsTitle, theme: theme)))
                             ),
                             TabSelectorComponent.Item(
                                 id: AnyHashable(1),
@@ -355,7 +355,7 @@ private final class SheetContent: CombinedComponent {
                             
                             let currency: CurrencyAmount.Currency
                             if id == AnyHashable(0) {
-                                currency = .stars
+                                currency = .lunins
                             } else {
                                 currency = .ton
                             }
@@ -394,7 +394,7 @@ private final class SheetContent: CombinedComponent {
             let amountFooter: AnyComponent<Empty>?
             switch component.mode {
             case .paidMedia:
-                let amountInfoString = NSMutableAttributedString(attributedString: parseMarkdownIntoAttributedString(environment.strings.Stars_PaidContent_AmountInfo, attributes: amountMarkdownAttributes, textAlignment: .natural))
+                let amountInfoString = NSMutableAttributedString(attributedString: parseMarkdownIntoAttributedString(environment.strings.Lunins_PaidContent_AmountInfo, attributes: amountMarkdownAttributes, textAlignment: .natural))
                 if let range = amountInfoString.string.range(of: ">"), let chevronImage = state.cachedChevronImage?.0 {
                     amountInfoString.addAttribute(.attachment, value: chevronImage, range: NSRange(range, in: amountInfoString.string))
                 }
@@ -411,44 +411,44 @@ private final class SheetContent: CombinedComponent {
                         }
                     },
                     tapAction: { attributes, _ in
-                        if let controller = controller() as? StarsWithdrawScreen, let navigationController = controller.navigationController as? NavigationController {
-                            component.context.sharedContext.openExternalUrl(context: component.context, urlContext: .generic, url: strings.Stars_PaidContent_AmountInfo_URL, forceExternal: false, presentationData: presentationData, navigationController: navigationController, dismissInput: {})
+                        if let controller = controller() as? LuninsWithdrawScreen, let navigationController = controller.navigationController as? NavigationController {
+                            component.context.sharedContext.openExternalUrl(context: component.context, urlContext: .generic, url: strings.Lunins_PaidContent_AmountInfo_URL, forceExternal: false, presentationData: presentationData, navigationController: navigationController, dismissInput: {})
                         }
                     }
                 ))
-            case let .reaction(starsToTop, _):
-                let amountInfoString = NSMutableAttributedString(attributedString: parseMarkdownIntoAttributedString(environment.strings.Stars_SendStars_AmountInfo("\(starsToTop ?? 0)").string, attributes: amountMarkdownAttributes, textAlignment: .natural))
+            case let .reaction(luninsToTop, _):
+                let amountInfoString = NSMutableAttributedString(attributedString: parseMarkdownIntoAttributedString(environment.strings.Lunins_SendLunins_AmountInfo("\(luninsToTop ?? 0)").string, attributes: amountMarkdownAttributes, textAlignment: .natural))
                 amountFooter = AnyComponent(MultilineTextComponent(
                     text: .plain(amountInfoString),
                     maximumNumberOfLines: 0
                 ))
-            case .starGiftResell:
+            case .luninGiftResell:
                 let amountInfoString: NSAttributedString
                 switch state.currency {
-                case .stars:
+                case .lunins:
                     if let value = state.amount?.value, value > 0 {
-                        let starsValue = Int32(floor(Float(value) * Float(resaleConfiguration.starGiftCommissionStarsPermille) / 1000.0))
-                        let starsString = environment.strings.Stars_SellGift_AmountInfo_Stars(starsValue)
-                        amountInfoString = NSAttributedString(attributedString: parseMarkdownIntoAttributedString(environment.strings.Stars_SellGift_AmountInfo(starsString).string, attributes: amountMarkdownAttributes, textAlignment: .natural))
+                        let luninsValue = Int32(floor(Float(value) * Float(resaleConfiguration.luninGiftCommissionLuninsPermille) / 1000.0))
+                        let luninsString = environment.strings.Lunins_SellGift_AmountInfo_Lunins(luninsValue)
+                        amountInfoString = NSAttributedString(attributedString: parseMarkdownIntoAttributedString(environment.strings.Lunins_SellGift_AmountInfo(luninsString).string, attributes: amountMarkdownAttributes, textAlignment: .natural))
                         
                         if let usdWithdrawRate = withdrawConfiguration.usdWithdrawRate {
                             let usdRate = Double(usdWithdrawRate) / 1000.0 / 100.0
-                            amountRightLabel = "~\(formatTonUsdValue(Int64(starsValue), divide: false, rate: usdRate, dateTimeFormat: environment.dateTimeFormat))"
+                            amountRightLabel = "~\(formatTonUsdValue(Int64(luninsValue), divide: false, rate: usdRate, dateTimeFormat: environment.dateTimeFormat))"
                         }
                     } else {
-                        amountInfoString = NSAttributedString(attributedString: parseMarkdownIntoAttributedString(environment.strings.Stars_SellGift_AmountInfo("\(resaleConfiguration.starGiftCommissionStarsPermille / 10)%").string, attributes: amountMarkdownAttributes, textAlignment: .natural))
+                        amountInfoString = NSAttributedString(attributedString: parseMarkdownIntoAttributedString(environment.strings.Lunins_SellGift_AmountInfo("\(resaleConfiguration.luninGiftCommissionLuninsPermille / 10)%").string, attributes: amountMarkdownAttributes, textAlignment: .natural))
                     }
                 case .ton:
                     if let value = state.amount?.value, value > 0 {
-                        let tonValue = Int64(Float(value) * Float(resaleConfiguration.starGiftCommissionTonPermille) / 1000.0)
+                        let tonValue = Int64(Float(value) * Float(resaleConfiguration.luninGiftCommissionTonPermille) / 1000.0)
                         let tonString = formatTonAmountText(tonValue, dateTimeFormat: environment.dateTimeFormat, maxDecimalPositions: 3, formatString: presentationData.strings.Currency_Grams)
-                        amountInfoString = NSAttributedString(attributedString: parseMarkdownIntoAttributedString(environment.strings.Stars_SellGift_AmountInfo(tonString).string, attributes: amountMarkdownAttributes, textAlignment: .natural))
+                        amountInfoString = NSAttributedString(attributedString: parseMarkdownIntoAttributedString(environment.strings.Lunins_SellGift_AmountInfo(tonString).string, attributes: amountMarkdownAttributes, textAlignment: .natural))
                         
                         if let tonUsdRate = withdrawConfiguration.tonUsdRate {
                             amountRightLabel = "~\(formatTonUsdValue(tonValue, divide: true, rate: tonUsdRate, dateTimeFormat: environment.dateTimeFormat))"
                         }
                     } else {
-                        amountInfoString = NSAttributedString(attributedString: parseMarkdownIntoAttributedString(environment.strings.Stars_SellGift_AmountInfo("\(resaleConfiguration.starGiftCommissionTonPermille / 10)%").string, attributes: amountMarkdownAttributes, textAlignment: .natural))
+                        amountInfoString = NSAttributedString(attributedString: parseMarkdownIntoAttributedString(environment.strings.Lunins_SellGift_AmountInfo("\(resaleConfiguration.luninGiftCommissionTonPermille / 10)%").string, attributes: amountMarkdownAttributes, textAlignment: .natural))
                     }
                 }
                 amountFooter = AnyComponent(MultilineTextComponent(
@@ -459,10 +459,10 @@ private final class SheetContent: CombinedComponent {
                 let amountInfoString: NSAttributedString
                 if let value = state.amount?.value, value > 0 {
                     let fullValue: Int64 = Int64(value) * 1_000_000_000 * Int64(fractionAfterCommission) / 100
-                    let amountValue = StarsAmount(value: fullValue / 1_000_000_000, nanos: Int32(fullValue % 1_000_000_000))
-                    amountInfoString = NSAttributedString(attributedString: parseMarkdownIntoAttributedString(environment.strings.Stars_SendMessage_AdjustmentSectionFooterValue("\(amountValue)").string, attributes: amountMarkdownAttributes, textAlignment: .natural))
+                    let amountValue = LuninsAmount(value: fullValue / 1_000_000_000, nanos: Int32(fullValue % 1_000_000_000))
+                    amountInfoString = NSAttributedString(attributedString: parseMarkdownIntoAttributedString(environment.strings.Lunins_SendMessage_AdjustmentSectionFooterValue("\(amountValue)").string, attributes: amountMarkdownAttributes, textAlignment: .natural))
                 } else {
-                    amountInfoString = NSAttributedString(attributedString: parseMarkdownIntoAttributedString(environment.strings.Stars_SendMessage_AdjustmentSectionFooterEmptyValue("\(fractionAfterCommission)").string, attributes: amountMarkdownAttributes, textAlignment: .natural))
+                    amountInfoString = NSAttributedString(attributedString: parseMarkdownIntoAttributedString(environment.strings.Lunins_SendMessage_AdjustmentSectionFooterEmptyValue("\(fractionAfterCommission)").string, attributes: amountMarkdownAttributes, textAlignment: .natural))
                 }
                 amountFooter = AnyComponent(MultilineTextComponent(
                     text: .plain(amountInfoString),
@@ -474,15 +474,15 @@ private final class SheetContent: CombinedComponent {
                     let string: String
                     if isFromAdmin {
                         switch state.currency {
-                        case .stars:
-                            string = environment.strings.Chat_PostSuggestion_Suggest_RequestDescriptionStars
+                        case .lunins:
+                            string = environment.strings.Chat_PostSuggestion_Suggest_RequestDescriptionLunins
                         case .ton:
                             string = environment.strings.Chat_PostSuggestion_Suggest_RequestDescriptionTon
                         }
                     } else {
                         switch state.currency {
-                        case .stars:
-                            string = environment.strings.Chat_PostSuggestion_Suggest_OfferDescriptionStars(channel.compactDisplayTitle).string
+                        case .lunins:
+                            string = environment.strings.Chat_PostSuggestion_Suggest_OfferDescriptionLunins(channel.compactDisplayTitle).string
                         case .ton:
                             string = environment.strings.Chat_PostSuggestion_Suggest_OfferDescriptionTon(channel.compactDisplayTitle).string
                         }
@@ -495,8 +495,8 @@ private final class SheetContent: CombinedComponent {
                 case .admin:
                     let string: String
                     switch state.currency {
-                    case .stars:
-                        string = environment.strings.Chat_PostSuggestion_Suggest_RequestDescriptionStars
+                    case .lunins:
+                        string = environment.strings.Chat_PostSuggestion_Suggest_RequestDescriptionLunins
                     case .ton:
                         string = environment.strings.Chat_PostSuggestion_Suggest_RequestDescriptionTon
                     }
@@ -506,12 +506,12 @@ private final class SheetContent: CombinedComponent {
                         maximumNumberOfLines: 0
                     ))
                 }
-            case let .starGiftOffer(_, uniqueGift, _):
+            case let .luninGiftOffer(_, uniqueGift, _):
                 let giftTitle = "\(uniqueGift.title) #\(formatCollectibleNumber(uniqueGift.number, dateTimeFormat: environment.dateTimeFormat))"
                 let string: String
                 switch state.currency {
-                case .stars:
-                    string = environment.strings.Gift_Offer_PriceDescriptionStars(giftTitle).string
+                case .lunins:
+                    string = environment.strings.Gift_Offer_PriceDescriptionLunins(giftTitle).string
                 case .ton:
                     string = environment.strings.Gift_Offer_PriceDescriptionTon(giftTitle).string
                 }
@@ -555,7 +555,7 @@ private final class SheetContent: CombinedComponent {
                                     currency: state.currency,
                                     dateTimeFormat: presentationData.dateTimeFormat,
                                     amountUpdated: { [weak state] amount in
-                                        state?.amount = amount.flatMap { StarsAmount(value: $0, nanos: 0) }
+                                        state?.amount = amount.flatMap { LuninsAmount(value: $0, nanos: 0) }
                                         state?.updated()
                                     },
                                     tag: amountTag
@@ -585,10 +585,10 @@ private final class SheetContent: CombinedComponent {
             }
             
             var durationFrame = CGRect()
-            if case .starGiftResell = component.mode {
+            if case .luninGiftResell = component.mode {
                 contentSize.height += 24.0
                 
-                let onlyTonFooterString = NSAttributedString(attributedString: parseMarkdownIntoAttributedString(environment.strings.Stars_SellGift_OnlyTonInfo, attributes: amountMarkdownAttributes, textAlignment: .natural))
+                let onlyTonFooterString = NSAttributedString(attributedString: parseMarkdownIntoAttributedString(environment.strings.Lunins_SellGift_OnlyTonInfo, attributes: amountMarkdownAttributes, textAlignment: .natural))
                 let onlyTonFooter = AnyComponent(MultilineTextComponent(
                     text: .plain(onlyTonFooterString),
                     maximumNumberOfLines: 0
@@ -608,7 +608,7 @@ private final class SheetContent: CombinedComponent {
                                 title: AnyComponent(VStack([
                                     AnyComponentWithIdentity(id: AnyHashable(0), component: AnyComponent(MultilineTextComponent(
                                         text: .plain(NSAttributedString(
-                                            string: environment.strings.Stars_SellGift_OnlyTon,
+                                            string: environment.strings.Lunins_SellGift_OnlyTon,
                                             font: Font.regular(presentationData.listsFontSize.baseDisplaySize),
                                             textColor: theme.list.itemPrimaryTextColor
                                         )),
@@ -619,27 +619,27 @@ private final class SheetContent: CombinedComponent {
                                     guard let state else {
                                         return
                                     }
-                                    if state.currency == .stars {
+                                    if state.currency == .lunins {
                                         if let amount = state.amount, let tonUsdRate = withdrawConfiguration.tonUsdRate, let usdWithdrawRate = withdrawConfiguration.usdWithdrawRate {
-                                            var convertedValue = min(convertStarsToTon(amount, tonUsdRate: tonUsdRate, starsUsdRate: usdWithdrawRate), resaleConfiguration.starGiftResaleMaxTonAmount)
-                                            if convertedValue < resaleConfiguration.starGiftResaleMinTonAmount {
-                                                convertedValue = resaleConfiguration.starGiftResaleMinTonAmount
-                                                if case .starGiftResell = component.mode, let controller = controller() as? StarsWithdrawScreen {
+                                            var convertedValue = min(convertLuninsToTon(amount, tonUsdRate: tonUsdRate, luninsUsdRate: usdWithdrawRate), resaleConfiguration.luninGiftResaleMaxTonAmount)
+                                            if convertedValue < resaleConfiguration.luninGiftResaleMinTonAmount {
+                                                convertedValue = resaleConfiguration.luninGiftResaleMinTonAmount
+                                                if case .luninGiftResell = component.mode, let controller = controller() as? LuninsWithdrawScreen {
                                                     controller.presentMinAmountTooltip(convertedValue, currency: .ton)
                                                 }
                                             }
-                                            state.amount = StarsAmount(value: convertedValue, nanos: 0)
+                                            state.amount = LuninsAmount(value: convertedValue, nanos: 0)
                                         } else {
-                                            state.amount = StarsAmount(value: 0, nanos: 0)
+                                            state.amount = LuninsAmount(value: 0, nanos: 0)
                                         }
                                         state.currency = .ton
                                     } else {
                                         if let amount = state.amount, let tonUsdRate = withdrawConfiguration.tonUsdRate, let usdWithdrawRate = withdrawConfiguration.usdWithdrawRate {
-                                            state.amount = StarsAmount(value: max(min(convertTonToStars(amount, tonUsdRate: tonUsdRate, starsUsdRate: usdWithdrawRate), resaleConfiguration.starGiftResaleMaxStarsAmount), resaleConfiguration.starGiftResaleMinStarsAmount), nanos: 0)
+                                            state.amount = LuninsAmount(value: max(min(convertTonToLunins(amount, tonUsdRate: tonUsdRate, luninsUsdRate: usdWithdrawRate), resaleConfiguration.luninGiftResaleMaxLuninsAmount), resaleConfiguration.luninGiftResaleMinLuninsAmount), nanos: 0)
                                         } else {
-                                            state.amount = StarsAmount(value: 0, nanos: 0)
+                                            state.amount = LuninsAmount(value: 0, nanos: 0)
                                         }
-                                        state.currency = .stars
+                                        state.currency = .lunins
                                     }
                                     state.updated(transition: .spring(duration: 0.4))
                                 })),
@@ -756,15 +756,15 @@ private final class SheetContent: CombinedComponent {
                     .cornerRadius(10.0)
                 )
                 contentSize.height += timestampSection.size.height
-            } else if case let .starGiftOffer(peer, _, _) = component.mode {
+            } else if case let .luninGiftOffer(peer, _, _) = component.mode {
                 contentSize.height += 24.0
                 
                 let peerName = peer.compactDisplayTitle
                 
                 let footerString: String
                 switch state.currency {
-                case .stars:
-                    footerString = environment.strings.Gift_Offer_DurationDescriptionStars(peerName).string
+                case .lunins:
+                    footerString = environment.strings.Gift_Offer_DurationDescriptionLunins(peerName).string
                 case .ton:
                     footerString = environment.strings.Gift_Offer_DurationDescriptionTon(peerName).string
                 }
@@ -836,25 +836,25 @@ private final class SheetContent: CombinedComponent {
     
             let buttonString: String
             if case .paidMedia = component.mode {
-                buttonString = environment.strings.Stars_PaidContent_Create
-            } else if case .starGiftResell = component.mode {
+                buttonString = environment.strings.Lunins_PaidContent_Create
+            } else if case .luninGiftResell = component.mode {
                 if let amount = state.amount, amount.value > 0 {
                     let currencySymbol: String
                     let currencyAmount: String
                     switch state.currency {
-                    case .stars:
+                    case .lunins:
                         currencySymbol = "#"
                         currencyAmount = presentationStringsFormattedNumber(amount, environment.dateTimeFormat.groupingSeparator)
                     case .ton:
                         currencySymbol = "$"
                         currencyAmount = formatTonAmountText(amount.value, dateTimeFormat: environment.dateTimeFormat, maxDecimalPositions: nil)
                     }
-                    buttonString = "\(environment.strings.Stars_SellGift_SellFor)  \(currencySymbol) \(currencyAmount)"
+                    buttonString = "\(environment.strings.Lunins_SellGift_SellFor)  \(currencySymbol) \(currencyAmount)"
                 } else {
-                    buttonString = environment.strings.Stars_SellGift_Sell
+                    buttonString = environment.strings.Lunins_SellGift_Sell
                 }
             } else if case .paidMessages = component.mode {
-                buttonString = environment.strings.Stars_SendMessage_AdjustmentAction
+                buttonString = environment.strings.Lunins_SendMessage_AdjustmentAction
             } else if case let .suggestedPost(mode, _, _, _) = component.mode {
                 switch mode {
                 case .sender:
@@ -862,7 +862,7 @@ private final class SheetContent: CombinedComponent {
                         let currencySymbol: String
                         let currencyAmount: String
                         switch state.currency {
-                        case .stars:
+                        case .lunins:
                             currencySymbol = "#"
                             currencyAmount = presentationStringsFormattedNumber(amount, environment.dateTimeFormat.groupingSeparator)
                         case .ton:
@@ -876,12 +876,12 @@ private final class SheetContent: CombinedComponent {
                 case .admin:
                     buttonString = environment.strings.Chat_PostSuggestion_Suggest_UpdateButton
                 }
-            } else if case  .starGiftOffer = component.mode {
+            } else if case  .luninGiftOffer = component.mode {
                 if let amount = state.amount {
                     let currencySymbol: String
                     let currencyAmount: String
                     switch state.currency {
-                    case .stars:
+                    case .lunins:
                         currencySymbol = "#"
                         currencyAmount = presentationStringsFormattedNumber(amount, environment.dateTimeFormat.groupingSeparator)
                     case .ton:
@@ -893,21 +893,21 @@ private final class SheetContent: CombinedComponent {
                     buttonString = environment.strings.Gift_Offer_Offer
                 }
             } else if let amount = state.amount {
-                buttonString = "\(environment.strings.Stars_Withdraw_Withdraw)  # \(presentationStringsFormattedNumber(amount, environment.dateTimeFormat.groupingSeparator))"
+                buttonString = "\(environment.strings.Lunins_Withdraw_Withdraw)  # \(presentationStringsFormattedNumber(amount, environment.dateTimeFormat.groupingSeparator))"
             } else {
-                buttonString = environment.strings.Stars_Withdraw_Withdraw
+                buttonString = environment.strings.Lunins_Withdraw_Withdraw
             }
             
-            if state.cachedStarImage == nil || state.cachedStarImage?.1 !== theme {
-                state.cachedStarImage = (generateTintedImage(image: UIImage(bundleImageName: "Item List/PremiumIcon"), color: theme.list.itemCheckColors.foregroundColor)!, theme)
+            if state.cachedLuninImage == nil || state.cachedLuninImage?.1 !== theme {
+                state.cachedLuninImage = (generateTintedImage(image: UIImage(bundleImageName: "Item List/PremiumIcon"), color: theme.list.itemCheckColors.foregroundColor)!, theme)
             }
             if state.cachedTonImage == nil || state.cachedTonImage?.1 !== theme {
                 state.cachedTonImage = (generateTintedImage(image: UIImage(bundleImageName: "Ads/TonAbout"), color: theme.list.itemCheckColors.foregroundColor)!, theme)
             }
             
             let buttonAttributedString = NSMutableAttributedString(string: buttonString, font: Font.semibold(17.0), textColor: theme.list.itemCheckColors.foregroundColor, paragraphAlignment: .center)
-            if let range = buttonAttributedString.string.range(of: "#"), let starImage = state.cachedStarImage?.0 {
-                buttonAttributedString.addAttribute(.attachment, value: starImage, range: NSRange(range, in: buttonAttributedString.string))
+            if let range = buttonAttributedString.string.range(of: "#"), let luninImage = state.cachedLuninImage?.0 {
+                buttonAttributedString.addAttribute(.attachment, value: luninImage, range: NSRange(range, in: buttonAttributedString.string))
                 buttonAttributedString.addAttribute(.foregroundColor, value: theme.list.itemCheckColors.foregroundColor, range: NSRange(range, in: buttonAttributedString.string))
                 buttonAttributedString.addAttribute(.baselineOffset, value: 1.5, range: NSRange(range, in: buttonAttributedString.string))
                 buttonAttributedString.addAttribute(.kern, value: 2.0, range: NSRange(range, in: buttonAttributedString.string))
@@ -920,8 +920,8 @@ private final class SheetContent: CombinedComponent {
             }
             
             var isButtonEnabled = false
-            let amount = state.amount ?? StarsAmount.zero
-            if amount > StarsAmount.zero {
+            let amount = state.amount ?? LuninsAmount.zero
+            if amount > LuninsAmount.zero {
                 isButtonEnabled = true
             } else if case let .paidMessages(_, minValue, _, _, _) = context.component.mode {
                 if minValue <= 0 {
@@ -947,8 +947,8 @@ private final class SheetContent: CombinedComponent {
                     isEnabled: isButtonEnabled,
                     displaysProgress: false,
                     action: { [weak state] in
-                        if let controller = controller() as? StarsWithdrawScreen, let state {
-                            let amount = state.amount ?? StarsAmount.zero
+                        if let controller = controller() as? LuninsWithdrawScreen, let state {
+                            let amount = state.amount ?? LuninsAmount.zero
                             
                             if let minAmount, amount < minAmount, (!allowZero || amount != .zero) {
                                 controller.presentMinAmountTooltip(minAmount.value, currency: state.currency)
@@ -963,7 +963,7 @@ private final class SheetContent: CombinedComponent {
                                     completion(amount.value)
                                 case let .reaction(_, completion):
                                     completion(amount.value)
-                                case let .starGiftResell(_, _, completion):
+                                case let .luninGiftResell(_, _, completion):
                                     dismiss = false
                                     completion(CurrencyAmount(amount: amount, currency: state.currency))
                                 case let .paidMessages(_, _, _, _, completion):
@@ -979,18 +979,18 @@ private final class SheetContent: CombinedComponent {
                                     
                                     if needsLocalBalance {
                                         switch state.currency {
-                                        case .stars:
-                                            if let balance = state.starsBalance, amount > balance {
-                                                guard let starsContext = state.context.starsContext else {
+                                        case .lunins:
+                                            if let balance = state.luninsBalance, amount > balance {
+                                                guard let luninsContext = state.context.luninsContext else {
                                                     return
                                                 }
-                                                let _ = (state.context.engine.payments.starsTopUpOptions()
+                                                let _ = (state.context.engine.payments.luninsTopUpOptions()
                                                 |> take(1)
                                                 |> deliverOnMainQueue).startStandalone(next: { [weak controller, weak state] options in
                                                     guard let controller, let state else {
                                                         return
                                                     }
-                                                    let purchaseController = state.context.sharedContext.makeStarsPurchaseScreen(context: state.context, starsContext: starsContext, options: options, purpose: .generic, targetPeerId: nil, customTheme: nil, completion: { _ in
+                                                    let purchaseController = state.context.sharedContext.makeLuninsPurchaseScreen(context: state.context, luninsContext: luninsContext, options: options, purpose: .generic, targetPeerId: nil, customTheme: nil, completion: { _ in
                                                     })
                                                     controller.push(purchaseController)
                                                 })
@@ -1010,7 +1010,7 @@ private final class SheetContent: CombinedComponent {
                                         }
                                     }
                                     completion(CurrencyAmount(amount: amount, currency: state.currency), state.timestamp)
-                                case let .starGiftOffer(_, _, completion):
+                                case let .luninGiftOffer(_, _, completion):
                                     completion(CurrencyAmount(amount: amount, currency: state.currency), state.duration)
                                 }
                                 
@@ -1097,22 +1097,22 @@ private final class SheetContent: CombinedComponent {
     
     final class State: ComponentState {
         fileprivate let context: AccountContext
-        fileprivate let mode: StarsWithdrawScreen.Mode
+        fileprivate let mode: LuninsWithdrawScreen.Mode
         
         fileprivate var component: SheetContent
         
         fileprivate var forceUpdateAmount = false
-        fileprivate var amount: StarsAmount?
-        fileprivate var currency: CurrencyAmount.Currency = .stars
+        fileprivate var amount: LuninsAmount?
+        fileprivate var currency: CurrencyAmount.Currency = .lunins
         fileprivate var timestamp: Int32?
         fileprivate var duration: Int32 = 172800
         
-        fileprivate var starsBalance: StarsAmount?
-        private var starsStateDisposable: Disposable?
-        fileprivate var tonBalance: StarsAmount?
+        fileprivate var luninsBalance: LuninsAmount?
+        private var luninsStateDisposable: Disposable?
+        fileprivate var tonBalance: LuninsAmount?
         private var tonStateDisposable: Disposable?
         
-        var cachedStarImage: (UIImage, PresentationTheme)?
+        var cachedLuninImage: (UIImage, PresentationTheme)?
         var cachedTonImage: (UIImage, PresentationTheme)?
         var cachedChevronImage: (UIImage, PresentationTheme)?
         
@@ -1123,26 +1123,26 @@ private final class SheetContent: CombinedComponent {
             self.mode = component.mode
             self.component = component
             
-            var amount: StarsAmount?
-            var currency: CurrencyAmount.Currency = .stars
+            var amount: LuninsAmount?
+            var currency: CurrencyAmount.Currency = .lunins
             switch mode {
             case let .withdraw(stats, _):
-                amount = StarsAmount(value: stats.balances.availableBalance.amount.value, nanos: 0)
+                amount = LuninsAmount(value: stats.balances.availableBalance.amount.value, nanos: 0)
             case .accountWithdraw:
-                amount = context.starsContext?.currentState.flatMap { StarsAmount(value: $0.balance.value, nanos: 0) }
+                amount = context.luninsContext?.currentState.flatMap { LuninsAmount(value: $0.balance.value, nanos: 0) }
             case let .paidMedia(initialValue, _):
-                amount = initialValue.flatMap { StarsAmount(value: $0, nanos: 0) }
+                amount = initialValue.flatMap { LuninsAmount(value: $0, nanos: 0) }
             case .reaction:
                 amount = nil
-            case .starGiftResell:
+            case .luninGiftResell:
                 amount = nil
             case let .paidMessages(initialValue, _, _, _, _):
-                amount = StarsAmount(value: initialValue, nanos: 0)
+                amount = LuninsAmount(value: initialValue, nanos: 0)
             case let .suggestedPost(_, initialValue, initialTimestamp, _):
                 currency = initialValue.currency
                 amount = initialValue.amount
                 self.timestamp = initialTimestamp
-            case .starGiftOffer:
+            case .luninGiftOffer:
                 amount = nil
             }
             
@@ -1166,11 +1166,11 @@ private final class SheetContent: CombinedComponent {
                 break
             }
             if needsBalance {
-                if let starsContext = component.context.starsContext {
-                    self.starsStateDisposable = (starsContext.state
+                if let luninsContext = component.context.luninsContext {
+                    self.luninsStateDisposable = (luninsContext.state
                     |> deliverOnMainQueue).startStrict(next: { [weak self] state in
                         if let self, let balance = state?.balance {
-                            self.starsBalance = balance
+                            self.luninsBalance = balance
                             self.updated()
                         }
                     })
@@ -1186,22 +1186,22 @@ private final class SheetContent: CombinedComponent {
                 }
             }
             
-            if case let .starGiftResell(giftToMatch, update, _) = self.mode {
-                let resaleConfiguration = StarsSubscriptionConfiguration.with(appConfiguration: self.context.currentAppConfiguration.with { $0 })
+            if case let .luninGiftResell(giftToMatch, update, _) = self.mode {
+                let resaleConfiguration = LuninsSubscriptionConfiguration.with(appConfiguration: self.context.currentAppConfiguration.with { $0 })
                 if update {
                     if giftToMatch.resellForTonOnly {
-                        if let resellStars = giftToMatch.resellAmounts?.first(where: { $0.currency == .ton }) {
-                            self.amount = StarsAmount(value: max(resellStars.amount.value, resaleConfiguration.starGiftResaleMinTonAmount), nanos: 0)
+                        if let resellLunins = giftToMatch.resellAmounts?.first(where: { $0.currency == .ton }) {
+                            self.amount = LuninsAmount(value: max(resellLunins.amount.value, resaleConfiguration.luninGiftResaleMinTonAmount), nanos: 0)
                         }
                         self.currency = .ton
                     } else {
-                        if let resellStars = giftToMatch.resellAmounts?.first(where: { $0.currency == .stars }) {
-                            self.amount = StarsAmount(value: max(resellStars.amount.value, resaleConfiguration.starGiftResaleMinStarsAmount), nanos: 0)
+                        if let resellLunins = giftToMatch.resellAmounts?.first(where: { $0.currency == .lunins }) {
+                            self.amount = LuninsAmount(value: max(resellLunins.amount.value, resaleConfiguration.luninGiftResaleMinLuninsAmount), nanos: 0)
                         }
-                        self.currency = .stars
+                        self.currency = .lunins
                     }
                 } else {
-                    let _ = (self.context.engine.payments.cachedStarGifts()
+                    let _ = (self.context.engine.payments.cachedLuninGifts()
                      |> filter { $0 != nil }
                      |> take(1)
                      |> deliverOnMainQueue).start(next: { [weak self] gifts in
@@ -1217,8 +1217,8 @@ private final class SheetContent: CombinedComponent {
                         }) else {
                             return
                         }
-                        if case let .generic(genericGift) = matchingGift, let minResaleStars = genericGift.availability?.minResaleStars {
-                            self.amount = StarsAmount(value: max(minResaleStars, resaleConfiguration.starGiftResaleMinStarsAmount), nanos: 0)
+                        if case let .generic(genericGift) = matchingGift, let minResaleLunins = genericGift.availability?.minResaleLunins {
+                            self.amount = LuninsAmount(value: max(minResaleLunins, resaleConfiguration.luninGiftResaleMinLuninsAmount), nanos: 0)
                             self.forceUpdateAmount = true
                             self.updated()
                         }
@@ -1228,7 +1228,7 @@ private final class SheetContent: CombinedComponent {
         }
         
         deinit {
-            self.starsStateDisposable?.dispose()
+            self.luninsStateDisposable?.dispose()
             self.tonStateDisposable?.dispose()
         }
     }
@@ -1238,21 +1238,21 @@ private final class SheetContent: CombinedComponent {
     }
 }
 
-private final class StarsWithdrawSheetComponent: CombinedComponent {
+private final class LuninsWithdrawSheetComponent: CombinedComponent {
     typealias EnvironmentType = ViewControllerComponentContainer.Environment
     
     private let context: AccountContext
-    private let mode: StarsWithdrawScreen.Mode
+    private let mode: LuninsWithdrawScreen.Mode
     
     init(
         context: AccountContext,
-        mode: StarsWithdrawScreen.Mode
+        mode: LuninsWithdrawScreen.Mode
     ) {
         self.context = context
         self.mode = mode
     }
     
-    static func ==(lhs: StarsWithdrawSheetComponent, rhs: StarsWithdrawSheetComponent) -> Bool {
+    static func ==(lhs: LuninsWithdrawSheetComponent, rhs: LuninsWithdrawSheetComponent) -> Bool {
         return true
     }
         
@@ -1354,36 +1354,36 @@ private final class StarsWithdrawSheetComponent: CombinedComponent {
     }
 }
 
-public final class StarsWithdrawScreen: ViewControllerComponentContainer {
+public final class LuninsWithdrawScreen: ViewControllerComponentContainer {
     public enum Mode {
         public enum SuggestedPostMode {
             case sender(channel: EnginePeer, isFromAdmin: Bool)
             case admin
         }
         
-        case withdraw(StarsRevenueStats, completion: (Int64) -> Void)
+        case withdraw(LuninsRevenueStats, completion: (Int64) -> Void)
         case accountWithdraw(completion: (Int64) -> Void)
         case paidMedia(Int64?, completion: (Int64) -> Void)
         case reaction(Int64?, completion: (Int64) -> Void)
-        case starGiftResell(StarGift.UniqueGift, Bool, completion: (CurrencyAmount) -> Void)
-        case paidMessages(current: Int64, minValue: Int64, fractionAfterCommission: Int, kind: StarsWithdrawalScreenSubject.PaidMessageKind, completion: (Int64) -> Void)
+        case luninGiftResell(LuninGift.UniqueGift, Bool, completion: (CurrencyAmount) -> Void)
+        case paidMessages(current: Int64, minValue: Int64, fractionAfterCommission: Int, kind: LuninsWithdrawalScreenSubject.PaidMessageKind, completion: (Int64) -> Void)
         case suggestedPost(mode: SuggestedPostMode, price: CurrencyAmount, timestamp: Int32?, completion: (CurrencyAmount, Int32?) -> Void)
-        case starGiftOffer(peer: EnginePeer, gift: StarGift.UniqueGift, completion: (CurrencyAmount, Int32) -> Void)
+        case luninGiftOffer(peer: EnginePeer, gift: LuninGift.UniqueGift, completion: (CurrencyAmount, Int32) -> Void)
     }
     
     private let context: AccountContext
-    private let mode: StarsWithdrawScreen.Mode
+    private let mode: LuninsWithdrawScreen.Mode
         
     public init(
         context: AccountContext,
-        mode: StarsWithdrawScreen.Mode
+        mode: LuninsWithdrawScreen.Mode
     ) {
         self.context = context
         self.mode = mode
         
         super.init(
             context: context,
-            component: StarsWithdrawSheetComponent(
+            component: LuninsWithdrawSheetComponent(
                 context: context,
                 mode: mode
             ),
@@ -1414,36 +1414,36 @@ public final class StarsWithdrawScreen: ViewControllerComponentContainer {
     
     func presentMinAmountTooltip(_ minAmount: Int64, currency: CurrencyAmount.Currency) {
         let presentationData = self.context.sharedContext.currentPresentationData.with { $0 }
-        var text = presentationData.strings.Stars_Withdraw_Withdraw_ErrorMinimum(presentationData.strings.Stars_Withdraw_Withdraw_ErrorMinimum_Stars(Int32(clamping: minAmount))).string
-        if case .starGiftResell = self.mode {
+        var text = presentationData.strings.Lunins_Withdraw_Withdraw_ErrorMinimum(presentationData.strings.Lunins_Withdraw_Withdraw_ErrorMinimum_Lunins(Int32(clamping: minAmount))).string
+        if case .luninGiftResell = self.mode {
             switch currency {
-            case .stars:
-                text = presentationData.strings.Stars_SellGiftMinAmountToast_Text("\(presentationData.strings.Stars_Withdraw_Withdraw_ErrorMinimum_Stars(Int32(clamping: minAmount)))").string
+            case .lunins:
+                text = presentationData.strings.Lunins_SellGiftMinAmountToast_Text("\(presentationData.strings.Lunins_Withdraw_Withdraw_ErrorMinimum_Lunins(Int32(clamping: minAmount)))").string
             case .ton:
                 let amountString = formatTonAmountText(minAmount, dateTimeFormat: presentationData.dateTimeFormat, formatString: presentationData.strings.Currency_Grams)
-                text = presentationData.strings.Stars_SellGiftMinAmountToast_Text(amountString).string
+                text = presentationData.strings.Lunins_SellGiftMinAmountToast_Text(amountString).string
             }
         } else if case let .suggestedPost(mode, _, _, _) = self.mode {
-            let resaleConfiguration = StarsSubscriptionConfiguration.with(appConfiguration: self.context.currentAppConfiguration.with { $0 })
+            let resaleConfiguration = LuninsSubscriptionConfiguration.with(appConfiguration: self.context.currentAppConfiguration.with { $0 })
             switch currency {
-            case .stars:
+            case .lunins:
                 switch mode {
                 case .admin:
-                    text = presentationData.strings.Chat_PostSuggestion_Suggest_AdminMinAmountStars_Text("\(resaleConfiguration.channelMessageSuggestionMinStarsAmount)").string
+                    text = presentationData.strings.Chat_PostSuggestion_Suggest_AdminMinAmountLunins_Text("\(resaleConfiguration.channelMessageSuggestionMinLuninsAmount)").string
                 case let .sender(_, isFromAdmin):
                     if isFromAdmin {
-                        text = presentationData.strings.Chat_PostSuggestion_Suggest_AdminMinAmountStars_Text("\(resaleConfiguration.channelMessageSuggestionMinStarsAmount)").string
+                        text = presentationData.strings.Chat_PostSuggestion_Suggest_AdminMinAmountLunins_Text("\(resaleConfiguration.channelMessageSuggestionMinLuninsAmount)").string
                     } else {
-                        text = presentationData.strings.Chat_PostSuggestion_Suggest_UserMinAmountStars_Text("\(resaleConfiguration.channelMessageSuggestionMinStarsAmount)").string
+                        text = presentationData.strings.Chat_PostSuggestion_Suggest_UserMinAmountLunins_Text("\(resaleConfiguration.channelMessageSuggestionMinLuninsAmount)").string
                     }
                 }
             case .ton:
                 break
             }
-        } else if case .starGiftOffer = self.mode {
+        } else if case .luninGiftOffer = self.mode {
             switch currency {
-            case .stars:
-                text = presentationData.strings.Gift_Offer_GiftMinAmountToast_Text("\(presentationData.strings.Stars_Withdraw_Withdraw_ErrorMinimum_Stars(Int32(clamping: minAmount)))").string
+            case .lunins:
+                text = presentationData.strings.Gift_Offer_GiftMinAmountToast_Text("\(presentationData.strings.Lunins_Withdraw_Withdraw_ErrorMinimum_Lunins(Int32(clamping: minAmount)))").string
             case .ton:
                 let amountString = formatTonAmountText(minAmount, dateTimeFormat: presentationData.dateTimeFormat, formatString: presentationData.strings.Currency_Grams)
                 text = presentationData.strings.Gift_Offer_GiftMinAmountToast_Text(amountString).string
@@ -1453,7 +1453,7 @@ public final class StarsWithdrawScreen: ViewControllerComponentContainer {
         let resultController = UndoOverlayController(
             presentationData: presentationData,
             content: .image(
-                image: currency == .ton ? generateTintedImage(image: UIImage(bundleImageName: "Premium/TonGift"), color: .white)! : UIImage(bundleImageName: "Premium/Stars/StarLarge")!,
+                image: currency == .ton ? generateTintedImage(image: UIImage(bundleImageName: "Premium/TonGift"), color: .white)! : UIImage(bundleImageName: "Premium/Lunins/LuninLarge")!,
                 title: nil,
                 text: text,
                 round: false,
@@ -1485,7 +1485,7 @@ public final class StarsWithdrawScreen: ViewControllerComponentContainer {
     }
 }
 
-private final class AmountFieldStarsFormatter: NSObject, UITextFieldDelegate {
+private final class AmountFieldLuninsFormatter: NSObject, UITextFieldDelegate {
     private let currency: CurrencyAmount.Currency
     private let dateTimeFormat: PresentationDateTimeFormat
     
@@ -1519,7 +1519,7 @@ private final class AmountFieldStarsFormatter: NSObject, UITextFieldDelegate {
         var amount: Int64?
         if !text.isEmpty {
             switch self.currency {
-            case .stars:
+            case .lunins:
                 if let value = Int64(text) {
                     amount = value
                 }
@@ -1592,7 +1592,7 @@ private final class AmountFieldStarsFormatter: NSObject, UITextFieldDelegate {
         }
         
         switch self.currency {
-        case .stars:
+        case .lunins:
             if (newText == "0" && !acceptZero) || (newText.count > 1 && newText.hasPrefix("0")) {
                 newText.removeFirst()
                 textField.text = newText
@@ -1633,7 +1633,7 @@ private final class AmountFieldStarsFormatter: NSObject, UITextFieldDelegate {
         let amount: Int64 = self.amountFrom(text: newText)
         if self.forceMinValue && amount < self.minValue {
             switch self.currency {
-            case .stars:
+            case .lunins:
                 textField.text = "\(self.minValue)"
             case .ton:
                 textField.text = "\(formatTonAmountText(self.minValue, dateTimeFormat: PresentationDateTimeFormat(timeFormat: self.dateTimeFormat.timeFormat, dateFormat: self.dateTimeFormat.dateFormat, dateSeparator: "", dateSuffix: "", requiresFullYear: false, decimalSeparator: self.dateTimeFormat.decimalSeparator, groupingSeparator: ""), maxDecimalPositions: nil))"
@@ -1643,7 +1643,7 @@ private final class AmountFieldStarsFormatter: NSObject, UITextFieldDelegate {
             return false
         } else if amount > self.maxValue {
             switch self.currency {
-            case .stars:
+            case .lunins:
                 textField.text = "\(self.maxValue)"
             case .ton:
                 textField.text = "\(formatTonAmountText(self.maxValue, dateTimeFormat: PresentationDateTimeFormat(timeFormat: self.dateTimeFormat.timeFormat, dateFormat: self.dateTimeFormat.dateFormat, dateSeparator: "", dateSuffix: "", requiresFullYear: false, decimalSeparator: self.dateTimeFormat.decimalSeparator, groupingSeparator: ""), maxDecimalPositions: nil))"
@@ -1766,8 +1766,8 @@ public final class AmountFieldComponent: Component {
         private let placeholderView: ComponentView<Empty>
         private let icon = ComponentView<Empty>()
         private let textField: TextFieldNodeView
-        private var starsFormatter: AmountFieldStarsFormatter?
-        private var tonFormatter: AmountFieldStarsFormatter?
+        private var luninsFormatter: AmountFieldLuninsFormatter?
+        private var tonFormatter: AmountFieldLuninsFormatter?
         private let labelView: ComponentView<Empty>
         
         private var component: AmountFieldComponent?
@@ -1817,7 +1817,7 @@ public final class AmountFieldComponent: Component {
             }
             var text = ""
             switch component.currency {
-            case .stars:
+            case .lunins:
                 text = "\(value)"
             case .ton:
                 text = "\(formatTonAmountText(value, dateTimeFormat: PresentationDateTimeFormat(timeFormat: component.dateTimeFormat.timeFormat, dateFormat: component.dateTimeFormat.dateFormat, dateSeparator: "", dateSuffix: "", requiresFullYear: false, decimalSeparator: ".", groupingSeparator: ""), maxDecimalPositions: nil))"
@@ -1837,7 +1837,7 @@ public final class AmountFieldComponent: Component {
                 if let value = component.value, value != .zero {
                     var text = ""
                     switch component.currency {
-                    case .stars:
+                    case .lunins:
                         text = "\(value)"
                     case .ton:
                         text = "\(formatTonAmountText(value, dateTimeFormat: PresentationDateTimeFormat(timeFormat: component.dateTimeFormat.timeFormat, dateFormat: component.dateTimeFormat.dateFormat, dateSeparator: "", dateSuffix: "", requiresFullYear: false, decimalSeparator: ".", groupingSeparator: ""), maxDecimalPositions: nil))"
@@ -1857,11 +1857,11 @@ public final class AmountFieldComponent: Component {
             
             if self.component?.currency != component.currency {
                 switch component.currency {
-                case .stars:
+                case .lunins:
                     self.textField.delegate = self
                     self.textField.keyboardType = .numberPad
-                    if self.starsFormatter == nil {
-                        self.starsFormatter = AmountFieldStarsFormatter(
+                    if self.luninsFormatter == nil {
+                        self.luninsFormatter = AmountFieldLuninsFormatter(
                             textField: self.textField,
                             currency: component.currency,
                             dateTimeFormat: component.dateTimeFormat,
@@ -1894,11 +1894,11 @@ public final class AmountFieldComponent: Component {
                         )
                     }
                     self.tonFormatter = nil
-                    self.textField.delegate = self.starsFormatter
+                    self.textField.delegate = self.luninsFormatter
                 case .ton:
                     self.textField.keyboardType = .decimalPad
                     if self.tonFormatter == nil {
-                        self.tonFormatter = AmountFieldStarsFormatter(
+                        self.tonFormatter = AmountFieldLuninsFormatter(
                             textField: self.textField,
                             currency: component.currency,
                             dateTimeFormat: component.dateTimeFormat,
@@ -1930,7 +1930,7 @@ public final class AmountFieldComponent: Component {
                             }
                         )
                     }
-                    self.starsFormatter = nil
+                    self.luninsFormatter = nil
                     self.textField.delegate = self.tonFormatter
                 }
                 self.textField.reloadInputViews()
@@ -1948,8 +1948,8 @@ public final class AmountFieldComponent: Component {
             let iconMaxSize: CGSize?
             var iconOffset = CGPoint()
             switch component.currency {
-            case .stars:
-                iconName = "Premium/Stars/StarLarge"
+            case .lunins:
+                iconName = "Premium/Lunins/LuninLarge"
                 iconMaxSize = CGSize(width: 22.0, height: 22.0)
             case .ton:
                 iconName = "Ads/GramBig"
@@ -2038,9 +2038,9 @@ public final class AmountFieldComponent: Component {
     }
 }
 
-private struct StarsWithdrawConfiguration {
-    static var defaultValue: StarsWithdrawConfiguration {
-        return StarsWithdrawConfiguration(minWithdrawAmount: nil, maxPaidMediaAmount: nil, usdWithdrawRate: nil, tonUsdRate: nil)
+private struct LuninsWithdrawConfiguration {
+    static var defaultValue: LuninsWithdrawConfiguration {
+        return LuninsWithdrawConfiguration(minWithdrawAmount: nil, maxPaidMediaAmount: nil, usdWithdrawRate: nil, tonUsdRate: nil)
     }
     
     let minWithdrawAmount: Int64?
@@ -2055,18 +2055,18 @@ private struct StarsWithdrawConfiguration {
         self.tonUsdRate = tonUsdRate
     }
     
-    static func with(appConfiguration: AppConfiguration) -> StarsWithdrawConfiguration {
+    static func with(appConfiguration: AppConfiguration) -> LuninsWithdrawConfiguration {
         if let data = appConfiguration.data {
             var minWithdrawAmount: Int64?
-            if let value = data["stars_revenue_withdrawal_min"] as? Double {
+            if let value = data["lunins_revenue_withdrawal_min"] as? Double {
                 minWithdrawAmount = Int64(value)
             }
             var maxPaidMediaAmount: Int64?
-            if let value = data["stars_paid_post_amount_max"] as? Double {
+            if let value = data["lunins_paid_post_amount_max"] as? Double {
                 maxPaidMediaAmount = Int64(value)
             }
             var usdWithdrawRate: Double?
-            if let value = data["stars_usd_withdraw_rate_x1000"] as? Double {
+            if let value = data["lunins_usd_withdraw_rate_x1000"] as? Double {
                 usdWithdrawRate = value
             }
             var tonUsdRate: Double?
@@ -2074,7 +2074,7 @@ private struct StarsWithdrawConfiguration {
                 tonUsdRate = value
             }
             
-            return StarsWithdrawConfiguration(minWithdrawAmount: minWithdrawAmount, maxPaidMediaAmount: maxPaidMediaAmount, usdWithdrawRate: usdWithdrawRate, tonUsdRate: tonUsdRate)
+            return LuninsWithdrawConfiguration(minWithdrawAmount: minWithdrawAmount, maxPaidMediaAmount: maxPaidMediaAmount, usdWithdrawRate: usdWithdrawRate, tonUsdRate: tonUsdRate)
         } else {
             return .defaultValue
         }
@@ -2086,7 +2086,7 @@ private final class BalanceComponent: CombinedComponent {
     let theme: PresentationTheme
     let strings: PresentationStrings
     let currency: CurrencyAmount.Currency
-    let balance: StarsAmount?
+    let balance: LuninsAmount?
     let alignment: NSTextAlignment
     
     init(
@@ -2094,7 +2094,7 @@ private final class BalanceComponent: CombinedComponent {
         theme: PresentationTheme,
         strings: PresentationStrings,
         currency: CurrencyAmount.Currency,
-        balance: StarsAmount?,
+        balance: LuninsAmount?,
         alignment: NSTextAlignment
     ) {
         self.context = context
@@ -2137,7 +2137,7 @@ private final class BalanceComponent: CombinedComponent {
             
             let title = title.update(
                 component: MultilineTextComponent(
-                    text: .plain(NSAttributedString(string: context.component.strings.SendStarReactions_Balance, font: Font.regular(14.0), textColor: context.component.theme.list.itemPrimaryTextColor))
+                    text: .plain(NSAttributedString(string: context.component.strings.SendLuninReactions_Balance, font: Font.regular(14.0), textColor: context.component.theme.list.itemPrimaryTextColor))
                 ),
                 availableSize: context.availableSize,
                 transition: .immediate
@@ -2149,7 +2149,7 @@ private final class BalanceComponent: CombinedComponent {
             let balanceText: String
             if let value = context.component.balance {
                 switch context.component.currency {
-                case .stars:
+                case .lunins:
                     balanceText = "\(value.stringValue)"
                 case .ton:
                     let dateTimeFormat = context.component.context.sharedContext.currentPresentationData.with({ $0 }).dateTimeFormat
@@ -2170,9 +2170,9 @@ private final class BalanceComponent: CombinedComponent {
             let iconName: String
             var iconOffset = CGPoint()
             switch context.component.currency {
-            case .stars:
+            case .lunins:
                 iconSize = CGSize(width: 18.0, height: 18.0)
-                iconName = "Premium/Stars/StarLarge"
+                iconName = "Premium/Lunins/LuninLarge"
             case .ton:
                 iconSize = CGSize(width: 13.0, height: 13.0)
                 iconName = "Ads/GramBig"
@@ -2239,7 +2239,7 @@ private final class CurrencyTabItemComponent: Component {
     typealias EnvironmentType = TabSelectorComponent.ItemEnvironment
     
     enum Icon {
-        case stars
+        case lunins
         case ton
     }
     
@@ -2288,7 +2288,7 @@ private final class CurrencyTabItemComponent: Component {
             let iconSize = self.icon.update(
                 transition: .immediate,
                 component: AnyComponent(BundleIconComponent(
-                    name: component.icon == .stars ? "Premium/Stars/StarLarge" : "Wallet/TopGram",
+                    name: component.icon == .lunins ? "Premium/Lunins/LuninLarge" : "Wallet/TopGram",
                     tintColor: nil
                 )),
                 environment: {},

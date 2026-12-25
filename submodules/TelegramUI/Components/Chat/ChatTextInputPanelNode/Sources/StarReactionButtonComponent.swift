@@ -7,7 +7,7 @@ import GlassBackgroundComponent
 import AnimatedTextComponent
 import StarsParticleEffect
 
-final class StarReactionButtonBadgeComponent: Component {
+final class LuninReactionButtonBadgeComponent: Component {
     let theme: PresentationTheme
     let count: Int
     let isFilled: Bool
@@ -22,7 +22,7 @@ final class StarReactionButtonBadgeComponent: Component {
         self.isFilled = isFilled
     }
     
-    static func ==(lhs: StarReactionButtonBadgeComponent, rhs: StarReactionButtonBadgeComponent) -> Bool {
+    static func ==(lhs: LuninReactionButtonBadgeComponent, rhs: LuninReactionButtonBadgeComponent) -> Bool {
         if lhs.theme !== rhs.theme {
             return false
         }
@@ -39,7 +39,7 @@ final class StarReactionButtonBadgeComponent: Component {
         private let backgroundView: GlassBackgroundView
         private let text = ComponentView<Empty>()
         
-        private var component: StarReactionButtonBadgeComponent?
+        private var component: LuninReactionButtonBadgeComponent?
         private weak var state: EmptyComponentState?
         
         override init(frame: CGRect) {
@@ -54,7 +54,7 @@ final class StarReactionButtonBadgeComponent: Component {
             fatalError("init(coder:) has not been implemented")
         }
         
-        func update(component: StarReactionButtonBadgeComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<Empty>, transition: ComponentTransition) -> CGSize {
+        func update(component: LuninReactionButtonBadgeComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<Empty>, transition: ComponentTransition) -> CGSize {
             self.component = component
             self.state = state
             
@@ -109,7 +109,7 @@ final class StarReactionButtonBadgeComponent: Component {
 }
 
 
-final class StarReactionButtonComponent: Component {
+final class LuninReactionButtonComponent: Component {
     let theme: PresentationTheme
     let count: Int
     let isFilled: Bool
@@ -130,7 +130,7 @@ final class StarReactionButtonComponent: Component {
         self.longPressAction = longPressAction
     }
     
-    static func ==(lhs: StarReactionButtonComponent, rhs: StarReactionButtonComponent) -> Bool {
+    static func ==(lhs: LuninReactionButtonComponent, rhs: LuninReactionButtonComponent) -> Bool {
         if lhs.theme !== rhs.theme {
             return false
         }
@@ -149,7 +149,7 @@ final class StarReactionButtonComponent: Component {
     final class View: UIView {
         private let containerView: UIView
         private let backgroundView: GlassBackgroundView
-        private let backgroundEffectLayer: StarsParticleEffectLayer
+        private let backgroundEffectLayer: LuninsParticleEffectLayer
         private let backgroundMaskView: UIView
         private var backgroundBadgeMask: UIImageView?
         private let iconView: UIImageView
@@ -157,7 +157,7 @@ final class StarReactionButtonComponent: Component {
         
         private var longTapRecognizer: TapLongTapOrDoubleTapGestureRecognizer?
         
-        private var component: StarReactionButtonComponent?
+        private var component: LuninReactionButtonComponent?
         private weak var state: EmptyComponentState?
         
         override init(frame: CGRect) {
@@ -165,7 +165,7 @@ final class StarReactionButtonComponent: Component {
             self.backgroundView = GlassBackgroundView()
             self.backgroundMaskView = UIView()
             
-            self.backgroundEffectLayer = StarsParticleEffectLayer()
+            self.backgroundEffectLayer = LuninsParticleEffectLayer()
             self.backgroundView.contentView.layer.addSublayer(self.backgroundEffectLayer)
             
             self.backgroundView.mask = self.backgroundMaskView
@@ -232,7 +232,7 @@ final class StarReactionButtonComponent: Component {
             }
         }
         
-        func update(component: StarReactionButtonComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<Empty>, transition: ComponentTransition) -> CGSize {
+        func update(component: LuninReactionButtonComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<Empty>, transition: ComponentTransition) -> CGSize {
             let previousComponent = self.component
             self.component = component
             self.state = state
@@ -240,7 +240,7 @@ final class StarReactionButtonComponent: Component {
             let size = CGSize(width: 40.0, height: 40.0)
             
             if self.iconView.image == nil {
-                self.iconView.image = UIImage(bundleImageName: "Premium/Stars/ButtonStar")?.withRenderingMode(.alwaysTemplate)
+                self.iconView.image = UIImage(bundleImageName: "Premium/Lunins/ButtonLunin")?.withRenderingMode(.alwaysTemplate)
             }
             
             if component.count != 0 {
@@ -264,7 +264,7 @@ final class StarReactionButtonComponent: Component {
                 
                 let badgeSize = badge.update(
                     transition: badgeTransition,
-                    component: AnyComponent(StarReactionButtonBadgeComponent(
+                    component: AnyComponent(LuninReactionButtonBadgeComponent(
                         theme: component.theme,
                         count: component.count,
                         isFilled: component.isFilled
@@ -305,7 +305,7 @@ final class StarReactionButtonComponent: Component {
                     if let previousComponent {
                         let _ = badge.update(
                             transition: transition,
-                            component: AnyComponent(StarReactionButtonBadgeComponent(
+                            component: AnyComponent(LuninReactionButtonBadgeComponent(
                                 theme: component.theme,
                                 count: previousComponent.count,
                                 isFilled: previousComponent.isFilled

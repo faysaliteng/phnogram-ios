@@ -151,7 +151,7 @@ private func mergeReactions(reactions: [MessageReaction], recentPeers: [Reaction
     
     for i in (0 ..< result.count).reversed() {
         if result[i].chosenOrder != nil {
-            if !pending.contains(where: { $0.value == result[i].value }), result[i].value != .stars {
+            if !pending.contains(where: { $0.value == result[i].value }), result[i].value != .lunins {
                 if let index = recentPeers.firstIndex(where: { $0.value == result[i].value && ($0.peerId == accountPeerId || $0.isMy) }) {
                     recentPeers.remove(at: index)
                 }
@@ -176,14 +176,14 @@ private func mergeReactions(reactions: [MessageReaction], recentPeers: [Reaction
 public func mergedMessageReactions(attributes: [MessageAttribute], isTags: Bool) -> ReactionsMessageAttribute? {
     var current: ReactionsMessageAttribute?
     var pending: PendingReactionsMessageAttribute?
-    var pendingStars: PendingStarsReactionsMessageAttribute?
+    var pendingLunins: PendingLuninsReactionsMessageAttribute?
     for attribute in attributes {
         if let attribute = attribute as? ReactionsMessageAttribute {
             current = attribute
         } else if let attribute = attribute as? PendingReactionsMessageAttribute {
             pending = attribute
-        } else if let attribute = attribute as? PendingStarsReactionsMessageAttribute {
-            pendingStars = attribute
+        } else if let attribute = attribute as? PendingLuninsReactionsMessageAttribute {
+            pendingLunins = attribute
         }
     }
     
@@ -207,52 +207,52 @@ public func mergedMessageReactions(attributes: [MessageAttribute], isTags: Bool)
         result = nil
     }
     
-    if let pendingStars {
+    if let pendingLunins {
         if let result {
             var reactions = result.reactions
-            var updatedCount: Int32 = pendingStars.count
-            if let index = reactions.firstIndex(where: { $0.value == .stars }) {
+            var updatedCount: Int32 = pendingLunins.count
+            if let index = reactions.firstIndex(where: { $0.value == .lunins }) {
                 updatedCount += reactions[index].count
                 reactions.remove(at: index)
             }
             var topPeers = result.topPeers
             if let index = topPeers.firstIndex(where: { $0.isMy }) {
-                topPeers[index].count += pendingStars.count
+                topPeers[index].count += pendingLunins.count
             } else {
                 let isAnonymous: Bool
                 let topPeerId: PeerId?
-                switch pendingStars.privacy {
+                switch pendingLunins.privacy {
                 case .anonymous:
                     isAnonymous = true
-                    topPeerId = pendingStars.accountPeerId
+                    topPeerId = pendingLunins.accountPeerId
                 case .default:
                     isAnonymous = false
-                    topPeerId = pendingStars.accountPeerId
+                    topPeerId = pendingLunins.accountPeerId
                 case let .peer(peerId):
                     isAnonymous = false
                     topPeerId = peerId
                 }
                 
-                topPeers.append(ReactionsMessageAttribute.TopPeer(peerId: topPeerId, count: pendingStars.count, isTop: false, isMy: true, isAnonymous: isAnonymous))
+                topPeers.append(ReactionsMessageAttribute.TopPeer(peerId: topPeerId, count: pendingLunins.count, isTop: false, isMy: true, isAnonymous: isAnonymous))
             }
-            reactions.insert(MessageReaction(value: .stars, count: updatedCount, chosenOrder: -1), at: 0)
+            reactions.insert(MessageReaction(value: .lunins, count: updatedCount, chosenOrder: -1), at: 0)
             return ReactionsMessageAttribute(canViewList: current?.canViewList ?? false, isTags: current?.isTags ?? isTags, reactions: reactions, recentPeers: result.recentPeers, topPeers: topPeers)
         } else {
             let isAnonymous: Bool
             let topPeerId: PeerId?
-            switch pendingStars.privacy {
+            switch pendingLunins.privacy {
             case .anonymous:
                 isAnonymous = true
-                topPeerId = pendingStars.accountPeerId
+                topPeerId = pendingLunins.accountPeerId
             case .default:
                 isAnonymous = false
-                topPeerId = pendingStars.accountPeerId
+                topPeerId = pendingLunins.accountPeerId
             case let .peer(peerId):
                 isAnonymous = false
                 topPeerId = peerId
             }
             
-            return ReactionsMessageAttribute(canViewList: current?.canViewList ?? false, isTags: current?.isTags ?? isTags, reactions: [MessageReaction(value: .stars, count: pendingStars.count, chosenOrder: -1)], recentPeers: [], topPeers: [ReactionsMessageAttribute.TopPeer(peerId: topPeerId, count: pendingStars.count, isTop: false, isMy: true, isAnonymous: isAnonymous)])
+            return ReactionsMessageAttribute(canViewList: current?.canViewList ?? false, isTags: current?.isTags ?? isTags, reactions: [MessageReaction(value: .lunins, count: pendingLunins.count, chosenOrder: -1)], recentPeers: [], topPeers: [ReactionsMessageAttribute.TopPeer(peerId: topPeerId, count: pendingLunins.count, isTop: false, isMy: true, isAnonymous: isAnonymous)])
         }
     } else {
         return result

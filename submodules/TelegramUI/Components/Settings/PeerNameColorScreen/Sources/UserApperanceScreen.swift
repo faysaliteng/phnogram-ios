@@ -77,17 +77,17 @@ final class UserAppearanceScreenComponent: Component {
     
     private final class ContentsData {
         let peer: EnginePeer?
-        let gifts: [StarGift.UniqueGift]
-        let starGifts: [StarGift]
+        let gifts: [LuninGift.UniqueGift]
+        let luninGifts: [LuninGift]
         
         init(
             peer: EnginePeer?,
-            gifts: [StarGift.UniqueGift],
-            starGifts: [StarGift]
+            gifts: [LuninGift.UniqueGift],
+            luninGifts: [LuninGift]
         ) {
             self.peer = peer
             self.gifts = gifts
-            self.starGifts = starGifts
+            self.luninGifts = luninGifts
         }
         
         static func get(context: AccountContext) -> Signal<ContentsData, NoError> {
@@ -95,25 +95,25 @@ final class UserAppearanceScreenComponent: Component {
                 context.engine.data.subscribe(
                     PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId)
                 ),
-                context.account.postbox.itemCollectionsView(orderedItemListCollectionIds: [Namespaces.OrderedItemList.CloudUniqueStarGifts], namespaces: [Namespaces.ItemCollection.CloudDice], aroundIndex: nil, count: 10000000),
-                context.engine.payments.cachedStarGifts()
+                context.account.postbox.itemCollectionsView(orderedItemListCollectionIds: [Namespaces.OrderedItemList.CloudUniqueLuninGifts], namespaces: [Namespaces.ItemCollection.CloudDice], aroundIndex: nil, count: 10000000),
+                context.engine.payments.cachedLuninGifts()
             )
-            |> map { peer, view, starGifts -> ContentsData in
-                var gifts: [StarGift.UniqueGift] = []
+            |> map { peer, view, luninGifts -> ContentsData in
+                var gifts: [LuninGift.UniqueGift] = []
                 for orderedView in view.orderedItemListsViews {
-                    if orderedView.collectionId == Namespaces.OrderedItemList.CloudUniqueStarGifts {
+                    if orderedView.collectionId == Namespaces.OrderedItemList.CloudUniqueLuninGifts {
                         for item in orderedView.items {
-                            guard let item = item.contents.get(RecentStarGiftItem.self) else {
+                            guard let item = item.contents.get(RecentLuninGiftItem.self) else {
                                 continue
                             }
-                            gifts.append(item.starGift)
+                            gifts.append(item.luninGift)
                         }
                     }
                 }
                 return ContentsData(
                     peer: peer,
                     gifts: gifts,
-                    starGifts: starGifts ?? []
+                    luninGifts: luninGifts ?? []
                 )
             }
         }
@@ -212,17 +212,17 @@ final class UserAppearanceScreenComponent: Component {
         private var contentsData: ContentsData?
         private var contentsDataDisposable: Disposable?
         
-        private var starGiftsContext: ProfileGiftsContext?
-        private var starGiftsDisposable: Disposable?
-        private var starGifts: [StarGift.UniqueGift] = []
+        private var luninGiftsContext: ProfileGiftsContext?
+        private var luninGiftsDisposable: Disposable?
+        private var luninGifts: [LuninGift.UniqueGift] = []
         
         private var cachedIconFiles: [Int64: PhnogramMediaFile] = [:]
         
-        private var selectedNameGift: StarGift.UniqueGift?
+        private var selectedNameGift: LuninGift.UniqueGift?
         private var updatedPeerNameColor: PeerColor?
         private var updatedPeerNameEmoji: Int64??
         
-        private var selectedProfileGift: StarGift.UniqueGift?
+        private var selectedProfileGift: LuninGift.UniqueGift?
         private var updatedPeerProfileColor: PeerNameColor??
         private var updatedPeerProfileEmoji: Int64??
         private var updatedPeerStatus: PeerEmojiStatus??
@@ -236,19 +236,19 @@ final class UserAppearanceScreenComponent: Component {
         
         private var buyDisposable: Disposable?
         
-        private var starsTopUpOptionsDisposable: Disposable?
-        private(set) var starsTopUpOptions: [StarsTopUpOption] = [] {
+        private var luninsTopUpOptionsDisposable: Disposable?
+        private(set) var luninsTopUpOptions: [LuninsTopUpOption] = [] {
             didSet {
-                self.starsTopUpOptionsPromise.set(self.starsTopUpOptions)
+                self.luninsTopUpOptionsPromise.set(self.luninsTopUpOptions)
             }
         }
-        private let starsTopUpOptionsPromise = ValuePromise<[StarsTopUpOption]?>(nil)
+        private let luninsTopUpOptionsPromise = ValuePromise<[LuninsTopUpOption]?>(nil)
         
         private weak var emojiStatusSelectionController: ViewController?
         
         private var cachedChevronImage: (UIImage, PresentationTheme)?
-        private var cachedStarImage: (UIImage, PresentationTheme)?
-        private var cachedSubtitleStarImage: (UIImage, PresentationTheme)?
+        private var cachedLuninImage: (UIImage, PresentationTheme)?
+        private var cachedSubtitleLuninImage: (UIImage, PresentationTheme)?
         private var cachedTonImage: (UIImage, PresentationTheme)?
         
         override init(frame: CGRect) {
@@ -288,10 +288,10 @@ final class UserAppearanceScreenComponent: Component {
         
         deinit {
             self.contentsDataDisposable?.dispose()
-            self.starGiftsDisposable?.dispose()
+            self.luninGiftsDisposable?.dispose()
             self.applyDisposable?.dispose()
             self.buyDisposable?.dispose()
-            self.starsTopUpOptionsDisposable?.dispose()
+            self.luninsTopUpOptionsDisposable?.dispose()
             self.resolvingCurrentTheme?.disposable.dispose()
         }
 
@@ -413,7 +413,7 @@ final class UserAppearanceScreenComponent: Component {
                     let bottomContentOffset = max(0.0, self.scrollView.contentSize.height - self.scrollView.contentOffset.y - self.scrollView.frame.height)
                     if bottomContentOffset < 320.0 {
                         if !giftListView.loadMore() {
-                            self.starGiftsContext?.loadMore()
+                            self.luninGiftsContext?.loadMore()
                         }
                     }
                 }
@@ -496,7 +496,7 @@ final class UserAppearanceScreenComponent: Component {
                 return
             }
             
-            var uniqueGift: StarGift.UniqueGift?
+            var uniqueGift: LuninGift.UniqueGift?
             if let gift = self.selectedProfileGift {
                 uniqueGift = gift
             } else if let gift = self.selectedNameGift {
@@ -507,13 +507,13 @@ final class UserAppearanceScreenComponent: Component {
                 return
             }
             
-            if self.starsTopUpOptionsDisposable == nil {
-                self.starsTopUpOptionsDisposable = (component.context.engine.payments.starsTopUpOptions()
+            if self.luninsTopUpOptionsDisposable == nil {
+                self.luninsTopUpOptionsDisposable = (component.context.engine.payments.luninsTopUpOptions()
                 |> deliverOnMainQueue).start(next: { [weak self] options in
                     guard let self else {
                         return
                     }
-                    self.starsTopUpOptions = options
+                    self.luninsTopUpOptions = options
                 })
             }
             
@@ -537,7 +537,7 @@ final class UserAppearanceScreenComponent: Component {
                     self.state?.updated()
                     
                     let finalPrice = acceptedPrice ?? resellAmount
-                    let signal = component.context.engine.payments.buyStarGift(slug: uniqueGift.slug, peerId: component.context.account.peerId, price: finalPrice)
+                    let signal = component.context.engine.payments.buyLuninGift(slug: uniqueGift.slug, peerId: component.context.account.peerId, price: finalPrice)
                     self.buyDisposable = (signal
                     |> deliverOnMainQueue).start(error: { [weak self, weak controller] error in
                         guard let self, let controller else {
@@ -556,8 +556,8 @@ final class UserAppearanceScreenComponent: Component {
                             let errorTitle = presentationData.strings.Gift_Buy_ErrorPriceChanged_Title
                             let originalPriceString: String
                             switch resellAmount.currency {
-                            case .stars:
-                                originalPriceString = presentationData.strings.Gift_Buy_ErrorPriceChanged_Text_Stars(Int32(clamping: resellAmount.amount.value))
+                            case .lunins:
+                                originalPriceString = presentationData.strings.Gift_Buy_ErrorPriceChanged_Text_Lunins(Int32(clamping: resellAmount.amount.value))
                             case .ton:
                                 originalPriceString = formatTonAmountText(resellAmount.amount.value, dateTimeFormat: presentationData.dateTimeFormat, maxDecimalPositions: nil, formatString: presentationData.strings.Currency_Grams)
                             }
@@ -565,8 +565,8 @@ final class UserAppearanceScreenComponent: Component {
                             let newPriceString: String
                             let buttonText: String
                             switch newPrice.currency {
-                            case .stars:
-                                newPriceString = presentationData.strings.Gift_Buy_ErrorPriceChanged_Text_Stars(Int32(clamping: newPrice.amount.value))
+                            case .lunins:
+                                newPriceString = presentationData.strings.Gift_Buy_ErrorPriceChanged_Text_Lunins(Int32(clamping: newPrice.amount.value))
                                 buttonText = presentationData.strings.Gift_Buy_Confirm_BuyFor(Int32(newPrice.amount.value))
                             case .ton:
                                 let tonValueString = formatTonAmountText(newPrice.amount.value, dateTimeFormat: presentationData.dateTimeFormat, maxDecimalPositions: nil)
@@ -609,8 +609,8 @@ final class UserAppearanceScreenComponent: Component {
                         
                         Queue.mainQueue().after(2.5) {
                             switch finalPrice.currency {
-                            case .stars:
-                                component.context.starsContext?.load(force: true)
+                            case .lunins:
+                                component.context.luninsContext?.load(force: true)
                             case .ton:
                                 component.context.tonContext?.load(force: true)
                             }
@@ -618,43 +618,43 @@ final class UserAppearanceScreenComponent: Component {
                     })
                 }
                 
-                if resellAmount.currency == .stars, let starsContext = component.context.starsContext, let starsState = starsContext.currentState, starsState.balance < resellAmount.amount {
-                    if self.starsTopUpOptions.isEmpty {
+                if resellAmount.currency == .lunins, let luninsContext = component.context.luninsContext, let luninsState = luninsContext.currentState, luninsState.balance < resellAmount.amount {
+                    if self.luninsTopUpOptions.isEmpty {
                         self.isApplyingSettings = true
                         self.state?.updated()
                     }
-                    let _ = (self.starsTopUpOptionsPromise.get()
+                    let _ = (self.luninsTopUpOptionsPromise.get()
                     |> filter { $0 != nil }
                     |> take(1)
-                    |> deliverOnMainQueue).startStandalone(next: { [weak self, weak controller, starsContext] options in
+                    |> deliverOnMainQueue).startStandalone(next: { [weak self, weak controller, luninsContext] options in
                         guard let self, let controller else {
                             return
                         }
-                        let purchaseController = component.context.sharedContext.makeStarsPurchaseScreen(
+                        let purchaseController = component.context.sharedContext.makeLuninsPurchaseScreen(
                             context: component.context,
-                            starsContext: starsContext,
+                            luninsContext: luninsContext,
                             options: options ?? [],
-                            purpose: .buyStarGift(requiredStars: resellAmount.amount.value),
+                            purpose: .buyLuninGift(requiredLunins: resellAmount.amount.value),
                             targetPeerId: nil,
                             customTheme: nil,
-                            completion: { [weak self, weak starsContext] stars in
-                                guard let self, let starsContext else {
+                            completion: { [weak self, weak luninsContext] lunins in
+                                guard let self, let luninsContext else {
                                     return
                                 }
                                 self.isApplyingSettings = true
                                 self.state?.updated()
                                 
-                                starsContext.add(balance: StarsAmount(value: stars, nanos: 0))
-                                let _ = (starsContext.onUpdate
-                                |> deliverOnMainQueue).start(next: { [weak self, weak starsContext] in
+                                luninsContext.add(balance: LuninsAmount(value: lunins, nanos: 0))
+                                let _ = (luninsContext.onUpdate
+                                |> deliverOnMainQueue).start(next: { [weak self, weak luninsContext] in
                                     guard let self else {
                                         return
                                     }
                                     Queue.mainQueue().after(0.1, { [weak self] in
-                                        guard let self, let starsContext, let starsState = starsContext.currentState else {
+                                        guard let self, let luninsContext, let luninsState = luninsContext.currentState else {
                                             return
                                         }
-                                        if starsState.balance < resellAmount.amount {
+                                        if luninsState.balance < resellAmount.amount {
                                             self.isApplyingSettings = false
                                             self.state?.updated()
                                             
@@ -684,7 +684,7 @@ final class UserAppearanceScreenComponent: Component {
             }
             
             if skipConfirmation {
-                action(acceptedPrice?.currency ?? .stars)
+                action(acceptedPrice?.currency ?? .lunins)
             } else {
                 let _ = (component.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: component.context.account.peerId))
                 |> deliverOnMainQueue).start(next: { [weak controller] peer in
@@ -790,10 +790,10 @@ final class UserAppearanceScreenComponent: Component {
                         } else {
                             signal = .complete()
                         }
-                    case let .starGift(id, fileId, title, slug, patternFileId, innerColor, outerColor, patternColor, textColor):
+                    case let .luninGift(id, fileId, title, slug, patternFileId, innerColor, outerColor, patternColor, textColor):
                         let slugComponents = slug.components(separatedBy: "-")
                         if let file = self.cachedIconFiles[fileId], let patternFile = self.cachedIconFiles[patternFileId], let numberString = slugComponents.last, let number = Int32(numberString) {
-                            let gift = StarGift.UniqueGift(
+                            let gift = LuninGift.UniqueGift(
                                 id: id,
                                 giftId: 0,
                                 title: title,
@@ -805,7 +805,7 @@ final class UserAppearanceScreenComponent: Component {
                                     .pattern(name: "", file: patternFile, rarity: .rare),
                                     .backdrop(name: "", id: 0, innerColor: innerColor, outerColor: outerColor, patternColor: patternColor, textColor: textColor, rarity: .rare)
                                 ],
-                                availability: StarGift.UniqueGift.Availability(issued: 0, total: 0),
+                                availability: LuninGift.UniqueGift.Availability(issued: 0, total: 0),
                                 giftAddress: nil,
                                 resellAmounts: nil,
                                 resellForTonOnly: false,
@@ -817,10 +817,10 @@ final class UserAppearanceScreenComponent: Component {
                                 themePeerId: nil,
                                 peerColor: nil,
                                 hostPeerId: nil,
-                                minOfferStars: nil,
+                                minOfferLunins: nil,
                                 craftChancePermille: nil
                             )
-                            signal = component.context.engine.accountData.setStarGiftStatus(starGift: gift, expirationDate: emojiStatus.expirationDate)
+                            signal = component.context.engine.accountData.setLuninGiftStatus(luninGift: gift, expirationDate: emojiStatus.expirationDate)
                         } else {
                             signal = .complete()
                         }
@@ -940,12 +940,12 @@ final class UserAppearanceScreenComponent: Component {
                     case .profile:
                         if let result {
                             self.updatedPeerProfileEmoji = result.fileId.id
-                            if case .starGift = resolvedState.emojiStatus?.content {
+                            if case .luninGift = resolvedState.emojiStatus?.content {
                                 self.updatedPeerStatus = .some(nil)
                             }
                         } else {
                             self.updatedPeerProfileEmoji = .some(nil)
-                            if case .starGift = resolvedState.emojiStatus?.content {
+                            if case .luninGift = resolvedState.emojiStatus?.content {
                                 self.updatedPeerStatus = .some(nil)
                             }
                         }
@@ -1091,20 +1091,20 @@ final class UserAppearanceScreenComponent: Component {
                     self.isReady.set(true)
                 })
                 
-                let starGiftsContext = ProfileGiftsContext(account: component.context.account, peerId: component.context.account.peerId, collectionId: nil, filter: .peerColor, limit: 30)
-                self.starGiftsContext = starGiftsContext
-                self.starGiftsDisposable = (starGiftsContext.state
+                let luninGiftsContext = ProfileGiftsContext(account: component.context.account, peerId: component.context.account.peerId, collectionId: nil, filter: .peerColor, limit: 30)
+                self.luninGiftsContext = luninGiftsContext
+                self.luninGiftsDisposable = (luninGiftsContext.state
                 |> deliverOnMainQueue).start(next: { [weak self] state in
                     guard let self else {
                         return
                     }
-                    var uniqueGifts: [StarGift.UniqueGift] = []
+                    var uniqueGifts: [LuninGift.UniqueGift] = []
                     for gift in state.gifts {
                         if case let .unique(uniqueGift) = gift.gift {
                             uniqueGifts.append(uniqueGift)
                         }
                     }
-                    self.starGifts = uniqueGifts
+                    self.luninGifts = uniqueGifts
                     
                     if !self.isUpdating {
                         self.state?.updated()
@@ -1328,7 +1328,7 @@ final class UserAppearanceScreenComponent: Component {
                                         }
                                         self.selectedProfileGift = nil
                                         self.updatedPeerProfileColor = value
-                                        if case .starGift = resolvedState.emojiStatus?.content {
+                                        if case .luninGift = resolvedState.emojiStatus?.content {
                                             self.updatedPeerStatus = .some(nil)
                                         }
                                         self.state?.updated(transition: .spring(duration: 0.4))
@@ -1406,7 +1406,7 @@ final class UserAppearanceScreenComponent: Component {
                                     self.selectedProfileGift = nil
                                     self.updatedPeerProfileColor = .some(nil)
                                     self.updatedPeerProfileEmoji = .some(nil)
-                                    if case .starGift = resolvedState.emojiStatus?.content {
+                                    if case .luninGift = resolvedState.emojiStatus?.content {
                                         self.updatedPeerStatus = .some(nil)
                                     }
                                     self.state?.updated(transition: .spring(duration: 0.4))
@@ -1421,7 +1421,7 @@ final class UserAppearanceScreenComponent: Component {
                 )
                 
                 var displayResetProfileColor = resolvedState.profileColor != nil || resolvedState.backgroundFileId != nil
-                if case .starGift = resolvedState.emojiStatus?.content {
+                if case .luninGift = resolvedState.emojiStatus?.content {
                     displayResetProfileColor = true
                 }
                 
@@ -1441,7 +1441,7 @@ final class UserAppearanceScreenComponent: Component {
                 }
                 
                 var selectedGiftId: Int64?
-                if let status = resolvedState.emojiStatus, case let .starGift(id, _, _, _, _, _, _, _, _) = status.content {
+                if let status = resolvedState.emojiStatus, case let .luninGift(id, _, _, _, _, _, _, _, _) = status.content {
                     selectedGiftId = id
                 }
                 
@@ -1468,7 +1468,7 @@ final class UserAppearanceScreenComponent: Component {
                                     strings: environment.strings,
                                     subject: .profile,
                                     gifts: contentsData.gifts,
-                                    starGifts: contentsData.starGifts,
+                                    luninGifts: contentsData.luninGifts,
                                     selectedId: selectedGiftId,
                                     selectionUpdated: { [weak self] gift in
                                         guard let self else {
@@ -1505,7 +1505,7 @@ final class UserAppearanceScreenComponent: Component {
                                             }
                                             self.updatedPeerProfileColor = .some(nil)
                                             self.updatedPeerProfileEmoji = .some(nil)
-                                            self.updatedPeerStatus = .some(PeerEmojiStatus(content: .starGift(id: gift.id, fileId: fileId, title: gift.title, slug: gift.slug, patternFileId: patternFileId, innerColor: innerColor, outerColor: outerColor, patternColor: patternColor, textColor: textColor), expirationDate: nil))
+                                            self.updatedPeerStatus = .some(PeerEmojiStatus(content: .luninGift(id: gift.id, fileId: fileId, title: gift.title, slug: gift.slug, patternFileId: patternFileId, innerColor: innerColor, outerColor: outerColor, patternColor: patternColor, textColor: textColor), expirationDate: nil))
                                             self.state?.updated(transition: .spring(duration: 0.4))
                                         }
                                     },
@@ -1716,10 +1716,10 @@ final class UserAppearanceScreenComponent: Component {
                     selectedGiftId = collectibleColor.collectibleId
                 }
                 
-                var peerColorStarGifts: [StarGift] = []
-                for gift in contentsData.starGifts {
+                var peerColorLuninGifts: [LuninGift] = []
+                for gift in contentsData.luninGifts {
                     if case let .generic(genericGift) = gift, genericGift.flags.contains(.peerColorAvailable), let resale = genericGift.availability?.resale, resale > 0 {
-                        peerColorStarGifts.append(gift)
+                        peerColorLuninGifts.append(gift)
                     }
                 }
                 
@@ -1745,8 +1745,8 @@ final class UserAppearanceScreenComponent: Component {
                                     theme: environment.theme,
                                     strings: environment.strings,
                                     subject: .name,
-                                    gifts: self.starGifts,
-                                    starGifts: peerColorStarGifts,
+                                    gifts: self.luninGifts,
+                                    luninGifts: peerColorLuninGifts,
                                     selectedId: selectedGiftId,
                                     selectionUpdated: { [weak self] gift in
                                         guard let self, let peerColor = gift.peerColor else {
@@ -1805,7 +1805,7 @@ final class UserAppearanceScreenComponent: Component {
             var buttonTitle = environment.strings.ProfileColorSetup_ApplyStyle
             var buttonAttributedSubtitleString: NSMutableAttributedString?
             
-            let selectedGift: StarGift.UniqueGift?
+            let selectedGift: LuninGift.UniqueGift?
             if let gift = self.selectedProfileGift {
                 selectedGift = gift
             } else if let gift = self.selectedNameGift {
@@ -1814,36 +1814,36 @@ final class UserAppearanceScreenComponent: Component {
                 selectedGift = nil
             }
             
-            if let gift = selectedGift, let resellAmounts = gift.resellAmounts, let starsAmount = resellAmounts.first(where: { $0.currency == .stars }) {
+            if let gift = selectedGift, let resellAmounts = gift.resellAmounts, let luninsAmount = resellAmounts.first(where: { $0.currency == .lunins }) {
                 let resellAmount: CurrencyAmount
                 if gift.resellForTonOnly {
-                    resellAmount = resellAmounts.first(where: { $0.currency == .ton }) ?? starsAmount
+                    resellAmount = resellAmounts.first(where: { $0.currency == .ton }) ?? luninsAmount
                 } else {
-                    resellAmount = starsAmount
+                    resellAmount = luninsAmount
                 }
                 
-                if self.cachedStarImage == nil || self.cachedStarImage?.1 !== theme {
-                    self.cachedStarImage = (generateTintedImage(image: UIImage(bundleImageName: "Item List/PremiumIcon"), color: theme.list.itemCheckColors.foregroundColor)!, theme)
+                if self.cachedLuninImage == nil || self.cachedLuninImage?.1 !== theme {
+                    self.cachedLuninImage = (generateTintedImage(image: UIImage(bundleImageName: "Item List/PremiumIcon"), color: theme.list.itemCheckColors.foregroundColor)!, theme)
                 }
                 if self.cachedTonImage == nil || self.cachedTonImage?.1 !== theme {
                     self.cachedTonImage = (generateTintedImage(image: UIImage(bundleImageName: "Ads/TonAbout"), color: theme.list.itemCheckColors.foregroundColor)!, theme)
                 }
-                if self.cachedSubtitleStarImage == nil || self.cachedSubtitleStarImage?.1 !== environment.theme {
-                    self.cachedSubtitleStarImage = (generateTintedImage(image: UIImage(bundleImageName: "Chat/Message/StarsCount"), color: .white)!, theme)
+                if self.cachedSubtitleLuninImage == nil || self.cachedSubtitleLuninImage?.1 !== environment.theme {
+                    self.cachedSubtitleLuninImage = (generateTintedImage(image: UIImage(bundleImageName: "Chat/Message/LuninsCount"), color: .white)!, theme)
                 }
                 
                 var buyString = environment.strings.Gift_View_BuyFor
                 let currencySymbol: String
                 let currencyAmount: String
                 switch resellAmount.currency {
-                case .stars:
+                case .lunins:
                     currencySymbol = "#"
-                    currencyAmount = formatStarsAmountText(resellAmount.amount, dateTimeFormat: environment.dateTimeFormat)
+                    currencyAmount = formatLuninsAmountText(resellAmount.amount, dateTimeFormat: environment.dateTimeFormat)
                 case .ton:
                     currencySymbol = "$"
                     currencyAmount = formatTonAmountText(resellAmount.amount.value, dateTimeFormat: environment.dateTimeFormat, maxDecimalPositions: nil)
                     
-                    buttonAttributedSubtitleString = NSMutableAttributedString(string: environment.strings.Gift_View_EqualsTo(" # \(formatStarsAmountText(starsAmount.amount, dateTimeFormat: environment.dateTimeFormat))").string, font: Font.medium(11.0), textColor: theme.list.itemCheckColors.foregroundColor.withAlphaComponent(0.7), paragraphAlignment: .center)
+                    buttonAttributedSubtitleString = NSMutableAttributedString(string: environment.strings.Gift_View_EqualsTo(" # \(formatLuninsAmountText(luninsAmount.amount, dateTimeFormat: environment.dateTimeFormat))").string, font: Font.medium(11.0), textColor: theme.list.itemCheckColors.foregroundColor.withAlphaComponent(0.7), paragraphAlignment: .center)
                     
                 }
                 buyString += "  \(currencySymbol) \(currencyAmount)"
@@ -1851,8 +1851,8 @@ final class UserAppearanceScreenComponent: Component {
             }
             
             let buttonAttributedString = NSMutableAttributedString(string: buttonTitle, font: Font.semibold(17.0), textColor: theme.list.itemCheckColors.foregroundColor, paragraphAlignment: .center)
-            if let range = buttonAttributedString.string.range(of: "#"), let starImage = self.cachedStarImage?.0 {
-                buttonAttributedString.addAttribute(.attachment, value: starImage, range: NSRange(range, in: buttonAttributedString.string))
+            if let range = buttonAttributedString.string.range(of: "#"), let luninImage = self.cachedLuninImage?.0 {
+                buttonAttributedString.addAttribute(.attachment, value: luninImage, range: NSRange(range, in: buttonAttributedString.string))
                 buttonAttributedString.addAttribute(.foregroundColor, value: theme.list.itemCheckColors.foregroundColor, range: NSRange(range, in: buttonAttributedString.string))
                 buttonAttributedString.addAttribute(.baselineOffset, value: 1.5, range: NSRange(range, in: buttonAttributedString.string))
                 buttonAttributedString.addAttribute(.kern, value: 2.0, range: NSRange(range, in: buttonAttributedString.string))
@@ -1863,8 +1863,8 @@ final class UserAppearanceScreenComponent: Component {
                 buttonAttributedString.addAttribute(.baselineOffset, value: 1.5, range: NSRange(range, in: buttonAttributedString.string))
                 buttonAttributedString.addAttribute(.kern, value: 2.0, range: NSRange(range, in: buttonAttributedString.string))
             }
-            if let buttonAttributedSubtitleString, let range = buttonAttributedSubtitleString.string.range(of: "#"), let starImage = self.cachedSubtitleStarImage?.0 {
-                buttonAttributedSubtitleString.addAttribute(.attachment, value: starImage, range: NSRange(range, in: buttonAttributedSubtitleString.string))
+            if let buttonAttributedSubtitleString, let range = buttonAttributedSubtitleString.string.range(of: "#"), let luninImage = self.cachedSubtitleLuninImage?.0 {
+                buttonAttributedSubtitleString.addAttribute(.attachment, value: luninImage, range: NSRange(range, in: buttonAttributedSubtitleString.string))
                 buttonAttributedSubtitleString.addAttribute(.foregroundColor, value: theme.list.itemCheckColors.foregroundColor.withAlphaComponent(0.7), range: NSRange(range, in: buttonAttributedSubtitleString.string))
                 buttonAttributedSubtitleString.addAttribute(.baselineOffset, value: 1.5, range: NSRange(range, in: buttonAttributedSubtitleString.string))
                 buttonAttributedSubtitleString.addAttribute(.kern, value: 2.0, range: NSRange(range, in: buttonAttributedSubtitleString.string))

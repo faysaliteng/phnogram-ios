@@ -41,7 +41,7 @@ final class ChatMessageBackdropContentTests: XCTestCase {
         func update(wallpaper: PhnogramWallpaper, animated: Bool) {
         }
 
-        func update(wallpaper: PhnogramWallpaper, starGift: StarGift?, animated: Bool) {
+        func update(wallpaper: PhnogramWallpaper, luninGift: LuninGift?, animated: Bool) {
         }
 
         func _internalUpdateIsSettingUpWallpaper() {

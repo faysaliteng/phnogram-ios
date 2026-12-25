@@ -6,7 +6,7 @@ private enum PhnogramMediaWebpageAttributeTypes: Int32 {
     case unsupported
     case theme
     case stickerPack
-    case starGift
+    case luninGift
     case giftCollection
     case giftAuction
     case aiTextStyle
@@ -16,7 +16,7 @@ public enum PhnogramMediaWebpageAttribute: PostboxCoding, Equatable {
     case unsupported
     case theme(TelegraMediaWebpageThemeAttribute)
     case stickerPack(PhnogramMediaWebpageStickerPackAttribute)
-    case starGift(PhnogramMediaWebpageStarGiftAttribute)
+    case luninGift(PhnogramMediaWebpageLuninGiftAttribute)
     case giftCollection(PhnogramMediaWebpageGiftCollectionAttribute)
     case giftAuction(PhnogramMediaWebpageGiftAuctionAttribute)
     case aiTextStyle(PhnogramMediaWebpageAITextStyleAttribute)
@@ -27,8 +27,8 @@ public enum PhnogramMediaWebpageAttribute: PostboxCoding, Equatable {
             self = .theme(decoder.decodeObjectForKey("a", decoder: { TelegraMediaWebpageThemeAttribute(decoder: $0) }) as! TelegraMediaWebpageThemeAttribute)
         case PhnogramMediaWebpageAttributeTypes.stickerPack.rawValue:
             self = .stickerPack(decoder.decodeObjectForKey("a", decoder: { PhnogramMediaWebpageStickerPackAttribute(decoder: $0) }) as! PhnogramMediaWebpageStickerPackAttribute)
-        case PhnogramMediaWebpageAttributeTypes.starGift.rawValue:
-            self = .starGift(decoder.decodeObjectForKey("a", decoder: { PhnogramMediaWebpageStarGiftAttribute(decoder: $0) }) as! PhnogramMediaWebpageStarGiftAttribute)
+        case PhnogramMediaWebpageAttributeTypes.luninGift.rawValue:
+            self = .luninGift(decoder.decodeObjectForKey("a", decoder: { PhnogramMediaWebpageLuninGiftAttribute(decoder: $0) }) as! PhnogramMediaWebpageLuninGiftAttribute)
         case PhnogramMediaWebpageAttributeTypes.giftCollection.rawValue:
             self = .giftCollection(decoder.decodeObjectForKey("a", decoder: { PhnogramMediaWebpageGiftCollectionAttribute(decoder: $0) }) as! PhnogramMediaWebpageGiftCollectionAttribute)
         case PhnogramMediaWebpageAttributeTypes.giftAuction.rawValue:
@@ -50,8 +50,8 @@ public enum PhnogramMediaWebpageAttribute: PostboxCoding, Equatable {
         case let .stickerPack(attribute):
             encoder.encodeInt32(PhnogramMediaWebpageAttributeTypes.stickerPack.rawValue, forKey: "r")
             encoder.encodeObject(attribute, forKey: "a")
-        case let .starGift(attribute):
-            encoder.encodeInt32(PhnogramMediaWebpageAttributeTypes.starGift.rawValue, forKey: "r")
+        case let .luninGift(attribute):
+            encoder.encodeInt32(PhnogramMediaWebpageAttributeTypes.luninGift.rawValue, forKey: "r")
             encoder.encodeObject(attribute, forKey: "a")
         case let .giftCollection(attribute):
             encoder.encodeInt32(PhnogramMediaWebpageAttributeTypes.giftCollection.rawValue, forKey: "r")
@@ -165,22 +165,22 @@ public final class PhnogramMediaWebpageStickerPackAttribute: PostboxCoding, Equa
     }
 }
 
-public final class PhnogramMediaWebpageStarGiftAttribute: PostboxCoding, Equatable {
-    public static func == (lhs: PhnogramMediaWebpageStarGiftAttribute, rhs: PhnogramMediaWebpageStarGiftAttribute) -> Bool {
+public final class PhnogramMediaWebpageLuninGiftAttribute: PostboxCoding, Equatable {
+    public static func == (lhs: PhnogramMediaWebpageLuninGiftAttribute, rhs: PhnogramMediaWebpageLuninGiftAttribute) -> Bool {
         if lhs.gift != rhs.gift {
             return false
         }
         return true
     }
     
-    public let gift: StarGift
+    public let gift: LuninGift
     
-    public init(gift: StarGift) {
+    public init(gift: LuninGift) {
         self.gift = gift
     }
     
     public init(decoder: PostboxDecoder) {
-        self.gift = decoder.decodeObjectForKey("gift", decoder: { StarGift(decoder: $0) }) as! StarGift
+        self.gift = decoder.decodeObjectForKey("gift", decoder: { LuninGift(decoder: $0) }) as! LuninGift
     }
     
     public func encode(_ encoder: PostboxEncoder) {
@@ -228,11 +228,11 @@ public final class PhnogramMediaWebpageGiftAuctionAttribute: PostboxCoding, Equa
         return true
     }
     
-    public let gift: StarGift
+    public let gift: LuninGift
     public let endDate: Int32
 
     public init(
-        gift: StarGift,
+        gift: LuninGift,
         endDate: Int32
     ) {
         self.gift = gift
@@ -240,7 +240,7 @@ public final class PhnogramMediaWebpageGiftAuctionAttribute: PostboxCoding, Equa
     }
     
     public init(decoder: PostboxDecoder) {
-        self.gift = decoder.decodeObjectForKey("gift", decoder: { StarGift(decoder: $0) }) as! StarGift
+        self.gift = decoder.decodeObjectForKey("gift", decoder: { LuninGift(decoder: $0) }) as! LuninGift
         self.endDate = decoder.decodeInt32ForKey("endDate", orElse: 0)
     }
     

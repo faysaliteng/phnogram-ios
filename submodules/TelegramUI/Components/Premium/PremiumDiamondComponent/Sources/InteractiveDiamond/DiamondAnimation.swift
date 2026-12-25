@@ -375,7 +375,7 @@ struct DiamondMotion {
 
 // MARK: - Entrance timing
 
-struct DiamondStarBurst {
+struct DiamondLuninBurst {
     static let lifetime: Float = 6.4
     let startTime: Float
     let seed: UInt32
@@ -385,8 +385,8 @@ struct DiamondStarBurst {
 enum DiamondEntrance {
     static let spinBoost: Float = 12.6
     static let spinDecay: Float = 0.95 / 1.4
-    static let steadyStarCount = 240
-    static let burstStarCount = 144
+    static let steadyLuninCount = 240
+    static let burstLuninCount = 144
 
     static func extraAngle(at time: Float) -> Float {
         spinBoost * spinDecay * (1 - exp(-max(0, time) / spinDecay))

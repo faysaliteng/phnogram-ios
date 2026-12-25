@@ -8,7 +8,7 @@ import MultiAnimationRenderer
 import Display
 
 public enum ShareScreenSubject {
-    case fromExternal(Int, ([EnginePeer.Id], [EnginePeer.Id: Int64], [EnginePeer.Id: StarsAmount], String, ShareControllerAccountContext, Bool) -> Signal<ShareControllerExternalStatus, ShareControllerError>)
+    case fromExternal(Int, ([EnginePeer.Id], [EnginePeer.Id: Int64], [EnginePeer.Id: LuninsAmount], String, ShareControllerAccountContext, Bool) -> Signal<ShareControllerExternalStatus, ShareControllerError>)
     case image([ImageRepresentationWithReference])
     case media(AnyMediaReference)
     case messages([EngineRawMessage])
@@ -20,7 +20,7 @@ public enum ShareScreenSubject {
 
 public enum StorySharingSubject {
     case messages([EngineRawMessage])
-    case gift(StarGift.UniqueGift)
+    case gift(LuninGift.UniqueGift)
 }
 
 public protocol ShareControllerAccountContext: AnyObject {
@@ -124,7 +124,7 @@ public enum ShareControllerSubject {
     case image([ImageRepresentationWithReference])
     case media(AnyMediaReference, MediaParameters?)
     case mapMedia(PhnogramMediaMap)
-    case fromExternal(Int, ([EnginePeer.Id], [EnginePeer.Id: Int64], [EnginePeer.Id: StarsAmount], String, ShareControllerAccountContext, Bool) -> Signal<ShareControllerExternalStatus, ShareControllerError>)
+    case fromExternal(Int, ([EnginePeer.Id], [EnginePeer.Id: Int64], [EnginePeer.Id: LuninsAmount], String, ShareControllerAccountContext, Bool) -> Signal<ShareControllerExternalStatus, ShareControllerError>)
 }
 
 public struct ShareControllerAction {

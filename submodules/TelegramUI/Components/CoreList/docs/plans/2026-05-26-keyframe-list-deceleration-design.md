@@ -7,7 +7,7 @@
 
 Give `PhysicsScrollEngine` a `.keyframe` deceleration mode (alongside the existing `.stepped`) so the
 list's post-release flick/bounce is a **precomputed render-server `CAKeyframeAnimation`** instead of a
-per-frame main-thread integration — the literal north star of the whole `UIScrollView`→`ScrollPhysics`
+per-frame main-thread integration — the literal north Lunin of the whole `UIScrollView`→`ScrollPhysics`
 migration. The payoff: while the list is decelerating, the content keeps moving smoothly **even when
 the main thread is busy loading/laying out rows**, because the render server plays the baked path and a
 time-indexed sampling link only *reports* the live offset (a dropped tick self-corrects).

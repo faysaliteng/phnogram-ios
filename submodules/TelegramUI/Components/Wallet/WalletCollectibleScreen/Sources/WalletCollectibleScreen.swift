@@ -33,7 +33,7 @@ import WalletAuthorizationUI
 import PasscodeCore
 import GiftViewScreen
 
-private func walletCollectibleRarityText(_ rarity: StarGift.UniqueGift.Attribute.Rarity?, strings: PresentationStrings) -> String {
+private func walletCollectibleRarityText(_ rarity: LuninGift.UniqueGift.Attribute.Rarity?, strings: PresentationStrings) -> String {
     guard let rarity else {
         return "—"
     }
@@ -453,12 +453,12 @@ private final class WalletCollectibleTraitValueComponent: Component {
     }
 }
 
-public func makeWalletStyleRestrictionTooltip(context: AccountContext, gifts: [StarGift]?, location: TooltipScreen.Location, openGift: @escaping (StarGift.Gift) -> Void) -> TooltipScreen? {
+public func makeWalletStyleRestrictionTooltip(context: AccountContext, gifts: [LuninGift]?, location: TooltipScreen.Location, openGift: @escaping (LuninGift.Gift) -> Void) -> TooltipScreen? {
     let collections = WalletConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 }).cardBackgroundGiftCollections ?? []
     guard !collections.isEmpty else {
         return nil
     }
-    var giftsByCollection: [String: StarGift.Gift] = [:]
+    var giftsByCollection: [String: LuninGift.Gift] = [:]
     for gift in gifts ?? [] {
         if case let .generic(gift) = gift, let title = gift.title {
             let collection = title.filter { $0.isLetter || $0.isNumber }
@@ -471,7 +471,7 @@ public func makeWalletStyleRestrictionTooltip(context: AccountContext, gifts: [S
     let font = Font.regular(14.0)
     let linkColor = UIColor(rgb: 0x64d2ff)
     let nameFont = Font.medium(14.0)
-    let available = collections.compactMap { collection -> (String, StarGift.Gift)? in
+    let available = collections.compactMap { collection -> (String, LuninGift.Gift)? in
         return giftsByCollection[collection].flatMap { (collection, $0) }
     }
     guard !available.isEmpty else {
@@ -572,7 +572,7 @@ private final class WalletCollectibleContentComponent: Component {
         private var environment: EnvironmentType?
         private weak var componentState: EmptyComponentState?
         private var configuredAddress: String?
-        private var uniqueGift: StarGift.UniqueGift?
+        private var uniqueGift: LuninGift.UniqueGift?
         private var currentPeer: EnginePeer?
         private var isOpeningValue = false
         private var displayedOverride: Bool?
@@ -720,12 +720,12 @@ private final class WalletCollectibleContentComponent: Component {
             }))
 
             if component.collectible.kind == .gift, let slug = component.collectible.giftSlug {
-                let remoteGift = component.context.engine.payments.getUniqueStarGift(slug: slug)
+                let remoteGift = component.context.engine.payments.getUniqueLuninGift(slug: slug)
                 |> map(Optional.init)
-                |> `catch` { _ -> Signal<StarGift.UniqueGift?, NoError> in
+                |> `catch` { _ -> Signal<LuninGift.UniqueGift?, NoError> in
                     return .single(nil)
                 }
-                self.giftDisposable.set((component.context.engine.payments.cachedUniqueStarGift(slug: slug)
+                self.giftDisposable.set((component.context.engine.payments.cachedUniqueLuninGift(slug: slug)
                 |> then(remoteGift)
                 |> deliverOnMainQueue).start(next: { [weak self] gift in
                     guard let self, self.configuredAddress == component.collectible.address, let gift, self.uniqueGift != gift else {
@@ -741,7 +741,7 @@ private final class WalletCollectibleContentComponent: Component {
             guard let component = self.component else {
                 return
             }
-            self.styleRestrictionDisposable.set((component.context.engine.payments.cachedStarGifts()
+            self.styleRestrictionDisposable.set((component.context.engine.payments.cachedLuninGifts()
             |> take(1)
             |> deliverOnMainQueue).start(next: { [weak self] gifts in
                 guard let self, let component = self.component, let controller = self.environment?.controller() as? WalletCollectibleScreen,
@@ -776,8 +776,8 @@ private final class WalletCollectibleContentComponent: Component {
                 }
             })
             let context = component.context
-            let starGift = StarGift.unique(gift)
-            self.giftVariantsDisposable.set((context.engine.payments.getStarGiftUpgradeAttributes(giftId: starGift.giftId)
+            let luninGift = LuninGift.unique(gift)
+            self.giftVariantsDisposable.set((context.engine.payments.getLuninGiftUpgradeAttributes(giftId: luninGift.giftId)
             |> take(1)
             |> deliverOnMainQueue).start(next: { [weak self] attributes in
                 guard let self, let attributes, let controller = self.environment?.controller() else {
@@ -785,7 +785,7 @@ private final class WalletCollectibleContentComponent: Component {
                 }
                 controller.push(context.sharedContext.makeGiftUpgradeVariantsScreen(
                     context: context,
-                    gift: starGift,
+                    gift: luninGift,
                     crafted: false,
                     attributes: attributes,
                     selectedAttributes: gift.attributes,
@@ -794,7 +794,7 @@ private final class WalletCollectibleContentComponent: Component {
             }))
         }
 
-        private func openGiftStore(gift: StarGift.Gift) {
+        private func openGiftStore(gift: LuninGift.Gift) {
             guard let component = self.component, let controller = self.environment?.controller(),
                   let navigationController = controller.navigationController as? NavigationController else {
                 return
@@ -1013,20 +1013,20 @@ private final class WalletCollectibleContentComponent: Component {
             controller.present(shareController, in: .window(.root))
         }
 
-        private func updateDisplayedOnProfile(gift: StarGift.UniqueGift, displayed: Bool) {
+        private func updateDisplayedOnProfile(gift: LuninGift.UniqueGift, displayed: Bool) {
             guard let component = self.component, let environment = self.environment, let controller = environment.controller() as? WalletCollectibleScreen else {
                 return
             }
             let context = component.context
             let address = component.collectible.address
-            let _ = (context.engine.payments.displayStarGift(peerId: displayed ? context.account.peerId : nil, slug: gift.slug)
+            let _ = (context.engine.payments.displayLuninGift(peerId: displayed ? context.account.peerId : nil, slug: gift.slug)
             |> deliverOnMainQueue).startStandalone(completed: { [weak self] in
                 guard let self, self.configuredAddress == address else {
                     return
                 }
-                self.giftDisposable.set((context.engine.payments.getUniqueStarGift(slug: gift.slug)
+                self.giftDisposable.set((context.engine.payments.getUniqueLuninGift(slug: gift.slug)
                 |> map(Optional.init)
-                |> `catch` { _ -> Signal<StarGift.UniqueGift?, NoError> in
+                |> `catch` { _ -> Signal<LuninGift.UniqueGift?, NoError> in
                     return .single(nil)
                 }
                 |> deliverOnMainQueue).start(next: { [weak self] updatedGift in
@@ -1094,7 +1094,7 @@ private final class WalletCollectibleContentComponent: Component {
             }
             self.isOpeningValue = true
             let context = component.context
-            let _ = (context.engine.payments.getUniqueStarGiftValueInfo(slug: uniqueGift.slug)
+            let _ = (context.engine.payments.getUniqueLuninGiftValueInfo(slug: uniqueGift.slug)
             |> deliverOnMainQueue).start(next: { [weak self, weak controller] valueInfo in
                 self?.isOpeningValue = false
                 guard let controller, let valueInfo else {
@@ -1239,7 +1239,7 @@ private final class WalletCollectibleContentComponent: Component {
             }
 
             let theme = environment.theme
-            let headerGift: StarGift.UniqueGift? = component.collectible.kind == .gift ? (component.collectible.nft?.gift ?? self.uniqueGift) : nil
+            let headerGift: LuninGift.UniqueGift? = component.collectible.kind == .gift ? (component.collectible.nft?.gift ?? self.uniqueGift) : nil
             self.displaysGiftHeader = headerGift != nil
             let giftHeaderButtonHeight: CGFloat = 58.0
             let giftHeaderButtonsBottomInset: CGFloat = 16.0

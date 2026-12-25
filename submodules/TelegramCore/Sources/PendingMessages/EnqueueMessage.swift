@@ -351,7 +351,7 @@ private func filterMessageAttributesForOutgoingMessage(_ attributes: [MessageAtt
             return true
         case _ as ForwardVideoTimestampAttribute:
             return true
-        case _ as PaidStarsMessageAttribute:
+        case _ as PaidLuninsMessageAttribute:
             return true
         case _ as SuggestedPostMessageAttribute:
             return true
@@ -392,7 +392,7 @@ func outgoingMessageAttributes(requestedAttributes: [MessageAttribute], isSecret
 /// What a resent message requests in place of `attribute`, which the failed message stores in the
 /// form `outgoingMessageAttributes` produced; nil when it is not requested again.
 func resentMessageRequestedAttribute(_ attribute: MessageAttribute, isSecretChat: Bool) -> MessageAttribute? {
-    if attribute is PaidStarsMessageAttribute {
+    if attribute is PaidLuninsMessageAttribute {
         return nil
     }
     if let attribute = attribute as? AutoclearTimeoutMessageAttribute {
@@ -411,7 +411,7 @@ func resentMessageRequestedAttribute(_ attribute: MessageAttribute, isSecretChat
 /// with the source's content: the source is not a cloud message, or the destination is a secret chat.
 /// The copy takes the source's content and the forward's own attributes, which say how and where it
 /// is sent. Nothing else the source stores is requested: its timer belongs to its chat and would
-/// become a media timer in a cloud chat or override a secret chat's own, and its paid stars, send-as
+/// become a media timer in a cloud chat or override a secret chat's own, and its paid lunin, send-as
 /// peer and schedule are the source chat's. `hidesCaption` drops the formatting of a caption the
 /// forward hides.
 func forwardCopyRequestedAttributes(sourceAttributes: [MessageAttribute], forwardAttributes: [MessageAttribute], hidesCaption: Bool) -> [MessageAttribute] {
@@ -448,7 +448,7 @@ func forwardCopyRequestedAttributes(sourceAttributes: [MessageAttribute], forwar
 
 /// The attributes a forwarded message stores from the forward's request and from its source: one of
 /// each kind, the request's where both have one. A resent forward requests what the failed one
-/// stored, which already includes the source's; and the sender reads the last paid stars a message
+/// stored, which already includes the source's; and the sender reads the last paid lunin a message
 /// stores, which must be the destination's price rather than what the source was paid.
 func forwardedMessageAttributes(requestedAttributes: [MessageAttribute], sourceAttributes: [MessageAttribute], forwardedMessageIds: Set<MessageId>?) -> [MessageAttribute] {
     let requested = filterMessageAttributesForForwardedMessage(requestedAttributes)
@@ -687,7 +687,7 @@ private func filterMessageAttributesForForwardedMessage(_ attributes: [MessageAt
                 return true
             case _ as InvertMediaMessageAttribute:
                 return true
-            case _ as PaidStarsMessageAttribute:
+            case _ as PaidLuninsMessageAttribute:
                 return true
             case let attribute as ReplyMessageAttribute:
                 if attribute.quote != nil {
@@ -838,16 +838,16 @@ public func resendMessages(account: Account, messageIds: [MessageId]) -> Signal<
     return account.postbox.transaction { transaction -> Void in
         var removeMessageIds: [MessageId] = []
         for (peerId, ids) in messagesIdsGroupedByPeerId(messageIds) {
-            var sendPaidMessageStars: StarsAmount?
+            var sendPaidMessageLunins: LuninsAmount?
             let peer = transaction.getPeer(peerId)
-            if let user = peer as? PhnogramUser, user.flags.contains(.requireStars) {
+            if let user = peer as? PhnogramUser, user.flags.contains(.requireLunins) {
                 if let cachedUserData = transaction.getPeerCachedData(peerId: user.id) as? CachedUserData {
-                    sendPaidMessageStars = cachedUserData.sendPaidMessageStars
+                    sendPaidMessageLunins = cachedUserData.sendPaidMessageLunins
                 }
             } else if let channel = peer as? PhnogramChannel {
                 if channel.flags.contains(.isCreator) || channel.adminRights != nil {
                 } else {
-                    sendPaidMessageStars = channel.sendPaidMessageStars
+                    sendPaidMessageLunins = channel.sendPaidMessageLunins
                 }
             }
             
@@ -876,8 +876,8 @@ public func resendMessages(account: Account, messageIds: [MessageId]) -> Signal<
                         }
                     }
                     
-                    if let sendPaidMessageStars {
-                        filteredAttributes.append(PaidStarsMessageAttribute(stars: sendPaidMessageStars, postponeSending: false))
+                    if let sendPaidMessageLunins {
+                        filteredAttributes.append(PaidLuninsMessageAttribute(lunins: sendPaidMessageLunins, postponeSending: false))
                     }
 
                     if let forwardSource = forwardSource {

@@ -8,7 +8,7 @@ import AppBundle
 
 struct ShareScreenMessagingRequirement: Equatable {
     var requiresPremium: Bool = false
-    var stars: StarsAmount?
+    var lunins: LuninsAmount?
 }
 
 // Use the same badge assets, typography and geometry as SelectablePeerNode in ShareController.
@@ -28,17 +28,17 @@ final class ShareScreenMessagingBadge: UIView {
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }
 
     func update(requirement: ShareScreenMessagingRequirement, theme: PresentationTheme, avatarFrame: CGRect, selected: Bool, transition: ComponentTransition) {
-        self.isHidden = !requirement.requiresPremium && (requirement.stars?.value ?? 0) <= 0
+        self.isHidden = !requirement.requiresPremium && (requirement.lunins?.value ?? 0) <= 0
         guard !self.isHidden else { return }
         self.outline.tintColor = theme.list.modalPlainBackgroundColor
-        if let stars = requirement.stars, stars.value > 0 {
-            self.outline.image = PresentationResourcesChatList.shareAvatarStarsLockBadgeBackground(theme)
-            self.background.image = PresentationResourcesChatList.shareAvatarStarsLockBadgeInnerBackground(theme)
+        if let lunins = requirement.lunins, lunins.value > 0 {
+            self.outline.image = PresentationResourcesChatList.shareAvatarLuninsLockBadgeBackground(theme)
+            self.background.image = PresentationResourcesChatList.shareAvatarLuninsLockBadgeInnerBackground(theme)
             self.background.tintColor = theme.actionSheet.controlAccentColor
             self.label.isHidden = false
-            let text = NSMutableAttributedString(string: "⭐️\(presentationStringsFormattedNumber(Int32(clamping: stars.value), " "))", font: Font.with(size: 9.0, design: .round, weight: .bold), textColor: theme.list.itemCheckColors.foregroundColor)
-            let range = (text.string as NSString).range(of: "⭐️")
-            if let image = UIImage(bundleImageName: "Premium/SendStarsPeerBadgeStarIcon") {
+            let text = NSMutableAttributedString(string: "🌙\(presentationStringsFormattedNumber(Int32(clamping: lunins.value), " "))", font: Font.with(size: 9.0, design: .round, weight: .bold), textColor: theme.list.itemCheckColors.foregroundColor)
+            let range = (text.string as NSString).range(of: "🌙")
+            if let image = UIImage(bundleImageName: "Premium/SendLuninsPeerBadgeLuninIcon") {
                 text.addAttribute(.attachment, value: image, range: range)
                 text.addAttribute(.baselineOffset, value: 1.5, range: range)
                 text.addAttribute(.kern, value: -0.8, range: NSRange(location: 0, length: text.length))

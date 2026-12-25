@@ -97,7 +97,7 @@ public func storyPreviewWithAddedReactions(
                 if !customFileIds.contains(fileId) {
                     customFileIds.append(fileId)
                 }
-            case .stars:
+            case .lunins:
                 break
             }
         }
@@ -362,7 +362,7 @@ final class StoryItemOverlaysView: UIView {
                             })
                         }
                     }
-                case .stars:
+                case .lunins:
                     if let availableReactions {
                         for reactionItem in availableReactions.reactionItems {
                             if reactionItem.reaction.rawValue == reaction {

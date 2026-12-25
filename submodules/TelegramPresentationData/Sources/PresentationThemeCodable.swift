@@ -1206,10 +1206,10 @@ extension PresentationThemeBubbleColorComponents: Codable {
             reactionInactiveForeground: reactionInactiveForeground,
             reactionActiveBackground: reactionActiveBackground,
             reactionActiveForeground: reactionActiveForeground,
-            reactionStarsInactiveBackground: reactionInactiveBackground,
-            reactionStarsInactiveForeground: reactionInactiveForeground,
-            reactionStarsActiveBackground: reactionActiveBackground,
-            reactionStarsActiveForeground: reactionActiveForeground,
+            reactionLuninsInactiveBackground: reactionInactiveBackground,
+            reactionLuninsInactiveForeground: reactionInactiveForeground,
+            reactionLuninsActiveBackground: reactionActiveBackground,
+            reactionLuninsActiveForeground: reactionActiveForeground,
             reactionInactiveMediaPlaceholder: reactionInactiveMediaPlaceholder,
             reactionActiveMediaPlaceholder: reactionActiveMediaPlaceholder
         )

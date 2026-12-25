@@ -27,19 +27,19 @@ private final class SheetContent: Component {
     
     let context: AccountContext
     let peer: EnginePeer
-    let starRating: PhnogramStarRating
-    let pendingStarRating: PhnogramStarPendingRating?
+    let luninRating: PhnogramLuninRating
+    let pendingLuninRating: PhnogramLuninPendingRating?
     
     init(
         context: AccountContext,
         peer: EnginePeer,
-        starRating: PhnogramStarRating,
-        pendingStarRating: PhnogramStarPendingRating?
+        luninRating: PhnogramLuninRating,
+        pendingLuninRating: PhnogramLuninPendingRating?
     ) {
         self.context = context
         self.peer = peer
-        self.starRating = starRating
-        self.pendingStarRating = pendingStarRating
+        self.luninRating = luninRating
+        self.pendingLuninRating = pendingLuninRating
     }
     
     static func ==(lhs: SheetContent, rhs: SheetContent) -> Bool {
@@ -113,11 +113,11 @@ private final class SheetContent: Component {
                 descriptionTextString = environment.strings.ProfileLevelInfo_MyText
                 
                 let timestamp = Int32(Date().timeIntervalSince1970)
-                if let pendingStarRating = component.pendingStarRating, pendingStarRating.timestamp > timestamp {
-                    if pendingStarRating.rating.stars > component.starRating.stars {
-                        let pendingPoints = pendingStarRating.rating.stars - component.starRating.stars
+                if let pendingLuninRating = component.pendingLuninRating, pendingLuninRating.timestamp > timestamp {
+                    if pendingLuninRating.rating.lunins > component.luninRating.lunins {
+                        let pendingPoints = pendingLuninRating.rating.lunins - component.luninRating.lunins
                         
-                        let dayCount = (pendingStarRating.timestamp - timestamp) / (24 * 60 * 60)
+                        let dayCount = (pendingLuninRating.timestamp - timestamp) / (24 * 60 * 60)
                         
                         if self.isPreviewingPendingRating {
                             if dayCount == 0 {
@@ -211,29 +211,29 @@ private final class SheetContent: Component {
             let currentLevel: Int32
             let nextLevel: Int32?
             
-            if let pendingStarRating = component.pendingStarRating, pendingStarRating.rating.stars > component.starRating.stars, self.isPreviewingPendingRating {
-                badgeText = starCountString(Int64(pendingStarRating.rating.stars), decimalSeparator: ".")
-                currentLevel = pendingStarRating.rating.level
-                nextLevel = pendingStarRating.rating.nextLevelStars == nil ? nil : currentLevel + 1
-                if let nextLevelStars = pendingStarRating.rating.nextLevelStars {
-                    badgeTextSuffix = " / \(starCountString(Int64(nextLevelStars), decimalSeparator: "."))"
+            if let pendingLuninRating = component.pendingLuninRating, pendingLuninRating.rating.lunins > component.luninRating.lunins, self.isPreviewingPendingRating {
+                badgeText = luninCountString(Int64(pendingLuninRating.rating.lunins), decimalSeparator: ".")
+                currentLevel = pendingLuninRating.rating.level
+                nextLevel = pendingLuninRating.rating.nextLevelLunins == nil ? nil : currentLevel + 1
+                if let nextLevelLunins = pendingLuninRating.rating.nextLevelLunins {
+                    badgeTextSuffix = " / \(luninCountString(Int64(nextLevelLunins), decimalSeparator: "."))"
                 }
-                if let nextLevelStars = pendingStarRating.rating.nextLevelStars, nextLevelStars > pendingStarRating.rating.stars {
-                    levelFraction = Double(pendingStarRating.rating.stars - pendingStarRating.rating.currentLevelStars) / Double(nextLevelStars - pendingStarRating.rating.currentLevelStars)
+                if let nextLevelLunins = pendingLuninRating.rating.nextLevelLunins, nextLevelLunins > pendingLuninRating.rating.lunins {
+                    levelFraction = Double(pendingLuninRating.rating.lunins - pendingLuninRating.rating.currentLevelLunins) / Double(nextLevelLunins - pendingLuninRating.rating.currentLevelLunins)
                 } else {
                     levelFraction = 1.0
                 }
             } else {
-                badgeText = starCountString(Int64(component.starRating.stars), decimalSeparator: ".")
-                currentLevel = component.starRating.level
-                nextLevel = component.starRating.nextLevelStars == nil ? nil : currentLevel + 1
-                if let nextLevelStars = component.starRating.nextLevelStars {
-                    badgeTextSuffix = " / \(starCountString(Int64(nextLevelStars), decimalSeparator: "."))"
+                badgeText = luninCountString(Int64(component.luninRating.lunins), decimalSeparator: ".")
+                currentLevel = component.luninRating.level
+                nextLevel = component.luninRating.nextLevelLunins == nil ? nil : currentLevel + 1
+                if let nextLevelLunins = component.luninRating.nextLevelLunins {
+                    badgeTextSuffix = " / \(luninCountString(Int64(nextLevelLunins), decimalSeparator: "."))"
                 }
-                if component.starRating.stars < 0 {
+                if component.luninRating.lunins < 0 {
                     levelFraction = 0.5
-                } else if let nextLevelStars = component.starRating.nextLevelStars {
-                    levelFraction = Double(component.starRating.stars - component.starRating.currentLevelStars) / Double(nextLevelStars - component.starRating.currentLevelStars)
+                } else if let nextLevelLunins = component.luninRating.nextLevelLunins {
+                    levelFraction = Double(component.luninRating.lunins - component.luninRating.currentLevelLunins) / Double(nextLevelLunins - component.luninRating.currentLevelLunins)
                 } else {
                     levelFraction = 1.0
                 }
@@ -504,19 +504,19 @@ private final class ProfileLevelInfoSheetComponent: CombinedComponent {
     
     private let context: AccountContext
     private let peer: EnginePeer
-    private let starRating: PhnogramStarRating
-    private let pendingStarRating: PhnogramStarPendingRating?
+    private let luninRating: PhnogramLuninRating
+    private let pendingLuninRating: PhnogramLuninPendingRating?
     
     init(
         context: AccountContext,
         peer: EnginePeer,
-        starRating: PhnogramStarRating,
-        pendingStarRating: PhnogramStarPendingRating?
+        luninRating: PhnogramLuninRating,
+        pendingLuninRating: PhnogramLuninPendingRating?
     ) {
         self.context = context
         self.peer = peer
-        self.starRating = starRating
-        self.pendingStarRating = pendingStarRating
+        self.luninRating = luninRating
+        self.pendingLuninRating = pendingLuninRating
     }
     
     static func ==(lhs: ProfileLevelInfoSheetComponent, rhs: ProfileLevelInfoSheetComponent) -> Bool {
@@ -573,8 +573,8 @@ private final class ProfileLevelInfoSheetComponent: CombinedComponent {
                     content: AnyComponent<EnvironmentType>(SheetContent(
                         context: context.component.context,
                         peer: context.component.peer,
-                        starRating: context.component.starRating,
-                        pendingStarRating: context.component.pendingStarRating
+                        luninRating: context.component.luninRating,
+                        pendingLuninRating: context.component.pendingLuninRating
                     )),
                     titleItem: nil,
                     leftItem: AnyComponent(
@@ -652,8 +652,8 @@ public final class ProfileLevelInfoScreen: ViewControllerComponentContainer {
     public init(
         context: AccountContext,
         peer: EnginePeer,
-        starRating: PhnogramStarRating,
-        pendingStarRating: PhnogramStarPendingRating?,
+        luninRating: PhnogramLuninRating,
+        pendingLuninRating: PhnogramLuninPendingRating?,
         customTheme: PresentationTheme?
     ) {
         self.context = context
@@ -669,8 +669,8 @@ public final class ProfileLevelInfoScreen: ViewControllerComponentContainer {
             component: ProfileLevelInfoSheetComponent(
                 context: context,
                 peer: peer,
-                starRating: starRating,
-                pendingStarRating: pendingStarRating
+                luninRating: luninRating,
+                pendingLuninRating: pendingLuninRating
             ),
             navigationBarAppearance: .none,
             statusBarStyle: .ignore,
@@ -863,7 +863,7 @@ private final class ItemComponent: Component {
     }
 }
 
-private func starCountString(_ size: Int64, forceDecimal: Bool = false, decimalSeparator: String) -> String {
+private func luninCountString(_ size: Int64, forceDecimal: Bool = false, decimalSeparator: String) -> String {
     if size >= 1000 * 1000 {
         let remainder = Int64((Double(size % (1000 * 1000)) / (1000.0 * 100.0)).rounded(.down))
         if remainder != 0 || forceDecimal {

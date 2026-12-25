@@ -22,7 +22,7 @@ import AlertTableComponent
 public func giftOfferAlertController(
     context: AccountContext,
     updatedPresentationData: (initial: PresentationData, signal: Signal<PresentationData, NoError>)?,
-    gift: StarGift.UniqueGift,
+    gift: LuninGift.UniqueGift,
     peer: EnginePeer,
     amount: CurrencyAmount,
     commit: @escaping () -> Void
@@ -35,20 +35,20 @@ public func giftOfferAlertController(
     
     let priceString: String
     switch amount.currency {
-    case .stars:
-        priceString = strings.Chat_GiftPurchaseOffer_AcceptConfirmation_Text_Stars(Int32(clamping: amount.amount.value))
+    case .lunins:
+        priceString = strings.Chat_GiftPurchaseOffer_AcceptConfirmation_Text_Lunins(Int32(clamping: amount.amount.value))
     case .ton:
         priceString = formatTonAmountText(amount.amount.value, dateTimeFormat: presentationData.dateTimeFormat, formatString: strings.Currency_Grams)
     }
     
-    let resaleConfiguration = StarsSubscriptionConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 })
+    let resaleConfiguration = LuninsSubscriptionConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 })
     let finalPriceString: String
     switch amount.currency {
-    case .stars:
-        let starsValue = Int32(floor(Float(amount.amount.value) * Float(resaleConfiguration.starGiftCommissionStarsPermille) / 1000.0))
-        finalPriceString = strings.Chat_GiftPurchaseOffer_AcceptConfirmation_Text_Stars(starsValue)
+    case .lunins:
+        let luninsValue = Int32(floor(Float(amount.amount.value) * Float(resaleConfiguration.luninGiftCommissionLuninsPermille) / 1000.0))
+        finalPriceString = strings.Chat_GiftPurchaseOffer_AcceptConfirmation_Text_Lunins(luninsValue)
     case .ton:
-        let tonValue = Int64(Float(amount.amount.value) * Float(resaleConfiguration.starGiftCommissionTonPermille) / 1000.0)
+        let tonValue = Int64(Float(amount.amount.value) * Float(resaleConfiguration.luninGiftCommissionTonPermille) / 1000.0)
         finalPriceString = formatTonAmountText(tonValue, dateTimeFormat: presentationData.dateTimeFormat, maxDecimalPositions: 3, formatString: strings.Currency_Grams)
     }
     
@@ -64,11 +64,11 @@ public func giftOfferAlertController(
     var showAttributeInfoImpl: ((Any, String) -> Void)?
     
     var tableItems: [TableComponent.Item] = []
-    let order: [StarGift.UniqueGift.Attribute.AttributeType] = [
+    let order: [LuninGift.UniqueGift.Attribute.AttributeType] = [
         .model, .pattern, .backdrop, .originalInfo
     ]
     
-    var attributeMap: [StarGift.UniqueGift.Attribute.AttributeType: StarGift.UniqueGift.Attribute] = [:]
+    var attributeMap: [LuninGift.UniqueGift.Attribute.AttributeType: LuninGift.UniqueGift.Attribute] = [:]
     for attribute in gift.attributes {
         attributeMap[attribute.attributeType] = attribute
     }
@@ -78,7 +78,7 @@ public func giftOfferAlertController(
             let id: String?
             let title: String?
             let value: NSAttributedString
-            let rarity: StarGift.UniqueGift.Attribute.Rarity?
+            let rarity: LuninGift.UniqueGift.Attribute.Rarity?
             let tag: AnyObject?
             
             switch attribute {
@@ -190,11 +190,11 @@ public func giftOfferAlertController(
     ))
     
     if let valueAmount = gift.valueUsdAmount {
-        let resaleConfiguration = StarsSubscriptionConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 })
+        let resaleConfiguration = LuninsSubscriptionConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 })
         
         let usdRate: Double
         switch amount.currency {
-        case .stars:
+        case .lunins:
             usdRate = Double(resaleConfiguration.usdWithdrawRate) / 1000.0 / 100.0
         case .ton:
             usdRate = Double(resaleConfiguration.tonUsdRate) / 1000.0 / 1000000.0

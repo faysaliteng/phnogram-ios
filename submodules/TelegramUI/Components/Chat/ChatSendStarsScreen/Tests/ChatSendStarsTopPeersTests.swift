@@ -34,13 +34,13 @@ private func reactor(_ id: Int64?, count: Int32, isMy: Bool = false, isAnonymous
     return ReactionsMessageAttribute.TopPeer(peerId: id.flatMap(userId), count: count, isTop: !isMy, isMy: isMy, isAnonymous: isAnonymous)
 }
 
-private func shown(_ topPeers: [ReactionsMessageAttribute.TopPeer], known: [Int64]) -> [ChatSendStarsShownTopPeer] {
+private func shown(_ topPeers: [ReactionsMessageAttribute.TopPeer], known: [Int64]) -> [ChatSendLuninsShownTopPeer] {
     let peers = Dictionary(uniqueKeysWithValues: known.map { (userId($0), user($0)) })
-    return chatSendStarsShownTopPeers(topPeers, peer: { peers[$0] }, limit: 3)
+    return chatSendLuninsShownTopPeers(topPeers, peer: { peers[$0] }, limit: 3)
 }
 
-final class ChatSendStarsTopPeersTests: XCTestCase {
-    func testThreeKnownSendersAreShownMostStarsFirst() {
+final class ChatSendLuninsTopPeersTests: XCTestCase {
+    func testThreeKnownSendersAreShownMostLuninsFirst() {
         let result = shown([reactor(1, count: 5173), reactor(2, count: 10000), reactor(3, count: 900)], known: [1, 2, 3])
         XCTAssertEqual(result.map(\.peer?.id), [userId(2), userId(1), userId(3)])
         XCTAssertEqual(result.map(\.count), [10000, 5173, 900])

@@ -1509,7 +1509,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
     var avatarBadgeBackground: ASImageNode?
     let onlineNode: PeerOnlineMarkerNode
     var avatarTimerBadge: AvatarBadgeView?
-    private var starView: StarView?
+    private var luninView: LuninView?
     var avatarLiveBadge: (outline: UIImageView, foreground: UIImageView)?
     let pinnedIconNode: ASImageNode
     var secretIconNode: ASImageNode?
@@ -2368,7 +2368,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                 self.onlineNode.setImage(PresentationResourcesChatList.recentStatusOnlineIcon(item.presentationData.theme, state: .highlighted, voiceChat: self.onlineIsVoiceChat), color: nil, transition: transition)
                 let baseColor = item.isPinned ? item.presentationData.theme.chatList.pinnedItemBackgroundColor : item.presentationData.theme.chatList.itemBackgroundColor
                 let highlightColor = self.highlightedBackgroundNode.backgroundColor ?? item.presentationData.theme.chatList.itemHighlightedBackgroundColor
-                self.starView?.setOutlineColor(highlightColor.mixedWith(baseColor, alpha: 1.0 - self.highlightedBackgroundNode.alpha), transition: transition)
+                self.luninView?.setOutlineColor(highlightColor.mixedWith(baseColor, alpha: 1.0 - self.highlightedBackgroundNode.alpha), transition: transition)
             }
         } else {
             if let compoundHighlightingNode = self.compoundHighlightingNode {
@@ -2386,7 +2386,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                     effectiveBackgroundColor = item.presentationData.theme.chatList.itemBackgroundColor
                 }
                 self.onlineNode.setImage(onlineIcon, color: nil, transition: transition)
-                self.starView?.setOutlineColor(effectiveBackgroundColor, transition: transition)
+                self.luninView?.setOutlineColor(effectiveBackgroundColor, transition: transition)
             }
         }
         
@@ -2784,7 +2784,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                                         richTextPreview = nil
                                     case .custom:
                                         break
-                                    case .stars:
+                                    case .lunins:
                                         break
                                     }
                                     break loop
@@ -3264,7 +3264,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                                         switch action.action {
                                         case let .phoneCall(_, _, _, isVideo):
                                             messageTypeIcon = .call(isVideo ? .video : .voice, message.flags.contains(.Incoming) ? .incoming : .outgoing)
-                                        case .giftPremium, .giftStars, .starGift, .starGiftUnique:
+                                        case .giftPremium, .giftLunins, .luninGift, .luninGiftUnique:
                                             messageTypeIcon = .gift
                                         case let .giftCode(_, _, _, boostPeerId, _, _, _, _, _, _, _):
                                             if boostPeerId == nil {
@@ -4702,22 +4702,22 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
                     strongSelf.onlineNode.setImage(onlineIcon, color: item.presentationData.theme.list.itemCheckColors.foregroundColor, transition: .immediate)
                     
                     if isSubscription, autoremoveTimeout == nil {
-                        let starView: StarView
-                        if let current = strongSelf.starView {
-                            starView = current
+                        let luninView: LuninView
+                        if let current = strongSelf.luninView {
+                            luninView = current
                         } else {
-                            starView = StarView()
-                            strongSelf.starView = starView
-                            strongSelf.contextContainer.view.addSubview(starView)
+                            luninView = LuninView()
+                            strongSelf.luninView = luninView
+                            strongSelf.contextContainer.view.addSubview(luninView)
                         }
-                        starView.outlineColor = effectiveBackgroundColor
+                        luninView.outlineColor = effectiveBackgroundColor
                         
-                        let starSize = CGSize(width: 20.0, height: 20.0)
-                        let starFrame = CGRect(origin: CGPoint(x: avatarFrame.maxX - starSize.width + 1.0, y: avatarFrame.maxY - starSize.height + 1.0), size: starSize)
-                        transition.updateFrame(view: starView, frame: starFrame)
-                    } else if let starView = strongSelf.starView {
-                        strongSelf.starView = nil
-                        starView.removeFromSuperview()
+                        let luninSize = CGSize(width: 20.0, height: 20.0)
+                        let luninFrame = CGRect(origin: CGPoint(x: avatarFrame.maxX - luninSize.width + 1.0, y: avatarFrame.maxY - luninSize.height + 1.0), size: luninSize)
+                        transition.updateFrame(view: luninView, frame: luninFrame)
+                    } else if let luninView = strongSelf.luninView {
+                        strongSelf.luninView = nil
+                        luninView.removeFromSuperview()
                     }
                     
                     let autoremoveTimeoutFraction: CGFloat
@@ -6212,7 +6212,7 @@ public class ChatListItemNode: ItemListRevealOptionsItemNode {
     }
 }
 
-private class StarView: UIView {
+private class LuninView: UIView {
     let outline = SimpleLayer()
     let foreground = SimpleLayer()
     
@@ -6223,8 +6223,8 @@ private class StarView: UIView {
     }
     
     override init(frame: CGRect) {
-        self.outline.contents = UIImage(bundleImageName: "Premium/Stars/StarMediumOutline")?.cgImage
-        self.foreground.contents = UIImage(bundleImageName: "Premium/Stars/StarMedium")?.cgImage
+        self.outline.contents = UIImage(bundleImageName: "Premium/Lunins/LuninMediumOutline")?.cgImage
+        self.foreground.contents = UIImage(bundleImageName: "Premium/Lunins/LuninMedium")?.cgImage
         
         super.init(frame: frame)
         

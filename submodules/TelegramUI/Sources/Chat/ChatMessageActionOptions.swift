@@ -1064,7 +1064,7 @@ extension ChatControllerImpl {
             return
         }
         
-        let subject: StarsWithdrawalScreenSubject
+        let subject: LuninsWithdrawalScreenSubject
         if postSuggestionState.editingOriginalMessageId != nil {
             var isFromAdmin = false
             if let channel = self.presentationInterfaceState.renderedPeer?.peer as? PhnogramChannel, channel.isMonoForum {
@@ -1074,7 +1074,7 @@ extension ChatControllerImpl {
             }
             
             if isFromAdmin {
-                subject = .postSuggestionModification(current: postSuggestionState.price ?? CurrencyAmount(amount: .zero, currency: .stars), timestamp: postSuggestionState.timestamp, completion: { [weak self] price, timestamp in
+                subject = .postSuggestionModification(current: postSuggestionState.price ?? CurrencyAmount(amount: .zero, currency: .lunins), timestamp: postSuggestionState.timestamp, completion: { [weak self] price, timestamp in
                     guard let self else {
                         return
                     }
@@ -1099,7 +1099,7 @@ extension ChatControllerImpl {
                 subject = .postSuggestion(
                     channel: .channel(channel),
                     isFromAdmin: false,
-                    current: postSuggestionState.price ?? CurrencyAmount(amount: .zero, currency: .stars),
+                    current: postSuggestionState.price ?? CurrencyAmount(amount: .zero, currency: .lunins),
                     timestamp: postSuggestionState.timestamp,
                     completion: { [weak self] price, timestamp in
                         guard let self else {
@@ -1134,7 +1134,7 @@ extension ChatControllerImpl {
             subject = .postSuggestion(
                 channel: .channel(channel),
                 isFromAdmin: isFromAdmin,
-                current: postSuggestionState.price ?? CurrencyAmount(amount: .zero, currency: .stars),
+                current: postSuggestionState.price ?? CurrencyAmount(amount: .zero, currency: .lunins),
                 timestamp: postSuggestionState.timestamp,
                 completion: { [weak self] price, timestamp in
                     guard let self else {
@@ -1160,7 +1160,7 @@ extension ChatControllerImpl {
             )
         }
         
-        self.push(self.context.sharedContext.makeStarsWithdrawalScreen(
+        self.push(self.context.sharedContext.makeLuninsWithdrawalScreen(
             context: self.context,
             subject: subject
         ))

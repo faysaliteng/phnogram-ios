@@ -841,7 +841,7 @@ extension InAppPurchaseManager: SKPaymentTransactionObserver {
             purpose = pendingInAppPurchaseState(engine: self.engine, productId: productIdentifier)
             |> take(1)
             |> map { state -> PendingInAppPurchaseState.Purpose in
-                return state?.purpose ?? .stars(count: 0, peerId: nil)
+                return state?.purpose ?? .lunins(count: 0, peerId: nil)
             }
         }
         
@@ -972,7 +972,7 @@ private final class PendingInAppPurchaseState: Codable {
             case prizeDescription
             case randomId
             case untilDate
-            case stars
+            case lunins
             case users
             case text
             case entities
@@ -989,9 +989,9 @@ private final class PendingInAppPurchaseState: Codable {
             case gift
             case giftCode
             case giveaway
-            case stars
-            case starsGift
-            case starsGiveaway
+            case lunins
+            case luninsGift
+            case luninsGiveaway
             case authCode
         }
         
@@ -1001,9 +1001,9 @@ private final class PendingInAppPurchaseState: Codable {
         case gift(peerId: EnginePeer.Id)
         case giftCode(peerIds: [EnginePeer.Id], boostPeer: EnginePeer.Id?, text: String?, entities: [MessageTextEntity]?)
         case giveaway(boostPeer: EnginePeer.Id, additionalPeerIds: [EnginePeer.Id], countries: [String], onlyNewSubscribers: Bool, showWinners: Bool, prizeDescription: String?, randomId: Int64, untilDate: Int32)
-        case stars(count: Int64, peerId: EnginePeer.Id?)
-        case starsGift(peerId: EnginePeer.Id, count: Int64)
-        case starsGiveaway(stars: Int64, boostPeer: EnginePeer.Id, additionalPeerIds: [EnginePeer.Id], countries: [String], onlyNewSubscribers: Bool, showWinners: Bool, prizeDescription: String?, randomId: Int64, untilDate: Int32, users: Int32)
+        case lunins(count: Int64, peerId: EnginePeer.Id?)
+        case luninsGift(peerId: EnginePeer.Id, count: Int64)
+        case luninsGiveaway(lunins: Int64, boostPeer: EnginePeer.Id, additionalPeerIds: [EnginePeer.Id], countries: [String], onlyNewSubscribers: Bool, showWinners: Bool, prizeDescription: String?, randomId: Int64, untilDate: Int32, users: Int32)
         case authCode(restore: Bool, phoneNumber: String, phoneCodeHash: String, premiumDays: Int32)
 
         var isSubscription: Bool {
@@ -1048,19 +1048,19 @@ private final class PendingInAppPurchaseState: Codable {
                     randomId: try container.decode(Int64.self, forKey: .randomId),
                     untilDate: try container.decode(Int32.self, forKey: .untilDate)
                 )
-            case .stars:
-                self = .stars(
-                    count: try container.decode(Int64.self, forKey: .stars),
+            case .lunins:
+                self = .lunins(
+                    count: try container.decode(Int64.self, forKey: .lunins),
                     peerId: try container.decodeIfPresent(Int64.self, forKey: .peer).flatMap { EnginePeer.Id($0) }
                 )
-            case .starsGift:
-                self = .starsGift(
+            case .luninsGift:
+                self = .luninsGift(
                     peerId: EnginePeer.Id(try container.decode(Int64.self, forKey: .peer)),
-                    count: try container.decode(Int64.self, forKey: .stars)
+                    count: try container.decode(Int64.self, forKey: .lunins)
                 )
-            case .starsGiveaway:
-                self = .starsGiveaway(
-                    stars: try container.decode(Int64.self, forKey: .stars),
+            case .luninsGiveaway:
+                self = .luninsGiveaway(
+                    lunins: try container.decode(Int64.self, forKey: .lunins),
                     boostPeer: EnginePeer.Id(try container.decode(Int64.self, forKey: .boostPeer)),
                     additionalPeerIds: try container.decode([Int64].self, forKey: .additionalPeerIds).map { EnginePeer.Id($0) },
                     countries: try container.decodeIfPresent([String].self, forKey: .countries) ?? [],
@@ -1112,17 +1112,17 @@ private final class PendingInAppPurchaseState: Codable {
                 try container.encodeIfPresent(prizeDescription, forKey: .prizeDescription)
                 try container.encode(randomId, forKey: .randomId)
                 try container.encode(untilDate, forKey: .untilDate)
-            case let .stars(count, peerId):
-                try container.encode(PurposeType.stars.rawValue, forKey: .type)
-                try container.encode(count, forKey: .stars)
+            case let .lunins(count, peerId):
+                try container.encode(PurposeType.lunins.rawValue, forKey: .type)
+                try container.encode(count, forKey: .lunins)
                 try container.encodeIfPresent(peerId?.toInt64(), forKey: .peer)
-            case let .starsGift(peerId, count):
-                try container.encode(PurposeType.starsGift.rawValue, forKey: .type)
+            case let .luninsGift(peerId, count):
+                try container.encode(PurposeType.luninsGift.rawValue, forKey: .type)
                 try container.encode(peerId.toInt64(), forKey: .peer)
-                try container.encode(count, forKey: .stars)
-            case let .starsGiveaway(stars, boostPeer, additionalPeerIds, countries, onlyNewSubscribers, showWinners, prizeDescription, randomId, untilDate, users):
-                try container.encode(PurposeType.starsGiveaway.rawValue, forKey: .type)
-                try container.encode(stars, forKey: .stars)
+                try container.encode(count, forKey: .lunins)
+            case let .luninsGiveaway(lunins, boostPeer, additionalPeerIds, countries, onlyNewSubscribers, showWinners, prizeDescription, randomId, untilDate, users):
+                try container.encode(PurposeType.luninsGiveaway.rawValue, forKey: .type)
+                try container.encode(lunins, forKey: .lunins)
                 try container.encode(boostPeer.toInt64(), forKey: .boostPeer)
                 try container.encode(additionalPeerIds.map { $0.toInt64() }, forKey: .additionalPeerIds)
                 try container.encode(countries, forKey: .countries)
@@ -1155,12 +1155,12 @@ private final class PendingInAppPurchaseState: Codable {
                 self = .giftCode(peerIds: peerIds, boostPeer: boostPeer, text: text, entities: entities)
             case let .giveaway(boostPeer, additionalPeerIds, countries, onlyNewSubscribers, showWinners, prizeDescription, randomId, untilDate, _, _):
                 self = .giveaway(boostPeer: boostPeer, additionalPeerIds: additionalPeerIds, countries: countries, onlyNewSubscribers: onlyNewSubscribers, showWinners: showWinners, prizeDescription: prizeDescription, randomId: randomId, untilDate: untilDate)
-            case let .stars(count, _, _, peerId):
-                self = .stars(count: count, peerId: peerId)
-            case let .starsGift(peerId, count, _, _):
-                self = .starsGift(peerId: peerId, count: count)
-            case let .starsGiveaway(stars, boostPeer, additionalPeerIds, countries, onlyNewSubscribers, showWinners, prizeDescription, randomId, untilDate, _, _, users):
-                self = .starsGiveaway(stars: stars, boostPeer: boostPeer, additionalPeerIds: additionalPeerIds, countries: countries, onlyNewSubscribers: onlyNewSubscribers, showWinners: showWinners, prizeDescription: prizeDescription, randomId: randomId, untilDate: untilDate, users: users)
+            case let .lunins(count, _, _, peerId):
+                self = .lunins(count: count, peerId: peerId)
+            case let .luninsGift(peerId, count, _, _):
+                self = .luninsGift(peerId: peerId, count: count)
+            case let .luninsGiveaway(lunins, boostPeer, additionalPeerIds, countries, onlyNewSubscribers, showWinners, prizeDescription, randomId, untilDate, _, _, users):
+                self = .luninsGiveaway(lunins: lunins, boostPeer: boostPeer, additionalPeerIds: additionalPeerIds, countries: countries, onlyNewSubscribers: onlyNewSubscribers, showWinners: showWinners, prizeDescription: prizeDescription, randomId: randomId, untilDate: untilDate, users: users)
             case let .authCode(restore, phoneNumber, phoneCodeHash, premiumDays, _, _):
                 self = .authCode(restore: restore, phoneNumber: phoneNumber, phoneCodeHash: phoneCodeHash, premiumDays: premiumDays)
             }
@@ -1181,12 +1181,12 @@ private final class PendingInAppPurchaseState: Codable {
                 return .giftCode(peerIds: peerIds, boostPeer: boostPeer, currency: currency, amount: amount, text: text, entities: entities)
             case let .giveaway(boostPeer, additionalPeerIds, countries, onlyNewSubscribers, showWinners, prizeDescription, randomId, untilDate):
                 return .giveaway(boostPeer: boostPeer, additionalPeerIds: additionalPeerIds, countries: countries, onlyNewSubscribers: onlyNewSubscribers, showWinners: showWinners, prizeDescription: prizeDescription, randomId: randomId, untilDate: untilDate, currency: currency, amount: amount)
-            case let .stars(count, peerId):
-                return .stars(count: count, currency: currency, amount: amount, peerId: peerId)
-            case let .starsGift(peerId, count):
-                return .starsGift(peerId: peerId, count: count, currency: currency, amount: amount)
-            case let .starsGiveaway(stars, boostPeer, additionalPeerIds, countries, onlyNewSubscribers, showWinners, prizeDescription, randomId, untilDate, users):
-                return .starsGiveaway(stars: stars, boostPeer: boostPeer, additionalPeerIds: additionalPeerIds, countries: countries, onlyNewSubscribers: onlyNewSubscribers, showWinners: showWinners, prizeDescription: prizeDescription, randomId: randomId, untilDate: untilDate, currency: currency, amount: amount, users: users)
+            case let .lunins(count, peerId):
+                return .lunins(count: count, currency: currency, amount: amount, peerId: peerId)
+            case let .luninsGift(peerId, count):
+                return .luninsGift(peerId: peerId, count: count, currency: currency, amount: amount)
+            case let .luninsGiveaway(lunins, boostPeer, additionalPeerIds, countries, onlyNewSubscribers, showWinners, prizeDescription, randomId, untilDate, users):
+                return .luninsGiveaway(lunins: lunins, boostPeer: boostPeer, additionalPeerIds: additionalPeerIds, countries: countries, onlyNewSubscribers: onlyNewSubscribers, showWinners: showWinners, prizeDescription: prizeDescription, randomId: randomId, untilDate: untilDate, currency: currency, amount: amount, users: users)
             case let .authCode(restore, phoneNumber, phoneCodeHash, premiumDays):
                 return .authCode(restore: restore, phoneNumber: phoneNumber, phoneCodeHash: phoneCodeHash, premiumDays: premiumDays, currency: currency, amount: amount)
             }

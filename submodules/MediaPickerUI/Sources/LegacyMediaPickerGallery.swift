@@ -175,8 +175,8 @@ func presentLegacyMediaPickerGallery(
         livePhotoButton.present = present
         return livePhotoButton
     }
-    paintStickersContext.photoToolbarView = { backButton, doneButton, solidBackground, hasSendStarsButton in
-        return makeMediaPickerPhotoToolbarView(context: context, backButton: backButton, doneButton: doneButton, solidBackground: solidBackground, hasSendStarsButton: hasSendStarsButton)
+    paintStickersContext.photoToolbarView = { backButton, doneButton, solidBackground, hasSendLuninsButton in
+        return makeMediaPickerPhotoToolbarView(context: context, backButton: backButton, doneButton: doneButton, solidBackground: solidBackground, hasSendLuninsButton: hasSendLuninsButton)
     }
     paintStickersContext.editCover = { dimensions, completion in
         editCover(dimensions, completion)

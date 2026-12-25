@@ -22,7 +22,7 @@ func metalLibrary(device: MTLDevice) -> MTLLibrary? {
 }
 
 final class DiamondRenderer: ComputeState {
-    struct StarUniforms {
+    struct LuninUniforms {
         var projection: simd_float4x4
         var animation: SIMD4<Float>
         var layout: SIMD4<Float>
@@ -115,7 +115,7 @@ final class DiamondRenderer: ComputeState {
         let sparkle: MTLRenderPipelineState
         let referenceHighlight: MTLRenderPipelineState
 
-        lazy var stars = try? self.make(vertex: "backgroundStarVertex", fragment: "backgroundStarFragment", blending: true)
+        lazy var lunins = try? self.make(vertex: "backgroundLuninVertex", fragment: "backgroundLuninFragment", blending: true)
         lazy var glass = try? self.make(vertex: "diamondVertex", fragment: "diamondFragment", blending: true)
         lazy var lens = try? self.make(vertex: "diamondVertex", fragment: "diamondLensFragment", blending: true)
 
@@ -359,7 +359,7 @@ final class DiamondRenderer: ComputeState {
                         referenceCrownFlash: flashes.0, referencePavilionFlash: flashes.1, tint: style.tint)
     }
 
-    func encode(encoder: MTLRenderCommandEncoder, size: CGSize, time: Float, starBursts: [DiamondStarBurst], starOffset: CGPoint, motion: DiamondMotion, style: DiamondStyle, grow: Float, pixelsPerPoint: Float, reduceMotion: Bool, lightBackground: Bool, refractionSource: InteractiveDiamondComponent.RefractionSource?, refractionStrength: Float, highlightBoost: Float, colorPixelFormat: MTLPixelFormat, refractionUpdated: ((InteractiveDiamondComponent.RefractionGeometry?) -> Void)? = nil) {
+    func encode(encoder: MTLRenderCommandEncoder, size: CGSize, time: Float, luninBursts: [DiamondLuninBurst], luninOffset: CGPoint, motion: DiamondMotion, style: DiamondStyle, grow: Float, pixelsPerPoint: Float, reduceMotion: Bool, lightBackground: Bool, refractionSource: InteractiveDiamondComponent.RefractionSource?, refractionStrength: Float, highlightBoost: Float, colorPixelFormat: MTLPixelFormat, refractionUpdated: ((InteractiveDiamondComponent.RefractionGeometry?) -> Void)? = nil) {
         guard let pipelines = colorPixelFormat == .rgba16Float ? self.hdrPipelines : self.sdrPipelines else { return }
         let sparklePipeline = pipelines.sparkle
         let referenceHighlightPipeline = pipelines.referenceHighlight
@@ -385,48 +385,48 @@ final class DiamondRenderer: ComputeState {
             stonePipeline = pipelines.stone
             u.appearance.y = 0
         }
-        if style.backgroundStars && style.starOpacity > 0.001 && !reduceMotion, let starPipeline = pipelines.stars {
+        if style.backgroundLunins && style.luninOpacity > 0.001 && !reduceMotion, let luninPipeline = pipelines.lunins {
             let entrance = style.animationMode == .entrance
             // A larger render target reveals more flight without scaling particles or their trajectories.
-            let starZoomScale = style.starReferenceSize > 0
-                ? style.starReferenceSize * pixelsPerPoint / Float(max(1, min(size.width, size.height)))
+            let luninZoomScale = style.luninReferenceSize > 0
+                ? style.luninReferenceSize * pixelsPerPoint / Float(max(1, min(size.width, size.height)))
                 : 1.0
-            var stars = StarUniforms(
-                projection: DiamondMath.projection(aspect: Float(size.width/max(size.height,1)), zoom: max(0.2, style.starZoom) * starZoomScale, perspective: false),
+            var lunins = LuninUniforms(
+                projection: DiamondMath.projection(aspect: Float(size.width/max(size.height,1)), zoom: max(0.2, style.luninZoom) * luninZoomScale, perspective: false),
                 animation: SIMD4(0, DiamondEntrance.particleTime(at:time,entrance:entrance),
                                  0, lightBackground ? 1 : 0),
-                layout: SIMD4(Float(size.width),Float(size.height),Float(DiamondEntrance.steadyStarCount),0),
+                layout: SIMD4(Float(size.width),Float(size.height),Float(DiamondEntrance.steadyLuninCount),0),
                 appearance: u.appearance,
-                tint: SIMD4(1, min(1, max(0, style.starOpacity)), max(0.05, style.starEmission), max(0.001, style.burstFadeInDuration)))
-            stars.appearance.w = style.rightwardStars ? 1 : 0
-            stars.projection.columns.3.x += 2 * Float(starOffset.x) * pixelsPerPoint / Float(size.width)
-            stars.projection.columns.3.y -= 2 * (style.verticalOffset + Float(starOffset.y)) * pixelsPerPoint / Float(size.height)
+                tint: SIMD4(1, min(1, max(0, style.luninOpacity)), max(0.05, style.luninEmission), max(0.001, style.burstFadeInDuration)))
+            lunins.appearance.w = style.rightwardLunins ? 1 : 0
+            lunins.projection.columns.3.x += 2 * Float(luninOffset.x) * pixelsPerPoint / Float(size.width)
+            lunins.projection.columns.3.y -= 2 * (style.verticalOffset + Float(luninOffset.y)) * pixelsPerPoint / Float(size.height)
             encoder.setCullMode(.none)
             encoder.setDepthStencilState(sparkleDepthState)
-            encoder.setRenderPipelineState(starPipeline)
-            if style.steadyStars {
-                encoder.setVertexBytes(&stars,length:MemoryLayout<StarUniforms>.stride,index:0)
+            encoder.setRenderPipelineState(luninPipeline)
+            if style.steadyLunins {
+                encoder.setVertexBytes(&lunins,length:MemoryLayout<LuninUniforms>.stride,index:0)
                 encoder.drawPrimitives(type:.triangle,vertexStart:0,vertexCount:6,
-                    instanceCount:DiamondEntrance.steadyStarCount)
+                    instanceCount:DiamondEntrance.steadyLuninCount)
             }
-            for burst in starBursts where time >= burst.startTime && time - burst.startTime < DiamondStarBurst.lifetime {
-                var burstStars = stars
+            for burst in luninBursts where time >= burst.startTime && time - burst.startTime < DiamondLuninBurst.lifetime {
+                var burstLunins = lunins
                 if burst.isFromTap {
                     // Tap bursts keep their flight and brightness if a transfer finishes meanwhile.
-                    burstStars.projection = DiamondMath.projection(aspect: Float(size.width/max(size.height,1)), zoom: starZoomScale, perspective: false)
-                    burstStars.projection.columns.3.x = stars.projection.columns.3.x
-                    burstStars.projection.columns.3.y = stars.projection.columns.3.y
-                    burstStars.tint.x = 1.6
-                    burstStars.tint.z = 0.5
-                    burstStars.tint.w = 0.03
+                    burstLunins.projection = DiamondMath.projection(aspect: Float(size.width/max(size.height,1)), zoom: luninZoomScale, perspective: false)
+                    burstLunins.projection.columns.3.x = lunins.projection.columns.3.x
+                    burstLunins.projection.columns.3.y = lunins.projection.columns.3.y
+                    burstLunins.tint.x = 1.6
+                    burstLunins.tint.z = 0.5
+                    burstLunins.tint.w = 0.03
                 }
-                burstStars.animation.x = time - burst.startTime
-                burstStars.animation.z = 1
-                burstStars.layout.w = Float(burst.seed)
-                encoder.setVertexBytes(&burstStars,length:MemoryLayout<StarUniforms>.stride,index:0)
-                let count = Int(Float(DiamondEntrance.burstStarCount) * (burst.isFromTap ? 1 : min(1, max(0, style.burstSize))))
+                burstLunins.animation.x = time - burst.startTime
+                burstLunins.animation.z = 1
+                burstLunins.layout.w = Float(burst.seed)
+                encoder.setVertexBytes(&burstLunins,length:MemoryLayout<LuninUniforms>.stride,index:0)
+                let count = Int(Float(DiamondEntrance.burstLuninCount) * (burst.isFromTap ? 1 : min(1, max(0, style.burstSize))))
                 encoder.drawPrimitives(type:.triangle,vertexStart:0,vertexCount:6,
-                    instanceCount:max(count, 1),baseInstance:DiamondEntrance.steadyStarCount)
+                    instanceCount:max(count, 1),baseInstance:DiamondEntrance.steadyLuninCount)
             }
         }
         encoder.setFrontFacing(.counterClockwise)

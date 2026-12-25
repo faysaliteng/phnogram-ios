@@ -111,7 +111,7 @@ private final class GiftSetupScreenComponent: Component {
         private let resaleSection = ComponentView<Empty>()
         private let introContent = ComponentView<Empty>()
         private let introSection = ComponentView<Empty>()
-        private let starsSection = ComponentView<Empty>()
+        private let luninsSection = ComponentView<Empty>()
         private let upgradeSection = ComponentView<Empty>()
         private let hideSection = ComponentView<Empty>()
         
@@ -149,30 +149,30 @@ private final class GiftSetupScreenComponent: Component {
         
         private var hideName = false
         private var includeUpgrade = false
-        private var payWithStars = false
+        private var payWithLunins = false
         
         private var inProgress = false
                         
         private var peerMap: [EnginePeer.Id: EnginePeer] = [:]
-        private var sendPaidMessageStars: StarsAmount?
+        private var sendPaidMessageLunins: LuninsAmount?
                 
         private var giftAuction: GiftAuctionContext?
         private var giftAuctionState: GiftAuctionContext.State?
         private var giftAuctionDisposable: Disposable?
         private var giftAuctionTimer: SwiftSignalKit.Timer?
 
-        private var cachedStarImage: (UIImage, PresentationTheme)?
+        private var cachedLuninImage: (UIImage, PresentationTheme)?
         
         private var updateDisposable: Disposable?
         
         private var optionsDisposable: Disposable?
-        private(set) var options: [StarsTopUpOption] = [] {
+        private(set) var options: [LuninsTopUpOption] = [] {
             didSet {
                 self.optionsPromise.set(self.options)
             }
         }
-        private let optionsPromise = ValuePromise<[StarsTopUpOption]?>(nil)
-        private let previewPromise = Promise<StarGiftUpgradePreview?>(nil)
+        private let optionsPromise = ValuePromise<[LuninsTopUpOption]?>(nil)
+        private let previewPromise = Promise<LuninGiftUpgradePreview?>(nil)
         
         private var cachedChevronImage: (UIImage, PresentationTheme)?
         
@@ -352,22 +352,22 @@ private final class GiftSetupScreenComponent: Component {
                         
             switch component.subject {
             case let .premium(product):
-                if self.payWithStars, let starsPrice = product.starsPrice, let peer = self.peerMap[component.peerId] {
-                    if let balance = component.context.starsContext?.currentState?.balance, balance.value < starsPrice {
-                        self.proceedWithStarGift()
+                if self.payWithLunins, let luninsPrice = product.luninsPrice, let peer = self.peerMap[component.peerId] {
+                    if let balance = component.context.luninsContext?.currentState?.balance, balance.value < luninsPrice {
+                        self.proceedWithLuninGift()
                     } else {
                         let controller = textAlertController(
                             context: component.context,
                             title: environment.strings.Gift_Send_Premium_Confirmation_Title,
                             text: environment.strings.Gift_Send_Premium_Confirmation_Text(
                                 peer.compactDisplayTitle,
-                                environment.strings.Gift_Send_Premium_Confirmation_Text_Stars(Int32(clamping: starsPrice))
+                                environment.strings.Gift_Send_Premium_Confirmation_Text_Lunins(Int32(clamping: luninsPrice))
                             ).string,
                             actions: [
                                 TextAlertAction(type: .genericAction, title: environment.strings.Common_Cancel, action: {}),
                                 TextAlertAction(type: .defaultAction, title: environment.strings.Gift_Send_Premium_Confirmation_Confirm, action: { [weak self] in
                                     if let self {
-                                        self.proceedWithStarGift()
+                                        self.proceedWithLuninGift()
                                     }
                                 })
                             ],
@@ -378,8 +378,8 @@ private final class GiftSetupScreenComponent: Component {
                 } else {
                     self.proceedWithPremiumGift()
                 }
-            case .starGift:
-                self.proceedWithStarGift()
+            case .luninGift:
+                self.proceedWithLuninGift()
             }
         }
         
@@ -489,8 +489,8 @@ private final class GiftSetupScreenComponent: Component {
             })
         }
         
-        private func proceedWithStarGift() {
-            guard !self.inProgress, let component = self.component, let environment = self.environment, let starsContext = component.context.starsContext, let starsState = starsContext.currentState else {
+        private func proceedWithLuninGift() {
+            guard !self.inProgress, let component = self.component, let environment = self.environment, let luninsContext = component.context.luninsContext, let luninsState = luninsContext.currentState else {
                 return
             }
             
@@ -503,7 +503,7 @@ private final class GiftSetupScreenComponent: Component {
             }
             let entities = generateChatInputTextEntities(textInputText)
             
-            if case let .starGift(gift, _) = component.subject, gift.flags.contains(.isAuction), let navigationController = environment.controller()?.navigationController as? NavigationController, let auctionContext = self.giftAuction {
+            if case let .luninGift(gift, _) = component.subject, gift.flags.contains(.isAuction), let navigationController = environment.controller()?.navigationController as? NavigationController, let auctionContext = self.giftAuction {
                 let controller = context.sharedContext.makeGiftAuctionBidScreen(
                     context: context,
                     toPeerId: peerId,
@@ -526,20 +526,20 @@ private final class GiftSetupScreenComponent: Component {
             let source: BotPaymentInvoiceSource
             switch component.subject {
             case let .premium(product):
-                if let option = product.starsGiftOption {
+                if let option = product.luninsGiftOption {
                     finalPrice = option.amount
                     source = .premiumGift(peerId: peerId, option: option, text: textInputText.string, entities: entities)
                 } else {
                     fatalError()
                 }
-            case let .starGift(starGift, _):
-                finalPrice = starGift.price
-                if self.includeUpgrade, let upgradeStars = starGift.upgradeStars  {
-                    finalPrice += upgradeStars
+            case let .luninGift(luninGift, _):
+                finalPrice = luninGift.price
+                if self.includeUpgrade, let upgradeLunins = luninGift.upgradeLunins  {
+                    finalPrice += upgradeLunins
                 }
-                perUserLimit = starGift.perUserLimit?.total
-                giftFile = starGift.file
-                source = .starGift(hideName: self.hideName, includeUpgrade: self.includeUpgrade, peerId: peerId, giftId: starGift.id, text: textInputText.string, entities: entities)
+                perUserLimit = luninGift.perUserLimit?.total
+                giftFile = luninGift.file
+                source = .luninGift(hideName: self.hideName, includeUpgrade: self.includeUpgrade, peerId: peerId, giftId: luninGift.id, text: textInputText.string, entities: entities)
             }
             
             let proceed = { [weak self] in
@@ -555,16 +555,16 @@ private final class GiftSetupScreenComponent: Component {
                 let signal = BotCheckoutController.InputData.fetch(context: component.context, source: source)
                 |> `catch` { error -> Signal<BotCheckoutController.InputData, SendBotPaymentFormError> in
                     switch error {
-                    case .disallowedStarGifts:
-                        return .fail(.disallowedStarGift)
-                    case .starGiftsUserLimit:
-                        return .fail(.starGiftUserLimit)
+                    case .disallowedLuninGifts:
+                        return .fail(.disallowedLuninGift)
+                    case .luninGiftsUserLimit:
+                        return .fail(.luninGiftUserLimit)
                     default:
                         return .fail(.generic)
                     }
                 }
                 |> mapToSignal { inputData -> Signal<SendBotPaymentResult, SendBotPaymentFormError> in
-                    return component.context.engine.payments.sendStarsPaymentForm(formId: inputData.form.id, source: source)
+                    return component.context.engine.payments.sendLuninsPaymentForm(formId: inputData.form.id, source: source)
                 }
                 |> deliverOnMainQueue
                                 
@@ -583,11 +583,11 @@ private final class GiftSetupScreenComponent: Component {
                         }
                         
                         Queue.mainQueue().after(2.5) {
-                            starsContext.load(force: true)
+                            luninsContext.load(force: true)
                         }
                     }
 
-                    if peerId.namespace == Namespaces.Peer.CloudChannel, case let .starGift(starGift, _) = component.subject {
+                    if peerId.namespace == Namespaces.Peer.CloudChannel, case let .luninGift(luninGift, _) = component.subject {
                         var controllers = navigationController.viewControllers
                         controllers = controllers.filter { !($0 is GiftSetupScreen) && !($0 is GiftOptionsScreenProtocol) }
                         navigationController.setViewControllers(controllers, animated: true)
@@ -596,10 +596,10 @@ private final class GiftSetupScreenComponent: Component {
                             presentationData: presentationData,
                             content: .sticker(
                                 context: context,
-                                file: starGift.file,
+                                file: luninGift.file,
                                 loop: true,
                                 title: nil,
-                                text: presentationData.strings.Gift_Send_Success(self.peerMap[peerId]?.compactDisplayTitle ?? "", presentationData.strings.Gift_Send_Success_Stars(Int32(clamping: starGift.price))).string,
+                                text: presentationData.strings.Gift_Send_Success(self.peerMap[peerId]?.compactDisplayTitle ?? "", presentationData.strings.Gift_Send_Success_Lunins(Int32(clamping: luninGift.price))).string,
                                 undoText: nil,
                                 customAction: nil
                             ),
@@ -627,7 +627,7 @@ private final class GiftSetupScreenComponent: Component {
                             }
                             navigationController.setViewControllers(controllers, animated: true)
                             
-                            if case let .starGift(starGift, _) = component.subject, let perUserLimit = starGift.perUserLimit {
+                            if case let .luninGift(luninGift, _) = component.subject, let perUserLimit = luninGift.perUserLimit {
                                 Queue.mainQueue().after(0.5) {
                                     let remains = max(0, perUserLimit.remains - 1)
                                     let text: String
@@ -640,7 +640,7 @@ private final class GiftSetupScreenComponent: Component {
                                         presentationData: presentationData,
                                         content: .sticker(
                                             context: context,
-                                            file: starGift.file,
+                                            file: luninGift.file,
                                             loop: true,
                                             title: presentationData.strings.Gift_Send_Limited_Success_Title,
                                             text: text,
@@ -672,7 +672,7 @@ private final class GiftSetupScreenComponent: Component {
                     
                     var errorText: String?
                     switch error {
-                    case .starGiftUserLimit:
+                    case .luninGiftUserLimit:
                         if let perUserLimit, let giftFile {
                             let text = presentationData.strings.Gift_Options_Gift_BuyLimitReached(perUserLimit)
                             let undoController = UndoOverlayController(
@@ -685,9 +685,9 @@ private final class GiftSetupScreenComponent: Component {
                             return
                         }
                         return
-                    case .starGiftOutOfStock:
+                    case .luninGiftOutOfStock:
                         errorText = presentationData.strings.Gift_Send_ErrorOutOfStock
-                    case .disallowedStarGift:
+                    case .disallowedLuninGift:
                         errorText = presentationData.strings.Gift_Send_ErrorDisallowed(self.peerMap[peerId]?.compactDisplayTitle ?? "").string
                     default:
                         errorText = presentationData.strings.Gift_Send_ErrorUnknown
@@ -700,30 +700,30 @@ private final class GiftSetupScreenComponent: Component {
                 })
             }
             
-            if starsState.balance < StarsAmount(value: finalPrice, nanos: 0) {
+            if luninsState.balance < LuninsAmount(value: finalPrice, nanos: 0) {
                 let _ = (self.optionsPromise.get()
                 |> filter { $0 != nil }
                 |> take(1)
-                |> deliverOnMainQueue).startStandalone(next: { [weak self, starsContext] options in
+                |> deliverOnMainQueue).startStandalone(next: { [weak self, luninsContext] options in
                     guard let self, let component = self.component, let controller = self.environment?.controller() else {
                         return
                     }
-                    let purchaseController = component.context.sharedContext.makeStarsPurchaseScreen(
+                    let purchaseController = component.context.sharedContext.makeLuninsPurchaseScreen(
                         context: component.context,
-                        starsContext: starsContext,
+                        luninsContext: luninsContext,
                         options: options ?? [],
-                        purpose: .starGift(peerId: component.peerId, requiredStars: finalPrice),
+                        purpose: .luninGift(peerId: component.peerId, requiredLunins: finalPrice),
                         targetPeerId: nil,
                         customTheme: nil,
-                        completion: { [weak self, weak starsContext] stars in
-                            guard let self, let starsContext else {
+                        completion: { [weak self, weak luninsContext] lunins in
+                            guard let self, let luninsContext else {
                                 return
                             }
                             self.inProgress = true
                             self.state?.updated()
                             
-                            starsContext.add(balance: StarsAmount(value: stars, nanos: 0))
-                            let _ = (starsContext.onUpdate
+                            luninsContext.add(balance: LuninsAmount(value: lunins, nanos: 0))
+                            let _ = (luninsContext.onUpdate
                             |> deliverOnMainQueue).start(next: {
                                 proceed()
                             })
@@ -951,7 +951,7 @@ private final class GiftSetupScreenComponent: Component {
                     self.hideName = true
                 }
                 
-                if case let .starGift(gift, _) = component.subject, gift.flags.contains(.isAuction), let giftAuctionsManager = component.context.giftAuctionsManager {
+                if case let .luninGift(gift, _) = component.subject, gift.flags.contains(.isAuction), let giftAuctionsManager = component.context.giftAuctionsManager {
                     let _ = (giftAuctionsManager.auctionContext(for: .giftId(gift.id))
                     |> deliverOnMainQueue).start(next: { [weak self] auctionContext in
                         guard let self, let auctionContext else {
@@ -975,10 +975,10 @@ private final class GiftSetupScreenComponent: Component {
                 }
                                 
                 var releasedBy: EnginePeer.Id?
-                if case let .starGift(gift, true) = component.subject, gift.upgradeStars != nil {
+                if case let .luninGift(gift, true) = component.subject, gift.upgradeLunins != nil {
                     self.includeUpgrade = true
                 }
-                if case let .starGift(gift, _) = component.subject {
+                if case let .luninGift(gift, _) = component.subject {
                     releasedBy = gift.releasedBy
                 }
                 
@@ -997,9 +997,9 @@ private final class GiftSetupScreenComponent: Component {
                         }
                     )),
                     component.context.engine.data.get(
-                        PhnogramEngine.EngineData.Item.Peer.SendPaidMessageStars(id: component.peerId)
+                        PhnogramEngine.EngineData.Item.Peer.SendPaidMessageLunins(id: component.peerId)
                     )
-                ).start(next: { [weak self] peers, sendPaidMessageStars in
+                ).start(next: { [weak self] peers, sendPaidMessageLunins in
                     guard let self else {
                         return
                     }
@@ -1010,7 +1010,7 @@ private final class GiftSetupScreenComponent: Component {
                         }
                     }
                     self.peerMap = peersMap
-                    self.sendPaidMessageStars = sendPaidMessageStars
+                    self.sendPaidMessageLunins = sendPaidMessageLunins
                     
                     self.state?.updated()
                 })
@@ -1112,7 +1112,7 @@ private final class GiftSetupScreenComponent: Component {
                     }
                 )
                 
-                self.optionsDisposable = (component.context.engine.payments.starsTopUpOptions()
+                self.optionsDisposable = (component.context.engine.payments.luninsTopUpOptions()
                 |> deliverOnMainQueue).start(next: { [weak self] options in
                     guard let self else {
                         return
@@ -1120,14 +1120,14 @@ private final class GiftSetupScreenComponent: Component {
                     self.options = options
                 })
                 
-                if case let .starGift(gift, _) = component.subject {
-                    if let _ = gift.upgradeStars {
+                if case let .luninGift(gift, _) = component.subject {
+                    if let _ = gift.upgradeLunins {
                         self.previewPromise.set(
-                            component.context.engine.payments.starGiftUpgradePreview(giftId: gift.id)
+                            component.context.engine.payments.luninGiftUpgradePreview(giftId: gift.id)
                         )
                     }
                     
-                    self.updateDisposable = component.context.engine.payments.keepStarGiftsUpdated().start()
+                    self.updateDisposable = component.context.engine.payments.keepLuninGiftsUpdated().start()
                 }
             }
             
@@ -1299,7 +1299,7 @@ private final class GiftSetupScreenComponent: Component {
             if let accountPeer = self.peerMap[component.context.account.peerId] {
                 var inputPanelSize = CGSize()
                 let inputPanelInset: CGFloat = 16.0
-                if self.sendPaidMessageStars == nil {
+                if self.sendPaidMessageLunins == nil {
                     let nextInputMode: MessageInputPanelComponent.InputMode
                     switch self.currentInputMode {
                     case .text:
@@ -1320,7 +1320,7 @@ private final class GiftSetupScreenComponent: Component {
                             strings: environment.strings,
                             style: .gift,
                             placeholder: .plain(environment.strings.Gift_Send_Customize_MessagePlaceholder),
-                            sendPaidMessageStars: nil,
+                            sendPaidMessageLunins: nil,
                             maxLength: Int(giftConfiguration.maxCaptionLength),
                             queryTypes: [],
                             alwaysDarkWhenHasText: false,
@@ -1405,20 +1405,20 @@ private final class GiftSetupScreenComponent: Component {
                     )
                 }
                 
-                var upgradeStars: Int64?
+                var upgradeLunins: Int64?
                 let subject: ChatGiftPreviewItem.Subject
                 var releasedBy: EnginePeer.Id?
                 switch component.subject {
                 case let .premium(product):
-                    if self.payWithStars, let starsPrice = product.starsPrice {
-                        subject = .premium(months: product.months, amount: starsPrice, currency: "XTR")
+                    if self.payWithLunins, let luninsPrice = product.luninsPrice {
+                        subject = .premium(months: product.months, amount: luninsPrice, currency: "XTR")
                     } else {
                         let (currency, amount) = product.storeProduct?.priceCurrencyAndAmount ?? ("USD", 1)
                         subject = .premium(months: product.months, amount: amount, currency: currency)
                     }
-                case let .starGift(gift, _):
-                    subject = .starGift(gift: gift)
-                    upgradeStars = gift.upgradeStars
+                case let .luninGift(gift, _):
+                    subject = .luninGift(gift: gift)
+                    upgradeLunins = gift.upgradeLunins
                     releasedBy = gift.releasedBy
                 }
                 
@@ -1458,8 +1458,8 @@ private final class GiftSetupScreenComponent: Component {
                                 chatPeerId: component.peerId,
                                 text: textInputText.string,
                                 entities: generateChatInputTextEntities(textInputText),
-                                upgradeStars: self.includeUpgrade ? upgradeStars : nil,
-                                chargeStars: nil,
+                                upgradeLunins: self.includeUpgrade ? upgradeLunins : nil,
+                                chargeLunins: nil,
                                 bottomInset: max(0.0, inputBottomInset)
                             ),
                             params: listItemParams
@@ -1496,7 +1496,7 @@ private final class GiftSetupScreenComponent: Component {
             contentHeight += introContentSize.height
             contentHeight += sectionSpacing
             
-            if case let .starGift(starGift, forceUnique) = component.subject, let availability = starGift.availability, availability.resale > 0 {
+            if case let .luninGift(luninGift, forceUnique) = component.subject, let availability = luninGift.availability, availability.resale > 0 {
                 if let forceUnique, !forceUnique {
                 } else {
                     let resaleSectionSize = self.resaleSection.update(
@@ -1533,7 +1533,7 @@ private final class GiftSetupScreenComponent: Component {
                                         let storeController = component.context.sharedContext.makeGiftStoreController(
                                             context: component.context,
                                             peerId: component.peerId,
-                                            gift: starGift
+                                            gift: luninGift
                                         )
                                         controller.push(storeController)
                                     }
@@ -1557,32 +1557,32 @@ private final class GiftSetupScreenComponent: Component {
             
             switch component.subject {
             case let .premium(product):
-                let balance = component.context.starsContext?.currentState?.balance.value ?? 0
-                if let starsPrice = product.starsPrice { //}, balance >= starsPrice {
+                let balance = component.context.luninsContext?.currentState?.balance.value ?? 0
+                if let luninsPrice = product.luninsPrice { //}, balance >= luninsPrice {
                     let balanceString = presentationStringsFormattedNumber(Int32(balance), environment.dateTimeFormat.groupingSeparator)
                     
-                    let starsFooterRawString = environment.strings.Gift_Send_PayWithStars_Info("# \(balanceString)").string
-                    let starsFooterText = NSMutableAttributedString(attributedString: parseMarkdownIntoAttributedString(starsFooterRawString, attributes: footerAttributes))
+                    let luninsFooterRawString = environment.strings.Gift_Send_PayWithLunins_Info("# \(balanceString)").string
+                    let luninsFooterText = NSMutableAttributedString(attributedString: parseMarkdownIntoAttributedString(luninsFooterRawString, attributes: footerAttributes))
                     
                     if self.cachedChevronImage == nil || self.cachedChevronImage?.1 !== environment.theme {
                         self.cachedChevronImage = (generateTintedImage(image: UIImage(bundleImageName: "Item List/InlineTextRightArrow"), color: theme.list.itemAccentColor)!, environment.theme)
                     }
-                    if let range = starsFooterText.string.range(of: "#") {
-                        starsFooterText.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: NSRange(range, in: starsFooterText.string))
+                    if let range = luninsFooterText.string.range(of: "#") {
+                        luninsFooterText.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: NSRange(range, in: luninsFooterText.string))
                     }
-                    if let range = starsFooterText.string.range(of: ">"), let chevronImage = self.cachedChevronImage?.0 {
-                        starsFooterText.addAttribute(.attachment, value: chevronImage, range: NSRange(range, in: starsFooterText.string))
+                    if let range = luninsFooterText.string.range(of: ">"), let chevronImage = self.cachedChevronImage?.0 {
+                        luninsFooterText.addAttribute(.attachment, value: chevronImage, range: NSRange(range, in: luninsFooterText.string))
                     }
                     
-                    let priceString = presentationStringsFormattedNumber(Int32(starsPrice), environment.dateTimeFormat.groupingSeparator)
-                    let starsAttributedText = NSMutableAttributedString(string: environment.strings.Gift_Send_PayWithStars("#\(priceString)").string, font: Font.regular(presentationData.listsFontSize.baseDisplaySize), textColor: theme.list.itemPrimaryTextColor)
-                    let range = (starsAttributedText.string as NSString).range(of: "#")
+                    let priceString = presentationStringsFormattedNumber(Int32(luninsPrice), environment.dateTimeFormat.groupingSeparator)
+                    let luninsAttributedText = NSMutableAttributedString(string: environment.strings.Gift_Send_PayWithLunins("#\(priceString)").string, font: Font.regular(presentationData.listsFontSize.baseDisplaySize), textColor: theme.list.itemPrimaryTextColor)
+                    let range = (luninsAttributedText.string as NSString).range(of: "#")
                     if range.location != NSNotFound {
-                        starsAttributedText.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: range)
-                        starsAttributedText.addAttribute(.baselineOffset, value: 1.0, range: range)
+                        luninsAttributedText.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: range)
+                        luninsAttributedText.addAttribute(.baselineOffset, value: 1.0, range: range)
                     }
                     
-                    let starsSectionSize = self.starsSection.update(
+                    let luninsSectionSize = self.luninsSection.update(
                         transition: transition,
                         component: AnyComponent(ListSectionComponent(
                             theme: theme,
@@ -1593,7 +1593,7 @@ private final class GiftSetupScreenComponent: Component {
                                 animationCache: component.context.animationCache,
                                 animationRenderer: component.context.animationRenderer,
                                 placeholderColor: .clear,
-                                text: .plain(starsFooterText),
+                                text: .plain(luninsFooterText),
                                 maximumNumberOfLines: 0,
                                 highlightColor: theme.list.itemAccentColor.withAlphaComponent(0.1),
                                 highlightInset: UIEdgeInsets(top: 0.0, left: 0.0, bottom: 0.0, right: -8.0),
@@ -1605,15 +1605,15 @@ private final class GiftSetupScreenComponent: Component {
                                     }
                                 },
                                 tapAction: { [weak self] _, _ in
-                                    guard let self, let component = self.component, let controller = self.environment?.controller(), let starsContext = component.context.starsContext else {
+                                    guard let self, let component = self.component, let controller = self.environment?.controller(), let luninsContext = component.context.luninsContext else {
                                         return
                                     }
                                     let _ = (self.optionsPromise.get()
                                     |> filter { $0 != nil }
                                     |> take(1)
                                     |> deliverOnMainQueue).startStandalone(next: { options in
-                                        let purchaseController = component.context.sharedContext.makeStarsPurchaseScreen(context: component.context, starsContext: starsContext, options: options ?? [], purpose: .generic, targetPeerId: nil, customTheme: nil, completion: { stars in
-                                            starsContext.add(balance: StarsAmount(value: stars, nanos: 0))
+                                        let purchaseController = component.context.sharedContext.makeLuninsPurchaseScreen(context: component.context, luninsContext: luninsContext, options: options ?? [], purpose: .generic, targetPeerId: nil, customTheme: nil, completion: { lunins in
+                                            luninsContext.add(balance: LuninsAmount(value: lunins, nanos: 0))
                                         })
                                         controller.push(purchaseController)
                                     })
@@ -1630,15 +1630,15 @@ private final class GiftSetupScreenComponent: Component {
                                                 animationCache: component.context.animationCache,
                                                 animationRenderer: component.context.animationRenderer,
                                                 placeholderColor: theme.list.mediaPlaceholderColor,
-                                                text: .plain(starsAttributedText)
+                                                text: .plain(luninsAttributedText)
                                             )
                                         )),
                                     ], alignment: .left, spacing: 2.0)),
-                                    accessory: .toggle(ListActionItemComponent.Toggle(style: .regular, isOn: self.payWithStars, action: { [weak self] _ in
+                                    accessory: .toggle(ListActionItemComponent.Toggle(style: .regular, isOn: self.payWithLunins, action: { [weak self] _ in
                                         guard let self else {
                                             return
                                         }
-                                        self.payWithStars = !self.payWithStars
+                                        self.payWithLunins = !self.payWithLunins
                                         self.state?.updated(transition: .spring(duration: 0.4))
                                     })),
                                     action: nil
@@ -1648,18 +1648,18 @@ private final class GiftSetupScreenComponent: Component {
                         environment: {},
                         containerSize: CGSize(width: availableSize.width - sideInset * 2.0, height: 10000.0)
                     )
-                    let starsSectionFrame = CGRect(origin: CGPoint(x: sideInset, y: contentHeight), size: starsSectionSize)
-                    if let starsSectionView = self.starsSection.view {
-                        if starsSectionView.superview == nil {
-                            self.scrollContentView.addSubview(starsSectionView)
+                    let luninsSectionFrame = CGRect(origin: CGPoint(x: sideInset, y: contentHeight), size: luninsSectionSize)
+                    if let luninsSectionView = self.luninsSection.view {
+                        if luninsSectionView.superview == nil {
+                            self.scrollContentView.addSubview(luninsSectionView)
                         }
-                        transition.setFrame(view: starsSectionView, frame: starsSectionFrame)
+                        transition.setFrame(view: luninsSectionView, frame: luninsSectionFrame)
                     }
-                    contentHeight += starsSectionSize.height
+                    contentHeight += luninsSectionSize.height
                     contentHeight += sectionSpacing
                 }
-            case let .starGift(gift, forceUnique):
-                if let upgradeStars = gift.upgradeStars, component.peerId != component.context.account.peerId {
+            case let .luninGift(gift, forceUnique):
+                if let upgradeLunins = gift.upgradeLunins, component.peerId != component.context.account.peerId {
                     let upgradeFooterRawString: String
                     if isChannelGift {
                         upgradeFooterRawString = environment.strings.Gift_SendChannel_Upgrade_Info(peerName).string
@@ -1681,10 +1681,10 @@ private final class GiftSetupScreenComponent: Component {
                         upgradeFooterText.addAttribute(.attachment, value: chevronImage, range: NSRange(range, in: upgradeFooterText.string))
                     }
                     
-                    let upgradeAttributedText = NSMutableAttributedString(string: environment.strings.Gift_Send_Upgrade("#\(upgradeStars)").string, font: Font.regular(presentationData.listsFontSize.baseDisplaySize), textColor: theme.list.itemPrimaryTextColor)
+                    let upgradeAttributedText = NSMutableAttributedString(string: environment.strings.Gift_Send_Upgrade("#\(upgradeLunins)").string, font: Font.regular(presentationData.listsFontSize.baseDisplaySize), textColor: theme.list.itemPrimaryTextColor)
                     let range = (upgradeAttributedText.string as NSString).range(of: "#")
                     if range.location != NSNotFound {
-                        upgradeAttributedText.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: range)
+                        upgradeAttributedText.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: range)
                         upgradeAttributedText.addAttribute(.baselineOffset, value: 1.0, range: range)
                     }
                     
@@ -1822,7 +1822,7 @@ private final class GiftSetupScreenComponent: Component {
             }
             contentHeight += sectionSpacing
             
-            if case let .starGift(starGift, _) = component.subject, let availability = starGift.availability {
+            if case let .luninGift(luninGift, _) = component.subject, let availability = luninGift.availability {
                 contentHeight -= 77.0
                 contentHeight += 16.0
                 
@@ -1869,7 +1869,7 @@ private final class GiftSetupScreenComponent: Component {
                 contentHeight += remainingCountSize.height
                 contentHeight += 7.0
                                 
-                if starGift.flags.contains(.isAuction), let giftsPerRound = starGift.auctionGiftsPerRound {
+                if luninGift.flags.contains(.isAuction), let giftsPerRound = luninGift.auctionGiftsPerRound {
                     let parsedString = parseMarkdownIntoAttributedString(environment.strings.Gift_Setup_AuctionInfo(environment.strings.Gift_Setup_AuctionInfo_Gifts(giftsPerRound), environment.strings.Gift_Setup_AuctionInfo_Bidders(giftsPerRound)).string, attributes: footerAttributes)
                     let auctionFooterText = NSMutableAttributedString(attributedString: parsedString)
                     
@@ -1920,30 +1920,30 @@ private final class GiftSetupScreenComponent: Component {
             
             initialContentHeight = contentHeight
             
-            if self.cachedStarImage == nil || self.cachedStarImage?.1 !== environment.theme {
-                self.cachedStarImage = (generateTintedImage(image: UIImage(bundleImageName: "Item List/PremiumIcon"), color: .white)!, environment.theme)
+            if self.cachedLuninImage == nil || self.cachedLuninImage?.1 !== environment.theme {
+                self.cachedLuninImage = (generateTintedImage(image: UIImage(bundleImageName: "Item List/PremiumIcon"), color: .white)!, environment.theme)
             }
             
             var buttonIsEnabled = true
             let buttonString: String
             switch component.subject {
             case let .premium(product):
-                if self.payWithStars, let starsPrice = product.starsPrice {
-                    let amountString = presentationStringsFormattedNumber(Int32(starsPrice), presentationData.dateTimeFormat.groupingSeparator)
+                if self.payWithLunins, let luninsPrice = product.luninsPrice {
+                    let amountString = presentationStringsFormattedNumber(Int32(luninsPrice), presentationData.dateTimeFormat.groupingSeparator)
                     buttonString = "\(environment.strings.Gift_Send_Send)  # \(amountString)"
                 } else {
                     let amountString = product.price
                     buttonString = "\(environment.strings.Gift_Send_Send) \(amountString)"
                 }
-            case let .starGift(starGift, _):
-                var finalPrice: Int64 = starGift.price
-                if self.includeUpgrade, let upgradePrice = starGift.upgradeStars {
+            case let .luninGift(luninGift, _):
+                var finalPrice: Int64 = luninGift.price
+                if self.includeUpgrade, let upgradePrice = luninGift.upgradeLunins {
                     finalPrice += upgradePrice
                 }
                 let amountString = presentationStringsFormattedNumber(Int32(finalPrice), presentationData.dateTimeFormat.groupingSeparator)
                 let buttonTitle = isSelfGift ? environment.strings.Gift_Send_Buy : environment.strings.Gift_Send_Send
                 buttonString = "\(buttonTitle)  # \(amountString)"
-                if let availability = starGift.availability, availability.remains == 0 {
+                if let availability = luninGift.availability, availability.remains == 0 {
                     buttonIsEnabled = false
                 }
             }
@@ -2019,8 +2019,8 @@ private final class GiftSetupScreenComponent: Component {
                 )), at: 0)
             } else {
                 let buttonAttributedString = NSMutableAttributedString(string: buttonString, font: Font.semibold(17.0), textColor: theme.list.itemCheckColors.foregroundColor, paragraphAlignment: .center)
-                if let range = buttonAttributedString.string.range(of: "#"), let starImage = self.cachedStarImage?.0 {
-                    buttonAttributedString.addAttribute(.attachment, value: starImage, range: NSRange(range, in: buttonAttributedString.string))
+                if let range = buttonAttributedString.string.range(of: "#"), let luninImage = self.cachedLuninImage?.0 {
+                    buttonAttributedString.addAttribute(.attachment, value: luninImage, range: NSRange(range, in: buttonAttributedString.string))
                     buttonAttributedString.addAttribute(.foregroundColor, value: theme.list.itemCheckColors.foregroundColor, range: NSRange(range, in: buttonAttributedString.string))
                     buttonAttributedString.addAttribute(.baselineOffset, value: 1.5, range: NSRange(range, in: buttonAttributedString.string))
                     buttonAttributedString.addAttribute(.kern, value: 2.0, range: NSRange(range, in: buttonAttributedString.string))
@@ -2158,7 +2158,7 @@ private final class GiftSetupScreenComponent: Component {
 public class GiftSetupScreen: ViewControllerComponentContainer, GiftSetupScreenProtocol {
     public enum Subject: Equatable {
         case premium(PremiumGiftProduct)
-        case starGift(StarGift.Gift, Bool?)
+        case luninGift(LuninGift.Gift, Bool?)
     }
     
     private let context: AccountContext
@@ -2232,7 +2232,7 @@ public class GiftSetupScreen: ViewControllerComponentContainer, GiftSetupScreenP
 
 public final class PremiumGiftProduct: Equatable {
     public let giftOption: CachedPremiumGiftOption
-    public let starsGiftOption: CachedPremiumGiftOption?
+    public let luninsGiftOption: CachedPremiumGiftOption?
     public let storeProduct: InAppPurchaseManager.Product?
     public let discount: Int?
     
@@ -2248,18 +2248,18 @@ public final class PremiumGiftProduct: Equatable {
         return self.storeProduct?.price ?? formatCurrencyAmount(self.giftOption.amount, currency: self.giftOption.currency)
     }
     
-    public var starsPrice: Int64? {
-        return self.starsGiftOption?.amount
+    public var luninsPrice: Int64? {
+        return self.luninsGiftOption?.amount
     }
     
     public init(
         giftOption: CachedPremiumGiftOption,
-        starsGiftOption: CachedPremiumGiftOption?,
+        luninsGiftOption: CachedPremiumGiftOption?,
         storeProduct: InAppPurchaseManager.Product?,
         discount: Int?
     ) {
         self.giftOption = giftOption
-        self.starsGiftOption = starsGiftOption
+        self.luninsGiftOption = luninsGiftOption
         self.storeProduct = storeProduct
         self.discount = discount
     }
@@ -2268,7 +2268,7 @@ public final class PremiumGiftProduct: Equatable {
         if lhs.giftOption != rhs.giftOption {
             return false
         }
-        if lhs.starsGiftOption != rhs.starsGiftOption {
+        if lhs.luninsGiftOption != rhs.luninsGiftOption {
             return false
         }
         if lhs.storeProduct != rhs.storeProduct {

@@ -167,7 +167,7 @@ private final class BadgeComponent: Component {
             }
             
             if self.component == nil {
-                self.badgeIcon.image = UIImage(bundleImageName: "Premium/SendStarsStarSliderIcon")?.withRenderingMode(.alwaysTemplate)
+                self.badgeIcon.image = UIImage(bundleImageName: "Premium/SendLuninsLuninSliderIcon")?.withRenderingMode(.alwaysTemplate)
             }
              
             let previousComponent = self.component
@@ -571,7 +571,7 @@ private final class PeerComponent: Component {
         private let place = ComponentView<Empty>()
         private let title = ComponentView<Empty>()
         private let amount = ComponentView<Empty>()
-        private let amountStar = UIImageView()
+        private let amountLunin = UIImageView()
         private let separator = SimpleLayer()
         private let button = HighlightTrackingButton()
 
@@ -585,8 +585,8 @@ private final class PeerComponent: Component {
             self.layer.addSublayer(self.separator)
             self.layer.addSublayer(self.selectionLayer)
             
-            self.amountStar.image = UIImage(bundleImageName: "Premium/Stars/StarSmall")
-            self.addSubview(self.amountStar)
+            self.amountLunin.image = UIImage(bundleImageName: "Premium/Lunins/LuninSmall")
+            self.addSubview(self.amountLunin)
             
             self.button.addTarget(self, action: #selector(self.buttonPressed), for: .touchUpInside)
             self.addSubview(self.button)
@@ -707,8 +707,8 @@ private final class PeerComponent: Component {
                 amountView.frame = amountFrame
             }
             
-            if let icon = self.amountStar.image {
-                self.amountStar.frame = CGRect(origin: CGPoint(x: amountFrame.minX - icon.size.width - 2.0, y: floorToScreenPixels((size.height - icon.size.height) / 2.0) - UIScreenPixel), size: icon.size)
+            if let icon = self.amountLunin.image {
+                self.amountLunin.frame = CGRect(origin: CGPoint(x: amountFrame.minX - icon.size.width - 2.0, y: floorToScreenPixels((size.height - icon.size.height) / 2.0) - UIScreenPixel), size: icon.size)
             }
             
             self.separator.backgroundColor = component.theme.list.itemPlainSeparatorColor.cgColor
@@ -811,7 +811,7 @@ private final class SliderBackgroundComponent: Component {
     final class View: UIView {
         private let sliderBackground = UIView()
         private let sliderForeground = UIView()
-        private let sliderStars = SliderStarsView()
+        private let sliderLunins = SliderLuninsView()
         
         private let topForegroundLine = SimpleLayer()
         private let topBackgroundLine = SimpleLayer()
@@ -826,7 +826,7 @@ private final class SliderBackgroundComponent: Component {
             self.sliderBackground.clipsToBounds = true
             
             self.sliderForeground.clipsToBounds = true
-            self.sliderForeground.addSubview(self.sliderStars)
+            self.sliderForeground.addSubview(self.sliderLunins)
             
             self.addSubview(self.sliderBackground)
             self.addSubview(self.sliderForeground)
@@ -855,8 +855,8 @@ private final class SliderBackgroundComponent: Component {
             self.sliderBackground.layer.cornerRadius = availableSize.height * 0.5
             self.sliderForeground.layer.cornerRadius = availableSize.height * 0.5
             
-            self.sliderStars.frame = CGRect(origin: .zero, size: availableSize)
-            self.sliderStars.update(size: availableSize, value: component.value)
+            self.sliderLunins.frame = CGRect(origin: .zero, size: availableSize)
+            self.sliderLunins.update(size: availableSize, value: component.value)
             
             self.sliderForeground.isHidden = sliderForegroundFrame.width <= sliderMinWidth
             
@@ -982,7 +982,7 @@ private final class GiftAuctionBidScreenComponent: Component {
     let text: String?
     let entities: [MessageTextEntity]?
     let hideName: Bool
-    let gift: StarGift
+    let gift: LuninGift
     let auctionContext: GiftAuctionContext
     let acquiredGifts: Signal<[GiftAuctionAcquiredGift], NoError>?
     
@@ -992,7 +992,7 @@ private final class GiftAuctionBidScreenComponent: Component {
         text: String?,
         entities: [MessageTextEntity]?,
         hideName: Bool,
-        gift: StarGift,
+        gift: LuninGift,
         auctionContext: GiftAuctionContext,
         acquiredGifts: Signal<[GiftAuctionAcquiredGift], NoError>?
     ) {
@@ -1162,7 +1162,7 @@ private final class GiftAuctionBidScreenComponent: Component {
         private let title = ComponentView<Empty>()
         private let subtitle = ComponentView<Empty>()
         
-        private let badgeStars = BadgeStarsView()
+        private let badgeLunins = BadgeLuninsView()
         private let sliderBackground = ComponentView<Empty>()
         private let slider = ComponentView<Empty>()
         private let sliderPlus = ComponentView<Empty>()
@@ -1201,12 +1201,12 @@ private final class GiftAuctionBidScreenComponent: Component {
         /// iPhone Duo unfolded portrait: the "..." button's frame clear of the side strip, and how it clears the status island.
         private var moreButtonIslandLayout: (frame: CGRect, inset: CGFloat, islandHeight: CGFloat)?
                 
-        private var balance: StarsAmount?
+        private var balance: LuninsAmount?
         
         private var amount: Amount = Amount(realValue: 1, minRealValue: 1, minAllowedRealValue: 1, maxRealValue: 1000, maxSliderValue: 1000, isLogarithmic: true)
         private var didChangeAmount: Bool = false
         
-        private var cachedStarImage: (UIImage, PresentationTheme)?
+        private var cachedLuninImage: (UIImage, PresentationTheme)?
                 
         private var balanceDisposable: Disposable?
         
@@ -1521,9 +1521,9 @@ private final class GiftAuctionBidScreenComponent: Component {
             if let peerId = self.giftAuctionState?.myState.bidPeerId {
                 myBidPeerId = peerId
             }
-            var requiredStars = value
+            var requiredLunins = value
             if let myBidAmount = self.giftAuctionState?.myState.bidAmount {
-                requiredStars = requiredStars - myBidAmount
+                requiredLunins = requiredLunins - myBidAmount
                 isUpdate = true
                 if value == myBidAmount {
                     controller.dismiss()
@@ -1531,19 +1531,19 @@ private final class GiftAuctionBidScreenComponent: Component {
                 }
             }
             
-            if balance < StarsAmount(value: requiredStars, nanos: 0) {
-                let _ = (component.context.engine.payments.starsTopUpOptions()
+            if balance < LuninsAmount(value: requiredLunins, nanos: 0) {
+                let _ = (component.context.engine.payments.luninsTopUpOptions()
                 |> take(1)
                 |> deliverOnMainQueue).startStandalone(next: { [weak self] options in
                     guard let self, let component = self.component else {
                         return
                     }
-                    guard let starsContext = component.context.starsContext else {
+                    guard let luninsContext = component.context.luninsContext else {
                         return
                     }
                     
-                    let purchasePurpose: StarsPurchasePurpose = .generic
-                    let purchaseScreen = component.context.sharedContext.makeStarsPurchaseScreen(context: component.context, starsContext: starsContext, options: options, purpose: purchasePurpose, targetPeerId: nil, customTheme: environment.theme, completion: { result in
+                    let purchasePurpose: LuninsPurchasePurpose = .generic
+                    let purchaseScreen = component.context.sharedContext.makeLuninsPurchaseScreen(context: component.context, luninsContext: luninsContext, options: options, purpose: purchasePurpose, targetPeerId: nil, customTheme: environment.theme, completion: { result in
                         let _ = result
                         //TODO:release
                     })
@@ -1564,9 +1564,9 @@ private final class GiftAuctionBidScreenComponent: Component {
                         presentationData: presentationData,
                         content: .info(
                             title: nil,
-                            text: presentationData.strings.Gift_AuctionBid_AddMoreStars(presentationData.strings.Gift_AuctionBid_AddMoreStars_Stars(Int32(clamping: myMinBidAmount - myBidAmount))).string,
+                            text: presentationData.strings.Gift_AuctionBid_AddMoreLunins(presentationData.strings.Gift_AuctionBid_AddMoreLunins_Lunins(Int32(clamping: myMinBidAmount - myBidAmount))).string,
                             timeout: nil,
-                            customUndoText: presentationData.strings.Gift_AuctionBid_AddMoreStars_Set
+                            customUndoText: presentationData.strings.Gift_AuctionBid_AddMoreLunins_Set
                         ),
                         position: .bottom,
                         action: { [weak self] action in
@@ -1589,7 +1589,7 @@ private final class GiftAuctionBidScreenComponent: Component {
                 peerId = component.toPeerId
             }
             
-            let source: BotPaymentInvoiceSource = .starGiftAuctionBid(
+            let source: BotPaymentInvoiceSource = .luninGiftAuctionBid(
                update: isUpdate,
                hideName: peerId != nil ? component.hideName : false,
                peerId: peerId,
@@ -1604,7 +1604,7 @@ private final class GiftAuctionBidScreenComponent: Component {
                 return .fail(.generic)
             }
             |> mapToSignal { inputData -> Signal<SendBotPaymentResult, SendBotPaymentFormError> in
-                return component.context.engine.payments.sendStarsPaymentForm(formId: inputData.form.id, source: source)
+                return component.context.engine.payments.sendLuninsPaymentForm(formId: inputData.form.id, source: source)
             }
             |> deliverOnMainQueue
             
@@ -1651,7 +1651,7 @@ private final class GiftAuctionBidScreenComponent: Component {
                 )
                   
                 Queue.mainQueue().after(2.5) {
-                    component.context.starsContext?.load(force: true)
+                    component.context.luninsContext?.load(force: true)
                 }
             }, error: { [weak self] _ in
                 guard let self else {
@@ -1661,7 +1661,7 @@ private final class GiftAuctionBidScreenComponent: Component {
                 HapticFeedback().error()
                 
                 let currentValue = self.amount.realValue
-                self.component?.context.starsContext?.load(force: true)
+                self.component?.context.luninsContext?.load(force: true)
                 self.resetSliderValue(component: self.component, forceMinimum: true)
                 
                 if self.amount.realValue > currentValue {
@@ -1670,7 +1670,7 @@ private final class GiftAuctionBidScreenComponent: Component {
                             presentationData: presentationData,
                             content: .info(
                                 title: nil,
-                                text: presentationData.strings.Gift_AuctionBid_MinimumBidIncreased(presentationData.strings.Gift_AuctionBid_AddMoreStars_Stars(Int32(clamping: self.amount.realValue))).string,
+                                text: presentationData.strings.Gift_AuctionBid_MinimumBidIncreased(presentationData.strings.Gift_AuctionBid_AddMoreLunins_Lunins(Int32(clamping: self.amount.realValue))).string,
                                 timeout: nil,
                                 customUndoText: nil
                             ),
@@ -1949,23 +1949,23 @@ private final class GiftAuctionBidScreenComponent: Component {
             let balanceSize = self.balanceOverlay.update(
                 transition: .immediate,
                 component: AnyComponent(
-                    StarsBalanceOverlayComponent(
+                    LuninsBalanceOverlayComponent(
                         context: component.context,
                         peerId: component.context.account.peerId,
                         theme: environment.theme,
-                        currency: .stars,
+                        currency: .lunins,
                         action: { [weak self] in
-                            guard let self, let starsContext = context.starsContext, let navigationController = self.environment?.controller()?.navigationController as? NavigationController else {
+                            guard let self, let luninsContext = context.luninsContext, let navigationController = self.environment?.controller()?.navigationController as? NavigationController else {
                                 return
                             }
                             self.environment?.controller()?.dismiss()
                             
-                            let _ = (context.engine.payments.starsTopUpOptions()
+                            let _ = (context.engine.payments.luninsTopUpOptions()
                             |> take(1)
                             |> deliverOnMainQueue).startStandalone(next: { options in
-                                let controller = context.sharedContext.makeStarsPurchaseScreen(
+                                let controller = context.sharedContext.makeLuninsPurchaseScreen(
                                     context: context,
-                                    starsContext: starsContext,
+                                    luninsContext: luninsContext,
                                     options: options,
                                     purpose: .generic,
                                     targetPeerId: nil,
@@ -1992,8 +1992,8 @@ private final class GiftAuctionBidScreenComponent: Component {
             }
             
             if self.component == nil {
-                if let starsContext = component.context.starsContext {
-                    self.balanceDisposable = (starsContext.state
+                if let luninsContext = component.context.luninsContext {
+                    self.balanceDisposable = (luninsContext.state
                     |> deliverOnMainQueue).startStrict(next: { [weak self] state in
                         guard let self else {
                             return
@@ -2172,7 +2172,7 @@ private final class GiftAuctionBidScreenComponent: Component {
                                 
                                 if newSpeed < 0.01 && deltaValue < 0.001 {
                                 } else {
-                                    self.badgeStars.update(speed: newSpeed, delta: delta)
+                                    self.badgeLunins.update(speed: newSpeed, delta: delta)
                                 }
                             }
                             
@@ -2198,7 +2198,7 @@ private final class GiftAuctionBidScreenComponent: Component {
                         }
                         if !isTracking {
                             self.previousTimestamp = nil
-                            self.badgeStars.update(speed: 0.0)
+                            self.badgeLunins.update(speed: 0.0)
                         }
                     }
                 )),
@@ -2233,7 +2233,7 @@ private final class GiftAuctionBidScreenComponent: Component {
             var sliderColor: UIColor = UIColor(rgb: 0xFFB10D)
             
             let liveStreamParams = LiveChatMessageParams(appConfig: component.context.currentAppConfiguration.with({ $0 }))
-            let color = GroupCallMessagesContext.getStarAmountParamMapping(params: liveStreamParams, value: Int64(self.amount.realValue / 5)).color ?? GroupCallMessagesContext.Message.Color(rawValue: 0x985FDC)
+            let color = GroupCallMessagesContext.getLuninAmountParamMapping(params: liveStreamParams, value: Int64(self.amount.realValue / 5)).color ?? GroupCallMessagesContext.Message.Color(rawValue: 0x985FDC)
             sliderColor = StoryLiveChatMessageComponent.getMessageColor(color: color)
             
             var giftsPerRound: Int32 = 50
@@ -2376,7 +2376,7 @@ private final class GiftAuctionBidScreenComponent: Component {
             
             if let sliderView = self.slider.view, let sliderBackgroundView = self.sliderBackground.view, let sliderPlusView = self.sliderPlus.view {
                 if sliderView.superview == nil {
-                    self.scrollContentView.addSubview(self.badgeStars)
+                    self.scrollContentView.addSubview(self.badgeLunins)
                     self.scrollContentView.addSubview(sliderBackgroundView)
                     self.scrollContentView.addSubview(sliderView)
                     self.scrollContentView.addSubview(sliderPlusView)
@@ -2423,7 +2423,7 @@ private final class GiftAuctionBidScreenComponent: Component {
                 var badgeFrame = CGRect()
                 if let badgeView = self.badge.view as? BadgeComponent.View {
                     if badgeView.superview == nil {
-                        self.scrollContentView.insertSubview(badgeView, belowSubview: self.badgeStars)
+                        self.scrollContentView.insertSubview(badgeView, belowSubview: self.badgeLunins)
                     }
 
                     let apparentBadgeSize = badgeSize
@@ -2452,9 +2452,9 @@ private final class GiftAuctionBidScreenComponent: Component {
                     badgeView.adjustTail(size: apparentBadgeSize, tailOffset: badgeTailOffset, transition: transition)
                 }
                 
-                let starsRect = CGRect(origin: .zero, size: CGSize(width: availableSize.width, height: sliderForegroundFrame.midY))
-                self.badgeStars.frame = starsRect
-                self.badgeStars.update(size: starsRect.size, color: sliderColor, emitterPosition: CGPoint(x: badgeFrame.midX, y: badgeFrame.maxY - 32.0))
+                let luninsRect = CGRect(origin: .zero, size: CGSize(width: availableSize.width, height: sliderForegroundFrame.midY))
+                self.badgeLunins.frame = luninsRect
+                self.badgeLunins.update(size: luninsRect.size, color: sliderColor, emitterPosition: CGPoint(x: badgeFrame.midX, y: badgeFrame.maxY - 32.0))
             }
                         
             var auctionStats: [([AnimatedTextComponent.Item], String)] = []
@@ -2497,7 +2497,7 @@ private final class GiftAuctionBidScreenComponent: Component {
                     minBidAnimatedItems.append(
                         AnimatedTextComponent.Item(
                             id: AnyHashable(minBidAnimatedItems.count),
-                            content: .icon("Premium/Stars/StarMedium", tint: false, offset: CGPoint(x: 1.0, y: 2.0 - UIScreenPixel))
+                            content: .icon("Premium/Lunins/LuninMedium", tint: false, offset: CGPoint(x: 1.0, y: 2.0 - UIScreenPixel))
                         )
                     )
                     
@@ -2658,7 +2658,7 @@ private final class GiftAuctionBidScreenComponent: Component {
                                         theme: environment.theme,
                                         strings: environment.strings,
                                         peer: nil,
-                                        subject: .starGift(gift: gift, price: ""),
+                                        subject: .luninGift(gift: gift, price: ""),
                                         mode: .buttonIcon
                                     )
                                 )),
@@ -2986,8 +2986,8 @@ private final class GiftAuctionBidScreenComponent: Component {
 
             initialContentHeight = contentHeight
             
-            if self.cachedStarImage == nil || self.cachedStarImage?.1 !== environment.theme {
-                self.cachedStarImage = (generateTintedImage(image: UIImage(bundleImageName: "Item List/PremiumIcon"), color: .white)!, environment.theme)
+            if self.cachedLuninImage == nil || self.cachedLuninImage?.1 !== environment.theme {
+                self.cachedLuninImage = (generateTintedImage(image: UIImage(bundleImageName: "Item List/PremiumIcon"), color: .white)!, environment.theme)
             }
             
             var formattedAmount = presentationStringsFormattedNumber(Int32(clamping: self.amount.realValue), environment.dateTimeFormat.groupingSeparator)
@@ -3007,8 +3007,8 @@ private final class GiftAuctionBidScreenComponent: Component {
                 buttonId = "bid"
             }
             let buttonAttributedString = NSMutableAttributedString(string: buttonString, font: Font.with(size: 17.0, weight: .semibold, traits: .monospacedNumbers), textColor: environment.theme.list.itemCheckColors.foregroundColor, paragraphAlignment: .center)
-            if let range = buttonAttributedString.string.range(of: "#"), let starImage = self.cachedStarImage?.0 {
-                buttonAttributedString.addAttribute(.attachment, value: starImage, range: NSRange(range, in: buttonAttributedString.string))
+            if let range = buttonAttributedString.string.range(of: "#"), let luninImage = self.cachedLuninImage?.0 {
+                buttonAttributedString.addAttribute(.attachment, value: luninImage, range: NSRange(range, in: buttonAttributedString.string))
                 buttonAttributedString.addAttribute(.foregroundColor, value: environment.theme.list.itemCheckColors.foregroundColor, range: NSRange(range, in: buttonAttributedString.string))
                 buttonAttributedString.addAttribute(.baselineOffset, value: 1.5, range: NSRange(range, in: buttonAttributedString.string))
                 buttonAttributedString.addAttribute(.kern, value: 2.0, range: NSRange(range, in: buttonAttributedString.string))
@@ -3225,7 +3225,7 @@ public class GiftAuctionBidScreen: ViewControllerComponentContainer {
     }
 }
 
-private final class BadgeStarsView: UIView {
+private final class BadgeLuninsView: UIView {
     private let staticEmitterLayer = CAEmitterLayer()
     private let dynamicEmitterLayer = CAEmitterLayer()
     private var currentColor: UIColor?
@@ -3260,7 +3260,7 @@ private final class BadgeStarsView: UIView {
         
         let staticEmitter = CAEmitterCell()
         staticEmitter.name = "emitter"
-        staticEmitter.contents = UIImage(bundleImageName: "Premium/Stars/Particle")?.cgImage
+        staticEmitter.contents = UIImage(bundleImageName: "Premium/Lunins/Particle")?.cgImage
         staticEmitter.birthRate = 20.0
         staticEmitter.lifetime = 2.7
         staticEmitter.velocity = 30.0
@@ -3273,7 +3273,7 @@ private final class BadgeStarsView: UIView {
         
         let dynamicEmitter = CAEmitterCell()
         dynamicEmitter.name = "emitter"
-        dynamicEmitter.contents = UIImage(bundleImageName: "Premium/Stars/Particle")?.cgImage
+        dynamicEmitter.contents = UIImage(bundleImageName: "Premium/Lunins/Particle")?.cgImage
         dynamicEmitter.birthRate = 0.0
         dynamicEmitter.lifetime = 2.7
         dynamicEmitter.velocity = 30.0
@@ -3394,7 +3394,7 @@ private final class BadgeStarsView: UIView {
     }
 }
 
-private final class SliderStarsView: UIView {
+private final class SliderLuninsView: UIView {
     private let emitterLayer = CAEmitterLayer()
     
     override init(frame: CGRect) {
@@ -3414,7 +3414,7 @@ private final class SliderStarsView: UIView {
                 
         let emitter = CAEmitterCell()
         emitter.name = "emitter"
-        emitter.contents = UIImage(bundleImageName: "Premium/Stars/Particle")?.cgImage
+        emitter.contents = UIImage(bundleImageName: "Premium/Lunins/Particle")?.cgImage
         emitter.birthRate = 20.0
         emitter.lifetime = 2.0
         emitter.velocity = 15.0
@@ -3456,7 +3456,7 @@ private final class SliderStarsView: UIView {
 
 private final class AuctionStatComponent: Component {
     let context: AccountContext
-    let gift: StarGift?
+    let gift: LuninGift?
     let title: [AnimatedTextComponent.Item]
     let subtitle: String
     let small: Bool
@@ -3464,7 +3464,7 @@ private final class AuctionStatComponent: Component {
     
     init(
         context: AccountContext,
-        gift: StarGift?,
+        gift: LuninGift?,
         title: [AnimatedTextComponent.Item],
         subtitle: String,
         small: Bool,
@@ -3556,7 +3556,7 @@ private final class AuctionStatComponent: Component {
                             theme: presentationData.theme,
                             strings: presentationData.strings,
                             peer: nil,
-                            subject: .starGift(gift: gift, price: ""),
+                            subject: .luninGift(gift: gift, price: ""),
                             mode: .buttonIcon
                         )
                     ),

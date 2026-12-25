@@ -356,7 +356,7 @@ public func parseInternalUrl(sharedContext: SharedAccountContext, context: Accou
                                 } else if queryItem.name == "start" {
                                     var linkRefPrefix = "_tgr_"
                                     if let context {
-                                        if let data = context.currentAppConfiguration.with({ $0 }).data, let value = data["starref_start_param_prefixes"] as? String {
+                                        if let data = context.currentAppConfiguration.with({ $0 }).data, let value = data["luninref_start_param_prefixes"] as? String {
                                             linkRefPrefix = value
                                         }
                                     }
@@ -1425,7 +1425,7 @@ private func resolveInternalUrl(context: AccountContext, url: ParsedInternalUrl)
         case let .premiumGiftCode(slug):
             return .single(.result(.premiumGiftCode(slug: slug)))
         case let .collectible(slug):
-            return .single(.progress) |> then(context.engine.payments.getUniqueStarGift(slug: slug)
+            return .single(.progress) |> then(context.engine.payments.getUniqueLuninGift(slug: slug)
             |> map { gift -> ResolveInternalUrlResult in
                 return .result(.collectible(.gift(gift)))
             })

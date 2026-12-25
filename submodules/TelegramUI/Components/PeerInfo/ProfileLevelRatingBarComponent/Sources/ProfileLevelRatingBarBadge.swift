@@ -18,7 +18,7 @@ final class ProfileLevelRatingBarBadge: Component {
     
     enum Icon {
         case rating
-        case stars
+        case lunins
     }
     
     let theme: PresentationTheme
@@ -158,8 +158,8 @@ final class ProfileLevelRatingBarBadge: Component {
                     } else {
                         self.badgeIcon.image = UIImage(bundleImageName: "Peer Info/ProfileLevelProgressIcon")?.withRenderingMode(.alwaysTemplate)
                     }
-                case .stars:
-                    self.badgeIcon.image = UIImage(bundleImageName: "Premium/SendStarsStarSliderIcon")?.withRenderingMode(.alwaysTemplate)
+                case .lunins:
+                    self.badgeIcon.image = UIImage(bundleImageName: "Premium/SendLuninsLuninSliderIcon")?.withRenderingMode(.alwaysTemplate)
                 }
             }
              

@@ -51,10 +51,10 @@ extension HarnessAccountContext {
     public var inAppPurchaseManager : InAppPurchaseManager? {
         fatalError("harness: AccountContext.inAppPurchaseManager is not provided")
     }
-    public var starsContext : StarsContext? {
-        fatalError("harness: AccountContext.starsContext is not provided")
+    public var luninsContext : LuninsContext? {
+        fatalError("harness: AccountContext.luninsContext is not provided")
     }
-    public var tonContext : StarsContext? {
+    public var tonContext : LuninsContext? {
         fatalError("harness: AccountContext.tonContext is not provided")
     }
     public var walletContext : WalletContext? {

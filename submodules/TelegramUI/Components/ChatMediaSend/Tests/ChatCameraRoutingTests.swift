@@ -63,7 +63,7 @@ final class ChatCameraRoutingTests: XCTestCase {
             (false, false, false, true, false)
         ]
         for row in hasScheduleTable {
-            XCTAssertEqual(chatCameraHasSchedule(isScheduledMessages: row.scheduled, isSecretChat: row.secret, hasPaidMessageStars: row.paid, isEditingMessage: row.editing), row.expected, "\(row)")
+            XCTAssertEqual(chatCameraHasSchedule(isScheduledMessages: row.scheduled, isSecretChat: row.secret, hasPaidMessageLunins: row.paid, isEditingMessage: row.editing), row.expected, "\(row)")
         }
     }
 }

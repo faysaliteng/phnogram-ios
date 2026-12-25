@@ -75,14 +75,14 @@ private func qrStudioParsePath(_ string: String) -> CGPath {
     return path
 }
 
-private enum QrStudioStarGlyph {
-    static let star = qrStudioParsePath("M5.72902 8.83283L3.37965 10.2721C3.13537 10.4217 2.81601 10.345 2.66636 10.1007C2.59327 9.9814 2.57148 9.83762 2.60593 9.70201L2.96961 8.27055C3.10089 7.75382 3.45449 7.32187 3.93512 7.09112L6.49815 5.86056C6.61764 5.80319 6.668 5.65982 6.61063 5.54033C6.56417 5.44356 6.45911 5.38941 6.35334 5.40772L3.50035 5.90164C2.9204 6.00205 2.32567 5.8419 1.87456 5.46386L0.973277 4.70856C0.753702 4.52455 0.724871 4.19737 0.908881 3.9778C0.998378 3.871 1.12707 3.8047 1.26599 3.79383L4.01967 3.57833C4.21421 3.56311 4.38375 3.43999 4.45843 3.25971L5.52076 0.695335C5.6304 0.430662 5.93384 0.304986 6.19851 0.414629C6.3256 0.467277 6.42657 0.568248 6.47922 0.695335L7.54154 3.25971C7.61622 3.43999 7.78576 3.56311 7.9803 3.57833L10.7491 3.79502C11.0347 3.81737 11.2481 4.06702 11.2258 4.35263C11.215 4.49003 11.1501 4.6175 11.0452 4.70691L8.93352 6.50715C8.78486 6.63388 8.72001 6.83338 8.76573 7.02329L9.41492 9.72017C9.48196 9.99869 9.31052 10.2788 9.03199 10.3459C8.89816 10.3781 8.75701 10.3558 8.63962 10.2839L6.27096 8.83283C6.10467 8.73097 5.8953 8.73097 5.72902 8.83283Z")
+private enum QrStudioLuninGlyph {
+    static let lunin = qrStudioParsePath("M5.72902 8.83283L3.37965 10.2721C3.13537 10.4217 2.81601 10.345 2.66636 10.1007C2.59327 9.9814 2.57148 9.83762 2.60593 9.70201L2.96961 8.27055C3.10089 7.75382 3.45449 7.32187 3.93512 7.09112L6.49815 5.86056C6.61764 5.80319 6.668 5.65982 6.61063 5.54033C6.56417 5.44356 6.45911 5.38941 6.35334 5.40772L3.50035 5.90164C2.9204 6.00205 2.32567 5.8419 1.87456 5.46386L0.973277 4.70856C0.753702 4.52455 0.724871 4.19737 0.908881 3.9778C0.998378 3.871 1.12707 3.8047 1.26599 3.79383L4.01967 3.57833C4.21421 3.56311 4.38375 3.43999 4.45843 3.25971L5.52076 0.695335C5.6304 0.430662 5.93384 0.304986 6.19851 0.414629C6.3256 0.467277 6.42657 0.568248 6.47922 0.695335L7.54154 3.25971C7.61622 3.43999 7.78576 3.56311 7.9803 3.57833L10.7491 3.79502C11.0347 3.81737 11.2481 4.06702 11.2258 4.35263C11.215 4.49003 11.1501 4.6175 11.0452 4.70691L8.93352 6.50715C8.78486 6.63388 8.72001 6.83338 8.76573 7.02329L9.41492 9.72017C9.48196 9.99869 9.31052 10.2788 9.03199 10.3459C8.89816 10.3781 8.75701 10.3558 8.63962 10.2839L6.27096 8.83283C6.10467 8.73097 5.8953 8.73097 5.72902 8.83283Z")
     static let slashed = qrStudioParsePath("M5.52052 0.695024C5.63025 0.430602 5.93372 0.305263 6.19826 0.41475C6.32528 0.467369 6.42684 0.568033 6.47951 0.695024L7.54201 3.25948C7.61673 3.43966 7.78601 3.56262 7.98048 3.57784L10.749 3.79463C11.0345 3.81702 11.2477 4.06682 11.2256 4.35225C11.2149 4.48955 11.1497 4.61734 11.0449 4.70674L8.93361 6.50655C8.78502 6.63322 8.72004 6.8333 8.76564 7.02315L8.77638 7.06905L11.3535 9.6462C11.5487 9.84141 11.5486 10.158 11.3535 10.3532C11.1583 10.5485 10.8418 10.5485 10.6465 10.3532L1.6465 1.35323C1.45137 1.15795 1.45128 0.841412 1.6465 0.646195C1.84173 0.451131 2.15831 0.451121 2.35353 0.646195L4.60744 2.9001L5.52052 0.695024ZM9.26955 10.2106C9.20511 10.2734 9.12597 10.3228 9.03224 10.3454C8.89844 10.3776 8.75703 10.3558 8.63966 10.2839L6.2715 8.83272C6.10536 8.73096 5.89571 8.73111 5.72951 8.83272L3.3799 10.2722C3.13562 10.4218 2.81567 10.3446 2.66603 10.1003C2.59316 9.98108 2.57206 9.8373 2.60646 9.70186L2.96974 8.27022C3.10109 7.75364 3.45504 7.32124 3.93556 7.09053L5.43068 6.37178L9.26955 10.2106ZM4.74416 5.68526L3.50002 5.90108C2.92028 6.00133 2.326 5.84141 1.87502 5.46358L0.973648 4.7087C0.754138 4.52467 0.725205 4.1968 0.909195 3.97725C0.998577 3.87085 1.12711 3.80462 1.26564 3.79366L2.73634 3.67745L4.74416 5.68526Z")
 
     static func image(slashed: Bool, color: UIColor) -> UIImage? {
         return generateImage(CGSize(width: 12.0, height: 12.0), rotatedContext: { size, context in
             context.clear(CGRect(origin: CGPoint(), size: size))
-            context.addPath(slashed ? self.slashed : self.star)
+            context.addPath(slashed ? self.slashed : self.lunin)
             context.setFillColor(color.cgColor)
             context.fillPath(using: .evenOdd)
         })
@@ -99,8 +99,8 @@ private final class QrStudioPillLabelView: UIView {
     }
 
     static let padding: CGFloat = 12.0
-    private static let starSide: CGFloat = 12.0
-    private static let starSpacing: CGFloat = 1.0
+    private static let luninSide: CGFloat = 12.0
+    private static let luninSpacing: CGFloat = 1.0
     private static let dotSide: CGFloat = 3.0
     private static let dotSpacing: CGFloat = 5.0
     private static let titleFont = Font.medium(12.0)
@@ -108,7 +108,7 @@ private final class QrStudioPillLabelView: UIView {
     private static let wordSpacing: CGFloat = 4.0
 
     private let prefixLabel = UILabel()
-    private let starView = UIImageView()
+    private let luninView = UIImageView()
     private let titleLabel = UILabel()
     private let dotLayer = SimpleLayer()
     private let detailLabel = UILabel()
@@ -119,7 +119,7 @@ private final class QrStudioPillLabelView: UIView {
         super.init(frame: frame)
         self.isUserInteractionEnabled = false
         self.addSubview(self.prefixLabel)
-        self.addSubview(self.starView)
+        self.addSubview(self.luninView)
         self.addSubview(self.titleLabel)
         self.layer.addSublayer(self.dotLayer)
         self.addSubview(self.detailLabel)
@@ -145,7 +145,7 @@ private final class QrStudioPillLabelView: UIView {
         let bounds = CGSize(width: 1000.0, height: 100.0)
         let title = ceil(self.title(content.title, font: self.titleFont(content), color: .white).boundingRect(with: bounds, options: .usesLineFragmentOrigin, context: nil).width)
         let detail = ceil(self.detail(content.detail, color: .white).boundingRect(with: bounds, options: .usesLineFragmentOrigin, context: nil).width)
-        var width = self.starSide + self.starSpacing + title + detail
+        var width = self.luninSide + self.luninSpacing + title + detail
         if !content.prefix.isEmpty {
             width += ceil(self.detail(content.prefix, color: .white).boundingRect(with: bounds, options: .usesLineFragmentOrigin, context: nil).width) + self.wordSpacing
         }
@@ -159,7 +159,7 @@ private final class QrStudioPillLabelView: UIView {
 
     func update(content: Content, color: UIColor, size: CGSize, transition: ComponentTransition) {
         if self.content?.slashed != content.slashed || self.color != color {
-            self.starView.image = QrStudioStarGlyph.image(slashed: content.slashed, color: color)
+            self.luninView.image = QrStudioLuninGlyph.image(slashed: content.slashed, color: color)
         }
         if self.content?.prefix != content.prefix || self.color != color {
             self.prefixLabel.attributedText = QrStudioPillLabelView.detail(content.prefix, color: color)
@@ -188,9 +188,9 @@ private final class QrStudioPillLabelView: UIView {
             place(self.prefixLabel, font: QrStudioPillLabelView.detailFont)
             x += QrStudioPillLabelView.wordSpacing
         }
-        let starSide = QrStudioPillLabelView.starSide
-        transition.setFrame(view: self.starView, frame: CGRect(x: x, y: midY - starSide * 0.5, width: starSide, height: starSide))
-        x += starSide + QrStudioPillLabelView.starSpacing
+        let luninSide = QrStudioPillLabelView.luninSide
+        transition.setFrame(view: self.luninView, frame: CGRect(x: x, y: midY - luninSide * 0.5, width: luninSide, height: luninSide))
+        x += luninSide + QrStudioPillLabelView.luninSpacing
         place(self.titleLabel, font: QrStudioPillLabelView.titleFont(content))
         self.dotLayer.isHidden = !content.hasSeparator
         if content.hasSeparator {

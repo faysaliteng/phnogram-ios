@@ -239,8 +239,8 @@ public final class MediaPickerPhotoToolbarComponent: Component {
     let qualityHighQuality: Bool
     let qualityPreset: Int
     let timerValue: Int
-    let hasSendStarsButton: Bool
-    let sendPaidMessageStars: Int64
+    let hasSendLuninsButton: Bool
+    let sendPaidMessageLunins: Int64
     let editButtonsHidden: Bool
     let editButtonsEnabled: Bool
     let centerButtonsHidden: Bool
@@ -268,8 +268,8 @@ public final class MediaPickerPhotoToolbarComponent: Component {
         qualityHighQuality: Bool,
         qualityPreset: Int,
         timerValue: Int,
-        hasSendStarsButton: Bool,
-        sendPaidMessageStars: Int64,
+        hasSendLuninsButton: Bool,
+        sendPaidMessageLunins: Int64,
         editButtonsHidden: Bool,
         editButtonsEnabled: Bool,
         centerButtonsHidden: Bool,
@@ -296,8 +296,8 @@ public final class MediaPickerPhotoToolbarComponent: Component {
         self.qualityHighQuality = qualityHighQuality
         self.qualityPreset = qualityPreset
         self.timerValue = timerValue
-        self.hasSendStarsButton = hasSendStarsButton
-        self.sendPaidMessageStars = sendPaidMessageStars
+        self.hasSendLuninsButton = hasSendLuninsButton
+        self.sendPaidMessageLunins = sendPaidMessageLunins
         self.editButtonsHidden = editButtonsHidden
         self.editButtonsEnabled = editButtonsEnabled
         self.centerButtonsHidden = centerButtonsHidden
@@ -350,10 +350,10 @@ public final class MediaPickerPhotoToolbarComponent: Component {
         if lhs.timerValue != rhs.timerValue {
             return false
         }
-        if lhs.hasSendStarsButton != rhs.hasSendStarsButton {
+        if lhs.hasSendLuninsButton != rhs.hasSendLuninsButton {
             return false
         }
-        if lhs.sendPaidMessageStars != rhs.sendPaidMessageStars {
+        if lhs.sendPaidMessageLunins != rhs.sendPaidMessageLunins {
             return false
         }
         if lhs.editButtonsHidden != rhs.editButtonsHidden {
@@ -558,10 +558,10 @@ public final class MediaPickerPhotoToolbarComponent: Component {
 //            let doneContent: AnyComponentWithIdentity<Empty>
 //            let doneFixedSize: CGSize?
 //            let doneAvailableSize: CGSize
-//            if component.hasSendStarsButton {
-//                let text = "\u{2b50}\u{fe0f} \(component.sendPaidMessageStars)"
+//            if component.hasSendLuninsButton {
+//                let text = "🌙 \(component.sendPaidMessageLunins)"
 //                doneContent = AnyComponentWithIdentity(
-//                    id: "stars-\(component.sendPaidMessageStars)",
+//                    id: "lunins-\(component.sendPaidMessageLunins)",
 //                    component: AnyComponent(Text(text: text, font: Font.with(size: 17.0, design: .round, weight: .semibold, traits: .monospacedNumbers), color: .white))
 //                )
 //                doneFixedSize = nil
@@ -634,7 +634,7 @@ public final class MediaPickerPhotoToolbarComponent: Component {
             if availableSize.width > availableSize.height {
                 let cancelFrame = CGRect(origin: CGPoint(x: sideInset, y: 0.0), size: cancelSize)
                 let doneFrame: CGRect
-                if component.hasSendStarsButton {
+                if component.hasSendLuninsButton {
                     doneFrame = CGRect(x: availableSize.width - doneSize.width - 2.0, y: 0.0, width: doneSize.width, height: doneSize.height)
                 } else {
                     doneFrame = CGRect(x: availableSize.width - doneSize.width - sideInset, y: 0.0, width: doneSize.width, height: doneSize.height)
@@ -833,7 +833,7 @@ public final class MediaPickerPhotoToolbarComponent: Component {
 
             if availableSize.width > availableSize.height {
                 let leftEdge = toolbarSideButtonSide
-                let rightEdge: CGFloat = component.hasSendStarsButton ? doneSize.width + 2.0 : toolbarSideButtonSide
+                let rightEdge: CGFloat = component.hasSendLuninsButton ? doneSize.width + 2.0 : toolbarSideButtonSide
                 let availableWidth = availableSize.width - leftEdge - rightEdge
                 let startX = floorToScreenPixels(leftEdge + (availableWidth - totalLength) / 2.0)
 
@@ -905,14 +905,14 @@ public final class MediaPickerPhotoToolbarComponent: Component {
     }
 }
 
-public func makeMediaPickerPhotoToolbarView(context: AccountContext, backButton: TGPhotoEditorBackButton, doneButton: TGPhotoEditorDoneButton, solidBackground: Bool, hasSendStarsButton: Bool) -> (UIView & TGPhotoToolbarViewProtocol)? {
-    return MediaPickerPhotoToolbarView(context: context, backButton: backButton, doneButton: doneButton, solidBackground: solidBackground, hasSendStarsButton: hasSendStarsButton)
+public func makeMediaPickerPhotoToolbarView(context: AccountContext, backButton: TGPhotoEditorBackButton, doneButton: TGPhotoEditorDoneButton, solidBackground: Bool, hasSendLuninsButton: Bool) -> (UIView & TGPhotoToolbarViewProtocol)? {
+    return MediaPickerPhotoToolbarView(context: context, backButton: backButton, doneButton: doneButton, solidBackground: solidBackground, hasSendLuninsButton: hasSendLuninsButton)
 }
 
 final class MediaPickerPhotoToolbarView: UIView, TGPhotoToolbarViewProtocol {
     private let context: AccountContext
     private let solidBackground: Bool
-    private let hasSendStarsButton: Bool
+    private let hasSendLuninsButton: Bool
     private let rootView = ComponentView<Empty>()
 
     private var transitionedOut = false
@@ -958,7 +958,7 @@ final class MediaPickerPhotoToolbarView: UIView, TGPhotoToolbarViewProtocol {
         }
     }
 
-    var sendPaidMessageStars: Int64 = 0 {
+    var sendPaidMessageLunins: Int64 = 0 {
         didSet {
             self.update(transition: ComponentTransition(animation: .curve(duration: 0.2, curve: .easeInOut)))
         }
@@ -992,12 +992,12 @@ final class MediaPickerPhotoToolbarView: UIView, TGPhotoToolbarViewProtocol {
         return (self.rootView.view as? MediaPickerPhotoToolbarComponent.View)?.doneButtonFrame ?? .zero
     }
 
-    init(context: AccountContext, backButton: TGPhotoEditorBackButton, doneButton: TGPhotoEditorDoneButton, solidBackground: Bool, hasSendStarsButton: Bool) {
+    init(context: AccountContext, backButton: TGPhotoEditorBackButton, doneButton: TGPhotoEditorDoneButton, solidBackground: Bool, hasSendLuninsButton: Bool) {
         self.context = context
         self.backButtonType = backButton
         self.doneButtonType = doneButton
         self.solidBackground = solidBackground
-        self.hasSendStarsButton = hasSendStarsButton
+        self.hasSendLuninsButton = hasSendLuninsButton
 
         super.init(frame: .zero)
 
@@ -1155,8 +1155,8 @@ final class MediaPickerPhotoToolbarView: UIView, TGPhotoToolbarViewProtocol {
                     qualityHighQuality: self.qualityHighQuality,
                     qualityPreset: self.qualityPreset,
                     timerValue: self.timerValue,
-                    hasSendStarsButton: self.hasSendStarsButton,
-                    sendPaidMessageStars: self.sendPaidMessageStars,
+                    hasSendLuninsButton: self.hasSendLuninsButton,
+                    sendPaidMessageLunins: self.sendPaidMessageLunins,
                     editButtonsHidden: self.editButtonsHidden,
                     editButtonsEnabled: self.editButtonsEnabled,
                     centerButtonsHidden: self.centerButtonsHidden,

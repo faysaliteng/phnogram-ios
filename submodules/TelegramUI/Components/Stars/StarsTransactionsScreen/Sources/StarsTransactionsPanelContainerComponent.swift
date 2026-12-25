@@ -8,7 +8,7 @@ import HorizontalTabsComponent
 import GlassBackgroundComponent
 import EdgeEffect
 
-final class StarsTransactionsPanelContainerEnvironment: Equatable {
+final class LuninsTransactionsPanelContainerEnvironment: Equatable {
     let isScrollable: Bool
     
     init(
@@ -17,7 +17,7 @@ final class StarsTransactionsPanelContainerEnvironment: Equatable {
         self.isScrollable = isScrollable
     }
 
-    static func ==(lhs: StarsTransactionsPanelContainerEnvironment, rhs: StarsTransactionsPanelContainerEnvironment) -> Bool {
+    static func ==(lhs: LuninsTransactionsPanelContainerEnvironment, rhs: LuninsTransactionsPanelContainerEnvironment) -> Bool {
         if lhs.isScrollable != rhs.isScrollable {
             return false
         }
@@ -25,7 +25,7 @@ final class StarsTransactionsPanelContainerEnvironment: Equatable {
     }
 }
 
-final class StarsTransactionsPanelEnvironment: Equatable {
+final class LuninsTransactionsPanelEnvironment: Equatable {
     let theme: PresentationTheme
     let strings: PresentationStrings
     let dateTimeFormat: PresentationDateTimeFormat
@@ -55,7 +55,7 @@ final class StarsTransactionsPanelEnvironment: Equatable {
         self.externalBottomOffset = externalBottomOffset
     }
 
-    static func ==(lhs: StarsTransactionsPanelEnvironment, rhs: StarsTransactionsPanelEnvironment) -> Bool {
+    static func ==(lhs: LuninsTransactionsPanelEnvironment, rhs: LuninsTransactionsPanelEnvironment) -> Bool {
         if lhs.theme !== rhs.theme {
             return false
         }
@@ -84,18 +84,18 @@ final class StarsTransactionsPanelEnvironment: Equatable {
     }
 }
 
-final class StarsTransactionsPanelContainerComponent: Component {
-    typealias EnvironmentType = StarsTransactionsPanelContainerEnvironment
+final class LuninsTransactionsPanelContainerComponent: Component {
+    typealias EnvironmentType = LuninsTransactionsPanelContainerEnvironment
     
     struct Item: Equatable {
         let id: AnyHashable
         let title: String
-        let panel: AnyComponent<StarsTransactionsPanelEnvironment>
+        let panel: AnyComponent<LuninsTransactionsPanelEnvironment>
 
         init(
             id: AnyHashable,
             title: String,
-            panel: AnyComponent<StarsTransactionsPanelEnvironment>
+            panel: AnyComponent<LuninsTransactionsPanelEnvironment>
         ) {
             self.id = id
             self.title = title
@@ -126,7 +126,7 @@ final class StarsTransactionsPanelContainerComponent: Component {
         self.currentPanelUpdated = currentPanelUpdated
     }
     
-    static func ==(lhs: StarsTransactionsPanelContainerComponent, rhs: StarsTransactionsPanelContainerComponent) -> Bool {
+    static func ==(lhs: LuninsTransactionsPanelContainerComponent, rhs: LuninsTransactionsPanelContainerComponent) -> Bool {
         if lhs.theme !== rhs.theme {
             return false
         }
@@ -151,11 +151,11 @@ final class StarsTransactionsPanelContainerComponent: Component {
         private let tabsBackgroundView: GlassBackgroundView
         private let tabsContainer = ComponentView<Empty>()
         
-        private var component: StarsTransactionsPanelContainerComponent?
+        private var component: LuninsTransactionsPanelContainerComponent?
         private weak var state: EmptyComponentState?
         
         private let clippingView: UIView
-        private var visiblePanels: [AnyHashable: ComponentView<StarsTransactionsPanelEnvironment>] = [:]
+        private var visiblePanels: [AnyHashable: ComponentView<LuninsTransactionsPanelEnvironment>] = [:]
         private var actualVisibleIds = Set<AnyHashable>()
         private var currentId: AnyHashable?
         private var transitionFraction: CGFloat = 0.0
@@ -318,20 +318,20 @@ final class StarsTransactionsPanelContainerComponent: Component {
         }
         
         func transferVelocity(_ velocity: CGFloat) {
-            if let currentPanelView = self.currentPanelView as? StarsTransactionsListPanelComponent.View {
+            if let currentPanelView = self.currentPanelView as? LuninsTransactionsListPanelComponent.View {
                 currentPanelView.transferVelocity(velocity)
             }
         }
         
         func scrollToTop() -> Bool {
-            if let currentPanelView = self.currentPanelView as? StarsTransactionsListPanelComponent.View {
+            if let currentPanelView = self.currentPanelView as? LuninsTransactionsListPanelComponent.View {
                 return currentPanelView.scrollToTop()
             }
             return false
         }
         
-        func update(component: StarsTransactionsPanelContainerComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<StarsTransactionsPanelContainerEnvironment>, transition: ComponentTransition) -> CGSize {
-            let environment = environment[StarsTransactionsPanelContainerEnvironment.self].value
+        func update(component: LuninsTransactionsPanelContainerComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<LuninsTransactionsPanelContainerEnvironment>, transition: ComponentTransition) -> CGSize {
+            let environment = environment[LuninsTransactionsPanelContainerEnvironment.self].value
             
             self.component = component
             self.state = state
@@ -474,7 +474,7 @@ final class StarsTransactionsPanelContainerComponent: Component {
                         
                     validIds.insert(panelItem.id)
                     
-                    let panel: ComponentView<StarsTransactionsPanelEnvironment>
+                    let panel: ComponentView<LuninsTransactionsPanelEnvironment>
                     var panelTransition = transition
                     var animateInIfNeeded = false
                     if let current = self.visiblePanels[panelItem.id] {
@@ -501,7 +501,7 @@ final class StarsTransactionsPanelContainerComponent: Component {
                         self.visiblePanels[panelItem.id] = panel
                     }
                     
-                    let childEnvironment = StarsTransactionsPanelEnvironment(
+                    let childEnvironment = LuninsTransactionsPanelEnvironment(
                         theme: component.theme,
                         strings: component.strings,
                         dateTimeFormat: component.dateTimeFormat,
@@ -570,7 +570,7 @@ final class StarsTransactionsPanelContainerComponent: Component {
         return View(frame: CGRect())
     }
     
-    func update(view: View, availableSize: CGSize, state: EmptyComponentState, environment: Environment<StarsTransactionsPanelContainerEnvironment>, transition: ComponentTransition) -> CGSize {
+    func update(view: View, availableSize: CGSize, state: EmptyComponentState, environment: Environment<LuninsTransactionsPanelContainerEnvironment>, transition: ComponentTransition) -> CGSize {
         return view.update(component: self, availableSize: availableSize, state: state, environment: environment, transition: transition)
     }
 }

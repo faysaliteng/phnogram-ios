@@ -25,10 +25,10 @@ final class GiftListItemComponent: Component {
     let theme: PresentationTheme
     let strings: PresentationStrings
     let subject: Subject
-    let gifts: [StarGift.UniqueGift]
-    let starGifts: [StarGift]
+    let gifts: [LuninGift.UniqueGift]
+    let luninGifts: [LuninGift]
     let selectedId: Int64?
-    let selectionUpdated: (StarGift.UniqueGift) -> Void
+    let selectionUpdated: (LuninGift.UniqueGift) -> Void
     let onTabChange: () -> Void
     let tag: AnyObject?
     let updated: (ComponentTransition) -> Void
@@ -38,10 +38,10 @@ final class GiftListItemComponent: Component {
         theme: PresentationTheme,
         strings: PresentationStrings,
         subject: Subject,
-        gifts: [StarGift.UniqueGift],
-        starGifts: [StarGift],
+        gifts: [LuninGift.UniqueGift],
+        luninGifts: [LuninGift],
         selectedId: Int64?,
-        selectionUpdated: @escaping (StarGift.UniqueGift) -> Void,
+        selectionUpdated: @escaping (LuninGift.UniqueGift) -> Void,
         onTabChange: @escaping () -> Void,
         tag: AnyObject?,
         updated: @escaping (ComponentTransition) -> Void
@@ -51,7 +51,7 @@ final class GiftListItemComponent: Component {
         self.strings = strings
         self.subject = subject
         self.gifts = gifts
-        self.starGifts = starGifts
+        self.luninGifts = luninGifts
         self.selectedId = selectedId
         self.selectionUpdated = selectionUpdated
         self.onTabChange = onTabChange
@@ -72,7 +72,7 @@ final class GiftListItemComponent: Component {
         if lhs.gifts != rhs.gifts {
             return false
         }
-        if lhs.starGifts != rhs.starGifts {
+        if lhs.luninGifts != rhs.luninGifts {
             return false
         }
         if lhs.selectedId != rhs.selectedId {
@@ -217,7 +217,7 @@ final class GiftListItemComponent: Component {
                 title: component.strings.ProfileColorSetup_MyGifts
             ))
             
-            for gift in component.starGifts {
+            for gift in component.luninGifts {
                 guard case let .generic(gift) = gift, let title = gift.title, let resale = gift.availability?.resale, resale > 0 else {
                     continue
                 }
@@ -273,12 +273,12 @@ final class GiftListItemComponent: Component {
                 topInset += tabSelectorSize.height + 16.0
             }
             
-            var effectiveGifts: [StarGift.UniqueGift] = []
+            var effectiveGifts: [LuninGift.UniqueGift] = []
             var isLoading = false
             if self.selectedGiftId == 0 {
                 effectiveGifts = component.gifts
             } else if let resaleGiftsState = self.resaleGiftsState {
-                var uniqueGifts: [StarGift.UniqueGift] = []
+                var uniqueGifts: [LuninGift.UniqueGift] = []
                 for gift in resaleGiftsState.gifts {
                     if case let .unique(uniqueGift) = gift {
                         if case let .peerId(peerId) = uniqueGift.owner, component.context.account.peerId == peerId {
@@ -360,7 +360,7 @@ final class GiftListItemComponent: Component {
                                 guard let self else {
                                     return
                                 }
-                                if case let .generic(gift) = component.starGifts.first {
+                                if case let .generic(gift) = component.luninGifts.first {
                                     self.setSelectedGift(id: gift.id)
                                 }
                             },
@@ -447,7 +447,7 @@ final class GiftListItemComponent: Component {
                                         
                     let subject: GiftItemComponent.Subject = .uniqueGift(
                         gift: gift,
-                        price: self.selectedGiftId != 0 ? "# \(presentationStringsFormattedNumber(Int32(gift.resellAmounts?.first(where: { $0.currency == .stars })?.amount.value ?? 0), presentationData.dateTimeFormat.groupingSeparator))" : nil
+                        price: self.selectedGiftId != 0 ? "# \(presentationStringsFormattedNumber(Int32(gift.resellAmounts?.first(where: { $0.currency == .lunins })?.amount.value ?? 0), presentationData.dateTimeFormat.groupingSeparator))" : nil
                     )
                     
                     var ribbon: GiftItemComponent.Ribbon?

@@ -228,7 +228,7 @@ public final class AddGiftsScreen: ViewControllerComponentContainer {
     private let context: AccountContext
     private let peerId: EnginePeer.Id
     private let collectionId: Int32
-    fileprivate let completion: ([ProfileGiftsContext.State.StarGift]) -> Void
+    fileprivate let completion: ([ProfileGiftsContext.State.LuninGift]) -> Void
     
     private let profileGifts: ProfileGiftsContext
     
@@ -239,7 +239,7 @@ public final class AddGiftsScreen: ViewControllerComponentContainer {
         peerId: EnginePeer.Id,
         collectionId: Int32,
         remainingCount: Int32,
-        completion: @escaping ([ProfileGiftsContext.State.StarGift]) -> Void
+        completion: @escaping ([ProfileGiftsContext.State.LuninGift]) -> Void
     ) {
         self.context = context
         self.peerId = peerId

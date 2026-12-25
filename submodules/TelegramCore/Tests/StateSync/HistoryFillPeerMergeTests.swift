@@ -15,14 +15,14 @@ private enum PeerMergeApi {
     /// for it.
     static func minUser(id: Int64, accessHash: Int64, firstName: String) -> Api.User {
         let flags: Int32 = (1 << 0) | (1 << 1) | (1 << 20)
-        return .user(.init(flags: flags, flags2: 0, id: id, accessHash: accessHash, firstName: firstName, lastName: nil, username: nil, phone: nil, photo: nil, status: nil, botInfoVersion: nil, restrictionReason: nil, botInlinePlaceholder: nil, langCode: nil, emojiStatus: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, botActiveUsers: nil, botVerificationIcon: nil, sendPaidMessagesStars: nil, linkedCommunityId: nil))
+        return .user(.init(flags: flags, flags2: 0, id: id, accessHash: accessHash, firstName: firstName, lastName: nil, username: nil, phone: nil, photo: nil, status: nil, botInfoVersion: nil, restrictionReason: nil, botInlinePlaceholder: nil, langCode: nil, emojiStatus: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, botActiveUsers: nil, botVerificationIcon: nil, sendPaidMessagesLunins: nil, linkedCommunityId: nil))
     }
 
     /// `channel#d49f34c6` as `StateSyncApi.broadcastChannel`, with `min` (flags.12). Parsed on its own
     /// (`parsePhnogramGroupOrChannel`), its access hash is `.genericPublic`.
     static func minBroadcastChannel(id: Int64, accessHash: Int64, title: String) -> Api.Chat {
         let flags: Int32 = (1 << 5) | (1 << 12) | (1 << 13)
-        return .channel(.init(flags: flags, flags2: 0, id: id, accessHash: accessHash, title: title, username: nil, photo: .chatPhotoEmpty, date: 1, restrictionReason: nil, adminRights: nil, bannedRights: nil, defaultBannedRights: nil, participantsCount: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, emojiStatus: nil, level: nil, subscriptionUntilDate: nil, botVerificationIcon: nil, sendPaidMessagesStars: nil, linkedMonoforumId: nil, linkedCommunityId: nil, pinnedMsgId: nil))
+        return .channel(.init(flags: flags, flags2: 0, id: id, accessHash: accessHash, title: title, username: nil, photo: .chatPhotoEmpty, date: 1, restrictionReason: nil, adminRights: nil, bannedRights: nil, defaultBannedRights: nil, participantsCount: nil, usernames: nil, storiesMaxId: nil, color: nil, profileColor: nil, emojiStatus: nil, level: nil, subscriptionUntilDate: nil, botVerificationIcon: nil, sendPaidMessagesLunins: nil, linkedMonoforumId: nil, linkedCommunityId: nil, pinnedMsgId: nil))
     }
 }
 

@@ -171,10 +171,10 @@ public final class PrincipalThemeEssentialGraphics {
     public let mediaRepliesIcon: UIImage
     public let freeRepliesIcon: UIImage
     
-    public let incomingDateAndStatusStarsIcon: UIImage
-    public let outgoingDateAndStatusStarsIcon: UIImage
-    public let mediaStarsIcon: UIImage
-    public let freeStarsIcon: UIImage
+    public let incomingDateAndStatusLuninsIcon: UIImage
+    public let outgoingDateAndStatusLuninsIcon: UIImage
+    public let mediaLuninsIcon: UIImage
+    public let freeLuninsIcon: UIImage
     
     public let incomingDateAndStatusTonIcon: UIImage
     public let outgoingDateAndStatusTonIcon: UIImage
@@ -371,11 +371,11 @@ public final class PrincipalThemeEssentialGraphics {
             self.mediaRepliesIcon = generateTintedImage(image: repliesImage, color: .white)!
             self.freeRepliesIcon = generateTintedImage(image: repliesImage, color: serviceColor.primaryText)!
             
-            let starsImage = UIImage(bundleImageName: "Chat/Message/StarsCount")!
-            self.incomingDateAndStatusStarsIcon = generateTintedImage(image: starsImage, color: theme.message.incoming.secondaryTextColor)!
-            self.outgoingDateAndStatusStarsIcon = generateTintedImage(image: starsImage, color: theme.message.outgoing.secondaryTextColor)!
-            self.mediaStarsIcon = generateTintedImage(image: starsImage, color: .white)!
-            self.freeStarsIcon = generateTintedImage(image: starsImage, color: serviceColor.primaryText)!
+            let luninsImage = UIImage(bundleImageName: "Chat/Message/LuninsCount")!
+            self.incomingDateAndStatusLuninsIcon = generateTintedImage(image: luninsImage, color: theme.message.incoming.secondaryTextColor)!
+            self.outgoingDateAndStatusLuninsIcon = generateTintedImage(image: luninsImage, color: theme.message.outgoing.secondaryTextColor)!
+            self.mediaLuninsIcon = generateTintedImage(image: luninsImage, color: .white)!
+            self.freeLuninsIcon = generateTintedImage(image: luninsImage, color: serviceColor.primaryText)!
             
             let tonImage = generateScaledImage(image: UIImage(bundleImageName: "Ads/TonMedium"), size: CGSize(width: 12.0, height: 12.0), opaque: false)!
             self.incomingDateAndStatusTonIcon = generateTintedImage(image: tonImage, color: theme.message.incoming.secondaryTextColor)!
@@ -504,11 +504,11 @@ public final class PrincipalThemeEssentialGraphics {
             self.mediaRepliesIcon = generateTintedImage(image: repliesImage, color: .white)!
             self.freeRepliesIcon = generateTintedImage(image: repliesImage, color: serviceColor.primaryText)!
             
-            let starsImage = UIImage(bundleImageName: "Chat/Message/StarsCount")!
-            self.incomingDateAndStatusStarsIcon = generateTintedImage(image: starsImage, color: theme.message.incoming.secondaryTextColor)!
-            self.outgoingDateAndStatusStarsIcon = generateTintedImage(image: starsImage, color: theme.message.outgoing.secondaryTextColor)!
-            self.mediaStarsIcon = generateTintedImage(image: starsImage, color: .white)!
-            self.freeStarsIcon = generateTintedImage(image: starsImage, color: serviceColor.primaryText)!
+            let luninsImage = UIImage(bundleImageName: "Chat/Message/LuninsCount")!
+            self.incomingDateAndStatusLuninsIcon = generateTintedImage(image: luninsImage, color: theme.message.incoming.secondaryTextColor)!
+            self.outgoingDateAndStatusLuninsIcon = generateTintedImage(image: luninsImage, color: theme.message.outgoing.secondaryTextColor)!
+            self.mediaLuninsIcon = generateTintedImage(image: luninsImage, color: .white)!
+            self.freeLuninsIcon = generateTintedImage(image: luninsImage, color: serviceColor.primaryText)!
 
             let tonImage = generateScaledImage(image: UIImage(bundleImageName: "Ads/TonMedium"), size: CGSize(width: 12.0, height: 12.0), opaque: false)!
             self.incomingDateAndStatusTonIcon = generateTintedImage(image: tonImage, color: theme.message.incoming.secondaryTextColor)!

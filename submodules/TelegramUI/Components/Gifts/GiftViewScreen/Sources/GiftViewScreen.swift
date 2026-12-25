@@ -408,7 +408,7 @@ private final class GiftViewSheetContent: CombinedComponent {
         private let context: AccountContext
         private(set) var subject: GiftViewScreen.Subject
         var justUpgraded = false
-        var revealedAttributes = Set<StarGift.UniqueGift.Attribute.AttributeType>()
+        var revealedAttributes = Set<LuninGift.UniqueGift.Attribute.AttributeType>()
         var revealedNumberDigits: Int = 0
         
         private let getController: () -> ViewController?
@@ -424,11 +424,11 @@ private final class GiftViewSheetContent: CombinedComponent {
         }
         
         var peerMap: [EnginePeer.Id: EnginePeer] = [:]
-        var starGiftsMap: [Int64: StarGift.Gift] = [:]
+        var luninGiftsMap: [Int64: LuninGift.Gift] = [:]
         
-        var cachedStarImage: (UIImage, PresentationTheme)?
-        var cachedSmallStarImage: (UIImage, PresentationTheme)?
-        var cachedSubtitleStarImage: (UIImage, PresentationTheme)?
+        var cachedLuninImage: (UIImage, PresentationTheme)?
+        var cachedSmallLuninImage: (UIImage, PresentationTheme)?
+        var cachedSubtitleLuninImage: (UIImage, PresentationTheme)?
         var cachedTonImage: (UIImage, PresentationTheme)?
         var cachedGiftMessageBackgroundImage: (UIColor, CGSize, UIImage)?
         var currentSpeechHolder: SpeechSynthesizerHolder?
@@ -448,7 +448,7 @@ private final class GiftViewSheetContent: CombinedComponent {
         var scheduledUpgradeCommit = false
         
         let levelsDisposable = MetaDisposable()
-        var nextGiftToUpgrade: ProfileGiftsContext.State.StarGift?
+        var nextGiftToUpgrade: ProfileGiftsContext.State.LuninGift?
         
         var giftVariantsDisposable = MetaDisposable()
         
@@ -463,19 +463,19 @@ private final class GiftViewSheetContent: CombinedComponent {
         
         var inUpgradePreview = false
         var scheduledUpgradePreview = false
-        var upgradePreview: StarGiftUpgradePreview?
+        var upgradePreview: LuninGiftUpgradePreview?
         let upgradePreviewDisposable = DisposableSet()
         var upgradePreviewTimer: SwiftSignalKit.Timer?
         
         var keepOriginalInfo = false
                 
-        private var starsTopUpOptionsDisposable: Disposable?
-        private(set) var starsTopUpOptions: [StarsTopUpOption] = [] {
+        private var luninsTopUpOptionsDisposable: Disposable?
+        private(set) var luninsTopUpOptions: [LuninsTopUpOption] = [] {
             didSet {
-                self.starsTopUpOptionsPromise.set(self.starsTopUpOptions)
+                self.luninsTopUpOptionsPromise.set(self.luninsTopUpOptions)
             }
         }
-        private let starsTopUpOptionsPromise = ValuePromise<[StarsTopUpOption]?>(nil)
+        private let luninsTopUpOptionsPromise = ValuePromise<[LuninsTopUpOption]?>(nil)
         
         private let animateOut: ActionSlot<Action<()>>
         
@@ -493,7 +493,7 @@ private final class GiftViewSheetContent: CombinedComponent {
             super.init()
             
             if let arguments = subject.arguments {
-                if let upgradeStars = arguments.upgradeStars, upgradeStars > 0, !arguments.nameHidden && !arguments.upgradeSeparate {
+                if let upgradeLunins = arguments.upgradeLunins, upgradeLunins > 0, !arguments.nameHidden && !arguments.upgradeSeparate {
                     self.keepOriginalInfo = true
                 }
                 
@@ -546,7 +546,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                     }
                     
                     if let _ = arguments.resellAmounts, !isOwn {
-                        self.buyFormDisposable = (context.engine.payments.fetchBotPaymentForm(source: .starGiftResale(slug: gift.slug, toPeerId: context.account.peerId, ton: gift.resellForTonOnly, hideName: true, text: nil, entities: nil), themeParams: nil)
+                        self.buyFormDisposable = (context.engine.payments.fetchBotPaymentForm(source: .luninGiftResale(slug: gift.slug, toPeerId: context.account.peerId, ton: gift.resellForTonOnly, hideName: true, text: nil, entities: nil), themeParams: nil)
                         |> deliverOnMainQueue).start(next: { [weak self] paymentForm in
                             guard let self else {
                                 return
@@ -557,7 +557,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                             guard let self else {
                                 return
                             }
-                            if case let .starGiftResellTooEarly(remaining) = error {
+                            if case let .luninGiftResellTooEarly(remaining) = error {
                                 let currentTime = Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970)
                                 self.resellTooEarlyTimestamp = currentTime + remaining
                             }
@@ -566,7 +566,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                     
                     if self.testUpgradeAnimation {
                         if gift.giftId != 0 {
-                            self.upgradePreviewDisposable.add((context.engine.payments.starGiftUpgradePreview(giftId: gift.giftId)
+                            self.upgradePreviewDisposable.add((context.engine.payments.luninGiftUpgradePreview(giftId: gift.giftId)
                             |> deliverOnMainQueue).start(next: { [weak self] upgradePreview in
                                 guard let self, let upgradePreview else {
                                     return
@@ -592,8 +592,8 @@ private final class GiftViewSheetContent: CombinedComponent {
                     if let releasedBy = gift.releasedBy {
                         peerIds.append(releasedBy)
                     }
-                    if arguments.canUpgrade || arguments.upgradeStars != nil || arguments.prepaidUpgradeHash != nil {
-                        self.upgradePreviewDisposable.add((context.engine.payments.starGiftUpgradePreview(giftId: gift.id)
+                    if arguments.canUpgrade || arguments.upgradeLunins != nil || arguments.prepaidUpgradeHash != nil {
+                        self.upgradePreviewDisposable.add((context.engine.payments.luninGiftUpgradePreview(giftId: gift.id)
                         |> deliverOnMainQueue).start(next: { [weak self] upgradePreview in
                             guard let self, let upgradePreview else {
                                 return
@@ -613,7 +613,7 @@ private final class GiftViewSheetContent: CombinedComponent {
 
                             self.updated()
                             
-                            if arguments.upgradeStars == nil {
+                            if arguments.upgradeLunins == nil {
                                 let currentTime = Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970)
                                 if let _ = upgradePreview.nextPrices.first(where: { currentTime < $0.date }) {
                                     self.upgradePreviewTimer = SwiftSignalKit.Timer(timeout: 0.5, repeat: true, completion: { [weak self] in
@@ -661,8 +661,8 @@ private final class GiftViewSheetContent: CombinedComponent {
                             }
                         ))
                     },
-                    .single(nil) |> then(context.engine.payments.cachedStarGifts())
-                ).startStrict(next: { [weak self] peers, starGifts in
+                    .single(nil) |> then(context.engine.payments.cachedLuninGifts())
+                ).startStrict(next: { [weak self] peers, luninGifts in
                     if let strongSelf = self {
                         var peersMap: [EnginePeer.Id: EnginePeer] = [:]
                         for (peerId, maybePeer) in peers {
@@ -672,15 +672,15 @@ private final class GiftViewSheetContent: CombinedComponent {
                         }
                         strongSelf.peerMap = peersMap
 
-                        var starGiftsMap: [Int64: StarGift.Gift] = [:]
-                        if let starGifts {
-                            for gift in starGifts {
+                        var luninGiftsMap: [Int64: LuninGift.Gift] = [:]
+                        if let luninGifts {
+                            for gift in luninGifts {
                                 if case let .generic(gift) = gift {
-                                    starGiftsMap[gift.id] = gift
+                                    luninGiftsMap[gift.id] = gift
                                 }
                             }
                         }
-                        strongSelf.starGiftsMap = starGiftsMap
+                        strongSelf.luninGiftsMap = luninGiftsMap
                         
                         strongSelf.initialized = true
                         
@@ -692,12 +692,12 @@ private final class GiftViewSheetContent: CombinedComponent {
             if case let .unique(gift) = subject.arguments?.gift, gift.resellForTonOnly {
                 
             } else {
-                self.starsTopUpOptionsDisposable = (context.engine.payments.starsTopUpOptions()
+                self.luninsTopUpOptionsDisposable = (context.engine.payments.luninsTopUpOptions()
                 |> deliverOnMainQueue).start(next: { [weak self] options in
                     guard let self else {
                         return
                     }
-                    self.starsTopUpOptions = options
+                    self.luninsTopUpOptions = options
                 })
             }
         }
@@ -711,7 +711,7 @@ private final class GiftViewSheetContent: CombinedComponent {
             self.buyFormDisposable?.dispose()
             self.buyDisposable?.dispose()
             self.levelsDisposable.dispose()
-            self.starsTopUpOptionsDisposable?.dispose()
+            self.luninsTopUpOptionsDisposable?.dispose()
             self.giftVariantsDisposable.dispose()
         }
 
@@ -968,14 +968,14 @@ private final class GiftViewSheetContent: CombinedComponent {
             }
         }
         
-        func isMyWalletGift(_ gift: StarGift.UniqueGift) -> Bool {
+        func isMyWalletGift(_ gift: LuninGift.UniqueGift) -> Bool {
             guard case let .address(address) = gift.owner, let walletAddress = self.context.walletContext?.stateValue.walletAddress else {
                 return false
             }
             return WalletContext.isSelfTransfer(recipient: address, walletAddress: walletAddress)
         }
         
-        func onchainProfileDisplayState(_ gift: StarGift.UniqueGift) -> Bool? {
+        func onchainProfileDisplayState(_ gift: LuninGift.UniqueGift) -> Bool? {
             if self.isMyWalletGift(gift) {
                 return gift.hostPeerId != nil
             }
@@ -1030,9 +1030,9 @@ private final class GiftViewSheetContent: CombinedComponent {
                                 deleteGift(reference)
                             })
                         } else if let profileGiftsContext = controller?.profileGiftsContext {
-                            profileGiftsContext.deleteStarGift(reference: reference)
+                            profileGiftsContext.deleteLuninGift(reference: reference)
                         } else {
-                            let _ = self.context.engine.payments.deleteStarGift(reference: reference).startStandalone()
+                            let _ = self.context.engine.payments.deleteLuninGift(reference: reference).startStandalone()
                         }
 
                         controller?.dismissAnimated()
@@ -1071,7 +1071,7 @@ private final class GiftViewSheetContent: CombinedComponent {
             
             if case let .unique(gift) = arguments.gift, self.onchainProfileDisplayState(gift) != nil {
                 let profileGiftsContext = controller.profileGiftsContext
-                let _ = (self.context.engine.payments.displayStarGift(peerId: added ? self.context.account.peerId : nil, slug: gift.slug)
+                let _ = (self.context.engine.payments.displayLuninGift(peerId: added ? self.context.account.peerId : nil, slug: gift.slug)
                 |> deliverOnMainQueue).startStandalone(completed: {
                     profileGiftsContext?.reload()
                 })
@@ -1082,7 +1082,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                 if let updateSavedToProfile = controller.updateSavedToProfile {
                     updateSavedToProfile(reference, added)
                 } else {
-                    let _ = (self.context.engine.payments.updateStarGiftAddedToProfile(reference: reference, added: added)
+                    let _ = (self.context.engine.payments.updateLuninGiftAddedToProfile(reference: reference, added: added)
                     |> deliverOnMainQueue).startStandalone()
                 }
             }
@@ -1159,13 +1159,13 @@ private final class GiftViewSheetContent: CombinedComponent {
             }
         }
         
-        func convertToStars() {
-            guard let controller = self.getController() as? GiftViewScreen, let starsContext = context.starsContext, let arguments = self.subject.arguments, let reference = arguments.reference, let fromPeerName = arguments.fromPeerCompactName, let convertStars = arguments.convertStars, let navigationController = controller.navigationController as? NavigationController else {
+        func convertToLunins() {
+            guard let controller = self.getController() as? GiftViewScreen, let luninsContext = context.luninsContext, let arguments = self.subject.arguments, let reference = arguments.reference, let fromPeerName = arguments.fromPeerCompactName, let convertLunins = arguments.convertLunins, let navigationController = controller.navigationController as? NavigationController else {
                 return
             }
             
             let configuration = GiftConfiguration.with(appConfiguration: context.currentAppConfiguration.with { $0 })
-            let starsConvertMaxDate = arguments.date + configuration.convertToStarsPeriod
+            let luninsConvertMaxDate = arguments.date + configuration.convertToLuninsPeriod
             
             var isChannelGift = false
             if case let .peer(peerId, _) = reference, peerId.namespace == Namespaces.Peer.CloudChannel {
@@ -1175,8 +1175,8 @@ private final class GiftViewSheetContent: CombinedComponent {
             let presentationData = self.context.sharedContext.currentPresentationData.with { $0 }
             let currentTime = Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970)
             
-            if currentTime > starsConvertMaxDate {
-                let days: Int32 = Int32(ceil(Float(configuration.convertToStarsPeriod) / 86400.0))
+            if currentTime > luninsConvertMaxDate {
+                let days: Int32 = Int32(ceil(Float(configuration.convertToLuninsPeriod) / 86400.0))
                 let alertController = textAlertController(
                     context: self.context,
                     title: presentationData.strings.Gift_Convert_Title,
@@ -1188,12 +1188,12 @@ private final class GiftViewSheetContent: CombinedComponent {
                 )
                 controller.present(alertController, in: .window(.root))
             } else {
-                let delta = starsConvertMaxDate - currentTime
+                let delta = luninsConvertMaxDate - currentTime
                 let days: Int32 = Int32(ceil(Float(delta) / 86400.0))
                 
                 let text = presentationData.strings.Gift_Convert_Period_Text(
                     fromPeerName,
-                    presentationData.strings.Gift_Convert_Period_Stars(Int32(clamping: convertStars)),
+                    presentationData.strings.Gift_Convert_Period_Lunins(Int32(clamping: convertLunins)),
                     presentationData.strings.Gift_Convert_Period_Days(days)
                 ).string
                 
@@ -1208,10 +1208,10 @@ private final class GiftViewSheetContent: CombinedComponent {
                                 return
                             }
                             
-                            if let convertToStars = controller?.convertToStars {
-                                convertToStars(reference)
+                            if let convertToLunins = controller?.convertToLunins {
+                                convertToLunins(reference)
                             } else {
-                                let _ = (self.context.engine.payments.convertStarGift(reference: reference)
+                                let _ = (self.context.engine.payments.convertLuninGift(reference: reference)
                                 |> deliverOnMainQueue).startStandalone()
                             }
                             
@@ -1219,22 +1219,22 @@ private final class GiftViewSheetContent: CombinedComponent {
                             
                             if let navigationController {
                                 Queue.mainQueue().after(2.5) {
-                                    starsContext.load(force: true)
+                                    luninsContext.load(force: true)
                                     
                                     let text: String
                                     if isChannelGift {
                                         text = presentationData.strings.Gift_Convert_Success_ChannelText(
-                                            presentationData.strings.Gift_Convert_Success_ChannelText_Stars(Int32(clamping: convertStars))
+                                            presentationData.strings.Gift_Convert_Success_ChannelText_Lunins(Int32(clamping: convertLunins))
                                         ).string
                                     } else {
                                         text = presentationData.strings.Gift_Convert_Success_Text(
-                                            presentationData.strings.Gift_Convert_Success_Text_Stars(Int32(clamping: convertStars))
+                                            presentationData.strings.Gift_Convert_Success_Text_Lunins(Int32(clamping: convertLunins))
                                         ).string
-                                        if let starsContext = self.context.starsContext {
+                                        if let luninsContext = self.context.luninsContext {
                                             navigationController.pushViewController(
-                                                self.context.sharedContext.makeStarsTransactionsScreen(
+                                                self.context.sharedContext.makeLuninsTransactionsScreen(
                                                     context: self.context,
-                                                    starsContext: starsContext
+                                                    luninsContext: luninsContext
                                                 ),
                                                 animated: true
                                             )
@@ -1268,23 +1268,23 @@ private final class GiftViewSheetContent: CombinedComponent {
             }
         }
         
-        func openStarsIntro() {
+        func openLuninsIntro() {
             guard let controller = self.getController() else {
                 return
             }
-            let introController = self.context.sharedContext.makeStarsIntroScreen(context: self.context)
+            let introController = self.context.sharedContext.makeLuninsIntroScreen(context: self.context)
             controller.push(introController)
         }
         
         func openDropOriginalDetails() {
-            guard let controller = self.getController(), let gift = self.subject.arguments?.gift, case let .unique(uniqueGift) = gift, let price = self.subject.arguments?.dropOriginalDetailsStars else {
+            guard let controller = self.getController(), let gift = self.subject.arguments?.gift, case let .unique(uniqueGift) = gift, let price = self.subject.arguments?.dropOriginalDetailsLunins else {
                 return
             }
             let removeInfoController = giftRemoveInfoAlertController(
                 context: self.context,
                 gift: uniqueGift,
                 peers: self.peerMap,
-                removeInfoStars: price,
+                removeInfoLunins: price,
                 navigationController: controller.navigationController as? NavigationController,
                 commit: { [weak self] in
                     guard let self else {
@@ -1297,51 +1297,51 @@ private final class GiftViewSheetContent: CombinedComponent {
         }
         
         func commitDropOriginalDetails() {
-            guard let arguments = self.subject.arguments, let controller = self.getController() as? GiftViewScreen, let gift = self.subject.arguments?.gift, case let .unique(uniqueGift) = gift, let starsContext = self.context.starsContext, let starsState = starsContext.currentState, let reference = arguments.reference, let price = self.subject.arguments?.dropOriginalDetailsStars else {
+            guard let arguments = self.subject.arguments, let controller = self.getController() as? GiftViewScreen, let gift = self.subject.arguments?.gift, case let .unique(uniqueGift) = gift, let luninsContext = self.context.luninsContext, let luninsState = luninsContext.currentState, let reference = arguments.reference, let price = self.subject.arguments?.dropOriginalDetailsLunins else {
                 return
             }
             
             let context = self.context
             let presentationData = context.sharedContext.currentPresentationData.with { $0 }
             
-            let proceed = { [weak self, weak starsContext, weak controller] in
+            let proceed = { [weak self, weak luninsContext, weak controller] in
                 guard let self, let controller else {
                     return
                 }
                 let dropOriginalDetailsImpl = controller.dropOriginalDetails
                 
-                let signal: Signal<Never, DropStarGiftOriginalDetailsError>
+                let signal: Signal<Never, DropLuninGiftOriginalDetailsError>
                 if let dropOriginalDetailsImpl {
                     signal = dropOriginalDetailsImpl(reference)
                 } else {
-                    signal = context.engine.payments.dropStarGiftOriginalDetails(reference: reference)
+                    signal = context.engine.payments.dropLuninGiftOriginalDetails(reference: reference)
                 }
                 
                 self.upgradeDisposable = (signal
                 |> deliverOnMainQueue).start(error: { _ in
-                }, completed: { [weak self, weak starsContext, weak controller] in
+                }, completed: { [weak self, weak luninsContext, weak controller] in
                     guard let self else {
                         return
                     }
                     Queue.mainQueue().after(2.5) {
-                        starsContext?.load(force: true)
+                        luninsContext?.load(force: true)
                     }
                     switch self.subject {
                     case let .profileGift(peerId, gift):
                         let updatedAttributes = uniqueGift.attributes.filter { $0.attributeType != .originalInfo }
                         self.subject = .profileGift(peerId, gift.withGift(.unique(uniqueGift.withAttributes(updatedAttributes))))
                     case let .message(message):
-                        if let action = message.media.first(where: { $0 is PhnogramMediaAction }) as? PhnogramMediaAction, case let .starGiftUnique(gift, isUpgrade, isTransferred, savedToProfile, canExportDate, transferStars, isRefunded, isPrepaidUpgrade, peerId, senderId, savedId, resaleAmount, canTransferDate, canResaleDate, _, assigned, fromOffer, canCraftAt, isCrafted, text, entities, nameHidden) = action.action, case let .unique(uniqueGift) = gift {
+                        if let action = message.media.first(where: { $0 is PhnogramMediaAction }) as? PhnogramMediaAction, case let .luninGiftUnique(gift, isUpgrade, isTransferred, savedToProfile, canExportDate, transferLunins, isRefunded, isPrepaidUpgrade, peerId, senderId, savedId, resaleAmount, canTransferDate, canResaleDate, _, assigned, fromOffer, canCraftAt, isCrafted, text, entities, nameHidden) = action.action, case let .unique(uniqueGift) = gift {
                             let updatedAttributes = uniqueGift.attributes.filter { $0.attributeType != .originalInfo }
                             let updatedMedia: [EngineMedia] = [
                                 .action(PhnogramMediaAction(
-                                    action: .starGiftUnique(
+                                    action: .luninGiftUnique(
                                         gift: .unique(uniqueGift.withAttributes(updatedAttributes)),
                                         isUpgrade: isUpgrade,
                                         isTransferred: isTransferred,
                                         savedToProfile: savedToProfile,
                                         canExportDate: canExportDate,
-                                        transferStars: transferStars,
+                                        transferLunins: transferLunins,
                                         isRefunded: isRefunded,
                                         isPrepaidUpgrade: isPrepaidUpgrade,
                                         peerId: peerId,
@@ -1350,7 +1350,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                                         resaleAmount: resaleAmount,
                                         canTransferDate: canTransferDate,
                                         canResaleDate: canResaleDate,
-                                        dropOriginalDetailsStars: nil,
+                                        dropOriginalDetailsLunins: nil,
                                         assigned: assigned,
                                         fromOffer: fromOffer,
                                         canCraftAt: canCraftAt,
@@ -1410,30 +1410,30 @@ private final class GiftViewSheetContent: CombinedComponent {
                 })
             }
             
-            if starsState.balance < StarsAmount(value: price, nanos: 0) {
-                let _ = (self.starsTopUpOptionsPromise.get()
+            if luninsState.balance < LuninsAmount(value: price, nanos: 0) {
+                let _ = (self.luninsTopUpOptionsPromise.get()
                 |> filter { $0 != nil }
                 |> take(1)
-                |> deliverOnMainQueue).startStandalone(next: { [weak self, starsContext] options in
+                |> deliverOnMainQueue).startStandalone(next: { [weak self, luninsContext] options in
                     guard let self, let controller = self.getController() else {
                         return
                     }
-                    let purchaseController = self.context.sharedContext.makeStarsPurchaseScreen(
+                    let purchaseController = self.context.sharedContext.makeLuninsPurchaseScreen(
                         context: self.context,
-                        starsContext: starsContext,
+                        luninsContext: luninsContext,
                         options: options ?? [],
-                        purpose: .removeOriginalDetailsStarGift(requiredStars: price),
+                        purpose: .removeOriginalDetailsLuninGift(requiredLunins: price),
                         targetPeerId: nil,
                         customTheme: nil,
-                        completion: { [weak self, weak starsContext] stars in
-                            guard let self, let starsContext else {
+                        completion: { [weak self, weak luninsContext] lunins in
+                            guard let self, let luninsContext else {
                                 return
                             }
                             self.inProgress = true
                             self.updated()
                             
-                            starsContext.add(balance: StarsAmount(value: stars, nanos: 0))
-                            let _ = (starsContext.onUpdate
+                            luninsContext.add(balance: LuninsAmount(value: lunins, nanos: 0))
+                            let _ = (luninsContext.onUpdate
                             |> deliverOnMainQueue).start(next: {
                                 proceed()
                             })
@@ -1454,7 +1454,7 @@ private final class GiftViewSheetContent: CombinedComponent {
             self.isOpeningValue = true
             
             let presentationData = self.context.sharedContext.currentPresentationData.with { $0 }
-            let _ = (self.context.engine.payments.getUniqueStarGiftValueInfo(slug: uniqueGift.slug)
+            let _ = (self.context.engine.payments.getUniqueLuninGiftValueInfo(slug: uniqueGift.slug)
             |> deliverOnMainQueue).start(next: { [weak self] valueInfo in
                 guard let self else {
                     return
@@ -1599,9 +1599,9 @@ private final class GiftViewSheetContent: CombinedComponent {
             themePeerId.set(
                 .single(gift.themePeerId)
                 |> then(
-                    context.engine.payments.getUniqueStarGift(slug: gift.slug)
+                    context.engine.payments.getUniqueLuninGift(slug: gift.slug)
                     |> map(Optional.init)
-                    |> `catch` { _ -> Signal<StarGift.UniqueGift?, NoError> in
+                    |> `catch` { _ -> Signal<LuninGift.UniqueGift?, NoError> in
                         return .single(nil)
                     }
                     |> map { gift in
@@ -1669,7 +1669,7 @@ private final class GiftViewSheetContent: CombinedComponent {
             }
         }
         
-        func presentActionLockedForHostedGift(gift: StarGift.UniqueGift) {
+        func presentActionLockedForHostedGift(gift: LuninGift.UniqueGift) {
             guard let controller = self.getController() as? GiftViewScreen else {
                 return
             }
@@ -1690,7 +1690,7 @@ private final class GiftViewSheetContent: CombinedComponent {
             controller.present(alertController, in: .window(.root))
         }
         
-        func presentGiftUnavailableForCraftingFirst(gift: StarGift.UniqueGift) {
+        func presentGiftUnavailableForCraftingFirst(gift: LuninGift.UniqueGift) {
             guard let controller = self.getController() as? GiftViewScreen else {
                 return
             }
@@ -1755,7 +1755,7 @@ private final class GiftViewSheetContent: CombinedComponent {
             }
         }
         
-        func depositGift(_ gift: StarGift.UniqueGift) {
+        func depositGift(_ gift: LuninGift.UniqueGift) {
             guard let controller = self.getController() as? GiftViewScreen else {
                 return
             }
@@ -1768,11 +1768,11 @@ private final class GiftViewSheetContent: CombinedComponent {
                 guard let controller else {
                     return
                 }
-                let transferController = context.sharedContext.makePremiumGiftController(context: context, source: .starGiftDeposit(birthdays, gift), completion: { peerIds in
+                let transferController = context.sharedContext.makePremiumGiftController(context: context, source: .luninGiftDeposit(birthdays, gift), completion: { peerIds in
                     guard let peerId = peerIds.first else {
                         return .complete()
                     }
-                    return depositStarGiftFromWallet(context: context, gift: gift, peerId: peerId)
+                    return depositLuninGiftFromWallet(context: context, gift: gift, peerId: peerId)
                     |> deliverOnMainQueue
                 })
                 controller.push(transferController)
@@ -1784,7 +1784,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                 self.depositGift(gift)
                 return
             }
-            guard let arguments = self.subject.arguments, let controller = self.getController() as? GiftViewScreen, case let .unique(gift) = arguments.gift, let reference = arguments.reference, let transferStars = arguments.transferStars else {
+            guard let arguments = self.subject.arguments, let controller = self.getController() as? GiftViewScreen, case let .unique(gift) = arguments.gift, let reference = arguments.reference, let transferLunins = arguments.transferLunins else {
                 return
             }
             
@@ -1828,25 +1828,25 @@ private final class GiftViewSheetContent: CombinedComponent {
                 let tranfserGiftImpl = controller.transferGift
                 let profileGiftsContext = controller.profileGiftsContext
                 
-                let transferController = self.context.sharedContext.makePremiumGiftController(context: context, source: .starGiftTransfer(birthdays, reference, gift, transferStars, arguments.canExportDate, showSelf), completion: { peerIds in
+                let transferController = self.context.sharedContext.makePremiumGiftController(context: context, source: .luninGiftTransfer(birthdays, reference, gift, transferLunins, arguments.canExportDate, showSelf), completion: { peerIds in
                     guard let peerId = peerIds.first else {
                         return .complete()
                     }
                     Queue.mainQueue().after(2.5, {
-                        if transferStars > 0 {
-                            context.starsContext?.load(force: true)
+                        if transferLunins > 0 {
+                            context.luninsContext?.load(force: true)
                         }
                     })
                     
                     if let tranfserGiftImpl {
-                        return tranfserGiftImpl(transferStars == 0, reference, peerId)
+                        return tranfserGiftImpl(transferLunins == 0, reference, peerId)
                     } else {
-                        return (context.engine.payments.transferStarGift(prepaid: transferStars == 0, reference: reference, peerId: peerId)
+                        return (context.engine.payments.transferLuninGift(prepaid: transferLunins == 0, reference: reference, peerId: peerId)
                         |> deliverOnMainQueue)
                     }
                 }, withdraw: profileGiftsContext.flatMap { profileGiftsContext in
                     return { reference, password in
-                        return profileGiftsContext.withdrawStarGift(reference: reference, keepOnProfile: false, password: password)
+                        return profileGiftsContext.withdrawLuninGift(reference: reference, keepOnProfile: false, password: password)
                     }
                 })
                 controller.push(transferController)
@@ -1888,7 +1888,7 @@ private final class GiftViewSheetContent: CombinedComponent {
             let giftTitle = "\(gift.title) #\(formatCollectibleNumber(gift.number, dateTimeFormat: presentationData.dateTimeFormat))"
             let reference = arguments.reference ?? .slug(slug: gift.slug)
             
-            if let resellStars = gift.resellAmounts?.first, resellStars.amount.value > 0, !update {
+            if let resellLunins = gift.resellAmounts?.first, resellLunins.amount.value > 0, !update {
                 let alertController = textAlertController(
                     context: self.context,
                     title: presentationData.strings.Gift_View_Resale_Unlist_Title,
@@ -1898,7 +1898,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                             guard let self, let controller else {
                                 return
                             }
-                            let _ = ((controller.updateResellStars?(reference, nil) ?? context.engine.payments.updateStarGiftResalePrice(reference: reference, price: nil))
+                            let _ = ((controller.updateResellLunins?(reference, nil) ?? context.engine.payments.updateLuninGiftResalePrice(reference: reference, price: nil))
                             |> deliverOnMainQueue).startStandalone(error: { error in
                                 
                             }, completed: { [weak self, weak controller] in
@@ -1945,7 +1945,7 @@ private final class GiftViewSheetContent: CombinedComponent {
             } else {
                 let context = self.context
                 var dismissImpl: (() -> Void)?
-                let resellController = self.context.sharedContext.makeStarGiftResellScreen(context: self.context, gift: gift, update: update, completion: { [weak self, weak controller] price in
+                let resellController = self.context.sharedContext.makeLuninGiftResellScreen(context: self.context, gift: gift, update: update, completion: { [weak self, weak controller] price in
                     guard let self, let controller else {
                         return
                     }
@@ -1954,7 +1954,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                         guard let self, let controller else {
                             return
                         }
-                        let _ = ((controller.updateResellStars?(reference, price) ?? context.engine.payments.updateStarGiftResalePrice(reference: reference, price: price))
+                        let _ = ((controller.updateResellLunins?(reference, price) ?? context.engine.payments.updateLuninGiftResalePrice(reference: reference, price: price))
                         |> deliverOnMainQueue).startStandalone(error: { [weak self, weak controller] error in
                             guard let self else {
                                 return
@@ -1966,7 +1966,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                             case .generic:
                                 title = nil
                                 text = presentationData.strings.Gift_Send_ErrorUnknown
-                            case let .starGiftResellTooEarly(canResaleDate):
+                            case let .luninGiftResellTooEarly(canResaleDate):
                                 let dateString = stringForFullDate(timestamp: currentTime + canResaleDate, strings: presentationData.strings, dateTimeFormat: presentationData.dateTimeFormat)
                                 title = presentationData.strings.Gift_Resale_Unavailable_Title
                                 text = presentationData.strings.Gift_Resale_Unavailable_Text(dateString).string
@@ -2001,8 +2001,8 @@ private final class GiftViewSheetContent: CombinedComponent {
                             if update {
                                 let priceString: String
                                 switch price.currency {
-                                case .stars:
-                                    priceString = presentationData.strings.Gift_View_Resale_Relist_Success_Stars(Int32(clamping: price.amount.value))
+                                case .lunins:
+                                    priceString = presentationData.strings.Gift_View_Resale_Relist_Success_Lunins(Int32(clamping: price.amount.value))
                                 case .ton:
                                     priceString = formatTonAmountText(price.amount.value, dateTimeFormat: presentationData.dateTimeFormat, maxDecimalPositions: nil, formatString: presentationData.strings.Currency_Grams)
                                 }
@@ -2078,13 +2078,13 @@ private final class GiftViewSheetContent: CombinedComponent {
         }
         
         
-        func openUpgradeVariants(attribute: StarGift.UniqueGift.Attribute? = nil) {
+        func openUpgradeVariants(attribute: LuninGift.UniqueGift.Attribute? = nil) {
             guard let controller = self.getController() as? GiftViewScreen else {
                 return
             }
             
-            var gift: StarGift?
-            var selectedAttributes: [StarGift.UniqueGift.Attribute]?
+            var gift: LuninGift?
+            var selectedAttributes: [LuninGift.UniqueGift.Attribute]?
             if let arguments = self.subject.arguments {
                 gift = arguments.gift
                 if case let .unique(uniqueGift) = arguments.gift {
@@ -2098,7 +2098,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                 return
             }
             
-            self.giftVariantsDisposable.set((self.context.engine.payments.getStarGiftUpgradeAttributes(giftId: gift.giftId)
+            self.giftVariantsDisposable.set((self.context.engine.payments.getLuninGiftUpgradeAttributes(giftId: gift.giftId)
             |> take(1)
             |> deliverOnMainQueue).start(next: { [weak self] attributes in
                 guard let self, let attributes else {
@@ -2250,7 +2250,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                     })))
                 }
                 
-                if case let .unique(uniqueGift) = arguments.gift, case let .peerId(ownerPeerId) = uniqueGift.owner, ownerPeerId != self.context.account.peerId, uniqueGift.minOfferStars != nil {
+                if case let .unique(uniqueGift) = arguments.gift, case let .peerId(ownerPeerId) = uniqueGift.owner, ownerPeerId != self.context.account.peerId, uniqueGift.minOfferLunins != nil {
                     items.append(.action(ContextMenuActionItem(text: presentationData.strings.Gift_View_Context_BuyOffer, icon: { theme in
                         return generateTintedImage(image: UIImage(bundleImageName: "Media Grid/Paid"), color: theme.contextMenu.primaryColor)
                     }, action: { [weak self] c, _ in
@@ -2270,7 +2270,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                     })))
                 }
                 
-                if arguments.transferStars != nil || self.isMyWalletGift(gift) {
+                if arguments.transferLunins != nil || self.isMyWalletGift(gift) {
                     if case let .channel(channel) = peer, !channel.flags.contains(.isCreator) {
                         
                     } else {
@@ -2332,19 +2332,19 @@ private final class GiftViewSheetContent: CombinedComponent {
             self.updated(transition: .spring(duration: 0.4))
         }
         
-        func commitWear(_ uniqueGift: StarGift.UniqueGift) {
+        func commitWear(_ uniqueGift: LuninGift.UniqueGift) {
             self.pendingWear = true
             self.pendingTakeOff = false
             self.inWearPreview = false
             self.updated(transition: .spring(duration: 0.4))
             
             if let arguments = self.subject.arguments, let peerId = arguments.peerId, peerId.namespace == Namespaces.Peer.CloudChannel {
-                let _ = self.context.engine.peers.updatePeerStarGiftStatus(peerId: peerId, starGift: uniqueGift, expirationDate: nil).startStandalone()
+                let _ = self.context.engine.peers.updatePeerLuninGiftStatus(peerId: peerId, luninGift: uniqueGift, expirationDate: nil).startStandalone()
             } else {
-                let _ = self.context.engine.accountData.setStarGiftStatus(starGift: uniqueGift, expirationDate: nil).startStandalone()
+                let _ = self.context.engine.accountData.setLuninGiftStatus(luninGift: uniqueGift, expirationDate: nil).startStandalone()
             }
             
-            let _ = ApplicationSpecificNotice.incrementStarGiftWearTips(accountManager: self.context.sharedContext.accountManager).startStandalone()
+            let _ = ApplicationSpecificNotice.incrementLuninGiftWearTips(accountManager: self.context.sharedContext.accountManager).startStandalone()
         }
         
         func commitTakeOff() {
@@ -2364,7 +2364,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                 return
             }
             self.upgradeForm = nil
-            self.upgradeFormDisposable = (self.context.engine.payments.fetchBotPaymentForm(source: .starGiftUpgrade(keepOriginalInfo: false, reference: reference), themeParams: nil)
+            self.upgradeFormDisposable = (self.context.engine.payments.fetchBotPaymentForm(source: .luninGiftUpgrade(keepOriginalInfo: false, reference: reference), themeParams: nil)
             |> deliverOnMainQueue).start(next: { [weak self] paymentForm in
                 guard let self else {
                     return
@@ -2379,8 +2379,8 @@ private final class GiftViewSheetContent: CombinedComponent {
             })
         }
         
-        private(set) var effectiveUpgradePrice: StarGiftUpgradePreview.Price?
-        private(set) var nextUpgradePrice: StarGiftUpgradePreview.Price?
+        private(set) var effectiveUpgradePrice: LuninGiftUpgradePreview.Price?
+        private(set) var nextUpgradePrice: LuninGiftUpgradePreview.Price?
         
         func upgradePreviewTimerTick() {
             guard let upgradePreview = self.upgradePreview, let gift = self.subject.arguments?.gift, case let .generic(gift) = gift else {
@@ -2391,16 +2391,16 @@ private final class GiftViewSheetContent: CombinedComponent {
             let currentTime = Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970)
             if let currentPrice = self.effectiveUpgradePrice {
                 if let price = upgradePreview.nextPrices.reversed().first(where: { currentTime >= $0.date  }) {
-                    if price.stars != currentPrice.stars {
+                    if price.lunins != currentPrice.lunins {
                         self.effectiveUpgradePrice = price
-                        if let nextPrice = upgradePreview.nextPrices.first(where: { $0.stars < price.stars }) {
+                        if let nextPrice = upgradePreview.nextPrices.first(where: { $0.lunins < price.lunins }) {
                             self.nextUpgradePrice = nextPrice
                         } else {
                             transition = .spring(duration: 0.4)
                             self.nextUpgradePrice = nil
                         }
                         if upgradePreview.nextPrices[upgradePreview.nextPrices.count - 2] == price {
-                            self.upgradePreviewDisposable.add((context.engine.payments.starGiftUpgradePreview(giftId: gift.id)
+                            self.upgradePreviewDisposable.add((context.engine.payments.luninGiftUpgradePreview(giftId: gift.id)
                             |> deliverOnMainQueue).start(next: { [weak self] nextUpgradePreview in
                                 guard let self, let nextUpgradePreview else {
                                     return
@@ -2417,7 +2417,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                 }
             } else if let price = upgradePreview.nextPrices.reversed().first(where: { currentTime >= $0.date}) {
                 self.effectiveUpgradePrice = price
-                if let nextPrice = upgradePreview.nextPrices.first(where: { $0.stars < price.stars }) {
+                if let nextPrice = upgradePreview.nextPrices.first(where: { $0.lunins < price.lunins }) {
                     self.nextUpgradePrice = nextPrice
                 }
             }
@@ -2427,7 +2427,7 @@ private final class GiftViewSheetContent: CombinedComponent {
         
         func requestUpgradePreview() {
             if let _ = self.upgradePreview {
-                self.context.starsContext?.load(force: false)
+                self.context.luninsContext?.load(force: false)
                 
                 self.inUpgradePreview = true
                 self.updated(transition: .spring(duration: 0.4))
@@ -2489,14 +2489,14 @@ private final class GiftViewSheetContent: CombinedComponent {
             }
             
             let recipientPeerId = self.recipientPeerId ?? self.context.account.peerId
-            buyStarGiftImpl(
+            buyLuninGiftImpl(
                 context: self.context,
                 recipientPeerId: recipientPeerId,
                 uniqueGift: uniqueGift,
                 showAttributes: false,
                 acceptedPrice: acceptedPrice,
                 skipConfirmation: skipConfirmation,
-                starsTopUpOptions: self.starsTopUpOptionsPromise.get(),
+                luninsTopUpOptions: self.luninsTopUpOptionsPromise.get(),
                 buyGift: controller.buyGift,
                 getController: self.getController,
                 updateProgress: { [weak self] progress in
@@ -2661,11 +2661,11 @@ private final class GiftViewSheetContent: CombinedComponent {
                 return
             }
             
-            guard let arguments = self.subject.arguments, let peerId = arguments.peerId, let starsContext = self.context.starsContext, let starsState = starsContext.currentState else {
+            guard let arguments = self.subject.arguments, let peerId = arguments.peerId, let luninsContext = self.context.luninsContext, let luninsState = luninsContext.currentState else {
                 return
             }
                         
-            let proceed: (Int64?) -> Void = { [weak self, starsContext] formId in
+            let proceed: (Int64?) -> Void = { [weak self, luninsContext] formId in
                 guard let self, let controller = self.getController() as? GiftViewScreen else {
                     return
                 }
@@ -2674,7 +2674,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                 
                 controller.showBalance = false
                 
-                let upgradeGiftImpl: ((Int64?, Bool) -> Signal<ProfileGiftsContext.State.StarGift, UpgradeStarGiftError>)
+                let upgradeGiftImpl: ((Int64?, Bool) -> Signal<ProfileGiftsContext.State.LuninGift, UpgradeLuninGiftError>)
                 if let upgradeGift = controller.upgradeGift {
                     guard let reference = arguments.reference else {
                         return
@@ -2687,12 +2687,12 @@ private final class GiftViewSheetContent: CombinedComponent {
                         return
                     }
                     upgradeGiftImpl = { formId, keepOriginalInfo in
-                        return self.context.engine.payments.upgradeStarGift(formId: formId, reference: reference, keepOriginalInfo: keepOriginalInfo)
+                        return self.context.engine.payments.upgradeLuninGift(formId: formId, reference: reference, keepOriginalInfo: keepOriginalInfo)
                     }
                 }
             
                 self.upgradeDisposable = (upgradeGiftImpl(formId, self.keepOriginalInfo)
-                |> deliverOnMainQueue).start(next: { [weak self, weak starsContext] result in
+                |> deliverOnMainQueue).start(next: { [weak self, weak luninsContext] result in
                     guard let self, let controller = self.getController() as? GiftViewScreen else {
                         return
                     }
@@ -2749,7 +2749,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                     self.updated(transition: .spring(duration: 0.4))
                     
                     Queue.mainQueue().after(2.5) {
-                        starsContext?.load(force: true)
+                        luninsContext?.load(force: true)
                     }
                 }, error: { [weak self] error in
                     guard let self else {
@@ -2782,33 +2782,33 @@ private final class GiftViewSheetContent: CombinedComponent {
                 })
             }
             
-            if let upgradeStars = arguments.upgradeStars, upgradeStars > 0 {
+            if let upgradeLunins = arguments.upgradeLunins, upgradeLunins > 0 {
                 proceed(nil)
             } else if let upgradeForm = self.upgradeForm, let price = upgradeForm.invoice.prices.first?.amount {
-                if starsState.balance < StarsAmount(value: price, nanos: 0) {
-                    let _ = (self.starsTopUpOptionsPromise.get()
+                if luninsState.balance < LuninsAmount(value: price, nanos: 0) {
+                    let _ = (self.luninsTopUpOptionsPromise.get()
                     |> filter { $0 != nil }
                     |> take(1)
-                    |> deliverOnMainQueue).startStandalone(next: { [weak self, starsContext] options in
+                    |> deliverOnMainQueue).startStandalone(next: { [weak self, luninsContext] options in
                         guard let self, let controller = self.getController() else {
                             return
                         }
-                        let purchaseController = self.context.sharedContext.makeStarsPurchaseScreen(
+                        let purchaseController = self.context.sharedContext.makeLuninsPurchaseScreen(
                             context: self.context,
-                            starsContext: starsContext,
+                            luninsContext: luninsContext,
                             options: options ?? [],
-                            purpose: .upgradeStarGift(requiredStars: price),
+                            purpose: .upgradeLuninGift(requiredLunins: price),
                             targetPeerId: nil,
                             customTheme: nil,
-                            completion: { [weak self, weak starsContext] stars in
-                                guard let self, let starsContext else {
+                            completion: { [weak self, weak luninsContext] lunins in
+                                guard let self, let luninsContext else {
                                     return
                                 }
                                 self.inProgress = true
                                 self.updated()
                                 
-                                starsContext.add(balance: StarsAmount(value: stars, nanos: 0))
-                                let _ = (starsContext.onUpdate
+                                luninsContext.add(balance: LuninsAmount(value: lunins, nanos: 0))
+                                let _ = (luninsContext.onUpdate
                                 |> deliverOnMainQueue).start(next: {
                                     proceed(upgradeForm.id)
                                 })
@@ -2858,25 +2858,25 @@ private final class GiftViewSheetContent: CombinedComponent {
         }
                 
         func commitPrepaidUpgrade() {
-            guard let arguments = self.subject.arguments, let controller = self.getController() as? GiftViewScreen, let peerId = arguments.peerId, let prepaidUpgradeHash = arguments.prepaidUpgradeHash, let starsContext = self.context.starsContext, let starsState = starsContext.currentState else {
+            guard let arguments = self.subject.arguments, let controller = self.getController() as? GiftViewScreen, let peerId = arguments.peerId, let prepaidUpgradeHash = arguments.prepaidUpgradeHash, let luninsContext = self.context.luninsContext, let luninsState = luninsContext.currentState else {
                 return
             }
             guard case let .generic(gift) = arguments.gift else {
                 return
             }
-            guard let gift = self.starGiftsMap[gift.id], let price = gift.upgradeStars else {
+            guard let gift = self.luninGiftsMap[gift.id], let price = gift.upgradeLunins else {
                 return
             }
             let context = self.context
             let presentationData = context.sharedContext.currentPresentationData.with { $0 }
-            let proceed: () -> Void = { [weak self, weak starsContext, controller] in
+            let proceed: () -> Void = { [weak self, weak luninsContext, controller] in
                 guard let self else {
                     return
                 }
                 self.inProgress = true
                 self.updated()
                      
-                let source: BotPaymentInvoiceSource = .starGiftPrepaidUpgrade(peerId: peerId, hash: prepaidUpgradeHash)
+                let source: BotPaymentInvoiceSource = .luninGiftPrepaidUpgrade(peerId: peerId, hash: prepaidUpgradeHash)
                 let signal = context.engine.payments.fetchBotPaymentForm(source: source, themeParams: nil)
                 |> map(Optional.init)
                 |> `catch` { _ in
@@ -2884,19 +2884,19 @@ private final class GiftViewSheetContent: CombinedComponent {
                 }
                 |> mapToSignal { paymentForm in
                     if let paymentForm {
-                        return context.engine.payments.sendStarsPaymentForm(formId: paymentForm.id, source: source)
+                        return context.engine.payments.sendLuninsPaymentForm(formId: paymentForm.id, source: source)
                     } else {
                         return .fail(.generic)
                     }
                 }
                 
                 self.upgradeDisposable = (signal
-                |> deliverOnMainQueue).start(next: { [weak self, weak controller, weak starsContext] result in
+                |> deliverOnMainQueue).start(next: { [weak self, weak controller, weak luninsContext] result in
                     guard let self else {
                         return
                     }
                     Queue.mainQueue().after(2.5) {
-                        starsContext?.load(force: true)
+                        luninsContext?.load(force: true)
                     }
                     
                     let navigationController = controller?.navigationController as? NavigationController
@@ -2953,30 +2953,30 @@ private final class GiftViewSheetContent: CombinedComponent {
                 })
             }
             
-            if starsState.balance < StarsAmount(value: price, nanos: 0) {
-                let _ = (self.starsTopUpOptionsPromise.get()
+            if luninsState.balance < LuninsAmount(value: price, nanos: 0) {
+                let _ = (self.luninsTopUpOptionsPromise.get()
                 |> filter { $0 != nil }
                 |> take(1)
-                |> deliverOnMainQueue).startStandalone(next: { [weak self, weak controller, starsContext] options in
+                |> deliverOnMainQueue).startStandalone(next: { [weak self, weak controller, luninsContext] options in
                     guard let self, let controller else {
                         return
                     }
-                    let purchaseController = self.context.sharedContext.makeStarsPurchaseScreen(
+                    let purchaseController = self.context.sharedContext.makeLuninsPurchaseScreen(
                         context: self.context,
-                        starsContext: starsContext,
+                        luninsContext: luninsContext,
                         options: options ?? [],
-                        purpose: .upgradeStarGift(requiredStars: price),
+                        purpose: .upgradeLuninGift(requiredLunins: price),
                         targetPeerId: nil,
                         customTheme: nil,
-                        completion: { [weak self, weak starsContext] stars in
-                            guard let self, let starsContext else {
+                        completion: { [weak self, weak luninsContext] lunins in
+                            guard let self, let luninsContext else {
                                 return
                             }
                             self.inProgress = true
                             self.updated()
                             
-                            starsContext.add(balance: StarsAmount(value: stars, nanos: 0))
-                            let _ = (starsContext.onUpdate
+                            luninsContext.add(balance: LuninsAmount(value: lunins, nanos: 0))
+                            let _ = (luninsContext.onUpdate
                             |> deliverOnMainQueue).start(next: {
                                 proceed()
                             })
@@ -3005,32 +3005,32 @@ private final class GiftViewSheetContent: CombinedComponent {
                 guard let self, let peer else {
                     return
                 }
-                let buyController = self.context.sharedContext.makeStarsWithdrawalScreen(context: self.context, subject: .starGiftOffer(peer: peer, gift: uniqueGift, completion: { [weak self, controller] amount, duration in
+                let buyController = self.context.sharedContext.makeLuninsWithdrawalScreen(context: self.context, subject: .luninGiftOffer(peer: peer, gift: uniqueGift, completion: { [weak self, controller] amount, duration in
                     guard let self else {
                         return
                     }
                     
-                    let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.SendPaidMessageStars(id: peer.id))
-                    |> deliverOnMainQueue).start(next: { [weak self, weak controller] sendPaidMessageStars in
+                    let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.SendPaidMessageLunins(id: peer.id))
+                    |> deliverOnMainQueue).start(next: { [weak self, weak controller] sendPaidMessageLunins in
                         guard let self else {
                             return
                         }
-                        let action: (Int64?) -> Void = { allowPaidStars in
-                            self.commitGiftBuyOffer(peer: peer, price: amount, duration: duration, allowPaidStars: allowPaidStars)
+                        let action: (Int64?) -> Void = { allowPaidLunins in
+                            self.commitGiftBuyOffer(peer: peer, price: amount, duration: duration, allowPaidLunins: allowPaidLunins)
                         }
-                        if let sendPaidMessageStars, sendPaidMessageStars.value > 0 {
+                        if let sendPaidMessageLunins, sendPaidMessageLunins.value > 0 {
                             let alertController = chatMessagePaymentAlertController(
                                 context: nil,
                                 presentationData: presentationData,
                                 updatedPresentationData: nil,
                                 peers: [EngineRenderedPeer(peer: peer)],
                                 count: 1,
-                                amount: sendPaidMessageStars,
+                                amount: sendPaidMessageLunins,
                                 totalAmount: nil,
                                 hasCheck: false,
                                 navigationController: controller?.navigationController as? NavigationController,
                                 completion: { _ in
-                                    action(sendPaidMessageStars.value)
+                                    action(sendPaidMessageLunins.value)
                                 }
                             )
                             controller?.present(alertController, in: .window(.root))
@@ -3043,70 +3043,70 @@ private final class GiftViewSheetContent: CombinedComponent {
             })
         }
         
-        func commitGiftBuyOffer(peer: EnginePeer, price: CurrencyAmount, duration: Int32, allowPaidStars: Int64?) {
-            guard let gift = self.subject.arguments?.gift, case let .unique(uniqueGift) = gift, let starsContext = self.context.starsContext, let starsState = starsContext.currentState else {
+        func commitGiftBuyOffer(peer: EnginePeer, price: CurrencyAmount, duration: Int32, allowPaidLunins: Int64?) {
+            guard let gift = self.subject.arguments?.gift, case let .unique(uniqueGift) = gift, let luninsContext = self.context.luninsContext, let luninsState = luninsContext.currentState else {
                 return
             }
             
             let context = self.context
-            let proceed = { [weak self, weak starsContext] in
+            let proceed = { [weak self, weak luninsContext] in
                 guard let self else {
                     return
                 }
-                self.upgradeDisposable = (context.engine.payments.sendStarGiftOffer(peerId: peer.id, slug: uniqueGift.slug, amount: price, duration: duration, allowPaidStars: allowPaidStars)
+                self.upgradeDisposable = (context.engine.payments.sendLuninGiftOffer(peerId: peer.id, slug: uniqueGift.slug, amount: price, duration: duration, allowPaidLunins: allowPaidLunins)
                 |> deliverOnMainQueue).start(error: { _ in
-                }, completed: { [weak self, weak starsContext] in
+                }, completed: { [weak self, weak luninsContext] in
                     guard let self else {
                         return
                     }
                     Queue.mainQueue().after(2.5) {
-                        starsContext?.load(force: true)
+                        luninsContext?.load(force: true)
                     }
                     self.openPeer(peer, dismiss: true)
                 })
             }
             
-            if price.currency == .stars, starsState.balance < price.amount {
-                let _ = (self.starsTopUpOptionsPromise.get()
+            if price.currency == .lunins, luninsState.balance < price.amount {
+                let _ = (self.luninsTopUpOptionsPromise.get()
                  |> filter { $0 != nil }
                  |> take(1)
-                 |> deliverOnMainQueue).startStandalone(next: { [weak self, starsContext] options in
+                 |> deliverOnMainQueue).startStandalone(next: { [weak self, luninsContext] options in
                     guard let self, let controller = self.getController() else {
                         return
                     }
-                    var finalStars = price.amount.value
-                    if let allowPaidStars {
-                        finalStars += allowPaidStars
+                    var finalLunins = price.amount.value
+                    if let allowPaidLunins {
+                        finalLunins += allowPaidLunins
                     }
-                    let purchaseController = context.sharedContext.makeStarsPurchaseScreen(
+                    let purchaseController = context.sharedContext.makeLuninsPurchaseScreen(
                         context: context,
-                        starsContext: starsContext,
+                        luninsContext: luninsContext,
                         options: options ?? [],
-                        purpose: .starGiftOffer(requiredStars: finalStars),
+                        purpose: .luninGiftOffer(requiredLunins: finalLunins),
                         targetPeerId: nil,
                         customTheme: nil,
-                        completion: { [weak self, weak starsContext] stars in
-                            guard let self, let starsContext else {
+                        completion: { [weak self, weak luninsContext] lunins in
+                            guard let self, let luninsContext else {
                                 return
                             }
                             self.inProgress = true
                             self.updated()
                             
-                            starsContext.add(balance: StarsAmount(value: stars, nanos: 0))
-                            let _ = (starsContext.onUpdate
+                            luninsContext.add(balance: LuninsAmount(value: lunins, nanos: 0))
+                            let _ = (luninsContext.onUpdate
                             |> deliverOnMainQueue).start(next: { [weak self] in
                                 guard let self else {
                                     return
                                 }
                                 Queue.mainQueue().after(0.1, { [weak self] in
-                                    guard let self, let starsContext = self.context.starsContext, let starsState = starsContext.currentState else {
+                                    guard let self, let luninsContext = self.context.luninsContext, let luninsState = luninsContext.currentState else {
                                         return
                                     }
-                                    if starsState.balance < price.amount {
+                                    if luninsState.balance < price.amount {
                                         self.inProgress = false
                                         self.updated()
                                         
-                                        self.commitGiftBuyOffer(peer: peer, price: price, duration: duration, allowPaidStars: allowPaidStars)
+                                        self.commitGiftBuyOffer(peer: peer, price: price, duration: duration, allowPaidLunins: allowPaidLunins)
                                     } else {
                                         proceed()
                                     }
@@ -3202,8 +3202,8 @@ private final class GiftViewSheetContent: CombinedComponent {
             var titleString: String
             var subtitleString: String?
             var animationFile: PhnogramMediaFile?
-            let stars: Int64
-            let convertStars: Int64?
+            let lunins: Int64
+            let convertLunins: Int64?
             let text: String?
             let entities: [MessageTextEntity]?
             let giftMessageText: String?
@@ -3220,9 +3220,9 @@ private final class GiftViewSheetContent: CombinedComponent {
             var upgraded = false
             var exported = false
             var canUpgrade = false
-            var upgradeStars: Int64?
-            var genericGift:  StarGift.Gift?
-            var uniqueGift: StarGift.UniqueGift?
+            var upgradeLunins: Int64?
+            var genericGift:  LuninGift.Gift?
+            var uniqueGift: LuninGift.UniqueGift?
             var isSelfGift = false
             var isChannelGift = false
             var isMyOwnedUniqueGift = false
@@ -3234,14 +3234,14 @@ private final class GiftViewSheetContent: CombinedComponent {
             
             if case let .soldOutGift(gift) = subject {
                 animationFile = gift.file
-                stars = gift.price
+                lunins = gift.price
                 text = nil
                 entities = nil
                 giftMessageText = nil
                 giftMessageEntities = nil
                 limitRemains = nil
                 limitTotal = gift.availability?.total
-                convertStars = nil
+                convertLunins = nil
                 soldOut = true
                 titleString = strings.Gift_View_UnavailableTitle
             } else if let arguments = subject.arguments {
@@ -3260,27 +3260,27 @@ private final class GiftViewSheetContent: CombinedComponent {
                     }
                     genericGift = gift
                     animationFile = gift.file
-                    stars = gift.price
+                    lunins = gift.price
                     text = arguments.text
                     entities = arguments.entities
                     limitRemains = gift.availability?.remains
                     limitTotal = gift.availability?.total
-                    convertStars = arguments.refunded ? nil : arguments.convertStars
+                    convertLunins = arguments.refunded ? nil : arguments.convertLunins
                     converted = arguments.converted
                     giftId = gift.id
                     date = arguments.date
                     upgraded = arguments.upgraded
                     canUpgrade = arguments.canUpgrade
-                    upgradeStars = arguments.upgradeStars
+                    upgradeLunins = arguments.upgradeLunins
                 case let .unique(gift):
-                    stars = 0
+                    lunins = 0
                     text = nil
                     entities = nil
                     giftMessageText = arguments.text
                     giftMessageEntities = arguments.entities
                     limitRemains = nil
                     limitTotal = nil
-                    convertStars = nil
+                    convertLunins = nil
                     uniqueGift = gift
                     isMyWalletGift = state.isMyWalletGift(gift)
                     if let hostPeerId = gift.hostPeerId {
@@ -3318,13 +3318,13 @@ private final class GiftViewSheetContent: CombinedComponent {
                 }
             } else {
                 animationFile = nil
-                stars = 0
+                lunins = 0
                 text = nil
                 entities = nil
                 giftMessageText = nil
                 giftMessageEntities = nil
                 limitTotal = nil
-                convertStars = nil
+                convertLunins = nil
                 titleString = ""
             }
             
@@ -3441,7 +3441,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                 giftMessageHeaderHeight = 258.0 + bubbleHeight
             }
             
-            if !canUpgrade, let gift = state.starGiftsMap[giftId], let _ = gift.upgradeStars {
+            if !canUpgrade, let gift = state.luninGiftsMap[giftId], let _ = gift.upgradeLunins {
                 canUpgrade = true
             }
                                     
@@ -3600,7 +3600,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                 if uniqueGift.resellForTonOnly {
                     resellAmount = uniqueGift.resellAmounts?.first(where: { $0.currency == .ton })
                 } else {
-                    resellAmount = uniqueGift.resellAmounts?.first(where: { $0.currency == .stars })
+                    resellAmount = uniqueGift.resellAmounts?.first(where: { $0.currency == .lunins })
                 }
             }
             
@@ -3612,7 +3612,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                         subject: headerSubject,
                         animationOffset: animationOffset,
                         animationScale: animationScale,
-                        displayAnimationStars: showWearPreview,
+                        displayAnimationLunins: showWearPreview,
                         topBackgroundExtension: giftViewTopOverscrollBackgroundHeight,
                         revealedAttributes: state.revealedAttributes,
                         externalState: giftCompositionExternalState,
@@ -3766,12 +3766,12 @@ private final class GiftViewSheetContent: CombinedComponent {
                 var variant2: GiftItemComponent.Subject?
                 var variant3: GiftItemComponent.Subject?
                 
-                var upgradeAttributes: [StarGift.UniqueGift.Attribute]?
+                var upgradeAttributes: [LuninGift.UniqueGift.Attribute]?
                 
                 if case let .generic(gift) = component.subject.arguments?.gift {
-                    variant1 = .starGift(gift: gift, price: "")
-                    variant2 = .starGift(gift: gift, price: "")
-                    variant3 = .starGift(gift: gift, price: "")
+                    variant1 = .luninGift(gift: gift, price: "")
+                    variant2 = .luninGift(gift: gift, price: "")
+                    variant3 = .luninGift(gift: gift, price: "")
                 }
                 
                 if let upgradePreview = state.upgradePreview {
@@ -4047,11 +4047,11 @@ private final class GiftViewSheetContent: CombinedComponent {
                 } else if upgraded {
                     descriptionText = strings.Gift_View_UpgradedDescription
                 } else if incoming {
-                    if let _ = upgradeStars {
+                    if let _ = upgradeLunins {
                         descriptionText = strings.Gift_View_FreeUpgradeDescription
                     } else if let gift = subject.arguments?.gift, case let .generic(gift) = gift, gift.availability != nil, !upgraded {
-                        if canUpgrade || upgradeStars != nil {
-                            if let upgradeStars, upgradeStars > 0 {
+                        if canUpgrade || upgradeLunins != nil {
+                            if let upgradeLunins, upgradeLunins > 0 {
                                 descriptionText = strings.Gift_View_UpgradeFreeDescription
                             } else {
                                 descriptionText = strings.Gift_View_UpgradeDescription
@@ -4059,11 +4059,11 @@ private final class GiftViewSheetContent: CombinedComponent {
                         } else {
                             descriptionText = strings.Gift_View_NoConvertDescription
                         }
-                    } else if let convertStars, !upgraded {
+                    } else if let convertLunins, !upgraded {
                         if !converted {
-                            descriptionText = isChannelGift ? strings.Gift_View_KeepOrConvertDescription_Channel(strings.Gift_View_KeepOrConvertDescription_Stars(Int32(clamping: convertStars))).string : strings.Gift_View_KeepOrConvertDescription(strings.Gift_View_KeepOrConvertDescription_Stars(Int32(clamping: convertStars))).string
+                            descriptionText = isChannelGift ? strings.Gift_View_KeepOrConvertDescription_Channel(strings.Gift_View_KeepOrConvertDescription_Lunins(Int32(clamping: convertLunins))).string : strings.Gift_View_KeepOrConvertDescription(strings.Gift_View_KeepOrConvertDescription_Lunins(Int32(clamping: convertLunins))).string
                         } else {
-                            descriptionText = strings.Gift_View_ConvertedDescription(strings.Gift_View_ConvertedDescription_Stars(Int32(clamping: convertStars))).string
+                            descriptionText = strings.Gift_View_ConvertedDescription(strings.Gift_View_ConvertedDescription_Lunins(Int32(clamping: convertLunins))).string
                         }
                     } else {
                         descriptionText = strings.Gift_View_NoConvertDescription
@@ -4079,13 +4079,13 @@ private final class GiftViewSheetContent: CombinedComponent {
                     }
                     
                     if let recipientPeerId, let peer = state.peerMap[recipientPeerId] {
-                        if let _ = upgradeStars {
+                        if let _ = upgradeLunins {
                             descriptionText = strings.Gift_View_FreeUpgradeOtherDescription(peer.compactDisplayTitle).string
                         } else if case .message = subject {
                             if let gift = subject.arguments?.gift, case let .generic(gift) = gift, gift.availability != nil {
                                 descriptionText = strings.Gift_View_OtherNoConvertDescription(peer.compactDisplayTitle).string
-                            } else if let convertStars {
-                                descriptionText = strings.Gift_View_OtherDescription(peer.compactDisplayTitle, strings.Gift_View_OtherDescription_Stars(Int32(clamping: convertStars))).string
+                            } else if let convertLunins {
+                                descriptionText = strings.Gift_View_OtherDescription(peer.compactDisplayTitle, strings.Gift_View_OtherDescription_Lunins(Int32(clamping: convertLunins))).string
                             } else {
                                 descriptionText = ""
                             }
@@ -4190,16 +4190,16 @@ private final class GiftViewSheetContent: CombinedComponent {
                     if incoming || ownerPeerId == component.context.account.peerId {
                         var valueString = formatCurrencyAmountText(resellAmount, dateTimeFormat: environment.dateTimeFormat)
                         switch resellAmount.currency {
-                        case .stars:
-                            valueString = "⭐️\(valueString)"
+                        case .lunins:
+                            valueString = "🌙\(valueString)"
                         case .ton:
                             valueString = "💎\(valueString)"
                         }
                         let priceButtonAttributedString = NSMutableAttributedString(string: strings.Gift_View_OnSale(valueString).string, font: Font.regular(13.0), textColor: .white)
-                        let starRange = (priceButtonAttributedString.string as NSString).range(of: "⭐️")
-                        if starRange.location != NSNotFound {
-                            priceButtonAttributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: true)), range: starRange)
-                            priceButtonAttributedString.addAttribute(.baselineOffset, value: 1.0, range: starRange)
+                        let luninRange = (priceButtonAttributedString.string as NSString).range(of: "🌙")
+                        if luninRange.location != NSNotFound {
+                            priceButtonAttributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: true)), range: luninRange)
+                            priceButtonAttributedString.addAttribute(.baselineOffset, value: 1.0, range: luninRange)
                         }
                         let tonRange = (priceButtonAttributedString.string as NSString).range(of: "💎")
                         if tonRange.location != NSNotFound {
@@ -4274,8 +4274,8 @@ private final class GiftViewSheetContent: CombinedComponent {
                         linkColor = UIColor.white
                     }
                     
-                    if state.cachedSmallStarImage == nil || state.cachedSmallStarImage?.1 !== environment.theme {
-                        state.cachedSmallStarImage = (generateTintedImage(image: UIImage(bundleImageName: "Premium/Stars/ButtonStar"), color: .white)!, theme)
+                    if state.cachedSmallLuninImage == nil || state.cachedSmallLuninImage?.1 !== environment.theme {
+                        state.cachedSmallLuninImage = (generateTintedImage(image: UIImage(bundleImageName: "Premium/Lunins/ButtonLunin"), color: .white)!, theme)
                     }
                     if state.cachedChevronImage == nil || state.cachedChevronImage?.1 !== environment.theme {
                         state.cachedChevronImage = (generateTintedImage(image: UIImage(bundleImageName: "Settings/TextArrowRight"), color: linkColor)!, theme)
@@ -4303,9 +4303,9 @@ private final class GiftViewSheetContent: CombinedComponent {
                     
                     descriptionText = descriptionText.replacingOccurrences(of: " >]", with: "\u{00A0}>]")
                     let attributedString = parseMarkdownIntoAttributedString(descriptionText, attributes: markdownAttributes, textAlignment: .center).mutableCopy() as! NSMutableAttributedString
-                    if let range = attributedString.string.range(of: "*"), let starImage = state.cachedSmallStarImage?.0 {
+                    if let range = attributedString.string.range(of: "*"), let luninImage = state.cachedSmallLuninImage?.0 {
                         attributedString.addAttribute(.font, value: Font.regular(13.0), range: NSRange(range, in: attributedString.string))
-                        attributedString.addAttribute(.attachment, value: starImage, range: NSRange(range, in: attributedString.string))
+                        attributedString.addAttribute(.attachment, value: luninImage, range: NSRange(range, in: attributedString.string))
                         attributedString.addAttribute(.baselineOffset, value: 1.0, range: NSRange(range, in: attributedString.string))
                     }
                     if let range = attributedString.string.range(of: ">"), let chevronImage = state.cachedChevronImage?.0 {
@@ -4391,7 +4391,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                                 },
                                 tapAction: { [weak state] attributes, _ in
                                     if !hasDescriptionButton, let _ = attributes[NSAttributedString.Key(rawValue: PhnogramTextAttributes.URL)] as? String {
-                                        state?.openStarsIntro()
+                                        state?.openLuninsIntro()
                                     }
                                 }
                             ),
@@ -4609,7 +4609,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                 var tableItems: [TableComponent.Item] = []
                 
                 var isWearing = state.pendingWear
-                if !isWearing, !state.pendingTakeOff, isChannelGift, let uniqueGift, let emojiStatus = state.peerMap[wearOwnerPeerId]?.emojiStatus, case let .starGift(id, _, _, _, _, _, _, _, _) = emojiStatus.content, id == uniqueGift.id {
+                if !isWearing, !state.pendingTakeOff, isChannelGift, let uniqueGift, let emojiStatus = state.peerMap[wearOwnerPeerId]?.emojiStatus, case let .luninGift(id, _, _, _, _, _, _, _, _) = emojiStatus.content, id == uniqueGift.id {
                     isWearing = true
                 }
                 
@@ -4641,7 +4641,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                                         }
                                     } else if let emojiStatus = peer.emojiStatus, !state.pendingTakeOff {
                                         animationContent = .animation(content: .customEmoji(fileId: emojiStatus.fileId), size: CGSize(width: 18.0, height: 18.0), placeholderColor: theme.list.mediaPlaceholderColor, themeColor: tableLinkColor, loopMode: .count(2))
-                                        if case let .starGift(id, _, _, _, _, innerColor, _, _, _) = emojiStatus.content {
+                                        if case let .luninGift(id, _, _, _, _, innerColor, _, _, _) = emojiStatus.content {
                                             color = UIColor(rgb: UInt32(bitPattern: innerColor))
                                             if id == uniqueGift.id {
                                                 isWearing = true
@@ -4851,7 +4851,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                                 canTransfer = false
                             }
                             canResell = false
-                        } else if subject.arguments?.transferStars == nil && !isMyWalletGift {
+                        } else if subject.arguments?.transferLunins == nil && !isMyWalletGift {
                             canTransfer = false
                         }
                         
@@ -4927,7 +4927,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                                             } else {
                                                 canWear = component.context.isPremium
                                             }
-                                            let _ = (ApplicationSpecificNotice.getStarGiftWearTips(accountManager: component.context.sharedContext.accountManager)
+                                            let _ = (ApplicationSpecificNotice.getLuninGiftWearTips(accountManager: component.context.sharedContext.accountManager)
                                                      |> deliverOnMainQueue).start(next: { [weak state] count in
                                                 guard let state else {
                                                     return
@@ -5040,11 +5040,11 @@ private final class GiftViewSheetContent: CombinedComponent {
                         originY += 14.0
                     }
                                  
-                    let order: [StarGift.UniqueGift.Attribute.AttributeType] = [
+                    let order: [LuninGift.UniqueGift.Attribute.AttributeType] = [
                         .model, .pattern, .backdrop, .originalInfo
                     ]
                     
-                    var attributeMap: [StarGift.UniqueGift.Attribute.AttributeType: StarGift.UniqueGift.Attribute] = [:]
+                    var attributeMap: [LuninGift.UniqueGift.Attribute.AttributeType: LuninGift.UniqueGift.Attribute] = [:]
                     for attribute in uniqueGift.attributes {
                         attributeMap[attribute.attributeType] = attribute
                     }
@@ -5055,7 +5055,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                             var id: String
                             let title: String?
                             let value: NSAttributedString
-                            let rarity: StarGift.UniqueGift.Attribute.Rarity?
+                            let rarity: LuninGift.UniqueGift.Attribute.Rarity?
                             let tag: AnyObject?
                             var hasBackground = false
                             
@@ -5236,7 +5236,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                             
                             var itemAlignment: HStackAlignment = .left
                             var itemSpacing: CGFloat = 4.0
-                            if id == "originalInfo", let _ = subject.arguments?.dropOriginalDetailsStars {
+                            if id == "originalInfo", let _ = subject.arguments?.dropOriginalDetailsLunins {
                                 items.append(AnyComponentWithIdentity(
                                     id: AnyHashable(1),
                                     component: AnyComponent(Button(
@@ -5359,15 +5359,15 @@ private final class GiftViewSheetContent: CombinedComponent {
                         ))
                     }
                     
-                    var finalStars = stars
-                    if let upgradeStars, upgradeStars > 0 {
-                        finalStars += upgradeStars
+                    var finalLunins = lunins
+                    if let upgradeLunins, upgradeLunins > 0 {
+                        finalLunins += upgradeLunins
                     }
-                    let valueString = "\(presentationStringsFormattedNumber(abs(Int32(clamping: finalStars)), dateTimeFormat.groupingSeparator))⭐️"
+                    let valueString = "\(presentationStringsFormattedNumber(abs(Int32(clamping: finalLunins)), dateTimeFormat.groupingSeparator))🌙"
                     let valueAttributedString = NSMutableAttributedString(string: valueString, font: tableFont, textColor: tableTextColor)
-                    let range = (valueAttributedString.string as NSString).range(of: "⭐️")
+                    let range = (valueAttributedString.string as NSString).range(of: "🌙")
                     if range.location != NSNotFound {
-                        valueAttributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .stars(tinted: false)), range: range)
+                        valueAttributedString.addAttribute(ChatTextInputAttributes.customEmoji, value: ChatTextInputTextCustomEmojiAttribute(interactivelySelectedFromPackId: nil, fileId: 0, file: nil, custom: .lunins(tinted: false)), range: range)
                         valueAttributedString.addAttribute(.baselineOffset, value: 1.0, range: range)
                     }
                     
@@ -5380,15 +5380,15 @@ private final class GiftViewSheetContent: CombinedComponent {
                     
                     if canConvert, let date = subject.arguments?.date {
                         let configuration = GiftConfiguration.with(appConfiguration: component.context.currentAppConfiguration.with { $0 })
-                        let starsConvertMaxDate = date + configuration.convertToStarsPeriod
+                        let luninsConvertMaxDate = date + configuration.convertToLuninsPeriod
                         
                         let currentTime = Int32(CFAbsoluteTimeGetCurrent() + kCFAbsoluteTimeIntervalSince1970)
-                        if currentTime > starsConvertMaxDate {
+                        if currentTime > luninsConvertMaxDate {
                             canConvert = false
                         }
                     }
                     
-                    if let convertStars, incoming && !converted && canConvert {
+                    if let convertLunins, incoming && !converted && canConvert {
                         tableItems.append(.init(
                             id: "value_convert",
                             title: strings.Gift_View_Value,
@@ -5410,11 +5410,11 @@ private final class GiftViewSheetContent: CombinedComponent {
                                         component: AnyComponent(Button(
                                             content: AnyComponent(ButtonContentComponent(
                                                 context: component.context,
-                                                text: strings.Gift_View_Sale(strings.Gift_View_Sale_Stars(Int32(clamping: convertStars))).string,
+                                                text: strings.Gift_View_Sale(strings.Gift_View_Sale_Lunins(Int32(clamping: convertLunins))).string,
                                                 color: theme.list.itemAccentColor
                                             )),
                                             action: { [weak state] in
-                                                state?.convertToStars()
+                                                state?.convertToLunins()
                                             }
                                         ))
                                     )
@@ -5440,7 +5440,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                                         
                     if let limitTotal {
                         var remains: Int32 = limitRemains ?? 0
-                        if let gift = state.starGiftsMap[giftId], let availability = gift.availability {
+                        if let gift = state.luninGiftsMap[giftId], let availability = gift.availability {
                             remains = availability.remains
                         }
                         let remainsString = presentationStringsFormattedNumber(remains, environment.dateTimeFormat.groupingSeparator)
@@ -5786,35 +5786,35 @@ private final class GiftViewSheetContent: CombinedComponent {
                             }
                         })
             } else if state.inUpgradePreview {
-                if state.cachedStarImage == nil || state.cachedStarImage?.1 !== theme {
-                    state.cachedStarImage = (generateTintedImage(image: UIImage(bundleImageName: "Item List/PremiumIcon"), color: theme.list.itemCheckColors.foregroundColor)!, theme)
+                if state.cachedLuninImage == nil || state.cachedLuninImage?.1 !== theme {
+                    state.cachedLuninImage = (generateTintedImage(image: UIImage(bundleImageName: "Item List/PremiumIcon"), color: theme.list.itemCheckColors.foregroundColor)!, theme)
                 }
                 var buttonTitleItems: [AnyComponentWithIdentity<Empty>] = []
                 var upgradeString = strings.Gift_Upgrade_Upgrade
                 if !incoming {
-                    let upgradeStars: Int64?
-                    if let stars = state.effectiveUpgradePrice?.stars {
-                        upgradeStars = stars
-                    } else if let gift = state.starGiftsMap[giftId], let stars = gift.upgradeStars {
-                        upgradeStars = stars
+                    let upgradeLunins: Int64?
+                    if let lunins = state.effectiveUpgradePrice?.lunins {
+                        upgradeLunins = lunins
+                    } else if let gift = state.luninGiftsMap[giftId], let lunins = gift.upgradeLunins {
+                        upgradeLunins = lunins
                     } else {
-                        upgradeStars = nil
+                        upgradeLunins = nil
                     }
-                    if let upgradeStars {
-                        let priceString = presentationStringsFormattedNumber(Int32(clamping: upgradeStars), environment.dateTimeFormat.groupingSeparator)
+                    if let upgradeLunins {
+                        let priceString = presentationStringsFormattedNumber(Int32(clamping: upgradeLunins), environment.dateTimeFormat.groupingSeparator)
                         upgradeString = strings.Gift_Upgrade_GiftUpgrade(" # \(priceString)").string
                     }
-                } else if let upgradeStars = state.effectiveUpgradePrice?.stars {
-                    let priceString = presentationStringsFormattedNumber(Int32(clamping: upgradeStars), environment.dateTimeFormat.groupingSeparator)
+                } else if let upgradeLunins = state.effectiveUpgradePrice?.lunins {
+                    let priceString = presentationStringsFormattedNumber(Int32(clamping: upgradeLunins), environment.dateTimeFormat.groupingSeparator)
                     upgradeString = strings.Gift_Upgrade_GiftUpgrade(" # \(priceString)").string
-                } else if let upgradeForm = state.upgradeForm, let upgradeStars = upgradeForm.invoice.prices.first?.amount {
-                    let priceString = presentationStringsFormattedNumber(Int32(clamping: upgradeStars), environment.dateTimeFormat.groupingSeparator)
+                } else if let upgradeForm = state.upgradeForm, let upgradeLunins = upgradeForm.invoice.prices.first?.amount {
+                    let priceString = presentationStringsFormattedNumber(Int32(clamping: upgradeLunins), environment.dateTimeFormat.groupingSeparator)
                     upgradeString = strings.Gift_Upgrade_UpgradeFor(" # \(priceString)").string
                 }
-                let buttonTitle = subject.arguments?.upgradeStars != nil ? strings.Gift_Upgrade_Confirm : upgradeString
+                let buttonTitle = subject.arguments?.upgradeLunins != nil ? strings.Gift_Upgrade_Confirm : upgradeString
                 let buttonAttributedString = NSMutableAttributedString(string: buttonTitle, font: Font.semibold(17.0), textColor: theme.list.itemCheckColors.foregroundColor, paragraphAlignment: .center)
-                if let range = buttonAttributedString.string.range(of: "#"), let starImage = state.cachedStarImage?.0 {
-                    buttonAttributedString.addAttribute(.attachment, value: starImage, range: NSRange(range, in: buttonAttributedString.string))
+                if let range = buttonAttributedString.string.range(of: "#"), let luninImage = state.cachedLuninImage?.0 {
+                    buttonAttributedString.addAttribute(.attachment, value: luninImage, range: NSRange(range, in: buttonAttributedString.string))
                     buttonAttributedString.addAttribute(.foregroundColor, value: theme.list.itemCheckColors.foregroundColor, range: NSRange(range, in: buttonAttributedString.string))
                     buttonAttributedString.addAttribute(.baselineOffset, value: 1.5, range: NSRange(range, in: buttonAttributedString.string))
                     buttonAttributedString.addAttribute(.kern, value: 2.0, range: NSRange(range, in: buttonAttributedString.string))
@@ -5977,7 +5977,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                 let buttonTitle: String
                 if canGiftUpgrade {
                     buttonTitle = strings.Gift_View_GiftUpgrade
-                } else if let upgradeStars, upgradeStars > 0 {
+                } else if let upgradeLunins, upgradeLunins > 0 {
                     buttonTitle = strings.Gift_View_UpgradeForFree
                 } else {
                     buttonTitle = strings.Gift_View_Upgrade
@@ -6021,14 +6021,14 @@ private final class GiftViewSheetContent: CombinedComponent {
                             state?.updateSavedToProfile(!savedToProfile)
                         })
             } else if !incoming, let resellAmount, !isMyOwnedUniqueGift {
-                if state.cachedStarImage == nil || state.cachedStarImage?.1 !== theme {
-                    state.cachedStarImage = (generateTintedImage(image: UIImage(bundleImageName: "Item List/PremiumIcon"), color: theme.list.itemCheckColors.foregroundColor)!, theme)
+                if state.cachedLuninImage == nil || state.cachedLuninImage?.1 !== theme {
+                    state.cachedLuninImage = (generateTintedImage(image: UIImage(bundleImageName: "Item List/PremiumIcon"), color: theme.list.itemCheckColors.foregroundColor)!, theme)
                 }
                 if state.cachedTonImage == nil || state.cachedTonImage?.1 !== theme {
                     state.cachedTonImage = (generateTintedImage(image: UIImage(bundleImageName: "Ads/TonAbout"), color: theme.list.itemCheckColors.foregroundColor)!, theme)
                 }
-                if state.cachedSubtitleStarImage == nil || state.cachedSubtitleStarImage?.1 !== environment.theme {
-                    state.cachedSubtitleStarImage = (generateTintedImage(image: UIImage(bundleImageName: "Chat/Message/StarsCount"), color: .white)!, theme)
+                if state.cachedSubtitleLuninImage == nil || state.cachedSubtitleLuninImage?.1 !== environment.theme {
+                    state.cachedSubtitleLuninImage = (generateTintedImage(image: UIImage(bundleImageName: "Chat/Message/LuninsCount"), color: .white)!, theme)
                 }
                 var buyString = strings.Gift_View_BuyFor
                 
@@ -6036,25 +6036,25 @@ private final class GiftViewSheetContent: CombinedComponent {
                 let currencySymbol: String
                 let currencyAmount: String
                 switch resellAmount.currency {
-                case .stars:
+                case .lunins:
                     currencySymbol = "#"
-                    currencyAmount = formatStarsAmountText(resellAmount.amount, dateTimeFormat: environment.dateTimeFormat)
+                    currencyAmount = formatLuninsAmountText(resellAmount.amount, dateTimeFormat: environment.dateTimeFormat)
                 case .ton:
                     currencySymbol = "$"
                     currencyAmount = formatTonAmountText(resellAmount.amount.value, dateTimeFormat: environment.dateTimeFormat, maxDecimalPositions: nil)
                     
-                    if let starsAmount = uniqueGift?.resellAmounts?.first(where: { $0.currency == .stars }) {
-                        buttonAttributedSubtitleString = NSMutableAttributedString(string: strings.Gift_View_EqualsTo(" # \(formatStarsAmountText(starsAmount.amount, dateTimeFormat: environment.dateTimeFormat))").string, font: Font.medium(11.0), textColor: theme.list.itemCheckColors.foregroundColor.withAlphaComponent(0.7), paragraphAlignment: .center)
+                    if let luninsAmount = uniqueGift?.resellAmounts?.first(where: { $0.currency == .lunins }) {
+                        buttonAttributedSubtitleString = NSMutableAttributedString(string: strings.Gift_View_EqualsTo(" # \(formatLuninsAmountText(luninsAmount.amount, dateTimeFormat: environment.dateTimeFormat))").string, font: Font.medium(11.0), textColor: theme.list.itemCheckColors.foregroundColor.withAlphaComponent(0.7), paragraphAlignment: .center)
                     }
                 }
                 buyString += "  \(currencySymbol) \(currencyAmount)"
                 
-                let buttonTitle = subject.arguments?.upgradeStars != nil ? strings.Gift_Upgrade_Confirm : buyString
+                let buttonTitle = subject.arguments?.upgradeLunins != nil ? strings.Gift_Upgrade_Confirm : buyString
                 let buttonAttributedString = NSMutableAttributedString(string: buttonTitle, font: Font.semibold(17.0), textColor: theme.list.itemCheckColors.foregroundColor, paragraphAlignment: .center)
                 
                 
-                if let range = buttonAttributedString.string.range(of: "#"), let starImage = state.cachedStarImage?.0 {
-                    buttonAttributedString.addAttribute(.attachment, value: starImage, range: NSRange(range, in: buttonAttributedString.string))
+                if let range = buttonAttributedString.string.range(of: "#"), let luninImage = state.cachedLuninImage?.0 {
+                    buttonAttributedString.addAttribute(.attachment, value: luninImage, range: NSRange(range, in: buttonAttributedString.string))
                     buttonAttributedString.addAttribute(.foregroundColor, value: theme.list.itemCheckColors.foregroundColor, range: NSRange(range, in: buttonAttributedString.string))
                     buttonAttributedString.addAttribute(.baselineOffset, value: 1.5, range: NSRange(range, in: buttonAttributedString.string))
                     buttonAttributedString.addAttribute(.kern, value: 2.0, range: NSRange(range, in: buttonAttributedString.string))
@@ -6065,8 +6065,8 @@ private final class GiftViewSheetContent: CombinedComponent {
                     buttonAttributedString.addAttribute(.baselineOffset, value: 1.5, range: NSRange(range, in: buttonAttributedString.string))
                     buttonAttributedString.addAttribute(.kern, value: 2.0, range: NSRange(range, in: buttonAttributedString.string))
                 }
-                if let buttonAttributedSubtitleString, let range = buttonAttributedSubtitleString.string.range(of: "#"), let starImage = state.cachedSubtitleStarImage?.0 {
-                    buttonAttributedSubtitleString.addAttribute(.attachment, value: starImage, range: NSRange(range, in: buttonAttributedSubtitleString.string))
+                if let buttonAttributedSubtitleString, let range = buttonAttributedSubtitleString.string.range(of: "#"), let luninImage = state.cachedSubtitleLuninImage?.0 {
+                    buttonAttributedSubtitleString.addAttribute(.attachment, value: luninImage, range: NSRange(range, in: buttonAttributedSubtitleString.string))
                     buttonAttributedSubtitleString.addAttribute(.foregroundColor, value: theme.list.itemCheckColors.foregroundColor.withAlphaComponent(0.7), range: NSRange(range, in: buttonAttributedSubtitleString.string))
                     buttonAttributedSubtitleString.addAttribute(.baselineOffset, value: 1.5, range: NSRange(range, in: buttonAttributedSubtitleString.string))
                     buttonAttributedSubtitleString.addAttribute(.kern, value: 2.0, range: NSRange(range, in: buttonAttributedSubtitleString.string))
@@ -6120,7 +6120,7 @@ private final class GiftViewSheetContent: CombinedComponent {
                                     theme: theme,
                                     strings: strings,
                                     peer: nil,
-                                    subject: .starGift(gift: gift, price: ""),
+                                    subject: .luninGift(gift: gift, price: ""),
                                     mode: .buttonIcon
                                 )
                             )),
@@ -6800,11 +6800,11 @@ final class GiftViewSheetComponent: CombinedComponent {
 public class GiftViewScreen: ViewControllerComponentContainer {
     public enum Subject: Equatable {
         case message(EngineMessage)
-        case uniqueGift(StarGift.UniqueGift, EnginePeer.Id?)
-        case profileGift(EnginePeer.Id, ProfileGiftsContext.State.StarGift)
-        case soldOutGift(StarGift.Gift)
-        case upgradePreview(StarGift.Gift, [StarGift.UniqueGift.Attribute], String)
-        case wearPreview(StarGift, [StarGift.UniqueGift.Attribute]?)
+        case uniqueGift(LuninGift.UniqueGift, EnginePeer.Id?)
+        case profileGift(EnginePeer.Id, ProfileGiftsContext.State.LuninGift)
+        case soldOutGift(LuninGift.Gift)
+        case upgradePreview(LuninGift.Gift, [LuninGift.UniqueGift.Attribute], String)
+        case wearPreview(LuninGift, [LuninGift.UniqueGift.Attribute]?)
 
         var messageGiftSenderPeerId: EnginePeer.Id? {
             guard case let .message(message) = self else {
@@ -6813,7 +6813,7 @@ public class GiftViewScreen: ViewControllerComponentContainer {
             guard let action = message.media.first(where: { $0 is PhnogramMediaAction }) as? PhnogramMediaAction else {
                 return nil
             }
-            if case let .starGiftUnique(_, _, _, _, _, _, _, _, _, senderId, _, _, _, _, _, _, _, _, _, _, _, _) = action.action {
+            if case let .luninGiftUnique(_, _, _, _, _, _, _, _, _, senderId, _, _, _, _, _, _, _, _, _, _, _, _) = action.action {
                 return senderId ?? message.author?.id
             }
             return nil
@@ -6825,11 +6825,11 @@ public class GiftViewScreen: ViewControllerComponentContainer {
             fromPeerName: String?,
             fromPeerCompactName: String?,
             messageId: EngineMessage.Id?,
-            reference: StarGiftReference?,
+            reference: LuninGiftReference?,
             incoming: Bool,
-            gift: StarGift,
+            gift: LuninGift,
             date: Int32,
-            convertStars: Int64?,
+            convertLunins: Int64?,
             text: String?,
             entities: [MessageTextEntity]?,
             nameHidden: Bool,
@@ -6839,8 +6839,8 @@ public class GiftViewScreen: ViewControllerComponentContainer {
             upgraded: Bool,
             refunded: Bool,
             canUpgrade: Bool,
-            upgradeStars: Int64?,
-            transferStars: Int64?,
+            upgradeLunins: Int64?,
+            transferLunins: Int64?,
             resellAmounts: [CurrencyAmount]?,
             canExportDate: Int32?,
             upgradeMessageId: Int32?,
@@ -6848,7 +6848,7 @@ public class GiftViewScreen: ViewControllerComponentContainer {
             canResaleDate: Int32?,
             prepaidUpgradeHash: String?,
             upgradeSeparate: Bool,
-            dropOriginalDetailsStars: Int64?,
+            dropOriginalDetailsLunins: Int64?,
             auctionToPeerId: EnginePeer.Id?,
             giftNumber: Int32?,
             canCraftDate: Int32?
@@ -6857,8 +6857,8 @@ public class GiftViewScreen: ViewControllerComponentContainer {
             case let .message(message):
                 if let action = message.media.first(where: { $0 is PhnogramMediaAction }) as? PhnogramMediaAction {
                     switch action.action {
-                    case let .starGift(gift, convertStars, text, entities, nameHidden, savedToProfile, converted, upgraded, canUpgrade, upgradeStars, isRefunded, _, upgradeMessageId, peerId, senderId, savedId, prepaidUpgradeHash, giftMessageId, upgradeSeparate, _, toPeerId, number):
-                        var reference: StarGiftReference
+                    case let .luninGift(gift, convertLunins, text, entities, nameHidden, savedToProfile, converted, upgraded, canUpgrade, upgradeLunins, isRefunded, _, upgradeMessageId, peerId, senderId, savedId, prepaidUpgradeHash, giftMessageId, upgradeSeparate, _, toPeerId, number):
+                        var reference: LuninGiftReference
                         if let peerId, let giftMessageId {
                             reference = .message(messageId: EngineMessage.Id(peerId: peerId, namespace: Namespaces.Message.Cloud, id: giftMessageId))
                         } else if let peerId, let savedId {
@@ -6868,9 +6868,9 @@ public class GiftViewScreen: ViewControllerComponentContainer {
                         }
                         
                         let fromPeerId = senderId ?? message.author?.id
-                        return (message.id.peerId, fromPeerId, message.author?.debugDisplayTitle, message.author?.compactDisplayTitle, message.id, reference, message.flags.contains(.Incoming), gift, message.timestamp, convertStars, text, entities, nameHidden, savedToProfile, nil, converted, upgraded, isRefunded, canUpgrade, upgradeStars, nil, nil, nil, upgradeMessageId, nil, nil, prepaidUpgradeHash, upgradeSeparate, nil, toPeerId, number, nil)
-                    case let .starGiftUnique(gift, isUpgrade, isTransferred, savedToProfile, canExportDate, transferStars, _, _, peerId, senderId, savedId, _, canTransferDate, canResaleDate, dropOriginalDetailsStars, _, _, canCraftDate, _, text, entities, nameHidden):
-                        var reference: StarGiftReference
+                        return (message.id.peerId, fromPeerId, message.author?.debugDisplayTitle, message.author?.compactDisplayTitle, message.id, reference, message.flags.contains(.Incoming), gift, message.timestamp, convertLunins, text, entities, nameHidden, savedToProfile, nil, converted, upgraded, isRefunded, canUpgrade, upgradeLunins, nil, nil, nil, upgradeMessageId, nil, nil, prepaidUpgradeHash, upgradeSeparate, nil, toPeerId, number, nil)
+                    case let .luninGiftUnique(gift, isUpgrade, isTransferred, savedToProfile, canExportDate, transferLunins, _, _, peerId, senderId, savedId, _, canTransferDate, canResaleDate, dropOriginalDetailsLunins, _, _, canCraftDate, _, text, entities, nameHidden):
+                        var reference: LuninGiftReference
                         if let peerId, let savedId {
                             reference = .peer(peerId: peerId, id: savedId)
                         } else {
@@ -6896,8 +6896,8 @@ public class GiftViewScreen: ViewControllerComponentContainer {
                             number = uniqueGift.number
                         }
                         let fromPeerId = nameHidden ? nil : senderId ?? message.author?.id
-                        return (message.id.peerId, fromPeerId, nameHidden ? nil : message.author?.debugDisplayTitle, nameHidden ? nil : message.author?.compactDisplayTitle, message.id, reference, incoming, gift, message.timestamp, nil, text, entities, nameHidden, savedToProfile, nil, false, false, false, false, nil, transferStars, resellAmounts, canExportDate, nil, canTransferDate, canResaleDate, nil, false, dropOriginalDetailsStars, nil, number, canCraftDate)
-                    case let .starGiftPurchaseOffer(gift, _, _, _, _), let .starGiftPurchaseOfferDeclined(gift, _, _):
+                        return (message.id.peerId, fromPeerId, nameHidden ? nil : message.author?.debugDisplayTitle, nameHidden ? nil : message.author?.compactDisplayTitle, message.id, reference, incoming, gift, message.timestamp, nil, text, entities, nameHidden, savedToProfile, nil, false, false, false, false, nil, transferLunins, resellAmounts, canExportDate, nil, canTransferDate, canResaleDate, nil, false, dropOriginalDetailsLunins, nil, number, canCraftDate)
+                    case let .luninGiftPurchaseOffer(gift, _, _, _, _), let .luninGiftPurchaseOfferDeclined(gift, _, _):
                         if case let .unique(gift) = gift {
                             return (nil, nil, nil, nil, nil, nil, false, .unique(gift), 0, nil, nil, nil, false, false, nil, false, false, false, false, nil, nil, gift.resellAmounts, nil, nil, nil, nil, nil, false, nil, nil, nil, nil)
                         } else {
@@ -6928,7 +6928,7 @@ public class GiftViewScreen: ViewControllerComponentContainer {
                 let fromPeerId = gift.nameHidden ? nil : gift.fromPeer?.id
                 let fromPeerName = gift.nameHidden ? nil : gift.fromPeer?.debugDisplayTitle
                 let fromPeerCompactName = gift.nameHidden ? nil : gift.fromPeer?.compactDisplayTitle
-                return (peerId, fromPeerId, fromPeerName, fromPeerCompactName, messageId, gift.reference, false, gift.gift, gift.date, gift.convertStars, gift.text, gift.entities, gift.nameHidden, gift.savedToProfile, gift.pinnedToTop, false, false, gift.isRefunded, gift.canUpgrade, gift.upgradeStars, gift.transferStars, resellAmounts, gift.canExportDate, nil, gift.canTransferDate, gift.canResaleDate, gift.prepaidUpgradeHash, gift.upgradeSeparate, gift.dropOriginalDetailsStars, nil, number, gift.canCraftAt)
+                return (peerId, fromPeerId, fromPeerName, fromPeerCompactName, messageId, gift.reference, false, gift.gift, gift.date, gift.convertLunins, gift.text, gift.entities, gift.nameHidden, gift.savedToProfile, gift.pinnedToTop, false, false, gift.isRefunded, gift.canUpgrade, gift.upgradeLunins, gift.transferLunins, resellAmounts, gift.canExportDate, nil, gift.canTransferDate, gift.canResaleDate, gift.prepaidUpgradeHash, gift.upgradeSeparate, gift.dropOriginalDetailsLunins, nil, number, gift.canCraftAt)
             case .soldOutGift:
                 return nil
             case .upgradePreview:
@@ -6954,10 +6954,10 @@ public class GiftViewScreen: ViewControllerComponentContainer {
     private let subject: GiftViewScreen.Subject
     
     private var upgradableGiftsContext: ProfileGiftsContext?
-    fileprivate private(set) var upgradableGifts: [ProfileGiftsContext.State.StarGift]?
-    fileprivate var upgradedGiftReferences = Set<StarGiftReference>()
+    fileprivate private(set) var upgradableGifts: [ProfileGiftsContext.State.LuninGift]?
+    fileprivate var upgradedGiftReferences = Set<LuninGiftReference>()
     private var upgradableDisposable: Disposable?
-    fileprivate var nextUpgradableGift: ProfileGiftsContext.State.StarGift? {
+    fileprivate var nextUpgradableGift: ProfileGiftsContext.State.LuninGift? {
         if let upgradableGifts = self.upgradableGifts {
             return upgradableGifts.first(where: { gift in
                 if let reference = gift.reference {
@@ -6981,17 +6981,17 @@ public class GiftViewScreen: ViewControllerComponentContainer {
     fileprivate let balanceOverlay = ComponentView<Empty>()
     
     fileprivate let profileGiftsContext: ProfileGiftsContext?
-    fileprivate let updateSavedToProfile: ((StarGiftReference, Bool) -> Void)?
-    fileprivate let convertToStars: ((StarGiftReference) -> Void)?
-    fileprivate let deleteGift: ((StarGiftReference) -> Void)?
+    fileprivate let updateSavedToProfile: ((LuninGiftReference, Bool) -> Void)?
+    fileprivate let convertToLunins: ((LuninGiftReference) -> Void)?
+    fileprivate let deleteGift: ((LuninGiftReference) -> Void)?
     fileprivate var actionsAfterDismiss: [() -> Void] = []
-    fileprivate let dropOriginalDetails: ((StarGiftReference) -> Signal<Never, DropStarGiftOriginalDetailsError>)?
-    fileprivate let transferGift: ((Bool, StarGiftReference, EnginePeer.Id) -> Signal<Never, TransferStarGiftError>)?
-    fileprivate let upgradeGift: ((Int64?, StarGiftReference, Bool) -> Signal<ProfileGiftsContext.State.StarGift, UpgradeStarGiftError>)?
-    fileprivate let buyGift: ((String, EnginePeer.Id, CurrencyAmount?, Bool, String?, [MessageTextEntity]?) -> Signal<Never, BuyStarGiftError>)?
-    fileprivate let updateResellStars: ((StarGiftReference, CurrencyAmount?) -> Signal<Never, UpdateStarGiftPriceError>)?
-    fileprivate let togglePinnedToTop: ((StarGiftReference, Bool) -> Bool)?
-    fileprivate let shareStory: ((StarGift.UniqueGift) -> Void)?
+    fileprivate let dropOriginalDetails: ((LuninGiftReference) -> Signal<Never, DropLuninGiftOriginalDetailsError>)?
+    fileprivate let transferGift: ((Bool, LuninGiftReference, EnginePeer.Id) -> Signal<Never, TransferLuninGiftError>)?
+    fileprivate let upgradeGift: ((Int64?, LuninGiftReference, Bool) -> Signal<ProfileGiftsContext.State.LuninGift, UpgradeLuninGiftError>)?
+    fileprivate let buyGift: ((String, EnginePeer.Id, CurrencyAmount?, Bool, String?, [MessageTextEntity]?) -> Signal<Never, BuyLuninGiftError>)?
+    fileprivate let updateResellLunins: ((LuninGiftReference, CurrencyAmount?) -> Signal<Never, UpdateLuninGiftPriceError>)?
+    fileprivate let togglePinnedToTop: ((LuninGiftReference, Bool) -> Bool)?
+    fileprivate let shareStory: ((LuninGift.UniqueGift) -> Void)?
     fileprivate let openChatTheme: (() -> Void)?
     fileprivate let customAction: CustomAction?
     
@@ -7004,16 +7004,16 @@ public class GiftViewScreen: ViewControllerComponentContainer {
         index: Int? = nil,
         forceDark: Bool = false,
         profileGiftsContext: ProfileGiftsContext? = nil,
-        updateSavedToProfile: ((StarGiftReference, Bool) -> Void)? = nil,
-        convertToStars: ((StarGiftReference) -> Void)? = nil,
-        deleteGift: ((StarGiftReference) -> Void)? = nil,
-        dropOriginalDetails: ((StarGiftReference) -> Signal<Never, DropStarGiftOriginalDetailsError>)? = nil,
-        transferGift: ((Bool, StarGiftReference, EnginePeer.Id) -> Signal<Never, TransferStarGiftError>)? = nil,
-        upgradeGift: ((Int64?, StarGiftReference, Bool) -> Signal<ProfileGiftsContext.State.StarGift, UpgradeStarGiftError>)? = nil,
-        buyGift: ((String, EnginePeer.Id, CurrencyAmount?, Bool, String?, [MessageTextEntity]?) -> Signal<Never, BuyStarGiftError>)? = nil,
-        updateResellStars: ((StarGiftReference, CurrencyAmount?) -> Signal<Never, UpdateStarGiftPriceError>)? = nil,
-        togglePinnedToTop: ((StarGiftReference, Bool) -> Bool)? = nil,
-        shareStory: ((StarGift.UniqueGift) -> Void)? = nil,
+        updateSavedToProfile: ((LuninGiftReference, Bool) -> Void)? = nil,
+        convertToLunins: ((LuninGiftReference) -> Void)? = nil,
+        deleteGift: ((LuninGiftReference) -> Void)? = nil,
+        dropOriginalDetails: ((LuninGiftReference) -> Signal<Never, DropLuninGiftOriginalDetailsError>)? = nil,
+        transferGift: ((Bool, LuninGiftReference, EnginePeer.Id) -> Signal<Never, TransferLuninGiftError>)? = nil,
+        upgradeGift: ((Int64?, LuninGiftReference, Bool) -> Signal<ProfileGiftsContext.State.LuninGift, UpgradeLuninGiftError>)? = nil,
+        buyGift: ((String, EnginePeer.Id, CurrencyAmount?, Bool, String?, [MessageTextEntity]?) -> Signal<Never, BuyLuninGiftError>)? = nil,
+        updateResellLunins: ((LuninGiftReference, CurrencyAmount?) -> Signal<Never, UpdateLuninGiftPriceError>)? = nil,
+        togglePinnedToTop: ((LuninGiftReference, Bool) -> Bool)? = nil,
+        shareStory: ((LuninGift.UniqueGift) -> Void)? = nil,
         openChatTheme: (() -> Void)? = nil,
         customAction: CustomAction? = nil
     ) {
@@ -7022,13 +7022,13 @@ public class GiftViewScreen: ViewControllerComponentContainer {
         
         self.profileGiftsContext = profileGiftsContext
         self.updateSavedToProfile = updateSavedToProfile
-        self.convertToStars = convertToStars
+        self.convertToLunins = convertToLunins
         self.deleteGift = deleteGift
         self.dropOriginalDetails = dropOriginalDetails
         self.transferGift = transferGift
         self.upgradeGift = upgradeGift
         self.buyGift = buyGift
-        self.updateResellStars = updateResellStars
+        self.updateResellLunins = updateResellLunins
         self.togglePinnedToTop = togglePinnedToTop
         self.shareStory = shareStory
         self.openChatTheme = openChatTheme
@@ -7037,7 +7037,7 @@ public class GiftViewScreen: ViewControllerComponentContainer {
         if case let .unique(gift) = subject.arguments?.gift, gift.resellForTonOnly {
             self.balanceCurrency = .ton
         } else {
-            self.balanceCurrency = .stars
+            self.balanceCurrency = .lunins
         }
         
         var items: [GiftPagerComponent.Item] = [GiftPagerComponent.Item(id: 0, subject: subject)]
@@ -7045,7 +7045,7 @@ public class GiftViewScreen: ViewControllerComponentContainer {
             items.removeAll()
             for i in 0 ..< allSubjects.count {
                 var id: AnyHashable
-                if case let .profileGift(_, starGift) = allSubjects[i], let reference = starGift.reference {
+                if case let .profileGift(_, luninGift) = allSubjects[i], let reference = luninGift.reference {
                     id = reference.stringValue
                 } else {
                     id = i
@@ -7122,7 +7122,7 @@ public class GiftViewScreen: ViewControllerComponentContainer {
         } else {
             peerId = self.context.account.peerId
         }
-        var effectiveUpgradableGifts: [ProfileGiftsContext.State.StarGift] = []
+        var effectiveUpgradableGifts: [ProfileGiftsContext.State.LuninGift] = []
         for gift in upgradableGifts {
             if let reference = gift.reference {
                 if !self.upgradedGiftReferences.contains(reference) {
@@ -7243,23 +7243,23 @@ public class GiftViewScreen: ViewControllerComponentContainer {
             let balanceSize = self.balanceOverlay.update(
                 transition: .immediate,
                 component: AnyComponent(
-                    StarsBalanceOverlayComponent(
+                    LuninsBalanceOverlayComponent(
                         context: context,
                         peerId: context.account.peerId,
                         theme: context.sharedContext.currentPresentationData.with { $0 }.theme,
                         currency: self.balanceCurrency,
                         action: { [weak self] in
-                            guard let self, let starsContext = context.starsContext, let navigationController = self.navigationController as? NavigationController else {
+                            guard let self, let luninsContext = context.luninsContext, let navigationController = self.navigationController as? NavigationController else {
                                 return
                             }
                             switch self.balanceCurrency {
-                            case .stars:
-                                let _ = (context.engine.payments.starsTopUpOptions()
+                            case .lunins:
+                                let _ = (context.engine.payments.luninsTopUpOptions()
                                 |> take(1)
                                 |> deliverOnMainQueue).startStandalone(next: { options in
-                                    let controller = context.sharedContext.makeStarsPurchaseScreen(
+                                    let controller = context.sharedContext.makeLuninsPurchaseScreen(
                                         context: context,
-                                        starsContext: starsContext,
+                                        luninsContext: luninsContext,
                                         options: options,
                                         purpose: .generic,
                                         targetPeerId: nil,
@@ -7674,7 +7674,7 @@ private struct GiftViewConfiguration {
     }
 }
 
-private extension StarGiftReference {
+private extension LuninGiftReference {
     var stringValue: String {
         switch self {
         case let .message(messageId):

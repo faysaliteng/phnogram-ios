@@ -10,7 +10,7 @@ import PresentationDataUtils
 import TelegramStringFormatting
 import TelegramCore
 
-final class StarsOverviewItemComponent: Component {
+final class LuninsOverviewItemComponent: Component {
     let theme: PresentationTheme
     let dateTimeFormat: PresentationDateTimeFormat
     let title: String
@@ -31,7 +31,7 @@ final class StarsOverviewItemComponent: Component {
         self.rate = rate
     }
     
-    static func ==(lhs: StarsOverviewItemComponent, rhs: StarsOverviewItemComponent) -> Bool {
+    static func ==(lhs: LuninsOverviewItemComponent, rhs: LuninsOverviewItemComponent) -> Bool {
         if lhs.theme !== rhs.theme {
             return false
         }
@@ -56,7 +56,7 @@ final class StarsOverviewItemComponent: Component {
         private let usdValue = ComponentView<Empty>()
         private let title = ComponentView<Empty>()
         
-        private var component: StarsOverviewItemComponent?
+        private var component: LuninsOverviewItemComponent?
         
         override init(frame: CGRect) {
             super.init(frame: frame)
@@ -70,7 +70,7 @@ final class StarsOverviewItemComponent: Component {
             fatalError("init(coder:) has not been implemented")
         }
         
-        func update(component: StarsOverviewItemComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<Empty>, transition: ComponentTransition) -> CGSize {
+        func update(component: LuninsOverviewItemComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<Empty>, transition: ComponentTransition) -> CGSize {
             self.component = component
             
             let sideInset: CGFloat = 16.0
@@ -80,8 +80,8 @@ final class StarsOverviewItemComponent: Component {
                 switch component.value.currency {
                 case .ton:
                     self.icon.image = UIImage(bundleImageName: "Wallet/TopGram")
-                case .stars:
-                    self.icon.image = UIImage(bundleImageName: "Premium/Stars/StarMedium")
+                case .lunins:
+                    self.icon.image = UIImage(bundleImageName: "Premium/Lunins/LuninMedium")
                 }
             }
             

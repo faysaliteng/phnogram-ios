@@ -21,7 +21,7 @@ public struct UserInfoFlags: OptionSet {
     public static let isCloseFriend = UserInfoFlags(rawValue: (1 << 5))
     public static let requirePremium = UserInfoFlags(rawValue: (1 << 6))
     public static let mutualContact = UserInfoFlags(rawValue: (1 << 7))
-    public static let requireStars = UserInfoFlags(rawValue: (1 << 8))
+    public static let requireLunins = UserInfoFlags(rawValue: (1 << 8))
 }
 
 public struct BotUserInfoFlags: OptionSet {
@@ -222,7 +222,7 @@ public final class PhnogramUser: Peer, Equatable {
             switch emojiStatus.content {
             case let .emoji(fileId):
                 mediaIds.append(MediaId(namespace: Namespaces.Media.CloudFile, id: fileId))
-            case let .starGift(_, fileId, _, _, patternFileId, _, _, _, _):
+            case let .luninGift(_, fileId, _, _, patternFileId, _, _, _, _):
                 mediaIds.append(MediaId(namespace: Namespaces.Media.CloudFile, id: fileId))
                 mediaIds.append(MediaId(namespace: Namespaces.Media.CloudFile, id: patternFileId))
             }

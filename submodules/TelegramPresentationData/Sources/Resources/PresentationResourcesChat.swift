@@ -1444,8 +1444,8 @@ public struct PresentationResourcesChat {
         })
     }
     
-    public static func chatEmptyStateStarIcon(_ theme: PresentationTheme) -> UIImage? {
-        return theme.image(PresentationResourceKey.chatEmptyStateStarIcon.rawValue, { theme in
+    public static func chatEmptyStateLuninIcon(_ theme: PresentationTheme) -> UIImage? {
+        return theme.image(PresentationResourceKey.chatEmptyStateLuninIcon.rawValue, { theme in
             if let image = UIImage(bundleImageName: "Item List/PremiumIcon") {
                 return generateImage(image.size, contextGenerator: { size, context in
                     let bounds = CGRect(origin: .zero, size: size)
@@ -1478,9 +1478,9 @@ public struct PresentationResourcesChat {
         })
     }
     
-    public static func chatPlaceholderStarIcon(_ theme: PresentationTheme) -> UIImage? {
-        return theme.image(PresentationResourceKey.chatPlaceholderStarIcon.rawValue, { theme in
-            if let image = UIImage(bundleImageName: "Premium/Stars/ButtonStar") {
+    public static func chatPlaceholderLuninIcon(_ theme: PresentationTheme) -> UIImage? {
+        return theme.image(PresentationResourceKey.chatPlaceholderLuninIcon.rawValue, { theme in
+            if let image = UIImage(bundleImageName: "Premium/Lunins/ButtonLunin") {
                 return generateImage(image.size, contextGenerator: { size, context in
                     let bounds = CGRect(origin: .zero, size: size)
                     context.clear(bounds)

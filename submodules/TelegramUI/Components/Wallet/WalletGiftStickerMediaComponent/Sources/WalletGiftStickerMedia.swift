@@ -34,7 +34,7 @@ public final class WalletGiftStickerMedia {
     private var busy = false
 
     public private(set) var first: WalletGiftStickerFrame?
-    public private(set) var uniqueGift: StarGift.UniqueGift?
+    public private(set) var uniqueGift: LuninGift.UniqueGift?
     public private(set) var style: WalletContext.CardGiftStyle?
     public private(set) var modelFile: Data?
     public private(set) var patternImage: UIImage?
@@ -57,7 +57,7 @@ public final class WalletGiftStickerMedia {
         if let unique = gift.nft?.gift {
             self.loadUniqueGift(unique)
         } else if self.style == nil || self.modelFile == nil, let slug = gift.giftSlug {
-            self.giftDisposable.set((context.engine.payments.getUniqueStarGift(slug: slug)
+            self.giftDisposable.set((context.engine.payments.getUniqueLuninGift(slug: slug)
             |> deliverOnMainQueue).start(next: { [weak self] gift in
                 self?.loadUniqueGift(gift)
             }))
@@ -98,7 +98,7 @@ public final class WalletGiftStickerMedia {
         return "missing model"
     }
 
-    private func loadUniqueGift(_ gift: StarGift.UniqueGift) {
+    private func loadUniqueGift(_ gift: LuninGift.UniqueGift) {
         self.uniqueGift = gift
         var pattern: Data?
         for case let .pattern(_, file, _) in gift.attributes {

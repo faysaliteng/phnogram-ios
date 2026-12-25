@@ -815,7 +815,7 @@ extension PhnogramBusinessBotRights {
                 value.insert(.transferAndUpgradeGifts)
             }
             if (flags & (1 << 12)) != 0 {
-                value.insert(.transferStars)
+                value.insert(.transferLunins)
             }
             if (flags & (1 << 13)) != 0 {
                 value.insert(.manageStories)
@@ -1164,7 +1164,7 @@ public struct PhnogramBusinessBotRights: OptionSet, Codable {
     public static let sellGifts = PhnogramBusinessBotRights(rawValue: 1 << 9)
     public static let changeGiftSettings = PhnogramBusinessBotRights(rawValue: 1 << 10)
     public static let transferAndUpgradeGifts = PhnogramBusinessBotRights(rawValue: 1 << 11)
-    public static let transferStars = PhnogramBusinessBotRights(rawValue: 1 << 12)
+    public static let transferLunins = PhnogramBusinessBotRights(rawValue: 1 << 12)
     public static let manageStories = PhnogramBusinessBotRights(rawValue: 1 << 13)
     
     public static let All: PhnogramBusinessBotRights = [
@@ -1180,7 +1180,7 @@ public struct PhnogramBusinessBotRights: OptionSet, Codable {
         .sellGifts,
         .changeGiftSettings,
         .transferAndUpgradeGifts,
-        .transferStars,
+        .transferLunins,
         .manageStories
     ]
     
@@ -1255,7 +1255,7 @@ public func _internal_setAccountConnectedBot(account: Account, bot: PhnogramAcco
             if bot.rights.contains(.transferAndUpgradeGifts) {
                 rightsFlags |= (1 << 11)
             }
-            if bot.rights.contains(.transferStars) {
+            if bot.rights.contains(.transferLunins) {
                 rightsFlags |= (1 << 12)
             }
             if bot.rights.contains(.manageStories) {

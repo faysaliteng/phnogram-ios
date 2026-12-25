@@ -1466,7 +1466,7 @@ private final class TextProcessingSheetComponent: Component {
                         canMakePaidContent: false,
                         currentPrice: nil,
                         hasTimers: false,
-                        sendPaidMessageStars: nil,
+                        sendPaidMessageLunins: nil,
                         isMonoforum: peer.isMonoForum
                     )),
                     hasEntityKeyboard: false,

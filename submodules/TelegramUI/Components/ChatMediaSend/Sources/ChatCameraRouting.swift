@@ -73,6 +73,6 @@ public func chatCameraSessionOptions(entry: ChatCameraEntry, isEditingMessage: B
     )
 }
 
-public func chatCameraHasSchedule(isScheduledMessages: Bool, isSecretChat: Bool, hasPaidMessageStars: Bool, isEditingMessage: Bool) -> Bool {
-    return !isScheduledMessages && !isSecretChat && !hasPaidMessageStars && !isEditingMessage
+public func chatCameraHasSchedule(isScheduledMessages: Bool, isSecretChat: Bool, hasPaidMessageLunins: Bool, isEditingMessage: Bool) -> Bool {
+    return !isScheduledMessages && !isSecretChat && !hasPaidMessageLunins && !isEditingMessage
 }

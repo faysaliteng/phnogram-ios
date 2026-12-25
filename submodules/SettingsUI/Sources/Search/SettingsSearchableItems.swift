@@ -53,7 +53,7 @@ enum SettingsSearchableItemIcon {
     case devices
     case premium
     case business
-    case stars
+    case lunins
     case ton
     case stories
     case myProfile
@@ -781,16 +781,16 @@ private func premiumSearchableItems(context: AccountContext) -> [SettingsSearcha
     
     items.append(
         SettingsSearchableItem(
-            id: "stars",
-            title: strings.Settings_Stars,
+            id: "lunins",
+            title: strings.Settings_Lunins,
             alternate: [],
-            icon: .stars,
+            icon: .lunins,
             breadcrumbs: [],
             present: { context, _, present in
-                guard let starsContext = context.starsContext else {
+                guard let luninsContext = context.luninsContext else {
                     return
                 }
-                let controller = context.sharedContext.makeStarsTransactionsScreen(context: context, starsContext: starsContext)
+                let controller = context.sharedContext.makeLuninsTransactionsScreen(context: context, luninsContext: luninsContext)
                 present(.push, controller)
             }
         )
@@ -798,53 +798,53 @@ private func premiumSearchableItems(context: AccountContext) -> [SettingsSearcha
     
     items.append(
         SettingsSearchableItem(
-            id: "stars/top-up",
-            icon: .stars,
+            id: "lunins/top-up",
+            icon: .lunins,
             isVisible: false,
             present: { context, navigationController, present in
-                openResolvedUrl(.starsTopup(amount: nil, purpose: nil), navigationController, present)
+                openResolvedUrl(.luninsTopup(amount: nil, purpose: nil), navigationController, present)
             }
         )
     )
     items.append(
         SettingsSearchableItem(
-            id: "stars/stats",
-            icon: .stars,
+            id: "lunins/stats",
+            icon: .lunins,
             isVisible: false,
             present: { context, navigationController, present in
-                let starsRevenueStatsContext = StarsRevenueStatsContext(account: context.account, peerId: context.account.peerId, ton: false)
-                let controller = context.sharedContext.makeStarsStatisticsScreen(context: context, peerId: context.account.peerId, revenueContext: starsRevenueStatsContext)
+                let luninsRevenueStatsContext = LuninsRevenueStatsContext(account: context.account, peerId: context.account.peerId, ton: false)
+                let controller = context.sharedContext.makeLuninsStatisticsScreen(context: context, peerId: context.account.peerId, revenueContext: luninsRevenueStatsContext)
                 present(.push, controller)
             }
         )
     )
     items.append(
         SettingsSearchableItem(
-            id: "stars/gift",
-            icon: .stars,
+            id: "lunins/gift",
+            icon: .lunins,
             isVisible: false,
             present: { context, navigationController, present in
                 let presentationData = context.sharedContext.currentPresentationData.with { $0 }
                 
                 let _ = combineLatest(queue: Queue.mainQueue(),
-                    context.engine.payments.starsTopUpOptions(),
+                    context.engine.payments.luninsTopUpOptions(),
                     context.account.stateManager.contactBirthdays |> take(1)
                 ).start(next: { [weak navigationController] options, birthdays in
-                    guard let starsContext = context.starsContext else {
+                    guard let luninsContext = context.luninsContext else {
                         return
                     }
-                    let controller = context.sharedContext.makeStarsGiftController(context: context, birthdays: birthdays, completion: { [weak navigationController] peerIds in
+                    let controller = context.sharedContext.makeLuninsGiftController(context: context, birthdays: birthdays, completion: { [weak navigationController] peerIds in
                         guard let peerId = peerIds.first else {
                             return
                         }
-                        let purchaseController = context.sharedContext.makeStarsPurchaseScreen(
+                        let purchaseController = context.sharedContext.makeLuninsPurchaseScreen(
                             context: context,
-                            starsContext: starsContext,
+                            luninsContext: luninsContext,
                             options: options,
                             purpose: .gift(peerId: peerId),
                             targetPeerId: nil,
                             customTheme: nil,
-                            completion: { [weak navigationController] stars in
+                            completion: { [weak navigationController] lunins in
                                 if let navigationController {
                                     var controllers = navigationController.viewControllers
                                     controllers = controllers.filter { !($0 is ContactSelectionController) }
@@ -859,8 +859,8 @@ private func premiumSearchableItems(context: AccountContext) -> [SettingsSearcha
                                             scale: 0.066,
                                             colors: [:],
                                             title: nil,
-                                            text: presentationData.strings.Stars_Intro_StarsSent(Int32(stars)),
-                                            customUndoText: presentationData.strings.Stars_Intro_StarsSent_ViewChat,
+                                            text: presentationData.strings.Lunins_Intro_LuninsSent(Int32(lunins)),
+                                            customUndoText: presentationData.strings.Lunins_Intro_LuninsSent_ViewChat,
                                             timeout: nil
                                         ),
                                         elevatedLayout: false,
@@ -892,7 +892,7 @@ private func premiumSearchableItems(context: AccountContext) -> [SettingsSearcha
     )
     
     var canJoinRefProgram = false
-    if let data = context.currentAppConfiguration.with({ $0 }).data, let value = data["starref_connect_allowed"] {
+    if let data = context.currentAppConfiguration.with({ $0 }).data, let value = data["luninref_connect_allowed"] {
         if let value = value as? Double {
             canJoinRefProgram = value != 0.0
         } else if let value = value as? Bool {
@@ -902,11 +902,11 @@ private func premiumSearchableItems(context: AccountContext) -> [SettingsSearcha
     if canJoinRefProgram {
         items.append(
             SettingsSearchableItem(
-                id: "stars/earn",
-                title: strings.Monetization_EarnStarsInfo_Title,
+                id: "lunins/earn",
+                title: strings.Monetization_EarnLuninsInfo_Title,
                 alternate: [],
-                icon: .stars,
-                breadcrumbs: [strings.Settings_Stars],
+                icon: .lunins,
+                breadcrumbs: [strings.Settings_Lunins],
                 present: { context, navigationController, present in
                     let _ = (context.sharedContext.makeAffiliateProgramSetupScreenInitialData(context: context, peerId: context.account.peerId, mode: .connectedPrograms)
                     |> deliverOnMainQueue).startStandalone(next: { initialData in
@@ -929,7 +929,7 @@ private func premiumSearchableItems(context: AccountContext) -> [SettingsSearcha
                 guard let tonContext = context.tonContext else {
                     return
                 }
-                let controller = context.sharedContext.makeStarsTransactionsScreen(context: context, starsContext: tonContext)
+                let controller = context.sharedContext.makeLuninsTransactionsScreen(context: context, luninsContext: tonContext)
                 present(.push, controller)
             }
         )
@@ -4438,14 +4438,14 @@ func settingsSearchableItems(
         let languageItems = languageSearchableItems(context: context, localizations: localizations)
         allItems.append(contentsOf: languageItems)
         
-        // Premium and Business are not sold here; Stars and gifts follow the shop's rules.
+        // Premium and Business are not sold here; Lunin and gifts follow the shop's rules.
         let storePolicy = PhnoStorePolicy.current
         let premiumItems = premiumSearchableItems(context: context).filter { item in
             let id = "\(item.id)"
-            if id == "stars/top-up" || id == "stars/gift" {
-                return storePolicy.starsBuy
+            if id == "lunins/top-up" || id == "lunins/gift" {
+                return storePolicy.luninsBuy
             }
-            return storePolicy.starsSpend && (id.hasPrefix("stars") || id.hasPrefix("send-gift"))
+            return storePolicy.luninsSpend && (id.hasPrefix("lunins") || id.hasPrefix("send-gift"))
         }
         allItems.append(contentsOf: premiumItems)
         

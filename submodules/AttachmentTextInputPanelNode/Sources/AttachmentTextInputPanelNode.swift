@@ -1332,10 +1332,10 @@ public class AttachmentTextInputPanelNode: ASDisplayNode, TGCaptionPanelView, AS
         if let presentationInterfaceState = self.presentationInterfaceState {
             let isMinimized: Bool
             let text: String
-            if let sendPaidMessageStars = presentationInterfaceState.sendPaidMessageStars {
+            if let sendPaidMessageLunins = presentationInterfaceState.sendPaidMessageLunins {
                 isMinimized = false
                 let count = max(1, presentationInterfaceState.interfaceState.forwardMessageIds?.count ?? 1)
-                text = "⭐️\(sendPaidMessageStars.value * Int64(count))"
+                text = "🌙\(sendPaidMessageLunins.value * Int64(count))"
                 isPaidMessage = true
             } else {
                 isMinimized = !self.isAttachment || inputHasText || self.glass

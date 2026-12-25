@@ -130,7 +130,7 @@ private final class SheetContent: CombinedComponent {
                 },
                 tapAction: { attributes, _ in
                     if let controller = controller() as? WebAppMessagePreviewScreen, let navigationController = controller.navigationController as? NavigationController {
-                        component.context.sharedContext.openExternalUrl(context: component.context, urlContext: .generic, url: strings.Stars_PaidContent_AmountInfo_URL, forceExternal: false, presentationData: presentationData, navigationController: navigationController, dismissInput: {})
+                        component.context.sharedContext.openExternalUrl(context: component.context, urlContext: .generic, url: strings.Lunins_PaidContent_AmountInfo_URL, forceExternal: false, presentationData: presentationData, navigationController: navigationController, dismissInput: {})
                     }
                 }
             ))
@@ -451,28 +451,28 @@ public final class WebAppMessagePreviewScreen: ViewControllerComponentContainer 
         fatalError("init(coder:) has not been implemented")
     }
     
-    private func presentPaidMessageAlertIfNeeded(peers: [EnginePeer], requiresStars: [EnginePeer.Id: Int64], completion: @escaping () -> Void) {
+    private func presentPaidMessageAlertIfNeeded(peers: [EnginePeer], requiresLunins: [EnginePeer.Id: Int64], completion: @escaping () -> Void) {
         
     }
     
     fileprivate func complete(peers: [EnginePeer], controller: ViewController?) {
         let _ = (self.context.engine.data.get(
             EngineDataMap(
-                peers.map { PhnogramEngine.EngineData.Item.Peer.SendPaidMessageStars.init(id: $0.id) }
+                peers.map { PhnogramEngine.EngineData.Item.Peer.SendPaidMessageLunins.init(id: $0.id) }
             ),
             EngineDataList(
                 peers.map { PhnogramEngine.EngineData.Item.Peer.RenderedPeer.init(id: $0.id) }
             )
         )
-        |> deliverOnMainQueue).start(next: { [weak self] sendPaidMessageStars, renderedPeers in
+        |> deliverOnMainQueue).start(next: { [weak self] sendPaidMessageLunins, renderedPeers in
             guard let self else {
                 return
             }
             let renderedPeers = renderedPeers.compactMap({ $0 })
-            var totalAmount: StarsAmount = .zero
+            var totalAmount: LuninsAmount = .zero
             var chargingPeers: [EngineRenderedPeer] = []
             for peer in renderedPeers {
-                if let maybeAmount = sendPaidMessageStars[peer.peerId], let amount = maybeAmount {
+                if let maybeAmount = sendPaidMessageLunins[peer.peerId], let amount = maybeAmount {
                     totalAmount = totalAmount + amount
                     chargingPeers.append(peer)
                 }
@@ -485,16 +485,16 @@ public final class WebAppMessagePreviewScreen: ViewControllerComponentContainer 
                 }
                 
                 for peer in peers {
-                    var starsAmount: StarsAmount?
-                    if let maybeAmount = sendPaidMessageStars[peer.id], let amount = maybeAmount {
-                        starsAmount = amount
+                    var luninsAmount: LuninsAmount?
+                    if let maybeAmount = sendPaidMessageLunins[peer.id], let amount = maybeAmount {
+                        luninsAmount = amount
                     }
                     let _ = self.context.engine.messages.enqueueOutgoingMessage(
                         to: peer.id,
                         replyTo: nil,
                         storyId: nil,
                         content: .preparedInlineMessage(self.preparedMessage),
-                        sendPaidMessageStars: starsAmount
+                        sendPaidMessageLunins: luninsAmount
                     ).start()
                 }
                 

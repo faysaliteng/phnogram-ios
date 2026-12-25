@@ -19,7 +19,7 @@ public enum ChartType {
     case twoAxisHourlyStep
     case twoAxis5MinStep
     case currency
-    case stars
+    case lunins
     case lines5Min
 }
 
@@ -110,9 +110,9 @@ public func createChartController(_ data: String, type: ChartType, rate: Double 
                         }
                     }, rate: rate)
                     controller.isZoomable = false
-                case .stars:
+                case .lunins:
                     var icon: UIImage?
-                    if let image = UIImage(bundleImageName: "Premium/Stars/StarSmall") {
+                    if let image = UIImage(bundleImageName: "Premium/Lunins/LuninSmall") {
                         icon = generateImage(CGSize(width: floor(image.size.width * 0.82), height: floor(image.size.width * 0.82)), rotatedContext: { size, context in
                             context.clear(CGRect(origin: .zero, size: size))
                             if let cgImage = image.cgImage {

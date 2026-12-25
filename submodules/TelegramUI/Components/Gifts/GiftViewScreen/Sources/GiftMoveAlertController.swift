@@ -371,7 +371,7 @@ public func giftMoveToWalletAlertController(
     )
 }
 
-public func giftDepositNetworkFee(context: AccountContext, gift: StarGift.UniqueGift) -> Signal<Int64?, NoError> {
+public func giftDepositNetworkFee(context: AccountContext, gift: LuninGift.UniqueGift) -> Signal<Int64?, NoError> {
     guard let walletContext = context.walletContext,
           let address = walletContext.stateValue.collectibles.items.first(where: { $0.giftSlug == gift.slug })?.address else {
         return .single(nil)
@@ -493,15 +493,15 @@ public func giftMoveToProfileAlertController(
 
 public func requestGiftMoveToWallet(
     context: AccountContext,
-    reference: StarGiftReference,
-    withdraw: ((StarGiftReference, String?) -> Signal<Never, WithdrawStarGiftError>)? = nil,
+    reference: LuninGiftReference,
+    withdraw: ((LuninGiftReference, String?) -> Signal<Never, WithdrawLuninGiftError>)? = nil,
     present: @escaping (ViewController) -> Void,
     completion: @escaping () -> Void
 ) {
-    let request: (String?) -> Signal<Void, RequestStarGiftWithdrawalError> = { password in
-        let signal = withdraw?(reference, password) ?? context.engine.payments.withdrawStarGift(reference: reference, keepOnProfile: false, password: password)
+    let request: (String?) -> Signal<Void, RequestLuninGiftWithdrawalError> = { password in
+        let signal = withdraw?(reference, password) ?? context.engine.payments.withdrawLuninGift(reference: reference, keepOnProfile: false, password: password)
         return signal
-        |> mapError { error -> RequestStarGiftWithdrawalError in
+        |> mapError { error -> RequestLuninGiftWithdrawalError in
             switch error {
             case .generic:
                 return .generic
@@ -531,16 +531,16 @@ public func requestGiftMoveToWallet(
     })
 }
 
-public func depositStarGiftFromWallet(context: AccountContext, gift: StarGift.UniqueGift, peerId: EnginePeer.Id, submitted: (() -> Void)? = nil) -> Signal<Never, TransferStarGiftError> {
+public func depositLuninGiftFromWallet(context: AccountContext, gift: LuninGift.UniqueGift, peerId: EnginePeer.Id, submitted: (() -> Void)? = nil) -> Signal<Never, TransferLuninGiftError> {
     nonisolated(unsafe) let submitted = submitted
     guard let walletContext = context.walletContext else {
         return .fail(.generic)
     }
-    return context.engine.payments.depositStarGift(peerId: peerId, slug: gift.slug, hideSender: false)
-    |> mapError { _ -> TransferStarGiftError in
+    return context.engine.payments.depositLuninGift(peerId: peerId, slug: gift.slug, hideSender: false)
+    |> mapError { _ -> TransferLuninGiftError in
         return .generic
     }
-    |> mapToSignal { payload -> Signal<Never, TransferStarGiftError> in
+    |> mapToSignal { payload -> Signal<Never, TransferLuninGiftError> in
         let collectible = walletContext.stateValue.collectibles.items.first(where: { $0.giftSlug == gift.slug }) ?? WalletContext.Collectible(
             address: payload.nftAddress,
             name: "\(gift.title) #\(gift.number)",
@@ -555,14 +555,14 @@ public func depositStarGiftFromWallet(context: AccountContext, gift: StarGift.Un
                 }
             })
         }
-        |> mapError { _ -> TransferStarGiftError in
+        |> mapError { _ -> TransferLuninGiftError in
             return .generic
         }
         |> ignoreValues
     }
 }
 
-public func presentGiftMovedToast(context: AccountContext, navigationController: NavigationController, gift: StarGift.UniqueGift, toWallet: Bool) {
+public func presentGiftMovedToast(context: AccountContext, navigationController: NavigationController, gift: LuninGift.UniqueGift, toWallet: Bool) {
     let presentationData = context.sharedContext.currentPresentationData.with { $0 }
     var animationFile: PhnogramMediaFile?
     for attribute in gift.attributes {

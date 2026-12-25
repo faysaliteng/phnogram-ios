@@ -18,7 +18,7 @@ public final class ProfileLevelRatingBarComponent: Component {
     
     public enum Icon {
         case rating
-        case stars
+        case lunins
     }
     
     let theme: PresentationTheme
@@ -681,8 +681,8 @@ public final class ProfileLevelRatingBarComponent: Component {
             switch component.icon {
             case .rating:
                 icon = .rating
-            case .stars:
-                icon = .stars
+            case .lunins:
+                icon = .lunins
             }
             
             let badgeSize = self.badge.update(

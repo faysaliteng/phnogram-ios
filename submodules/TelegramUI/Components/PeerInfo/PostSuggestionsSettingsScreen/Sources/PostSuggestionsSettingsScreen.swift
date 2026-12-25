@@ -33,7 +33,7 @@ final class PostSuggestionsSettingsScreenComponent: Component {
     let usdWithdrawRate: Int64
     let channelMessageSuggestionCommissionPermille: Int
     let peer: EnginePeer?
-    let initialPrice: StarsAmount?
+    let initialPrice: LuninsAmount?
     let completion: () -> Void
 
     init(
@@ -41,7 +41,7 @@ final class PostSuggestionsSettingsScreenComponent: Component {
         usdWithdrawRate: Int64,
         channelMessageSuggestionCommissionPermille: Int,
         peer: EnginePeer?,
-        initialPrice: StarsAmount?,
+        initialPrice: LuninsAmount?,
         completion: @escaping () -> Void
     ) {
         self.context = context
@@ -80,7 +80,7 @@ final class PostSuggestionsSettingsScreenComponent: Component {
         private var environment: EnvironmentType?
         
         private var areSuggestionsEnabled: Bool = false
-        private var starCount: Int = 0
+        private var luninCount: Int = 0
         
         override init(frame: CGRect) {
             self.scrollView = ScrollView()
@@ -122,15 +122,15 @@ final class PostSuggestionsSettingsScreenComponent: Component {
                 return true
             }
 
-            let currentAmount: StarsAmount?
+            let currentAmount: LuninsAmount?
             if self.areSuggestionsEnabled {
-                currentAmount = StarsAmount(value: Int64(self.starCount), nanos: 0)
+                currentAmount = LuninsAmount(value: Int64(self.luninCount), nanos: 0)
             } else {
                 currentAmount = nil
             }
             
             if component.initialPrice != currentAmount {
-                let _ = component.context.engine.peers.updateChannelPaidMessagesStars(peerId: peer.id, stars: currentAmount, broadcastMessagesAllowed: currentAmount != nil).startStandalone()
+                let _ = component.context.engine.peers.updateChannelPaidMessagesLunins(peerId: peer.id, lunins: currentAmount, broadcastMessagesAllowed: currentAmount != nil).startStandalone()
             }
             
             return true
@@ -255,15 +255,15 @@ final class PostSuggestionsSettingsScreenComponent: Component {
                 self.isUpdating = false
             }
             
-            let isPriceAvailable = StarsSubscriptionConfiguration.with(appConfiguration: component.context.currentAppConfiguration.with({ $0 })).paidMessagesAvailable
+            let isPriceAvailable = LuninsSubscriptionConfiguration.with(appConfiguration: component.context.currentAppConfiguration.with({ $0 })).paidMessagesAvailable
             if self.component == nil {
                 if let initialPrice = component.initialPrice {
-                    self.starCount = Int(initialPrice.value)
+                    self.luninCount = Int(initialPrice.value)
                     self.areSuggestionsEnabled = true
                 } else {
-                    self.starCount = isPriceAvailable ? 20 : 0
-                    if isPriceAvailable, let data = component.context.currentAppConfiguration.with({ $0 }).data, let value = data["stars_paid_messages_channel_amount_default"] as? Double {
-                        self.starCount = Int(value)
+                    self.luninCount = isPriceAvailable ? 20 : 0
+                    if isPriceAvailable, let data = component.context.currentAppConfiguration.with({ $0 }).data, let value = data["lunins_paid_messages_channel_amount_default"] as? Double {
+                        self.luninCount = Int(value)
                     }
                     self.areSuggestionsEnabled = false
                 }
@@ -438,14 +438,14 @@ final class PostSuggestionsSettingsScreenComponent: Component {
             var contentSectionItems: [AnyComponentWithIdentity<Empty>] = []
             
             let usdRate = Double(component.usdWithdrawRate) / 1000.0 / 100.0
-            let price = self.starCount == 0 ? "" : "~\(formatTonUsdValue(Int64(self.starCount), divide: false, rate: usdRate, dateTimeFormat: presentationData.dateTimeFormat))"
+            let price = self.luninCount == 0 ? "" : "~\(formatTonUsdValue(Int64(self.luninCount), divide: false, rate: usdRate, dateTimeFormat: presentationData.dateTimeFormat))"
             
             contentSectionItems.append(AnyComponentWithIdentity(id: 0, component: AnyComponent(ListItemComponentAdaptor(
                 itemGenerator: MessagePriceItem(
                     theme: environment.theme,
                     strings: environment.strings,
                     isEnabled: true, minValue: 0, maxValue: 10000,
-                    value: Int64(self.starCount),
+                    value: Int64(self.luninCount),
                     price: price,
                     sectionId: 0,
                     updated: { [weak self] value, _ in
@@ -453,7 +453,7 @@ final class PostSuggestionsSettingsScreenComponent: Component {
                             return
                         }
                         
-                        self.starCount = Int(value)
+                        self.luninCount = Int(value)
                         if !self.isUpdating {
                             self.state?.updated(transition: .immediate)
                         }
@@ -463,18 +463,18 @@ final class PostSuggestionsSettingsScreenComponent: Component {
                             return
                         }
                         
-                        let currentAmount: StarsAmount = StarsAmount(value: Int64(self.starCount), nanos: 0)
-                        let starsScreen = component.context.sharedContext.makeStarsWithdrawalScreen(context: component.context, subject: .enterAmount(current: currentAmount, minValue: StarsAmount(value: 0, nanos: 0), fractionAfterCommission: component.channelMessageSuggestionCommissionPermille / 10, kind: .postSuggestion, completion: { [weak self] amount in
+                        let currentAmount: LuninsAmount = LuninsAmount(value: Int64(self.luninCount), nanos: 0)
+                        let luninsScreen = component.context.sharedContext.makeLuninsWithdrawalScreen(context: component.context, subject: .enterAmount(current: currentAmount, minValue: LuninsAmount(value: 0, nanos: 0), fractionAfterCommission: component.channelMessageSuggestionCommissionPermille / 10, kind: .postSuggestion, completion: { [weak self] amount in
                             guard let self else {
                                 return
                             }
                             
-                            self.starCount = Int(amount)
+                            self.luninCount = Int(amount)
                             if !self.isUpdating {
                                 self.state?.updated(transition: .immediate)
                             }
                         }))
-                        environment.controller()?.push(starsScreen)
+                        environment.controller()?.push(luninsScreen)
                     },
                     openPremiumInfo: nil
                 ),
@@ -498,7 +498,7 @@ final class PostSuggestionsSettingsScreenComponent: Component {
                         text: .plain(NSAttributedString(
                             string: environment.strings.ChannelMessages_PriceSectionFooterValue("\(component.channelMessageSuggestionCommissionPermille / 10)").string,
                             font: Font.regular(13.0),
-                            textColor: self.starCount == 0 ? .clear : environment.theme.list.freeTextColor
+                            textColor: self.luninCount == 0 ? .clear : environment.theme.list.freeTextColor
                         )),
                         maximumNumberOfLines: 0
                     )),
@@ -627,17 +627,17 @@ public final class PostSuggestionsSettingsScreen: ViewControllerComponentContain
     ) async {
         self.context = context
         
-        let configuration = StarsSubscriptionConfiguration.with(appConfiguration: context.currentAppConfiguration.with({ $0 }))
+        let configuration = LuninsSubscriptionConfiguration.with(appConfiguration: context.currentAppConfiguration.with({ $0 }))
         
         let peer = await context.engine.data.get(
             PhnogramEngine.EngineData.Item.Peer.Peer(id: peerId)
         ).get()
         
-        let initialPrice: StarsAmount?
+        let initialPrice: LuninsAmount?
         if case let .channel(channel) = peer, case let .broadcast(info) = channel.info, info.flags.contains(.hasMonoforum), let linkedMonoforumId = channel.linkedMonoforumId {
             initialPrice = await context.engine.data.get(
                 PhnogramEngine.EngineData.Item.Peer.SendMessageToChannelPrice(id: linkedMonoforumId)
-            ).get() ?? StarsAmount(value: 0, nanos: 0)
+            ).get() ?? LuninsAmount(value: 0, nanos: 0)
         } else {
             initialPrice = await context.engine.data.get(
                 PhnogramEngine.EngineData.Item.Peer.SendMessageToChannelPrice(id: peerId)
