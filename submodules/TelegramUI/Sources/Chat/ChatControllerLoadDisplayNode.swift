@@ -613,19 +613,7 @@ extension ChatControllerImpl {
             case let .upgraded(upgradedToPeerId):
                 let _ = (self.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: upgradedToPeerId))
                 |> deliverOnMainQueue).startStandalone(next: { [weak self] peer in
-                    guard let self, let navigationController = self.effectiveNavigationController else {
-                        return
-                    }
-                    var viewControllers = navigationController.viewControllers
-                    if let index = viewControllers.firstIndex(where: { $0 === self }) {
-                        // Turning topics on converts the group first, so the new one can be a list of topics already.
-                        if case let .channel(channel) = peer, channel.flags.contains(.isForum), !channel.flags.contains(.displayForumAsTabs) {
-                            viewControllers[index] = self.context.sharedContext.makeChatListController(context: self.context, location: .forum(peerId: upgradedToPeerId), controlsHistoryPreload: false, hideNetworkActivityStatus: false, previewing: false, enableDebugActions: false)
-                        } else {
-                            viewControllers[index] = ChatControllerImpl(context: self.context, chatLocation: .peer(id: upgradedToPeerId))
-                        }
-                        navigationController.setViewControllers(viewControllers, animated: false)
-                    }
+                    self?.replaceWithUpgradedGroup(id: upgradedToPeerId, peer: peer)
                 })
             case .movedToForumTopics:
                 if let peerView = contentData.state.peerView, let navigationController = self.effectiveNavigationController {
@@ -637,7 +625,56 @@ extension ChatControllerImpl {
             }
         }
         
+        self.followGroupUpgrade(group: contentData.state.renderedPeer?.peer as? PhnogramGroup)
         self.updatePreloadNextChatPeerId()
+    }
+    
+    /// Phnogram: the old group was opened before the phone knew the large one it became. Goes there as soon as it is known.
+    private func followGroupUpgrade(group: PhnogramGroup?) {
+        guard self.groupUpgradeDisposable == nil, !self.didHandlePerformDismissAction, let migrationReference = group?.migrationReference else {
+            return
+        }
+        guard case .standard(.default) = self.presentationInterfaceState.mode, case .peer = self.chatLocation, self.subject == nil else {
+            return
+        }
+        self.groupUpgradeDisposable = (self.context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: migrationReference.peerId))
+        |> filter { peer -> Bool in
+            if case let .channel(channel) = peer, case .member = channel.participationStatus {
+                return true
+            }
+            return false
+        }
+        |> take(1)
+        |> deliverOnMainQueue).startStrict(next: { [weak self] peer in
+            guard let self, !self.didHandlePerformDismissAction else {
+                return
+            }
+            if self.replaceWithUpgradedGroup(id: migrationReference.peerId, peer: peer) {
+                self.didHandlePerformDismissAction = true
+            } else {
+                // Not on screen yet: the next update tries again.
+                self.groupUpgradeDisposable = nil
+            }
+        })
+    }
+    
+    @discardableResult
+    private func replaceWithUpgradedGroup(id: EnginePeer.Id, peer: EnginePeer?) -> Bool {
+        guard let navigationController = self.effectiveNavigationController else {
+            return false
+        }
+        var viewControllers = navigationController.viewControllers
+        guard let index = viewControllers.firstIndex(where: { $0 === self }) else {
+            return false
+        }
+        // Turning topics on converts the group first, so the new one can be a list of topics already.
+        if case let .channel(channel) = peer, channel.flags.contains(.isForum), !channel.flags.contains(.displayForumAsTabs) {
+            viewControllers[index] = self.context.sharedContext.makeChatListController(context: self.context, location: .forum(peerId: id), controlsHistoryPreload: false, hideNetworkActivityStatus: false, previewing: false, enableDebugActions: false)
+        } else {
+            viewControllers[index] = ChatControllerImpl(context: self.context, chatLocation: .peer(id: id))
+        }
+        navigationController.setViewControllers(viewControllers, animated: false)
+        return true
     }
     
     func updatePreloadNextChatPeerId() {

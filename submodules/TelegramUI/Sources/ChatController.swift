@@ -272,6 +272,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
     var contentDataDisposable: Disposable?
     var newTopicEventsDisposable: Disposable?
     var didHandlePerformDismissAction: Bool = false
+    var groupUpgradeDisposable: Disposable?
     var didInitializePersistentPeerInterfaceData: Bool = false
     
     var preloadNextChatPeerId: EnginePeer.Id? = nil
@@ -7284,6 +7285,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
         self.newTopicEventsDisposable?.dispose()
         self.updateMessageTodoDisposables?.dispose()
         self.preloadNextChatPeerIdDisposable.dispose()
+        self.groupUpgradeDisposable?.dispose()
         self.globalControlPanelsContextStateDisposable?.dispose()
     }
     
