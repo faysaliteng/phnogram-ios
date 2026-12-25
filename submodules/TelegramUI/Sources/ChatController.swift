@@ -448,6 +448,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
         }
     }
     var canReadHistoryDisposable: Disposable?
+    let phnoDisposables = DisposableSet()
     var computedCanReadHistoryPromise = ValuePromise<Bool>(false, ignoreRepeated: true)
     // Screen-capture reporting must not follow canReadHistoryValue: that is also cleared while
     // sheets and context menus (attachment menu, message menus) are shown over a still-visible
@@ -7119,6 +7120,8 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
             }
         })
         
+        self.phnoKeepListOfKeptMessages()
+        
         self.networkStateDisposable = (context.account.networkState |> deliverOnMainQueue).startStrict(next: { [weak self] state in
             if let strongSelf = self, case .standard(.default) = strongSelf.presentationInterfaceState.mode {
                 strongSelf.chatTitleView?.updateNetworkState(networkState: state, transition: .spring(duration: 0.4))
@@ -7238,6 +7241,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
         self.applicationInForegroundDisposable?.dispose()
         self.applicationInFocusDisposable?.dispose()
         self.canReadHistoryDisposable?.dispose()
+        self.phnoDisposables.dispose()
         self.networkStateDisposable?.dispose()
         self.shareStatusDisposable?.dispose()
         self.context.sharedContext.mediaManager.galleryHiddenMediaManager.removeTarget(self)

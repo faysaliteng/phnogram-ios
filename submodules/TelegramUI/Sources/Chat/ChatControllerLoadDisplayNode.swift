@@ -3161,7 +3161,7 @@ extension ChatControllerImpl {
                 
                 if let peer = strongSelf.presentationInterfaceState.renderedPeer?.peer {
                     if strongSelf.canManagePin() {
-                        let pinAction: (Bool, Bool) -> Void = { notify, forThisPeerOnlyIfPossible in
+                        let pinAction: (Bool, Bool, Int32?) -> Void = { notify, forThisPeerOnlyIfPossible, seconds in
                             if let strongSelf = self {
                                 let disposable: MetaDisposable
                                 if let current = strongSelf.unpinMessageDisposable {
@@ -3175,31 +3175,35 @@ extension ChatControllerImpl {
                                         return
                                     }
                                     strongSelf.contentData?.scrolledToMessageIdValue = nil
+                                    if let seconds {
+                                        strongSelf.phnoSetPinDuration(messageId: messageId, seconds: seconds)
+                                    }
                                 }))
                             }
                         }
+                        // The menu asks for how long, then closes.
+                        let chooseDuration: (ContextControllerProtocol?, Bool, Bool) -> Void = { c, notify, forThisPeerOnlyIfPossible in
+                            guard let strongSelf = self else {
+                                return
+                            }
+                            strongSelf.phnoChoosePinDuration(in: c, completion: { seconds in
+                                pinAction(notify, forThisPeerOnlyIfPossible, seconds)
+                            })
+                        }
                         
                         if let peer = peer as? PhnogramChannel, case .broadcast = peer.info, let contextController = contextController {
-                            contextController.dismiss(completion: {
-                                pinAction(true, false)
-                            })
+                            chooseDuration(contextController, true, false)
                         } else if let peer = peer as? PhnogramUser, let contextController = contextController {
                             if peer.id == strongSelf.context.account.peerId {
-                                contextController.dismiss(completion: {
-                                    pinAction(true, true)
-                                })
+                                chooseDuration(contextController, true, true)
                             } else {
                                 var contextItems: [ContextMenuItem] = []
                                 contextItems.append(.action(ContextMenuActionItem(text: strongSelf.presentationData.strings.Conversation_PinMessagesFor(EnginePeer(peer).compactDisplayTitle).string, textColor: .primary, icon: { _ in nil }, action: { c, _ in
-                                    c?.dismiss(completion: {
-                                        pinAction(true, false)
-                                    })
+                                    chooseDuration(c, true, false)
                                 })))
                                 
                                 contextItems.append(.action(ContextMenuActionItem(text: strongSelf.presentationData.strings.Conversation_PinMessagesForMe, textColor: .primary, icon: { _ in nil }, action: { c, _ in
-                                    c?.dismiss(completion: {
-                                        pinAction(true, true)
-                                    })
+                                    chooseDuration(c, true, true)
                                 })))
                                 
                                 contextController.setItems(.single(ContextController.Items(content: .list(contextItems))), minHeight: nil, animated: true)
@@ -3210,15 +3214,11 @@ extension ChatControllerImpl {
                                 var contextItems: [ContextMenuItem] = []
                                 
                                 contextItems.append(.action(ContextMenuActionItem(text: strongSelf.presentationData.strings.Conversation_PinMessageAlert_PinAndNotifyMembers, textColor: .primary, icon: { _ in nil }, action: { c, _ in
-                                    c?.dismiss(completion: {
-                                        pinAction(true, false)
-                                    })
+                                    chooseDuration(c, true, false)
                                 })))
                                 
                                 contextItems.append(.action(ContextMenuActionItem(text: strongSelf.presentationData.strings.Conversation_PinMessageAlert_OnlyPin, textColor: .primary, icon: { _ in nil }, action: { c, _ in
-                                    c?.dismiss(completion: {
-                                        pinAction(false, false)
-                                    })
+                                    chooseDuration(c, false, false)
                                 })))
                                 
                                 contextController.setItems(.single(ContextController.Items(content: .list(contextItems))), minHeight: nil, animated: true)
@@ -3238,7 +3238,7 @@ extension ChatControllerImpl {
                                     }
                                     
                                     if pinImmediately {
-                                        pinAction(true, false)
+                                        pinAction(true, false, nil)
                                     } else {
                                         let topPinnedMessage: Signal<ChatPinnedMessage?, NoError> = ChatControllerImpl.topPinnedMessageSignal(context: strongSelf.context, chatLocation: strongSelf.chatLocation, referenceMessage: nil)
                                         |> take(1)
@@ -3259,7 +3259,7 @@ extension ChatControllerImpl {
                                                 actionLayout = .vertical
                                                 actions = [
                                                     TextAlertAction(type: .defaultAction, title: strongSelf.presentationData.strings.Conversation_PinMessageAlertPin, action: {
-                                                        pinAction(false, false)
+                                                        pinAction(false, false, nil)
                                                     }),
                                                     TextAlertAction(type: .genericAction, title: strongSelf.presentationData.strings.Common_Cancel, action: {
                                                     })
@@ -3270,10 +3270,10 @@ extension ChatControllerImpl {
                                                 actionLayout = .horizontal
                                                 actions = [
                                                     TextAlertAction(type: .genericAction, title: strongSelf.presentationData.strings.Conversation_PinMessageAlert_OnlyPin, action: {
-                                                        pinAction(false, false)
+                                                        pinAction(false, false, nil)
                                                     }),
                                                     TextAlertAction(type: .defaultAction, title: strongSelf.presentationData.strings.Common_Yes, action: {
-                                                        pinAction(true, false)
+                                                        pinAction(true, false, nil)
                                                     })
                                                 ]
                                             }

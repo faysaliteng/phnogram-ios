@@ -1773,6 +1773,10 @@ func contextMenuForChatPresentationInterfaceState(chatPresentationInterfaceState
             }
         }
         
+        if !isEmbeddedMode, let keepItem = phnoKeepMessagesItem(context: context, messages: messages, controllerInteraction: controllerInteraction) {
+            actions.append(keepItem)
+        }
+        
         if let activePoll, messages[0].forwardInfo == nil {
             var canStopPoll = false
             if !messages[0].flags.contains(.Incoming) {
