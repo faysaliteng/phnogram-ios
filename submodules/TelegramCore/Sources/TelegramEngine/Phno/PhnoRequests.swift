@@ -13,6 +13,11 @@ public struct PhnoError: Error, Equatable {
     public init(code: String) {
         self.code = code
     }
+    
+    /// The thing is gone or not for the current user. Anything else, such as too many requests, may pass.
+    var isFinal: Bool {
+        return self.code.isEmpty || self.code.hasSuffix("_INVALID") || self.code.hasSuffix("_FORBIDDEN") || self.code == "USER_NOT_PARTICIPANT"
+    }
 }
 
 public extension PhnogramEngine {

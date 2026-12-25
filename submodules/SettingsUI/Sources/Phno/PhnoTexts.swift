@@ -26,12 +26,16 @@ public func phnoErrorText(_ error: PhnoError, strings: PresentationStrings) -> S
         return strings.PhnoProduct_Unavailable
     case "ORDER_ID_INVALID":
         return strings.PhnoOrder_Unavailable
-    case "PAYMENT_REQUEST_INVALID":
+    case "PAYMENT_REQUEST_INVALID", "PAYMENT_REQUEST_FORBIDDEN":
         return strings.PhnoPayRequest_Unavailable
-    case "SPLIT_PAYMENT_INVALID":
+    case "SPLIT_PAYMENT_INVALID", "SPLIT_PAYMENT_FORBIDDEN", "USER_NOT_PARTICIPANT":
         return strings.PhnoSplit_Unavailable
     case "EVENT_INVALID":
         return strings.PhnoEvent_Unavailable
+    case "ORDER_INVALID":
+        return strings.PhnoCart_TooMany("\(PhnoCart.maxProducts)").string
+    case "PAYMENT_METHODS_INVALID":
+        return strings.PhnoShop_MethodTooLong("\(phnoMaxPaymentMethodLength)").string
     case "PRODUCT_TITLE_INVALID":
         return strings.PhnoProduct_TitleMissing
     case "PRODUCT_PRICE_INVALID", "AMOUNT_INVALID":

@@ -287,8 +287,12 @@ private final class PhnoShopScreens {
         guard !state.isSending, state.cart.totalText != nil else {
             return
         }
-        self.state.update { $0.isSending = true }
         let context = self.context
+        guard state.cart.lines.count <= PhnoCart.maxProducts else {
+            context.sharedContext.presentGlobalController(phnoErrorAlert(context: context, error: PhnoError(code: "ORDER_INVALID")), nil)
+            return
+        }
+        self.state.update { $0.isSending = true }
         let sellerId = self.sellerId
         let isUnchanged = context.engine.phno.catalog(sellerId: sellerId)
         |> deliverOnMainQueue

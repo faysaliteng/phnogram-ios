@@ -30,6 +30,7 @@ public func phnoCardPaymentLink(state: PhnoCardState) -> String? {
 
 private struct PhnoCardScreenState: Equatable {
     var card: PhnoCardState?
+    var error: PhnoError?
     var peers: [EnginePeer.Id: EnginePeer] = [:]
     var isBusy = false
 }
@@ -65,6 +66,8 @@ private final class PhnoCardScreen {
         |> deliverOnMainQueue).start(next: { [weak self] card in
             self?.state.update { $0.card = card }
             self?.loadPeers(card: card)
+        }, error: { [weak self] error in
+            self?.state.update { $0.error = error }
         }))
     }
     
@@ -120,7 +123,7 @@ private final class PhnoCardScreen {
     private func form(presentationData: PresentationData, state: PhnoCardScreenState) -> PhnoForm {
         let strings = presentationData.strings
         guard let card = state.card else {
-            return PhnoForm(title: self.title(strings: strings), isLoading: true)
+            return PhnoForm(title: self.title(strings: strings), isLoading: state.error == nil, emptyText: state.error.flatMap { phnoErrorText($0, strings: strings) })
         }
         var form = PhnoForm(title: self.title(strings: strings))
         switch card {

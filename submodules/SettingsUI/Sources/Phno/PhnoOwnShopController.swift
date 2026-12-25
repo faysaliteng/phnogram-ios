@@ -14,7 +14,7 @@ public func phnoOwnShopController(context: AccountContext) -> ViewController {
 }
 
 private let maxPaymentMethods = 10
-private let maxPaymentMethodsLength = 10 * 256
+let phnoMaxPaymentMethodLength = 256
 
 private struct PhnoOwnShopState: Equatable {
     var catalog: PhnoCatalog?
@@ -99,7 +99,7 @@ private final class PhnoOwnShopScreen {
         let canSaveMethods = state.methods != state.savedMethods && !state.isSavingMethods
         form.sections.append([
             PhnoRow("methodsHeader", .header(strings.PhnoShop_Methods.uppercased())),
-            PhnoRow("methods", .multilineInput(text: state.methods, placeholder: strings.PhnoShop_MethodsLabel, maxLength: maxPaymentMethodsLength), textUpdated: { [weak self] text in
+            PhnoRow("methods", .multilineInput(text: state.methods, placeholder: strings.PhnoShop_MethodsLabel, maxLength: maxPaymentMethods * phnoMaxPaymentMethodLength), textUpdated: { [weak self] text in
                 self?.state.update { $0.methods = text }
             }),
             PhnoRow("saveMethods", .button(title: strings.Common_Save, kind: canSaveMethods ? .generic : .disabled), action: { [weak self] in
@@ -165,6 +165,10 @@ private final class PhnoOwnShopScreen {
         guard methods.count <= maxPaymentMethods else {
             let strings = context.sharedContext.currentPresentationData.with { $0 }.strings
             context.sharedContext.presentGlobalController(phnoTextAlert(context: context, text: strings.PhnoShop_MethodsTooMany("\(maxPaymentMethods)").string), nil)
+            return
+        }
+        guard methods.allSatisfy({ $0.unicodeScalars.count <= phnoMaxPaymentMethodLength }) else {
+            context.sharedContext.presentGlobalController(phnoErrorAlert(context: context, error: PhnoError(code: "PAYMENT_METHODS_INVALID")), nil)
             return
         }
         self.state.update { $0.isSavingMethods = true }

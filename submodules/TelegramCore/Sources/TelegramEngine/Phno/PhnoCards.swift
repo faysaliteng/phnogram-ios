@@ -153,7 +153,8 @@ final class PhnoCardAnswers {
     
     private struct Entry {
         var answer: Answer?
-        var askedRevisions = Set<String>()
+        /// The text of each message when it last asked. Not a set of all texts: a card can return to an earlier one.
+        var askedRevisions: [MessageId: String] = [:]
         var requestIndex = 0
         var isLoading = false
         var waiting: [MessageId: () -> Void] = [:]
@@ -164,7 +165,7 @@ final class PhnoCardAnswers {
     func state(account: Account, message: Message, card: PhnoCard, loaded: @escaping () -> Void) -> PhnoCardState? {
         guard card.kind == .product else {
             let key = Key(accountPeerId: account.peerId, kind: card.kind, id: card.id)
-            guard case let .card(state)? = self.ask(key: key, isEnough: { _ in false }, revision: message.text, messageId: message.id, request: self.request(account: account, card: card), loaded: loaded) else {
+            guard case let .card(state)? = self.ask(key: key, isEnough: { _ in false }, joinsRunningRequest: false, revision: message.text, messageId: message.id, request: self.request(account: account, card: card), loaded: loaded) else {
                 return nil
             }
             return state
@@ -174,11 +175,11 @@ final class PhnoCardAnswers {
         }
         let key = Key(accountPeerId: account.peerId, kind: .product, id: sellerId.id._internalGetInt64Value())
         let request = PhnogramEngine.Phno(account: account).catalog(sellerId: sellerId)
-        |> map { catalog -> Answer in
+        |> map { catalog -> Answer? in
             return .products(catalog.products)
         }
-        |> `catch` { _ -> Signal<Answer, NoError> in
-            return .single(.products([]))
+        |> `catch` { error -> Signal<Answer?, NoError> in
+            return .single(error.isFinal ? .products([]) : nil)
         }
         // A shop that was read before may have got the product since, so each missing product asks once.
         let isKnown: (Answer) -> Bool = { answer in
@@ -187,7 +188,7 @@ final class PhnoCardAnswers {
             }
             return products.contains(where: { $0.id == card.id })
         }
-        guard case let .products(products)? = self.ask(key: key, isEnough: isKnown, revision: "\(card.id)", messageId: message.id, request: request, loaded: loaded) else {
+        guard case let .products(products)? = self.ask(key: key, isEnough: isKnown, joinsRunningRequest: true, revision: "\(card.id)", messageId: message.id, request: request, loaded: loaded) else {
             return nil
         }
         return products.first(where: { $0.id == card.id }).map { PhnoCardState.product($0) } ?? .unavailable
@@ -211,7 +212,8 @@ final class PhnoCardAnswers {
         }
     }
     
-    private func ask(key: Key, isEnough: (Answer) -> Bool, revision: String, messageId: MessageId, request: Signal<Answer, NoError>, loaded: @escaping () -> Void) -> Answer? {
+    /// The request answers nil when it is worth asking again later.
+    private func ask(key: Key, isEnough: (Answer) -> Bool, joinsRunningRequest: Bool, revision: String, messageId: MessageId, request: Signal<Answer?, NoError>, loaded: @escaping () -> Void) -> Answer? {
         var answer: Answer?
         var newRequestIndex: Int?
         let _ = self.entries.modify { entries in
@@ -222,7 +224,8 @@ final class PhnoCardAnswers {
             if let answer, isEnough(answer) {
                 return entries
             }
-            if entry.askedRevisions.insert(revision).inserted {
+            if entry.askedRevisions[messageId] != revision && !(joinsRunningRequest && entry.isLoading) {
+                entry.askedRevisions[messageId] = revision
                 entry.requestIndex += 1
                 entry.isLoading = true
                 newRequestIndex = entry.requestIndex
@@ -242,15 +245,20 @@ final class PhnoCardAnswers {
         return answer
     }
     
-    private func finish(key: Key, requestIndex: Int, answer: Answer) {
+    private func finish(key: Key, requestIndex: Int, answer: Answer?) {
         var waiting: [() -> Void] = []
         let _ = self.entries.modify { entries in
             waiting = []
             guard var entry = entries[key], entry.requestIndex == requestIndex else {
                 return entries
             }
-            waiting = Array(entry.waiting.values)
-            entry.answer = answer
+            if let answer {
+                waiting = Array(entry.waiting.values)
+                entry.answer = answer
+            } else {
+                // The old answer stays, and the next time a message is laid out it asks again.
+                entry.askedRevisions = [:]
+            }
             entry.isLoading = false
             entry.waiting = [:]
             var entries = entries
@@ -262,10 +270,13 @@ final class PhnoCardAnswers {
         }
     }
     
-    private func request(account: Account, card: PhnoCard) -> Signal<Answer, NoError> {
+    private func request(account: Account, card: PhnoCard) -> Signal<Answer?, NoError> {
         return PhnogramEngine.Phno(account: account).cardState(card: card)
-        |> map { state -> Answer in
+        |> map { state -> Answer? in
             return .card(state)
+        }
+        |> `catch` { _ -> Signal<Answer?, NoError> in
+            return .single(nil)
         }
     }
 }
@@ -280,7 +291,7 @@ public func phnoCardState(account: Account, message: Message, card: PhnoCard, lo
 
 public extension PhnogramEngine.Phno {
     /// Orders, payment requests, split payments and events. Products come with their shop: see `catalog`.
-    func cardState(card: PhnoCard) -> Signal<PhnoCardState, NoError> {
+    func cardState(card: PhnoCard) -> Signal<PhnoCardState, PhnoError> {
         let state: Signal<PhnoCardState, PhnoError>
         switch card.kind {
         case .product:
@@ -295,8 +306,8 @@ public extension PhnogramEngine.Phno {
             state = self.event(id: card.id) |> map { PhnoCardState.event($0) }
         }
         return state
-        |> `catch` { _ -> Signal<PhnoCardState, NoError> in
-            return .single(.unavailable)
+        |> `catch` { error -> Signal<PhnoCardState, PhnoError> in
+            return error.isFinal ? .single(.unavailable) : .fail(error)
         }
     }
 }

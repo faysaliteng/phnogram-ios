@@ -6,6 +6,8 @@ import AccountContext
 /// What the current user is about to order from one seller, kept on this device until the order is sent.
 struct PhnoCart: Equatable {
     static let maxQuantity: Int32 = 999
+    /// Different products in one order.
+    static let maxProducts = 50
     
     struct Line: Equatable, Codable {
         var quantity: Int32
