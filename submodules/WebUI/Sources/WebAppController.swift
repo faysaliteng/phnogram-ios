@@ -4100,6 +4100,18 @@ public final class WebAppController: ViewController, AttachmentContainable {
                 }
             })))
                         
+            // Phnogram: guideline 4.7.1, a Mini App can be reported from the Mini App itself.
+            if displayFullMenu {
+                items.append(.action(ContextMenuActionItem(text: presentationData.strings.ReportPeer_Report, icon: { theme in
+                    return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Report"), color: theme.contextMenu.primaryColor)
+                }, action: { [weak self] c, _ in
+                    c?.dismiss(completion: nil)
+                    context.sharedContext.makeContentReportScreen(context: context, subject: .peer(botId), forceDark: false, present: { [weak self] controller in
+                        self?.parentController()?.push(controller)
+                    }, completion: {}, requestSelectMessages: nil)
+                })))
+            }
+            
             if displayFullMenu, let _ = attachMenuBot, [.attachMenu, .settings, .generic].contains(source) {
                 items.append(.action(ContextMenuActionItem(text: presentationData.strings.WebApp_RemoveBot, textColor: .destructive, icon: { theme in
                     return generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Delete"), color: theme.contextMenu.destructiveColor)

@@ -189,6 +189,11 @@ public func parseInternalUrl(sharedContext: SharedAccountContext, context: Accou
         if !pathComponents.isEmpty && !pathComponents[0].isEmpty {
             let peerName: String = pathComponents[0]
             
+            // The public list of Mini Apps is a page, not a username.
+            if peerName.lowercased() == "apps" {
+                return nil
+            }
+            
             if query.hasPrefix("tonsite/") {
                 return .externalUrl(url: "tonsite://" + String(query[query.index(query.startIndex, offsetBy: "tonsite/".count)...]))
             }
