@@ -28,7 +28,9 @@ extension ChatControllerImpl {
         }
         let apiLayer = self.context.currentAppConfiguration.with { $0 }.data?["phno_api_layer"] as? Double ?? 0
         var buttons: [AttachmentButtonType] = []
-        if apiLayer >= PhnoApiLayer.events && canSendPolls {
+        // Polls are not for chats with a person, but events are.
+        let isPerson = (peer as? PhnogramUser).flatMap { $0.botInfo == nil && !$0.isDeleted && !isServicePeer($0) } ?? false
+        if apiLayer >= PhnoApiLayer.events && (canSendPolls || isPerson) {
             buttons.append(.phnoEvent)
         }
         guard apiLayer >= PhnoApiLayer.shop else {
@@ -36,7 +38,7 @@ extension ChatControllerImpl {
         }
         buttons.append(.phnoProduct)
         if let user = peer as? PhnogramUser {
-            if user.id != self.context.account.peerId && user.botInfo == nil && !user.isDeleted && !user.flags.contains(.isSupport) && !isServicePeer(user) {
+            if isPerson && user.id != self.context.account.peerId && !user.flags.contains(.isSupport) {
                 buttons.append(.phnoPayment)
             }
         } else if apiLayer >= PhnoApiLayer.splitPayments {

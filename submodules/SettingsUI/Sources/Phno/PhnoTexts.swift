@@ -4,6 +4,7 @@ import Display
 import SwiftSignalKit
 import TelegramCore
 import TelegramPresentationData
+import TelegramStringFormatting
 import PresentationDataUtils
 import AccountContext
 
@@ -36,16 +37,20 @@ public func phnoErrorText(_ error: PhnoError, strings: PresentationStrings) -> S
         return strings.PhnoCart_TooMany("\(PhnoCart.maxProducts)").string
     case "PAYMENT_METHODS_INVALID":
         return strings.PhnoShop_MethodTooLong("\(phnoMaxPaymentMethodLength)").string
-    case "NOTE_INVALID", "ORDER_NOTE_INVALID":
+    case "NOTE_INVALID", "ORDER_NOTE_INVALID", "MESSAGE_TOO_LONG", "MEDIA_CAPTION_TOO_LONG":
         return strings.PhnoError_TextTooLong
     case "EVENT_DATE_INVALID":
         return strings.PhnoEvent_DateInvalid
     case "USERS_INVALID":
         return strings.PhnoSplit_TooMany("\(phnoMaxSplitShares)").string
-    case "CHAT_WRITE_FORBIDDEN", "USER_BANNED_IN_CHANNEL":
+    case "CHAT_WRITE_FORBIDDEN", "USER_BANNED_IN_CHANNEL", "CHAT_SEND_PLAIN_FORBIDDEN", "CHAT_ADMIN_REQUIRED", "CHAT_GUEST_SEND_FORBIDDEN":
         return strings.Conversation_RestrictedText
     case "CHAT_SEND_PHOTOS_FORBIDDEN", "CHAT_SEND_MEDIA_FORBIDDEN":
         return strings.Conversation_RestrictedMedia
+    case "YOU_BLOCKED_USER":
+        return strings.PhnoError_YouBlocked
+    case "USER_IS_BLOCKED", "PRIVACY_PREMIUM_REQUIRED", "INPUT_USER_DEACTIVATED":
+        return strings.PhnoError_CannotWrite
     case "PRODUCT_TITLE_INVALID":
         return strings.PhnoProduct_TitleMissing
     case "PRODUCT_PRICE_INVALID", "AMOUNT_INVALID":
@@ -53,8 +58,20 @@ public func phnoErrorText(_ error: PhnoError, strings: PresentationStrings) -> S
     case "URL_INVALID":
         return strings.PhnoProduct_LinkInvalid
     default:
-        return strings.Login_UnknownError
+        return phnoWaitOrPriceText(error, strings: strings) ?? strings.Login_UnknownError
     }
+}
+
+/// Refusals that end in a number: seconds to wait, or the price of a message.
+private func phnoWaitOrPriceText(_ error: PhnoError, strings: PresentationStrings) -> String? {
+    if error.code.hasPrefix("SLOWMODE_WAIT_"), let seconds = Int32(error.code.dropFirst("SLOWMODE_WAIT_".count)) {
+        return strings.Chat_SlowmodeTooltip(stringForDuration(seconds)).string
+    } else if error.code.hasPrefix("FLOOD_WAIT") {
+        return strings.Conversation_SendMessageErrorTooFast
+    } else if error.code.hasPrefix("ALLOW_PAYMENT_REQUIRED") {
+        return strings.PhnoError_PaidMessages
+    }
+    return nil
 }
 
 public func phnoErrorAlert(context: AccountContext, error: PhnoError) -> ViewController {
