@@ -2109,6 +2109,8 @@ public final class PresentationGroupCallImpl: PresentationGroupCall {
                     guard let self else {
                         return
                     }
+                    // Turning the camera on or off while waiting joins again, and that may get in before the next question.
+                    self.stopWaitingForHost()
                     
                     self.currentReference = .id(id: joinCallResult.callInfo.id, accessHash: joinCallResult.callInfo.accessHash)
                     

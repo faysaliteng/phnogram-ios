@@ -56,8 +56,11 @@ private final class PhnoCallWaitingScreen {
                     state.room = room
                     state.loadError = nil
                 case let .failure(error):
-                    state.room = nil
-                    state.loadError = error
+                    // Anything else may pass, and the host may be about to tap a button.
+                    if state.room == nil || error.code == "GROUPCALL_INVALID" || error.code == "GROUPCALL_ADMIN_REQUIRED" {
+                        state.room = nil
+                        state.loadError = error
+                    }
                 }
             }
         }))
