@@ -2182,7 +2182,9 @@ public final class PresentationGroupCallImpl: PresentationGroupCall {
                         self.waitForHost(reference: reference)
                         return
                     } else if case .declinedByHost = error {
-                        self.presentWaitingResult(text: self.accountContext.sharedContext.currentPresentationData.with { $0 }.strings.PhnoCall_Declined)
+                        self.presentRefusal(text: self.accountContext.sharedContext.currentPresentationData.with { $0 }.strings.PhnoCall_Declined)
+                    } else if case .startedInWebApp = error {
+                        self.presentRefusal(text: self.accountContext.sharedContext.currentPresentationData.with { $0 }.strings.PhnoCall_StartedInWebApp)
                     } else if case .anonymousNotAllowed = error {
                         let presentationData = self.accountContext.sharedContext.currentPresentationData.with { $0 }
                         self.accountContext.sharedContext.mainWindow?.present(textAlertController(context: self.accountContext, title: nil, text: self.isChannel ? presentationData.strings.LiveStream_AnonymousDisabledAlertText : presentationData.strings.VoiceChat_AnonymousDisabledAlertText, actions: [
@@ -3005,11 +3007,11 @@ public final class PresentationGroupCallImpl: PresentationGroupCall {
                 self.requestCall(movingFromBroadcastToRtc: false)
                 return
             case .declined:
-                self.presentWaitingResult(text: strings.PhnoCall_Declined)
+                self.presentRefusal(text: strings.PhnoCall_Declined)
             case .expired:
-                self.presentWaitingResult(text: strings.PhnoCall_WaitExpired)
+                self.presentRefusal(text: strings.PhnoCall_WaitExpired)
             case .callEnded:
-                self.presentWaitingResult(text: strings.PhnoCall_Ended)
+                self.presentRefusal(text: strings.PhnoCall_Ended)
             }
             self.markAsCanBeRemoved()
         }))
@@ -3020,7 +3022,7 @@ public final class PresentationGroupCallImpl: PresentationGroupCall {
         self.stateValue.isWaitingForHost = false
     }
     
-    private func presentWaitingResult(text: String) {
+    private func presentRefusal(text: String) {
         let strings = self.accountContext.sharedContext.currentPresentationData.with { $0 }.strings
         self.accountContext.sharedContext.mainWindow?.present(textAlertController(context: self.accountContext, title: nil, text: text, actions: [
             TextAlertAction(type: .genericAction, title: strings.Common_OK, action: {})

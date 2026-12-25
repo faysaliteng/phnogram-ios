@@ -17675,6 +17675,7 @@ Error: %8$@";
 "PhnoCall.Declined" = "The host didn't let you in.";
 "PhnoCall.WaitExpired" = "Nobody let you in. Try joining again.";
 "PhnoCall.Ended" = "This call has ended.";
+"PhnoCall.StartedInWebApp" = "This call was started in the web app and can't be joined from a phone yet.";
 "PhnoCall.WaitingRoom" = "Waiting room";
 "PhnoCall.WaitingRoomHint" = "People who join by link wait until a host lets them in.";
 "PhnoCall.JoinRequests" = "Waiting to join";
