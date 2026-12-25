@@ -762,19 +762,7 @@ private func premiumSearchableItems(context: AccountContext) -> [SettingsSearcha
             icon: .business,
             breadcrumbs: [],
             present: { context, _, present in
-                present(.push, PremiumIntroScreen(context: context, mode: .business, source: .settings, modal: false))
-            }
-        )
-    )
-    items.append(
-        SettingsSearchableItem(
-            id: "business/do-not-hide-ads",
-            title: strings.Business_DontHideAds,
-            alternate: [],
-            icon: .business,
-            breadcrumbs: [strings.Settings_Business],
-            present: { context, _, present in
-                present(.push, PremiumIntroScreen(context: context, mode: .business, source: .settings, modal: false, focusOnItemTag: .doNotHideAds))
+                present(.push, phnoBusinessController(context: context))
             }
         )
     )

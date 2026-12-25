@@ -309,11 +309,9 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
             interaction.openSettings(.phnoVerified)
         }))
     }
-    if !isPremiumDisabled {
-        items[.payment]!.append(PeerInfoScreenDisclosureItem(id: 104, label: .text(""), additionalBadgeLabel: nil, text: presentationData.strings.Settings_Business, icon: PresentationResourcesSettings.business, action: {
-            interaction.openSettings(.businessSetup)
-        }))
-    }
+    items[.payment]!.append(PeerInfoScreenDisclosureItem(id: 104, label: .text(""), additionalBadgeLabel: nil, text: presentationData.strings.Settings_Business, icon: PresentationResourcesSettings.business, action: {
+        interaction.openSettings(.businessSetup)
+    }))
     let phnoApiLayer = context.currentAppConfiguration.with { $0 }.data?["phno_api_layer"] as? Double ?? 0
     if phnoApiLayer >= PhnoApiLayer.shop {
         items[.payment]!.append(PeerInfoScreenDisclosureItem(id: 106, label: .text(""), text: presentationData.strings.PhnoShop_Open, icon: PresentationResourcesSettings.phnoShop, action: {

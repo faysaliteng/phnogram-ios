@@ -32,6 +32,7 @@ extension ChatControllerImpl {
             }, completed: { [weak self] in
                 progress?.set(.single(false))
                 self?.controllerInteraction?.requestMessageUpdate(messageId, false, nil)
+                self?.phnoTellAboutOffers(action)
             })
             return true
         }
@@ -53,6 +54,15 @@ extension ChatControllerImpl {
             }
         }
         return true
+    }
+    
+    private func phnoTellAboutOffers(_ action: PhnoCardAction) {
+        guard action == .stopOffers || action == .resumeOffers else {
+            return
+        }
+        let strings = self.presentationData.strings
+        let text = action == .stopOffers ? strings.PhnoOffers_Stopped : strings.PhnoOffers_Resumed
+        self.present(UndoOverlayController(presentationData: self.presentationData, content: .succeed(text: text, timeout: nil, customUndoText: nil), elevatedLayout: false, action: { _ in return false }), in: .current)
     }
     
     /// The title of a card is a link to what the card shows. False for any other link.

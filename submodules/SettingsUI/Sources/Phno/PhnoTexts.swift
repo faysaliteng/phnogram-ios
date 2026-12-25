@@ -61,6 +61,22 @@ public func phnoErrorText(_ error: PhnoError, strings: PresentationStrings) -> S
         return strings.PhnoProduct_TitleMissing
     case "PRODUCT_PRICE_INVALID", "AMOUNT_INVALID":
         return strings.PhnoProduct_PriceInvalid
+    case "BROADCAST_LISTS_TOO_MUCH":
+        return strings.PhnoError_ListsTooMany
+    case "BROADCAST_LIST_INVALID":
+        return strings.PhnoBroadcast_Gone
+    case "CAMPAIGN_AUDIENCE_EMPTY":
+        return strings.PhnoError_CampaignNobody
+    case "CAMPAIGN_AUDIENCE_INVALID", "FILTER_ID_INVALID":
+        return strings.PhnoCampaign_AudienceMissing
+    case "CAMPAIGNS_TOO_MUCH":
+        return strings.PhnoError_CampaignsTooMany
+    case "CAMPAIGN_ID_INVALID":
+        return strings.PhnoCampaign_Gone
+    case "CHIP_INVALID", "CHIPS_TOO_MUCH":
+        return strings.PhnoChips_Invalid
+    case "PREMIUM_ACCOUNT_REQUIRED":
+        return strings.PhnoBusiness_NeedPlan
     case "URL_INVALID":
         return strings.PhnoProduct_LinkInvalid
     default:
@@ -90,6 +106,28 @@ public func phnoErrorAlert(context: AccountContext, error: PhnoError) -> ViewCon
 func phnoTextAlert(context: AccountContext, text: String) -> ViewController {
     let strings = context.sharedContext.currentPresentationData.with { $0 }.strings
     return textAlertController(context: context, title: nil, text: text, actions: [TextAlertAction(type: .defaultAction, title: strings.Common_OK, action: {})])
+}
+
+typealias PhnoSheetItem = (title: String, isDestructive: Bool, action: () -> Void)
+
+func phnoActionSheet(context: AccountContext, title: String, items: [PhnoSheetItem]) -> ViewController {
+    let presentationData = context.sharedContext.currentPresentationData.with { $0 }
+    let sheet = ActionSheetController(presentationData: presentationData)
+    let dismiss: () -> Void = { [weak sheet] in
+        sheet?.dismissAnimated()
+    }
+    var sheetItems: [ActionSheetItem] = [ActionSheetTextItem(title: title)]
+    for item in items {
+        sheetItems.append(ActionSheetButtonItem(title: item.title, color: item.isDestructive ? .destructive : .accent, action: {
+            dismiss()
+            item.action()
+        }))
+    }
+    sheet.setItemGroups([
+        ActionSheetItemGroup(items: sheetItems),
+        ActionSheetItemGroup(items: [ActionSheetButtonItem(title: presentationData.strings.Common_Cancel, color: .accent, font: .bold, action: dismiss)])
+    ])
+    return sheet
 }
 
 /// The links the server takes: http or https with something behind it.

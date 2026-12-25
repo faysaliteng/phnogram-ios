@@ -105,24 +105,8 @@ private final class PhnoMessageRequestsScreen {
         ])
     }
     
-    private func showSheet(title: String, items: [(title: String, isDestructive: Bool, action: () -> Void)]) {
-        let presentationData = self.context.sharedContext.currentPresentationData.with { $0 }
-        let sheet = ActionSheetController(presentationData: presentationData)
-        let dismiss: () -> Void = { [weak sheet] in
-            sheet?.dismissAnimated()
-        }
-        var sheetItems: [ActionSheetItem] = [ActionSheetTextItem(title: title)]
-        for item in items {
-            sheetItems.append(ActionSheetButtonItem(title: item.title, color: item.isDestructive ? .destructive : .accent, action: {
-                dismiss()
-                item.action()
-            }))
-        }
-        sheet.setItemGroups([
-            ActionSheetItemGroup(items: sheetItems),
-            ActionSheetItemGroup(items: [ActionSheetButtonItem(title: presentationData.strings.Common_Cancel, color: .accent, font: .bold, action: dismiss)])
-        ])
-        self.viewController?.present(sheet, in: .window(.root))
+    private func showSheet(title: String, items: [PhnoSheetItem]) {
+        self.viewController?.present(phnoActionSheet(context: self.context, title: title, items: items), in: .window(.root))
     }
     
     private func open(_ peer: EnginePeer) {

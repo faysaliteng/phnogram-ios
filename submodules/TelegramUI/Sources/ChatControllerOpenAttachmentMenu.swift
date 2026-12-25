@@ -351,7 +351,7 @@ extension ChatControllerImpl {
                     }
                     
                     if !isPaidMessages {
-                        if context.isPremium, shortcutMessageList.items.count > 0, let user = peer as? PhnogramUser, user.botInfo == nil {
+                        if shortcutMessageList.items.count > 0, let user = peer as? PhnogramUser, user.botInfo == nil {
                             if let index = buttons.firstIndex(where: { $0 == .location }) {
                                 buttons.insert(.quickReply, at: index + 1)
                             } else {

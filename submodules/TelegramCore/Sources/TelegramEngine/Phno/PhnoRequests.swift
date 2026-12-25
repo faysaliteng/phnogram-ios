@@ -78,7 +78,7 @@ extension PhnogramEngine.Phno {
         }
     }
     
-    static func newRandomId() -> Int64 {
+    public static func newRandomId() -> Int64 {
         return Int64.random(in: Int64.min ... Int64.max)
     }
 }

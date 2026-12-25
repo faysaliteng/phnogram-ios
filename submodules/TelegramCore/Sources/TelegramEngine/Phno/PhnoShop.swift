@@ -16,6 +16,8 @@ public enum PhnoApiLayer {
     public static let splitPayments: Double = 9
     public static let loginCode: Double = 11
     public static let messageRequests: Double = 12
+    /// Offer campaigns and the quick buttons of a business.
+    public static let business: Double = 15
     public static let adminHiding: Double = 16
 }
 

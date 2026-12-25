@@ -104,6 +104,8 @@ private final class PhnoCardScreen {
             ids = [order.buyerId, order.sellerId]
         case let .paymentRequest(request):
             ids = [request.fromId, request.toId]
+        case let .offers(offers):
+            ids = [offers.businessId]
         case .product, .unavailable:
             return
         }
@@ -160,11 +162,13 @@ private final class PhnoCardScreen {
             form.sections = self.splitSections(split, state: state, presentationData: presentationData)
         case let .event(event):
             form.sections = self.eventSections(event, state: state, presentationData: presentationData)
+        case let .offers(offers):
+            form.sections = [self.personRows(offers.businessId, offers.businessId, state: state)]
         }
         let actions = PhnoCardAction.rows(state: card, accountPeerId: self.context.account.peerId).flatMap({ $0 }).filter({ $0 != .openSplit })
         if !actions.isEmpty {
             form.sections.append(actions.map { action in
-                let isDestructive = action == .cancelOrder || action == .cancelSplit || action == .cancelRequest || action == .declineRequest
+                let isDestructive = action == .cancelOrder || action == .cancelSplit || action == .cancelRequest || action == .declineRequest || action == .stopOffers
                 let kind: ItemListActionKind = state.isBusy ? .disabled : (isDestructive ? .destructive : .generic)
                 return PhnoRow(action.rawValue, .button(title: phnoCardActionTitle(action, state: card, strings: strings), kind: kind), action: { [weak self] in
                     self?.perform(action)
@@ -186,6 +190,8 @@ private final class PhnoCardScreen {
             return strings.PhnoSplit_Title
         case .event:
             return strings.PhnoEvent_Menu
+        case .offers:
+            return strings.PhnoOffers_Title
         }
     }
     
@@ -201,6 +207,8 @@ private final class PhnoCardScreen {
             return strings.PhnoSplit_Unavailable
         case .event:
             return strings.PhnoEvent_Unavailable
+        case .offers:
+            return strings.PhnoOffers_Unavailable
         }
     }
     

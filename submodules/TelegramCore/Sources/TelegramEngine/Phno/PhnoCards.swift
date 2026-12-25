@@ -3,7 +3,8 @@ import Postbox
 import SwiftSignalKit
 
 /// Products, orders, payment requests, split payments and events travel as ordinary text messages. Their first line is a link
-/// `https://phog.live/<kind>/<id>`, which names the thing on the server that the message shows.
+/// `https://phog.live/<kind>/<id>`, which names the thing on the server that the message shows. The offers of a business are the
+/// other way round: their last line is the link, and the id is the business.
 public struct PhnoCard: Hashable {
     public enum Kind: String {
         case product
@@ -11,6 +12,7 @@ public struct PhnoCard: Hashable {
         case paymentRequest = "payreq"
         case split
         case event
+        case offers
     }
     
     public let kind: Kind
@@ -32,7 +34,7 @@ public struct PhnoCard: Hashable {
         self.init(kind: kind, id: id)
     }
     
-    /// Links further down in a message are links someone wrote, not a card.
+    /// Links in other places of a message are links someone wrote, not a card.
     public init?(message: Message) {
         // An event's title comes after a calendar emoji and a space.
         let titleOffset = 3
@@ -40,7 +42,10 @@ public struct PhnoCard: Hashable {
             return nil
         }
         for entity in entities.entities {
-            if case let .TextUrl(url) = entity.type, entity.range.lowerBound <= titleOffset, let card = PhnoCard(url: url) {
+            guard case let .TextUrl(url) = entity.type, let card = PhnoCard(url: url) else {
+                continue
+            }
+            if card.kind == .offers ? entity.range.upperBound == (message.text as NSString).length : entity.range.lowerBound <= titleOffset {
                 self = card
                 return
             }
@@ -55,6 +60,7 @@ public enum PhnoCardState: Equatable {
     case paymentRequest(PhnoPaymentRequest)
     case splitPayment(PhnoSplitPayment)
     case event(PhnoEvent)
+    case offers(PhnoOffers)
     /// Deleted, or not for the current user.
     case unavailable
 }
@@ -80,6 +86,8 @@ public enum PhnoCardAction: String {
     case eventGoing = "phno:event:1"
     case eventMaybe = "phno:event:2"
     case eventDeclined = "phno:event:3"
+    case stopOffers = "phno:offers:1"
+    case resumeOffers = "phno:offers:0"
     
     /// Rows of buttons, the same ones as below a card of the web app.
     public static func rows(state: PhnoCardState, accountPeerId: EnginePeer.Id) -> [[PhnoCardAction]] {
@@ -122,6 +130,11 @@ public enum PhnoCardAction: String {
             return rows
         case .event:
             return [[.eventGoing, .eventMaybe], [.eventDeclined]]
+        case let .offers(offers):
+            guard offers.businessId != accountPeerId else {
+                return []
+            }
+            return [[offers.isStopped ? .resumeOffers : .stopOffers]]
         case .unavailable:
             return []
         }
@@ -240,6 +253,8 @@ public extension PhnogramEngine.Phno {
             state = self.splitPayment(id: card.id) |> map { PhnoCardState.splitPayment($0) }
         case .event:
             state = self.event(id: card.id) |> map { PhnoCardState.event($0) }
+        case .offers:
+            state = self.offers(businessId: phnoUserId(card.id)) |> map { PhnoCardState.offers($0) }
         }
         return state
         |> `catch` { error -> Signal<PhnoCardState, PhnoError> in
@@ -282,6 +297,10 @@ public extension PhnogramEngine.Phno {
             return self.answer(.maybe, card: card, state: state)
         case .eventDeclined:
             return self.answer(.declined, card: card, state: state)
+        case .stopOffers:
+            return self.setOffersStopped(businessId: phnoUserId(card.id), isStopped: true)
+        case .resumeOffers:
+            return self.setOffersStopped(businessId: phnoUserId(card.id), isStopped: false)
         }
     }
     

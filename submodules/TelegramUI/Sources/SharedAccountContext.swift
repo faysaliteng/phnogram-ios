@@ -3266,7 +3266,7 @@ public final class SharedAccountContextImpl: SharedAccountContext {
     }
     
     public func makeBusinessSetupScreen(context: AccountContext) -> ViewController {
-        return PremiumIntroScreen(context: context, mode: .business, source: .settings, modal: false, forceDark: false)
+        return phnoBusinessController(context: context)
     }
     
     public func makeChatbotSetupScreen(context: AccountContext, initialData: ChatbotSetupScreenInitialData) -> ViewController {

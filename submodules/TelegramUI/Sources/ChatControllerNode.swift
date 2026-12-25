@@ -283,6 +283,7 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
     private var floatingTopicsPanel: (view: ComponentView<ChatSidePanelEnvironment>, component: ChatFloatingTopicsPanel)?
     private var headerPanelsView: ComponentView<Empty>?
     private var footerPanelsView: ComponentView<Empty>?
+    private var phnoQuickButtons: ChatPhnoQuickButtons?
     
     private var topBackgroundEdgeEffectNode: WallpaperEdgeEffectNode?
     private var bottomBackgroundEdgeEffectNode: WallpaperEdgeEffectNode?
@@ -1564,6 +1565,18 @@ class ChatControllerNode: ASDisplayNode, ASScrollViewDelegate {
             } else {
                 footerPanels.append(panel)
             }
+        }
+        let phnoQuickButtons: ChatPhnoQuickButtons
+        if let current = self.phnoQuickButtons {
+            phnoQuickButtons = current
+        } else {
+            phnoQuickButtons = ChatPhnoQuickButtons(context: self.context, controller: self.controller, requestLayout: { [weak self] in
+                self?.requestLayout(.animated(duration: 0.3, curve: .spring))
+            })
+            self.phnoQuickButtons = phnoQuickButtons
+        }
+        if let panel = phnoQuickButtons.panel(interfaceState: self.chatPresentationInterfaceState) {
+            footerPanels.append(panel)
         }
         if !hideTopPanels, self.chatPresentationInterfaceState.search == nil, let mediaPlayback = self.controller?.globalControlPanelsContextState?.mediaPlayback {
             if let playlistLocation = mediaPlayback.playlistLocation as? PeerMessagesPlaylistLocation, case let .custom(_, _, _, _, hidePanel) = playlistLocation, hidePanel {

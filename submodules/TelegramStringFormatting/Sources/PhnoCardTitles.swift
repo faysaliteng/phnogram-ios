@@ -38,6 +38,10 @@ public func phnoCardActionTitle(_ action: PhnoCardAction, state: PhnoCardState, 
         return phnoEventAnswerTitle(strings.PhnoEvent_Going, response: .going, state: state)
     case .eventMaybe:
         return phnoEventAnswerTitle(strings.PhnoEvent_Maybe, response: .maybe, state: state)
+    case .stopOffers:
+        return strings.PhnoOffers_Stop
+    case .resumeOffers:
+        return strings.PhnoOffers_Resume
     case .eventDeclined:
         return phnoEventAnswerTitle(strings.PhnoEvent_Declined, response: .declined, state: state)
     }

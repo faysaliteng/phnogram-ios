@@ -87,6 +87,11 @@ final class PhnoFormState<State: Equatable> {
     }
 }
 
+/// "Save" or "Send", with a spinner while the server is asked.
+func phnoDoneButton(title: String, isBusy: Bool, isEnabled: Bool = true, action: @escaping () -> Void) -> ItemListNavigationButton {
+    return ItemListNavigationButton(content: .text(title), style: isBusy ? .activity : .bold, enabled: isEnabled && !isBusy, action: action)
+}
+
 /// The screen for a form. `disposable` is disposed together with the screen.
 func phnoFormController<State>(context: AccountContext, state: Signal<State, NoError>, disposable: Disposable, form makeForm: @escaping (PresentationData, State) -> PhnoForm) -> ItemListController {
     let signal = combineLatest(queue: .mainQueue(), context.sharedContext.presentationData, state)
