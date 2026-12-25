@@ -599,6 +599,11 @@ func _internal_adminedPublicChannels(account: Account, scope: AdminedPublicChann
                     ))
                 }
             }
+            if case .forCommunity = scope {
+                for group in phnoOwnBasicGroups(transaction: transaction) where !hiddenChats.contains(group.id) {
+                    peers.append(PhnogramAdminedPublicChannel(peer: EnginePeer(group), subscriberCount: group.participantCount))
+                }
+            }
             return peers
         }
     }

@@ -40,6 +40,7 @@ public enum AttachmentButtonType: Equatable {
     case phnoProduct
     case phnoPayment
     case phnoSplitPayment
+    case phnoStickers
     case standalone
 
     public var key: String {
@@ -82,6 +83,8 @@ public enum AttachmentButtonType: Equatable {
             return "phnoPayment"
         case .phnoSplitPayment:
             return "phnoSplitPayment"
+        case .phnoStickers:
+            return "phnoStickers"
         case .standalone:
             return "standalone"
         }
@@ -199,6 +202,12 @@ public enum AttachmentButtonType: Equatable {
             }
         case .phnoSplitPayment:
             if case .phnoSplitPayment = rhs {
+                return true
+            } else {
+                return false
+            }
+        case .phnoStickers:
+            if case .phnoStickers = rhs {
                 return true
             } else {
                 return false

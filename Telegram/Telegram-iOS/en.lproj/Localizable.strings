@@ -17650,3 +17650,19 @@ Error: %8$@";
 "PhnoChips.Url" = "Link (https://…)";
 "PhnoChips.Message" = "Message";
 "PhnoChips.Invalid" = "Every button needs a text and a link or message.";
+
+"PhnoCommunity.New" = "New Community";
+"PhnoCommunity.Requested" = "Request sent to the community admins.";
+"PhnoCommunity.JoinApproval" = "Approve new members";
+"PhnoCommunity.JoinApprovalHint" = "Joining any chat of this community needs an admin's approval.";
+"PhnoError.CommunityTaken" = "This chat already belongs to a community.";
+
+"PhnoSticker.Menu" = "Stickers";
+"PhnoSticker.Make" = "Make a sticker";
+"PhnoSticker.Emoji" = "Emoji";
+"PhnoSticker.EmojiInvalid" = "Enter an emoji for the sticker.";
+"PhnoSticker.Outline" = "Add a white outline";
+"PhnoSticker.MakeFailed" = "This picture could not be made into a sticker.";
+"PhnoSticker.SendPack" = "Send sticker pack";
+"PhnoSticker.NoPacks" = "You have no sticker packs yet.";
+"PhnoSticker.PackGone" = "This sticker pack is no longer available.";

@@ -43,6 +43,7 @@ private enum CommunityAddChatsMode: Equatable {
 
 private enum CommunityEditSaveError {
     case generic
+    case alreadyLinked
 }
 
 private struct CommunityPendingPeerAvatar {
@@ -668,6 +669,7 @@ private final class CommunityEditScreenComponent: Component {
         private let avatarHeader = ComponentView<Empty>()
         private let titleSection = ComponentView<Empty>()
         private let permissionsSection = ComponentView<Empty>()
+        private let joinApprovalSection = ComponentView<Empty>()
         private let managementSection = ComponentView<Empty>()
         private let chatsSection = ComponentView<Empty>()
         private let deleteSection = ComponentView<Empty>()
@@ -704,6 +706,10 @@ private final class CommunityEditScreenComponent: Component {
         private var avatarUploadProgress: CGFloat?
         private var pendingAvatar: CommunityPendingPeerAvatar?
         private var avatarPickerHolder: Any?
+
+        /// Not known until the server has answered.
+        private var joinApproval: Bool?
+        private let joinApprovalDisposable = MetaDisposable()
 
         private var dataDisposable: Disposable?
         private let linkedPeersDisposable = MetaDisposable()
@@ -750,6 +756,7 @@ private final class CommunityEditScreenComponent: Component {
             self.deleteDisposable.dispose()
             self.avatarDisposable.dispose()
             self.avatarUploadStatusDisposable.dispose()
+            self.joinApprovalDisposable.dispose()
         }
 
         func scrollToTop() {
@@ -836,6 +843,7 @@ private final class CommunityEditScreenComponent: Component {
                 return
             }
             component.context.account.viewTracker.forceUpdateCachedPeerData(peerId: communityId)
+            self.loadJoinApproval(context: component.context, communityId: communityId)
             self.dataDisposable = (combineLatest(
                 component.context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: communityId)),
                 component.context.engine.phno.communityData(id: communityId)
@@ -875,6 +883,35 @@ private final class CommunityEditScreenComponent: Component {
 
                 self.state?.updated(transition: .spring(duration: 0.35))
             })
+        }
+
+        private func loadJoinApproval(context: AccountContext, communityId: EnginePeer.Id) {
+            guard (context.currentAppConfiguration.with { $0 }.data?["phno_api_layer"] as? Double ?? 0) >= PhnoApiLayer.events else {
+                return
+            }
+            self.joinApprovalDisposable.set((context.engine.phno.communityJoinApproval(id: communityId)
+            |> deliverOnMainQueue).startStrict(next: { [weak self] isOn in
+                self?.joinApproval = isOn
+                self?.state?.updated(transition: .immediate)
+            }))
+        }
+
+        /// Saved at once. The switch goes back if the server refuses.
+        private func setJoinApproval(_ isOn: Bool) {
+            guard let component = self.component, let communityId = self.editCommunityId else {
+                return
+            }
+            self.joinApproval = isOn
+            self.state?.updated(transition: .immediate)
+            self.joinApprovalDisposable.set((component.context.engine.phno.setCommunityJoinApproval(id: communityId, isOn: isOn)
+            |> deliverOnMainQueue).startStrict(error: { [weak self] _ in
+                guard let self else {
+                    return
+                }
+                self.joinApproval = !isOn
+                self.state?.updated(transition: .immediate)
+                self.presentError()
+            }))
         }
 
         private func updateLinkedPeerSignals(component: CommunityEditScreenComponent, ids: [EnginePeer.Id]) {
@@ -931,14 +968,14 @@ private final class CommunityEditScreenComponent: Component {
             self.environment?.controller()?.dismiss()
         }
 
-        private func presentError() {
+        private func presentError(_ error: CommunityEditSaveError = .generic) {
             guard let component = self.component, let environment = self.environment else {
                 return
             }
             environment.controller()?.present(AlertScreen(
                 context: component.context,
                 title: nil,
-                text: environment.strings.Login_UnknownError,
+                text: error == .alreadyLinked ? environment.strings.PhnoError_CommunityTaken : environment.strings.Login_UnknownError,
                 actions: [
                     AlertScreen.Action(title: environment.strings.Common_OK, type: .default)
                 ]
@@ -1554,7 +1591,10 @@ private final class CommunityEditScreenComponent: Component {
                     peerId: sourcePeerId,
                     visible: sourcePeer.visible
                 )
-                |> mapError { _ -> CommunityEditSaveError in
+                |> mapError { error -> CommunityEditSaveError in
+                    if case .alreadyLinked = error {
+                        return .alreadyLinked
+                    }
                     return .generic
                 }
                 |> afterNext { [weak self] communityId in
@@ -1604,6 +1644,8 @@ private final class CommunityEditScreenComponent: Component {
                     |> `catch` { error -> Signal<Never, CommunityEditSaveError> in
                         if case .requestCreated = error {
                             return .complete()
+                        } else if case .alreadyLinked = error {
+                            return .fail(.alreadyLinked)
                         } else {
                             return .fail(.generic)
                         }
@@ -1618,13 +1660,13 @@ private final class CommunityEditScreenComponent: Component {
             )
             
             self.saveDisposable.set((signal
-            |> deliverOnMainQueue).startStrict(error: { [weak self] _ in
+            |> deliverOnMainQueue).startStrict(error: { [weak self] error in
                 guard let self else {
                     return
                 }
                 self.isSaving = false
                 self.state?.updated(transition: .easeInOut(duration: 0.2))
-                self.presentError()
+                self.presentError(error)
             }, completed: { [weak self] in
                 guard let self else {
                     return
@@ -2128,6 +2170,53 @@ private final class CommunityEditScreenComponent: Component {
             }
             contentHeight += permissionsSectionSize.height
             contentHeight += sectionSpacing
+
+            if let joinApproval = self.joinApproval {
+                let joinApprovalSectionSize = self.joinApprovalSection.update(
+                    transition: transition,
+                    component: AnyComponent(ListSectionComponent(
+                        theme: theme,
+                        style: .glass,
+                        header: nil,
+                        footer: AnyComponent(MultilineTextComponent(
+                            text: .plain(NSAttributedString(
+                                string: presentationData.strings.PhnoCommunity_JoinApprovalHint,
+                                font: Font.regular(presentationData.listsFontSize.itemListBaseHeaderFontSize),
+                                textColor: theme.list.freeTextColor
+                            )),
+                            maximumNumberOfLines: 0
+                        )),
+                        items: [
+                            AnyComponentWithIdentity(id: "joinApproval", component: AnyComponent(ListActionItemComponent(
+                                theme: theme,
+                                style: .glass,
+                                title: AnyComponent(MultilineTextComponent(
+                                    text: .plain(NSAttributedString(
+                                        string: presentationData.strings.PhnoCommunity_JoinApproval,
+                                        font: Font.regular(presentationData.listsFontSize.baseDisplaySize),
+                                        textColor: theme.list.itemPrimaryTextColor
+                                    )),
+                                    maximumNumberOfLines: 1
+                                )),
+                                accessory: .toggle(ListActionItemComponent.Toggle(style: .regular, isOn: joinApproval, action: { [weak self] isOn in
+                                    self?.setJoinApproval(isOn)
+                                })),
+                                action: nil
+                            )))
+                        ]
+                    )),
+                    environment: {},
+                    containerSize: CGSize(width: availableSize.width - sideInset - rightSideInset, height: 1000.0)
+                )
+                if let joinApprovalSectionView = self.joinApprovalSection.view {
+                    if joinApprovalSectionView.superview == nil {
+                        self.scrollView.addSubview(joinApprovalSectionView)
+                    }
+                    transition.setFrame(view: joinApprovalSectionView, frame: CGRect(origin: CGPoint(x: sideInset, y: contentHeight), size: joinApprovalSectionSize))
+                }
+                contentHeight += joinApprovalSectionSize.height
+                contentHeight += sectionSpacing
+            }
 
             let adminsCount = self.cachedData?.adminsCount
             let removedUsersCount = self.cachedData?.kickedCount

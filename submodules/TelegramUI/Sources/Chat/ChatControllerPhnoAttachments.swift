@@ -9,7 +9,7 @@ import ChatPresentationInterfaceState
 import SettingsUI
 
 extension ChatControllerImpl {
-    /// Events, products and requests for money in the attach menu. They are sent at once and to the chat itself: the server takes no
+    /// Events, products, requests for money and stickers in the attach menu. They are sent at once and to the chat itself: the server takes no
     /// time, no topic and no price for them.
     func phnoAttachmentButtons(canSendPolls: Bool) -> [AttachmentButtonType] {
         guard case .peer = self.chatLocation, let peer = self.presentationInterfaceState.renderedPeer?.peer, self.presentationInterfaceState.sendPaidMessageLunins == nil else {
@@ -47,6 +47,19 @@ extension ChatControllerImpl {
                 buttons.append(.phnoSplitPayment)
             }
         }
+        if apiLayer >= PhnoApiLayer.stickers {
+            let canSendStickers: Bool
+            if let channel = peer as? PhnogramChannel {
+                canSendStickers = channel.hasBannedPermission(.banSendStickers) == nil
+            } else if let group = peer as? PhnogramGroup {
+                canSendStickers = !group.hasBannedPermission(.banSendStickers)
+            } else {
+                canSendStickers = true
+            }
+            if canSendStickers {
+                buttons.append(.phnoStickers)
+            }
+        }
         return buttons
     }
     
@@ -61,6 +74,10 @@ extension ChatControllerImpl {
             self.push(phnoSendProductController(context: self.context, peerId: peerId))
         case .phnoPayment, .phnoSplitPayment:
             self.push(phnoPaymentRequestController(context: self.context, peerId: peerId))
+        case .phnoStickers:
+            self.push(phnoStickersController(context: self.context, peerId: peerId, sendSticker: { [weak self] sticker in
+                self?.enqueueStickerFile(sticker)
+            }))
         default:
             break
         }

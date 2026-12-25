@@ -15,6 +15,7 @@ import SearchUI
 import TelegramPermissionsUI
 import AppBundle
 import DeviceAccess
+import CommunityEditScreen
 
 public class ComposeControllerImpl: ViewController, ComposeController {
     private let context: AccountContext
@@ -273,6 +274,13 @@ public class ComposeControllerImpl: ViewController, ComposeController {
                     }
                 })
             }
+        }
+        
+        self.contactsNode.openCreateNewCommunity = { [weak self] in
+            guard let self, let navigationController = self.navigationController as? NavigationController else {
+                return
+            }
+            self.createActionDisposable.set(phnoOpenNewCommunity(context: self.context, navigationController: navigationController))
         }
         
         self.contactsNode.contactListNode.suppressPermissionWarning = { [weak self] in

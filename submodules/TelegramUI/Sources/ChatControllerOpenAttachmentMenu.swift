@@ -1083,7 +1083,7 @@ extension ChatControllerImpl {
                             strongSelf.controllerNavigationDisposable.set(nil)
                         })
                         return true
-                    case .phnoEvent, .phnoProduct, .phnoPayment, .phnoSplitPayment:
+                    case .phnoEvent, .phnoProduct, .phnoPayment, .phnoSplitPayment, .phnoStickers:
                         attachmentController?.dismiss(animated: true, completion: {
                             self?.phnoOpenComposer(type)
                         })

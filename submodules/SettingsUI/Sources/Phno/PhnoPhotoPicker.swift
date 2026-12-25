@@ -33,17 +33,19 @@ final class PhnoPhotoPicker: NSObject, UIImagePickerControllerDelegate, UINaviga
     }
 }
 
-/// The upright picture, no larger than `maxSide` on either side.
-func phnoScaledImage(_ image: UIImage, maxSide: CGFloat) -> UIImage {
+/// The upright picture, no larger than `maxSide` on either side. See-through parts become white if it is opaque.
+func phnoScaledImage(_ image: UIImage, maxSide: CGFloat, isOpaque: Bool = true) -> UIImage {
     let pixels = CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
     let factor = min(1.0, maxSide / max(pixels.width, pixels.height, 1.0))
     let size = CGSize(width: max(1.0, floor(pixels.width * factor)), height: max(1.0, floor(pixels.height * factor)))
     let format = UIGraphicsImageRendererFormat()
     format.scale = 1.0
-    format.opaque = true
+    format.opaque = isOpaque
     return UIGraphicsImageRenderer(size: size, format: format).image { context in
-        UIColor.white.setFill()
-        context.fill(CGRect(origin: CGPoint(), size: size))
+        if isOpaque {
+            UIColor.white.setFill()
+            context.fill(CGRect(origin: CGPoint(), size: size))
+        }
         image.draw(in: CGRect(origin: CGPoint(), size: size))
     }
 }

@@ -324,6 +324,9 @@ private final class AttachButtonComponent: CombinedComponent {
             case .phnoSplitPayment:
                 name = strings.PhnoSplit_New
                 imageName = "Chat/Context Menu/Groups"
+            case .phnoStickers:
+                name = strings.PhnoSticker_Menu
+                imageName = "Chat/Context Menu/Sticker"
             }
 
             let tintColor: UIColor
@@ -2323,6 +2326,8 @@ final class AttachmentPanel: ASDisplayNode, ASScrollViewDelegate, ASGestureRecog
                 accessibilityTitle = self.presentationData.strings.PhnoPayRequest_New
             case .phnoSplitPayment:
                 accessibilityTitle = self.presentationData.strings.PhnoSplit_New
+            case .phnoStickers:
+                accessibilityTitle = self.presentationData.strings.PhnoSticker_Menu
             }
             buttonView.isAccessibilityElement = true
             buttonView.accessibilityLabel = accessibilityTitle

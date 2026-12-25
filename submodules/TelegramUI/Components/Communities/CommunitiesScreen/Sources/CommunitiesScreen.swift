@@ -226,7 +226,7 @@ private final class CommunitiesScreenComponent: Component {
             }
         }
 
-        private func dismissController(additionalController: ViewController? = nil) {
+        private func dismissController(additionalController: ViewController? = nil, isDone: Bool = true) {
             guard let navigationController = self.environment?.controller()?.navigationController as? NavigationController else {
                 additionalController?.dismiss()
                 return
@@ -240,6 +240,9 @@ private final class CommunitiesScreenComponent: Component {
                 }
             }
             navigationController.setViewControllers(viewControllers, animated: true)
+            guard isDone else {
+                return
+            }
             
             Queue.mainQueue().after(0.1, {
                 for controller in viewControllers.reversed() {
@@ -285,7 +288,7 @@ private final class CommunitiesScreenComponent: Component {
                 communityId: community.id,
                 peerId: peerId,
                 completed: { [weak self] immediate in
-                    self?.dismissController()
+                    self?.dismissController(isDone: immediate)
                 }
             )
             environment.controller()?.present(controller, in: .window(.root))

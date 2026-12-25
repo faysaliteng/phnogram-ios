@@ -659,16 +659,23 @@ private final class CommunityAddScreenComponent: Component {
                 }
                 self.isSaving = false
                 if case .requestCreated = error {
+                    let context = component.context
+                    let strings = environment.strings
                     self.dismiss(animated: true, completion: {
                         component.completed(false)
+                        context.sharedContext.presentGlobalController(textAlertController(context: context, title: nil, text: strings.PhnoCommunity_Requested, actions: [
+                            TextAlertAction(type: .defaultAction, title: strings.Common_OK, action: {})
+                        ]), nil)
                     })
                 } else if case .serverProvided = error {
                     self.state?.updated(transition: .spring(duration: 0.35))
                 } else {
                     let text: String
                     switch error {
+                    case .alreadyLinked:
+                        text = environment.strings.PhnoError_CommunityTaken
                     case .peersTooMuch:
-                        text = environment.strings.Login_UnknownError
+                        text = environment.strings.Community_View_ChatsLimitReached
                     default:
                         text = environment.strings.Login_UnknownError
                     }

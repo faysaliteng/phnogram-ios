@@ -7,6 +7,7 @@ import MtProtoKit
 public enum CreateCommunityError {
     case generic
     case adminRequired
+    case alreadyLinked
 }
 
 public enum CommunityPeerLinkAction: Equatable {
@@ -17,6 +18,7 @@ public enum CommunityPeerLinkAction: Equatable {
 public enum CommunityPeerLinkError {
     case generic
     case adminRequired
+    case alreadyLinked
     case requestCreated
     case peersTooMuch
     case serverProvided(text: String)
@@ -218,6 +220,16 @@ func managedCommunitiesState(postbox: Postbox, network: Network, accountPeerId: 
 }
 
 func _internal_createCommunity(account: Account, title: String, about: String?, peerId: PeerId, visible: Bool) -> Signal<PeerId, CreateCommunityError> {
+    return phnoCommunityChat(account: account, peerId: peerId)
+    |> mapError { _ -> CreateCommunityError in
+        return .generic
+    }
+    |> mapToSignal { peerId -> Signal<PeerId, CreateCommunityError> in
+        return createCommunityWithChannel(account: account, title: title, about: about, peerId: peerId, visible: visible)
+    }
+}
+
+private func createCommunityWithChannel(account: Account, title: String, about: String?, peerId: PeerId, visible: Bool) -> Signal<PeerId, CreateCommunityError> {
     return account.postbox.transaction { transaction -> Signal<PeerId, CreateCommunityError> in
         guard let inputPeer = inputPeer(transaction: transaction, peerId: peerId) else {
             return .fail(.generic)
@@ -235,6 +247,8 @@ func _internal_createCommunity(account: Account, title: String, about: String?, 
         |> mapError { error -> CreateCommunityError in
             if error.errorDescription == "CHAT_ADMIN_REQUIRED" {
                 return .adminRequired
+            } else if error.errorDescription == "CHANNEL_ALREADY_LINKED" {
+                return .alreadyLinked
             }
             return .generic
         }
@@ -267,6 +281,16 @@ func _internal_joinedCommunities(account: Account) -> Signal<[EnginePeer], NoErr
 }
 
 func _internal_toggleCommunityPeerLink(account: Account, communityId: PeerId, peerId: PeerId, action: CommunityPeerLinkAction) -> Signal<Never, CommunityPeerLinkError> {
+    return phnoCommunityChat(account: account, peerId: peerId)
+    |> mapError { _ -> CommunityPeerLinkError in
+        return .generic
+    }
+    |> mapToSignal { peerId -> Signal<Never, CommunityPeerLinkError> in
+        return toggleCommunityChannelLink(account: account, communityId: communityId, peerId: peerId, action: action)
+    }
+}
+
+private func toggleCommunityChannelLink(account: Account, communityId: PeerId, peerId: PeerId, action: CommunityPeerLinkAction) -> Signal<Never, CommunityPeerLinkError> {
     return account.postbox.transaction { transaction -> Signal<Never, CommunityPeerLinkError> in
         guard let inputCommunity = communityInputChannel(transaction: transaction, communityId: communityId), let inputPeer = inputPeer(transaction: transaction, peerId: peerId) else {
             return .fail(.generic)
@@ -288,6 +312,8 @@ func _internal_toggleCommunityPeerLink(account: Account, communityId: PeerId, pe
             switch error.errorDescription {
             case "COMMUNITY_REQUEST_CREATED":
                 return .requestCreated
+            case "CHANNEL_ALREADY_LINKED":
+                return .alreadyLinked
             case "CHAT_ADMIN_REQUIRED":
                 return .adminRequired
             case "COMMUNITY_PEERS_TOO_MUCH":
@@ -296,7 +322,13 @@ func _internal_toggleCommunityPeerLink(account: Account, communityId: PeerId, pe
                 return .generic
             }
         }
-        |> ignoreValues
+        |> mapToSignal { result -> Signal<Never, CommunityPeerLinkError> in
+            // Our server says no when the admins of the community are asked first.
+            if case .boolFalse = result {
+                return .fail(.requestCreated)
+            }
+            return .complete()
+        }
     }
     |> castError(CommunityPeerLinkError.self)
     |> switchToLatest

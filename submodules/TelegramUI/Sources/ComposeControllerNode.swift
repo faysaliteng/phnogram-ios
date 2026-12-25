@@ -28,6 +28,7 @@ final class ComposeControllerNode: ASDisplayNode {
     var openCreateNewSecretChat: (() -> Void)?
     var openCreateContact: (() -> Void)?
     var openCreateNewChannel: (() -> Void)?
+    var openCreateNewCommunity: (() -> Void)?
     
     private var presentationData: PresentationData
     private var presentationDataDisposable: Disposable?
@@ -40,8 +41,9 @@ final class ComposeControllerNode: ASDisplayNode {
         var openCreateNewGroupImpl: (() -> Void)?
         var openCreateContactImpl: (() -> Void)?
         var openCreateNewChannelImpl: (() -> Void)?
+        var openCreateNewCommunityImpl: (() -> Void)?
         
-        let options = [
+        var allOptions = [
             ContactListAdditionalOption(title: self.presentationData.strings.Compose_NewGroup, icon: .generic(UIImage(bundleImageName: "Contact List/CreateGroupActionIcon")!), action: {
                 openCreateNewGroupImpl?()
             }),
@@ -52,6 +54,12 @@ final class ComposeControllerNode: ASDisplayNode {
                 openCreateNewChannelImpl?()
             })
         ]
+        if (context.currentAppConfiguration.with { $0 }.data?["phno_api_layer"] as? Double ?? 0) >= PhnoApiLayer.events {
+            allOptions.append(ContactListAdditionalOption(title: self.presentationData.strings.PhnoCommunity_New, icon: .generic(UIImage(bundleImageName: "Item List/AddCommunityIcon")!), action: {
+                openCreateNewCommunityImpl?()
+            }))
+        }
+        let options = allOptions
         // The contacts follow the sort order the Sort button sets, as the Contacts screen's do.
         let presentation = contactsSortOrder(context: context)
         |> map { sortOrder -> ContactListPresentation in
@@ -83,6 +91,10 @@ final class ComposeControllerNode: ASDisplayNode {
         }
         openCreateNewChannelImpl = { [weak self] in
             self?.openCreateNewChannel?()
+        }
+        openCreateNewCommunityImpl = { [weak self] in
+            self?.contactListNode.listNode.clearHighlightAnimated(true)
+            self?.openCreateNewCommunity?()
         }
         
         self.presentationDataDisposable = (context.sharedContext.presentationData
