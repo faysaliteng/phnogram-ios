@@ -145,7 +145,7 @@ func managedSavedStickers(postbox: Postbox, network: Network, forceFetch: Bool =
 
 func managedGreetingStickers(postbox: Postbox, network: Network) -> Signal<Void, NoError> {
     let poll = managedRecentMedia(postbox: postbox, network: network, collectionId: Namespaces.OrderedItemList.CloudGreetingStickers, extractItemId: { RecentMediaItemId($0).mediaId.id }, reverseHashOrder: false, forceFetch: false, fetch: { hash in
-        return network.request(Api.functions.messages.getStickers(emoticon: "👋⭐️", hash: 0))
+        return network.request(Api.functions.messages.getStickers(emoticon: "👋", hash: 0))
         |> retryRequestIfNotFrozen
         |> mapToSignal { result -> Signal<[OrderedItemListEntry]?, NoError> in
             guard let result else {
@@ -173,7 +173,7 @@ func managedGreetingStickers(postbox: Postbox, network: Network) -> Signal<Void,
 
 func managedPremiumStickers(postbox: Postbox, network: Network) -> Signal<Void, NoError> {
     let poll = managedRecentMedia(postbox: postbox, network: network, collectionId: Namespaces.OrderedItemList.CloudPremiumStickers, extractItemId: { RecentMediaItemId($0).mediaId.id }, reverseHashOrder: false, forceFetch: false, fetch: { hash in
-        return network.request(Api.functions.messages.getStickers(emoticon: "⭐️⭐️", hash: 0))
+        return network.request(Api.functions.messages.getStickers(emoticon: "🎉", hash: 0))
         |> retryRequestIfNotFrozen
         |> mapToSignal { result -> Signal<[OrderedItemListEntry]?, NoError> in
             guard let result else {
@@ -201,7 +201,7 @@ func managedPremiumStickers(postbox: Postbox, network: Network) -> Signal<Void, 
 
 func managedAllPremiumStickers(postbox: Postbox, network: Network) -> Signal<Void, NoError> {
     let poll = managedRecentMedia(postbox: postbox, network: network, collectionId: Namespaces.OrderedItemList.CloudAllPremiumStickers, extractItemId: { RecentMediaItemId($0).mediaId.id }, reverseHashOrder: false, forceFetch: false, fetch: { hash in
-        return network.request(Api.functions.messages.getStickers(emoticon: "📂⭐️", hash: 0))
+        return network.request(Api.functions.messages.getStickers(emoticon: "🎉", hash: 0))
         |> retryRequestIfNotFrozen
         |> mapToSignal { result -> Signal<[OrderedItemListEntry]?, NoError> in
             guard let result else {

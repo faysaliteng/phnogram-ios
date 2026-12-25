@@ -1131,7 +1131,7 @@ public extension BuiltinWallpaperData {
         fileId: 5789658100176783156,
         fileAccessHash: 2106033778341319685,
         datacenterId: 4,
-        fileSize: 3697
+        fileSize: 3353
     )
     static let legacy = BuiltinWallpaperData(
         wallpaperId: 5911458201550716931,
@@ -1140,7 +1140,7 @@ public extension BuiltinWallpaperData {
         fileId: 5911315028815907420,
         fileAccessHash: 5205407890340371688,
         datacenterId: 2,
-        fileSize: 3697
+        fileSize: 3353
     )
     static let variant1 = BuiltinWallpaperData(
         wallpaperId: 5784984711902265347,
