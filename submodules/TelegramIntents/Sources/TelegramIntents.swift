@@ -76,12 +76,18 @@ public func donateSendMessageIntent(account: Account, sharedContext: SharedAccou
                         return .single([])
                     }
                     
-                    return PhnogramEngine(account: account).data.get(
+                    let openPeerIds = phnoChatLockState(postbox: account.postbox)
+                    |> take(1)
+                    |> map { state -> [EnginePeer.Id] in
+                        return peerIds.filter { !state.lockedPeerIds.contains($0) }
+                    }
+                    return combineLatest(openPeerIds, PhnogramEngine(account: account).data.get(
                         EngineDataMap(peerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init)),
                         EngineDataMap(peerIds.map(PhnogramEngine.EngineData.Item.Peer.IsContact.init)),
                         EngineDataMap(peerIds.map(PhnogramEngine.EngineData.Item.Messages.ChatListGroup.init))
-                    )
-                    |> map { peerMap, isContactMap, chatListGroupMap -> [(EngineRawPeer, SendMessageIntentSubject)] in
+                    ))
+                    |> map { peerIds, data -> [(EngineRawPeer, SendMessageIntentSubject)] in
+                        let (peerMap, isContactMap, chatListGroupMap) = data
                         var peers: [(EngineRawPeer, SendMessageIntentSubject)] = []
                         for peerId in peerIds {
                             if peerId.namespace != Namespaces.Peer.SecretChat, let maybePeer = peerMap[peerId], let peer = maybePeer {

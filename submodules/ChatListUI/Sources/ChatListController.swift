@@ -123,7 +123,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController 
         return self.chatListDisplayNode.navigationBarView.view as? ChatListNavigationBar.View
     }
 
-    private var chatListDisplayNode: ChatListControllerNode {
+    var chatListDisplayNode: ChatListControllerNode {
         return super.displayNode as! ChatListControllerNode
     }
     
@@ -263,6 +263,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController 
     private var plainTitle: String = ""
     
     private var powerSavingMonitoringDisposable: Disposable?
+    var phnoHiddenChatsDisposable: Disposable?
     
     private var rawStoryArchiveSubscriptions: EngineStorySubscriptions?
     private var storyArchiveSubscriptionsDisposable: Disposable?
@@ -868,6 +869,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController 
         self.joinForumDisposable.dispose()
         self.actionDisposables.dispose()
         self.powerSavingMonitoringDisposable?.dispose()
+        self.phnoHiddenChatsDisposable?.dispose()
         self.storySubscriptionsDisposable?.dispose()
         self.storyArchiveSubscriptionsDisposable?.dispose()
         self.preloadStorySubscriptionsDisposable?.dispose()
@@ -2447,6 +2449,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController 
     
     override public func viewDidAppear(_ animated: Bool) {
         super.viewDidAppear(animated)
+        self.phnoFollowHiddenChats()
                 
         if self.powerSavingMonitoringDisposable == nil {
             self.powerSavingMonitoringDisposable = (self.context.sharedContext.automaticMediaDownloadSettings

@@ -198,12 +198,13 @@ final class WidgetDataContext {
                     continue
                 }
                 
-                accountSignals.append(PhnogramEngine(account: account).data.subscribe(EngineDataMap(
+                accountSignals.append(combineLatest(PhnogramEngine(account: account).data.subscribe(EngineDataMap(
                     peerIds.map(PhnogramEngine.EngineData.Item.Messages.TopMessage.init)
-                ))
-                |> map { topMessages -> [WidgetDataPeer] in
+                )), phnoChatLockState(postbox: account.postbox) |> map { $0.lockedPeerIds } |> distinctUntilChanged)
+                |> map { topMessages, lockedPeerIds -> [WidgetDataPeer] in
                     var result: [WidgetDataPeer] = []
-                    for (peerId, message) in topMessages {
+                    // The widget never shows a locked chat, so locking one has to draw it again.
+                    for (peerId, message) in topMessages where !lockedPeerIds.contains(peerId) {
                         guard let message = message else {
                             continue
                         }

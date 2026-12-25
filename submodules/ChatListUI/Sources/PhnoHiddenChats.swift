@@ -1,4 +1,6 @@
 import Foundation
+import SwiftSignalKit
+import Display
 import TelegramCore
 import AccountContext
 
@@ -38,5 +40,38 @@ extension ChatListSearchEntry {
         case .adPeer, .messagePlaceholder, .emptyMessagesFooter, .addContact:
             return false
         }
+    }
+}
+
+extension ChatListControllerImpl {
+    /// The topics of a locked group are a chat list of their own. They close when the group is hidden; opened while it is hidden,
+    /// by a link or a notification, they make way for the chat, which asks for the code.
+    func phnoFollowHiddenChats() {
+        guard self.phnoHiddenChatsDisposable == nil else {
+            return
+        }
+        var wasVisible = false
+        self.phnoHiddenChatsDisposable = (phnoHiddenChats(postbox: self.context.account.postbox)
+        |> deliverOnMainQueue).startStrict(next: { [weak self] hiddenChats in
+            guard let self else {
+                return
+            }
+            if case let .forum(peerId)? = self.chatListDisplayNode.inlineStackContainerNode?.location, hiddenChats.contains(peerId) {
+                self.setInlineChatList(location: nil)
+            }
+            guard case let .forum(peerId) = self.location, hiddenChats.contains(peerId) else {
+                wasVisible = true
+                return
+            }
+            guard let navigationController = self.navigationController as? NavigationController else {
+                return
+            }
+            if wasVisible {
+                navigationController.filterController(self, animated: true)
+            } else {
+                let chat = self.context.sharedContext.makeChatController(context: self.context, chatLocation: .peer(id: peerId), subject: nil, botStart: nil, mode: .standard(.default), params: nil)
+                navigationController.replaceController(self, with: chat, animated: false)
+            }
+        })
     }
 }

@@ -1,5 +1,6 @@
 import PasscodeCore
 import PasscodeUI
+import TelegramIntents
 import LocalAuthentication
 import Foundation
 import SwiftSignalKit
@@ -439,7 +440,11 @@ public final class AccountContextImpl: AccountContext {
             let phno = self.engine.phno
             let chatLock = self.phnoChatLock
             self.phnoChatLockDisposable.add(phno.chatLockState().startStrict(next: { state in
-                let _ = chatLock.swap(state)
+                let previous = chatLock.swap(state)
+                // The share sheet of the system must not suggest them.
+                for peerId in state.lockedPeerIds.subtracting(previous?.lockedPeerIds ?? Set()) {
+                    deleteSendMessageIntents(peerId: peerId)
+                }
             }))
             // Whoever leaves the app has to enter the code again to see locked chats.
             self.phnoChatLockDisposable.add((sharedContext.applicationBindings.applicationInForeground

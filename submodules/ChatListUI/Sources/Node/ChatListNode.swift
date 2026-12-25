@@ -2254,7 +2254,9 @@ public final class ChatListNode: ListViewImpl {
             let innerIsMainTab = location == .chatList(groupId: .root) && chatListFilter == nil
             
             var (rawEntries, isLoading) = chatListNodeEntriesForView(view: update.list, state: state, savedMessagesPeer: savedMessagesPeer, foundPeers: state.foundPeers, hideArchivedFolderByDefault: hideArchivedFolderByDefault, displayArchiveIntro: displayArchiveIntro, mode: mode, chatListLocation: location, contacts: contacts, accountPeerId: accountPeerId, isMainTab: innerIsMainTab)
-            if case .chatList = location, !accountIsPremiumAndPeer.hiddenChats.isEmpty {
+            if case let .forum(peerId) = location, accountIsPremiumAndPeer.hiddenChats.contains(peerId) {
+                rawEntries = []
+            } else if case .chatList = location, !accountIsPremiumAndPeer.hiddenChats.isEmpty {
                 rawEntries = rawEntries.compactMap { $0.phnoWithoutChats(accountIsPremiumAndPeer.hiddenChats) }
             }
             if isSideList, case .savedMessagesChats = location, let parentPeer = accountIsPremiumAndPeer.parentPeer, let allThreadsEntry = chatListSideListAllThreadsEntry(entries: rawEntries, parentPeer: parentPeer) {

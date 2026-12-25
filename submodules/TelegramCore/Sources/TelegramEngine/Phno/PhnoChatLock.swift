@@ -9,18 +9,26 @@ private let processToken = Int64.random(in: 1 ... Int64.max)
 
 /// The chats that are locked for the account, on all its devices, and the secret code that shows them on this one.
 public struct PhnoChatLockState: Codable, Equatable {
-    public static let `default` = PhnoChatLockState(peerIds: nil, codeHash: nil, revealedBy: nil, wantedLoad: 1, doneLoad: 0)
+    public static let `default` = PhnoChatLockState(ids: nil, codeHash: nil, revealedBy: nil, wantedLoad: 1, doneLoad: 0)
     
-    /// Nil until the server has answered once.
-    fileprivate(set) var peerIds: [PeerId]?
+    /// `PeerId.toInt64`; nil until the server has answered once.
+    private var ids: [Int64]?
     fileprivate(set) var codeHash: String?
     fileprivate(set) var revealedBy: Int64?
     /// The list is read again when these differ.
     fileprivate(set) var wantedLoad: Int32
     fileprivate(set) var doneLoad: Int32
     
+    fileprivate var peerIds: [PeerId]? {
+        get {
+            return self.ids?.map(PeerId.init)
+        } set {
+            self.ids = newValue?.map { $0.toInt64() }
+        }
+    }
+    
     public var isListKnown: Bool {
-        return self.peerIds != nil
+        return self.ids != nil
     }
     
     public var hasCode: Bool {
@@ -103,8 +111,9 @@ public func phnoRecentlySearchedPeers(postbox: Postbox) -> Signal<[RecentlySearc
     }
 }
 
+/// Completes, like the search it wraps.
 public func phnoSearchPeers(postbox: Postbox, query: String, predicate: ChatListFilterPredicate? = nil) -> Signal<[RenderedPeer], NoError> {
-    return combineLatest(postbox.searchPeers(query: query, predicate: predicate), phnoHiddenChats(postbox: postbox))
+    return combineLatest(postbox.searchPeers(query: query, predicate: predicate), phnoHiddenChats(postbox: postbox) |> take(1))
     |> map { peers, hiddenChats in
         return hiddenChats.isEmpty ? peers : peers.filter { !hiddenChats.contains($0.peerId) }
     }
