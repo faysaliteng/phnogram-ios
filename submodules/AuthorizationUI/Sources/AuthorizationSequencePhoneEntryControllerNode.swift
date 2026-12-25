@@ -310,7 +310,7 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
     private var account: UnauthorizedAccount?
     private let strings: PresentationStrings
     private let theme: PresentationTheme
-    private let hasOtherAccounts: Bool
+    private let showsContactSync: Bool
     
     private let animationNode: AnimatedStickerNode
     private let managedAnimationNode: ManagedPhoneAnimationNode
@@ -352,7 +352,7 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
     
     var syncContacts: Bool {
         get {
-            if self.hasOtherAccounts {
+            if self.showsContactSync {
                 return self.contactSyncNode.switchNode.isOn
             } else {
                 return true
@@ -391,14 +391,14 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
         return self.proceedNode
     }
     
-    init(sharedContext: SharedAccountContext, account: UnauthorizedAccount?, strings: PresentationStrings, theme: PresentationTheme, debugAction: @escaping () -> Void, hasOtherAccounts: Bool) {
+    init(sharedContext: SharedAccountContext, account: UnauthorizedAccount?, strings: PresentationStrings, theme: PresentationTheme, debugAction: @escaping () -> Void, showsContactSync: Bool) {
         self.sharedContext = sharedContext
         self.account = account
         
         self.strings = strings
         self.theme = theme
         self.debugAction = debugAction
-        self.hasOtherAccounts = hasOtherAccounts
+        self.showsContactSync = showsContactSync
         
         self.animationNode = DefaultAnimatedStickerNodeImpl()
         self.animationNode.setup(source: AnimatedStickerNodeLocalFileSource(name: "IntroPhone"), width: 256, height: 256, playbackMode: .once, mode: .direct(cachePathPrefix: nil))
@@ -690,7 +690,7 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
         }
 
         let contactSyncSize = self.contactSyncNode.updateLayout(width: maximumWidth)
-        if self.hasOtherAccounts {
+        if self.showsContactSync {
             self.contactSyncNode.isHidden = false
             items.append(AuthorizationLayoutItem(node: self.contactSyncNode, size: contactSyncSize, spacingBefore: AuthorizationLayoutItemSpacing(weight: 14.0, maxValue: 14.0), spacingAfter: AuthorizationLayoutItemSpacing(weight: 0.0, maxValue: 0.0)))
         } else {

@@ -13,6 +13,7 @@ import PhoneNumberFormat
 import DebugSettingsUI
 import MessageUI
 import AuthenticationServices
+import Contacts
 
 public final class AuthorizationSequencePhoneEntryController: ViewController, MFMailComposeViewControllerDelegate, ASAuthorizationControllerDelegate, ASAuthorizationControllerPresentationContextProviding {
     private var controllerNode: AuthorizationSequencePhoneEntryControllerNode {
@@ -142,6 +143,16 @@ public final class AuthorizationSequencePhoneEntryController: ViewController, MF
         }
     }
     
+    /// Phnogram: iOS asks about contacts once per phone. Whoever signs in after that is asked here, before anything is sent.
+    private var canReadContacts: Bool {
+        switch CNContactStore.authorizationStatus(for: .contacts) {
+        case .notDetermined, .denied, .restricted:
+            return false
+        default:
+            return true
+        }
+    }
+    
     override public func loadDisplayNode() {
         self.displayNode = AuthorizationSequencePhoneEntryControllerNode(sharedContext: self.sharedContext, account: self.account, strings: self.presentationData.strings, theme: self.presentationData.theme, debugAction: { [weak self] in
             guard let strongSelf = self else {
@@ -149,7 +160,7 @@ public final class AuthorizationSequencePhoneEntryController: ViewController, MF
             }
             strongSelf.view.endEditing(true)
             self?.present(debugController(sharedContext: strongSelf.sharedContext, context: nil, modal: true), in: .window(.root), with: ViewControllerPresentationArguments(presentationAnimation: .modalSheet))
-        }, hasOtherAccounts: self.otherAccountPhoneNumbers.0 != nil)
+        }, showsContactSync: self.otherAccountPhoneNumbers.0 != nil || (self.account != nil && self.canReadContacts))
         self.controllerNode.accountUpdated = { [weak self] account in
             guard let strongSelf = self else {
                 return
