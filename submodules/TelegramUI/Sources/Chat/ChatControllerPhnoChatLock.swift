@@ -116,6 +116,10 @@ final class PhnoChatLockCover: NSObject {
             self.cover = nil
         } else if self.cover == nil, let view = self.controller?.view {
             view.endEditing(true)
+            // Photos and videos of a channel open inside the chat, not in the window.
+            for (viewer, _) in self.controller?.galleryPresentationContext.controllers ?? [] {
+                (viewer as? ViewController)?.dismiss(animated: false, completion: nil)
+            }
             let cover = self.makeCover(frame: view.bounds)
             view.addSubview(cover)
             self.cover = cover
