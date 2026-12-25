@@ -279,7 +279,8 @@ private final class ContactSyncNode: ASDisplayNode {
         self.switchNode.frameColor = theme.list.itemSwitchColors.frameColor
         self.switchNode.contentColor = theme.list.itemSwitchColors.contentColor
         self.switchNode.handleColor = theme.list.itemSwitchColors.handleColor
-        self.switchNode.isOn = true
+        // Phnogram: contacts leave the phone only after the person turned this on and read what happens with them.
+        self.switchNode.isOn = false
         
         super.init()
         
@@ -348,6 +349,20 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
     
     var formattedCodeAndNumber: (String, String) {
         return self.phoneAndCountryNode.phoneInputNode.formattedCodeAndNumber
+    }
+    
+    /// Asks before the contacts are sent; the answer goes back to the switch.
+    var confirmContactSync: ((@escaping (Bool) -> Void) -> Void)? {
+        didSet {
+            self.contactSyncNode.switchNode.valueUpdated = { [weak self] value in
+                guard value else {
+                    return
+                }
+                self?.confirmContactSync?({ [weak self] isConfirmed in
+                    self?.contactSyncNode.switchNode.setOn(isConfirmed, animated: true)
+                })
+            }
+        }
     }
     
     var syncContacts: Bool {
@@ -793,6 +808,7 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
             return
         }
         let sharedContext = self.sharedContext
+        let syncContacts = self.syncContacts
         let tokenSignal = sharedContext.activeAccountContexts
         |> castError(ExportAuthTransferTokenError.self)
         |> take(1)
@@ -804,7 +820,7 @@ final class AuthorizationSequencePhoneEntryControllerNode: ASDisplayNode {
             let allProductionUserIds = activeProductionUserIds
             let allTestingUserIds = activeTestingUserIds
             
-            return PhnogramEngineUnauthorized(account: account).auth.exportAuthTransferToken(accountManager: sharedContext.accountManager, otherAccountUserIds: account.testingEnvironment ? allTestingUserIds : allProductionUserIds, syncContacts: true)
+            return PhnogramEngineUnauthorized(account: account).auth.exportAuthTransferToken(accountManager: sharedContext.accountManager, otherAccountUserIds: account.testingEnvironment ? allTestingUserIds : allProductionUserIds, syncContacts: syncContacts)
         }
         
         self.exportTokenDisposable.set((tokenSignal

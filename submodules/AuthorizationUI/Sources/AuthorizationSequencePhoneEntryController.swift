@@ -174,6 +174,21 @@ public final class AuthorizationSequencePhoneEntryController: ViewController, MF
             }
             self.loadAndPresentPasskey(force: true)
         }
+        self.controllerNode.confirmContactSync = { [weak self] completion in
+            guard let self else {
+                completion(false)
+                return
+            }
+            let strings = self.presentationData.strings
+            self.present(textAlertController(sharedContext: self.sharedContext, title: strings.PhnoContacts_Title, text: strings.PhnoContacts_Text, actions: [
+                TextAlertAction(type: .genericAction, title: strings.Common_Cancel, action: {
+                    completion(false)
+                }),
+                TextAlertAction(type: .defaultAction, title: strings.Login_Continue, action: {
+                    completion(true)
+                })
+            ], dismissOnOutsideTap: false), in: .window(.root))
+        }
         self.controllerNode.openUrl = { [weak self] url in
             self?.openUrl(url)
         }
