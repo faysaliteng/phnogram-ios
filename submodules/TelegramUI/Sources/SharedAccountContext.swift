@@ -431,6 +431,12 @@ public final class SharedAccountContextImpl: SharedAccountContext {
                 text = strings.PhnoSecurity_SessionTooFresh
             case .tooManyPasskeys:
                 text = strings.PhnoSecurity_TooManyPasskeys
+            case .sessionUnconfirmed:
+                text = strings.PhnoSecurity_SessionUnconfirmed
+            case .limitExceeded:
+                text = strings.Login_CodeFloodError
+            case .failed:
+                text = strings.Login_UnknownError
             }
             let alertController = textAlertController(sharedContext: self, title: nil, text: text, actions: [TextAlertAction(type: .defaultAction, title: strings.Common_OK, action: {})])
             self.mainWindow?.present(alertController, on: .root)

@@ -700,8 +700,6 @@ public func twoStepVerificationUnlockSettingsController(context: AccountContext,
                                 case .access:
                                     return .complete()
                                 case let .manage(password, _, _, _):
-                                    let presentationData = context.sharedContext.currentPresentationData.with { $0 }
-                                    presentControllerImpl?(OverlayStatusController(theme: presentationData.theme, type: .genericSuccess(presentationData.strings.TwoStepAuth_DisableSuccess, false)), nil)
                                     return context.engine.auth.updateTwoStepVerificationPassword(currentPassword: password, updatedPassword: .none)
                                         |> mapToSignal { _ -> Signal<Void, UpdateTwoStepVerificationPasswordError> in
                                             return .complete()
@@ -714,12 +712,14 @@ public func twoStepVerificationUnlockSettingsController(context: AccountContext,
                                     state.checking = false
                                     return state
                                 }
+                                presentControllerImpl?(textAlertController(context: context, title: nil, text: presentationData.strings.Login_UnknownError, actions: [TextAlertAction(type: .defaultAction, title: presentationData.strings.Common_OK, action: {})]), nil)
                             }, completed: {
                                 updateState { state in
                                     var state = state
                                     state.checking = false
                                     return state
                                 }
+                                presentControllerImpl?(OverlayStatusController(theme: presentationData.theme, type: .genericSuccess(presentationData.strings.TwoStepAuth_DisableSuccess, false)), nil)
                                 //dataPromise.set(.single(TwoStepVerificationUnlockSettingsControllerData.access(configuration: .notSet(pendingEmail: nil))))
                                 dismissImpl?()
                             }))
@@ -785,6 +785,8 @@ public func twoStepVerificationUnlockSettingsController(context: AccountContext,
                 state.checking = false
                 return state
             }
+            let presentationData = context.sharedContext.currentPresentationData.with { $0 }
+            presentControllerImpl?(textAlertController(context: context, title: nil, text: presentationData.strings.Login_UnknownError, actions: [TextAlertAction(type: .defaultAction, title: presentationData.strings.Common_OK, action: {})]), nil)
         }))
     }, updateEmailCode: { value in
         var previousValue: String?

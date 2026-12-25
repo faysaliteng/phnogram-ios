@@ -583,7 +583,8 @@ func _internal_passkeysData(network: Network) -> Signal<[PhnogramPasskey], NoErr
 func _internal_requestPasskeyRegistration(network: Network) -> Signal<String?, NoError> {
     return network.requestWithPasswordProof(Api.functions.account.initPasskeyRegistration())
     |> map(Optional.init)
-    |> `catch` { _ -> Signal<Api.account.PasskeyRegistrationOptions?, NoError> in
+    |> `catch` { error -> Signal<Api.account.PasskeyRegistrationOptions?, NoError> in
+        PhnoNotice.postRefusal(error)
         return .single(nil)
     }
     |> map { options -> String? in
@@ -605,7 +606,8 @@ func _internal_requestPasskeyRegistration(network: Network) -> Signal<String?, N
 func _internal_requestCreatePasskey(network: Network, id: String, clientData: String, attestationObject: Data) -> Signal<PhnogramPasskey?, NoError> {
     return network.requestWithPasswordProof(Api.functions.account.registerPasskey(credential: .inputPasskeyCredentialPublicKey(.init(id: id, rawId: id, response: .inputPasskeyResponseRegister(.init(clientData: .dataJSON(.init(data: clientData)), attestationData: Buffer(data: attestationObject)))))))
     |> map(Optional.init)
-    |> `catch` { _ -> Signal<Api.Passkey?, NoError> in
+    |> `catch` { error -> Signal<Api.Passkey?, NoError> in
+        PhnoNotice.postRefusal(error)
         return .single(nil)
     }
     |> map { result -> PhnogramPasskey? in
@@ -618,7 +620,8 @@ func _internal_requestCreatePasskey(network: Network, id: String, clientData: St
 
 func _internal_deletePasskey(network: Network, id: String) -> Signal<Bool, NoError> {
     return network.requestWithPasswordProof(Api.functions.account.deletePasskey(id: id))
-    |> `catch` { _ -> Signal<Api.Bool, NoError> in
+    |> `catch` { error -> Signal<Api.Bool, NoError> in
+        PhnoNotice.postRefusal(error)
         return .single(.boolFalse)
     }
     |> map { result in

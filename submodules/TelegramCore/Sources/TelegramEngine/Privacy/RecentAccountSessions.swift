@@ -32,6 +32,7 @@ public enum TerminateSessionError {
 func terminateAccountSession(account: Account, hash: Int64) -> Signal<Void, TerminateSessionError> {
     return account.network.request(Api.functions.account.resetAuthorization(hash: hash))
     |> mapError { error -> TerminateSessionError in
+        PhnoNotice.postRefusal(error)
         if error.errorCode == 406 {
             return .freshReset
         }
@@ -45,6 +46,7 @@ func terminateAccountSession(account: Account, hash: Int64) -> Signal<Void, Term
 func terminateOtherAccountSessions(account: Account) -> Signal<Void, TerminateSessionError> {
     return account.network.request(Api.functions.auth.resetAuthorizations())
     |> mapError { error -> TerminateSessionError in
+        PhnoNotice.postRefusal(error)
         if error.errorCode == 406 {
             return .freshReset
         }
@@ -62,6 +64,7 @@ public enum UpadteAuthorizationTTLError {
 func setAuthorizationTTL(account: Account, ttl: Int32) -> Signal<Void, UpadteAuthorizationTTLError> {
     return account.network.request(Api.functions.account.setAuthorizationTTL(authorizationTtlDays: ttl))
     |> mapError { error -> UpadteAuthorizationTTLError in
+        PhnoNotice.postRefusal(error)
         return .generic
     }
     |> mapToSignal { _ -> Signal<Void, UpadteAuthorizationTTLError> in
@@ -76,6 +79,7 @@ public enum UpdateSessionError {
 func updateAccountSessionAcceptsSecretChats(account: Account, hash: Int64, accepts: Bool) -> Signal<Void, UpdateSessionError> {
     return account.network.request(Api.functions.account.changeAuthorizationSettings(flags: 1 << 0, hash: hash, encryptedRequestsDisabled: accepts ? .boolFalse : .boolTrue, callRequestsDisabled: nil))
     |> mapError { error -> UpdateSessionError in
+        PhnoNotice.postRefusal(error)
         return .generic
     }
     |> mapToSignal { _ -> Signal<Void, UpdateSessionError> in
@@ -86,6 +90,7 @@ func updateAccountSessionAcceptsSecretChats(account: Account, hash: Int64, accep
 func updateAccountSessionAcceptsIncomingCalls(account: Account, hash: Int64, accepts: Bool) -> Signal<Void, UpdateSessionError> {
     return account.network.request(Api.functions.account.changeAuthorizationSettings(flags: 1 << 1, hash: hash, encryptedRequestsDisabled: nil, callRequestsDisabled: accepts ? .boolFalse : .boolTrue))
     |> mapError { error -> UpdateSessionError in
+        PhnoNotice.postRefusal(error)
         return .generic
     }
     |> mapToSignal { _ -> Signal<Void, UpdateSessionError> in

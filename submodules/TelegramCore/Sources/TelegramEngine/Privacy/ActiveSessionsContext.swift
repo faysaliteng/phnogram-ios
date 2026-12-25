@@ -121,45 +121,47 @@ private final class ActiveSessionsContextImpl {
         }
     }
     
+    private func updateSession(hash: Int64, _ f: (RecentAccountSession) -> RecentAccountSession) {
+        let sessions = self._state.sessions.map { $0.hash == hash ? f($0) : $0 }
+        self._state = ActiveSessionsContextState(isLoadingMore: self._state.isLoadingMore, sessions: sessions, ttlDays: self._state.ttlDays)
+    }
+    
     func updateSessionAcceptsSecretChats(_ session: RecentAccountSession, accepts: Bool) -> Signal<Never, UpdateSessionError> {
-        var mergedSessions = self._state.sessions
-        for i in 0 ..< mergedSessions.count {
-            if mergedSessions[i].hash == session.hash {
-                let updatedSession = mergedSessions[i].withUpdatedAcceptsSecretChats(accepts)
-                mergedSessions.remove(at: i)
-                mergedSessions.insert(updatedSession, at: i)
-                break
-            }
-        }
-        self._state = ActiveSessionsContextState(isLoadingMore: self._state.isLoadingMore, sessions: mergedSessions, ttlDays: self._state.ttlDays)
+        self.updateSession(hash: session.hash, { $0.withUpdatedAcceptsSecretChats(accepts) })
         
         return updateAccountSessionAcceptsSecretChats(account: self.account, hash: session.hash, accepts: accepts)
         |> deliverOnMainQueue
+        |> `catch` { [weak self] error -> Signal<Void, UpdateSessionError> in
+            self?.updateSession(hash: session.hash, { $0.withUpdatedAcceptsSecretChats(!accepts) })
+            return .fail(error)
+        }
         |> ignoreValues
     }
     
     func updateSessionAcceptsIncomingCalls(_ session: RecentAccountSession, accepts: Bool) -> Signal<Never, UpdateSessionError> {
-        var mergedSessions = self._state.sessions
-        for i in 0 ..< mergedSessions.count {
-            if mergedSessions[i].hash == session.hash {
-                let updatedSession = mergedSessions[i].withUpdatedAcceptsIncomingCalls(accepts)
-                mergedSessions.remove(at: i)
-                mergedSessions.insert(updatedSession, at: i)
-                break
-            }
-        }
-        self._state = ActiveSessionsContextState(isLoadingMore: self._state.isLoadingMore, sessions: mergedSessions, ttlDays: self._state.ttlDays)
+        self.updateSession(hash: session.hash, { $0.withUpdatedAcceptsIncomingCalls(accepts) })
         
         return updateAccountSessionAcceptsIncomingCalls(account: self.account, hash: session.hash, accepts: accepts)
         |> deliverOnMainQueue
+        |> `catch` { [weak self] error -> Signal<Void, UpdateSessionError> in
+            self?.updateSession(hash: session.hash, { $0.withUpdatedAcceptsIncomingCalls(!accepts) })
+            return .fail(error)
+        }
         |> ignoreValues
     }
     
     func updateAuthorizationTTL(days: Int32) -> Signal<Never, UpadteAuthorizationTTLError> {
+        let previousDays = self._state.ttlDays
         self._state = ActiveSessionsContextState(isLoadingMore: self._state.isLoadingMore, sessions: self._state.sessions, ttlDays: days)
         
         return setAuthorizationTTL(account: self.account, ttl: days)
         |> deliverOnMainQueue
+        |> `catch` { [weak self] error -> Signal<Void, UpadteAuthorizationTTLError> in
+            if let self {
+                self._state = ActiveSessionsContextState(isLoadingMore: self._state.isLoadingMore, sessions: self._state.sessions, ttlDays: previousDays)
+            }
+            return .fail(error)
+        }
         |> ignoreValues
     }
 }

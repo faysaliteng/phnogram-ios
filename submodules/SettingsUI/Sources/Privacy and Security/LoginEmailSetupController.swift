@@ -220,7 +220,8 @@ public func loginEmailSetupController(context: AccountContext, blocking: Bool, e
             }
         }
     }
-    emailController.updateData(appleSignInAllowed: true)
+    // Phnogram: the server takes a code that was mailed, no sign-in with Apple.
+    emailController.updateData(appleSignInAllowed: false)
     presentControllerImpl = { [weak emailController] c in
         emailController?.present(c, in: .window(.root), with: nil)
     }

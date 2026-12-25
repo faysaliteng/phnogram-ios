@@ -123,10 +123,24 @@ public func removeNewSessionReviews(postbox: Postbox, ids: [Int64]) -> Signal<Ne
     |> ignoreValues
 }
 
-func _internal_confirmNewSessionReview(account: Account, id: Int64) -> Signal<Never, NoError> {
+/// Whether the server took the answer. A refusal is told to the person here and leaves the question open.
+func _internal_confirmNewSessionReview(account: Account, id: Int64) -> Signal<Bool, NoError> {
     return account.network.request(Api.functions.account.changeAuthorizationSettings(flags: 1 << 3, hash: id, encryptedRequestsDisabled: nil, callRequestsDisabled: nil))
-    |> `catch` { _ -> Signal<Api.Bool, NoError> in
-        return .single(.boolFalse)
+    |> map { _ -> (isConfirmed: Bool, isOver: Bool) in
+        return (true, true)
     }
-    |> ignoreValues
+    |> `catch` { error -> Signal<(isConfirmed: Bool, isOver: Bool), NoError> in
+        PhnoNotice.postRefusal(error)
+        // HASH_INVALID: the other session has ended meanwhile, nothing is left to ask.
+        return .single((false, error.errorDescription == "HASH_INVALID"))
+    }
+    |> mapToSignal { result -> Signal<Bool, NoError> in
+        guard result.isOver else {
+            return .single(false)
+        }
+        return account.postbox.transaction { transaction -> Bool in
+            transaction.removeOrderedItemListItem(collectionId: Namespaces.OrderedItemList.NewSessionReviews, itemId: NewSessionReview.Id(id: id).rawValue)
+            return result.isConfirmed
+        }
+    }
 }

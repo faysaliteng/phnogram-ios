@@ -17525,6 +17525,7 @@ Error: %8$@";
 "PhnoGoods.Service" = "Service";
 "PhnoMiniApp.AgeRestricted" = "This is not available for your age.";
 "PhnoSecurity.SessionTooFresh" = "You signed in on this device a short time ago. To protect your account, this works no sooner than 24 hours after signing in. You can do it now on a device you have used for longer.";
+"PhnoSecurity.SessionUnconfirmed" = "This device is not confirmed yet. Confirm it first on another device where you are signed in.";
 "PhnoSecurity.TooManyPasskeys" = "You have as many passkeys as an account can have. Delete one to add another.";
 "PhnoSecurity.PreviousEmailCode" = "That code is right. To confirm the change, we sent a second code to your previous email address. Please enter it here.";
 "PhnoPin.Forever" = "Until I unpin it";

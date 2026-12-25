@@ -106,7 +106,10 @@ final class PasskeysScreenComponent: Component {
         }
 
         func authorizationController(controller: ASAuthorizationController, didCompleteWithError error: any Error) {
-            
+            if let error = error as? ASAuthorizationError, error.code == .canceled {
+                return
+            }
+            PhnoNotice.failed.post()
         }
         
         func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {

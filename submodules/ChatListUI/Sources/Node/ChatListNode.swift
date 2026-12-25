@@ -1844,32 +1844,42 @@ public final class ChatListNode: ListViewImpl {
             }
             
             if isPositive {
-                let presentationData = self.context.sharedContext.currentPresentationData.with { $0 }
-                
-                let animationBackgroundColor: UIColor
-                if presentationData.theme.overallDarkAppearance {
-                    animationBackgroundColor = presentationData.theme.rootController.tabBar.backgroundColor
-                } else {
-                    animationBackgroundColor = UIColor(rgb: 0x474747)
-                }
-                self.present?(UndoOverlayController(presentationData: presentationData, content: .universal(animation: "anim_success", scale: 1.0, colors: ["info1.info1.stroke": animationBackgroundColor, "info2.info2.Fill": animationBackgroundColor], title: presentationData.strings.ChatList_SessionReview_ConfirmToastTitle, text: presentationData.strings.ChatList_SessionReview_ConfirmToastText, customUndoText: nil, timeout: 5), elevatedLayout: false, action: { [weak self] action in
-                    switch action {
-                    case .info:
-                        self?.interaction?.openActiveSessions()
-                    default:
-                        break
+                let _ = (self.context.engine.privacy.confirmNewSessionReview(id: newSessionReview.id)
+                |> deliverOnMainQueue).startStandalone(next: { [weak self] isConfirmed in
+                    guard let self, isConfirmed else {
+                        return
                     }
+                    let presentationData = self.context.sharedContext.currentPresentationData.with { $0 }
+                
+                    let animationBackgroundColor: UIColor
+                    if presentationData.theme.overallDarkAppearance {
+                        animationBackgroundColor = presentationData.theme.rootController.tabBar.backgroundColor
+                    } else {
+                        animationBackgroundColor = UIColor(rgb: 0x474747)
+                    }
+                    self.present?(UndoOverlayController(presentationData: presentationData, content: .universal(animation: "anim_success", scale: 1.0, colors: ["info1.info1.stroke": animationBackgroundColor, "info2.info2.Fill": animationBackgroundColor], title: presentationData.strings.ChatList_SessionReview_ConfirmToastTitle, text: presentationData.strings.ChatList_SessionReview_ConfirmToastText, customUndoText: nil, timeout: 5), elevatedLayout: false, action: { [weak self] action in
+                        switch action {
+                        case .info:
+                            self?.interaction?.openActiveSessions()
+                        default:
+                            break
+                        }
                     
-                    return true
-                }))
-                
-                let _ = self.context.engine.privacy.confirmNewSessionReview(id: newSessionReview.id).startStandalone()
+                        return true
+                    }))
+                })
             } else {
-                self.push?(NewSessionInfoScreen(context: self.context, newSessionReview: newSessionReview))
-                
                 #if DEBUG
+                self.push?(NewSessionInfoScreen(context: self.context, newSessionReview: newSessionReview))
                 #else
-                let _ = self.context.engine.privacy.terminateAnotherSession(id: newSessionReview.id).startStandalone()
+                // The screen says the login was prevented, so it waits for the server. A refusal has its own words.
+                let _ = (self.context.engine.privacy.terminateAnotherSession(id: newSessionReview.id)
+                |> deliverOnMainQueue).startStandalone(completed: { [weak self] in
+                    guard let self else {
+                        return
+                    }
+                    self.push?(NewSessionInfoScreen(context: self.context, newSessionReview: newSessionReview))
+                })
                 #endif
             }
         }, performBotConnectionReviewAction: { [weak self] newBotConnectionReview, isPositive in

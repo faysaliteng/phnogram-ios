@@ -93,8 +93,7 @@ public extension PhnogramEngine {
             return _internal_cleanupSessionReviews(account: self.account)
         }
         
-        public func confirmNewSessionReview(id: Int64) -> Signal<Never, NoError> {
-            let _ = removeNewSessionReviews(postbox: self.account.postbox, ids: [id]).start()
+        public func confirmNewSessionReview(id: Int64) -> Signal<Bool, NoError> {
             return _internal_confirmNewSessionReview(account: self.account, id: id)
         }
         
