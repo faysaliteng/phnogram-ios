@@ -24,6 +24,8 @@ public enum ReportContentSubject: Equatable {
     case peer(EnginePeer.Id, sourceMessageId: EngineMessage.Id? = nil)
     case messages([EngineMessage.Id])
     case stories(EnginePeer.Id, [Int32])
+    /// The Phnogram shop of a person or a bot.
+    case shop(EnginePeer.Id)
     
     public var peerId: EnginePeer.Id {
         switch self {
@@ -32,6 +34,8 @@ public enum ReportContentSubject: Equatable {
         case let .messages(messageIds):
             return messageIds.first!.peerId
         case let .stories(peerId, _):
+            return peerId
+        case let .shop(peerId):
             return peerId
         }
     }
@@ -94,6 +98,11 @@ func _internal_reportContent(account: Account, subject: ReportContentSubject, op
         let request: Signal<Api.ReportResult, MTRpcError>
         if case let .stories(_, ids) = subject {
             request = account.network.request(Api.functions.stories.report(peer: inputPeer, id: ids, option: Buffer(data: option), message: message ?? ""))
+        } else if case .shop = subject {
+            guard let inputUser = apiInputUser(peer) else {
+                return .fail(.generic)
+            }
+            request = account.network.request(Api.functions.phno.report(flags: 1 << 1, stickerset: nil, shop: inputUser, option: Buffer(data: option), message: message ?? ""))
         } else {
             var ids: [Int32] = []
             if case let .messages(messageIds) = subject {

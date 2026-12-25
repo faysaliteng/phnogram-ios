@@ -2837,6 +2837,10 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
                 return
             }
             
+            if strongSelf.phnoPerformCardAction(message: message, data: data, progress: progress) {
+                return
+            }
+            
             if let action = message.media.first(where: { $0 is PhnogramMediaAction }) as? PhnogramMediaAction, case let .luninGiftPurchaseOffer(gift, amount, _, isAccepted, isDeclined) = action.action, !isAccepted && !isDeclined {
                 guard let data = data?.makeData(), message.effectivelyIncoming(strongSelf.context.account.peerId) else {
                     return
@@ -3446,6 +3450,10 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
             let message = urlData.message
             let progress = urlData.progress
             let forceExternal = urlData.external ?? false
+            
+            if strongSelf.phnoOpenCardLink(url: url, message: message) {
+                return
+            }
             
             var skipConcealedAlert = false
             if let author = message?.author, author.isVerified {

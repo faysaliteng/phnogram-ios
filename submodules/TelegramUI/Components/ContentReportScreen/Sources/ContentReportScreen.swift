@@ -457,6 +457,8 @@ private final class SheetContent: CombinedComponent {
                 }
             case .messages:
                 mainTitle = environment.strings.Report_Title_Message
+            case .shop:
+                mainTitle = environment.strings.PhnoShop_Report
             case .stories:
                 mainTitle = environment.strings.Report_Title_Story
             }

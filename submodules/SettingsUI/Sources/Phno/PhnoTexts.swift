@@ -1,0 +1,73 @@
+import Foundation
+import UIKit
+import Display
+import SwiftSignalKit
+import TelegramCore
+import TelegramPresentationData
+import PresentationDataUtils
+import AccountContext
+
+/// Words for a refusal of the server.
+public func phnoErrorText(_ error: PhnoError, strings: PresentationStrings) -> String {
+    switch error.code {
+    case "PAYMENT_REMINDER_TOO_SOON":
+        return strings.PhnoError_ReminderTooSoon
+    case "PAYMENT_REQUEST_CLOSED", "SPLIT_PAYMENT_CLOSED":
+        return strings.PhnoError_RequestClosed
+    case "ORDER_STATUS_FORBIDDEN":
+        return strings.PhnoError_OrderClosed
+    case "PRICE_CHANGED":
+        return strings.PhnoError_PriceChanged
+    case "PRODUCTS_TOO_MUCH":
+        return strings.PhnoError_ProductsTooMany
+    case "CURRENCY_MISMATCH":
+        return strings.PhnoCart_MixedCurrencies
+    case "PRODUCT_ID_INVALID":
+        return strings.PhnoProduct_Unavailable
+    case "ORDER_ID_INVALID":
+        return strings.PhnoOrder_Unavailable
+    case "PAYMENT_REQUEST_INVALID":
+        return strings.PhnoPayRequest_Unavailable
+    case "SPLIT_PAYMENT_INVALID":
+        return strings.PhnoSplit_Unavailable
+    case "EVENT_INVALID":
+        return strings.PhnoEvent_Unavailable
+    case "PRODUCT_TITLE_INVALID":
+        return strings.PhnoProduct_TitleMissing
+    case "PRODUCT_PRICE_INVALID", "AMOUNT_INVALID":
+        return strings.PhnoProduct_PriceInvalid
+    case "URL_INVALID":
+        return strings.PhnoProduct_LinkInvalid
+    default:
+        return strings.Login_UnknownError
+    }
+}
+
+public func phnoErrorAlert(context: AccountContext, error: PhnoError) -> ViewController {
+    let strings = context.sharedContext.currentPresentationData.with { $0 }.strings
+    return phnoTextAlert(context: context, text: phnoErrorText(error, strings: strings))
+}
+
+func phnoTextAlert(context: AccountContext, text: String) -> ViewController {
+    let strings = context.sharedContext.currentPresentationData.with { $0 }.strings
+    return textAlertController(context: context, title: nil, text: text, actions: [TextAlertAction(type: .defaultAction, title: strings.Common_OK, action: {})])
+}
+
+/// Asks before it opens a link that a seller wrote. Payments happen there, outside this app.
+public func phnoOpenLink(context: AccountContext, url: String) {
+    guard let scheme = URL(string: url)?.scheme?.lowercased(), scheme == "https" || scheme == "http" else {
+        return
+    }
+    let presentationData = context.sharedContext.currentPresentationData.with { $0 }
+    let strings = presentationData.strings
+    context.sharedContext.presentGlobalController(textAlertController(context: context, title: nil, text: strings.Generic_OpenHiddenLinkAlert(url).string, actions: [
+        TextAlertAction(type: .genericAction, title: strings.Common_No, action: {}),
+        TextAlertAction(type: .defaultAction, title: strings.Common_Yes, action: {
+            context.sharedContext.openExternalUrl(context: context, urlContext: .generic, url: url, forceExternal: true, presentationData: presentationData, navigationController: nil, dismissInput: {})
+        })
+    ]), nil)
+}
+
+func phnoApiLayer(context: AccountContext) -> Double {
+    return context.currentAppConfiguration.with { $0 }.data?["phno_api_layer"] as? Double ?? 0
+}

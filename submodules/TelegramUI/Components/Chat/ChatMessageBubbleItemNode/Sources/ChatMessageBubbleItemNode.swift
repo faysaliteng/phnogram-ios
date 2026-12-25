@@ -2461,6 +2461,10 @@ public class ChatMessageBubbleItemNode: ChatMessageItemView, ChatMessagePreviewI
             }
         }
         
+        if replyMarkup == nil && !isPreview {
+            replyMarkup = phnoCardMarkup(item: item, message: firstMessage)
+        }
+        
         if firstMessage.isRestricted(platform: "ios", contentSettings: item.context.currentContentSettings.with { $0 }) {
             replyMarkup = nil
         }

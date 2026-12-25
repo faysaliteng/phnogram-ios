@@ -1,0 +1,28 @@
+name: Shop amounts
+
+# Checks on a Mac how prices are written, read and split.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/shop-money.yml
+      - phnogram/money_test.swift
+      - submodules/TelegramCore/Sources/TelegramEngine/Phno/PhnoMoney.swift
+
+permissions:
+  contents: read
+
+jobs:
+  money:
+    runs-on: xcode-27
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Compile and run the test
+        run: |
+          swiftc -parse-as-library phnogram/money_test.swift \
+            submodules/TelegramCore/Sources/TelegramEngine/Phno/PhnoMoney.swift -o "$RUNNER_TEMP/money"
+          "$RUNNER_TEMP/money"
