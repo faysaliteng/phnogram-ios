@@ -653,6 +653,7 @@ extension ChatControllerImpl {
                 self.didHandlePerformDismissAction = true
             } else {
                 // Not on screen yet: the next update tries again.
+                self.groupUpgradeDisposable?.dispose()
                 self.groupUpgradeDisposable = nil
             }
         })

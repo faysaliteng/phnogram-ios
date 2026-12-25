@@ -98,9 +98,18 @@ public extension PhnogramEngine {
         }
         
         public func terminateAnotherSession(id: Int64) -> Signal<Never, TerminateSessionError> {
-            let _ = removeNewSessionReviews(postbox: self.account.postbox, ids: [id]).start()
-            
+            // The question stays when the server refuses: the other session is still there.
+            let postbox = self.account.postbox
             return terminateAccountSession(account: self.account, hash: id)
+            |> `catch` { error -> Signal<Void, TerminateSessionError> in
+                if case .notFound = error {
+                    let _ = removeNewSessionReviews(postbox: postbox, ids: [id]).start()
+                }
+                return .fail(error)
+            }
+            |> afterCompleted {
+                let _ = removeNewSessionReviews(postbox: postbox, ids: [id]).start()
+            }
             |> ignoreValues
         }
     }

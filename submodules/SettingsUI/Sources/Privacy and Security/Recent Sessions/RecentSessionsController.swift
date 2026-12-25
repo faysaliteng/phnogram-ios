@@ -846,10 +846,16 @@ public func recentSessionsController(context: AccountContext, activeSessionsCont
             presentControllerImpl?(controller, nil)
         }
     }, openSession: { session in
-        let controller = RecentSessionScreen(context: context, subject: .session(session), updateAcceptSecretChats: { value in
-            updateSessionDisposable.set(activeSessionsContext.updateSessionAcceptsSecretChats(session, accepts: value).start())
-        }, updateAcceptIncomingCalls: { value in
-            updateSessionDisposable.set(activeSessionsContext.updateSessionAcceptsIncomingCalls(session, accepts: value).start())
+        let controller = RecentSessionScreen(context: context, subject: .session(session), updateAcceptSecretChats: { value, refused in
+            updateSessionDisposable.set((activeSessionsContext.updateSessionAcceptsSecretChats(session, accepts: value)
+            |> deliverOnMainQueue).start(error: { _ in
+                refused()
+            }))
+        }, updateAcceptIncomingCalls: { value, refused in
+            updateSessionDisposable.set((activeSessionsContext.updateSessionAcceptsIncomingCalls(session, accepts: value)
+            |> deliverOnMainQueue).start(error: { _ in
+                refused()
+            }))
         }, remove: { completion in
             removeSessionImpl(session.hash, {
                 completion()
@@ -857,14 +863,14 @@ public func recentSessionsController(context: AccountContext, activeSessionsCont
         })
         pushControllerImpl?(controller)
     }, openConnectedBotSession: { bot in
-        let controller = RecentSessionScreen(context: context, subject: .connectedBot(bot), updateAcceptSecretChats: { _ in
-        }, updateAcceptIncomingCalls: { _ in
+        let controller = RecentSessionScreen(context: context, subject: .connectedBot(bot), updateAcceptSecretChats: { _, _ in
+        }, updateAcceptIncomingCalls: { _, _ in
         }, remove: { completion in
             completion()
         })
         pushControllerImpl?(controller)
     }, openWebSession: { session, peer in
-        let controller = RecentSessionScreen(context: context, subject: .website(session, peer), updateAcceptSecretChats: { _ in }, updateAcceptIncomingCalls: { _ in }, remove: { completion in
+        let controller = RecentSessionScreen(context: context, subject: .website(session, peer), updateAcceptSecretChats: { _, _ in }, updateAcceptIncomingCalls: { _, _ in }, remove: { completion in
             removeWebSessionImpl(session.hash)
             completion()
         })

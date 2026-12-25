@@ -27,12 +27,17 @@ func requestRecentAccountSessions(account: Account) -> Signal<([RecentAccountSes
 public enum TerminateSessionError {
     case generic
     case freshReset
+    /// The session has ended already.
+    case notFound
 }
 
 func terminateAccountSession(account: Account, hash: Int64) -> Signal<Void, TerminateSessionError> {
     return account.network.request(Api.functions.account.resetAuthorization(hash: hash))
     |> mapError { error -> TerminateSessionError in
         PhnoNotice.postRefusal(error)
+        if error.errorDescription == "HASH_INVALID" {
+            return .notFound
+        }
         if error.errorCode == 406 {
             return .freshReset
         }

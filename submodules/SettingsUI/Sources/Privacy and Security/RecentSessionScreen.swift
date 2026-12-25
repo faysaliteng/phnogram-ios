@@ -179,7 +179,10 @@ private final class RecentSessionSheetContent: CombinedComponent {
             if let allowSecretChats = self.allowSecretChats {
                 let newValue = !allowSecretChats
                 self.allowSecretChats = newValue
-                controller.updateAcceptSecretChats(newValue)
+                controller.updateAcceptSecretChats(newValue, { [weak self] in
+                    self?.allowSecretChats = !newValue
+                    self?.updated()
+                })
             }
             
             self.updated()
@@ -193,7 +196,10 @@ private final class RecentSessionSheetContent: CombinedComponent {
             if let allowIncomingCalls = self.allowIncomingCalls {
                 let newValue = !allowIncomingCalls
                 self.allowIncomingCalls = newValue
-                controller.updateAcceptIncomingCalls(newValue)
+                controller.updateAcceptIncomingCalls(newValue, { [weak self] in
+                    self?.allowIncomingCalls = !newValue
+                    self?.updated()
+                })
             }
             
             self.updated()
@@ -1195,15 +1201,15 @@ public class RecentSessionScreen: ViewControllerComponentContainer {
     
     private let context: AccountContext
     private let subject: Subject
-    fileprivate let updateAcceptSecretChats: (Bool) -> Void
-    fileprivate let updateAcceptIncomingCalls: (Bool) -> Void
+    fileprivate let updateAcceptSecretChats: (Bool, _ refused: @escaping () -> Void) -> Void
+    fileprivate let updateAcceptIncomingCalls: (Bool, _ refused: @escaping () -> Void) -> Void
     fileprivate let remove: (@escaping () -> Void) -> Void
     
     public init(
         context: AccountContext,
         subject: RecentSessionScreen.Subject,
-        updateAcceptSecretChats: @escaping (Bool) -> Void,
-        updateAcceptIncomingCalls: @escaping (Bool) -> Void,
+        updateAcceptSecretChats: @escaping (Bool, _ refused: @escaping () -> Void) -> Void,
+        updateAcceptIncomingCalls: @escaping (Bool, _ refused: @escaping () -> Void) -> Void,
         remove: @escaping (@escaping () -> Void) -> Void
     ) {
         self.context = context
