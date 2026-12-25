@@ -104,6 +104,15 @@ public extension EngineChatList {
     }
 }
 
+public extension CachedCommunityData {
+    func phnoWithoutChats(_ peerIds: Set<EnginePeer.Id>) -> CachedCommunityData {
+        guard self.linkedPeers.contains(where: { peerIds.contains($0.peerId) }) else {
+            return self
+        }
+        return self.withUpdatedLinkedPeers(self.linkedPeers.filter { !peerIds.contains($0.peerId) })
+    }
+}
+
 public func phnoRecentlySearchedPeers(postbox: Postbox) -> Signal<[RecentlySearchedPeer], NoError> {
     return combineLatest(_internal_recentlySearchedPeers(postbox: postbox), phnoHiddenChats(postbox: postbox))
     |> map { peers, hiddenChats in
@@ -187,6 +196,14 @@ public extension PhnogramEngine.Phno {
     /// Every list of chats leaves these out.
     func hiddenChats() -> Signal<Set<EnginePeer.Id>, NoError> {
         return phnoHiddenChats(postbox: self.account.postbox)
+    }
+    
+    /// A community with the chats that may be seen. For screens only: never write it back.
+    func communityData(id: EnginePeer.Id) -> Signal<CachedCommunityData?, NoError> {
+        return combineLatest(PhnogramEngine(account: self.account).data.subscribe(PhnogramEngine.EngineData.Item.Peer.CachedData(id: id)), self.hiddenChats())
+        |> map { cachedData, hiddenChats -> CachedCommunityData? in
+            return (cachedData as? CachedCommunityData)?.phnoWithoutChats(hiddenChats)
+        }
     }
     
     /// The lock, and whether there is a locked chat to show. The group that a supergroup was before is in the list, but is no chat

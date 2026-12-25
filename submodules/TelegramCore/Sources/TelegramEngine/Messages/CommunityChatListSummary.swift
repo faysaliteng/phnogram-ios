@@ -146,12 +146,12 @@ public func communityChatListItemSummaries(postbox: Postbox, communityIds: [Peer
             return result
         }
 
-        return combineLatest(topMessages, readCounts)
-        |> map { topMessages, readCounts -> [PeerId: CommunityChatListItemSummary] in
+        return combineLatest(topMessages, readCounts, phnoHiddenChats(postbox: postbox))
+        |> map { topMessages, readCounts, hiddenChats -> [PeerId: CommunityChatListItemSummary] in
             var result: [PeerId: CommunityChatListItemSummary] = [:]
 
             for communityId in linkedPeers.communityIds {
-                let peerIds = linkedPeers.peerIds[communityId] ?? []
+                let peerIds = (linkedPeers.peerIds[communityId] ?? []).filter { !hiddenChats.contains($0) }
                 let topMessage = peerIds.compactMap { peerId in
                     return topMessages[peerId]
                 }.max(by: { lhs, rhs in

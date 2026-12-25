@@ -2280,9 +2280,9 @@ private final class CommunityViewScreenComponent: Component {
 
         private func ensureDataSignal(component: CommunityViewScreenComponent) {
             if self.dataDisposable == nil {
-                self.dataDisposable = (component.context.engine.data.subscribe(
-                    PhnogramEngine.EngineData.Item.Peer.Peer(id: component.communityId),
-                    PhnogramEngine.EngineData.Item.Peer.CachedData(id: component.communityId)
+                self.dataDisposable = (combineLatest(
+                    component.context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: component.communityId)),
+                    component.context.engine.phno.communityData(id: component.communityId)
                 )
                 |> deliverOnMainQueue).startStrict(next: { [weak self] peer, cachedData in
                     guard let self else {
@@ -2298,7 +2298,7 @@ private final class CommunityViewScreenComponent: Component {
                     } else {
                         self.community = nil
                     }
-                    self.cachedData = cachedData as? CachedCommunityData
+                    self.cachedData = cachedData
 
                     let ids = self.cachedData?.linkedPeers.map(\.peerId) ?? []
                     self.updateLinkedPeerSignals(component: component, ids: ids)

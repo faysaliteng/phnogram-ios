@@ -321,10 +321,8 @@ final class ShareScreenState {
         self.communityLoading = cached == nil
         // Navigation starts on the tap; database updates only populate the page.
         self.changed(animated: true)
-        self.communityDisposable.set((self.context.engine.data.subscribe(
-            PhnogramEngine.EngineData.Item.Peer.CachedData(id: peer.id)
-        ) |> mapToSignal { [weak self] cachedData -> Signal<([EnginePeer], [EnginePeer.Id: Int], Bool), NoError> in
-            guard let self, let data = cachedData as? CachedCommunityData else { return .single(([], [:], true)) }
+        self.communityDisposable.set((self.context.engine.phno.communityData(id: peer.id) |> mapToSignal { [weak self] cachedData -> Signal<([EnginePeer], [EnginePeer.Id: Int], Bool), NoError> in
+            guard let self, let data = cachedData else { return .single(([], [:], true)) }
             let ids = data.linkedPeers.map(\.peerId)
             return self.context.engine.data.subscribe(
                 EngineDataMap(ids.map(PhnogramEngine.EngineData.Item.Peer.Peer.init(id:))),

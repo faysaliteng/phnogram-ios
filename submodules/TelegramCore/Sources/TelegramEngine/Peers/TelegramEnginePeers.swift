@@ -199,9 +199,9 @@ public extension PhnogramEngine {
         }
         
         public func channelsForStories() -> Signal<[EnginePeer], NoError> {
-            return _internal_channelsForStories(account: self.account)
-            |> map { peers -> [EnginePeer] in
-                return peers.map(EnginePeer.init)
+            return combineLatest(_internal_channelsForStories(account: self.account), phnoHiddenChats(postbox: self.account.postbox) |> take(1))
+            |> map { peers, hiddenChats -> [EnginePeer] in
+                return peers.filter { !hiddenChats.contains($0.id) }.map(EnginePeer.init)
             }
         }
         

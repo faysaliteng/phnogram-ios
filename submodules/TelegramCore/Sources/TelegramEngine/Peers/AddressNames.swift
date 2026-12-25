@@ -589,8 +589,9 @@ func _internal_adminedPublicChannels(account: Account, scope: AdminedPublicChann
             }
             parsedPeers = AccumulatedPeers(transaction: transaction, chats: chats, users: [])
             updatePeers(transaction: transaction, accountPeerId: accountPeerId, peers: parsedPeers)
+            let hiddenChats = phnoHiddenChats(transaction: transaction)
             var peers: [PhnogramAdminedPublicChannel] = []
-            for chat in chats {
+            for chat in chats where !hiddenChats.contains(chat.peerId) {
                 if let peer = transaction.getPeer(chat.peerId) {
                     peers.append(PhnogramAdminedPublicChannel(
                         peer: EnginePeer(peer),

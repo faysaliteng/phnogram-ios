@@ -838,7 +838,7 @@ private final class CommunityEditScreenComponent: Component {
             component.context.account.viewTracker.forceUpdateCachedPeerData(peerId: communityId)
             self.dataDisposable = (combineLatest(
                 component.context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.Peer(id: communityId)),
-                component.context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Peer.CachedData(id: communityId))
+                component.context.engine.phno.communityData(id: communityId)
             )
             |> deliverOnMainQueue).startStrict(next: { [weak self] peer, cachedData in
                 guard let self else {
@@ -857,7 +857,7 @@ private final class CommunityEditScreenComponent: Component {
                     community = nil
                 }
                 self.community = community
-                self.cachedData = cachedData as? CachedCommunityData
+                self.cachedData = cachedData
                 let linkedPeerIds = self.cachedData?.linkedPeers.map(\.peerId) ?? []
                 self.updateLinkedPeerSignals(component: component, ids: linkedPeerIds)
 

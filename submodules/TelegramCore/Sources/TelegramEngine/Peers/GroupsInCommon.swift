@@ -174,8 +174,20 @@ private final class GroupsInCommonContextImpl {
 public final class GroupsInCommonContext {
     private let queue: Queue = .mainQueue()
     private let impl: QueueLocalObject<GroupsInCommonContextImpl>
+    private let postbox: Postbox
     
     public var state: Signal<GroupsInCommonState, NoError> {
+        return combineLatest(self.allState, phnoHiddenChats(postbox: self.postbox))
+        |> map { state, hiddenChats -> GroupsInCommonState in
+            var state = state
+            let allCount = state.peers.count
+            state.peers = state.peers.filter { !hiddenChats.contains($0.peerId) }
+            state.count = state.count.flatMap { $0 - (allCount - state.peers.count) }
+            return state
+        }
+    }
+    
+    private var allState: Signal<GroupsInCommonState, NoError> {
         return Signal { subscriber in
             let disposable = MetaDisposable()
             
@@ -191,6 +203,7 @@ public final class GroupsInCommonContext {
     
     public init(account: Account, peerId: PeerId, hintGroupInCommon: PeerId? = nil) {
         let queue = self.queue
+        self.postbox = account.postbox
         self.impl = QueueLocalObject(queue: queue, generate: {
             return GroupsInCommonContextImpl(queue: queue, account: account, peerId: peerId, hintGroupInCommon: hintGroupInCommon)
         })

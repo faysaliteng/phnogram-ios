@@ -634,16 +634,20 @@ public extension PhnogramEngine {
         }
 
         public func callList(scope: EngineCallList.Scope, index: EngineMessage.Index, itemCount: Int) -> Signal<EngineCallList, NoError> {
-            return self.account.viewTracker.callListView(
+            let view = self.account.viewTracker.callListView(
                 type: scope == .all ? .all : .missed,
                 index: index,
                 count: itemCount
             )
-            |> map { view -> EngineCallList in
+            return combineLatest(view, phnoHiddenChats(postbox: self.account.postbox))
+            |> map { view, hiddenChats -> EngineCallList in
                 return EngineCallList(
-                    items: view.entries.map { entry -> EngineCallList.Item in
+                    items: view.entries.compactMap { entry -> EngineCallList.Item? in
                         switch entry {
                         case let .message(message, group):
+                            if hiddenChats.contains(message.id.peerId) {
+                                return nil
+                            }
                             return .message(message: EngineMessage(message), group: group.map(EngineMessage.init))
                         case let .hole(index):
                             return .hole(index)

@@ -185,9 +185,10 @@ private final class CommunitiesScreenComponent: Component {
                         ),
                         component.context.engine.data.subscribe(
                             EngineDataMap(communityIds.map(PhnogramEngine.EngineData.Item.Peer.CachedData.init(id:)))
-                        )
+                        ),
+                        component.context.engine.phno.hiddenChats()
                     )
-                    |> map { peersById, cachedDataById -> [CommunityListEntry] in
+                    |> map { peersById, cachedDataById, hiddenChats -> [CommunityListEntry] in
                         var result: [CommunityListEntry] = []
                         for id in communityIds {
                             if let maybePeer = peersById[id], let peer = maybePeer {
@@ -196,7 +197,7 @@ private final class CommunitiesScreenComponent: Component {
                                 }
                                 var cachedCommunityData: CachedCommunityData?
                                 if let maybeCachedData = cachedDataById[id], let cachedData = maybeCachedData {
-                                    cachedCommunityData = cachedData as? CachedCommunityData
+                                    cachedCommunityData = (cachedData as? CachedCommunityData)?.phnoWithoutChats(hiddenChats)
                                 }
                                 result.append(CommunityListEntry(peer: peer, cachedData: cachedCommunityData))
                             }

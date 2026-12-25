@@ -652,7 +652,7 @@ private func peerInfoAvailableMediaPanes(context: AccountContext, peerId: Engine
         case present
     }
     let loadedOnce = Atomic<Bool>(value: false)
-    return combineLatest(queue: .mainQueue(), tags.map { tagAndKey -> Signal<(PeerInfoPaneKey, PaneState), NoError> in
+    let panes = combineLatest(queue: .mainQueue(), tags.map { tagAndKey -> Signal<(PeerInfoPaneKey, PaneState), NoError> in
         let (tag, key) = tagAndKey
         let location = context.chatLocationInput(for: chatLocation, contextHolder: chatLocationContextHolder)
         return context.account.viewTracker.aroundMessageHistoryViewForLocation(location, index: .upperBound, anchorIndex: .upperBound, count: 20, clipHoles: false, fixedCombinedReadStates: nil, tag: .tag(tag))
@@ -690,6 +690,10 @@ private func peerInfoAvailableMediaPanes(context: AccountContext, peerId: Engine
         } else {
             return nil
         }
+    }
+    return combineLatest(queue: .mainQueue(), panes, context.engine.phno.hiddenChats())
+    |> map { panes, hiddenChats -> [PeerInfoPaneKey]? in
+        return hiddenChats.contains(peerId) ? [] : panes
     }
     |> distinctUntilChanged
 }

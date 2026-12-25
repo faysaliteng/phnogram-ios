@@ -524,8 +524,9 @@ func _internal_communityParticipantJoinedChats(account: Account, communityId: Pe
                 let mappedJoinedChatIds = joinedChatIds.map { PeerId(namespace: Namespaces.Peer.CloudChannel, id: PeerId.Id._internalFromInt64Value($0)) }
                 let allPeerIds = Set(mappedCreatorChatIds + mappedJoinedChatIds)
 
+                // Only the names: who bans a person from the community bans them from hidden chats too.
                 var peers: [EnginePeer.Id: EnginePeer] = [:]
-                for peerId in allPeerIds {
+                for peerId in allPeerIds.subtracting(phnoHiddenChats(transaction: transaction)) {
                     if let peer = transaction.getPeer(peerId) {
                         peers[peerId] = EnginePeer(peer)
                     }
@@ -825,8 +826,20 @@ public final class CommunityPeerLinkRequestsContext {
 
     private let queue = Queue()
     private let impl: QueueLocalObject<CommunityPeerLinkRequestsContextImpl>
+    private let postbox: Postbox
 
     public var state: Signal<CommunityPeerLinkRequestsState, NoError> {
+        return combineLatest(self.allState, phnoHiddenChats(postbox: self.postbox))
+        |> map { state, hiddenChats -> CommunityPeerLinkRequestsState in
+            var state = state
+            let allCount = state.requests.count
+            state.requests = state.requests.filter { !hiddenChats.contains($0.peerId) }
+            state.count = max(0, state.count - Int32(allCount - state.requests.count))
+            return state
+        }
+    }
+
+    private var allState: Signal<CommunityPeerLinkRequestsState, NoError> {
         return Signal { subscriber in
             let disposable = MetaDisposable()
             self.impl.with { impl in
@@ -840,6 +853,7 @@ public final class CommunityPeerLinkRequestsContext {
 
     init(account: Account, communityId: PeerId, initialLimit: Int32) {
         let queue = self.queue
+        self.postbox = account.postbox
         self.impl = QueueLocalObject(queue: queue, generate: {
             return CommunityPeerLinkRequestsContextImpl(queue: queue, account: account, communityId: communityId, initialLimit: initialLimit)
         })
