@@ -53,9 +53,17 @@ func phnoTextAlert(context: AccountContext, text: String) -> ViewController {
     return textAlertController(context: context, title: nil, text: text, actions: [TextAlertAction(type: .defaultAction, title: strings.Common_OK, action: {})])
 }
 
+/// The links the server takes: http or https with something behind it.
+func phnoIsWebLink(_ text: String) -> Bool {
+    guard let url = URL(string: text), let scheme = url.scheme?.lowercased() else {
+        return false
+    }
+    return (scheme == "https" || scheme == "http") && !(url.host ?? "").isEmpty
+}
+
 /// Asks before it opens a link that a seller wrote. Payments happen there, outside this app.
 public func phnoOpenLink(context: AccountContext, url: String) {
-    guard let scheme = URL(string: url)?.scheme?.lowercased(), scheme == "https" || scheme == "http" else {
+    guard phnoIsWebLink(url) else {
         return
     }
     let presentationData = context.sharedContext.currentPresentationData.with { $0 }

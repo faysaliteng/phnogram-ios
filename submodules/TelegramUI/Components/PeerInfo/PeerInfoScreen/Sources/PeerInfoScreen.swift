@@ -199,6 +199,7 @@ enum PeerInfoSettingsSection {
     case premiumManagement
     case lunins
     case phnoVerified
+    case phnoShop
     case ton
     case wallet
 }
@@ -429,6 +430,10 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
     
     var boostStatus: ChannelBoostStatus?
     var boostStatusDisposable: Disposable?
+    
+    /// How many products this person or bot sells; the profile has a row for the shop if there are any.
+    var phnoShopProductCount = 0
+    var phnoShopDisposable: Disposable?
     
     var expiringStoryList: PeerExpiringStoryListContext?
     var expiringStoryListState: PeerExpiringStoryListContext.State?
@@ -2651,6 +2656,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
         
         if peerId.namespace == Namespaces.Peer.CloudUser {
             let _ = context.engine.peers.requestRecommendedBots(peerId: peerId, forceUpdate: true).startStandalone()
+            self.phnoLoadShop()
         }
         
         if peerId.namespace == Namespaces.Peer.CloudChannel || peerId.namespace == Namespaces.Peer.CloudUser {
@@ -2779,6 +2785,7 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
         self.updateAvatarDisposable.dispose()
         self.joinChannelDisposable.dispose()
         self.boostStatusDisposable?.dispose()
+        self.phnoShopDisposable?.dispose()
         self.personalChannelsDisposable?.dispose()
         self.autoTranslateDisposable?.dispose()
     }
@@ -5737,7 +5744,9 @@ final class PeerInfoScreenNode: ViewControllerTracingNode, PeerInfoScreenNodePro
             insets.left += sideInsets.sectionLeft
             insets.right += sideInsets.sectionRight
             
-            let items = self.isSettings ? settingsItems(data: self.data, context: self.context, presentationData: self.presentationData, interaction: self.interaction, isExpanded: self.headerNode.isAvatarExpanded) : infoItems(data: self.data, context: self.context, presentationData: self.presentationData, interaction: self.interaction, reactionSourceMessageId: self.reactionSourceMessageId, canDeleteReaction: self.canDeleteReaction, callMessages: self.callMessages, chatLocation: self.chatLocation, isOpenedFromChat: self.isOpenedFromChat, isMyProfile: self.isMyProfile)
+            let items = self.isSettings ? settingsItems(data: self.data, context: self.context, presentationData: self.presentationData, interaction: self.interaction, isExpanded: self.headerNode.isAvatarExpanded) : infoItems(data: self.data, context: self.context, presentationData: self.presentationData, interaction: self.interaction, reactionSourceMessageId: self.reactionSourceMessageId, canDeleteReaction: self.canDeleteReaction, callMessages: self.callMessages, chatLocation: self.chatLocation, isOpenedFromChat: self.isOpenedFromChat, isMyProfile: self.isMyProfile, phnoShopProductCount: self.phnoShopProductCount, phnoOpenShop: { [weak self] in
+                self?.phnoOpenShop()
+            })
             
             contentHeight += headerHeight
             if !((self.isSettings || self.isMyProfile) && self.state.isEditing) {

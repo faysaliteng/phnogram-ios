@@ -296,6 +296,25 @@ public extension PhnogramEngine.Phno {
         |> ignoreValues
     }
     
+    /// Whether customers' chats get labels by themselves. Off when the server does not say.
+    func businessAutoLabels() -> Signal<Bool, NoError> {
+        return self.request(Api.functions.phno.getBusinessAutoLabels())
+        |> map { result -> Bool in
+            if case .boolTrue = result {
+                return true
+            }
+            return false
+        }
+        |> `catch` { _ -> Signal<Bool, NoError> in
+            return .single(false)
+        }
+    }
+    
+    func setBusinessAutoLabels(_ isOn: Bool) -> Signal<Never, PhnoError> {
+        return self.request(Api.functions.phno.setBusinessAutoLabels(enabled: isOn ? .boolTrue : .boolFalse))
+        |> ignoreValues
+    }
+    
     func sendProduct(id: Int64, peerId: EnginePeer.Id) -> Signal<Never, PhnoError> {
         return self.inputPeer(peerId)
         |> mapToSignal { inputPeer -> Signal<Never, PhnoError> in

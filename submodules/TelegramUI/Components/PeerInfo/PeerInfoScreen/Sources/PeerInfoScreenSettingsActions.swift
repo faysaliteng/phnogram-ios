@@ -304,6 +304,8 @@ extension PeerInfoScreenNode {
             }
         case .phnoVerified:
             push(phnoVerifiedController(context: self.context))
+        case .phnoShop:
+            push(phnoOwnShopController(context: self.context))
         case .ton:
             if let tonContext = self.controller?.tonContext {
                 push(self.context.sharedContext.makeLuninsTransactionsScreen(context: self.context, luninsContext: tonContext))

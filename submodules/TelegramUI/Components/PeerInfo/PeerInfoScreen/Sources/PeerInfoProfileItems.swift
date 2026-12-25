@@ -65,7 +65,9 @@ func infoItems(
     callMessages: [EngineMessage],
     chatLocation: ChatLocation,
     isOpenedFromChat: Bool,
-    isMyProfile: Bool
+    isMyProfile: Bool,
+    phnoShopProductCount: Int,
+    phnoOpenShop: @escaping () -> Void
 ) -> [(AnyHashable, [PeerInfoScreenItem])] {
     guard let data = data else {
         return []
@@ -111,6 +113,7 @@ func infoItems(
         let ItemAffiliateInfo = 4001
         let ItemBusinessHours = 5000
         let ItemLocation = 5001
+        let ItemPhnoShop = 5002
         let ItemAddToContacts = 6000
         let ItemDeleteReaction = 6001
         let ItemReport = 6002
@@ -439,6 +442,10 @@ func infoItems(
                     ))
                 }
             }
+        }
+        
+        if phnoShopProductCount > 0 {
+            items[currentPeerInfoSection]!.append(PeerInfoScreenDisclosureItem(id: ItemPhnoShop, label: .text("\(phnoShopProductCount)"), text: presentationData.strings.PhnoShop_Open, icon: PresentationResourcesSettings.phnoShop, action: phnoOpenShop))
         }
         
         if !isMyProfile {

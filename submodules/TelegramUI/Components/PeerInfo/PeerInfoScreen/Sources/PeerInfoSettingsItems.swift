@@ -314,6 +314,12 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
             interaction.openSettings(.businessSetup)
         }))
     }
+    let phnoApiLayer = context.currentAppConfiguration.with { $0 }.data?["phno_api_layer"] as? Double ?? 0
+    if phnoApiLayer >= PhnoApiLayer.shop {
+        items[.payment]!.append(PeerInfoScreenDisclosureItem(id: 106, label: .text(""), text: presentationData.strings.PhnoShop_Open, icon: PresentationResourcesSettings.phnoShop, action: {
+            interaction.openSettings(.phnoShop)
+        }))
+    }
     if data.luninsState != nil {
         if !premiumConfiguration.areGiftsDisabled {
             items[.payment]!.append(PeerInfoScreenDisclosureItem(id: 105, label: .text(""), text: presentationData.strings.Settings_SendGift, icon: PresentationResourcesSettings.premiumGift, action: {
