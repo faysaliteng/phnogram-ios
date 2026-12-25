@@ -1,6 +1,6 @@
-name: Shop amounts
+name: Shop amounts and chat lock
 
-# Checks on a Mac how prices are written, read and split.
+# Checks on a Mac how prices are written, read and split, and the steps of the chat lock.
 on:
   workflow_dispatch:
   push:
@@ -8,6 +8,8 @@ on:
       - .github/workflows/shop-money.yml
       - phnogram/money_test.swift
       - submodules/TelegramCore/Sources/TelegramEngine/Phno/PhnoMoney.swift
+      - phnogram/chat_lock_test.swift
+      - submodules/TelegramCore/Sources/TelegramEngine/Phno/PhnoChatLockRules.swift
 
 permissions:
   contents: read
@@ -21,8 +23,11 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Compile and run the test
+      - name: Compile and run the tests
         run: |
           swiftc -parse-as-library phnogram/money_test.swift \
             submodules/TelegramCore/Sources/TelegramEngine/Phno/PhnoMoney.swift -o "$RUNNER_TEMP/money"
           "$RUNNER_TEMP/money"
+          swiftc -parse-as-library phnogram/chat_lock_test.swift \
+            submodules/TelegramCore/Sources/TelegramEngine/Phno/PhnoChatLockRules.swift -o "$RUNNER_TEMP/lock"
+          "$RUNNER_TEMP/lock"

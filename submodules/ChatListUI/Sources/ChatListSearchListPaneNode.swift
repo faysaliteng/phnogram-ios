@@ -3867,7 +3867,14 @@ final class ChatListSearchListPaneNode: ASDisplayNode, ChatListSearchPaneNode {
         })
 
 
-        self.searchDisposable.set((foundItems |> mapToSignal { items -> Signal<([ChatListSearchEntry], Bool, String?)?, NoError> in
+        let visibleFoundItems = combineLatest(foundItems, phnoHiddenChats(postbox: context.account.postbox))
+        |> map { items, hiddenChats -> ([ChatListSearchEntry], Bool, String?)? in
+            guard let items, !hiddenChats.isEmpty else {
+                return items
+            }
+            return (items.0.filter { !$0.phnoIsInChats(hiddenChats) }, items.1, items.2)
+        }
+        self.searchDisposable.set((visibleFoundItems |> mapToSignal { items -> Signal<([ChatListSearchEntry], Bool, String?)?, NoError> in
             guard let (items, isSearching, query) = items else {
                 return .single(nil)
             }
@@ -4570,9 +4577,24 @@ final class ChatListSearchListPaneNode: ASDisplayNode, ChatListSearchPaneNode {
             self.updatedRecentPeersDisposable.set(context.engine.peers.managedUpdatedRecentPeers().startStrict())
         }
 
+        // The tabs with channels and apps read other lists than the one of recent chats.
+        let visibleRecentItems = combineLatest(recentItems, phnoHiddenChats(postbox: context.account.postbox))
+        |> map { items, hiddenChats -> RecentItems in
+            guard !hiddenChats.isEmpty else {
+                return items
+            }
+            var items = items
+            items.entries = items.entries.filter { entry in
+                if case let .peer(_, peer, _, _, _, _, _, _, _, _, _) = entry {
+                    return !hiddenChats.contains(peer.peer.peerId)
+                }
+                return true
+            }
+            return items
+        }
         self.recentDisposable.set((combineLatest(queue: .mainQueue(),
             presentationDataPromise.get(),
-            recentItems
+            visibleRecentItems
         )
         |> deliverOnMainQueue).startStrict(next: { [weak self] presentationData, recentItems in
             if let strongSelf = self {

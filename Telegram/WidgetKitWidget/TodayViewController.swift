@@ -131,6 +131,7 @@ private func getCommonTimeline(friends: [Friend]?, in context: TimelineProviderC
     var friendsByAccount: [Signal<[ParsedPeer], NoError>] = []
     for (accountId, items) in itemsByAccount {
         friendsByAccount.append(accountTransaction(rootPath: rootPath, id: AccountRecordId(rawValue: accountId), encryptionParameters: encryptionParameters, isReadOnly: true, useCopy: false, transaction: { postbox, transaction -> [ParsedPeer] in
+            let hiddenChats = phnoHiddenChats(transaction: transaction)
             guard let state = transaction.getState() as? AuthorizedAccountState else {
                 return []
             }
@@ -138,7 +139,7 @@ private func getCommonTimeline(friends: [Friend]?, in context: TimelineProviderC
             var result: [ParsedPeer] = []
             
             for (peerId, _) in items {
-                guard let peer = transaction.getPeer(EnginePeer.Id(peerId)) else {
+                guard !hiddenChats.contains(EnginePeer.Id(peerId)), let peer = transaction.getPeer(EnginePeer.Id(peerId)) else {
                     continue
                 }
                 

@@ -1791,14 +1791,16 @@ public final class ContactListNode: ASDisplayNode {
             } else {
                 let chatListSignal: Signal<[(EnginePeer, Int32)], NoError>
                 if includeChatList {
-                    chatListSignal = self.context.account.viewTracker.tailChatListView(groupId: .root, count: 100)
-                    |> take(1)
-                    |> mapToSignal { view, _ -> Signal<[(EnginePeer, Int32)], NoError> in
+                    chatListSignal = combineLatest(
+                        self.context.account.viewTracker.tailChatListView(groupId: .root, count: 100) |> map { $0.0 } |> take(1),
+                        phnoHiddenChats(postbox: self.context.account.postbox) |> take(1)
+                    )
+                    |> mapToSignal { view, hiddenChats -> Signal<[(EnginePeer, Int32)], NoError> in
                         return context.engine.data.get(EngineDataMap(
                             view.entries.compactMap { entry -> EnginePeer.Id? in
                                 switch entry {
                                 case let .MessageEntry(entryData):
-                                    if let peer = entryData.renderedPeer.peer {
+                                    if let peer = entryData.renderedPeer.peer, !hiddenChats.contains(peer.id) {
                                         if let channel = peer as? PhnogramChannel, case .group = channel.info {
                                             return peer.id
                                         }

@@ -100,6 +100,8 @@ func firstSettledValue<T>(_ signal: Signal<T, NoError>, isSettled: @escaping (T)
 struct UnreadMessagesViews {
     var accountPeerId: PeerId
     var chatList: Signal<ChatListView, NoError>
+    /// Locked chats, which are never read aloud.
+    var hiddenChats: Signal<Set<PeerId>, NoError>
     var history: (PeerId, MessageHistoryViewReadState?) -> Signal<MessageHistoryView, NoError>
 }
 
@@ -122,6 +124,7 @@ func unreadMessages(account: Account) -> Signal<[INMessage], NoError> {
                 return false
             })
         }, timeout: unreadMessagesSettleTimeout),
+        hiddenChats: phnoHiddenChats(postbox: account.postbox),
         history: { peerId, fixedCombinedReadStates in
             return firstSettledValue(account.viewTracker.aroundMessageHistoryViewForLocation(.peer(peerId: peerId, threadId: nil), index: .upperBound, anchorIndex: .upperBound, count: 10, fixedCombinedReadStates: fixedCombinedReadStates, orderStatistics: .combinedLocation) |> map { $0.0 }, isSettled: { !$0.isLoading }, timeout: unreadMessagesSettleTimeout)
         }
@@ -134,6 +137,7 @@ func unreadMessages(postbox: Postbox, accountPeerId: PeerId) -> Signal<[INMessag
     return unreadMessages(views: UnreadMessagesViews(
         accountPeerId: accountPeerId,
         chatList: postbox.tailChatListView(groupId: .root, count: 20, summaryComponents: ChatListEntrySummaryComponents()) |> take(1) |> map { $0.0 },
+        hiddenChats: phnoHiddenChats(postbox: postbox),
         history: { peerId, fixedCombinedReadStates in
             return postbox.aroundMessageHistoryViewForLocation(.peer(peerId: peerId, threadId: nil), anchor: .upperBound, ignoreMessagesInTimestampRange: nil, ignoreMessageIds: Set(), count: 10, fixedCombinedReadStates: fixedCombinedReadStates, topTaggedMessageIdNamespaces: Set(), tag: nil, appendMessagesFromTheSameGroup: false, namespaces: .not(Namespaces.Message.allNonRegular), orderStatistics: .combinedLocation) |> take(1) |> map { $0.0 }
         }
@@ -142,9 +146,8 @@ func unreadMessages(postbox: Postbox, accountPeerId: PeerId) -> Signal<[INMessag
 
 @available(iOSApplicationExtension 10.0, iOS 10.0, *)
 func unreadMessages(views: UnreadMessagesViews) -> Signal<[INMessage], NoError> {
-    return views.chatList
-    |> take(1)
-    |> mapToSignal { view -> Signal<[INMessage], NoError> in
+    return combineLatest(views.chatList |> take(1), views.hiddenChats |> take(1))
+    |> mapToSignal { view, hiddenChats -> Signal<[INMessage], NoError> in
         var signals: [Signal<[INMessage], NoError>] = []
         // What the scan decided about each chat, for the extension's log: this is the only
         // way to see why "read my messages" came back empty on a device.
@@ -162,6 +165,10 @@ func unreadMessages(views: UnreadMessagesViews) -> Signal<[INMessage], NoError> 
             
             if !unreadMessagesIncludePeer(peerId) {
                 considered.append("\(peerId): excluded namespace")
+                continue
+            }
+            if hiddenChats.contains(peerId) {
+                considered.append("locked chat")
                 continue
             }
             

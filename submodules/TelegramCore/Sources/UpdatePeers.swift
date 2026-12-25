@@ -217,6 +217,7 @@ func updatePeers(transaction: Transaction, accountPeerId: PeerId, peers: Accumul
         }
     }
     updatePeersCustom(transaction: transaction, peers: parsedPeers, update: { _, updated in updated })
+    phnoFollowUpgrades(transaction: transaction, peers: parsedPeers)
     
     updatePeerPresences(transaction: transaction, accountPeerId: accountPeerId, peerPresences: peers.users)
 }

@@ -2484,9 +2484,10 @@ public final class ShareController: ViewController {
         
         self.peers.set(combineLatest(
             peer,
-            tailChatList |> take(1)
+            tailChatList |> take(1),
+            phnoHiddenChats(postbox: account.stateManager.postbox) |> take(1)
         )
-        |> mapToSignal { maybeAccountPeer, view -> Signal<([(peer: EngineRenderedPeer, presence: EnginePeer.Presence?, requiresPremiumForMessaging: Bool, requiresLunins: Int64?)], EnginePeer), NoError> in
+        |> mapToSignal { maybeAccountPeer, view, hiddenChats -> Signal<([(peer: EngineRenderedPeer, presence: EnginePeer.Presence?, requiresPremiumForMessaging: Bool, requiresLunins: Int64?)], EnginePeer), NoError> in
             let accountPeer = maybeAccountPeer!
             
             var peers: [EngineRenderedPeer] = []
@@ -2494,7 +2495,7 @@ public final class ShareController: ViewController {
             for entry in view.0.entries.reversed() {
                 switch entry {
                 case let .MessageEntry(entryData):
-                    if let peer = entryData.renderedPeer.peers[entryData.renderedPeer.peerId], peer.id != accountPeer.id, canSendMessagesToPeer(EnginePeer(peer)) {
+                    if let peer = entryData.renderedPeer.peers[entryData.renderedPeer.peerId], peer.id != accountPeer.id, !hiddenChats.contains(peer.id), canSendMessagesToPeer(EnginePeer(peer)) {
                         peers.append(EngineRenderedPeer(entryData.renderedPeer))
                         if let user = peer as? PhnogramUser, user.flags.contains(.requirePremium) || user.flags.contains(.requireLunins) {
                             possiblePremiumRequiredPeers.insert(user.id)

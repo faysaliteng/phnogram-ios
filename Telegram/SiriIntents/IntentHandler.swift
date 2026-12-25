@@ -923,6 +923,7 @@ class DefaultIntentHandler: INExtension, INSendMessageIntentHandling, INSearchFo
                         }
                     }
                     
+                    let hiddenChats = phnoHiddenChats(transaction: transaction)
                     var peers: [Peer] = []
                     
                     if let searchTerm = searchTerm {
@@ -945,7 +946,7 @@ class DefaultIntentHandler: INExtension, INSendMessageIntentHandling, INSearchFo
                         }
                     }
                     
-                    let items = mapPeersToFriends(accountId: accountId, accountPeerId: accountPeerId, mediaBox: postbox.mediaBox, peers: peers)
+                    let items = mapPeersToFriends(accountId: accountId, accountPeerId: accountPeerId, mediaBox: postbox.mediaBox, peers: peers.filter { !hiddenChats.contains($0.id) })
                     
                     return INObjectSection<Friend>(title: accountTitle, items: items)
                 })
@@ -1096,6 +1097,7 @@ private final class WidgetIntentHandler {
                         }
                     }
                     
+                    let hiddenChats = phnoHiddenChats(transaction: transaction)
                     var peers: [Peer] = []
                     
                     if let searchTerm = searchTerm {
@@ -1118,7 +1120,7 @@ private final class WidgetIntentHandler {
                         }
                     }
                     
-                    let items = mapPeersToFriends(accountId: accountId, accountPeerId: accountPeerId, mediaBox: postbox.mediaBox, peers: peers)
+                    let items = mapPeersToFriends(accountId: accountId, accountPeerId: accountPeerId, mediaBox: postbox.mediaBox, peers: peers.filter { !hiddenChats.contains($0.id) })
                     
                     return INObjectSection<Friend>(title: accountTitle, items: items)
                 })
@@ -1170,6 +1172,7 @@ private final class WidgetIntentHandler {
                     continue
                 }
                 accountResults.append(accountTransaction(rootPath: rootPath, id: accountId, encryptionParameters: encryptionParameters, isReadOnly: true, useCopy: false, transaction: { postbox, transaction -> [Friend] in
+                    let hiddenChats = phnoHiddenChats(transaction: transaction)
                     var peers: [Peer] = []
                     
                     for id in _internal_getRecentPeers(transaction: transaction) {
@@ -1181,7 +1184,7 @@ private final class WidgetIntentHandler {
                         }
                     }
                     
-                    let items = mapPeersToFriends(accountId: accountId, accountPeerId: accountPeerId, mediaBox: postbox.mediaBox, peers: peers)
+                    let items = mapPeersToFriends(accountId: accountId, accountPeerId: accountPeerId, mediaBox: postbox.mediaBox, peers: peers.filter { !hiddenChats.contains($0.id) })
                     
                     return items
                 })

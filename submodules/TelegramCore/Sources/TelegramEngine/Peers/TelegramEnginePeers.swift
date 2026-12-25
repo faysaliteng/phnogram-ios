@@ -672,7 +672,7 @@ public extension PhnogramEngine {
         }
 
         public func recentlySearchedPeers() -> Signal<[RecentlySearchedPeer], NoError> {
-            return _internal_recentlySearchedPeers(postbox: self.account.postbox)
+            return phnoRecentlySearchedPeers(postbox: self.account.postbox)
         }
 
         public func removePeerChat(peerId: PeerId, reportChatSpam: Bool, deleteGloballyIfPossible: Bool = false) -> Signal<Void, NoError> {

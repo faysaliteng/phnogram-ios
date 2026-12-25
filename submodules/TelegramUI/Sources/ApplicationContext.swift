@@ -411,6 +411,11 @@ final class AuthorizedApplicationContext {
                                 return
                             }
                             
+                            // Neither the name nor the words of a locked chat, not even while the code is entered.
+                            if let chatLock = strongSelf.context.phnoChatLock.with({ $0 }), chatLock.lockedPeerIds.contains(firstMessage.id.peerId) {
+                                return
+                            }
+                            
                             if firstMessage.restrictionReason(platform: "ios", contentSettings: strongSelf.context.currentContentSettings.with { $0 }) != nil {
                                 return
                             }

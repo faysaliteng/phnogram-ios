@@ -2226,10 +2226,11 @@ public final class ChatListNode: ListViewImpl {
             context.engine.data.subscribe(
                 PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId)
             ),
-            sideListParentPeer
+            sideListParentPeer,
+            phnoHiddenChats(postbox: context.account.postbox)
         )
-        |> map { accountPeer, parentPeer -> ChatListNodeAccountPeerState in
-            return ChatListNodeAccountPeerState(isPremium: accountPeer?.isPremium ?? false, parentPeer: parentPeer)
+        |> map { accountPeer, parentPeer, hiddenChats -> ChatListNodeAccountPeerState in
+            return ChatListNodeAccountPeerState(isPremium: accountPeer?.isPremium ?? false, parentPeer: parentPeer, hiddenChats: hiddenChats)
         }
         |> distinctUntilChanged
         
@@ -2253,6 +2254,9 @@ public final class ChatListNode: ListViewImpl {
             let innerIsMainTab = location == .chatList(groupId: .root) && chatListFilter == nil
             
             var (rawEntries, isLoading) = chatListNodeEntriesForView(view: update.list, state: state, savedMessagesPeer: savedMessagesPeer, foundPeers: state.foundPeers, hideArchivedFolderByDefault: hideArchivedFolderByDefault, displayArchiveIntro: displayArchiveIntro, mode: mode, chatListLocation: location, contacts: contacts, accountPeerId: accountPeerId, isMainTab: innerIsMainTab)
+            if case .chatList = location, !accountIsPremiumAndPeer.hiddenChats.isEmpty {
+                rawEntries = rawEntries.compactMap { $0.phnoWithoutChats(accountIsPremiumAndPeer.hiddenChats) }
+            }
             if isSideList, case .savedMessagesChats = location, let parentPeer = accountIsPremiumAndPeer.parentPeer, let allThreadsEntry = chatListSideListAllThreadsEntry(entries: rawEntries, parentPeer: parentPeer) {
                 rawEntries.append(allThreadsEntry)
                 rawEntries.sort()
@@ -4380,8 +4384,10 @@ func chatListItemTags(location: ChatListControllerLocation, accountPeerId: Engin
 private struct ChatListNodeAccountPeerState: Equatable {
     var isPremium: Bool
     var parentPeer: EngineRenderedPeer?
+    /// Locked chats that are not shown at the moment.
+    var hiddenChats: Set<EnginePeer.Id>
 
     static func ==(lhs: ChatListNodeAccountPeerState, rhs: ChatListNodeAccountPeerState) -> Bool {
-        return lhs.isPremium == rhs.isPremium && (lhs.parentPeer == nil) == (rhs.parentPeer == nil) && lhs.parentPeer?.chatOrMonoforumMainPeer?.id == rhs.parentPeer?.chatOrMonoforumMainPeer?.id
+        return lhs.isPremium == rhs.isPremium && lhs.hiddenChats == rhs.hiddenChats && (lhs.parentPeer == nil) == (rhs.parentPeer == nil) && lhs.parentPeer?.chatOrMonoforumMainPeer?.id == rhs.parentPeer?.chatOrMonoforumMainPeer?.id
     }
 }

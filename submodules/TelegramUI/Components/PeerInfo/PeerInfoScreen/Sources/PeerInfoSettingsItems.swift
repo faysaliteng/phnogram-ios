@@ -29,7 +29,7 @@ enum SettingsSection: Int, CaseIterable {
     case support
 }
 
-func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentationData: PresentationData, interaction: PeerInfoInteraction, isExpanded: Bool) -> [(AnyHashable, [PeerInfoScreenItem])] {
+func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentationData: PresentationData, interaction: PeerInfoInteraction, isExpanded: Bool, phnoChatLock: (state: PhnoChatLockState, hasLockedChats: Bool)?) -> [(AnyHashable, [PeerInfoScreenItem])] {
     guard let data = data else {
         return []
     }
@@ -318,6 +318,11 @@ func settingsItems(data: PeerInfoScreenData?, context: AccountContext, presentat
     if phnoApiLayer >= PhnoApiLayer.shop {
         items[.payment]!.append(PeerInfoScreenDisclosureItem(id: 106, label: .text(""), text: presentationData.strings.PhnoShop_Open, icon: PresentationResourcesSettings.phnoShop, action: {
             interaction.openSettings(.phnoShop)
+        }))
+    }
+    if let phnoChatLock, phnoChatLock.hasLockedChats {
+        items[.advanced]!.append(PeerInfoScreenDisclosureItem(id: 107, label: .text(""), text: phnoChatLock.state.isRevealed ? presentationData.strings.PhnoChatLock_Hide : presentationData.strings.PhnoChatLock_ShowLocked, icon: PresentationResourcesSettings.security, action: {
+            interaction.openSettings(.phnoLockedChats)
         }))
     }
     if data.luninsState != nil {

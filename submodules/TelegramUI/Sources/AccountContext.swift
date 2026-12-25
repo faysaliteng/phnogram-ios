@@ -124,6 +124,10 @@ public final class AccountContextImpl: AccountContext {
     public let account: Account
     public let engine: PhnogramEngine
     
+    /// The locked chats, for those who can't wait for a signal. Nil until they are read from the database.
+    let phnoChatLock = Atomic<PhnoChatLockState?>(value: nil)
+    private let phnoChatLockDisposable = DisposableSet()
+    
     public let fetchManager: FetchManager
     public let prefetchManager: PrefetchManager?
     
@@ -431,6 +435,20 @@ public final class AccountContextImpl: AccountContext {
             return DeviceSpecificContactImportContexts(queue: queue)
         })
         
+        if sharedContext.applicationBindings.isMainApp && !temp {
+            let phno = self.engine.phno
+            let chatLock = self.phnoChatLock
+            self.phnoChatLockDisposable.add(phno.chatLockState().startStrict(next: { state in
+                let _ = chatLock.swap(state)
+            }))
+            // Whoever leaves the app has to enter the code again to see locked chats.
+            self.phnoChatLockDisposable.add((sharedContext.applicationBindings.applicationInForeground
+            |> distinctUntilChanged
+            |> mapToSignal { isInForeground -> Signal<Never, NoError> in
+                return isInForeground ? phno.reloadLockedChats() : phno.hideLockedChats()
+            }).startStrict())
+        }
+        
         let langCode = sharedContext.currentPresentationData.with { $0 }.strings.baseLanguageCode
         self.currentCountriesConfiguration = Atomic(value: CountriesConfiguration(countries: loadCountryCodes()))
         if !temp {
@@ -666,6 +684,7 @@ public final class AccountContextImpl: AccountContext {
         if self.walletContext != nil {
             self.account.walletTransferTasksRunning.set(.single(false))
         }
+        self.phnoChatLockDisposable.dispose()
         self.walletTonConnectDisposable.dispose()
         self.widgetWalletDisposable.dispose()
         if self.walletContext != nil {

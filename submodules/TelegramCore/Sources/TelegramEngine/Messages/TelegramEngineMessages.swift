@@ -591,17 +591,18 @@ public extension PhnogramEngine {
 
         public func chatList(group: EngineChatList.Group, count: Int) -> Signal<EngineChatList, NoError> {
             let accountPeerId = self.account.peerId
-            return self.account.postbox.tailChatListView(groupId: group._asGroup(), count: count, summaryComponents: ChatListEntrySummaryComponents())
-            |> map { view -> EngineChatList in
-                return EngineChatList(view.0, accountPeerId: accountPeerId)
+            return combineLatest(self.account.postbox.tailChatListView(groupId: group._asGroup(), count: count, summaryComponents: ChatListEntrySummaryComponents()), phnoHiddenChats(postbox: self.account.postbox))
+            |> map { view, hiddenChats -> EngineChatList in
+                return EngineChatList(view.0, accountPeerId: accountPeerId).phnoWithoutChats(hiddenChats)
             }
         }
 
         public func chatListPeers(group: EngineChatList.Group, filterPredicate: ChatListFilterPredicate?, count: Int) -> Signal<([EnginePeer], Bool), NoError> {
-            return self.account.viewTracker.tailChatListView(groupId: group._asGroup(), filterPredicate: filterPredicate, count: count)
-            |> map { view, _ in
+            return combineLatest(self.account.viewTracker.tailChatListView(groupId: group._asGroup(), filterPredicate: filterPredicate, count: count), phnoHiddenChats(postbox: self.account.postbox))
+            |> map { viewAndUpdateType, hiddenChats in
+                let view = viewAndUpdateType.0
                 let peers = view.entries.reversed().compactMap { entry -> EnginePeer? in
-                    if case let .MessageEntry(data) = entry {
+                    if case let .MessageEntry(data) = entry, !hiddenChats.contains(data.renderedPeer.peerId) {
                         return data.renderedPeer.peer.flatMap(EnginePeer.init)
                     }
                     return nil
@@ -1948,9 +1949,10 @@ public extension PhnogramEngine {
                     result.append(id)
                 }
                 
+                let hiddenChats = phnoChatLockState(transaction: transaction).hiddenPeerIds
                 var filteredResult: [PeerId] = []
                 for id in result {
-                    if id.namespace != Namespaces.Peer.CloudChannel {
+                    if id.namespace != Namespaces.Peer.CloudChannel || hiddenChats.contains(id) {
                         continue
                     }
                     guard let peer = transaction.getPeer(id) else {

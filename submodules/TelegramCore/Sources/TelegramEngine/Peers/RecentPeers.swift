@@ -22,11 +22,11 @@ public func _internal_recentPeers(accountPeerId: EnginePeer.Id, postbox: Postbox
     |> mapToSignal { views -> Signal<RecentPeers, NoError> in
         if let value = (views.views[key] as? CachedItemView)?.value?.get(CachedRecentPeers.self) {
             if value.enabled {
-                return postbox.multiplePeersView(value.ids)
-                |> map { view -> RecentPeers in
+                return combineLatest(postbox.multiplePeersView(value.ids), phnoHiddenChats(postbox: postbox))
+                |> map { view, hiddenChats -> RecentPeers in
                     var peers: [Peer] = []
                     for id in value.ids {
-                        if let peer = view.peers[id], id != accountPeerId {
+                        if let peer = view.peers[id], id != accountPeerId, !hiddenChats.contains(id) {
                             peers.append(peer)
                         }
                     }

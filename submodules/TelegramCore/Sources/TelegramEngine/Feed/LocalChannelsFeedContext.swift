@@ -118,12 +118,13 @@ final class LocalChannelsFeedContextImpl: AddedFeedContextSource {
                 return result
             }
         })
-        |> map { lists -> [PeerId] in
-            let sorted = lists.flatMap { $0 }.sorted(by: { $0.0 > $1.0 })
+        let visibleChannels = combineLatest(queue: self.workQueue, channels, phnoHiddenChats(postbox: account.postbox))
+        |> map { lists, hiddenChats -> [PeerId] in
+            let sorted = lists.flatMap { $0 }.filter { !hiddenChats.contains($0.1) }.sorted(by: { $0.0 > $1.0 })
             return Array(sorted.prefix(localFeedChannelLimit).map(\.1))
         }
         |> distinctUntilChanged
-        self.channelsDisposable.set((channels
+        self.channelsDisposable.set((visibleChannels
         |> deliverOn(self.queue)).start(next: { [weak self] channelIds in
             guard let self else {
                 return

@@ -355,6 +355,7 @@ private enum PreferencesKeyValues: Int32 {
     case communitiesState = 50
     case unreadCounterTagsState = 51
     case stateSyncDebugSettings = 52
+    case phnoChatLock = 900
 }
 
 public func applicationSpecificPreferencesKey(_ value: Int32) -> ValueBoxKey {
@@ -466,6 +467,12 @@ public struct PreferencesKeys {
         return key
     }()
     
+    public static let phnoChatLock: ValueBoxKey = {
+        let key = ValueBoxKey(length: 4)
+        key.setInt32(0, value: PreferencesKeyValues.phnoChatLock.rawValue)
+        return key
+    }()
+
     public static let communitiesState: ValueBoxKey = {
         let key = ValueBoxKey(length: 4)
         key.setInt32(0, value: PreferencesKeyValues.communitiesState.rawValue)

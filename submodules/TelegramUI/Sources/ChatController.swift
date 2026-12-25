@@ -449,6 +449,8 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
     }
     var canReadHistoryDisposable: Disposable?
     let phnoDisposables = DisposableSet()
+    var phnoChatLockCover: PhnoChatLockCover?
+    let phnoIsUncovered = ValuePromise<Bool>(true, ignoreRepeated: true)
     var computedCanReadHistoryPromise = ValuePromise<Bool>(false, ignoreRepeated: true)
     // Screen-capture reporting must not follow canReadHistoryValue: that is also cleared while
     // sheets and context menus (attachment menu, message menus) are shown over a still-visible
@@ -7110,9 +7112,10 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
         self.canReadHistoryDisposable = (combineLatest(
             context.sharedContext.applicationBindings.applicationInForeground,
             self.canReadHistory.get(),
-            self.hasBrowserOrAppInFront.get()
-        ) |> map { inForeground, globallyEnabled, hasBrowserOrWebAppInFront in
-            return inForeground && globallyEnabled && !hasBrowserOrWebAppInFront
+            self.hasBrowserOrAppInFront.get(),
+            self.phnoIsUncovered.get()
+        ) |> map { inForeground, globallyEnabled, hasBrowserOrWebAppInFront, isUncovered in
+            return inForeground && globallyEnabled && !hasBrowserOrWebAppInFront && isUncovered
         } |> deliverOnMainQueue).startStrict(next: { [weak self] value in
             if let strongSelf = self, strongSelf.canReadHistoryValue != value {
                 strongSelf.canReadHistoryValue = value
@@ -7791,6 +7794,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
     
     override public func loadDisplayNode() {
         self.loadDisplayNodeImpl()
+        self.phnoChatLockCover = PhnoChatLockCover(controller: self)
         self.galleryPresentationContext.view = self.view
         self.galleryPresentationContext.controllersUpdated = { [weak self] _ in
             guard let self else {
@@ -7978,6 +7982,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
         self.forwardSideListAppearance(.didAppear, animated: animated)
         
         self.didAppear = true
+        self.phnoChatLockCover?.chatAppeared()
         
         self.chatDisplayNode.historyNode.experimentalSnapScrollToItem = false
         self.chatDisplayNode.historyNode.canReadHistory.set(self.computedCanReadHistoryPromise.get())
@@ -8572,6 +8577,7 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
         self.sideListFullLayout = layout
         // A docked side list takes the right of the screen: the chat lays out in what is left.
         self.chatContainerLayoutUpdated(self.sideListDockedChatLayout(layout), transition: transition)
+        self.phnoChatLockCover?.bringToFront()
     }
 
     private func chatContainerLayoutUpdated(_ layout: ContainerViewLayout, transition: ContainedViewLayoutTransition) {

@@ -1663,7 +1663,7 @@ final class ShareControllerNode: ViewControllerTracingNode, ASScrollViewDelegate
         }, extendedInitialReveal: self.presetText != nil, segmentedValues: self.segmentedValues, fromPublicChannel: self.fromPublicChannel)
         self.peersContentNode = peersContentNode
         peersContentNode.openSearch = { [weak self] in
-            let signal: Signal<([RecentlySearchedPeer], [EnginePeer.Id: Bool]), NoError> = _internal_recentlySearchedPeers(postbox: context.stateManager.postbox)
+            let signal: Signal<([RecentlySearchedPeer], [EnginePeer.Id: Bool]), NoError> = phnoRecentlySearchedPeers(postbox: context.stateManager.postbox)
             |> take(1)
             |> mapToSignal { peers -> Signal<([RecentlySearchedPeer], [EnginePeer.Id: Bool]), NoError> in
                 var possiblePremiumRequiredPeers = Set<EnginePeer.Id>()

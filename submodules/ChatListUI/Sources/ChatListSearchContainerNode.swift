@@ -450,7 +450,7 @@ public final class ChatListSearchContainerNode: SearchDisplayControllerContentNo
             }
             |> mapToSignal { query -> Signal<[EnginePeer], NoError> in
                 if let query = query {
-                    return context.account.postbox.searchPeers(query: query.lowercased())
+                    return phnoSearchPeers(postbox: context.account.postbox, query: query.lowercased())
                     |> map { local -> [EnginePeer] in
                         return Array(local.compactMap { $0.peer }.prefix(10).map(EnginePeer.init))
                     }

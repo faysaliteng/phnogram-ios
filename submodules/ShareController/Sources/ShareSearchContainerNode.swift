@@ -295,7 +295,7 @@ final class ShareSearchContainerNode: ASDisplayNode, ShareContentContainerNode {
                 }
                 |> map { $0._asPeer() }
                 |> take(1)
-                let foundLocalPeers = context.stateManager.postbox.searchPeers(query: query.lowercased())
+                let foundLocalPeers = phnoSearchPeers(postbox: context.stateManager.postbox, query: query.lowercased())
                 |> map { peers -> [EngineRenderedPeer] in
                     return peers.map(EngineRenderedPeer.init)
                 }
@@ -316,12 +316,13 @@ final class ShareSearchContainerNode: ASDisplayNode, ShareContentContainerNode {
                 let foundPeers = Promise<FoundPeers>()
                 foundPeers.set(combineLatest(
                     foundLocalPeers,
-                    foundRemotePeers
+                    foundRemotePeers,
+                    phnoHiddenChats(postbox: context.stateManager.postbox)
                 )
-               |> map { foundLocalPeers, foundRemotePeers -> FoundPeers in
+               |> map { foundLocalPeers, foundRemotePeers, hiddenChats -> FoundPeers in
                     return FoundPeers(
                         foundLocalPeers: foundLocalPeers,
-                        foundRemotePeers: foundRemotePeers
+                        foundRemotePeers: (foundRemotePeers.0.filter { !hiddenChats.contains($0.peer.id) }, foundRemotePeers.1.filter { !hiddenChats.contains($0.peer.id) }, foundRemotePeers.2)
                     )
                 })
                 

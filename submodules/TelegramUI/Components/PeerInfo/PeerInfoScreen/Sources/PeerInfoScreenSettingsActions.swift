@@ -304,6 +304,12 @@ extension PeerInfoScreenNode {
             }
         case .phnoVerified:
             push(phnoVerifiedController(context: self.context))
+        case .phnoLockedChats:
+            if self.phnoChatLock?.state.isRevealed == true {
+                let _ = self.context.engine.phno.hideLockedChats().startStandalone()
+            } else {
+                push(phnoChatLockController(context: self.context))
+            }
         case .phnoShop:
             push(phnoOwnShopController(context: self.context))
         case .ton:

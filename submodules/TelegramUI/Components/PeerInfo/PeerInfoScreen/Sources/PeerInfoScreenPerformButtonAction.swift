@@ -1282,7 +1282,7 @@ extension PeerInfoScreenNode {
                     }
                 }
                 
-                return strongSelf.phnoWithAnonymousChatItems(items)
+                return strongSelf.phnoWithAnonymousChatItems(items + strongSelf.phnoChatLockItems())
             }
             
             self.view.endEditing(true)

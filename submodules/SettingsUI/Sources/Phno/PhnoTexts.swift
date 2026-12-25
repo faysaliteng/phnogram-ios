@@ -51,6 +51,12 @@ public func phnoErrorText(_ error: PhnoError, strings: PresentationStrings) -> S
         return strings.PhnoError_YouBlocked
     case "USER_IS_BLOCKED", "PRIVACY_PREMIUM_REQUIRED", "INPUT_USER_DEACTIVATED":
         return strings.PhnoError_CannotWrite
+    case "CODE_INVALID":
+        return strings.PhnoChatLock_WrongCode
+    case "EMAIL_VERIFY_EXPIRED":
+        return strings.Login_CodeExpiredError
+    case "EMAIL_NOT_SETUP", "EMAIL_NOT_ALLOWED":
+        return strings.PhnoChatLock_NoEmail
     case "PRODUCT_TITLE_INVALID":
         return strings.PhnoProduct_TitleMissing
     case "PRODUCT_PRICE_INVALID", "AMOUNT_INVALID":
@@ -70,6 +76,8 @@ private func phnoWaitOrPriceText(_ error: PhnoError, strings: PresentationString
         return strings.Conversation_SendMessageErrorTooFast
     } else if error.code.hasPrefix("ALLOW_PAYMENT_REQUIRED") {
         return strings.PhnoError_PaidMessages
+    } else if let seconds = PhnoChatLockRules.resetWait(errorCode: error.code) {
+        return strings.PhnoChatLock_ResetWait(stringForDuration(seconds)).string
     }
     return nil
 }

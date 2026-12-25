@@ -1058,7 +1058,7 @@ private final class NotificationExceptionsSearchContainerNode: SearchDisplayCont
         |> mapToSignal { query -> Signal<(PresentationData, NotificationSoundList?, (NotificationExceptionState, String?), EnginePreferencesEntry?, [EngineRenderedPeer]), NoError> in
             var contactsSignal: Signal<[EngineRenderedPeer], NoError> = .single([])
             if let query = query {
-                contactsSignal = context.account.postbox.searchPeers(query: query)
+                contactsSignal = phnoSearchPeers(postbox: context.account.postbox, query: query)
                 |> map { items -> [EngineRenderedPeer] in
                     return items.map(EngineRenderedPeer.init)
                 }

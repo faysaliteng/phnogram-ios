@@ -61,7 +61,7 @@ public extension PhnogramEngine {
         }
 
         public func searchLocalPeers(query: String, scope: PhnogramSearchPeersScope = .everywhere, predicate: ChatListFilterPredicate? = nil) -> Signal<[EngineRenderedPeer], NoError> {
-            return self.account.postbox.searchPeers(query: query, predicate: predicate)
+            return phnoSearchPeers(postbox: self.account.postbox, query: query, predicate: predicate)
             |> map { peers in
                 switch scope {
                 case .everywhere:
