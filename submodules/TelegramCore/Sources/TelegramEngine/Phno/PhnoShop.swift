@@ -259,10 +259,9 @@ public extension PhnogramEngine.Phno {
         if draft.isHidden {
             flags |= 1 << 3
         }
-        var inputPhoto: Api.InputPhoto?
-        if let reference = draft.photo?.reference, case let .cloud(imageId, accessHash, fileReference) = reference {
+        let inputPhoto = draft.photo.flatMap(phnoInputPhoto)
+        if inputPhoto != nil {
             flags |= 1 << 4
-            inputPhoto = .inputPhoto(.init(id: imageId, accessHash: accessHash, fileReference: Buffer(data: fileReference ?? Data())))
         }
         return self.request(Api.functions.phno.saveProduct(flags: flags, id: draft.id, title: draft.title, description: draft.description, price: draft.price, currency: draft.currency, url: draft.url, collection: draft.collection, photo: inputPhoto))
         |> map { result -> PhnoProduct in
@@ -351,6 +350,23 @@ public extension PhnogramEngine.Phno {
         return self.requestUpdates(Api.functions.phno.updatePaymentRequest(id: id, action: action.rawValue, randomId: PhnogramEngine.Phno.newRandomId()))
     }
     
+    /// Asks one person for money. `link` is a page of the asker's own payment provider.
+    func sendPaymentRequest(peerId: EnginePeer.Id, amount: Int64, currency: String, link: String, note: String) -> Signal<Never, PhnoError> {
+        return self.inputPeer(peerId)
+        |> mapToSignal { inputPeer -> Signal<Never, PhnoError> in
+            return self.requestUpdates(Api.functions.phno.sendPaymentRequest(peer: inputPeer, amount: amount, currency: currency, link: link, note: note, randomId: PhnogramEngine.Phno.newRandomId()))
+        }
+    }
+    
+    /// Asks members of a group for a share each. `link` may be empty.
+    func sendSplitPayment(peerId: EnginePeer.Id, currency: String, link: String, note: String, shares: [(userId: EnginePeer.Id, amount: Int64)]) -> Signal<Never, PhnoError> {
+        return combineLatest(self.inputPeer(peerId), combineLatest(shares.map { self.inputUser($0.userId) }))
+        |> take(1)
+        |> mapToSignal { inputPeer, inputUsers -> Signal<Never, PhnoError> in
+            return self.requestUpdates(Api.functions.phno.sendSplitPayment(peer: inputPeer, currency: currency, link: link, note: note, users: inputUsers, amounts: shares.map { $0.amount }, randomId: PhnogramEngine.Phno.newRandomId()))
+        }
+    }
+    
     func splitPayment(id: Int64) -> Signal<PhnoSplitPayment, PhnoError> {
         return self.request(Api.functions.phno.getSplitPayment(id: id))
         |> map { result -> PhnoSplitPayment in
@@ -381,4 +397,11 @@ private extension PhnogramEngine.Phno {
             return split
         }
     }
+}
+
+func phnoInputPhoto(_ image: PhnogramMediaImage) -> Api.InputPhoto? {
+    guard let reference = image.reference, case let .cloud(imageId, accessHash, fileReference) = reference else {
+        return nil
+    }
+    return .inputPhoto(.init(id: imageId, accessHash: accessHash, fileReference: Buffer(data: fileReference ?? Data())))
 }

@@ -36,6 +36,16 @@ public func phnoErrorText(_ error: PhnoError, strings: PresentationStrings) -> S
         return strings.PhnoCart_TooMany("\(PhnoCart.maxProducts)").string
     case "PAYMENT_METHODS_INVALID":
         return strings.PhnoShop_MethodTooLong("\(phnoMaxPaymentMethodLength)").string
+    case "NOTE_INVALID", "ORDER_NOTE_INVALID":
+        return strings.PhnoError_TextTooLong
+    case "EVENT_DATE_INVALID":
+        return strings.PhnoEvent_DateInvalid
+    case "USERS_INVALID":
+        return strings.PhnoSplit_TooMany("\(phnoMaxSplitShares)").string
+    case "CHAT_WRITE_FORBIDDEN", "USER_BANNED_IN_CHANNEL":
+        return strings.Conversation_RestrictedText
+    case "CHAT_SEND_PHOTOS_FORBIDDEN", "CHAT_SEND_MEDIA_FORBIDDEN":
+        return strings.Conversation_RestrictedMedia
     case "PRODUCT_TITLE_INVALID":
         return strings.PhnoProduct_TitleMissing
     case "PRODUCT_PRICE_INVALID", "AMOUNT_INVALID":

@@ -42,7 +42,50 @@ public struct PhnoEvent: Equatable {
     }
 }
 
+public struct PhnoEventDraft {
+    public let title: String
+    public let description: String
+    public let startDate: Int32
+    public let endDate: Int32?
+    public let place: String?
+    public let callLink: String?
+    /// One that `uploadPhoto` answered with.
+    public let photo: PhnogramMediaImage?
+    
+    public init(title: String, description: String, startDate: Int32, endDate: Int32?, place: String?, callLink: String?, photo: PhnogramMediaImage?) {
+        self.title = title
+        self.description = description
+        self.startDate = startDate
+        self.endDate = endDate
+        self.place = place
+        self.callLink = callLink
+        self.photo = photo
+    }
+}
+
 public extension PhnogramEngine.Phno {
+    func createEvent(peerId: EnginePeer.Id, draft: PhnoEventDraft) -> Signal<Never, PhnoError> {
+        var flags: Int32 = 0
+        if draft.endDate != nil {
+            flags |= 1 << 0
+        }
+        if draft.place != nil {
+            flags |= 1 << 1
+        }
+        if draft.callLink != nil {
+            flags |= 1 << 2
+        }
+        var photo: Api.InputMedia?
+        if let inputPhoto = draft.photo.flatMap(phnoInputPhoto) {
+            flags |= 1 << 3
+            photo = .inputMediaPhoto(.init(flags: 0, id: inputPhoto, ttlSeconds: nil, video: nil))
+        }
+        return self.inputPeer(peerId)
+        |> mapToSignal { inputPeer -> Signal<Never, PhnoError> in
+            return self.requestUpdates(Api.functions.phno.createEvent(flags: flags, peer: inputPeer, title: draft.title, description: draft.description, startDate: draft.startDate, endDate: draft.endDate, place: draft.place, callLink: draft.callLink, photo: photo, randomId: PhnogramEngine.Phno.newRandomId()))
+        }
+    }
+    
     func event(id: Int64) -> Signal<PhnoEvent, PhnoError> {
         return self.request(Api.functions.phno.getEvent(id: id))
         |> map { result -> PhnoEvent in

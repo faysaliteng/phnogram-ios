@@ -27,6 +27,8 @@ struct PhnoRow {
         case multilineInput(text: String, placeholder: String, maxLength: Int)
         case person(EnginePeer, label: String, isChecked: Bool?)
         case photo(UIImage)
+        /// Wheels for a day and a time, in the time zone of the phone.
+        case date(Int32)
     }
     
     let id: String
@@ -34,15 +36,17 @@ struct PhnoRow {
     var action: (() -> Void)?
     var textUpdated: ((String) -> Void)?
     var valueUpdated: ((Bool) -> Void)?
+    var dateUpdated: ((Int32) -> Void)?
     /// Called when the row comes into view, more than once.
     var appeared: (() -> Void)?
     
-    init(_ id: String, _ content: Content, action: (() -> Void)? = nil, textUpdated: ((String) -> Void)? = nil, valueUpdated: ((Bool) -> Void)? = nil, appeared: (() -> Void)? = nil) {
+    init(_ id: String, _ content: Content, action: (() -> Void)? = nil, textUpdated: ((String) -> Void)? = nil, valueUpdated: ((Bool) -> Void)? = nil, dateUpdated: ((Int32) -> Void)? = nil, appeared: (() -> Void)? = nil) {
         self.id = id
         self.content = content
         self.action = action
         self.textUpdated = textUpdated
         self.valueUpdated = valueUpdated
+        self.dateUpdated = dateUpdated
         self.appeared = appeared
     }
 }
@@ -179,6 +183,10 @@ private struct PhnoRowEntry: ItemListNodeEntry {
             return ItemListPeerItem(presentationData: presentationData, systemStyle: .glass, dateTimeFormat: presentationData.dateTimeFormat, nameDisplayOrder: presentationData.nameDisplayOrder, context: context, peer: peer, presence: nil, text: label.isEmpty ? .none : .text(label, .secondary), label: .none, editing: ItemListPeerItemEditing(editable: false, editing: false, revealed: false), switchValue: isChecked.flatMap { ItemListPeerItemSwitch(value: $0, style: .check) }, enabled: true, selectable: row.action != nil, sectionId: self.section, action: row.action, setPeerIdWithRevealedOptions: { _, _ in }, removePeer: { _ in })
         case let .photo(image):
             return PhnoPhotoItem(image: image, sectionId: self.section)
+        case let .date(timestamp):
+            return PhnoDateItem(timestamp: timestamp, isDark: presentationData.theme.overallDarkAppearance, sectionId: self.section, updated: { timestamp in
+                row.dateUpdated?(timestamp)
+            })
         }
     }
 }

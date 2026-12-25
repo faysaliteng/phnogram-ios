@@ -283,6 +283,10 @@ extension ChatControllerImpl {
                 if "".isEmpty {
                     availableButtons.insert(.audio, at: max(0, availableButtons.count - 1))
                 }
+
+                if banSendText == nil {
+                    availableButtons.append(contentsOf: self.phnoAttachmentButtons(canSendPolls: canSendPolls))
+                }
             }
             
             let presentationData = self.presentationData
@@ -1079,6 +1083,11 @@ extension ChatControllerImpl {
                             strongSelf.controllerNavigationDisposable.set(nil)
                         })
                         return true
+                    case .phnoEvent, .phnoProduct, .phnoPayment, .phnoSplitPayment:
+                        attachmentController?.dismiss(animated: true, completion: {
+                            self?.phnoOpenComposer(type)
+                        })
+                        return false
                     case .richText:
                         let buildRichTextContent: (ChatControllerImpl, RichTextAttachmentScreen.Document, [String: EngineMedia], [Int64: PhnogramMediaFile], Bool) -> (text: String, attributes: [EngineMessage.Attribute])? = { strongSelf, document, media, emojiFiles, sendWithoutFormatting in
                             let text: String

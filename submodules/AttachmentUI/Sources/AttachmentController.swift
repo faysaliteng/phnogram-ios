@@ -36,6 +36,10 @@ public enum AttachmentButtonType: Equatable {
     case audio
     case link
     case richText
+    case phnoEvent
+    case phnoProduct
+    case phnoPayment
+    case phnoSplitPayment
     case standalone
 
     public var key: String {
@@ -70,6 +74,14 @@ public enum AttachmentButtonType: Equatable {
             return "link"
         case .richText:
             return "richText"
+        case .phnoEvent:
+            return "phnoEvent"
+        case .phnoProduct:
+            return "phnoProduct"
+        case .phnoPayment:
+            return "phnoPayment"
+        case .phnoSplitPayment:
+            return "phnoSplitPayment"
         case .standalone:
             return "standalone"
         }
@@ -163,6 +175,30 @@ public enum AttachmentButtonType: Equatable {
             }
         case .richText:
             if case .richText = rhs {
+                return true
+            } else {
+                return false
+            }
+        case .phnoEvent:
+            if case .phnoEvent = rhs {
+                return true
+            } else {
+                return false
+            }
+        case .phnoProduct:
+            if case .phnoProduct = rhs {
+                return true
+            } else {
+                return false
+            }
+        case .phnoPayment:
+            if case .phnoPayment = rhs {
+                return true
+            } else {
+                return false
+            }
+        case .phnoSplitPayment:
+            if case .phnoSplitPayment = rhs {
                 return true
             } else {
                 return false

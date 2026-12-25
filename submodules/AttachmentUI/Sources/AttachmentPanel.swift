@@ -312,6 +312,18 @@ private final class AttachButtonComponent: CombinedComponent {
                 name = strings.Attachment_Article
                 animationName = "TabArticle"
                 imageName = ""
+            case .phnoEvent:
+                name = strings.PhnoEvent_Menu
+                imageName = "Chat/Context Menu/Calendar"
+            case .phnoProduct:
+                name = strings.PhnoProduct_Send
+                imageName = "Chat/Context Menu/PriceTag"
+            case .phnoPayment:
+                name = strings.PhnoPayRequest_New
+                imageName = "Chat/Context Menu/Card"
+            case .phnoSplitPayment:
+                name = strings.PhnoSplit_New
+                imageName = "Chat/Context Menu/Groups"
             }
 
             let tintColor: UIColor
@@ -2303,6 +2315,14 @@ final class AttachmentPanel: ASDisplayNode, ASScrollViewDelegate, ASGestureRecog
                 accessibilityTitle = self.presentationData.strings.Attachment_Reply
             case .richText:
                 accessibilityTitle = self.presentationData.strings.Attachment_Article
+            case .phnoEvent:
+                accessibilityTitle = self.presentationData.strings.PhnoEvent_Menu
+            case .phnoProduct:
+                accessibilityTitle = self.presentationData.strings.PhnoProduct_Send
+            case .phnoPayment:
+                accessibilityTitle = self.presentationData.strings.PhnoPayRequest_New
+            case .phnoSplitPayment:
+                accessibilityTitle = self.presentationData.strings.PhnoSplit_New
             }
             buttonView.isAccessibilityElement = true
             buttonView.accessibilityLabel = accessibilityTitle

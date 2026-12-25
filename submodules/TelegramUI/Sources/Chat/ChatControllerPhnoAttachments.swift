@@ -1,0 +1,67 @@
+import Foundation
+import UIKit
+import Postbox
+import SwiftSignalKit
+import TelegramCore
+import Display
+import AccountContext
+import AttachmentUI
+import ChatPresentationInterfaceState
+import SettingsUI
+
+extension ChatControllerImpl {
+    /// Events, products and requests for money in the attach menu. They are sent at once and to the chat itself: the server takes no
+    /// time, no topic and no price for them.
+    func phnoAttachmentButtons(canSendPolls: Bool) -> [AttachmentButtonType] {
+        guard case .peer = self.chatLocation, let peer = self.presentationInterfaceState.renderedPeer?.peer, self.presentationInterfaceState.sendPaidMessageLunins == nil else {
+            return []
+        }
+        switch self.presentationInterfaceState.subject {
+        case .scheduledMessages?, .customChatContents?:
+            return []
+        default:
+            break
+        }
+        // An anonymous chat must not name the sender's shop or payment page.
+        guard !(peer is PhnogramSecretChat), !peer.id.isPhnoAnonymousAlias, (peer as? PhnogramChannel)?.isMonoForum != true else {
+            return []
+        }
+        let apiLayer = self.context.currentAppConfiguration.with { $0 }.data?["phno_api_layer"] as? Double ?? 0
+        var buttons: [AttachmentButtonType] = []
+        if apiLayer >= PhnoApiLayer.events && canSendPolls {
+            buttons.append(.phnoEvent)
+        }
+        guard apiLayer >= PhnoApiLayer.shop else {
+            return buttons
+        }
+        buttons.append(.phnoProduct)
+        if let user = peer as? PhnogramUser {
+            if user.id != self.context.account.peerId && user.botInfo == nil && !user.isDeleted && !user.flags.contains(.isSupport) && !isServicePeer(user) {
+                buttons.append(.phnoPayment)
+            }
+        } else if apiLayer >= PhnoApiLayer.splitPayments {
+            if peer is PhnogramGroup {
+                buttons.append(.phnoSplitPayment)
+            } else if let channel = peer as? PhnogramChannel, case .group = channel.info {
+                buttons.append(.phnoSplitPayment)
+            }
+        }
+        return buttons
+    }
+    
+    func phnoOpenComposer(_ type: AttachmentButtonType) {
+        guard let peerId = self.chatLocation.peerId else {
+            return
+        }
+        switch type {
+        case .phnoEvent:
+            self.push(phnoEventCreateController(context: self.context, peerId: peerId))
+        case .phnoProduct:
+            self.push(phnoSendProductController(context: self.context, peerId: peerId))
+        case .phnoPayment, .phnoSplitPayment:
+            self.push(phnoPaymentRequestController(context: self.context, peerId: peerId))
+        default:
+            break
+        }
+    }
+}
