@@ -156,6 +156,7 @@ final class AuthorizedApplicationContext {
     private var showNewsTab: Bool
     private var showNewsTabDisposable: Disposable?
     private var enablePostboxTransactionsDiposable: Disposable?
+    private let phnoChatLockDisposable: Disposable
     
     init(sharedApplicationContext: SharedApplicationContext, mainWindow: Window1, context: AccountContextImpl, accountManager: AccountManager<PhnogramAccountManagerTypes>, showCallsTab: Bool, reinitializedNotificationSettings: @escaping () -> Void) {
         self.sharedApplicationContext = sharedApplicationContext
@@ -167,6 +168,7 @@ final class AuthorizedApplicationContext {
         self.lockedCoveringView = LockedWindowCoveringView(theme: presentationData.theme)
         
         self.context = context
+        self.phnoChatLockDisposable = phnoFollowChatLock(context: context, window: mainWindow)
 
         self.showCallsTab = showCallsTab
         self.showNewsTab = isNewsFeedEnabled(appConfiguration: context.currentAppConfiguration.with { $0 })
@@ -864,6 +866,7 @@ final class AuthorizedApplicationContext {
         self.removeNotificationsDisposable?.dispose()
         self.presentationDataDisposable?.dispose()
         self.enablePostboxTransactionsDiposable?.dispose()
+        self.phnoChatLockDisposable.dispose()
         self.termsOfServiceProceedToBotDisposable.dispose()
         self.watchNavigateToMessageDisposable.dispose()
         self.permissionsDisposable.dispose()

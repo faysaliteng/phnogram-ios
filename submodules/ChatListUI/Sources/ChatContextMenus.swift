@@ -91,9 +91,10 @@ func chatContextMenuItems(context: AccountContext, peerId: EnginePeer.Id, promoI
             PhnogramEngine.EngineData.Item.Peer.Peer(id: context.account.peerId),
             PhnogramEngine.EngineData.Item.Configuration.UserLimits(isPremium: false),
             PhnogramEngine.EngineData.Item.Configuration.UserLimits(isPremium: true)
-        )
+        ),
+        context.engine.phno.chatLockState() |> take(1)
     )
-    |> mapToSignal { peerGroup, recentlySearchedPeers, limitsData -> Signal<[ContextMenuItem], NoError> in
+    |> mapToSignal { peerGroup, recentlySearchedPeers, limitsData, chatLock -> Signal<[ContextMenuItem], NoError> in
         let location: TogglePeerChatPinnedLocation
         if case let .chatList(filter) = source, let chatFilter = filter {
             location = .filter(chatFilter.id)
@@ -407,6 +408,16 @@ func chatContextMenuItems(context: AccountContext, peerId: EnginePeer.Id, promoI
                                             })
                                         }
                                     }
+                                })))
+                            }
+                            
+                            let phnoApiLayer = context.currentAppConfiguration.with { $0 }.data?["phno_api_layer"] as? Double ?? 0
+                            if phnoApiLayer >= PhnoApiLayer.chatLock, peerId != context.account.peerId, peerId.namespace != Namespaces.Peer.SecretChat, !peerId.isPhnoAnonymousAlias {
+                                items.append(.action(ContextMenuActionItem(text: chatLock.lockedPeerIds.contains(peerId) ? strings.PhnoChatLock_Unlock : strings.PhnoChatLock_Lock, icon: { theme in generateTintedImage(image: UIImage(bundleImageName: "Chat/Context Menu/Lock"), color: theme.contextMenu.primaryColor) }, action: { _, f in
+                                    f(.default)
+                                    context.sharedContext.phnoToggleChatLock(context: context, peerId: peerId, push: { controller in
+                                        chatListController?.push(controller)
+                                    })
                                 })))
                             }
                             
