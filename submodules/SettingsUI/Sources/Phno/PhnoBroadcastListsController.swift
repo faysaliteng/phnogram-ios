@@ -98,8 +98,8 @@ private final class PhnoBroadcastListsScreen {
                 let _ = (context.engine.phno.deleteBroadcastList(id: list.id)
                 |> deliverOnMainQueue).startStandalone(error: { error in
                     context.sharedContext.presentGlobalController(phnoErrorAlert(context: context, error: error), nil)
-                }, completed: { [weak self] in
-                    self?.load()
+                }, completed: {
+                    self.load()
                 })
             })
         ])
