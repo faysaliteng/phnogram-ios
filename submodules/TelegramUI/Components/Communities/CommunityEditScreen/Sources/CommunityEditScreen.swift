@@ -43,6 +43,7 @@ private enum CommunityAddChatsMode: Equatable {
 
 private enum CommunityEditSaveError {
     case generic
+    case adminRequired
     case alreadyLinked
 }
 
@@ -694,6 +695,8 @@ private final class CommunityEditScreenComponent: Component {
         private var createdCommunityId: EnginePeer.Id?
         private var createdCommunityTitle: String?
         private var currentTitle = ""
+        /// Only asked for when the community is made.
+        private var newDescription = ""
         private var initialTitle = ""
         private var selectedMode: CommunityAddChatsMode = .allMembers
         private var initialMode: CommunityAddChatsMode = .allMembers
@@ -904,13 +907,13 @@ private final class CommunityEditScreenComponent: Component {
             self.joinApproval = isOn
             self.state?.updated(transition: .immediate)
             self.joinApprovalDisposable.set((component.context.engine.phno.setCommunityJoinApproval(id: communityId, isOn: isOn)
-            |> deliverOnMainQueue).startStrict(error: { [weak self] _ in
+            |> deliverOnMainQueue).startStrict(error: { [weak self] error in
                 guard let self else {
                     return
                 }
                 self.joinApproval = !isOn
                 self.state?.updated(transition: .immediate)
-                self.presentError()
+                self.presentError(error.code == "CHAT_ADMIN_REQUIRED" ? .adminRequired : .generic)
             }))
         }
 
@@ -972,10 +975,19 @@ private final class CommunityEditScreenComponent: Component {
             guard let component = self.component, let environment = self.environment else {
                 return
             }
+            let text: String
+            switch error {
+            case .generic:
+                text = environment.strings.Login_UnknownError
+            case .adminRequired:
+                text = environment.strings.PhnoError_AdminNeeded
+            case .alreadyLinked:
+                text = environment.strings.PhnoError_CommunityTaken
+            }
             environment.controller()?.present(AlertScreen(
                 context: component.context,
                 title: nil,
-                text: error == .alreadyLinked ? environment.strings.PhnoError_CommunityTaken : environment.strings.Login_UnknownError,
+                text: text,
                 actions: [
                     AlertScreen.Action(title: environment.strings.Common_OK, type: .default)
                 ]
@@ -1580,6 +1592,7 @@ private final class CommunityEditScreenComponent: Component {
             self.isSaving = true
             self.state?.updated(transition: .easeInOut(duration: 0.2))
             
+            let description = self.newDescription.trimmingCharacters(in: .whitespacesAndNewlines)
             let createSignal: Signal<EnginePeer.Id, CommunityEditSaveError>
             let shouldApplySourcePeerLink = self.createdCommunityId != nil
             if let createdCommunityId = self.createdCommunityId {
@@ -1587,15 +1600,19 @@ private final class CommunityEditScreenComponent: Component {
             } else {
                 createSignal = component.context.engine.peers.createCommunity(
                     title: title,
-                    about: nil,
+                    about: description.isEmpty ? nil : description,
                     peerId: sourcePeerId,
                     visible: sourcePeer.visible
                 )
                 |> mapError { error -> CommunityEditSaveError in
-                    if case .alreadyLinked = error {
+                    switch error {
+                    case .alreadyLinked:
                         return .alreadyLinked
+                    case .adminRequired:
+                        return .adminRequired
+                    case .generic:
+                        return .generic
                     }
-                    return .generic
                 }
                 |> afterNext { [weak self] communityId in
                     self?.createdCommunityId = communityId
@@ -1646,6 +1663,8 @@ private final class CommunityEditScreenComponent: Component {
                             return .complete()
                         } else if case .alreadyLinked = error {
                             return .fail(.alreadyLinked)
+                        } else if case .adminRequired = error {
+                            return .fail(.adminRequired)
                         } else {
                             return .fail(.generic)
                         }
@@ -2078,6 +2097,42 @@ private final class CommunityEditScreenComponent: Component {
             }
             contentHeight += 179.0
 
+            var titleItems: [AnyComponentWithIdentity<Empty>] = [
+                AnyComponentWithIdentity(id: "title", component: AnyComponent(ListTextFieldItemComponent(
+                    style: .glass,
+                    theme: theme,
+                    initialText: self.currentTitle,
+                    resetText: resetTitleText.flatMap { ListTextFieldItemComponent.ResetText(value: $0) },
+                    placeholder: self.isCreateMode ? presentationData.strings.Community_Edit_CommunityNamePlaceholder : "",
+                    clearButtonAccessibilityLabel: presentationData.strings.WebSearch_RecentSectionClear,
+                    characterLimit: 128,
+                    autocapitalizationType: .words,
+                    autocorrectionType: .yes,
+                    updated: { [weak self] value in
+                        guard let self else {
+                            return
+                        }
+                        self.currentTitle = value
+                    },
+                    tag: self.titleFieldTag
+                )))
+            ]
+            if self.isCreateMode {
+                titleItems.append(AnyComponentWithIdentity(id: "description", component: AnyComponent(ListTextFieldItemComponent(
+                    style: .glass,
+                    theme: theme,
+                    initialText: self.newDescription,
+                    placeholder: presentationData.strings.PhnoCommunity_About,
+                    clearButtonAccessibilityLabel: presentationData.strings.WebSearch_RecentSectionClear,
+                    characterLimit: 255,
+                    updated: { [weak self] value in
+                        self?.newDescription = value
+                    },
+                    shouldUpdateText: { text in
+                        return text.unicodeScalars.count <= 255
+                    }
+                ))))
+            }
             let titleSectionSize = self.titleSection.update(
                 transition: transition,
                 component: AnyComponent(ListSectionComponent(
@@ -2085,26 +2140,7 @@ private final class CommunityEditScreenComponent: Component {
                     style: .glass,
                     header: nil,
                     footer: nil,
-                    items: [
-                        AnyComponentWithIdentity(id: "title", component: AnyComponent(ListTextFieldItemComponent(
-                            style: .glass,
-                            theme: theme,
-                            initialText: self.currentTitle,
-                            resetText: resetTitleText.flatMap { ListTextFieldItemComponent.ResetText(value: $0) },
-                            placeholder: self.isCreateMode ? presentationData.strings.Community_Edit_CommunityNamePlaceholder : "",
-                            clearButtonAccessibilityLabel: presentationData.strings.WebSearch_RecentSectionClear,
-                            characterLimit: 128,
-                            autocapitalizationType: .words,
-                            autocorrectionType: .yes,
-                            updated: { [weak self] value in
-                                guard let self else {
-                                    return
-                                }
-                                self.currentTitle = value
-                            },
-                            tag: self.titleFieldTag
-                        )))
-                    ]
+                    items: titleItems
                 )),
                 environment: {},
                 containerSize: CGSize(width: availableSize.width - sideInset - rightSideInset, height: 1000.0)

@@ -282,7 +282,7 @@ public class ComposeControllerImpl: ViewController, ComposeController {
             }
             self.createActionDisposable.set(phnoOpenNewCommunity(context: self.context, navigationController: navigationController))
         }
-        
+
         self.contactsNode.contactListNode.suppressPermissionWarning = { [weak self] in
             if let strongSelf = self {
                 strongSelf.context.sharedContext.presentContactsWarningSuppression(context: strongSelf.context, present: { c, a in

@@ -11,6 +11,7 @@ public func phnoOpenNewCommunity(context: AccountContext, navigationController: 
     return (context.engine.peers.adminedPublicChannels(scope: .forCommunity)
     |> take(1)
     |> deliverOnMainQueue).start(next: { [weak navigationController] channels in
+        weak var openSelectionController: ViewController?
         let selectionController = PeerSelectionScreen(context: context, initialData: PeerSelectionScreen.communityInitialData(channels: channels), updatedPresentationData: nil, completion: { [weak navigationController] channel in
             guard let channel, let navigationController else {
                 return
@@ -19,8 +20,10 @@ public func phnoOpenNewCommunity(context: AccountContext, navigationController: 
                 navigationController?.popToRoot(animated: true)
             })
             createController.navigationPresentation = .modal
-            navigationController.pushViewController(createController)
+            // The selection leaves in the same step, so that its own dismissal cannot disturb the new screen.
+            navigationController.setViewControllers(navigationController.viewControllers.filter { $0 !== openSelectionController } + [createController], animated: true)
         })
+        openSelectionController = selectionController
         selectionController.navigationPresentation = .modal
         navigationController?.pushViewController(selectionController)
     })

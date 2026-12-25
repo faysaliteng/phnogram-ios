@@ -672,6 +672,8 @@ private final class CommunityAddScreenComponent: Component {
                 } else {
                     let text: String
                     switch error {
+                    case .adminRequired:
+                        text = environment.strings.PhnoError_AdminNeeded
                     case .alreadyLinked:
                         text = environment.strings.PhnoError_CommunityTaken
                     case .peersTooMuch:

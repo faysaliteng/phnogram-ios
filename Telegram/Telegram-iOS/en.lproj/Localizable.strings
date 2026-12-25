@@ -17652,9 +17652,11 @@ Error: %8$@";
 "PhnoChips.Invalid" = "Every button needs a text and a link or message.";
 
 "PhnoCommunity.New" = "New Community";
+"PhnoCommunity.About" = "Description (optional)";
 "PhnoCommunity.Requested" = "Request sent to the community admins.";
 "PhnoCommunity.JoinApproval" = "Approve new members";
 "PhnoCommunity.JoinApprovalHint" = "Joining any chat of this community needs an admin's approval.";
+"PhnoError.AdminNeeded" = "Only an admin with the right to do this can do it.";
 "PhnoError.CommunityTaken" = "This chat already belongs to a community.";
 
 "PhnoSticker.Menu" = "Stickers";
