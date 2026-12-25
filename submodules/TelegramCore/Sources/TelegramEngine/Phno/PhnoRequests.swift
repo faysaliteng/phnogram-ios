@@ -45,10 +45,10 @@ extension PhnogramEngine.Phno {
     
     /// For requests that answer with updates.
     func requestUpdates(_ data: (FunctionDescription, Buffer, DeserializeFunctionResponse<Api.Updates>)) -> Signal<Never, PhnoError> {
-        let stateManager = self.account.stateManager
+        let account = self.account
         return self.request(data)
         |> mapToSignal { updates -> Signal<Never, PhnoError> in
-            stateManager.addUpdates(updates)
+            account.stateManager.addUpdates(updates)
             return .complete()
         }
     }
