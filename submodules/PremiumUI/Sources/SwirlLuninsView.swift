@@ -6,7 +6,7 @@ import AppBundle
 import SwiftSignalKit
 import PremiumStarComponent
 
-private let sceneVersion: Int = 1
+private let sceneVersion: Int = 2
 
 final class SwirlLuninsView: UIView, PhoneDemoDecorationView {
     private let sceneView: SCNView

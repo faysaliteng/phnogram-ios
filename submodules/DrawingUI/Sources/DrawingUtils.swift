@@ -165,38 +165,6 @@ extension CGPoint {
 
 
 extension CGPath {
-    static func lunin(in rect: CGRect, extrusion: CGFloat, points: Int = 5) -> CGPath {
-        func pointFrom(angle: CGFloat, radius: CGFloat, offset: CGPoint) -> CGPoint {
-            return CGPoint(x: radius * cos(angle) + offset.x, y: radius * sin(angle) + offset.y)
-        }
-        
-        let path = CGMutablePath()
-
-        let center = rect.center.offsetBy(dx: 0.0, dy: rect.height * 0.05)
-        var angle: CGFloat = -CGFloat(.pi / 2.0)
-        let angleIncrement = CGFloat(.pi * 2.0 / Double(points))
-        let radius = rect.width / 2.0
-
-        var firstPoint = true
-        for _ in 1 ... points {
-            let point = center.pointAt(distance: radius, angle: angle)
-            let nextPoint = center.pointAt(distance: radius, angle: angle + angleIncrement)
-            let midPoint = center.pointAt(distance: extrusion, angle: angle + angleIncrement * 0.5)
-
-            if firstPoint {
-                firstPoint = false
-                path.move(to: point)
-            }
-            path.addLine(to: midPoint)
-            path.addLine(to: nextPoint)
-
-            angle += angleIncrement
-        }
-        path.closeSubpath()
-        
-        return path
-    }
-    
     static func arrow(from point: CGPoint, controlPoint: CGPoint, width: CGFloat, height: CGFloat, isOpen: Bool) -> CGPath {
         let angle = atan2(point.y - controlPoint.y, point.x - controlPoint.x)
         let angleAdjustment = atan2(width, -height)

@@ -13,7 +13,7 @@ import MultilineTextComponent
 import TelegramPresentationData
 import PremiumStarComponent
 
-private let sceneVersion: Int = 1
+private let sceneVersion: Int = 2
 
 public final class BoostHeaderBackgroundComponent: Component {
     let isVisible: Bool

@@ -14,7 +14,7 @@ final class BadgeLuninsView: UIView, PhoneDemoDecorationView {
     override init(frame: CGRect) {
         self.sceneView = SCNView(frame: CGRect(origin: .zero, size: frame.size))
         self.sceneView.backgroundColor = .clear
-        if let scene = loadCompressedScene(name: "badge", version: 1) {
+        if let scene = loadCompressedScene(name: "badge", version: 2) {
             self.sceneView.scene = scene
         }
         self.sceneView.isUserInteractionEnabled = false
@@ -68,7 +68,7 @@ final class EmojiLuninsView: UIView, PhoneDemoDecorationView {
     override init(frame: CGRect) {
         self.sceneView = SCNView(frame: CGRect(origin: .zero, size: frame.size))
         self.sceneView.backgroundColor = .clear
-        if let scene = loadCompressedScene(name: "emoji", version: 1) {
+        if let scene = loadCompressedScene(name: "emoji", version: 2) {
             self.sceneView.scene = scene
         }
         self.sceneView.isUserInteractionEnabled = false
@@ -122,7 +122,7 @@ final class TagLuninsView: UIView, PhoneDemoDecorationView {
     override init(frame: CGRect) {
         self.sceneView = SCNView(frame: CGRect(origin: .zero, size: frame.size))
         self.sceneView.backgroundColor = .clear
-        if let scene = loadCompressedScene(name: "tag", version: 1) {
+        if let scene = loadCompressedScene(name: "tag", version: 2) {
             self.sceneView.scene = scene
         }
         self.sceneView.isUserInteractionEnabled = false

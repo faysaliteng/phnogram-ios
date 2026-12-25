@@ -9,7 +9,7 @@ import AppBundle
 import LegacyComponents
 import TelegramPresentationData
 
-private let sceneVersion: Int = 7
+private let sceneVersion: Int = 8
 
 private func deg2rad(_ number: Float) -> Float {
     return number * .pi / 180

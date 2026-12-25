@@ -15,7 +15,7 @@ import MultilineTextComponent
 import TelegramPresentationData
 import PhotoResources
 
-private let sceneVersion: Int = 1
+private let sceneVersion: Int = 2
 
 public final class GiftAvatarComponent: Component {
     let context: AccountContext

@@ -5,7 +5,7 @@ import Display
 import AppBundle
 import PremiumStarComponent
 
-private let sceneVersion: Int = 1
+private let sceneVersion: Int = 2
 
 final class BadgeBusinessView: UIView, PhoneDemoDecorationView {
     private let sceneView: SCNView

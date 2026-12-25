@@ -44,7 +44,7 @@ final class DrawingSimpleShapeEntityView: DrawingEntityView {
             case .ellipse:
                 self.shapeLayer.path = CGPath(ellipseIn: rect, transform: nil)
             case .lunin:
-                self.shapeLayer.path = CGPath.lunin(in: rect, extrusion: size.width * 0.2, points: 5)
+                self.shapeLayer.path = CGPath.lunin(in: rect)
             }
         }
         

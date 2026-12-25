@@ -6,7 +6,7 @@ import AppBundle
 import LegacyComponents
 import PremiumStarComponent
 
-private let sceneVersion: Int = 1
+private let sceneVersion: Int = 2
 
 final class FasterLuninsView: UIView, PhoneDemoDecorationView {
     private let sceneView: SCNView

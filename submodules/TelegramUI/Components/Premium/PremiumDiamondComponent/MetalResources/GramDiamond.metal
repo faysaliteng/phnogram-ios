@@ -156,8 +156,8 @@ vertex BackgroundLuninRaster backgroundLuninVertex(uint vertexIndex [[vertex_id]
 }
 
 fragment float4 backgroundLuninFragment(BackgroundLuninRaster in [[stage_in]]) {
-    float2 p = abs(in.uv);
-    float distance = sqrt(max(p.x,0.00001))+sqrt(max(p.y,0.00001))-1;
+    // A crescent: inside the big circle and outside the small one.
+    float distance = max(length(in.uv - float2(-0.03,-0.03)) - 0.89, 0.73 - length(in.uv - float2(0.40,0.40)));
     float aa = max(fwidth(distance),0.04);
     float core = 1-smoothstep(-aa,aa,distance);
     float glow = exp(-dot(in.uv,in.uv)*4.5)*in.haloOpacity;

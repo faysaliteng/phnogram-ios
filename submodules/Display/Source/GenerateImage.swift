@@ -921,6 +921,35 @@ public func readCGFloat(_ index: inout UnsafePointer<UInt8>, end: UnsafePointer<
     }
 }
 
+public extension CGPath {
+    /// The moon of the Lunin currency, in the middle of the rect and as big as its smaller side.
+    static func lunin(in rect: CGRect) -> CGPath {
+        let side = min(rect.width, rect.height)
+        let origin = CGPoint(x: rect.midX - side * 0.5, y: rect.midY - side * 0.5)
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint {
+            return CGPoint(x: origin.x + x * side, y: origin.y + y * side)
+        }
+        let path = CGMutablePath()
+        // Written by tools/rebrand/lunin_art_ios.py
+        path.move(to: p(0.9027, 0.6685))
+        path.addCurve(to: p(0.5806, 0.9496), control1: p(0.8503, 0.8110), control2: p(0.7289, 0.9170))
+        path.addCurve(to: p(0.1703, 0.8297), control1: p(0.4324, 0.9822), control2: p(0.2777, 0.9370))
+        path.addCurve(to: p(0.0504, 0.4194), control1: p(0.0630, 0.7223), control2: p(0.0178, 0.5676))
+        path.addCurve(to: p(0.3315, 0.0973), control1: p(0.0830, 0.2711), control2: p(0.1890, 0.1497))
+        path.addCurve(to: p(0.3561, 0.0984), control1: p(0.3395, 0.0944), control2: p(0.3484, 0.0948))
+        path.addCurve(to: p(0.3727, 0.1167), control1: p(0.3638, 0.1020), control2: p(0.3698, 0.1086))
+        path.addCurve(to: p(0.3713, 0.1413), control1: p(0.3755, 0.1247), control2: p(0.3750, 0.1336))
+        path.addCurve(to: p(0.3602, 0.4332), control1: p(0.3271, 0.2328), control2: p(0.3231, 0.3386))
+        path.addCurve(to: p(0.5668, 0.6398), control1: p(0.3973, 0.5278), control2: p(0.4722, 0.6027))
+        path.addCurve(to: p(0.8587, 0.6287), control1: p(0.6614, 0.6769), control2: p(0.7672, 0.6729))
+        path.addCurve(to: p(0.8833, 0.6273), control1: p(0.8664, 0.6250), control2: p(0.8753, 0.6245))
+        path.addCurve(to: p(0.9016, 0.6439), control1: p(0.8914, 0.6302), control2: p(0.8980, 0.6362))
+        path.addCurve(to: p(0.9027, 0.6685), control1: p(0.9052, 0.6516), control2: p(0.9056, 0.6605))
+        path.closeSubpath()
+        return path
+    }
+}
+
 public func drawSvgPath(_ context: CGContext, path: StaticString, strokeOnMove: Bool = false) throws {
     var index: UnsafePointer<UInt8> = path.utf8Start
     let end = path.utf8Start.advanced(by: path.utf8CodeUnitCount)

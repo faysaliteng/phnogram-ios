@@ -1,4 +1,5 @@
 import UIKit
+import Display
 
 private let walletCardTextureSize = CGSize(width: 361.0, height: 220.0)
 private let walletCardTextureSourceSize = CGSize(width: 370.0, height: 220.0)
@@ -88,33 +89,11 @@ enum WalletCardTextures {
                 let center = CGPoint(x: sourceCenter.x * scaleX, y: sourceCenter.y * scaleY)
                 let phase = phases[index]
                 cgContext.setFillColor(UIColor(red: 1.0, green: phase, blue: 0.0, alpha: 1.0).cgColor)
-                cgContext.addPath(self.luninPath(
-                    center: center,
-                    outerRadius: 4.05 * min(scaleX, scaleY),
-                    innerRadius: 1.215 * min(scaleX, scaleY)
-                ))
+                let radius = 4.05 * min(scaleX, scaleY)
+                cgContext.addPath(CGPath.lunin(in: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2.0, height: radius * 2.0)))
                 cgContext.fillPath()
             }
         }
-    }
-
-    private static func luninPath(center: CGPoint, outerRadius: CGFloat, innerRadius: CGFloat) -> CGPath {
-        let path = CGMutablePath()
-        for index in 0 ..< 8 {
-            let radius = index.isMultiple(of: 2) ? outerRadius : innerRadius
-            let angle = -CGFloat.pi / 2.0 + CGFloat(index) * CGFloat.pi / 4.0
-            let point = CGPoint(
-                x: center.x + radius * cos(angle),
-                y: center.y + radius * sin(angle)
-            )
-            if index == 0 {
-                path.move(to: point)
-            } else {
-                path.addLine(to: point)
-            }
-        }
-        path.closeSubpath()
-        return path
     }
 
     private static func makeNoiseImage() -> UIImage {
