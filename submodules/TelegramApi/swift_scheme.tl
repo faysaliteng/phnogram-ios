@@ -2447,7 +2447,6 @@ phno.keepMessage#d01281da peer:InputPeer id:int keep:Bool = Updates;
 phno.saveProduct#ffc56275 flags:# id:flags.0?long title:string description:string price:long currency:string url:flags.1?string collection:flags.2?string hidden:flags.3?true photo:flags.4?InputPhoto = phno.Product;
 phno.deleteProduct#b96bc206 id:long = Bool;
 phno.getCatalog#b23aadb3 seller:InputUser = phno.Catalog;
-phno.getProduct#2fd5bc45 id:long = phno.Catalog;
 phno.setPaymentMethods#3180a269 methods:Vector<string> = Bool;
 phno.sendProduct#7ac07714 peer:InputPeer product_id:long random_id:long = Updates;
 phno.sendOrder#f8a9278b seller:InputUser product_ids:Vector<long> quantities:Vector<int> note:string random_id:long = Updates;
@@ -2520,6 +2519,7 @@ phno.getNameSince#84c040e9 peer:InputPeer = phno.NameSince;
 phno.getDataExport#20e6964e = phno.DataExport;
 phno.orderDataExport#cb4f8515 flags:# password:flags.0?InputCheckPasswordSRP = phno.DataExport;
 phno.getVerifiedPlan#e19c303b peer:InputPeer = DataJSON;
+phno.getProduct#2fd5bc45 id:long = phno.Catalog;
 
 invokeAfterMsg#cb9f372d {X:Type} msg_id:long query:!X = X;
 invokeAfterMsgs#3dc4b4f0 {X:Type} msg_ids:Vector<long> query:!X = X;
