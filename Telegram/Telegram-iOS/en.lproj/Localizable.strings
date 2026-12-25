@@ -12519,6 +12519,7 @@ Sorry for the inconvenience.";
 "PhnoShop.AutoLabels" = "Auto-labels";
 "PhnoShop.Report" = "Report this shop";
 "PhnoProduct.New" = "Add product";
+"PhnoProduct.About" = "For goods you ship or hand over, and for services outside the app. Digital things are sold through a bot, for Lunin.";
 "PhnoProduct.Edit" = "Edit product";
 "PhnoProduct.Title" = "Name";
 "PhnoProduct.Price" = "Price";

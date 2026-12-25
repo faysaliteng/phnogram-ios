@@ -96,7 +96,7 @@ private final class PhnoProductEditScreen {
         ])
         form.sections.append([PhnoRow("hidden", .toggle(title: strings.PhnoProduct_Hide, value: state.isHidden), valueUpdated: { [weak self] value in
             self?.state.update { $0.isHidden = value }
-        })])
+        }), PhnoRow("about", .note(strings.PhnoProduct_About))])
         if self.productId != nil {
             form.sections.append([PhnoRow("delete", .button(title: strings.Common_Delete, kind: state.isSaving ? .disabled : .destructive), action: { [weak self] in
                 self?.askToDelete()
