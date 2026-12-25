@@ -12614,7 +12614,7 @@ Sorry for the inconvenience.";
 "PhnoError.ProductsTooMany" = "Your shop is full. Delete a product to add another one.";
 
 "PhnoVerified.Title" = "Phnogram Verified";
-"PhnoVerified.About" = "The verified mark and the business auto-responder: greeting, away message, quick replies and opening hours. Every other feature is free for everyone.";
+"PhnoVerified.About" = "The verified mark and automatic replies: a greeting message and an away message. Every other feature is free for everyone.";
 "PhnoVerified.ActiveUntil" = "Active until";
 "PhnoVerified.Info" = "One payment through Apple for the chosen time. It does not renew by itself; buying again adds time. The time starts on the day a reviewer approves the profile.";
 "PhnoVerified.Paid" = "Payment received. A reviewer now looks at the profile; your time starts on the day of approval.";
