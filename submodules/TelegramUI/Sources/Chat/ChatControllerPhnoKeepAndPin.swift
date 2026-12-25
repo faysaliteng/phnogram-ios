@@ -1,6 +1,5 @@
 import Foundation
 import UIKit
-import Postbox
 import SwiftSignalKit
 import TelegramCore
 import Display
@@ -45,7 +44,7 @@ extension ChatControllerImpl {
         contextController.setItems(.single(ContextController.Items(content: .list(items))), minHeight: nil, animated: true)
     }
     
-    func phnoSetPinDuration(messageId: MessageId, seconds: Int32) {
+    func phnoSetPinDuration(messageId: EngineMessage.Id, seconds: Int32) {
         let context = self.context
         let _ = (context.engine.phno.setPinDuration(messageId: messageId, seconds: seconds)
         |> deliverOnMainQueue).startStandalone(error: { [weak self] error in
@@ -63,7 +62,7 @@ extension ChatControllerImpl {
 }
 
 /// "Keep in chat" for messages that will disappear, "Don't keep" for those that somebody kept.
-func phnoKeepMessagesItem(context: AccountContext, messages: [Message], controllerInteraction: ChatControllerInteraction?) -> ContextMenuItem? {
+func phnoKeepMessagesItem(context: AccountContext, messages: [EngineRawMessage], controllerInteraction: ChatControllerInteraction?) -> ContextMenuItem? {
     guard let peerId = messages.first?.id.peerId, peerId.namespace == Namespaces.Peer.CloudUser, apiLayer(context: context) >= PhnoApiLayer.keptMessages, messages.allSatisfy({ $0.id.namespace == Namespaces.Message.Cloud }) else {
         return nil
     }

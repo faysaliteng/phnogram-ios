@@ -51,7 +51,7 @@ extension ChatListControllerImpl {
             return
         }
         var wasVisible = false
-        self.phnoHiddenChatsDisposable = (phnoHiddenChats(postbox: self.context.account.postbox)
+        self.phnoHiddenChatsDisposable = (self.context.engine.phno.hiddenChats()
         |> deliverOnMainQueue).startStrict(next: { [weak self] hiddenChats in
             guard let self else {
                 return

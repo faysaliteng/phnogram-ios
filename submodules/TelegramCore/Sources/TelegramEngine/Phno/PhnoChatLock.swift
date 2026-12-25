@@ -184,6 +184,11 @@ public extension PhnogramEngine.Phno {
         return phnoChatLockState(postbox: self.account.postbox)
     }
     
+    /// Every list of chats leaves these out.
+    func hiddenChats() -> Signal<Set<EnginePeer.Id>, NoError> {
+        return phnoHiddenChats(postbox: self.account.postbox)
+    }
+    
     /// The lock, and whether there is a locked chat to show. The group that a supergroup was before is in the list, but is no chat
     /// of its own.
     func chatLock() -> Signal<(state: PhnoChatLockState, hasLockedChats: Bool), NoError> {

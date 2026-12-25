@@ -24,7 +24,7 @@ func phnoPhotoImage(context: AccountContext, photo: PhnogramMediaImage) -> Signa
     let reference = ImageMediaReference.standalone(media: photo)
     let maxSize = CGSize(width: 360.0, height: 320.0)
     let size = (largestRepresentationForPhoto(photo)?.dimensions.cgSize ?? maxSize).aspectFitted(maxSize)
-    let image = chatMessagePhoto(postbox: context.account.postbox, userLocation: .other, photoReference: reference)
+    let image = chatMessagePhoto(account: context.account, userLocation: .other, photoReference: reference)
     |> map { generate -> UIImage? in
         let arguments = TransformImageArguments(corners: ImageCorners(radius: 12.0), imageSize: size, boundingSize: size, intrinsicInsets: UIEdgeInsets())
         return generate(arguments)?.generateImage()

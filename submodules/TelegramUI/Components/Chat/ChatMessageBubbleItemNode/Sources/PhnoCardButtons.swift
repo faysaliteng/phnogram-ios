@@ -1,5 +1,4 @@
 import Foundation
-import Postbox
 import TelegramCore
 import TelegramStringFormatting
 import AccountContext
@@ -8,7 +7,7 @@ import ChatMessageItem
 
 /// The buttons below a product, an order, a payment request, a split payment or an event. The server sends these as text, so the
 /// buttons are made here; the chat carries them out when `requestMessageActionCallback` brings their data.
-func phnoCardMarkup(item: ChatMessageItem, message: Message) -> ReplyMarkupMessageAttribute? {
+func phnoCardMarkup(item: ChatMessageItem, message: EngineRawMessage) -> ReplyMarkupMessageAttribute? {
     guard let card = PhnoCard(message: message) else {
         return nil
     }
@@ -22,7 +21,7 @@ func phnoCardMarkup(item: ChatMessageItem, message: Message) -> ReplyMarkupMessa
     let strings = item.presentationData.strings
     let rows = PhnoCardAction.rows(state: state, accountPeerId: item.context.account.peerId).map { actions in
         return ReplyMarkupRow(buttons: actions.map { action in
-            return ReplyMarkupButton(title: phnoCardActionTitle(action, state: state, strings: strings), titleWhenForwarded: nil, action: .callback(requiresPassword: false, data: MemoryBuffer(data: Data(action.rawValue.utf8))), style: nil)
+            return ReplyMarkupButton(title: phnoCardActionTitle(action, state: state, strings: strings), titleWhenForwarded: nil, action: .callback(requiresPassword: false, data: EngineMemoryBuffer(data: Data(action.rawValue.utf8))), style: nil)
         })
     }
     return rows.isEmpty ? nil : ReplyMarkupMessageAttribute(rows: rows, flags: [.inline], placeholder: nil)

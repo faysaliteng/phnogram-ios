@@ -76,7 +76,7 @@ public func donateSendMessageIntent(account: Account, sharedContext: SharedAccou
                         return .single([])
                     }
                     
-                    let openPeerIds = phnoChatLockState(postbox: account.postbox)
+                    let openPeerIds = PhnogramEngine(account: account).phno.chatLockState()
                     |> take(1)
                     |> map { state -> [EnginePeer.Id] in
                         return peerIds.filter { !state.lockedPeerIds.contains($0) }

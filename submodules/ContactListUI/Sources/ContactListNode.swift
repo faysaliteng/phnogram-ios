@@ -1793,7 +1793,7 @@ public final class ContactListNode: ASDisplayNode {
                 if includeChatList {
                     chatListSignal = combineLatest(
                         self.context.account.viewTracker.tailChatListView(groupId: .root, count: 100) |> map { $0.0 } |> take(1),
-                        phnoHiddenChats(postbox: self.context.account.postbox) |> take(1)
+                        self.context.engine.phno.hiddenChats() |> take(1)
                     )
                     |> mapToSignal { view, hiddenChats -> Signal<[(EnginePeer, Int32)], NoError> in
                         return context.engine.data.get(EngineDataMap(

@@ -1,6 +1,5 @@
 import Foundation
 import UIKit
-import Postbox
 import SwiftSignalKit
 import TelegramCore
 import Display
@@ -11,7 +10,7 @@ import SettingsUI
 extension ChatControllerImpl {
     /// Carries out a button below a product, order, payment request, split payment or event. False if the button belongs to a bot:
     /// a bot can write the same data, but its message has buttons of its own.
-    func phnoPerformCardAction(message: Message, data: MemoryBuffer?, progress: Promise<Bool>?) -> Bool {
+    func phnoPerformCardAction(message: EngineRawMessage, data: EngineMemoryBuffer?, progress: Promise<Bool>?) -> Bool {
         guard let card = PhnoCard(message: message), let data, let rawValue = String(data: data.makeData(), encoding: .utf8), let action = PhnoCardAction(rawValue: rawValue), !message.attributes.contains(where: { attribute in
             guard let markup = attribute as? ReplyMarkupMessageAttribute else {
                 return false

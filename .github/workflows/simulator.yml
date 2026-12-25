@@ -44,6 +44,7 @@ jobs:
           SERVER_HOST: ${{ inputs.server_host || '127.0.0.1' }}
           SERVER_PORT: ${{ inputs.server_port || '2443' }}
         run: |
+          python3 build-system/Make/PostboxImportCheck.py
           python3 phnogram/check_paid_screens.py
           python3 phnogram/make_licences.py --check
           python3 phnogram/configure.py "$SERVER_HOST" "$SERVER_PORT"
