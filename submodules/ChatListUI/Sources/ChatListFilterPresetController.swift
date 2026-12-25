@@ -1496,7 +1496,7 @@ public func chatListFilterPresetController(context: AccountContext, currentPrese
     }
     
     let currentPeers = Atomic<[EnginePeer.Id: EngineRenderedPeer]>(value: [:])
-    let stateWithPeers = statePromise.get()
+    let allStateWithPeers = statePromise.get()
     |> mapToSignal { state -> Signal<(ChatListFilterPresetControllerState, [EngineRenderedPeer], [EngineRenderedPeer]), NoError> in
         let currentPeersValue = currentPeers.with { $0 }
         var included: [EngineRenderedPeer] = []
@@ -1552,6 +1552,11 @@ public func chatListFilterPresetController(context: AccountContext, currentPrese
             return .single((state, included, excluded))
         }
     }
+    // The state keeps the hidden ones, so saving does not take them out of the folder.
+    let stateWithPeers = combineLatest(allStateWithPeers, context.engine.phno.hiddenChats())
+    |> map { stateWithPeers, hiddenChats -> (ChatListFilterPresetControllerState, [EngineRenderedPeer], [EngineRenderedPeer]) in
+        return (stateWithPeers.0, stateWithPeers.1.filter { !hiddenChats.contains($0.peerId) }, stateWithPeers.2.filter { !hiddenChats.contains($0.peerId) })
+    }
     
     let arguments = ChatListFilterPresetControllerArguments(
         context: context,
@@ -1602,7 +1607,7 @@ public func chatListFilterPresetController(context: AccountContext, currentPrese
                     PhnogramEngine.EngineData.Item.Configuration.UserLimits(isPremium: false),
                     PhnogramEngine.EngineData.Item.Configuration.UserLimits(isPremium: true)
                 ),
-                stateWithPeers |> take(1),
+                allStateWithPeers |> take(1),
                 updatedCurrentPreset |> take(1)
             ).start(next: { result, state, currentPreset in
                 let (accountPeer, limits, premiumLimits) = result

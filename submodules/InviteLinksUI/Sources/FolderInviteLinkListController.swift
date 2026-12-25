@@ -559,11 +559,12 @@ public func folderInviteLinkListController(context: AccountContext, updatedPrese
             displayTooltipImpl?(.peers(context: context, peers: [peer], title: nil, text: text, customUndoText: nil), true)
         }
     }, toggleAllSelected: {
-        let _ = (context.engine.data.get(
-            EngineDataList(combinedPeerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init(id:)))
+        let _ = (combineLatest(
+            context.engine.data.get(EngineDataList(combinedPeerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init(id:)))),
+            context.engine.phno.hiddenChats() |> take(1)
         )
-        |> deliverOnMainQueue).start(next: { allPeers in
-            let allPeers = allPeers.compactMap({ $0 })
+        |> deliverOnMainQueue).start(next: { allPeers, hiddenChats in
+            let allPeers = allPeers.compactMap({ $0 }).filter({ !hiddenChats.contains($0.id) })
             
             let selectablePeers = allPeers.filter({ canShareLinkToPeer(peer: $0) })
             let state = stateValue.with({ $0 })
@@ -572,10 +573,9 @@ public func folderInviteLinkListController(context: AccountContext, updatedPrese
             updateState { state in
                 var state = state
                 
-                if allSelected {
-                    state.selectedPeerIds.removeAll()
-                } else {
-                    state.selectedPeerIds.removeAll()
+                // A hidden chat that is in the link already stays there.
+                state.selectedPeerIds.formIntersection(hiddenChats)
+                if !allSelected {
                     for peer in selectablePeers {
                         state.selectedPeerIds.insert(peer.id)
                     }
@@ -586,12 +586,13 @@ public func folderInviteLinkListController(context: AccountContext, updatedPrese
         })
     })
     
-    let allPeers = context.engine.data.subscribe(
-        EngineDataList(combinedPeerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init(id:)))
+    let allPeers = combineLatest(
+        context.engine.data.subscribe(EngineDataList(combinedPeerIds.map(PhnogramEngine.EngineData.Item.Peer.Peer.init(id:)))),
+        context.engine.phno.hiddenChats()
     )
-    |> map { peers -> [EnginePeer] in
+    |> map { peers, hiddenChats -> [EnginePeer] in
         return peers.compactMap({ peer -> EnginePeer? in
-            guard let peer else {
+            guard let peer, !hiddenChats.contains(peer.id) else {
                 return nil
             }
             if case let .legacyGroup(group) = peer, group.migrationReference != nil {

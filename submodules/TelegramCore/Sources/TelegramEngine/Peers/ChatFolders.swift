@@ -68,7 +68,9 @@ public extension ExportedChatFolderLink {
 
 func _internal_exportChatFolder(account: Account, filterId: Int32, title: String, peerIds: [PeerId]) -> Signal<ExportedChatFolderLink, ExportChatFolderError> {
     return account.postbox.transaction { transaction -> [Api.InputPeer] in
-        return peerIds.compactMap(transaction.getPeer).compactMap(apiInputPeer)
+        // Whoever opens the link would see it.
+        let hiddenChats = phnoHiddenChats(transaction: transaction)
+        return peerIds.filter { !hiddenChats.contains($0) }.compactMap(transaction.getPeer).compactMap(apiInputPeer)
     }
     |> castError(ExportChatFolderError.self)
     |> mapToSignal { inputPeers -> Signal<ExportedChatFolderLink, ExportChatFolderError> in

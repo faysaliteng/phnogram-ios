@@ -225,9 +225,10 @@ public extension ShareWithPeersScreen {
                     adminedChannelsWithParticipants,
                     savedPeers,
                     closeFriends,
-                    grayListPeers
+                    grayListPeers,
+                    context.engine.phno.hiddenChats()
                 )
-                .start(next: { [weak self] accountPeer, adminedChannelsWithParticipants, savedPeers, closeFriends, grayListPeers in
+                .start(next: { [weak self] accountPeer, adminedChannelsWithParticipants, savedPeers, closeFriends, grayListPeers, hiddenChats in
                     guard let self else {
                         return
                     }
@@ -260,10 +261,10 @@ public extension ShareWithPeersScreen {
                     let state = State(
                         sendAsPeers: sendAsPeers,
                         peers: [],
-                        peersMap: peersMap,
+                        peersMap: peersMap.filter { !hiddenChats.contains($0.key) },
                         savedSelectedPeers: savedSelectedPeers,
                         participants: participants,
-                        closeFriendsPeers: closeFriends,
+                        closeFriendsPeers: closeFriends.filter { !hiddenChats.contains($0.id) },
                         grayListPeers: grayListPeers
                     )
                     
@@ -273,7 +274,8 @@ public extension ShareWithPeersScreen {
                     self.readySubject.set(true)
                 })
             case let .chats(isGrayList):
-                self.stateDisposable = (combineLatest(
+                // Hidden ones stay in initialPeerIds, so saving keeps the choice.
+                self.stateDisposable = (combineLatest(combineLatest(
                     context.engine.messages.chatList(group: .root, count: 200) |> take(1),
                     context.engine.data.get(PhnogramEngine.EngineData.Item.Contacts.List(includePresences: true)),
                     context.engine.data.get(EngineDataMap(Array(self.initialPeerIds).map(PhnogramEngine.EngineData.Item.Peer.Peer.init))),
@@ -286,11 +288,12 @@ public extension ShareWithPeersScreen {
                     |> map { participantCountMap -> (EngineChatList, EngineContactList, [EnginePeer.Id: Optional<EnginePeer>], [EnginePeer.Id: Optional<Int>], [EnginePeer]) in
                         return (chatList, contacts, initialPeers, participantCountMap, grayListPeers)
                     }
-                }
-                |> deliverOnMainQueue).start(next: { [weak self] chatList, contacts, initialPeers, participantCounts, grayListPeers in
+                }, context.engine.phno.hiddenChats())
+                |> deliverOnMainQueue).start(next: { [weak self] data, hiddenChats in
                     guard let self else {
                         return
                     }
+                    let (chatList, _, initialPeers, participantCounts, grayListPeers) = data
                     
                     var participants: [EnginePeer.Id: Int] = [:]
                     for (key, value) in participantCounts {
@@ -377,7 +380,7 @@ public extension ShareWithPeersScreen {
                     peers.insert(contentsOf: selectedPeers, at: 0)
                     
                     let state = State(
-                        peers: peers,
+                        peers: peers.filter { !hiddenChats.contains($0.id) },
                         presences: presences,
                         participants: participants,
                         grayListPeers: grayListPeers
@@ -388,10 +391,11 @@ public extension ShareWithPeersScreen {
                     self.readySubject.set(true)
                 })
             case let .contacts(base):
-                self.stateDisposable = (context.engine.data.subscribe(
-                    PhnogramEngine.EngineData.Item.Contacts.List(includePresences: true)
+                self.stateDisposable = (combineLatest(
+                    context.engine.data.subscribe(PhnogramEngine.EngineData.Item.Contacts.List(includePresences: true)),
+                    context.engine.phno.hiddenChats()
                 )
-                |> deliverOnMainQueue).start(next: { [weak self] contactList in
+                |> deliverOnMainQueue).start(next: { [weak self] contactList, hiddenChats in
                     guard let self else {
                         return
                     }
@@ -433,7 +437,7 @@ public extension ShareWithPeersScreen {
                     peers.insert(contentsOf: selectedPeers, at: 0)
                     
                     let state = State(
-                        peers: peers,
+                        peers: peers.filter { !hiddenChats.contains($0.id) },
                         presences: contactList.presences
                     )
                                         

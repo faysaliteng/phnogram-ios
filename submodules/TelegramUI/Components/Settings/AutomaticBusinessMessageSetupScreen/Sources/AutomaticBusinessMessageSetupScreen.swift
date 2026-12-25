@@ -1379,7 +1379,7 @@ final class AutomaticBusinessMessageSetupScreenComponent: Component {
                     )
                 ))))
             }
-            for peer in self.additionalPeerList.peers {
+            for peer in self.additionalPeerList.peers where !component.initialData.hiddenChats.contains(peer.peer.id) {
                 excludedSectionItems.append(AnyComponentWithIdentity(id: peer.peer.id, component: AnyComponent(PeerListItemComponent(
                     context: component.context,
                     theme: environment.theme,
@@ -1586,6 +1586,7 @@ public final class AutomaticBusinessMessageSetupScreen: ViewControllerComponentC
         fileprivate let awayMessage: PhnogramBusinessAwayMessage?
         fileprivate let additionalPeers: [EnginePeer.Id: AutomaticBusinessMessageSetupScreenComponent.AdditionalPeerList.Peer]
         fileprivate let businessHours: PhnogramBusinessHours?
+        fileprivate let hiddenChats: Set<EnginePeer.Id>
         
         fileprivate init(
             accountPeer: EnginePeer?,
@@ -1593,8 +1594,10 @@ public final class AutomaticBusinessMessageSetupScreen: ViewControllerComponentC
             greetingMessage: PhnogramBusinessGreetingMessage?,
             awayMessage: PhnogramBusinessAwayMessage?,
             additionalPeers: [EnginePeer.Id: AutomaticBusinessMessageSetupScreenComponent.AdditionalPeerList.Peer],
-            businessHours: PhnogramBusinessHours?
+            businessHours: PhnogramBusinessHours?,
+            hiddenChats: Set<EnginePeer.Id>
         ) {
+            self.hiddenChats = hiddenChats
             self.accountPeer = accountPeer
             self.shortcutMessageList = shortcutMessageList
             self.greetingMessage = greetingMessage
@@ -1674,9 +1677,11 @@ public final class AutomaticBusinessMessageSetupScreen: ViewControllerComponentC
                 PhnogramEngine.EngineData.Item.Peer.BusinessHours(id: context.account.peerId)
             ),
             context.engine.accountData.shortcutMessageList(onlyRemote: true)
+            |> take(1),
+            context.engine.phno.hiddenChats()
             |> take(1)
         )
-        |> mapToSignal { data, shortcutMessageList -> Signal<AutomaticBusinessMessageSetupScreenInitialData, NoError> in
+        |> mapToSignal { data, shortcutMessageList, hiddenChats -> Signal<AutomaticBusinessMessageSetupScreenInitialData, NoError> in
             let (accountPeer, greetingMessage, awayMessage, businessHours) = data
             
             var additionalPeerIds = Set<EnginePeer.Id>()
@@ -1709,7 +1714,8 @@ public final class AutomaticBusinessMessageSetupScreen: ViewControllerComponentC
                     greetingMessage: greetingMessage,
                     awayMessage: awayMessage,
                     additionalPeers: additionalPeers,
-                    businessHours: businessHours
+                    businessHours: businessHours,
+                    hiddenChats: hiddenChats
                 )
             }
         }

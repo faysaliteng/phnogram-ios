@@ -233,8 +233,10 @@ func _internal_collectStorageUsageStats(account: Account) -> Signal<AllStorageUs
             
             var peers: [EnginePeer.Id: AllStorageUsageStats.PeerStats] = [:]
             
+            // Their size stays in the total.
+            let hiddenChats = phnoHiddenChats(transaction: transaction)
             for (peerId, peerStats) in allStats.peers {
-                if peerId.id._internalGetInt64Value() == 0 {
+                if peerId.id._internalGetInt64Value() == 0 || hiddenChats.contains(peerId) {
                     continue
                 }
                 
@@ -273,13 +275,14 @@ func _internal_renderStorageUsageStatsMessages(account: Account, stats: StorageU
         var result: [EngineMessage.Id: Message] = [:]
         var peerInChatList: [EnginePeer.Id: Bool] = [:]
         var messageIsHidden: [EngineMessage.Id: Bool] = [:]
+        let hiddenChats = phnoHiddenChats(transaction: transaction)
         for (category, value) in stats.categories {
             if !categories.contains(category) {
                 continue
             }
             
             for (id, _) in value.messages.sorted(by: { $0.value >= $1.value }).prefix(1000) {
-                if result[id] == nil {
+                if result[id] == nil && !hiddenChats.contains(id.peerId) {
                     if let value = messageIsHidden[id] {
                         if value {
                             continue

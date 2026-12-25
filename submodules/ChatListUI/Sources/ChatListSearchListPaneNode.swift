@@ -3498,10 +3498,11 @@ final class ChatListSearchListPaneNode: ASDisplayNode, ChatListSearchPaneNode {
             }
         }
 
-        let foundMessages = searchContexts.get() |> map { searchContexts -> ([EngineMessage], Int32, Bool) in
+        // Also the photo viewer and the player go through these.
+        let foundMessages = combineLatest(searchContexts.get(), context.engine.phno.hiddenChats()) |> map { searchContexts, hiddenChats -> ([EngineMessage], Int32, Bool) in
             let searchContext = searchContexts[0]
             if let result = searchContext?.result {
-                return (result.messages, result.totalCount, result.hasMore)
+                return (result.messages.filter { !hiddenChats.contains($0.id.peerId) }, result.totalCount, result.hasMore)
             } else {
                 return ([], 0, false)
             }

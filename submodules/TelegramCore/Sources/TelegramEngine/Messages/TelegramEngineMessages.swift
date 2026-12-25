@@ -207,8 +207,31 @@ public extension PhnogramEngine {
             return _internal_checkUrlAuthMatchCode(account: self.account, url: url, matchCode: matchCode)
         }
 
+        /// The state keeps the hidden messages, because the next page starts after the last one. When there is nothing else, the next
+        /// page comes at once: an empty list is not scrolled.
+        private func phnoWithoutHiddenChats(_ search: Signal<(SearchMessagesResult, SearchMessagesState), NoError>, state: SearchMessagesState?, next: @escaping (SearchMessagesState) -> Signal<(SearchMessagesResult, SearchMessagesState), NoError>) -> Signal<(SearchMessagesResult, SearchMessagesState), NoError> {
+            let hiddenChats = phnoHiddenChats(postbox: self.account.postbox) |> take(1)
+            return search
+            |> mapToSignal { result, updatedState -> Signal<(SearchMessagesResult, SearchMessagesState), NoError> in
+                return hiddenChats
+                |> mapToSignal { hiddenChats -> Signal<(SearchMessagesResult, SearchMessagesState), NoError> in
+                    let visible = result.phnoWithoutChats(hiddenChats)
+                    if visible.messages.isEmpty && !result.messages.isEmpty && !result.completed && updatedState != state {
+                        return next(updatedState)
+                    }
+                    return .single((visible, updatedState))
+                }
+            }
+        }
+        
         public func searchMessages(location: SearchMessagesLocation, query: String, state: SearchMessagesState?, centerId: MessageId? = nil, limit: Int32 = 100) -> Signal<(SearchMessagesResult, SearchMessagesState), NoError> {
-            return _internal_searchMessages(account: self.account, location: location, query: query, state: state, centerId: centerId, limit: limit)
+            let search = _internal_searchMessages(account: self.account, location: location, query: query, state: state, centerId: centerId, limit: limit)
+            if case .peer = location {
+                return search
+            }
+            return self.phnoWithoutHiddenChats(search, state: state, next: { state in
+                return self.searchMessages(location: location, query: query, state: state, centerId: centerId, limit: limit)
+            })
         }
         
         public func getSearchMessageCount(location: SearchMessagesLocation, query: String) -> Signal<Int?, NoError> {
@@ -216,7 +239,9 @@ public extension PhnogramEngine {
         }
         
         public func searchHashtagPosts(hashtag: String, state: SearchMessagesState?, limit: Int32 = 100) -> Signal<(SearchMessagesResult, SearchMessagesState), NoError> {
-            return _internal_searchHashtagPosts(account: self.account, hashtag: hashtag, state: state, limit: limit)
+            return self.phnoWithoutHiddenChats(_internal_searchHashtagPosts(account: self.account, hashtag: hashtag, state: state, limit: limit), state: state, next: { state in
+                return self.searchHashtagPosts(hashtag: hashtag, state: state, limit: limit)
+            })
         }
 
         public func downloadMessage(messageId: EngineMessage.Id) -> Signal<EngineMessage?, NoError> {

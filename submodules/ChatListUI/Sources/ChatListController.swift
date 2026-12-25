@@ -4679,9 +4679,10 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController 
                         EngineDataMap(data.includePeers.peers.map(PhnogramEngine.EngineData.Item.Peer.ParticipantCount.init(id:)))
                     ),
                     self.context.engine.peers.getExportedChatFolderLinks(id: id),
-                    self.context.engine.peers.requestLeaveChatFolderSuggestions(folderId: id)
+                    self.context.engine.peers.requestLeaveChatFolderSuggestions(folderId: id),
+                    self.context.engine.phno.hiddenChats() |> take(1)
                 )
-                |> deliverOnMainQueue).startStandalone(next: { [weak self] peerData, links, defaultSelectedPeerIds in
+                |> deliverOnMainQueue).startStandalone(next: { [weak self] peerData, links, defaultSelectedPeerIds, hiddenChats in
                     guard let self else {
                         return
                     }
@@ -4708,7 +4709,7 @@ public class ChatListControllerImpl: TelegramBaseController, ChatListController 
                         }
                         
                         let filteredPeers = peers.compactMap { $0 }.filter { peer in
-                            if case .channel = peer {
+                            if case .channel = peer, !hiddenChats.contains(peer.id) {
                                 return true
                             } else {
                                 return false

@@ -891,12 +891,13 @@ public extension PhnogramEngine {
         public func notificationExceptionsList() -> Signal<NotificationExceptionsList, NoError> {
             return combineLatest(
                 _internal_notificationExceptionsList(accountPeerId: self.account.peerId, postbox: self.account.postbox, network: self.account.network, isStories: false),
-                _internal_notificationExceptionsList(accountPeerId: self.account.peerId, postbox: self.account.postbox, network: self.account.network, isStories: true)
+                _internal_notificationExceptionsList(accountPeerId: self.account.peerId, postbox: self.account.postbox, network: self.account.network, isStories: true),
+                phnoHiddenChats(postbox: self.account.postbox)
             )
-            |> map { lhs, rhs in
+            |> map { lhs, rhs, hiddenChats in
                 return NotificationExceptionsList(
-                    peers: lhs.peers.merging(rhs.peers, uniquingKeysWith: { a, _ in a }),
-                    settings: lhs.settings.merging(rhs.settings, uniquingKeysWith: { a, _ in a })
+                    peers: lhs.peers.merging(rhs.peers, uniquingKeysWith: { a, _ in a }).filter { !hiddenChats.contains($0.key) },
+                    settings: lhs.settings.merging(rhs.settings, uniquingKeysWith: { a, _ in a }).filter { !hiddenChats.contains($0.key) }
                 )
             }
         }

@@ -29,7 +29,8 @@ func _internal_availableGroupsForChannelDiscussion(accountPeerId: PeerId, postbo
             let peers = chats.compactMap(parsePhnogramGroupOrChannel)
             updatePeers(transaction: transaction, accountPeerId: accountPeerId, peers: parsedPeers)
             
-            return peers
+            let hiddenChats = phnoHiddenChats(transaction: transaction)
+            return peers.filter { !hiddenChats.contains($0.id) }
         }
         |> castError(AvailableChannelDiscussionGroupError.self)
     }

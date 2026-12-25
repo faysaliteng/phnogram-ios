@@ -149,16 +149,16 @@ class ContactMultiselectionControllerImpl: ViewController, ContactMultiselection
         case let .chatSelection(chatSelection):
             let selectedChats = chatSelection.selectedChats
             let additionalCategories = chatSelection.additionalCategories
-            let _ = (self.context.engine.data.get(
-                EngineDataList(
-                    selectedChats.map(PhnogramEngine.EngineData.Item.Peer.Peer.init)
-                )
+            // Hidden ones have no chip, but they stay selected.
+            let _ = (combineLatest(
+                self.context.engine.data.get(EngineDataList(selectedChats.map(PhnogramEngine.EngineData.Item.Peer.Peer.init))),
+                self.context.engine.phno.hiddenChats() |> take(1)
             )
-            |> deliverOnMainQueue).startStandalone(next: { [weak self] peerList in
+            |> deliverOnMainQueue).startStandalone(next: { [weak self] peerList, hiddenChats in
                 guard let strongSelf = self else {
                     return
                 }
-                let peers = peerList.compactMap { $0 }
+                let peers = peerList.compactMap { $0 }.filter { !hiddenChats.contains($0.id) }
                 if let additionalCategories = additionalCategories {
                     for i in 0 ..< additionalCategories.categories.count {
                         if additionalCategories.selectedCategories.contains(additionalCategories.categories[i].id) {

@@ -57,7 +57,10 @@ public extension PhnogramEngine {
         }
 
         public func searchRemotePeers(query: String, scope: PhnogramSearchPeersScope = .everywhere) -> Signal<([FoundPeer], [FoundPeer]), NoError> {
-            return _internal_searchPeers(accountPeerId: self.account.peerId, postbox: self.account.postbox, network: self.account.network, query: query, scope: scope)
+            return combineLatest(_internal_searchPeers(accountPeerId: self.account.peerId, postbox: self.account.postbox, network: self.account.network, query: query, scope: scope), phnoHiddenChats(postbox: self.account.postbox) |> take(1))
+            |> map { found, hiddenChats -> ([FoundPeer], [FoundPeer]) in
+                return (found.0.filter { !hiddenChats.contains($0.peer.id) }, found.1.filter { !hiddenChats.contains($0.peer.id) })
+            }
         }
 
         public func searchLocalPeers(query: String, scope: PhnogramSearchPeersScope = .everywhere, predicate: ChatListFilterPredicate? = nil) -> Signal<[EngineRenderedPeer], NoError> {
@@ -107,9 +110,9 @@ public extension PhnogramEngine {
         }
 
         public func searchContacts(query: String) -> Signal<([EnginePeer], [EnginePeer.Id: EnginePeer.Presence]), NoError> {
-            return self.account.postbox.searchContacts(query: query)
-            |> map { peers, presences in
-                return (peers.map(EnginePeer.init), presences.mapValues(EnginePeer.Presence.init))
+            return combineLatest(self.account.postbox.searchContacts(query: query), phnoHiddenChats(postbox: self.account.postbox) |> take(1))
+            |> map { found, hiddenChats -> ([EnginePeer], [EnginePeer.Id: EnginePeer.Presence]) in
+                return (found.0.filter { !hiddenChats.contains($0.id) }.map(EnginePeer.init), found.1.mapValues(EnginePeer.Presence.init))
             }
         }
         

@@ -602,7 +602,13 @@ public func selectivePrivacyPeersController(context: AccountContext, title: Stri
     
     var previousPeers: [SelectivePrivacyPeer]?
     
-    let signal = combineLatest(context.sharedContext.presentationData, statePromise.get(), peersPromise.get())
+    // The promise keeps the hidden ones, so a change does not take them out of the exceptions.
+    let visiblePeers = combineLatest(peersPromise.get(), context.engine.phno.hiddenChats())
+    |> map { peers, hiddenChats -> [SelectivePrivacyPeer] in
+        return peers.filter { !hiddenChats.contains($0.peer.id) }
+    }
+    
+    let signal = combineLatest(context.sharedContext.presentationData, statePromise.get(), visiblePeers)
     |> deliverOnMainQueue
     |> map { presentationData, state, peers -> (ItemListControllerState, (ItemListNodeState, Any)) in
         var rightNavigationButton: ItemListNavigationButton?

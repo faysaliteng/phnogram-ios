@@ -119,7 +119,12 @@ final class BusinessRecipientListScreenComponent: Component {
             fatalError("init(coder:) has not been implemented")
         }
         
+        // Not known yet: no names. The list keeps the hidden ones, so saving does not take them out.
+        private var hiddenChats: Set<EnginePeer.Id>?
+        private var hiddenChatsDisposable: Disposable?
+        
         deinit {
+            self.hiddenChatsDisposable?.dispose()
         }
 
         func scrollToTop() {
@@ -352,6 +357,16 @@ final class BusinessRecipientListScreenComponent: Component {
             
             if self.component == nil {
                 self.peerList = component.initialData.peerList
+                self.hiddenChatsDisposable = (component.context.engine.phno.hiddenChats()
+                |> deliverOnMainQueue).startStrict(next: { [weak self] hiddenChats in
+                    guard let self else {
+                        return
+                    }
+                    self.hiddenChats = hiddenChats
+                    if !self.isUpdating {
+                        self.state?.updated(transition: .immediate)
+                    }
+                })
             }
             
             let environment = environment[EnvironmentType.self].value
@@ -501,6 +516,9 @@ final class BusinessRecipientListScreenComponent: Component {
                 ))))
             }
             for peer in self.peerList.peers {
+                guard let hiddenChats = self.hiddenChats, !hiddenChats.contains(peer.peer.id) else {
+                    continue
+                }
                 excludedSectionItems.append(AnyComponentWithIdentity(id: peer.peer.id, component: AnyComponent(PeerListItemComponent(
                     context: component.context,
                     theme: environment.theme,

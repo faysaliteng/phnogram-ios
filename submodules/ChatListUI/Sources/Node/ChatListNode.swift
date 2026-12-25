@@ -2151,9 +2151,7 @@ public final class ChatListNode: ListViewImpl {
                         return .single([])
                     }
                     
-                    return context.engine.data.subscribe(
-                        PhnogramEngine.EngineData.Item.Contacts.List(includePresences: true)
-                    )
+                    return context.engine.phno.contacts(includePresences: true)
                     |> mapToThrottled { next -> Signal<EngineContactList, NoError> in
                         return .single(next)
                         |> then(

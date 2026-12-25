@@ -113,6 +113,20 @@ public extension CachedCommunityData {
     }
 }
 
+public extension EngineContactList {
+    func phnoWithoutChats(_ peerIds: Set<EnginePeer.Id>) -> EngineContactList {
+        return peerIds.isEmpty ? self : EngineContactList(peers: self.peers.filter { !peerIds.contains($0.id) }, presences: self.presences)
+    }
+}
+
+public extension SearchMessagesResult {
+    func phnoWithoutChats(_ peerIds: Set<EnginePeer.Id>) -> SearchMessagesResult {
+        let visible = self.messages.filter { !peerIds.contains($0.id.peerId) }
+        let totalCount = max(Int32(visible.count), self.totalCount - Int32(self.messages.count - visible.count))
+        return SearchMessagesResult(messages: visible, readStates: self.readStates, threadInfo: self.threadInfo, totalCount: totalCount, completed: self.completed)
+    }
+}
+
 public func phnoRecentlySearchedPeers(postbox: Postbox) -> Signal<[RecentlySearchedPeer], NoError> {
     return combineLatest(_internal_recentlySearchedPeers(postbox: postbox), phnoHiddenChats(postbox: postbox))
     |> map { peers, hiddenChats in
@@ -196,6 +210,14 @@ public extension PhnogramEngine.Phno {
     /// Every list of chats leaves these out.
     func hiddenChats() -> Signal<Set<EnginePeer.Id>, NoError> {
         return phnoHiddenChats(postbox: self.account.postbox)
+    }
+    
+    /// Contacts to pick from. The "Contacts" tab shows them all, like the other apps.
+    func contacts(includePresences: Bool) -> Signal<EngineContactList, NoError> {
+        return combineLatest(PhnogramEngine(account: self.account).data.subscribe(PhnogramEngine.EngineData.Item.Contacts.List(includePresences: includePresences)), self.hiddenChats())
+        |> map { contacts, hiddenChats -> EngineContactList in
+            return contacts.phnoWithoutChats(hiddenChats)
+        }
     }
     
     /// A community with the chats that may be seen. For screens only: never write it back.

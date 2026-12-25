@@ -255,9 +255,7 @@ class ChannelMembersSearchControllerNode: ASDisplayNode {
         if peerId.namespace == Namespaces.Peer.CloudGroup {
             let disposable = combineLatest(queue: Queue.mainQueue(),
                 context.account.postbox.peerView(id: peerId),
-                context.engine.data.subscribe(
-                    PhnogramEngine.EngineData.Item.Contacts.List(includePresences: true)
-                )
+                context.engine.phno.contacts(includePresences: true)
             ).start(next: { [weak self] peerView, contactsView in
                 guard let strongSelf = self else {
                     return
@@ -456,9 +454,7 @@ class ChannelMembersSearchControllerNode: ASDisplayNode {
                membersState.get(),
                contactsState.get(),
                context.account.postbox.peerView(id: peerId),
-               context.engine.data.subscribe(
-                   PhnogramEngine.EngineData.Item.Contacts.List(includePresences: true)
-               )
+               context.engine.phno.contacts(includePresences: true)
             ).start(next: { [weak self] state, contactsState, peerView, contactsView in
                 guard let strongSelf = self else {
                     return

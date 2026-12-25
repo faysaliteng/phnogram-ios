@@ -474,9 +474,10 @@ public func chatListFilterPresetListController(context: AccountContext, mode: Ch
                         EngineDataMap(data.includePeers.peers.map(PhnogramEngine.EngineData.Item.Peer.ParticipantCount.init(id:)))
                     ),
                     context.engine.peers.getExportedChatFolderLinks(id: id),
-                    context.engine.peers.requestLeaveChatFolderSuggestions(folderId: id)
+                    context.engine.peers.requestLeaveChatFolderSuggestions(folderId: id),
+                    context.engine.phno.hiddenChats() |> take(1)
                 )
-                |> deliverOnMainQueue).start(next: { peerData, links, defaultSelectedPeerIds in
+                |> deliverOnMainQueue).start(next: { peerData, links, defaultSelectedPeerIds, hiddenChats in
                     let presentationData = context.sharedContext.currentPresentationData.with { $0 }
                     
                     let peers = peerData.0
@@ -494,7 +495,7 @@ public func chatListFilterPresetListController(context: AccountContext, mode: Ch
                     
                     let confirmDeleteFolder: () -> Void = {
                         let filteredPeers = peers.compactMap { $0 }.filter { peer in
-                            if case .channel = peer {
+                            if case .channel = peer, !hiddenChats.contains(peer.id) {
                                 return true
                             } else {
                                 return false

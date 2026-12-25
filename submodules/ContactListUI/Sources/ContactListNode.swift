@@ -1914,9 +1914,20 @@ public final class ContactListNode: ASDisplayNode {
                     topPeers = .single([])
                 }
                 
+                // The "Contacts" tab, the only one that can be sorted, shows them all.
+                let hiddenChats: Signal<Set<EnginePeer.Id>, NoError> = displaySortOptions ? .single(Set()) : context.engine.phno.hiddenChats()
+                let visibleContacts = combineLatest(self.contactPeersViewPromise.get(), hiddenChats)
+                |> map { view, hiddenChats -> (EngineContactList, EnginePeer?, [EnginePeer.Id: Bool], [EnginePeer.Id: EngineChatList.StoryStats]) in
+                    return (view.0.phnoWithoutChats(hiddenChats), view.1, view.2, view.3)
+                }
+                let visibleTopPeers = combineLatest(topPeers, hiddenChats)
+                |> map { topPeers, hiddenChats -> [TopPeer] in
+                    return topPeers.filter { !hiddenChats.contains($0.peer.id) }
+                }
+                
                 return (
                     combineLatest(
-                        self.contactPeersViewPromise.get(),
+                        visibleContacts,
                         chatListSignal,
                         selectionStateSignal,
                         pendingRemovalPeerIdsSignal,
@@ -1924,7 +1935,7 @@ public final class ContactListNode: ASDisplayNode {
                         contactsAuthorization.get(),
                         contactsWarningSuppressed.get(),
                         self.storySubscriptions.get(),
-                        topPeers
+                        visibleTopPeers
                     )
                     |> mapToQueue {
                         view,
