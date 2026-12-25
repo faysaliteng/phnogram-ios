@@ -46,13 +46,6 @@ private final class CommunitiesScreenComponent: Component {
         let cachedData: CachedCommunityData?
     }
 
-    private static func canAddChats(to peer: EnginePeer) -> Bool {
-        guard case let .community(community) = peer else {
-            return false
-        }
-        return community.hasPermission(.manageLinkedPeers)
-    }
-
     final class View: UIView, UIScrollViewDelegate {
         private let scrollView: ScrollView
 
@@ -192,7 +185,7 @@ private final class CommunitiesScreenComponent: Component {
                         var result: [CommunityListEntry] = []
                         for id in communityIds {
                             if let maybePeer = peersById[id], let peer = maybePeer {
-                                if !CommunitiesScreenComponent.canAddChats(to: peer) {
+                                guard case .community = peer else {
                                     continue
                                 }
                                 var cachedCommunityData: CachedCommunityData?
@@ -283,10 +276,15 @@ private final class CommunitiesScreenComponent: Component {
                 return
             }
 
+            var requiresConfirmation = false
+            if case let .community(community) = community {
+                requiresConfirmation = community.phnoAsksAdminsAboutChats
+            }
             let controller = component.context.sharedContext.makeCommunityAddScreen(
                 context: component.context,
                 communityId: community.id,
                 peerId: peerId,
+                requiresConfirmation: requiresConfirmation,
                 completed: { [weak self] immediate in
                     self?.dismissController(isDone: immediate)
                 }

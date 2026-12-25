@@ -147,11 +147,12 @@ public extension PhnogramEngine.Phno {
         }
     }
     
-    /// `id` is nil for a new list.
-    /// shortcut: who is not in the database is left out, like on the web; fine while lists are made of contacts and chats.
+    /// `id` is nil for a new list. Who is on the list already may stay on it without an access hash.
     func saveBroadcastList(id: Int64?, title: String, userIds: [EnginePeer.Id]) -> Signal<PhnoBroadcastList, PhnoError> {
         return self.account.postbox.transaction { transaction -> [Api.InputUser] in
-            return userIds.compactMap { transaction.getPeer($0).flatMap(apiInputUser) }
+            return userIds.map { userId -> Api.InputUser in
+                return transaction.getPeer(userId).flatMap(apiInputUser) ?? .inputUser(.init(userId: userId.id._internalGetInt64Value(), accessHash: 0))
+            }
         }
         |> castError(PhnoError.self)
         |> mapToSignal { inputUsers -> Signal<PhnoBroadcastList, PhnoError> in

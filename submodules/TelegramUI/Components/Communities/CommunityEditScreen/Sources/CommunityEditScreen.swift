@@ -831,8 +831,9 @@ private final class CommunityEditScreenComponent: Component {
                     self.didInitializeState = true
                     self.currentTitle = ""
                     self.initialTitle = ""
-                    self.selectedMode = .allMembers
-                    self.initialMode = .allMembers
+                    // What the server gives a new community.
+                    self.selectedMode = .onlyAdmins
+                    self.initialMode = .onlyAdmins
                     self.draftLinkedPeers = [DraftLinkedPeer(peerId: peerId, visible: true)]
                     self.updateLinkedPeerSignals(component: component, ids: [peerId])
                 }
@@ -1621,7 +1622,8 @@ private final class CommunityEditScreenComponent: Component {
             }
             
             let pendingAvatar = self.pendingAvatar
-            let shouldUpdateMode = self.selectedMode != .allMembers || self.createdCommunityId != nil
+            let shouldUpdateMode = self.selectedMode != .onlyAdmins || self.createdCommunityId != nil
+            let selectedMode = self.selectedMode
             let peersToLink = shouldApplySourcePeerLink ? self.draftLinkedPeers : self.draftLinkedPeers.filter { $0.peerId != sourcePeerId }
             
             let signal = createSignal
@@ -1646,9 +1648,16 @@ private final class CommunityEditScreenComponent: Component {
                     |> ignoreValues)
                 }
                 if shouldUpdateMode {
-                    let rights = self.rightsWithUpdatedMode(self.selectedMode, current: nil)
                     signal = signal
-                    |> then(component.context.engine.peers.updateDefaultChannelMemberBannedRights(peerId: communityId, rights: rights)
+                    |> then(component.context.engine.data.get(PhnogramEngine.EngineData.Item.Peer.Peer(id: communityId))
+                    |> deliverOnMainQueue
+                    |> mapToSignal { peer -> Signal<Never, NoError> in
+                        var current: PhnogramChatBannedRights?
+                        if case let .community(community) = peer {
+                            current = community.defaultBannedRights
+                        }
+                        return component.context.engine.peers.updateDefaultChannelMemberBannedRights(peerId: communityId, rights: self.rightsWithUpdatedMode(selectedMode, current: current))
+                    }
                     |> castError(CommunityEditSaveError.self))
                 }
                 for peer in peersToLink {

@@ -28,6 +28,17 @@ public extension PhnogramEngine.Phno {
     }
 }
 
+public extension PhnogramCommunity {
+    var isPhnoAdmin: Bool {
+        return self.flags.contains(.isCreator) || !(self.adminRights?.rights.isEmpty ?? true)
+    }
+    
+    /// Whether a chat of the current user waits for the admins. Everybody may suggest one, whatever the default rights say.
+    var phnoAsksAdminsAboutChats: Bool {
+        return !self.isPhnoAdmin && self.defaultBannedRights?.flags.contains(.banManageLinkedPeers) == true
+    }
+}
+
 /// The current user's own basic groups. The server lists only channels and supergroups as chats for a community.
 func phnoOwnBasicGroups(transaction: Transaction) -> [PhnogramGroup] {
     var groups: [PhnogramGroup] = []

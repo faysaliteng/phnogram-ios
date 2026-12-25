@@ -623,7 +623,7 @@ private func communityChatPeerIsCreatedByAccount(_ peer: EnginePeer) -> Bool {
 }
 
 private func communityChatCanRemovePeer(community: PhnogramCommunity?, peer: EnginePeer) -> Bool {
-    if community?.hasPermission(.manageLinkedPeers) == true {
+    if community?.isPhnoAdmin == true {
         return true
     }
     return communityChatPeerIsCreatedByAccount(peer)
@@ -1669,7 +1669,7 @@ private final class CommunityViewContentComponent: Component {
 
             self.backgroundColor = .clear
 
-            let isAdmin = component.community?.hasPermission(.manageLinkedPeers) == true
+            let isAdmin = component.community?.isPhnoAdmin == true
             var contentHeight: CGFloat = component.topInset + 16.0
 
             if component.mode.usesGroupedStyle {
@@ -1986,27 +1986,12 @@ private final class CommunityViewScreenComponent: Component {
         }
 
         private var isAdmin: Bool {
-            if let community = self.community {
-                if community.flags.contains(.isCreator) {
-                    return true
-                }
-                if let adminRights = self.community?.adminRights, !adminRights.rights.isEmpty {
-                    return true
-                }
-                return false
-            } else {
-                return false
-            }
+            return self.community?.isPhnoAdmin == true
         }
 
         private var canAddChatsToCommunity: Bool {
-            guard let community = self.community else {
-                return false
-            }
-            if community.hasPermission(.manageLinkedPeers) {
-                return true
-            }
-            return community.defaultBannedRights?.flags.contains(.banManageLinkedPeers) != true
+            // Without the right it is a suggestion, which the admins approve or not.
+            return self.community != nil
         }
 
         private var isSheetSearchFullscreen: Bool {
@@ -2570,7 +2555,7 @@ private final class CommunityViewScreenComponent: Component {
         }
 
         private func removePeer(_ peerId: EnginePeer.Id) {
-            guard let component = self.component, self.isAdmin, self.removingPeerId == nil else {
+            guard let component = self.component, self.removingPeerId == nil else {
                 return
             }
             self.removingPeerId = peerId
@@ -2791,7 +2776,7 @@ private final class CommunityViewScreenComponent: Component {
                             context: component.context,
                             communityId: component.communityId,
                             peerId: channel.peer.id,
-                            requiresConfirmation: !self.isAdmin,
+                            requiresConfirmation: self.community?.phnoAsksAdminsAboutChats ?? true,
                             completed: { [weak self] immediate in
                                 guard let self, let component = self.component else {
                                     return
