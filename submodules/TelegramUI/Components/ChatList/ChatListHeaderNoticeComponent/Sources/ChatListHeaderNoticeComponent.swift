@@ -52,8 +52,12 @@ public final class ChatListHeaderNoticeComponent: Component {
         return true
     }
     
+    // The notice pushes the chat list down, right under a tap that was meant for a chat
+    private static let strayTapGuard: Double = 1.0
+    
     public final class View: UIView {
         private var panel: ChatListNoticeItemNode?
+        private var shownAt: Double = 0.0
         
         private var component: ChatListHeaderNoticeComponent?
         private weak var state: EmptyComponentState?
@@ -89,6 +93,9 @@ public final class ChatListHeaderNoticeComponent: Component {
         }
         
         func update(component: ChatListHeaderNoticeComponent, availableSize: CGSize, state: EmptyComponentState, environment: Environment<Empty>, transition: ComponentTransition) -> CGSize {
+            if self.component?.data != component.data {
+                self.shownAt = CACurrentMediaTime()
+            }
             self.component = component
             self.state = state
             
@@ -116,7 +123,9 @@ public final class ChatListHeaderNoticeComponent: Component {
                     case .hide:
                         component.dismissAction(component.data)
                     case let .buttonChoice(isPositive):
-                        component.selectAction(component.data, isPositive)
+                        if CACurrentMediaTime() - self.shownAt >= ChatListHeaderNoticeComponent.strayTapGuard {
+                            component.selectAction(component.data, isPositive)
+                        }
                     }
                 }
             )
