@@ -404,7 +404,11 @@ extension VideoChatScreenComponent.View {
                         guard let self, let environment = self.environment, case let .group(groupCall) = self.currentCall else {
                             return
                         }
-                        groupCall.setShouldBeRecording(false, title: nil, videoOrientation: nil)
+                        groupCall.setShouldBeRecording(false, title: nil, completed: { [weak self] isDone in
+                            if !isDone {
+                                self?.presentRecordingError()
+                            }
+                        })
 
                         Queue.mainQueue().after(0.88) {
                             HapticFeedback().success()
@@ -455,52 +459,27 @@ extension VideoChatScreenComponent.View {
                             return
                         }
 
-                        let controller = VoiceChatRecordingSetupController(context: currentCall.accountContext, peer: peer, completion: { [weak self] videoOrientation in
-                            guard let self, let environment = self.environment, let currentCall = self.currentCall, let peer = self.peer else {
+                        let title: String
+                        let text: String
+                        if case let .channel(channel) = peer, case .broadcast = channel.info {
+                            title = environment.strings.LiveStream_StartRecordingTitle
+                            text = environment.strings.LiveStream_StartRecordingText
+                        } else {
+                            title = environment.strings.VoiceChat_StartRecordingTitle
+                            text = environment.strings.VoiceChat_StartRecordingText
+                        }
+
+                        let controller = voiceChatTitleEditController(context: currentCall.accountContext, forceTheme: environment.theme, title: title, text: text, placeholder: environment.strings.VoiceChat_RecordingTitlePlaceholder, value: nil, maxLength: 40, apply: { [weak self] title in
+                            guard let self, case let .group(groupCall) = self.currentCall, let title else {
                                 return
                             }
-                            let title: String
-                            let text: String
-                            let placeholder: String
-                            if let _ = videoOrientation {
-                                placeholder = environment.strings.VoiceChat_RecordingTitlePlaceholderVideo
-                            } else {
-                                placeholder = environment.strings.VoiceChat_RecordingTitlePlaceholder
-                            }
-                            if case let .channel(channel) = peer, case .broadcast = channel.info {
-                                title = environment.strings.LiveStream_StartRecordingTitle
-                                if let _ = videoOrientation {
-                                    text = environment.strings.LiveStream_StartRecordingTextVideo
+                            groupCall.setShouldBeRecording(true, title: title, completed: { [weak self, weak groupCall] isDone in
+                                if isDone {
+                                    groupCall?.playTone(.recordingStarted)
                                 } else {
-                                    text = environment.strings.LiveStream_StartRecordingText
+                                    self?.presentRecordingError()
                                 }
-                            } else {
-                                title = environment.strings.VoiceChat_StartRecordingTitle
-                                if let _ = videoOrientation {
-                                    text = environment.strings.VoiceChat_StartRecordingTextVideo
-                                } else {
-                                    text = environment.strings.VoiceChat_StartRecordingText
-                                }
-                            }
-
-                            let controller = voiceChatTitleEditController(context: currentCall.accountContext, forceTheme: environment.theme, title: title, text: text, placeholder: placeholder, value: nil, maxLength: 40, apply: { [weak self] title in
-                                guard let self, let environment = self.environment, case let .group(groupCall) = self.currentCall, let peer = self.peer, let title else {
-                                    return
-                                }
-                                
-                                groupCall.setShouldBeRecording(true, title: title, videoOrientation: videoOrientation)
-
-                                let text: String
-                                if case let .channel(channel) = peer, case .broadcast = channel.info {
-                                    text = environment.strings.LiveStream_RecordingStarted
-                                } else {
-                                    text = environment.strings.VoiceChat_RecordingStarted
-                                }
-
-                                self.presentToast(icon: .animation("anim_vcrecord"), text: text, duration: 3)
-                                groupCall.playTone(.recordingStarted)
                             })
-                            environment.controller()?.present(controller, in: .window(.root))
                         })
                         environment.controller()?.present(controller, in: .window(.root))
                     })))

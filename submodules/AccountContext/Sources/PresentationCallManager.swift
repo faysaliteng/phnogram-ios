@@ -523,7 +523,7 @@ public protocol PresentationGroupCall: AnyObject {
     func playTone(_ tone: PresentationGroupCallTone)
     
     func updateMuteState(peerId: EnginePeer.Id, isMuted: Bool) -> GroupCallParticipantsContext.Participant.MuteState?
-    func setShouldBeRecording(_ shouldBeRecording: Bool, title: String?, videoOrientation: Bool?)
+    func setShouldBeRecording(_ shouldBeRecording: Bool, title: String?, completed: @escaping (Bool) -> Void)
     
     func updateTitle(_ title: String)
     

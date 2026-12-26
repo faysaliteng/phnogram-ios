@@ -3771,14 +3771,15 @@ public final class PresentationGroupCallImpl: PresentationGroupCall {
         }
     }
     
-    public func setShouldBeRecording(_ shouldBeRecording: Bool, title: String?, videoOrientation: Bool?) {
+    /// Only sound is recorded. `completed` tells on the main thread whether the server agreed.
+    public func setShouldBeRecording(_ shouldBeRecording: Bool, title: String?, completed: @escaping (Bool) -> Void) {
         if !self.stateValue.canManageCall {
             return
         }
         if (self.stateValue.recordingStartTimestamp != nil) == shouldBeRecording {
             return
         }
-        self.participantsContext?.updateShouldBeRecording(shouldBeRecording, title: title, videoOrientation: videoOrientation)
+        self.participantsContext?.updateShouldBeRecording(shouldBeRecording, title: title, completed: completed)
     }
     
     private func requestCall(movingFromBroadcastToRtc: Bool) {

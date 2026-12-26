@@ -547,12 +547,8 @@ public final class MediaStreamComponent: CombinedComponent {
                                     guard let call = call, let controller = controller else {
                                         return
                                     }
-                                    call.setShouldBeRecording(false, title: nil, videoOrientation: nil)
+                                    call.setShouldBeRecording(false, title: nil, completed: { _ in })
                                     
-                                    let presentationData = call.accountContext.sharedContext.currentPresentationData.with { $0 }
-                                    let text = presentationData.strings.LiveStream_RecordingSaved
-                                    
-                                    let _ = text
                                     let _ = controller
                                 })])
                                 controller.present(alertController, in: .window(.root))
@@ -574,27 +570,24 @@ public final class MediaStreamComponent: CombinedComponent {
                                 
                                 let title: String
                                 let text: String
-                                let placeholder: String = presentationData.strings.VoiceChat_RecordingTitlePlaceholderVideo
+                                let placeholder: String = presentationData.strings.VoiceChat_RecordingTitlePlaceholder
                                 
                                 title = presentationData.strings.LiveStream_StartRecordingTitle
-                                text = presentationData.strings.LiveStream_StartRecordingTextVideo
+                                text = presentationData.strings.LiveStream_StartRecordingText
                                 
                                 let editController = voiceChatTitleEditController(context: call.accountContext, forceTheme: defaultDarkPresentationTheme, title: title, text: text, placeholder: placeholder, value: nil, maxLength: 40, apply: { [weak call, weak controller] title in
                                     guard let call = call, let controller = controller else {
                                         return
                                     }
                                     
-                                    let presentationData = call.accountContext.sharedContext.currentPresentationData.with { $0 }
-                                    
                                     if let title = title {
-                                        call.setShouldBeRecording(true, title: title, videoOrientation: false)
-
-                                        let text = presentationData.strings.LiveStream_RecordingStarted
-                                        let _ = text
+                                        call.setShouldBeRecording(true, title: title, completed: { [weak call] isDone in
+                                            if isDone {
+                                                call?.playTone(.recordingStarted)
+                                            }
+                                        })
 
                                         let _ = controller
-                                        
-                                        call.playTone(.recordingStarted)
                                     }
                                 })
                                 controller.present(editController, in: .window(.root))

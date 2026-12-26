@@ -302,7 +302,16 @@ final class VideoChatScreenComponent: Component {
         var appliedCurrentCall: VideoChatCall?
         
         var peer: EnginePeer?
-        var callState: PresentationGroupCallState?
+        var callState: PresentationGroupCallState? {
+            didSet {
+                // Everybody is told, also who joins late; not at once, because this is also set while the screen is being laid out
+                if oldValue?.recordingStartTimestamp == nil && self.callState?.recordingStartTimestamp != nil {
+                    Queue.mainQueue().justDispatch { [weak self] in
+                        self?.presentRecordingNotice()
+                    }
+                }
+            }
+        }
         var stateDisposable: Disposable?
         var conferenceCallStateDisposable: Disposable?
         

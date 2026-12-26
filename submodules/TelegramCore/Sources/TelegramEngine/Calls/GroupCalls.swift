@@ -2637,7 +2637,7 @@ public final class GroupCallParticipantsContext {
         self.updateMuteState(peerId: self.myPeerId, muteState: nil, volume: nil, raiseHand: false)
     }
     
-    public func updateShouldBeRecording(_ shouldBeRecording: Bool, title: String?, videoOrientation: Bool?) {
+    public func updateShouldBeRecording(_ shouldBeRecording: Bool, title: String?, completed: @escaping (Bool) -> Void) {
         var flags: Int32 = 0
         if shouldBeRecording {
             flags |= 1 << 0
@@ -2645,18 +2645,13 @@ public final class GroupCallParticipantsContext {
         if let title = title, !title.isEmpty {
             flags |= (1 << 1)
         }
-        var videoPortrait: Api.Bool?
-        if let videoOrientation = videoOrientation {
-            flags |= (1 << 2)
-            videoPortrait = videoOrientation ? .boolTrue : .boolFalse
-        }
 
-        self.updateShouldBeRecordingDisposable.set((self.account.network.request(Api.functions.phone.toggleGroupCallRecord(flags: flags, call: self.reference.apiInputGroupCall, title: title, videoPortrait: videoPortrait))
+        self.updateShouldBeRecordingDisposable.set((self.account.network.request(Api.functions.phone.toggleGroupCallRecord(flags: flags, call: self.reference.apiInputGroupCall, title: title, videoPortrait: nil))
         |> deliverOnMainQueue).start(next: { [weak self] updates in
-            guard let strongSelf = self else {
-                return
-            }
-            strongSelf.account.stateManager.addUpdates(updates)
+            self?.account.stateManager.addUpdates(updates)
+            completed(true)
+        }, error: { _ in
+            completed(false)
         }))
     }
     
